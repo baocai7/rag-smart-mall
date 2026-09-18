@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">智购包菜叶冠购物袋图标</title>
+  <desc id="desc">黑色购物袋袋口露出几何化包菜叶冠，叶心带有蓝色智能闪光。</desc>
+
+  <!-- The handle sits behind the cabbage crown, making the two forms one mark. -->
+  <g id="logo-handle" fill="none" stroke="#1D1D1F" stroke-width="58" stroke-linecap="round">
+    <path d="M374 390C374 260 650 260 650 390"/>
+  </g>
+
+  <!-- Six overlapping, simplified leaves make the cabbage silhouette legible at small sizes. -->
+  <g id="logo-cabbage" stroke="#1D1D1F" stroke-width="10" stroke-linejoin="round">
+    <path fill="#4B9F5B" d="M507 391C435 375 350 330 355 253C421 218 493 260 520 337Z"/>
+    <path fill="#69B96F" d="M499 379C435 332 408 264 438 202C504 203 536 273 522 352Z"/>
+    <path fill="#8BCF8F" d="M512 378C481 309 487 235 543 184C601 231 586 309 535 370Z"/>
+    <path fill="#69B96F" d="M525 379C589 332 616 264 586 202C520 203 488 273 502 352Z"/>
+    <path fill="#4B9F5B" d="M517 391C589 375 674 330 669 253C603 218 531 260 504 337Z"/>
+    <path fill="#2F7D45" d="M512 399C458 373 427 337 426 291C473 292 506 322 526 367C548 322 581 292 628 291C627 337 596 373 542 399Z"/>
+  </g>
+
+  <path id="logo-body" fill="#1D1D1F" d="M250 355H774C812 355 841 386 836 424L783 790C778 823 750 848 716 848H308C274 848 246 823 241 790L188 424C183 386 212 355 250 355Z"/>
+
+  <!-- A shallow opening separates the cabbage from the bag without adding a second icon. -->
+  <path id="logo-opening" fill="none" stroke="#1D1D1F" stroke-width="18" stroke-linecap="round" d="M254 383C349 409 675 409 770 383"/>
+
+  <!-- The center cutout is both the cabbage heart and a compact conversation cue. -->
+  <path id="logo-heart" fill="#F5F5F7" d="M512 319C533 342 548 365 548 389C548 414 532 432 512 447C492 432 476 414 476 389C476 365 491 342 512 319Z"/>
+  <path id="logo-heart-tail" fill="#F5F5F7" d="M530 425L558 447L526 442Z"/>
+
+  <path id="logo-spark" fill="#0071E3" d="M716 222L730 263L771 277L730 291L716 332L702 291L661 277L702 263L716 222Z"/>
+</svg>

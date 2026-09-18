@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>个人中心 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="account-page">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><strong>个人中心</strong></div>
+
+  <section class="wrap account-overview">
+    <div class="account-user">
+      <div class="account-user__avatar">李</div>
+      <div class="account-user__copy">
+        <p class="account-user__hello">下午好，李同学</p>
+        <div class="account-user__meta"><span>普通会员</span><i></i><span>资料完整度 85%</span></div>
+      </div>
+      <a class="account-user__edit" href="privacy.html">编辑资料</a>
+    </div>
+    <div class="account-assets" aria-label="账户资产">
+      <a href="#" aria-disabled="true" title="规划中，未开放"><strong>规划中</strong><span>优惠券</span></a>
+      <a href="#" aria-disabled="true" title="规划中，未开放"><strong>规划中</strong><span>积分</span></a>
+      <a href="#" aria-disabled="true" title="规划中，未开放"><strong>规划中</strong><span>收藏商品</span></a>
+      <a href="sessions.html"><strong>3</strong><span>AI 会话记录</span></a>
+    </div>
+  </section>
+
+  <div class="wrap account-layout">
+    <aside class="account-sidebar">
+      <p class="account-nav__label">账户中心</p>
+      <nav class="account-nav" aria-label="账户导航">
+        <a class="active" href="account.html">账户首页</a>
+        <a href="orders.html">我的订单</a>
+        <a href="addresses.html">收货地址</a>
+        <a href="sessions.html">AI 会话记录</a>
+        <a href="orders.html">退款与售后</a>
+      </nav>
+      <p class="account-nav__label">账户设置</p>
+      <nav class="account-nav" aria-label="账户设置">
+        <a href="privacy.html">个人资料</a>
+        <a href="privacy.html">账号与安全</a>
+        <a href="privacy.html">隐私设置</a>
+      </nav>
+    </aside>
+
+    <div class="account-main">
+      <section class="account-block account-orders">
+        <div class="account-block__head">
+          <div><p class="micro">ORDERS</p><h1>我的订单</h1></div>
+          <a href="orders.html">全部订单 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="order-statuses">
+          <a href="orders.html">
+            <span class="order-statuses__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2l1.5 3h9L18 2M5 5h14l-1 16H6L5 5Z"/><path d="M9 9v2a3 3 0 0 0 6 0V9"/></svg><b>1</b></span>
+            <span>待付款</span>
+          </a>
+          <a href="orders.html">
+            <span class="order-statuses__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+            <span>待发货</span>
+          </a>
+          <a href="orders.html">
+            <span class="order-statuses__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg><b>2</b></span>
+            <span>待收货</span>
+          </a>
+          <a href="orders.html">
+            <span class="order-statuses__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></span>
+            <span>待评价</span>
+          </a>
+          <a href="orders.html">
+            <span class="order-statuses__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+            <span>退款 / 售后</span>
+          </a>
+        </div>
+        <div class="recent-order">
+          <img src="assets/products/headphones-silver.jpg" alt="静界 ANC 头戴式降噪耳机" />
+          <div class="recent-order__info">
+            <span class="caption">订单号 20260905182016</span>
+            <strong>静界 ANC 头戴式降噪耳机</strong>
+            <span class="caption">曜石黑 · 数量 1</span>
+          </div>
+          <div class="recent-order__status"><strong>运输中</strong><span>预计明天送达</span></div>
+          <div class="recent-order__price"><strong>¥1,099</strong><a class="btn btn--ghost btn--sm" href="orders.html">查看物流</a></div>
+        </div>
+      </section>
+
+      <div class="account-dashboard-grid">
+        <section class="account-block account-services">
+          <div class="account-block__head"><div><p class="micro">SERVICES</p><h2>常用服务</h2></div></div>
+          <div class="service-grid">
+            <a href="addresses.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg><span><strong>收货地址</strong><small>2 个地址</small></span></a>
+            <a href="sessions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z"/><path d="M9 10h6M9 14h4"/></svg><span><strong>AI 会话记录</strong><small>最近 3 次</small></span></a>
+            <a href="orders.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><strong>退款与售后</strong><small>1 单处理中</small></span></a>
+            <a href="privacy.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>账号与安全</strong><small>登录保护已开启</small></span></a>
+          </div>
+        </section>
+
+        <section class="account-block account-preference">
+          <div class="account-block__head"><div><p class="micro">GUIDE CONTEXT</p><h2>AI 导购偏好</h2></div><a href="assistant.html?mode=guide">去调整</a></div>
+          <div class="preference-tags"><span>通勤降噪</span><span>桌面办公</span><span>轻量出行</span></div>
+          <p>以上来自你在 AI 导购对话中的显式描述，仅用于本次导购上下文，不采集浏览行为。</p>
+          <a class="preference-cta" href="assistant.html?mode=guide">继续上次导购：通勤耳机 <span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+
+      <section class="account-block account-address">
+        <div class="account-block__head"><div><p class="micro">DELIVERY</p><h2>默认收货地址</h2></div><a href="addresses.html">管理地址 <span aria-hidden="true">→</span></a></div>
+        <div class="address-summary">
+          <div><strong>李同学&nbsp;&nbsp;138****8001</strong><p>湖北省 武汉市 洪山区 某某大学 学生公寓 5 栋 302</p></div>
+          <span class="tag tag--green">默认</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# Smart Mall Backend
+
+Backend framework for the RAG smart mall graduation project. The Maven project
+name is `smart-mall-backend`.
+
+## Modules
+
+- `smart-mall-app`: Spring Boot modular monolith shell.
+- `mall-ops-mcp`: independent read-only MCP server shell.
+- `deploy`: environment templates and deployment notes.
+
+The Day 01 baseline intentionally contains no business controllers, entities,
+repositories, MCP tools, or domain services. It establishes the modular
+boundaries, environment profiles, deny-by-default security, error envelope,
+trace IDs, and architecture tests needed before business work starts.
+
+## Prerequisites
+
+- Java 21 (the IntelliJ project SDK is the development source of truth)
+- IntelliJ bundled Maven 3.9.9 or Maven 3.9+
+
+## Verify
+
+```bash
+JAVA_HOME='/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home' \
+  '/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin/mvn' \
+  clean verify
+```
+
+## Run
+
+```bash
+mvn -pl smart-mall-app spring-boot:run -Dspring-boot.run.profiles=dev
+mvn -pl mall-ops-mcp spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Default ports:
+
+- Smart Mall application: `8080`
+- MCP server: `8081`
+
+Only shallow Actuator health/info is public. Both application shells deny all
+other requests, including MCP transports, until the corresponding authentication
+and authorization implementation is complete.
+
+## Profiles
+
+- `dev`: local IDE/Compose development with detailed health and project debug logs.
+- `test`: deterministic automated tests with no real external API calls.
+- `staging`: production-like non-production deployment with isolated credentials.
+- `prod`: production-safe logging and minimal management exposure.
+
+No profile is selected implicitly. IntelliJ run configurations or deployment
+commands must choose one explicitly.
+
+## Database migration staging
+
+Run `deploy/db-checks/preflight.sql` against a disposable MySQL 8.0.36-compatible
+database before applying a migration. `V1` is the 75-table structure baseline,
+`V2` is platform reference data, `V3` adds the nullable search result snapshot,
+The proposed `EXCHANGE` change is kept under `db/pending/` with a `BLOCKED_P1`
+name, so Flyway cannot execute it accidentally. The DB-08 business demo data
+remains a separate seed package and must never be loaded by the production
+profile.

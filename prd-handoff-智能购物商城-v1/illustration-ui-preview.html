@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4f1" />
+    <title>智购 · C 端 Editorial Commerce UI Preview</title>
+    <style>
+      :root {
+        --canvas: #f6f4f1;
+        --surface: #ffffff;
+        --surface-soft: #edf3f4;
+        --ink: #153d4b;
+        --ink-strong: #0f2f3a;
+        --ink-muted: #6c7d82;
+        --line: #d9e2e3;
+        --line-strong: #b7cacc;
+        --teal: #0f766e;
+        --teal-soft: #ccfbf1;
+        --orange: #c2410c;
+        --orange-soft: #ffedd5;
+        --green: #15803d;
+        --green-soft: #dcfce7;
+        --red: #b91c1c;
+        --red-soft: #fee2e2;
+        --shadow-sm: 0 8px 22px rgba(21, 61, 75, 0.06);
+        --shadow-lg: 0 24px 70px rgba(21, 61, 75, 0.14);
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --font-display: "Avenir Next", "Noto Sans SC", "Helvetica Neue", sans-serif;
+        --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--canvas);
+        color: var(--ink-strong);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+        outline: 3px solid rgba(15, 118, 110, 0.32);
+        outline-offset: 3px;
+      }
+      .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+      .shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
+      .sidebar {
+        position: sticky; top: 0; height: 100vh; padding: 26px 18px 20px;
+        display: flex; flex-direction: column; gap: 26px; background: var(--ink-strong); color: #e7f4f3;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; padding: 2px 10px; }
+      .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--teal); color: white; font-family: var(--font-display); font-weight: 800; letter-spacing: .04em; }
+      .brand strong { display: block; font-family: var(--font-display); font-size: 17px; letter-spacing: .02em; }
+      .brand small { color: #9bb4b8; font-size: 11px; }
+      .nav-group { display: grid; gap: 7px; }
+      .nav-label { padding: 0 10px 5px; color: #86a4aa; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+      .nav-item { border: 0; display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 11px; border-radius: 10px; color: #b9cccf; background: transparent; text-align: left; transition: background .18s ease, color .18s ease; }
+      .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+      .nav-item.active { background: #e8f5f3; color: var(--ink-strong); font-weight: 700; }
+      .nav-item .icon { width: 17px; height: 17px; }
+      .sidebar-foot { margin-top: auto; padding: 13px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; color: #a7bfc3; font-size: 12px; }
+      .sidebar-foot strong { color: #fff; display: block; margin-bottom: 3px; }
+
+      .main { min-width: 0; }
+      .topbar { height: 76px; padding: 0 clamp(20px, 4vw, 58px); display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); background: rgba(246,244,241,.92); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+      .crumb { color: var(--ink-muted); font-size: 12px; }
+      .crumb strong { color: var(--ink); }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .round-btn { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); transition: transform .18s ease, box-shadow .18s ease; }
+      .round-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+      .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--orange-soft); color: var(--orange); font-weight: 800; font-size: 12px; }
+
+      .content { width: min(1340px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 72px; }
+      .view { display: none; animation: reveal .25s ease both; }
+      .view.active { display: block; }
+      @keyframes reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+      .eyebrow { margin: 0 0 8px; color: var(--teal); font: 700 11px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { margin-bottom: 10px; font: 800 clamp(30px, 4vw, 58px)/1.04 var(--font-display); letter-spacing: -.025em; color: var(--ink-strong); }
+      h2 { margin-bottom: 8px; font: 800 25px/1.15 var(--font-display); letter-spacing: -.02em; }
+      h3 { margin-bottom: 7px; font: 750 17px/1.25 var(--font-display); }
+      .muted { color: var(--ink-muted); }
+      .tiny { font-size: 12px; }
+
+      .hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(430px, 1.1fr); align-items: stretch; gap: 22px; margin-bottom: 26px; }
+      .hero-copy { min-height: 490px; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+      .hero-copy .lead { max-width: 470px; margin-bottom: 26px; color: var(--ink-muted); font-size: 17px; }
+      .search-row { display: flex; gap: 10px; max-width: 560px; }
+      .search-field { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--canvas); color: var(--ink-strong); }
+      .search-field::placeholder { color: #8b9a9e; }
+      .btn { min-height: 44px; border: 1px solid transparent; border-radius: 10px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-strong); font-weight: 750; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+      .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+      .btn-primary { background: var(--ink-strong); color: #fff; }
+      .btn-ai { background: var(--teal-soft); color: var(--teal); }
+      .btn-action { background: var(--orange); color: #fff; }
+      .btn-ghost { background: var(--surface); border-color: var(--line); }
+      .hero-notes { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 26px; color: var(--ink-muted); font-size: 12px; }
+      .hero-notes span { display: inline-flex; align-items: center; gap: 7px; }
+      .hero-notes i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+      .hero-art { position: relative; min-height: 490px; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); background: #e9f1f2; }
+      .hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(232,241,244,.05), rgba(232,241,244,.42)); pointer-events: none; }
+      .hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; display: block; }
+
+      .signal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 46px; }
+      .signal { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.62); }
+      .signal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+      .signal-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--teal); background: var(--teal-soft); }
+      .signal strong { font: 750 16px var(--font-display); }
+      .signal p { margin: 0; color: var(--ink-muted); font-size: 12px; }
+
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+      .section-head p { margin: 0; color: var(--ink-muted); }
+      .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      .product { min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); transition: transform .18s ease, box-shadow .18s ease; }
+      .product:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+      .product-media { height: 208px; display: grid; place-items: center; background: var(--surface-soft); overflow: hidden; }
+      .product-media img { width: 100%; height: 100%; object-fit: cover; }
+      .product-art { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .product-art::before, .product-art::after { content: ""; position: absolute; display: block; }
+      .product-art span { position: absolute; left: 16px; bottom: 14px; z-index: 2; color: rgba(255,255,255,.84); font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+      .art-headphones { background: linear-gradient(145deg, #173e4a 0%, #275d68 58%, #77b8ae 100%); }
+      .art-headphones::before { width: 118px; height: 118px; left: 50%; top: 45%; transform: translate(-50%,-50%); border: 13px solid #f3d4ae; border-bottom-color: transparent; border-radius: 50%; box-shadow: 0 0 0 10px rgba(243,212,174,.12); }
+      .art-headphones::after { width: 24px; height: 54px; left: calc(50% - 61px); top: 46%; border-radius: 12px; background: #f3d4ae; box-shadow: 98px 0 0 #f3d4ae; }
+      .art-shoes { background: linear-gradient(145deg, #f1e5d8 0%, #e6b598 52%, #bd6a4e 100%); }
+      .art-shoes::before { width: 170px; height: 62px; left: 50%; top: 53%; transform: translate(-50%,-50%) rotate(-12deg); border-radius: 42px 52px 22px 22px; background: #fffaf5; box-shadow: inset -18px -13px 0 #e9b49a, 0 13px 0 rgba(126,59,42,.15); }
+      .art-shoes::after { width: 120px; height: 8px; left: 50%; top: 55%; transform: translateX(-50%) rotate(-12deg); border-radius: 9px; background: repeating-linear-gradient(90deg,#c2410c 0 14px,transparent 14px 23px); }
+      .art-lamp { background: linear-gradient(145deg, #f5eee0 0%, #d8e5df 58%, #7ca8a2 100%); }
+      .art-lamp::before { width: 88px; height: 44px; left: 50%; top: 35%; transform: translateX(-50%); border-radius: 48px 48px 12px 12px; background: #f7c878; box-shadow: 0 0 34px rgba(255,200,120,.68); }
+      .art-lamp::after { width: 10px; height: 78px; left: calc(50% - 5px); top: 49%; border-radius: 8px; background: #28515b; box-shadow: 0 72px 0 16px #28515b; }
+      .art-sunglasses { background: linear-gradient(145deg, #e6edf0 0%, #abc7c8 46%, #536f75 100%); }
+      .art-sunglasses::before { width: 70px; height: 48px; left: calc(50% - 72px); top: 43%; border: 9px solid #163c48; border-radius: 19px 19px 28px 28px; transform: rotate(-8deg); box-shadow: 73px 8px 0 -1px #163c48, 73px 8px 0 8px transparent; }
+      .art-sunglasses::after { width: 56px; height: 8px; left: 50%; top: 46%; transform: translateX(-50%) rotate(3deg); border-radius: 8px; background: #163c48; }
+      .product-body { padding: 15px; }
+      .product-body h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .product-meta { display: flex; align-items: end; justify-content: space-between; gap: 10px; }
+      .price { color: var(--orange); font: 800 20px var(--font-display); }
+      .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); font-size: 11px; }
+
+      .page-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+      .page-title h1 { font-size: clamp(32px, 4vw, 48px); }
+      .page-title p { margin: 0; max-width: 520px; color: var(--ink-muted); }
+      .layout-2 { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+      .panel { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+      .panel-pad { padding: 22px; }
+      .filter-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.6); }
+      .filter-chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-muted); font-size: 12px; }
+      .filter-chip.active { color: var(--teal); border-color: rgba(15,118,110,.4); background: var(--teal-soft); font-weight: 700; }
+      .empty-wrap { min-height: 500px; display: grid; place-items: center; padding: 24px; text-align: center; }
+      .empty-wrap img { display: block; width: min(310px, 70%); aspect-ratio: 3 / 2; object-fit: contain; margin: 0 auto 12px; border-radius: 16px; }
+      .empty-wrap h2 { margin-bottom: 6px; }
+      .empty-wrap p { max-width: 370px; margin: 0 auto 18px; color: var(--ink-muted); }
+      .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+      .cart-line { display: grid; grid-template-columns: 92px minmax(0,1fr) auto auto; gap: 16px; align-items: center; padding: 17px 20px; border-top: 1px solid var(--line); }
+      .cart-line:first-child { border-top: 0; }
+      .cart-thumb { width: 92px; height: 92px; overflow: hidden; border-radius: 12px; background: var(--surface-soft); }
+      .cart-thumb .product-art span { display: none; }
+      .cart-line h3 { margin-bottom: 4px; }
+      .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+      .qty button { width: 30px; height: 30px; border: 0; background: var(--surface-soft); color: var(--ink); }
+      .qty span { width: 28px; text-align: center; font-weight: 700; font-size: 12px; }
+      .summary { position: sticky; top: 98px; }
+      .summary .row { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; color: var(--ink-muted); }
+      .summary .total { display: flex; justify-content: space-between; align-items: baseline; margin: 20px 0 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .summary .total strong { color: var(--orange); font: 800 28px var(--font-display); }
+      .summary .btn { width: 100%; }
+
+      .status-switch { display: inline-flex; padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+      .status-switch button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-muted); font-size: 12px; }
+      .status-switch button.active { background: var(--ink-strong); color: white; font-weight: 700; }
+      .payment-stage { display: grid; place-items: center; min-height: 560px; padding: 30px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); text-align: center; }
+      .payment-stage img { width: min(330px, 80%); aspect-ratio: 3 / 2; object-fit: contain; margin-bottom: 8px; border-radius: 18px; }
+      .payment-stage h2 { margin-bottom: 5px; }
+      .payment-stage p { max-width: 410px; margin: 0 auto 20px; color: var(--ink-muted); }
+      .payment-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+      .status-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+      .status-pill.processing { color: var(--teal); background: var(--teal-soft); }
+      .status-pill.success { color: var(--green); background: var(--green-soft); }
+      .status-pill.failed { color: var(--red); background: var(--red-soft); }
+
+      .order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+      .timeline { display: grid; gap: 0; }
+      .timeline-item { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 13px; position: relative; padding-bottom: 23px; }
+      .timeline-item:last-child { padding-bottom: 0; }
+      .timeline-item::before { content: ""; position: absolute; left: 10px; top: 19px; bottom: 0; width: 1px; background: var(--line-strong); }
+      .timeline-item:last-child::before { display: none; }
+      .timeline-dot { position: relative; z-index: 1; width: 21px; height: 21px; border: 4px solid var(--surface); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+      .timeline-item.pending .timeline-dot { background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong); }
+      .timeline-item h3 { margin: 0 0 2px; }
+      .timeline-item p { margin: 0; color: var(--ink-muted); font-size: 12px; }
+      .logistics-art { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 14px; background: var(--surface-soft); }
+      .fact-list { display: grid; gap: 12px; margin: 0; }
+      .fact { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+      .fact:last-child { border-bottom: 0; padding-bottom: 0; }
+      .fact dt { color: var(--ink-muted); }
+      .fact dd { margin: 0; font-weight: 700; text-align: right; }
+
+      .ai-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 650px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
+      .ai-side { padding: 23px; background: var(--ink-strong); color: #e7f4f3; }
+      .ai-side h2 { color: white; font-size: 21px; }
+      .ai-side p { color: #9bb4b8; font-size: 12px; }
+      .ai-art { width: 100%; aspect-ratio: 3 / 2; margin: 10px 0 22px; object-fit: contain; border-radius: 14px; background: rgba(255,255,255,.95); }
+      .suggestions { display: grid; gap: 8px; margin-top: 17px; }
+      .suggestion { padding: 10px 11px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: rgba(255,255,255,.04); color: #d3e2e4; text-align: left; font-size: 12px; }
+      .suggestion:hover { background: rgba(255,255,255,.1); }
+      .ai-main { min-width: 0; display: flex; flex-direction: column; }
+      .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 20px 23px; border-bottom: 1px solid var(--line); }
+      .ai-head h2 { margin: 0; }
+      .conversation { flex: 1; padding: 26px; background: #fbfcfb; }
+      .welcome-card { max-width: 620px; margin: 0 auto 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+      .welcome-card .mini { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--teal); font-size: 12px; font-weight: 800; }
+      .message { max-width: 620px; display: flex; gap: 10px; margin: 0 auto 14px; }
+      .message.user { justify-content: flex-end; }
+      .message-bubble { max-width: min(78%, 520px); padding: 12px 15px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+      .message.user .message-bubble { background: var(--ink-strong); color: white; border-color: var(--ink-strong); }
+      .citation { margin-top: 9px; padding: 9px 11px; border-left: 3px solid var(--teal); border-radius: 8px; background: var(--teal-soft); color: var(--teal); font-size: 11px; }
+      .refusal-card { max-width: 620px; margin: 16px auto; padding: 15px; border: 1px solid rgba(185,28,28,.22); border-left: 4px solid var(--red); border-radius: 13px; background: #fff7f7; }
+      .refusal-card img { width: 180px; display: block; margin: 0 auto 8px; aspect-ratio: 3 / 2; object-fit: contain; }
+      .refusal-card strong { display: block; margin-bottom: 4px; }
+      .refusal-card p { margin: 0; color: var(--ink-muted); font-size: 13px; }
+      .composer { display: flex; gap: 10px; padding: 17px 22px; border-top: 1px solid var(--line); background: var(--surface); }
+      .composer input { flex: 1; min-width: 0; height: 44px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 10px; }
+
+      .resource-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 28px; padding: 13px 15px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--ink-muted); font-size: 12px; }
+      .resource-note .icon { color: var(--orange); margin-top: 2px; }
+
+      @media (max-width: 1120px) {
+        .shell { grid-template-columns: 76px minmax(0,1fr); }
+        .sidebar { padding: 22px 12px; align-items: center; }
+        .brand { padding: 0; }
+        .brand > div, .nav-label, .nav-item span, .sidebar-foot { display: none; }
+        .nav-item { width: 48px; justify-content: center; padding: 0; }
+        .hero-grid { grid-template-columns: 1fr; }
+        .hero-art { min-height: 390px; }
+        .product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      }
+      @media (max-width: 760px) {
+        .shell { display: block; }
+        .sidebar { position: fixed; inset: auto 0 0; z-index: 20; width: 100%; height: 68px; padding: 8px 10px; flex-direction: row; justify-content: space-around; border-top: 1px solid rgba(255,255,255,.12); }
+        .brand, .nav-label, .sidebar-foot { display: none; }
+        .nav-group { display: flex; gap: 4px; }
+        .nav-item { width: 49px; height: 49px; }
+        .nav-item.active { background: rgba(232,245,243,.15); color: #d9f8f2; }
+        .topbar { height: 64px; padding: 0 18px; }
+        .content { width: min(100% - 28px, 620px); padding: 28px 0 100px; }
+        .hero-copy { min-height: 0; padding: 28px 22px; }
+        h1 { font-size: 37px; }
+        .hero-art { min-height: 270px; }
+        .signal-grid { grid-template-columns: 1fr; }
+        .product-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .product-media { height: 150px; }
+        .product-body { padding: 11px; }
+        .product-body h3 { font-size: 14px; }
+        .price { font-size: 17px; }
+        .layout-2, .cart-layout, .order-layout { grid-template-columns: 1fr; }
+        .summary { position: static; }
+        .cart-line { grid-template-columns: 68px minmax(0,1fr) auto; gap: 11px; padding: 14px 12px; }
+        .cart-thumb { width: 68px; height: 68px; }
+        .cart-line .qty { grid-column: 2; }
+        .cart-line > strong { grid-column: 3; grid-row: 1 / span 2; }
+        .page-title { display: block; }
+        .page-title p { margin-top: 10px; }
+        .ai-layout { grid-template-columns: 1fr; }
+        .ai-side { padding: 18px; }
+        .ai-art { width: 220px; margin: 8px auto 15px; }
+        .suggestions { display: none; }
+        .ai-head { padding: 16px; }
+        .conversation { padding: 17px 12px; }
+        .composer { padding: 12px; }
+        .composer .btn span { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+
+      /* Editorial Commerce refinement — replaces dashboard-like chrome with a storefront rhythm. */
+      :root {
+        --canvas: #f1eee8;
+        --surface: #fffdf9;
+        --surface-soft: #e8e4dc;
+        --ink: #173f3b;
+        --ink-strong: #10332f;
+        --ink-muted: #71807b;
+        --line: #d9d6ce;
+        --line-strong: #b8c3bc;
+        --teal: #1e7f6e;
+        --teal-soft: #d9eee7;
+        --orange: #c95d32;
+        --orange-soft: #f7dfcf;
+        --shadow-sm: 0 4px 18px rgba(31, 45, 40, .06);
+        --shadow-lg: 0 24px 70px rgba(31, 45, 40, .14);
+        --radius-sm: 7px;
+        --radius-md: 15px;
+        --radius-lg: 27px;
+        --font-display: "Iowan Old Style", "Songti SC", Georgia, serif;
+        --font-body: Inter, "Helvetica Neue", "PingFang SC", sans-serif;
+      }
+      body { background: var(--canvas); color: var(--ink-strong); font-size: 15px; }
+      .shell { display: block; min-height: 100vh; }
+      .sidebar { position: sticky; top: 0; z-index: 30; height: 78px; padding: 0 clamp(20px, 5vw, 70px); display: flex; flex-direction: row; align-items: center; gap: clamp(24px, 5vw, 74px); background: rgba(241,238,232,.94); color: var(--ink-strong); border-bottom: 1px solid rgba(23,63,59,.12); backdrop-filter: blur(16px); }
+      .brand { padding: 0; flex: 0 0 auto; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 50%; background: var(--ink-strong); color: #f4eee2; font-family: var(--font-display); font-size: 17px; }
+      .brand strong { font-family: var(--font-body); font-size: 14px; letter-spacing: .04em; }
+      .brand small { color: var(--ink-muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+      .nav-group { display: flex; align-items: center; gap: 3px; }
+      .nav-label { display: none; }
+      .nav-item { min-height: 39px; padding: 0 13px; border-radius: 999px; color: var(--ink-muted); }
+      .nav-item .icon { display: none; }
+      .nav-item:hover { background: rgba(30,127,110,.09); color: var(--ink); }
+      .nav-item.active { background: var(--ink-strong); color: #fff; font-weight: 650; }
+      .sidebar-foot { display: none; }
+      .main { min-width: 0; }
+      .topbar { height: 54px; padding: 0 clamp(20px, 5vw, 70px); border-bottom: 0; background: transparent; position: static; }
+      .crumb { font-size: 11px; letter-spacing: .03em; }
+      .top-actions { gap: 8px; }
+      .round-btn { width: 36px; height: 36px; background: transparent; border-color: transparent; }
+      .avatar { width: 30px; height: 30px; background: var(--orange-soft); }
+      .content { width: min(1260px, calc(100% - 48px)); padding: 18px 0 90px; }
+      .hero-grid { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 0; margin-bottom: 32px; }
+      .hero-copy { min-height: 540px; padding: clamp(34px, 5vw, 72px); border: 0; border-radius: var(--radius-lg) 0 0 var(--radius-lg); background: var(--ink-strong); box-shadow: none; position: relative; overflow: hidden; }
+      .hero-copy::after { content: ""; position: absolute; width: 280px; height: 280px; right: -150px; bottom: -160px; border: 1px solid rgba(217,238,231,.25); border-radius: 50%; box-shadow: 0 0 0 22px rgba(217,238,231,.05), 0 0 0 44px rgba(217,238,231,.04); }
+      .hero-copy .eyebrow { color: #9cddd0; }
+      .hero-copy h1 { max-width: 530px; margin-bottom: 20px; color: #fbf7ef; font-size: clamp(39px, 5vw, 69px); line-height: .98; letter-spacing: -.045em; }
+      .hero-copy .lead { max-width: 430px; color: #b9cbc4; font-size: 15px; line-height: 1.75; }
+      .search-row { max-width: 540px; margin-top: 3px; }
+      .search-field { height: 54px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; padding-left: 20px; }
+      .search-field::placeholder { color: #b9cbc4; }
+      .search-row .btn-primary { min-width: 92px; border-radius: 999px; background: #f5c98f; color: #163b37; }
+      .hero-notes { position: relative; z-index: 1; color: #c1d0cb; gap: 8px 15px; }
+      .hero-notes i { background: #9cddd0; }
+      .hero-art { min-height: 540px; border: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: #d8e6df; }
+      .hero-art::after { background: linear-gradient(90deg, rgba(216,230,223,.02), rgba(216,230,223,.1)); }
+      .hero-art img { object-position: 60% center; }
+      .signal-grid { grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; margin-bottom: 64px; }
+      .signal { min-height: 132px; padding: 21px 22px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+      .signal:first-child { background: #d9eee7; }
+      .signal-top { margin-bottom: 23px; }
+      .signal strong { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+      .signal-icon { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.72); }
+      .section-head { align-items: end; margin-bottom: 20px; }
+      .section-head h2 { font-size: 35px; letter-spacing: -.045em; }
+      .section-head .eyebrow { margin-bottom: 10px; }
+      .section-head .btn { border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; padding: 0 0 4px; min-height: 32px; background: transparent; }
+      .product-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 15px; }
+      .product { border: 0; border-radius: var(--radius-md); background: transparent; box-shadow: none; overflow: visible; }
+      .product:hover { transform: none; box-shadow: none; }
+      .product-media { height: 270px; border-radius: var(--radius-md); background: var(--surface-soft); box-shadow: var(--shadow-sm); }
+      .product-art { transition: transform .35s ease; }
+      .product:hover .product-art { transform: scale(1.035); }
+      .product-body { padding: 15px 2px 0; }
+      .product-body .tag { background: transparent; padding: 0; color: var(--teal); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+      .product-body h3 { margin: 7px 0 11px; font-family: var(--font-display); font-size: 21px; letter-spacing: -.02em; }
+      .product-meta { align-items: center; }
+      .price { font-family: var(--font-body); font-size: 17px; color: var(--ink-strong); }
+      .product-meta .btn-action { min-height: 35px; padding: 0 12px; border-radius: 999px; background: var(--ink-strong); font-size: 12px; }
+      .resource-note { margin-top: 34px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 13px 0; }
+      .page-title h1 { font-family: var(--font-display); font-size: clamp(42px, 6vw, 72px); letter-spacing: -.05em; }
+      .panel { border: 0; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+      .filter-bar { border: 0; background: var(--surface); box-shadow: var(--shadow-sm); }
+      .empty-wrap { background: var(--surface); }
+      .status-switch { border: 0; background: var(--surface); box-shadow: var(--shadow-sm); }
+      .payment-stage { border: 0; background: var(--surface); box-shadow: var(--shadow-sm); }
+      .ai-layout { border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+      .ai-side { background: var(--ink-strong); }
+      @media (max-width: 1120px) {
+        .sidebar { gap: 20px; padding: 0 22px; }
+        .nav-item { padding: 0 10px; }
+        .hero-grid { grid-template-columns: 1fr; }
+        .hero-copy { border-radius: var(--radius-lg) var(--radius-lg) 0 0; min-height: 460px; }
+        .hero-art { border-radius: 0 0 var(--radius-lg) var(--radius-lg); min-height: 380px; }
+        .product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      }
+      @media (max-width: 760px) {
+        .sidebar { position: fixed; inset: auto 0 0; height: 67px; padding: 8px 9px; background: rgba(16,51,47,.97); border-top: 0; }
+        .brand { display: none; }
+        .nav-group { gap: 2px; }
+        .nav-item { width: 54px; height: 50px; min-height: 50px; padding: 0; justify-content: center; color: #aac2bc; font-size: 10px; }
+        .nav-item .icon { display: block; width: 18px; height: 18px; margin-bottom: 2px; }
+        .nav-item span { display: block; }
+        .nav-item.active { background: rgba(255,255,255,.12); color: #fff; }
+        .content { width: min(100% - 28px, 620px); padding-top: 7px; }
+        .topbar { height: 52px; padding: 0 14px; }
+        .hero-copy { min-height: 470px; padding: 33px 23px; }
+        .hero-copy h1 { font-size: 42px; }
+        .hero-art { min-height: 265px; }
+        .signal-grid { grid-template-columns: 1fr; gap: 9px; margin-bottom: 47px; }
+        .signal { min-height: 0; }
+        .product-media { height: 200px; }
+        .product-body h3 { font-size: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="sr-only" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.5L20 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.8-3.3 3.1-5 7-5s6.2 1.7 7 5"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Z"/><path d="m11 13 10-10"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    </svg>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="C 端页面导航">
+        <div class="brand"><div class="brand-mark">智</div><div><strong>智购商城</strong><small>Editorial Commerce UI</small></div></div>
+        <div class="nav-group">
+          <div class="nav-label">Browse</div>
+          <button class="nav-item active" data-view="home"><svg class="icon"><use href="#i-home"/></svg><span>首页发现</span></button>
+          <button class="nav-item" data-view="search"><svg class="icon"><use href="#i-search"/></svg><span>搜索空态</span></button>
+          <button class="nav-item" data-view="cart"><svg class="icon"><use href="#i-cart"/></svg><span>购物车</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Commerce</div>
+          <button class="nav-item" data-view="payment"><svg class="icon"><use href="#i-card"/></svg><span>支付结果</span></button>
+          <button class="nav-item" data-view="orders"><svg class="icon"><use href="#i-box"/></svg><span>订单物流</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Assistant</div>
+          <button class="nav-item" data-view="assistant"><svg class="icon"><use href="#i-spark"/></svg><span>AI 助手</span></button>
+        </div>
+        <div class="sidebar-foot"><strong>高保真插画预览</strong>本页使用本地 SVG 候选和项目原创插画，状态文案由 UI 层渲染。</div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar"><div class="crumb">智购 / <strong id="crumbLabel">首页发现</strong></div><div class="top-actions"><button class="round-btn" aria-label="打开通知"><svg class="icon"><use href="#i-info"/></svg></button><div class="avatar" aria-label="当前用户">林</div></div></header>
+
+        <div class="content">
+          <section class="view active" id="home">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                <p class="eyebrow">Editorial Commerce / 01</p>
+                <h1>先把问题问清楚，<br />再把合适的带回家。</h1>
+                <p class="lead">从真实商品资料出发，搜索、AI 建议和结算事实分层呈现，让每一步都更容易判断。</p>
+                <div class="search-row"><label class="sr-only" for="heroSearch">搜索商品或询问 AI</label><input id="heroSearch" class="search-field" placeholder="输入关键词，或直接问 AI" /><button class="btn btn-primary" data-go="search"><svg class="icon"><use href="#i-search"/></svg><span>搜索</span></button></div>
+                <div class="hero-notes"><span><i></i>资料可追溯</span><span><i></i>回答有来源</span><span><i></i>价格以结算为准</span></div>
+              </div>
+              <div class="hero-art"><img src="../mall-web/src/assets/illustrations/ill-hero-smart-shopping.svg" alt="商品发现、知识卡片与智能连接线组成的购物场景" /></div>
+            </div>
+            <div class="signal-grid">
+              <article class="signal"><div class="signal-top"><strong>搜索不只返回结果</strong><span class="signal-icon"><svg class="icon"><use href="#i-search"/></svg></span></div><p>解释匹配原因，筛选条件始终可见。</p></article>
+              <article class="signal"><div class="signal-top"><strong>AI 回答带来源</strong><span class="signal-icon"><svg class="icon"><use href="#i-spark"/></svg></span></div><p>知识引用、实时事实和推荐候选分层。</p></article>
+              <article class="signal"><div class="signal-top"><strong>价格以结算为准</strong><span class="signal-icon"><svg class="icon"><use href="#i-card"/></svg></span></div><p>金额和库存由服务端在下单前确认。</p></article>
+            </div>
+            <div class="section-head"><div><p class="eyebrow">Curated signal</p><h2>今天值得看</h2></div><button class="btn btn-ghost" data-go="search">查看全部 <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+            <div class="product-grid">
+              <article class="product"><div class="product-media"><div class="product-art art-headphones" role="img" aria-label="深色无线降噪耳机"><span>commute / audio</span></div></div><div class="product-body"><span class="tag">通勤音频</span><h3>智听 Pro 降噪耳机</h3><div class="product-meta"><span class="price">¥899</span><button class="btn btn-action" data-add="智听 Pro">加入购物车</button></div></div></article>
+              <article class="product"><div class="product-media"><div class="product-art art-shoes" role="img" aria-label="白色与橙色运动鞋"><span>move / light</span></div></div><div class="product-body"><span class="tag">轻运动</span><h3>城市缓震跑鞋</h3><div class="product-meta"><span class="price">¥429</span><button class="btn btn-action" data-add="城市缓震跑鞋">加入购物车</button></div></div></article>
+              <article class="product"><div class="product-media"><div class="product-art art-lamp" role="img" aria-label="暖光桌面台灯"><span>work / glow</span></div></div><div class="product-body"><span class="tag">居家工作</span><h3>微光桌面台灯</h3><div class="product-meta"><span class="price">¥289</span><button class="btn btn-action" data-add="微光桌面台灯">加入购物车</button></div></div></article>
+              <article class="product"><div class="product-media"><div class="product-art art-sunglasses" role="img" aria-label="黑色太阳镜"><span>weekend / shade</span></div></div><div class="product-body"><span class="tag">周末出行</span><h3>镜面偏光太阳镜</h3><div class="product-meta"><span class="price">¥319</span><button class="btn btn-action" data-add="镜面偏光太阳镜">加入购物车</button></div></div></article>
+            </div>
+            <div class="resource-note"><svg class="icon"><use href="#i-info"/></svg><span>商品媒体仅作为 UI 示意，正式交付需要替换为已登记来源的真实商品图；本地插画候选不会伪装成商品主图。</span></div>
+          </section>
+
+          <section class="view" id="search">
+            <div class="page-title"><div><p class="eyebrow">Catalog / Empty result</p><h1>搜索无结果</h1></div><p>保留一个主要隐喻：放大镜检查空的商品展示台。恢复动作始终和说明一起出现。</p></div>
+            <div class="filter-bar"><strong class="tiny">智能匹配</strong><button class="filter-chip active">“露营耳机”</button><button class="filter-chip">全部分类</button><button class="filter-chip">相关度</button><span class="muted tiny" style="margin-left:auto">0 件结果</span></div>
+            <div class="panel empty-wrap"><div><img src="illustration-resource-candidates/storyset/no-data.svg" alt="空文件夹与未找到资料的插画" /><h2>没有找到相关商品</h2><p>可以缩短关键词、清除筛选，或从热门分类重新开始。</p><button class="btn btn-primary" data-go="home">返回首页发现</button><button class="btn btn-ghost" data-go="assistant">问 AI 重新描述需求</button></div></div>
+          </section>
+
+          <section class="view" id="cart">
+            <div class="page-title"><div><p class="eyebrow">Commerce / Cart</p><h1>购物车</h1></div><p>购物车只呈现当前选择和估算金额，成交事实留到结算页确认。</p></div>
+            <div class="cart-layout"><div class="panel"><div class="cart-line"><div class="cart-thumb"><div class="product-art art-headphones" role="img" aria-label="智听 Pro 降噪耳机"></div></div><div><h3>智听 Pro 降噪耳机</h3><p class="muted tiny">曜石黑 · 标准版</p><div class="qty"><button aria-label="减少数量">−</button><span>1</span><button aria-label="增加数量">+</button></div></div><span class="tag">可售</span><strong class="price">¥899</strong></div><div class="cart-line"><div class="cart-thumb"><div class="product-art art-lamp" role="img" aria-label="微光桌面台灯"></div></div><div><h3>微光桌面台灯</h3><p class="muted tiny">暖白光 · 标准版</p><div class="qty"><button aria-label="减少数量">−</button><span>1</span><button aria-label="增加数量">+</button></div></div><span class="tag">可售</span><strong class="price">¥289</strong></div></div><aside class="panel panel-pad summary"><p class="eyebrow">Order estimate</p><h2>订单预估</h2><div class="row"><span>商品金额</span><strong>¥1,188</strong></div><div class="row"><span>运费</span><strong>¥0</strong></div><div class="total"><span>预估应付</span><strong>¥1,188</strong></div><p class="muted tiny">以下单页服务端重算为准。</p><button class="btn btn-action" data-go="payment">去结算 <svg class="icon"><use href="#i-arrow"/></svg></button></aside></div>
+          </section>
+
+          <section class="view" id="payment">
+            <div class="page-title"><div><p class="eyebrow">Commerce / Payment result</p><h1>支付结果</h1></div><div class="status-switch" role="tablist" aria-label="支付状态切换"><button class="active" data-payment="processing">处理中</button><button data-payment="success">成功</button><button data-payment="failed">失败</button></div></div>
+            <div class="payment-stage"><div id="paymentProcessing"><img src="../mall-web/src/assets/illustrations/ill-payment-processing.svg" alt="支付凭证与等待时钟" /><span class="status-pill processing">支付处理中</span><h2>正在确认支付状态</h2><p>支付结果还在返回中，请稍候刷新。订单不会因重复回调而重复扣款。</p><div class="payment-actions"><button class="btn btn-primary">刷新状态</button><button class="btn btn-ghost" data-go="orders">查看订单</button></div></div><div id="paymentSuccess" hidden><img src="../mall-web/src/assets/illustrations/ill-payment-result.svg" alt="支付凭证与绿色确认标记" /><span class="status-pill success">支付成功</span><h2>订单已经确认</h2><p>支付状态已落库，接下来可以在订单详情查看履约进度。</p><div class="payment-actions"><button class="btn btn-primary" data-go="orders">查看订单</button><button class="btn btn-ghost" data-go="home">继续购物</button></div></div><div id="paymentFailed" hidden><img src="../mall-web/src/assets/illustrations/ill-payment-failed.svg" alt="支付凭证与返回路径" /><span class="status-pill failed">支付失败</span><h2>这次没有完成支付</h2><p>订单仍然保留，你可以重新发起支付，也可以先回到购物车调整商品。</p><div class="payment-actions"><button class="btn btn-action" data-payment="processing">重新发起</button><button class="btn btn-ghost" data-go="cart">返回购物车</button></div></div></div>
+          </section>
+
+          <section class="view" id="orders">
+            <div class="page-title"><div><p class="eyebrow">Commerce / Fulfillment</p><h1>订单详情</h1></div><p>订单状态、真实字段和物流轨迹是主层级；插图只承担暂无物流的辅助说明。</p></div>
+            <div class="order-layout"><div class="panel panel-pad"><div style="display:flex;justify-content:space-between;gap:14px;align-items:start;margin-bottom:28px"><div><span class="status-pill processing">拣货中</span><h2 style="margin-top:10px">订单正在准备出库</h2><p class="muted tiny">订单号 ZG202609050018 · 2026-09-05 09:28</p></div><button class="btn btn-ghost" data-go="assistant">用 AI 查状态</button></div><div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><div><h3>订单已支付</h3><p>09:28 · 支付服务</p></div></div><div class="timeline-item"><div class="timeline-dot"></div><div><h3>仓库已接单</h3><p>09:31 · 上海一号仓</p></div></div><div class="timeline-item pending"><div class="timeline-dot"></div><div><h3>等待出库</h3><p>物流单号将在包裹交接后生成</p></div></div></div></div><aside class="panel panel-pad"><p class="eyebrow">Shipment</p><h2>暂无物流更新</h2><img class="logistics-art" src="illustration-resource-candidates/storyset/logistics.svg" alt="包裹与运输设备，表达物流信息尚未更新" /><p class="muted tiny" style="margin:12px 0 0">包裹发出后，物流轨迹会显示在这里。</p><dl class="fact-list" style="margin-top:18px"><div class="fact"><dt>收货人</dt><dd>林同学 138****8264</dd></div><div class="fact"><dt>收货地址</dt><dd>上海市杨浦区 · 已确认</dd></div><div class="fact"><dt>商品件数</dt><dd>2 件</dd></div></dl></aside></div>
+          </section>
+
+          <section class="view" id="assistant">
+            <div class="page-title"><div><p class="eyebrow">Assistant / Evidence-first</p><h1>AI 购物助手</h1></div><p>非拟人化节点表达理解与检索，回答、知识引用、实时事实和恢复路径各自独立。</p></div>
+            <div class="ai-layout"><aside class="ai-side"><p class="eyebrow" style="color:#8fe6d7">C11 · AI assistant</p><h2>有来源的购物建议</h2><p>先检索商品资料，再回答。无法确认时会明确说明。</p><img class="ai-art" src="../mall-web/src/assets/illustrations/ill-ai-assistant.svg" alt="智能节点连接对话、商品与知识引用" /><div class="suggestions"><button class="suggestion" data-fill="通勤降噪耳机怎么选？">通勤降噪耳机怎么选？</button><button class="suggestion" data-fill="智听 Pro 能同时连两台设备吗？">智听 Pro 能同时连两台设备吗？</button><button class="suggestion" data-fill="现在有库存吗？">现在有库存吗？</button></div></aside><section class="ai-main"><header class="ai-head"><h2>购物顾问</h2><span class="status-pill processing">检索已就绪</span></header><div class="conversation"><div class="welcome-card"><div class="mini"><svg class="icon"><use href="#i-spark"/></svg>智购 AI · 有来源的答案</div><strong>告诉我你在什么场景下使用，我会把需求拆成可比较的商品条件。</strong><div class="citation">引用 · 商品说明书 / 售后政策 / 实时库存</div></div><div class="message user"><div class="message-bubble">我想找一副适合通勤、佩戴舒服的降噪耳机。</div></div><div class="message"><div class="message-bubble">可以先比较佩戴重量、通透模式和续航。智听 Pro 的商品资料显示它支持环境声模式，适合在通勤中快速感知周围声音。<div class="citation">知识引用 · 智听 Pro 产品说明书 §2.1 · 匹配度 0.94</div></div></div><div class="refusal-card"><img src="../mall-web/src/assets/illustrations/ill-ai-no-evidence.svg" alt="空白知识文档与暂停生成标记" /><strong>没有可信依据时，我不会猜测。</strong><p>库存、金额和订单状态需要进入对应页面重新确认。</p></div></div><form class="composer" id="composer"><label class="sr-only" for="aiInput">输入购物问题</label><input id="aiInput" placeholder="问商品规格、使用方法或售后政策" /><button class="btn btn-ai" type="submit"><svg class="icon"><use href="#i-send"/></svg><span>发送</span></button></form></section></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const labels = { home: '首页发现', search: '搜索空态', cart: '购物车', payment: '支付结果', orders: '订单物流', assistant: 'AI 助手' };
+      const views = [...document.querySelectorAll('.view')];
+      const nav = [...document.querySelectorAll('.nav-item')];
+      const crumb = document.getElementById('crumbLabel');
+      function showView(id) {
+        const target = document.getElementById(id) ? id : 'home';
+        views.forEach((view) => view.classList.toggle('active', view.id === target));
+        nav.forEach((item) => item.classList.toggle('active', item.dataset.view === target));
+        crumb.textContent = labels[target];
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', () => showView(item.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach((item) => item.addEventListener('click', () => showView(item.dataset.go)));
+
+      const paymentBlocks = { processing: document.getElementById('paymentProcessing'), success: document.getElementById('paymentSuccess'), failed: document.getElementById('paymentFailed') };
+      function setPayment(state) {
+        Object.entries(paymentBlocks).forEach(([key, el]) => { el.hidden = key !== state; });
+        document.querySelectorAll('[data-payment]').forEach((button) => button.classList.toggle('active', button.dataset.payment === state && button.closest('.status-switch')));
+      }
+      document.querySelectorAll('[data-payment]').forEach((button) => button.addEventListener('click', () => { setPayment(button.dataset.payment); showView('payment'); }));
+
+      document.querySelectorAll('[data-fill]').forEach((button) => button.addEventListener('click', () => { document.getElementById('aiInput').value = button.dataset.fill; document.getElementById('aiInput').focus(); }));
+      document.getElementById('composer').addEventListener('submit', (event) => { event.preventDefault(); const input = document.getElementById('aiInput'); if (!input.value.trim()) return; input.value = ''; input.placeholder = '已收到，正在检索商品资料…'; setTimeout(() => { input.placeholder = '问商品规格、使用方法或售后政策'; }, 1200); });
+      document.getElementById('heroSearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') showView('search'); });
+      document.querySelectorAll('[data-add]').forEach((button) => button.addEventListener('click', () => { const original = button.textContent; button.textContent = '已加入'; button.disabled = true; setTimeout(() => { button.textContent = original; button.disabled = false; }, 1000); }));
+    </script>
+  </body>
+</html>

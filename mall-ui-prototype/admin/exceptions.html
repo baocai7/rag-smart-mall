@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>异常订单 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">订单履约 · B12</span><h1 class="h1">异常订单</h1></div>
+      <span class="caption">OPEN / PAUSED / RESOLVED 三态流转</span>
+    </div>
+
+    <div class="tabs" data-tabs style="margin-bottom:16px">
+      <button class="active" data-tab-target="#ex-open">待处理<span class="count">2</span></button>
+      <button data-tab-target="#ex-paused">挂起<span class="count">1</span></button>
+      <button data-tab-target="#ex-done">已解决</button>
+    </div>
+
+    <div id="ex-open" class="tab-pane">
+      <div class="card panel" style="margin-bottom:12px;border-left:3px solid var(--danger)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>缺货异常 · ZG2026090100004</strong>
+            <p class="caption">智能香薰灯 ×1 · 支付成功但可用库存不足（仅剩 2 件，锁定 1 件）</p>
+          </div>
+          <span class="tag tag--red">OPEN · 缺货</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn--primary btn--sm" onclick="toast('已通知采购补货（演示）')">通知补货</button>
+          <button class="btn btn--ghost btn--sm" onclick="toast('已联系买家协商换货/退款（演示）')">联系买家</button>
+          <button class="btn btn--ghost btn--sm" onclick="toast('已挂起（演示）')">挂起</button>
+        </div>
+      </div>
+      <div class="card panel" style="border-left:3px solid var(--warning)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>物流异常 · JD7712000119</strong>
+            <p class="caption">连续 2 次派送失败：联系不上收件人 · 订单 ZG2026083000012</p>
+          </div>
+          <span class="tag tag--red">OPEN · 物流</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn--primary btn--sm" onclick="toast('已安排再次派送（演示）')">再次派送</button>
+          <button class="btn btn--ghost btn--sm" onclick="toast('已申请退回仓库（演示）')">退回仓库</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ex-paused" class="tab-pane" hidden>
+      <div class="card panel" style="border-left:3px solid var(--muted)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>地址异常 · ZG2026082800009</strong>
+            <p class="caption">收货地址不完整，已短信联系买家，等待回复（挂起 2 天）</p>
+          </div>
+          <span class="tag tag--gray">PAUSED</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn btn--primary btn--sm" onclick="toast('已恢复处理（演示）')">恢复处理</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ex-done" class="tab-pane" hidden>
+      <div class="empty">
+        <h3>今日已解决 3 单</h3>
+        <p>已解决的异常会保留完整处理记录（操作人、时间、方式），可在审计日志中追溯。</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

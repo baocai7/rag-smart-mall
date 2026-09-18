@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">还没有收货地址</title><desc id="desc">地址卡片和定位标记，表达需要新增收货地址</desc>
+  <rect width="480" height="320" rx="24" fill="#f6f4f1"/>
+  <rect x="86" y="70" width="250" height="170" rx="18" fill="#fff" stroke="#1d4e5f" stroke-width="5"/>
+  <path d="M116 110h126M116 140h176M116 170h112" stroke="#d6d3d1" stroke-width="9" stroke-linecap="round"/>
+  <path d="M306 92c0-28 22-49 49-49s49 21 49 49c0 39-49 91-49 91s-49-52-49-91Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="6"/>
+  <circle cx="355" cy="92" r="15" fill="#fff" stroke="#0f766e" stroke-width="5"/>
+  <path d="M355 179v36" stroke="#c2410c" stroke-width="6" stroke-linecap="round" stroke-dasharray="5 9"/>
+  <path d="M337 215h36" stroke="#c2410c" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="73" cy="65" r="7" fill="#1d4e5f"/><circle cx="414" cy="245" r="7" fill="#1d4e5f"/>
+</svg>

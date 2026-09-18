@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>搜索分析 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B26（可选）</span><h1 class="h1">搜索分析</h1></div>
+      <span class="tag tag--gray">P1 Optional · 无数据时显示明确空态</span>
+    </div>
+
+    <!-- 空态（按 IA 要求：无数据时明确空态而非假图表） -->
+    <div class="empty" style="margin-bottom:16px">
+      <div class="empty__icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+      </div>
+      <h3>搜索分析数据尚未积累</h3>
+      <p>本模块统计查询词分布、零结果率与点击漏斗，依赖一定规模的线上搜索日志（mall_search_log）。当前演示环境数据量不足，达到阈值（≥500 次搜索）后自动开放。以下为模块上线后的界面结构预览。</p>
+    </div>
+
+    <!-- 结构预览（置灰） -->
+    <div style="opacity:.45;pointer-events:none">
+      <div class="stat-grid">
+        <div class="card stat-card"><span class="caption">今日搜索次数</span><p class="num">—</p></div>
+        <div class="card stat-card"><span class="caption">零结果率</span><p class="num">—</p></div>
+        <div class="card stat-card"><span class="caption">搜索→点击率</span><p class="num">—</p></div>
+        <div class="card stat-card"><span class="caption">点击→加购率</span><p class="num">—</p></div>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom:14px">热门查询词 Top 10</h3>
+          <table class="data"><thead><tr><th>查询词</th><th>次数</th><th>零结果</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;color:var(--muted)">数据阈值未达成</td></tr></tbody></table>
+        </section>
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom:14px">零结果查询（需优化）</h3>
+          <table class="data"><thead><tr><th>查询词</th><th>次数</th><th>建议动作</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;color:var(--muted)">数据阈值未达成</td></tr></tbody></table>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

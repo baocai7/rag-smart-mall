@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>搜索：降噪耳机 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body class="search-page">
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" value="降噪耳机" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap section">
+  <div class="section__head">
+    <div>
+      <span class="micro">搜索结果</span>
+      <h2>“降噪耳机” <span class="caption" style="font-weight:400">· 找到 8 件相关商品</span></h2>
+    </div>
+    <a class="more" href="assistant.html?q=降噪耳机怎么选">问 AI 怎么选 →</a>
+  </div>
+
+  <!-- 筛选工具栏 -->
+  <div class="card panel" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="caption">价格</span>
+      <div class="chips">
+        <button class="chip active" data-group="sp">全部</button>
+        <button class="chip" data-group="sp">¥500 以下</button>
+        <button class="chip" data-group="sp">¥500–1000</button>
+        <button class="chip" data-group="sp">¥1000 以上</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="caption">品牌</span>
+      <div class="chips">
+        <button class="chip active" data-group="sb">全部</button>
+        <button class="chip" data-group="sb">Aurora</button>
+        <button class="chip" data-group="sb">Soniq</button>
+      </div>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer">
+      <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--primary)" /> 仅看有货
+    </label>
+    <div style="margin-left:auto">
+      <div class="seg">
+        <button class="active">综合</button><button>价格 ↑</button><button>价格 ↓</button><button>销量</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 有结果 -->
+  <div class="tabs" data-tabs>
+    <button class="active" data-tab-target="#search-results">匹配结果</button>
+    <button data-tab-target="#search-empty">无结果示例（含纠错建议）</button>
+  </div>
+  <div style="height:18px"></div>
+
+  <div id="search-results" class="tab-pane product-grid">
+    <article class="product-card" onclick="location.href='product.html'">
+      <div class="product-card__media"><img src="assets/products/headphones.jpg" alt="智听 Pro" loading="lazy" /><span class="tag tag--orange">限时优惠</span></div>
+      <div class="product-card__body">
+        <span class="product-card__brand">Aurora · 相关度 96%</span>
+        <h3 class="product-card__title">智听 <b style="color:var(--cta)">Pro 降噪耳机</b> 40dB 主动降噪</h3>
+        <div class="product-card__foot"><span class="price"><small>¥</small>899</span><button class="add-cart">加购</button></div>
+      </div>
+    </article>
+    <article class="product-card" onclick="location.href='product.html'">
+      <div class="product-card__media"><img src="assets/products/headphones-silver.jpg" alt="静界" loading="lazy" /></div>
+      <div class="product-card__body">
+        <span class="product-card__brand">Aurora · 相关度 91%</span>
+        <h3 class="product-card__title">静界 <b style="color:var(--cta)">ANC 头戴式降噪耳机</b></h3>
+        <div class="product-card__foot"><span class="price"><small>¥</small>1099</span><button class="add-cart">加购</button></div>
+      </div>
+    </article>
+    <article class="product-card" onclick="location.href='product.html'">
+      <div class="product-card__media"><img src="assets/products/earbuds.jpg" alt="云雀" loading="lazy" /></div>
+      <div class="product-card__body">
+        <span class="product-card__brand">Aurora · 相关度 78%</span>
+        <h3 class="product-card__title">云雀真无线耳机（被动<b style="color:var(--cta)">降噪</b>）</h3>
+        <div class="product-card__foot"><span class="price"><small>¥</small>349</span><button class="add-cart">加购</button></div>
+      </div>
+    </article>
+    <article class="product-card" onclick="location.href='product.html'">
+      <div class="product-card__media"><img src="assets/products/wired-headphones.jpg" alt="夜航" loading="lazy" /><span class="tag tag--green">新品</span></div>
+      <div class="product-card__body">
+        <span class="product-card__brand">Soniq · 相关度 74%</span>
+        <h3 class="product-card__title">夜航睡眠<b style="color:var(--cta)">降噪</b>耳塞</h3>
+        <div class="product-card__foot"><span class="price"><small>¥</small>269</span><button class="add-cart">加购</button></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 无结果：纠错 + 推荐 -->
+  <div id="search-empty" class="tab-pane" hidden>
+    <div class="empty" style="margin-bottom:18px">
+      <div class="empty__icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <h3>没有找到“降噪尔机”相关商品</h3>
+      <p>你是不是想找：<a href="search.html" style="color:var(--primary);font-weight:700">降噪耳机</a>？或者看看下面相近的分类。</p>
+      <div class="chips" style="justify-content:center">
+        <a class="chip" href="category.html">影音娱乐</a>
+        <a class="chip" href="category.html">办公设备</a>
+        <a class="chip" href="assistant.html?mode=guide">让 AI 帮我找</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

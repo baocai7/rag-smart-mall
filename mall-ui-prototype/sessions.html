@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 会话历史 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="account-subpage">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="account.html">个人中心</a><span>/</span><strong>AI 会话记录</strong></div>
+  <div class="wrap account-shell">
+    <aside class="account-sidebar"><p class="account-nav__label">账户中心</p><nav class="account-nav"><a href="account.html">账户首页</a><a href="orders.html">我的订单</a><a href="addresses.html">收货地址</a><a class="active" href="sessions.html">AI 会话记录</a><a href="orders.html">退款与售后</a></nav><p class="account-nav__label">账户设置</p><nav class="account-nav"><a href="privacy.html">个人资料</a><a href="privacy.html">账号与安全</a><a href="privacy.html">隐私设置</a></nav></aside>
+    <div class="account-content-area">
+      <div class="account-page-head"><div><span class="micro">CONVERSATIONS</span><h1>AI 会话记录</h1><p>继续导购任务，或回看商品比较与引用来源。</p></div><div class="account-page-head__actions"><a class="btn btn--primary btn--sm" href="assistant.html">发起新会话</a></div></div>
+      <div class="account-filter-tabs" data-tabs><button class="active" data-tab-target="#ss-all">全部<span class="count">5</span></button><button data-tab-target="#ss-guide">导购会话<span class="count">1</span></button><button data-tab-target="#ss-chat">商品问答<span class="count">3</span></button></div>
+      <div id="ss-all" class="tab-pane session-list">
+        <a class="session-row" href="assistant.html"><span class="session-row__icon"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z"/><path d="M8 12h8"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>通勤降噪耳机怎么选？</strong><span class="tag tag--gray">商品问答</span></div><p>12 条消息 · 3 个引用来源 · 包含商品对比</p></div><time>今天 15:20</time><span class="session-row__arrow">›</span></a>
+        <a class="session-row" href="assistant.html?mode=guide"><span class="session-row__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>露营电源选购</strong><span class="tag tag--orange">导购</span></div><p>3 轮需求确认 · 推荐 3 款 · 已采纳并下单</p></div><time>昨天 20:41</time><span class="session-row__arrow">›</span></a>
+        <a class="session-row" href="assistant.html"><span class="session-row__icon"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z"/><path d="M8 12h8"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>智听 Pro 的保修政策是什么？</strong><span class="tag tag--gray">商品问答</span></div><p>4 条消息 · 引用《售后政策 v2.1》</p></div><time>昨天 21:07</time><span class="session-row__arrow">›</span></a>
+        <a class="session-row" href="assistant.html"><span class="session-row__icon"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.7 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>推荐一下治脱发的神药</strong><span class="tag tag--gray">已拒答</span></div><p>2 条消息 · 超出购物助手服务边界</p></div><time>08-30 14:12</time><span class="session-row__arrow">›</span></a>
+        <a class="session-row" href="assistant.html"><span class="session-row__icon"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>订单 ZG2026082500007 到哪了？</strong><span class="tag tag--green">订单查询</span></div><p>实时物流查询 · 已解决</p></div><time>08-28 10:05</time><span class="session-row__arrow">›</span></a>
+      </div>
+      <div id="ss-guide" class="tab-pane session-list" hidden><a class="session-row" href="assistant.html?mode=guide"><span class="session-row__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>露营电源选购</strong><span class="tag tag--orange">导购</span></div><p>3 轮需求确认 · 推荐 3 款 · 已采纳并下单</p></div><time>昨天 20:41</time><span class="session-row__arrow">›</span></a></div>
+      <div id="ss-chat" class="tab-pane session-list" hidden><a class="session-row" href="assistant.html"><span class="session-row__icon"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z"/></svg></span><div class="session-row__copy"><div class="session-row__title"><strong>通勤降噪耳机怎么选？</strong></div><p>12 条消息 · 3 个引用来源</p></div><time>今天 15:20</time><span class="session-row__arrow">›</span></a></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

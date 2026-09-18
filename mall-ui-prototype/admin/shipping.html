@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>发货 / 物流 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">订单履约 · B10</span><h1 class="h1">发货 / 物流</h1></div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:420px 1fr">
+      <!-- 发货表单 -->
+      <section class="card panel">
+        <div class="section__head" style="margin-bottom:12px">
+          <h3 class="h3">订单发货</h3>
+          <span class="tag tag--blue">拣货中</span>
+        </div>
+        <div class="notice notice--info" style="margin-bottom:14px">
+          订单 ZG2026090100005 · 状态 PICKING，发货后流转为 SHIPPED 并扣减库存（版本校验）。操作记入审计。
+        </div>
+        <div class="field"><label>承运商 <b>*</b></label>
+          <select><option>顺丰速运</option><option>中通快递</option><option>京东物流</option><option>邮政 EMS</option></select>
+        </div>
+        <div class="field"><label>运单号 <b>*</b></label><input placeholder="如 SF1024888666" /></div>
+        <div class="field"><label>发货备注</label><input placeholder="选填" /></div>
+        <button class="btn btn--primary" style="width:100%" onclick="toast('已发货，订单流转为 SHIPPED（演示）')">确认发货</button>
+      </section>
+
+      <!-- 物流事件 -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">近期运单事件</h3>
+        <table class="data">
+          <thead><tr><th>运单号</th><th>订单</th><th>承运商</th><th>最新事件</th><th>时间</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>SF1024888666</td><td>ZG2026090100001</td><td>顺丰</td><td>到达武汉转运中心</td><td>18:40</td><td><span class="tag tag--blue">运输中</span></td></tr>
+            <tr><td>ZT8823110002</td><td>ZG2026083100018</td><td>中通</td><td>已签收</td><td>09-01 12:20</td><td><span class="tag tag--green">已签收</span></td></tr>
+            <tr><td>JD7712000119</td><td>ZG2026083000012</td><td>京东</td><td>派送异常：联系不上收件人</td><td>09-01 09:15</td><td><span class="tag tag--red">异常</span></td></tr>
+          </tbody>
+        </table>
+        <div class="notice notice--warn" style="margin-top:14px">
+          JD7712000119 已连续 2 次派送失败，已自动创建异常工单（见「异常订单」）。
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

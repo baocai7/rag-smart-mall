@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "license": "Original project SVG assets; no third-party artwork embedded",
+  "generatedAt": "2026-09-05",
+  "assets": [
+    {"id":"ILL-HERO-01","file":"ill-hero-smart-shopping.svg","kind":"hero","pages":["C01"],"ratio":"15:8","alt":"智能购物场景：搜索界面连接商品与智能导购"},
+    {"id":"ILL-SEARCH-EMPTY-01","file":"ill-search-empty.svg","kind":"empty","pages":["C03"],"ratio":"3:2","alt":"搜索无结果：放大镜检查空的商品展示台"},
+    {"id":"ILL-CART-EMPTY-01","file":"ill-cart-empty.svg","kind":"empty","pages":["C05"],"ratio":"3:2","alt":"购物车为空：空购物车旁有继续选购提示"},
+    {"id":"ILL-PAYMENT-RESULT-01","file":"ill-payment-result.svg","kind":"commerce-state","pages":["C07"],"ratio":"3:2","alt":"支付结果：支付凭证与确认标记"},
+    {"id":"ILL-AI-MASCOT-01","file":"ill-ai-assistant.svg","kind":"ai","pages":["C11","C12"],"ratio":"3:2","alt":"智能导购：智能节点连接对话、商品与知识"},
+    {"id":"ILL-AI-NO-EVIDENCE-01","file":"ill-ai-no-evidence.svg","kind":"ai-state","pages":["C12"],"ratio":"3:2","alt":"暂无可信依据：空白知识文档与暂停生成标记"},
+    {"id":"ILL-SEARCH-DEGRADED-01","file":"ill-search-degraded.svg","kind":"service-state","pages":["C03","C12"],"ratio":"3:2","alt":"搜索索引连接暂时中断","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-ADDRESS-EMPTY-01","file":"ill-address-empty.svg","kind":"empty","pages":["C06"],"ratio":"3:2","alt":"地址卡片和定位标记","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-CHECKOUT-EXPIRED-01","file":"ill-checkout-expired.svg","kind":"commerce-state","pages":["C06"],"ratio":"3:2","alt":"结算摘要与刷新时钟","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-PAYMENT-PROCESSING-01","file":"ill-payment-processing.svg","kind":"commerce-state","pages":["C07"],"ratio":"3:2","alt":"支付凭证与等待时钟","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-PAYMENT-FAILED-01","file":"ill-payment-failed.svg","kind":"commerce-state","pages":["C07"],"ratio":"3:2","alt":"支付凭证与返回路径","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-ORDERS-EMPTY-01","file":"ill-orders-empty.svg","kind":"empty","pages":["C09"],"ratio":"3:2","alt":"空的订单凭证与购物袋","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-LOGISTICS-EMPTY-01","file":"ill-logistics-empty.svg","kind":"order-state","pages":["C09"],"ratio":"3:2","alt":"包裹与尚未更新的物流节点","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-AFTERSALE-PROCESSING-01","file":"ill-aftersale-processing.svg","kind":"order-state","pages":["C09"],"ratio":"3:2","alt":"售后凭证与处理中时钟","source":"Original project SVG","review":"high-fidelity-v1.1"},
+    {"id":"ILL-AI-HUMAN-HANDOFF-01","file":"ill-ai-human-handoff.svg","kind":"ai-state","pages":["C12"],"ratio":"3:2","alt":"智能节点连接客服节点","source":"Original project SVG","review":"high-fidelity-v1.1"}
+  ]
+}

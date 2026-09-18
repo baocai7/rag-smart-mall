@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>咨询队列 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">客服与质量 · B14</span><h1 class="h1">咨询队列</h1></div>
+      <span class="tag tag--green">我在线 · 活动工单 0/1</span>
+    </div>
+
+    <div class="notice notice--info" style="margin-bottom:16px">
+      每个客服同一时间只允许一个活动工单；AI 低置信度、用户点踩或主动请求人工时进入本队列，摘要已脱敏。
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>优先级</th><th>会话</th><th>来源</th><th>脱敏摘要</th><th>等待</th><th>触发原因</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag--red">高</span></td>
+            <td>#C-8821</td>
+            <td>商品详情页抽屉</td>
+            <td>「耳机连不上电脑，已经重启三次了！！」（情绪激烈）</td>
+            <td>6 分钟</td>
+            <td>用户连续 2 次点踩</td>
+            <td><a class="btn btn--cta btn--sm" href="takeover.html">接管</a></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag--amber">中</span></td>
+            <td>#C-8817</td>
+            <td>AI 助手全页</td>
+            <td>「订单退款多久到账」——AI 置信度 0.42，建议人工确认</td>
+            <td>12 分钟</td>
+            <td>低置信度（&lt;0.5）</td>
+            <td><a class="btn btn--primary btn--sm" href="takeover.html">接管</a></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag--gray">低</span></td>
+            <td>#C-8812</td>
+            <td>订单详情</td>
+            <td>「发票抬头可以改吗」</td>
+            <td>28 分钟</td>
+            <td>用户主动请求人工</td>
+            <td><a class="btn btn--primary btn--sm" href="takeover.html">接管</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+      <div class="card stat-card"><span class="caption">今日接管</span><p class="num">14</p><span class="trend trend--up">平均响应 42 秒</span></div>
+      <div class="card stat-card"><span class="caption">AI 独立解决率</span><p class="num">89.4%</p><span class="trend trend--up">较上周 +1.2%</span></div>
+      <div class="card stat-card"><span class="caption">当前排队</span><p class="num">3</p><span class="trend trend--down">高优先级 1 个</span></div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

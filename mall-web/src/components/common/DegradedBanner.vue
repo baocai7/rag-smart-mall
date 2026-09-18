@@ -1,0 +1,50 @@
+<script setup lang="ts">
+defineProps<{
+  message: string
+  type?: 'warning' | 'info' | 'danger'
+}>()
+</script>
+
+<template>
+  <div class="degraded-banner" :class="`degraded-banner--${type || 'warning'}`" role="alert">
+    <span class="typo-micro mark">提示</span>
+    <span>{{ message }}</span>
+  </div>
+</template>
+
+<style scoped>
+.degraded-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.mark {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.degraded-banner--warning {
+  background: #ffedd5;
+  color: var(--warning);
+}
+
+.degraded-banner--info {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.degraded-banner--danger {
+  background: #fee2e2;
+  color: var(--danger);
+}
+</style>

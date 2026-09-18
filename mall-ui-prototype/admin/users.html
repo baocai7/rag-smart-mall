@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>用户与角色 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B20</span><h1 class="h1">用户与角色</h1></div>
+      <button class="btn btn--primary" onclick="toast('打开新增成员（演示）')">＋ 新增成员</button>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 340px">
+      <div class="card table-card">
+        <table class="data">
+          <thead><tr><th>成员</th><th>角色</th><th>仓库授权</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>运营-小王</strong><p class="caption">wang@mall.demo</p></td>
+              <td>商品运营 + 内容运营</td><td>—</td>
+              <td><span class="tag tag--green">正常</span></td><td>今天 09:12</td>
+              <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑角色（演示）')">编辑</a></td>
+            </tr>
+            <tr>
+              <td><strong>仓储-老赵</strong><p class="caption">zhao@mall.demo</p></td>
+              <td>履约专员</td><td>武汉仓</td>
+              <td><span class="tag tag--green">正常</span></td><td>今天 08:40</td>
+              <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑角色（演示）')">编辑</a></td>
+            </tr>
+            <tr>
+              <td><strong>客服-小周</strong><p class="caption">zhou@mall.demo</p></td>
+              <td>客服 + 智能运营</td><td>—</td>
+              <td><span class="tag tag--green">正常</span></td><td>今天 20:11</td>
+              <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑角色（演示）')">编辑</a></td>
+            </tr>
+            <tr>
+              <td><strong>管理员</strong><p class="caption">admin@mall.demo</p></td>
+              <td>平台管理员</td><td>全部</td>
+              <td><span class="tag tag--green">正常</span></td><td>今天 19:58</td>
+              <td><span class="caption" title="最后一名管理员不可停用或降权">最后管理员保护</span></td>
+            </tr>
+            <tr>
+              <td><strong>实习-小李</strong><p class="caption">li@mall.demo</p></td>
+              <td>客服</td><td>—</td>
+              <td><span class="tag tag--gray">已停用</span></td><td>08-20 15:33</td>
+              <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已恢复账号（演示）')">恢复</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <section class="card panel" style="margin-bottom:14px">
+          <h3 class="h3" style="margin-bottom:12px">角色权限矩阵（RBAC）</h3>
+          <table class="data">
+            <thead><tr><th>权限</th><th>运营</th><th>仓储</th><th>客服</th><th>管理员</th></tr></thead>
+            <tbody>
+              <tr><td>商品发布</td><td>✓</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>知识发布/回滚</td><td>✓</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>发货/库存调整</td><td>—</td><td>✓</td><td>—</td><td>✓</td></tr>
+              <tr><td>会话接管</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+              <tr><td>模型/Prompt 配置</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>审计导出</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <div class="notice notice--warn">高风险操作（发布、回滚、发货、接管、配置变更）全部要求审计留痕；菜单隐藏只是体验层，接口侧强制执行 401/403 与数据范围校验。</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

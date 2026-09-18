@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>审计日志 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B25</span><h1 class="h1">审计日志</h1></div>
+      <button class="btn btn--danger-ghost btn--sm" onclick="document.getElementById('exportBox').hidden=!document.getElementById('exportBox').hidden">导出（需理由）</button>
+    </div>
+
+    <div id="exportBox" class="card panel" style="margin-bottom:16px;border-color:#fecaca" hidden>
+      <h3 class="h3" style="color:var(--danger);margin-bottom:8px">高风险操作：导出审计日志</h3>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:0 16px">
+        <div class="field"><label>导出理由 <b>*</b></label><input placeholder="如：毕设验收材料 / 安全检查" /></div>
+        <div class="field"><label>脱敏策略</label><select><option>手机号/邮箱脱敏</option><option>全部脱敏</option></select></div>
+      </div>
+      <button class="btn btn--danger-ghost" onclick="toast('导出申请已记录，文件生成中（演示）')">确认导出</button>
+    </div>
+
+    <!-- 筛选 -->
+    <div class="card panel" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+      <input placeholder="操作人 / 资源 / traceId" style="min-height:40px;padding:0 14px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit;width:240px" />
+      <select style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit">
+        <option>全部操作类型</option><option>商品发布</option><option>知识回滚</option><option>库存调整</option><option>发货</option><option>人工接管</option><option>配置变更</option>
+      </select>
+      <select style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit">
+        <option>全部结果</option><option>成功</option><option>失败</option>
+      </select>
+      <input type="date" style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit" />
+      <button class="btn btn--ghost btn--sm" onclick="toast('已应用筛选（演示）')">查询</button>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>资源</th><th>结果</th><th>traceId</th></tr></thead>
+        <tbody>
+          <tr><td>09-01 20:11</td><td>客服-小周</td><td>人工接管会话</td><td>cs_ticket #C-8821</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…8c21</td></tr>
+          <tr><td>09-01 19:58</td><td>管理员</td><td>发布系统配置 v23</td><td>sys_config</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…7f10</td></tr>
+          <tr><td>09-01 19:40</td><td>运营-小王</td><td>上传知识文档</td><td>K87 说明书 v1</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…6e33</td></tr>
+          <tr><td>09-01 18:02</td><td>仓储-老赵</td><td>订单发货</td><td>ZG2026090100001</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…5d07</td></tr>
+          <tr><td>09-01 16:47</td><td>仓储-老赵</td><td>库存调整 +10</td><td>K87-WHITE-3M</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…4b92</td></tr>
+          <tr><td>09-01 15:33</td><td>运营-小王</td><td>商品下架</td><td>经典有线耳机</td><td><span class="tag tag--green">成功</span></td><td class="caption">tr-…3a15</td></tr>
+          <tr><td>09-01 15:33</td><td>系统</td><td>索引作业重试 ×3</td><td>IDX-20260901-005</td><td><span class="tag tag--red">失败（入死信）</span></td><td class="caption">tr-…3a18</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice notice--info" style="margin-top:14px">审计日志为只读追加结构，任何人（含管理员）不可修改或删除；保留期 3 年。</div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

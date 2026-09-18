@@ -1,0 +1,18 @@
+spring:
+  main:
+    banner-mode: off
+
+smart-mall:
+  features:
+    exchange-enabled: false
+    mcp-enabled: false
+    p2-enabled: false
+
+logging:
+  level:
+    root: WARN
+
+management:
+  endpoint:
+    health:
+      show-details: never

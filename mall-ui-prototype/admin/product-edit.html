@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>商品编辑 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <span class="micro">商品与目录 · B04</span>
+        <h1 class="h1">编辑商品：智听 Pro 降噪耳机</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <span class="tag tag--amber">草稿 v4 · 未提交审核</span>
+        <button class="btn btn--ghost" onclick="toast('草稿已保存')">保存草稿</button>
+        <button class="btn btn--primary" onclick="document.getElementById('publishGate').hidden=false">提交审核发布</button>
+      </div>
+    </div>
+
+    <!-- 发布前置校验（UI-FR-009） -->
+    <div id="publishGate" class="card panel" style="margin-bottom:16px;border-color:#fcd34d" hidden>
+      <h3 class="h3" style="margin-bottom:12px">发布前置校验</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <span style="color:var(--success)">✓ 至少有 1 个可售 SKU（当前 3 个）</span>
+        <span style="color:var(--success)">✓ 已上传主图（2 张）与详情图（1 张）</span>
+        <span style="color:var(--success)">✓ 价格大于 0 且库存已初始化</span>
+        <span style="color:var(--danger)">✗ 缺少知识文档绑定（AI 问答将无法引用说明书）</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <a class="btn btn--ghost btn--sm" href="knowledge.html">去绑定知识文档</a>
+        <button class="btn btn--primary btn--sm" disabled style="opacity:.5;cursor:not-allowed">提交审核（存在缺失项）</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 380px">
+      <div>
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom:14px">基本信息（SPU）</h3>
+          <div class="field"><label>商品名称 <b>*</b></label><input value="智听 Pro 降噪耳机" /></div>
+          <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:0 20px">
+            <div class="field"><label>分类 <b>*</b></label><select><option>影音娱乐 / 耳机</option><option>影音娱乐 / 音箱</option></select></div>
+            <div class="field"><label>品牌 <b>*</b></label><select><option>Aurora</option><option>Soniq</option></select></div>
+          </div>
+          <div class="field"><label>卖点（每行一条，展示在详情页）</label><textarea>40dB 主动降噪&#10;30 小时续航&#10;多设备快切</textarea></div>
+          <div class="field"><label>商品描述</label><textarea style="min-height:120px">智听 Pro 面向通勤与办公场景，支持通透模式与低延迟游戏模式……</textarea></div>
+        </section>
+
+        <section class="card panel">
+          <div class="section__head" style="margin-bottom:14px">
+            <h3 class="h3">规格与 SKU</h3>
+            <button class="btn btn--ghost btn--sm" onclick="toast('已生成 SKU 组合（演示）')">生成 SKU</button>
+          </div>
+          <div class="chips" style="margin-bottom:8px"><span class="caption" style="align-self:center">颜色：</span><button class="chip active">曜石黑</button><button class="chip active">雾银</button><button class="chip">＋</button></div>
+          <div class="chips" style="margin-bottom:14px"><span class="caption" style="align-self:center">版本：</span><button class="chip active">标准版</button><button class="chip active">充电盒套装</button><button class="chip">＋</button></div>
+          <table class="data">
+            <thead><tr><th>SKU</th><th>规格</th><th>价格</th><th>库存</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>ATH-PRO-BK</td><td>曜石黑 / 标准版</td><td><input value="899.00" style="width:90px;min-height:32px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:6px" /></td><td>26</td><td><span class="tag tag--green">可售</span></td></tr>
+              <tr><td>ATH-PRO-SV</td><td>雾银 / 标准版</td><td><input value="899.00" style="width:90px;min-height:32px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:6px" /></td><td>8</td><td><span class="tag tag--green">可售</span></td></tr>
+              <tr><td>ATH-PRO-BK-C</td><td>曜石黑 / 充电盒套装</td><td><input value="1099.00" style="width:90px;min-height:32px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:6px" /></td><td>12</td><td><span class="tag tag--green">可售</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div>
+        <section class="card panel" style="margin-bottom:16px">
+          <h3 class="h3" style="margin-bottom:14px">媒体（2/8）</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <img src="https://picsum.photos/seed/headphone1/200/200" alt="主图" style="border-radius:10px;border:2px solid var(--primary)" />
+            <img src="https://picsum.photos/seed/headphone1b/200/200" alt="副图" style="border-radius:10px" />
+            <label style="display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed var(--line-strong);border-radius:10px;color:var(--muted);font-size:12px;cursor:pointer;text-align:center">＋ 上传<br /><span class="caption">存至 MinIO</span></label>
+          </div>
+        </section>
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom:12px">版本与审核</h3>
+          <div class="timeline">
+            <div class="timeline__item"><time>09-01 18:20 · 运营-小王</time><p>保存草稿 v4：更新卖点文案</p></div>
+            <div class="timeline__item"><time>08-28 10:02 · 审核-组长</time><p>v3 审核通过并上架，触发索引同步</p></div>
+            <div class="timeline__item"><time>08-27 16:40 · 运营-小王</time><p>v3 提交审核</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

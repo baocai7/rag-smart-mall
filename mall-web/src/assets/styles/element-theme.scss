@@ -1,0 +1,31 @@
+// Shared Element Plus shape tokens. Component-level refinements live in base.css.
+@forward 'element-plus/theme-chalk/src/common/var.scss' with (
+  $colors: (
+    'primary': (
+      'base': #0b5550,
+    ),
+    'success': (
+      'base': #188455,
+    ),
+    'warning': (
+      'base': #ad6d08,
+    ),
+    'danger': (
+      'base': #d9463e,
+    ),
+    'info': (
+      'base': #5f6a72,
+    ),
+  ),
+  $border-radius: (
+    'base': 6px,
+    'small': 4px,
+    'round': 8px,
+  ),
+  $button: (
+    'border-radius': 6px,
+  ),
+  $input: (
+    'border-radius': 8px,
+  )
+);

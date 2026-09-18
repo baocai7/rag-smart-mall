@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">智能导购助手</title><desc id="desc">非拟人化的智能节点连接对话、商品与知识引用</desc>
+  <rect width="480" height="320" rx="24" fill="#f6f4f1"/>
+  <path d="M242 154 122 92M242 154l126-61M242 154 116 242M242 154l129 83" fill="none" stroke="#0f766e" stroke-width="4" stroke-dasharray="7 10" opacity=".55"/>
+  <g transform="translate(170 82)"><rect width="144" height="144" rx="32" fill="#fff" stroke="#1d4e5f" stroke-width="5"/><path d="m72 28 11 30 30 11-30 11-11 30-11-30-30-11 30-11Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/><circle cx="72" cy="69" r="11" fill="#0f766e"/></g>
+  <g transform="translate(58 45)"><rect width="102" height="67" rx="16" fill="#e8f1f4" stroke="#1d4e5f" stroke-width="4"/><path d="m78 64 12 17-28-14" fill="#e8f1f4" stroke="#1d4e5f" stroke-width="4" stroke-linejoin="round"/><path d="M22 27h57M22 43h34" stroke="#1d4e5f" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(334 48)"><path d="M16 0h76v95H16A16 16 0 0 1 0 79V16A16 16 0 0 1 16 0Z" fill="#fff" stroke="#1d4e5f" stroke-width="4"/><path d="M23 26h45M23 44h38M23 62h29" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/><path d="m73 75 6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#c2410c"/></g>
+  <g transform="translate(55 210)"><path d="M10 0h84l-8 72H18Z" fill="#fff" stroke="#1d4e5f" stroke-width="4"/><path d="M31 10V1a21 21 0 0 1 42 0v9" fill="none" stroke="#0f766e" stroke-width="5"/></g>
+  <g transform="translate(342 207)"><path d="M23 56c22 4 45 0 65-12l18-11c8-5 14 3 11 11-8 19-28 30-50 32l-34 3C16 81 8 75 9 66c1-6 6-10 14-10Z" fill="#fff" stroke="#1d4e5f" stroke-width="4"/><path d="M17 62c31 8 66 3 94-16" fill="none" stroke="#c2410c" stroke-width="7" stroke-linecap="round"/></g>
+</svg>

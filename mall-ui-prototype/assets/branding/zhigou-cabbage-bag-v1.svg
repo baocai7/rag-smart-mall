@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">智购叶心对话袋图标</title>
+  <desc id="desc">一个黑色购物袋，内部用三层负空间弧线表现包菜叶心，右上方有蓝色 AI 闪光。</desc>
+  <defs>
+    <mask id="cabbage-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="black"/>
+      <path fill="white" d="M250 300h524c38 0 67 31 62 69l-53 367c-5 33-33 58-67 58H308c-34 0-62-25-67-58l-53-367c-5-38 24-69 62-69Z"/>
+      <g fill="none" stroke="black" stroke-linecap="round">
+        <path stroke-width="32" d="M299 438c70 84 153 126 249 126 91 0 171-40 238-119"/>
+        <path stroke-width="30" d="M337 533c57 63 128 95 212 95 80 0 147-30 201-90"/>
+        <path stroke-width="28" d="M390 620c42 39 94 59 155 59 57 0 106-18 146-54"/>
+        <path stroke-width="26" d="M544 679c28-11 50-29 67-53 13-18 23-39 28-62"/>
+      </g>
+    </mask>
+  </defs>
+
+  <g id="logo-handle" fill="none" stroke="#1D1D1F" stroke-width="64" stroke-linecap="round">
+    <path d="M370 326C370 210 654 210 654 326"/>
+  </g>
+
+  <path id="logo-body" fill="#1D1D1F" mask="url(#cabbage-cut)" d="M250 300h524c38 0 67 31 62 69l-53 367c-5 33-33 58-67 58H308c-34 0-62-25-67-58l-53-367c-5-38 24-69 62-69Z"/>
+
+  <path id="logo-spark" fill="#0071E3" d="M712 302l13 39 39 13-39 13-13 39-13-39-39-13 39-13 13-39Z"/>
+</svg>

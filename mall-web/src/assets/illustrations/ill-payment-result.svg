@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">支付结果状态</title><desc id="desc">支付凭证、确认标记和进度轨迹组成的可复用结果插图</desc>
+  <rect width="480" height="320" rx="24" fill="#f6f4f1"/>
+  <rect x="123" y="45" width="234" height="230" rx="18" fill="#fff" stroke="#1d4e5f" stroke-width="4"/>
+  <path d="M160 94h98M160 123h160M160 152h114" stroke="#d6d3d1" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="319" cy="205" r="57" fill="#dcfce7" stroke="#15803d" stroke-width="5"/>
+  <path d="m291 205 19 19 38-44" fill="none" stroke="#15803d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M85 122c-27 44-17 104 25 135" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round" stroke-dasharray="7 11"/>
+  <path d="m91 108-8 25 26 4" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m398 72 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z" fill="#c2410c"/>
+</svg>

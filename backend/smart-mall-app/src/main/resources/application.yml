@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: smart-mall-app
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+
+server:
+  port: ${SMART_MALL_APP_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: "@project.version@"
+    description: Smart Mall modular monolith application
+
+smart-mall:
+  features:
+    exchange-enabled: false
+    mcp-enabled: false
+    p2-enabled: false
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-no-trace}] [%thread] %logger{36} - %msg%n"

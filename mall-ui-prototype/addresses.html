@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>收货地址 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="account-subpage address-page">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="account.html">个人中心</a><span>/</span><strong aria-current="page">收货地址</strong></div>
+  <div class="wrap account-shell">
+    <aside class="account-sidebar"><p class="account-nav__label">账户中心</p><nav class="account-nav"><a href="account.html">账户首页</a><a href="orders.html">我的订单</a><a class="active" href="addresses.html">收货地址</a><a href="sessions.html">AI 会话记录</a><a href="orders.html">退款与售后</a></nav><p class="account-nav__label">账户设置</p><nav class="account-nav"><a href="privacy.html">个人资料</a><a href="privacy.html">账号与安全</a><a href="privacy.html">隐私设置</a></nav></aside>
+    <div class="account-content-area">
+      <div class="account-page-head address-page-head"><div><h1>收货地址</h1></div><div class="account-page-head__actions"><button class="btn btn--text btn--sm address-add-link" type="button" onclick="document.getElementById('addrForm').hidden=false;document.getElementById('addrForm').scrollIntoView({behavior:'smooth',block:'start'})"><span aria-hidden="true">＋</span> 新增地址</button></div></div>
+      <section id="addrForm" class="address-form" hidden>
+        <div class="address-form__head"><div><h2>新增收货地址</h2><p>填写配送信息</p></div><button type="button" aria-label="关闭新增地址表单" onclick="document.getElementById('addrForm').hidden=true">×</button></div>
+        <div class="address-form__grid"><div class="field"><label for="addressName">收货人 <b>*</b></label><input id="addressName" name="name" autocomplete="name" placeholder="姓名" /></div><div class="field"><label for="addressPhone">手机号 <b>*</b></label><input id="addressPhone" name="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号" /></div><div class="field"><label for="addressRegion">所在地区 <b>*</b></label><select id="addressRegion" name="region" autocomplete="address-level1"><option>湖北省 武汉市 洪山区</option><option>湖北省 黄石市 黄石港区</option></select></div><div class="field"><label for="addressDetail">详细地址 <b>*</b></label><input id="addressDetail" name="street-address" autocomplete="street-address" placeholder="街道、楼栋、门牌号" /></div></div>
+        <label class="address-default-check"><input type="checkbox" /> 设为默认收货地址</label>
+        <div class="address-form__actions"><button class="btn btn--primary btn--sm" type="button" onclick="toast('地址已保存');document.getElementById('addrForm').hidden=true">保存地址</button><button class="btn btn--ghost btn--sm" type="button" onclick="document.getElementById('addrForm').hidden=true">取消</button></div>
+      </section>
+      <section class="address-book" aria-label="地址列表">
+        <div class="address-list">
+          <article class="address-card address-card--default">
+            <div class="address-card__identity"><div class="address-card__avatar" aria-hidden="true">李</div><div><strong>李同学</strong><p>138****8001</p></div></div>
+            <div class="address-card__location"><div class="address-card__labels"><span class="address-label address-label--default">默认地址</span><span class="address-label">学校</span></div><p>湖北省 武汉市 洪山区 某某大学</p><strong>学生公寓 5 栋 302</strong></div>
+            <div class="address-card__actions"><button class="address-action address-action--main" type="button" onclick="toast('打开编辑地址（演示）')">编辑</button></div>
+          </article>
+          <article class="address-card">
+            <div class="address-card__identity"><div class="address-card__avatar" aria-hidden="true">李</div><div><strong>李同学</strong><p>138****8001</p></div></div>
+            <div class="address-card__location"><div class="address-card__labels"><span class="address-label">住宅</span></div><p>湖北省 黄石市 黄石港区 幸福里小区</p><strong>2 栋 1 单元 601</strong></div>
+            <div class="address-card__actions"><button class="address-action address-action--main" type="button" onclick="toast('打开编辑地址（演示）')">编辑</button><details class="address-actions-menu"><summary class="address-action address-action--menu" aria-label="更多地址操作">•••</summary><div class="address-actions-menu__popover"><button class="address-action" type="button" onclick="toast('已设为默认地址')">设为默认</button><button class="address-action danger" type="button" onclick="toast('已删除地址')">删除</button></div></details></div>
+          </article>
+        </div>
+        <p class="account-note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>历史订单使用下单时的地址，不受后续修改影响。</span></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

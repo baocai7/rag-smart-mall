@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">智能购物场景插图</title>
+  <desc id="desc">搜索界面连接运动鞋、耳机、台灯和购物袋，表达基于需求发现商品</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#1c1917" flood-opacity=".10"/></filter>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#1d4e5f" opacity=".12"/></pattern>
+  </defs>
+  <rect width="1200" height="640" rx="28" fill="#f6f4f1"/>
+  <path d="M731 74c110 2 220 49 278 135 61 92 72 232 7 313-64 80-204 94-323 72-118-22-214-79-226-177-13-104 66-222 158-294 35-27 70-50 106-49Z" fill="#e8f1f4"/>
+  <rect x="854" y="88" width="238" height="142" fill="url(#dots)"/>
+  <path d="M536 303C704 161 869 175 1029 283" fill="none" stroke="#0f766e" stroke-width="4" stroke-dasharray="8 12" opacity=".55"/>
+  <path d="M556 360c192 102 341 105 493-9" fill="none" stroke="#c2410c" stroke-width="4" stroke-dasharray="8 12" opacity=".42"/>
+  <g filter="url(#shadow)">
+    <rect x="470" y="214" width="412" height="244" rx="20" fill="#fff" stroke="#d6d3d1" stroke-width="3"/>
+    <rect x="506" y="254" width="340" height="54" rx="10" fill="#f6f4f1" stroke="#1d4e5f" stroke-width="3"/>
+    <circle cx="538" cy="281" r="10" fill="none" stroke="#1d4e5f" stroke-width="4"/>
+    <path d="m545 289 10 10" stroke="#1d4e5f" stroke-width="4" stroke-linecap="round"/>
+    <rect x="506" y="332" width="202" height="20" rx="6" fill="#ebe7e2"/>
+    <rect x="506" y="369" width="132" height="50" rx="9" fill="#0f766e"/>
+    <path d="M546 386h34M546 402h20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".88"/>
+    <g transform="translate(742 350)"><path d="M42 0 51 23 74 32 51 41 42 64 33 41 10 32 33 23Z" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/><circle cx="42" cy="32" r="8" fill="#0f766e"/></g>
+  </g>
+  <g transform="translate(218 192) rotate(-9)">
+    <path d="M25 107c38 6 79 0 115-21l32-19c14-8 25 6 19 20-14 34-49 54-89 58l-61 6c-29 3-43-7-41-24 1-11 10-18 25-20Z" fill="#fff" stroke="#1d4e5f" stroke-width="4"/>
+    <path d="M14 115c56 14 118 6 168-28" fill="none" stroke="#c2410c" stroke-width="10" stroke-linecap="round"/>
+    <path d="m68 104 26-12m-11 21 27-13m-10 21 27-13" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(907 255)">
+    <path d="M25 81V56a54 54 0 0 1 108 0v25" fill="none" stroke="#1d4e5f" stroke-width="12" stroke-linecap="round"/>
+    <rect x="8" y="69" width="37" height="70" rx="17" fill="#0f766e"/>
+    <rect x="113" y="69" width="37" height="70" rx="17" fill="#0f766e"/>
+    <path d="M127 139c-8 23-27 32-48 32" fill="none" stroke="#1d4e5f" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(230 420)">
+    <path d="M18 49h141l-12 127H30Z" fill="#fff" stroke="#1d4e5f" stroke-width="4"/>
+    <path d="M54 61V39a35 35 0 0 1 70 0v22" fill="none" stroke="#0f766e" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="88" cy="111" r="20" fill="#f6d7c7"/><path d="M80 111h16m-8-8v16" stroke="#c2410c" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(936 430)">
+    <path d="M65 0c0 47-28 77-65 77" fill="none" stroke="#1d4e5f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M5 77h121" stroke="#1d4e5f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M65 2 21 79h88Z" fill="#f6d7c7" stroke="#c2410c" stroke-width="4"/>
+    <circle cx="65" cy="2" r="11" fill="#c2410c"/>
+  </g>
+  <g fill="#0f766e"><circle cx="441" cy="215" r="7"/><circle cx="899" cy="386" r="7"/><circle cx="394" cy="488" r="7"/></g>
+  <g fill="#c2410c"><path d="m419 151 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/><path d="m1086 352 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z"/></g>
+</svg>

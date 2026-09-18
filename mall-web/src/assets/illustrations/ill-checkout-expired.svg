@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">结算信息需要刷新</title><desc id="desc">订单摘要卡片与刷新时钟，表达结算预览已过期</desc>
+  <rect width="480" height="320" rx="24" fill="#f6f4f1"/>
+  <rect x="99" y="54" width="236" height="206" rx="18" fill="#fff" stroke="#1d4e5f" stroke-width="5"/>
+  <path d="M132 94h112M132 123h157M132 152h91" stroke="#d6d3d1" stroke-width="9" stroke-linecap="round"/>
+  <path d="M132 202h124" stroke="#1d4e5f" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="345" cy="194" r="57" fill="#fff7ed" stroke="#c2410c" stroke-width="6"/>
+  <path d="M345 161v37l24 15" fill="none" stroke="#c2410c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316 130a72 72 0 0 1 62 9" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/>
+  <path d="m380 131-3 23-21-9" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="82" cy="88" r="7" fill="#0f766e"/><path d="m397 67 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z" fill="#c2410c"/>
+</svg>

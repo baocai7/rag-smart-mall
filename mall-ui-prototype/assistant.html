@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 助手 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a class="active" href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="assistant-page">
+  <div class="wrap assistant-workbench chat-shell">
+    <aside class="chat-side">
+      <div class="chat-side__top"><strong>对话</strong><button class="chat-new" type="button" onclick="resetConversation()" aria-label="新建对话" title="新建对话"><span aria-hidden="true">＋</span></button></div>
+      <div class="chat-history">
+        <p class="chat-side__label">今天</p>
+        <button class="chat-history__item active" type="button" onclick="askPrompt('通勤降噪耳机怎么选？')"><strong>通勤降噪耳机怎么选</strong><span>刚刚</span></button>
+        <button class="chat-history__item" type="button" onclick="askPrompt('智听 Pro 的保修政策是什么？')"><strong>智听 Pro 保修政策</strong><span>14:32</span></button>
+        <p class="chat-side__label">最近</p>
+        <button class="chat-history__item" type="button" onclick="askPrompt('我的订单 ZG2026090100001 到哪了？')"><strong>订单物流查询</strong><span>昨天</span></button>
+      </div>
+      <div class="chat-side__quick"><p class="chat-side__label">快捷提问</p><button type="button" onclick="askPrompt('我的订单 ZG2026090100001 到哪了？')">查询订单物流</button><button type="button" onclick="askPrompt('智听 Pro 的保修政策是什么？')">查看售后政策</button><button type="button" onclick="askPrompt('推荐一下治脱发的神药')">测试回答边界</button></div>
+      <p class="chat-side__foot"><span></span>商品知识库与订单数据已连接</p>
+    </aside>
+
+    <section class="chat-main">
+      <header class="chat-head">
+        <div class="chat-head__copy"><h1 id="modeTitle">商品问答</h1><p id="modeDescription">引用商品资料与售后政策回答</p><div class="chat-status" id="statusBar" role="status"><span class="pulse" aria-hidden="true"></span><span id="statusText">就绪 · 基于商品知识库检索回答</span></div></div>
+        <div class="seg" role="tablist" aria-label="助手模式"><button class="active" id="tabChat" role="tab" aria-selected="true" onclick="switchMode('chat')">商品问答</button><button id="tabGuide" role="tab" aria-selected="false" onclick="switchMode('guide')">智能导购</button></div>
+      </header>
+
+      <div class="chat-flow" id="flow" aria-live="polite">
+        <div class="assistant-welcome">
+          <div class="assistant-welcome__top">
+            <div class="assistant-welcome__copy">
+              <p class="assistant-welcome__eyebrow">智购 AI</p>
+              <h2>今天想买点什么？</h2>
+              <p>告诉我预算和使用场景，也可以直接查询商品、订单与售后。</p>
+              <div class="assistant-capabilities" aria-label="助手能力">
+                <span>商品资料</span><span>实时订单</span><span>售后政策</span>
+              </div>
+            </div>
+            <a class="assistant-featured" href="product.html" aria-label="查看智听 Pro 降噪耳机">
+              <img src="assets/products/headphones-silver.jpg" alt="智听 Pro 降噪耳机" />
+              <span><small>当前热门</small><strong>智听 Pro 降噪耳机</strong><b>进一步了解&nbsp;›</b></span>
+            </a>
+          </div>
+          <div class="assistant-starters"><button type="button" onclick="askPrompt('通勤降噪耳机怎么选？')"><strong>选购建议</strong><span>通勤降噪耳机怎么选？</span></button><button type="button" onclick="askPrompt('智听 Pro 的保修政策是什么？')"><strong>售后政策</strong><span>智听 Pro 保修多久？</span></button><button type="button" onclick="askPrompt('我的订单 ZG2026090100001 到哪了？')"><strong>订单查询</strong><span>我的包裹到哪里了？</span></button><button type="button" onclick="switchMode('guide')"><strong>智能导购</strong><span>根据预算筛选商品</span></button></div>
+        </div>
+      </div>
+
+      <form class="chat-input" onsubmit="event.preventDefault();send()"><input id="input" aria-label="向 AI 购物助手提问" placeholder="询问商品、订单、售后或购买建议" maxlength="240" autocomplete="off" /><button class="chat-send" type="submit" id="sendBtn" aria-label="发送"><span aria-hidden="true">↑</span></button></form>
+    </section>
+  </div>
+</main>
+
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+<script>
+/* ================= 模式与状态 ================= */
+let mode = 'chat';
+const flow = document.getElementById('flow');
+const input = document.getElementById('input');
+const statusText = document.getElementById('statusText');
+
+if (location.search.includes('mode=guide')) switchMode('guide');
+
+function switchMode(m) {
+  mode = m;
+  document.getElementById('tabChat').classList.toggle('active', m === 'chat');
+  document.getElementById('tabGuide').classList.toggle('active', m === 'guide');
+  document.getElementById('tabChat').setAttribute('aria-selected', String(m === 'chat'));
+  document.getElementById('tabGuide').setAttribute('aria-selected', String(m === 'guide'));
+  document.getElementById('modeTitle').textContent =
+    m === 'chat' ? '商品问答' : '智能导购';
+  document.getElementById('modeDescription').textContent =
+    m === 'chat' ? '引用商品资料与售后政策回答' : '通过预算和场景逐步筛选商品';
+  input.placeholder = m === 'chat'
+    ? '问商品规格、使用方法、售后或购买建议…'
+    : '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内';
+  flow.innerHTML = '';
+  if (m === 'guide') startGuide();
+  else {
+    addAI('我会先检索商品事实、说明书和售后政策，再给出可追溯的回答。没有依据时会明确拒答。');
+    setStatus('就绪 · 基于商品知识库检索回答');
+  }
+}
+
+function resetConversation() {
+  switchMode(mode);
+  toast('已开始新对话');
+}
+
+function scrollBottom() { flow.scrollTop = flow.scrollHeight; }
+function setStatus(t) { statusText.textContent = t; }
+
+function addUser(text) {
+  const welcome = flow.querySelector('.assistant-welcome');
+  if (welcome) welcome.remove();
+  flow.insertAdjacentHTML('beforeend',
+    `<div class="msg msg--user"><div class="msg__avatar" aria-hidden="true">我</div><div><div class="msg__author">你</div><div class="msg__bubble">${text}</div></div></div>`);
+  scrollBottom();
+}
+
+function addAI(html, cite) {
+  const citeHtml = cite ? `<div class="msg__cite">${cite.map(c =>
+    `<a href="product.html" aria-label="查看引用：${c}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>${c}</span></a>`).join('')}</div>` : '';
+  flow.insertAdjacentHTML('beforeend',
+    `<div class="msg"><div class="msg__avatar" aria-hidden="true">智</div><div><div class="msg__author">智购 AI</div><div class="msg__bubble">${html}</div>${citeHtml}</div></div>`);
+  scrollBottom();
+}
+
+function addChips(chips, handler) {
+  const id = 'chips-' + Date.now();
+  flow.insertAdjacentHTML('beforeend',
+    `<div class="quick-replies" id="${id}">${chips.map(c =>
+      `<button class="chip" data-v="${c.v}">${c.label}</button>`).join('')}</div>`);
+  const box = document.getElementById(id);
+  box.addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    box.remove();
+    handler(btn.dataset.v, btn.textContent);
+  });
+  scrollBottom();
+}
+
+function typing(on) {
+  const old = document.getElementById('typing');
+  if (old) old.remove();
+  if (on) {
+    flow.insertAdjacentHTML('beforeend',
+      `<div class="msg" id="typing"><div class="msg__avatar" aria-hidden="true">智</div><div><div class="msg__author">智购 AI</div><div class="msg__bubble"><span class="typing"><i></i><i></i><i></i></span></div></div></div>`);
+    scrollBottom();
+  }
+}
+
+/* ================= 问答模式（模拟 RAG） ================= */
+function askPrompt(q) {
+  if (mode !== 'chat') switchMode('chat');
+  addUser(q);
+  answer(q);
+}
+
+function send() {
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  addUser(q);
+  if (mode === 'chat') answer(q);
+  else guideInput(q);
+}
+
+function answer(q) {
+  setStatus('正在检索资料（Elasticsearch 混合检索）…');
+  typing(true);
+  setTimeout(() => {
+    typing(false);
+    if (/脱发|神药|股票|医疗/.test(q)) {
+      setStatus('已拒答 · 超出回答边界');
+      flow.insertAdjacentHTML('beforeend',
+        `<div class="msg"><div class="msg__avatar" aria-hidden="true">智</div><div><div class="msg__author">智购 AI</div><div class="msg__bubble msg__refuse">这个问题超出我的回答范围。我只能基于商品资料和售后政策回答购物相关问题；医疗、投资类建议请咨询专业人士。</div></div></div>`);
+      scrollBottom();
+    } else if (/订单|物流|到哪/.test(q)) {
+      setStatus('工具调用 · MCP 查询订单实时状态');
+      setTimeout(() => {
+        setStatus('就绪');
+        addAI('你的订单 <b>ZG2026090100001</b> 当前状态：<b>已发货</b>。<br>物流：顺丰 SF1024888666，09-01 18:40 到达武汉转运中心。<br><span class="caption">数据来自订单系统实时查询（MCP 工具），查询时间 20:05:33。</span>');
+      }, 700);
+    } else if (/保修|售后|退货/.test(q)) {
+      setStatus('就绪');
+      addAI('智听 Pro 支持 <b>7 天无理由退货</b>（激活后除外）、<b>15 天质量问题换货</b>、<b>12 个月整机保修</b>。人为损坏不在保修范围内。',
+        ['智听 Pro 售后政策 v2.1.pdf · 第 2 页 · 相关度 0.96']);
+    } else {
+      setStatus('就绪');
+      addAI('通勤场景建议优先看<b>降噪深度</b>和<b>佩戴舒适度</b>：<br>① <b>智听 Pro</b>（¥899）——40dB 主动降噪 + 30 小时续航，性价比高；<br>② <b>静界 ANC</b>（¥1099）——降噪更深、耳罩更软，适合长时间佩戴。<br>两款都支持多设备快切，具体对比可以点下方引用查看说明书细节。',
+        ['智听 Pro 说明书.pdf · 第 1 页 · 相关度 0.93', '静界 ANC 商品页 · 相关度 0.88']);
+    }
+  }, 900);
+}
+
+/* ================= 导购模式（对话式引导推荐） ================= */
+const PRODUCTS = [
+  { id: 1, name: '智听 Pro 降噪耳机', cat: '耳机', price: 899, img: 'assets/products/headphones.jpg', point: '40dB 主动降噪', tags: ['通勤', '办公', '学生宿舍', '性价比优先'], stock: '现货' },
+  { id: 2, name: '静界 ANC 头戴耳机', cat: '耳机', price: 1099, img: 'assets/products/headphones-silver.jpg', point: '深度降噪+长佩戴舒适', tags: ['通勤', '办公', '性能配置'], stock: '现货' },
+  { id: 3, name: '云雀真无线耳机', cat: '耳机', price: 349, img: 'assets/products/earbuds.jpg', point: '半入耳轻便', tags: ['运动', '学生宿舍', '性价比优先', '便携轻便'], stock: '现货' },
+  { id: 4, name: 'Flip 5 便携蓝牙音箱', cat: '音箱', price: 399, img: 'assets/products/speaker.jpg', point: '防水便携', tags: ['旅行户外', '居家', '便携轻便'], stock: '现货' },
+  { id: 5, name: '云文档机械键盘 K87', cat: '键盘鼠标', price: 459, img: 'assets/products/keyboard.jpg', point: '热插拔轴体', tags: ['办公', '游戏', '性能配置'], stock: '现货' },
+  { id: 6, name: '昼夜心率手表 S3', cat: '可穿戴', price: 599, img: 'assets/products/smartwatch.jpg', point: '全天心率+5ATM', tags: ['运动', '学生宿舍'], stock: '现货' },
+  { id: 7, name: '轻量通勤双肩包', cat: '出行户外', price: 689, img: 'assets/products/backpack.jpg', point: '分区收纳', tags: ['旅行户外', '便携轻便'], stock: '现货' },
+  { id: 8, name: '智能香薰灯', cat: '灯饰香氛', price: 189, img: 'assets/products/lamp.jpg', point: '暖光可调+定时', tags: ['居家', '送礼', '性价比优先'], stock: '紧张' },
+];
+
+const slots = { cat: null, budget: null, scene: null, pref: null };
+let round = 0;
+const MAX_ROUND = 5;
+
+function startGuide() {
+  Object.keys(slots).forEach(k => slots[k] = null);
+  round = 0;
+  addAI('我是智购 AI 导购。直接告诉我你想买什么、预算多少、给谁用——我会问清楚几个关键点，再给你<b>带理由的推荐</b>。<br>试试：「想买露营用的装备，预算一千左右」');
+  setStatus('就绪 · 对话式引导推荐（最多 ' + MAX_ROUND + ' 轮追问）');
+}
+
+function candidates() {
+  return PRODUCTS.filter(p =>
+    (!slots.cat || p.cat === slots.cat) &&
+    (slots.budget === null || p.price <= slots.budget));
+}
+
+function guideInput(text) {
+  // 槽位提取（模拟 LLM 结构化提取）
+  const cats = ['耳机', '音箱', '键盘', '鼠标', '手环', '旅行箱', '灯', '支架'];
+  for (const c of cats) {
+    if (text.includes(c)) {
+      slots.cat = c === '键盘' || c === '鼠标' ? '键盘鼠标' : (c === '手环' ? '可穿戴' : (c === '旅行箱' ? '出行户外' : (c === '灯' ? '灯饰香氛' : c)));
+      break;
+    }
+  }
+  const bm = text.match(/(\d{3,5})\s*(元|块|千|k)?/);
+  if (bm) {
+    let n = parseInt(bm[1]);
+    if (/千|k/.test(bm[0]) || n < 100) n = n < 100 ? n * 1000 : n;
+    if (/一千|1000/.test(text)) n = 1000;
+    slots.budget = n;
+  }
+  ['通勤', '办公', '游戏', '运动', '露营', '旅行', '居家', '送礼', '宿舍'].forEach(s => {
+    if (text.includes(s)) slots.scene = s === '露营' ? '旅行户外' : (s === '宿舍' ? '学生宿舍' : s);
+  });
+
+  typing(true);
+  setStatus('正在解析需求并检索候选商品…');
+  setTimeout(() => { typing(false); nextStep(); }, 600);
+}
+
+function nextStep() {
+  const pool = candidates();
+  const slotText = Object.entries({
+    '品类': slots.cat, '预算': slots.budget ? slots.budget + ' 元以内' : null,
+    '场景': slots.scene, '偏好': slots.pref
+  }).filter(([, v]) => v).map(([k, v]) => `${k}：${v}`).join(' · ');
+
+  if (round >= MAX_ROUND || (slots.cat && slots.budget !== null && slots.scene) || pool.length <= 4 && slots.cat) {
+    if (!pool.length) {
+      addAI('按当前偏好没有完全匹配的商品。可以放宽预算，或换个品类再挑一轮。');
+      addChips([
+        { label: '放宽预算', v: 'relax-budget' },
+        { label: '换个品类', v: 'relax-cat' },
+        { label: '看全部在售', v: 'relax-all' },
+      ], handleRelax);
+      return;
+    }
+    return recommend(pool, slotText);
+  }
+
+  round++;
+  setStatus(`第 ${round}/${MAX_ROUND} 轮引导 · 候选 ${pool.length} 件`);
+
+  if (!slots.cat) {
+    addAI('先帮你圈个范围——想买哪一类？');
+    addChips(['耳机', '音箱', '键盘鼠标', '可穿戴', '出行户外', '灯饰香氛'].map(c => ({ label: c, v: 'cat:' + c })).concat([{ label: '不限', v: 'cat:*' }]), (v, label) => {
+      addUser(label);
+      if (!v.endsWith(':*')) slots.cat = v.slice(4);
+      typing(true); setTimeout(() => { typing(false); nextStep(); }, 450);
+    });
+  } else if (slots.budget === null) {
+    addAI(`「${slots.cat}」里有 ${pool.length} 件候选。预算大概在什么区间？`);
+    addChips([
+      { label: '500 元以内', v: 'b:500' }, { label: '1000 元以内', v: 'b:1000' },
+      { label: '2000 元以内', v: 'b:2000' }, { label: '不限', v: 'b:*' },
+    ], (v, label) => {
+      addUser(label);
+      if (!v.endsWith(':*')) slots.budget = parseInt(v.slice(2));
+      typing(true); setTimeout(() => { typing(false); nextStep(); }, 450);
+    });
+  } else if (!slots.scene) {
+    addAI('主要在什么场景用？这样我能挑得更准。');
+    addChips(['通勤', '办公', '游戏', '运动', '旅行户外', '居家', '送礼', '学生宿舍', '无所谓'].map(s => ({ label: s, v: 's:' + s })), (v, label) => {
+      addUser(label);
+      if (!v.endsWith(':无所谓')) slots.scene = v.slice(2);
+      typing(true); setTimeout(() => { typing(false); nextStep(); }, 450);
+    });
+  } else {
+    recommend(pool, slotText);
+  }
+}
+
+function handleRelax(v) {
+  if (v === 'relax-budget') { slots.budget = null; addUser('放宽预算'); }
+  if (v === 'relax-cat') { slots.cat = null; addUser('换个品类'); }
+  if (v === 'relax-all') { Object.keys(slots).forEach(k => slots[k] = null); addUser('看全部在售'); }
+  typing(true); setTimeout(() => { typing(false); nextStep(); }, 450);
+}
+
+function recommend(pool, slotText) {
+  // 打分：场景匹配 + 预算贴合
+  const scored = pool.map(p => {
+    let s = 0;
+    if (slots.scene && p.tags.includes(slots.scene)) s += 2;
+    if (slots.budget !== null && p.price <= slots.budget) s += 2;
+    if (slots.pref && p.tags.includes(slots.pref)) s += 2;
+    return { p, s };
+  }).sort((a, b) => b.s - a.s).slice(0, 3).map(x => x.p);
+
+  setStatus('推荐完成 · Top-3（含理由与对比）');
+  const cards = scored.map(p => `
+    <div class="grec__card">
+      <img src="${p.img}" alt="${p.name}" loading="lazy" />
+      <div class="grec__body">
+        <span class="grec__title">${p.name}</span>
+        <div class="grec__row"><span class="price" style="font-size:16px"><small>¥</small>${p.price}</span><span class="tag ${p.stock === '现货' ? 'tag--green' : 'tag--amber'}">${p.stock}</span></div>
+        <p class="grec__reason">${slots.budget !== null && p.price <= slots.budget ? '¥' + p.price + ' 在你预算内' : '¥' + p.price}；${p.point}${slots.scene ? '，适合' + slots.scene + '场景' : ''}</p>
+        <div class="grec__actions">
+          <a class="grec__detail" href="product.html" aria-label="查看${p.name}详情">看详情</a>
+          <button class="add-cart" type="button" aria-label="将${p.name}加入购物车" title="加入购物车">加购</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const cmp = `
+    <table class="cmp">
+      <thead><tr><th>对比项</th>${scored.map(p => `<th>${p.name}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th>价格</th>${scored.map(p => `<td>¥${p.price}</td>`).join('')}</tr>
+        <tr><th>核心卖点</th>${scored.map(p => `<td>${p.point}</td>`).join('')}</tr>
+        <tr><th>库存</th>${scored.map(p => `<td>${p.stock}</td>`).join('')}</tr>
+      </tbody>
+    </table>`;
+
+  addAI(`结合你提供的信息（${slotText || '未限定'}），从 ${pool.length} 个候选里挑出这 ${scored.length} 款——理由都写在卡片上：
+    <div class="grec">${cards}</div>${cmp}
+    <p class="caption" style="margin-top:10px">推荐基于商品库检索与知识文档生成；价格与库存以结算页实时确认为准。</p>`);
+}
+</script>
+</body>
+</html>

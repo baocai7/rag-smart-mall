@@ -1,0 +1,19 @@
+logging:
+  level:
+    root: INFO
+    com.example.smartmall: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+smart-mall:
+  features:
+    exchange-enabled: false
+    mcp-enabled: false
+    p2-enabled: false

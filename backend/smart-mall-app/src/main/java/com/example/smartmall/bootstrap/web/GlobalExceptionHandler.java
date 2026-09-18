@@ -1,0 +1,71 @@
+package com.example.smartmall.bootstrap.web;
+
+import com.example.smartmall.shared.error.ApiErrorResponse;
+import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.error.FieldViolation;
+import jakarta.validation.ConstraintViolationException;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final ErrorHttpStatusMapper statusMapper;
+
+    public GlobalExceptionHandler(ErrorHttpStatusMapper statusMapper) {
+        this.statusMapper = statusMapper;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException exception) {
+        List<FieldViolation> violations = exception.getBindingResult().getFieldErrors().stream()
+                .map(this::toViolation)
+                .toList();
+        return response(ErrorCode.VALIDATION_FAILED, "Request validation failed.", violations);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
+            ConstraintViolationException exception) {
+        List<FieldViolation> violations = exception.getConstraintViolations().stream()
+                .map(violation -> new FieldViolation(
+                        violation.getPropertyPath().toString(), violation.getMessage()))
+                .toList();
+        return response(ErrorCode.VALIDATION_FAILED, "Request validation failed.", violations);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnreadableRequest() {
+        return response(ErrorCode.REQUEST_NOT_READABLE, "Request body is invalid.", List.of());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception) {
+        log.error("Unhandled application exception", exception);
+        return response(ErrorCode.INTERNAL_ERROR, "Unexpected server error.", List.of());
+    }
+
+    private FieldViolation toViolation(FieldError error) {
+        String message = error.getDefaultMessage() == null ? "Invalid value." : error.getDefaultMessage();
+        return new FieldViolation(error.getField(), message);
+    }
+
+    private ResponseEntity<ApiErrorResponse> response(
+            ErrorCode errorCode,
+            String message,
+            List<FieldViolation> violations) {
+        return ResponseEntity
+                .status(statusMapper.status(errorCode))
+                .body(ApiErrorResponse.of(errorCode, message, violations));
+    }
+}

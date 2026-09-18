@@ -1,0 +1,16 @@
+logging:
+  level:
+    root: INFO
+    com.example.smartmall.mcpserver: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+mall-ops-mcp:
+  tools-enabled: false

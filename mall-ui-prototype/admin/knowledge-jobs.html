@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>上传解析任务 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">知识库 · B07</span><h1 class="h1">上传解析任务</h1></div>
+      <button class="btn btn--primary" onclick="toast('打开上传对话框（演示）')">＋ 新建上传任务</button>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:16px">
+      <!-- 任务详情（进行中） -->
+      <section class="card panel">
+        <div class="section__head" style="margin-bottom:12px">
+          <h3 class="h3">KB-JOB-20260901-006</h3>
+          <span class="tag tag--blue">INDEXING 62%</span>
+        </div>
+        <p class="caption" style="margin-bottom:14px">云文档键盘 K87 说明书.pdf · 1.8 MB · 上传人 运营-小王</p>
+        <div class="steps" style="margin:6px 0 16px">
+          <div class="step done"><span class="step__dot">✓</span><span class="step__label">文件提取</span></div>
+          <div class="step done"><span class="step__dot">✓</span><span class="step__label">文本切分</span></div>
+          <div class="step now"><span class="step__dot">3</span><span class="step__label">向量化</span></div>
+          <div class="step"><span class="step__dot">4</span><span class="step__label">写入索引</span></div>
+          <div class="step"><span class="step__dot">5</span><span class="step__label">审核生效</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+          <span>向量化进度（53/86 块）</span><strong>62%</strong>
+        </div>
+        <div class="progress" style="margin-bottom:14px"><i style="width:62%"></i></div>
+        <div class="notice notice--info">切分策略：按标题层级 + 500 token 窗口；向量化：外部 Embedding API（1024 维）；完成后进入「待审核」，审核通过才允许 ACTIVE。</div>
+      </section>
+
+      <!-- 失败任务（重试） -->
+      <section class="card panel" style="border-color:#fecaca">
+        <div class="section__head" style="margin-bottom:12px">
+          <h3 class="h3">KB-JOB-20260829-011</h3>
+          <span class="tag tag--red">FAILED</span>
+        </div>
+        <p class="caption" style="margin-bottom:14px">旧版音箱说明书.docx · 3.1 MB · 上传人 运营-小王</p>
+        <div class="notice notice--warn" style="margin-bottom:14px">
+          失败阶段：文件提取。原因：DOCX 内嵌 OLE 对象无法解析（第 3 页）。已自动重试 2 次。
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn--primary btn--sm" onclick="toast('已重新排队解析（演示）')">手动重试</button>
+          <button class="btn btn--ghost btn--sm" onclick="toast('已下载错误报告（演示）')">错误报告</button>
+          <button class="btn btn--danger-ghost btn--sm" onclick="toast('任务已删除（演示）')">删除任务</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="card table-card" style="margin-top:16px">
+      <table class="data">
+        <thead><tr><th>作业号</th><th>文档</th><th>大小</th><th>当前阶段</th><th>进度</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>KB-JOB-20260901-006</td><td>K87 说明书.pdf</td><td>1.8 MB</td><td>向量化</td><td>62%</td><td><span class="tag tag--blue">进行中</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看（演示）')">查看</a></td></tr>
+          <tr><td>KB-JOB-20260830-014</td><td>智听 Pro 售后政策 v2.1.pdf</td><td>860 KB</td><td>完成</td><td>100%</td><td><span class="tag tag--green">成功</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看（演示）')">查看</a></td></tr>
+          <tr><td>KB-JOB-20260829-011</td><td>旧版音箱说明书.docx</td><td>3.1 MB</td><td>文件提取</td><td>—</td><td><span class="tag tag--red">失败</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已重试（演示）')">重试</a></td></tr>
+          <tr><td>KB-JOB-20260828-002</td><td>智听 Pro 说明书.pdf</td><td>2.4 MB</td><td>完成</td><td>100%</td><td><span class="tag tag--green">成功</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看（演示）')">查看</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

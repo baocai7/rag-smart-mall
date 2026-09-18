@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "slices": [
+    {"id":"S1","name":"基础底座与身份权限","depends":[],"surfaces":["前台","后台","REST API"],"invariant":"未认证请求不能访问受保护数据"},
+    {"id":"S2","name":"商品目录与媒体","depends":["S1"],"surfaces":["前台","后台","REST API"],"invariant":"只有已发布商品进入公开读模型"},
+    {"id":"S3","name":"商品搜索与 ES 索引","depends":["S2"],"surfaces":["前台","REST API","Elasticsearch"],"invariant":"搜索读模型不得成为交易事实"},
+    {"id":"S4","name":"购物车与结算预览","depends":["S1","S2"],"surfaces":["前台","REST API","MySQL","Redis"],"invariant":"结算必须以后端价格和库存为准"},
+    {"id":"S5","name":"订单与模拟支付","depends":["S4"],"surfaces":["前台","REST API","MySQL"],"invariant":"幂等建单且库存不为负"},
+    {"id":"S6","name":"履约与库存","depends":["S5"],"surfaces":["后台","REST API","MySQL"],"invariant":"库存流水与状态推进一致"},
+    {"id":"S7","name":"知识入库与版本","depends":["S2","S3"],"surfaces":["后台","REST API","MinIO","Elasticsearch","外部 Embedding API"],"invariant":"只有 ACTIVE 且校验通过版本可检索"},
+    {"id":"S8","name":"RAG、SSE 与引用","depends":["S3","S7"],"surfaces":["前台","REST/SSE API","外部 Chat API"],"invariant":"无证据不生成确定性事实"},
+    {"id":"S9","name":"治理、审计与健康","depends":["S1","S7","S8"],"surfaces":["后台","REST API"],"invariant":"高风险配置变更可审计并可回滚"},
+    {"id":"S10","name":"MCP 实时查询","depends":["S5","S6","S8"],"surfaces":["前台","MCP API"],"invariant":"工具只读、校验 ownerId、带时间戳"},
+    {"id":"S11","name":"混合推荐（M12）","depends":["S3","S8"],"surfaces":["前台","REST/SSE API","Redis"],"invariant":"推荐结果过滤下架和已购商品；行为数据遵守同意和生命周期规则"},
+    {"id":"S12","name":"客服与评测闭环","depends":["S7","S8","S9"],"surfaces":["后台","REST API"],"invariant":"接管后 AI 不得继续自动回复"}
+  ]
+}

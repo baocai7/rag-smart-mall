@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FAQ 管理 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">客服与质量 · B16</span><h1 class="h1">FAQ 管理</h1></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="caption">规则：每个问题同一时间只有一个 ACTIVE 版本</span>
+        <button class="btn btn--primary" onclick="toast('打开新建 FAQ（演示）')">＋ 新建 FAQ</button>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>问题</th><th>适用商品</th><th>版本</th><th>状态</th><th>近 7 天命中</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>智听 Pro 如何连接两台设备？</strong><p class="caption">答案：长按电源键 2 秒进入配对…（v2 更新多设备快切说明）</p></td>
+            <td>智听 Pro</td><td>v2</td>
+            <td><span class="tag tag--green">已发布</span></td><td>128</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑草稿 v3（演示）')">编辑</a></td>
+          </tr>
+          <tr>
+            <td><strong>支持 7 天无理由退货吗？</strong><p class="caption">答案：支持（激活后除外），v3 补充了运费规则…</p></td>
+            <td>全店通用</td><td>v3 草稿</td>
+            <td><span class="tag tag--amber">待审核</span></td><td>—</td>
+            <td>
+              <a class="btn--text btn btn--sm" style="color:var(--primary)" href="#" onclick="event.preventDefault();toast('审核通过，已替换 v2 生效（演示）')">审核发布</a>
+              <a class="btn--text btn btn--sm" style="color:var(--danger)" href="#" onclick="event.preventDefault();toast('已驳回（演示）')">驳回</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>香薰灯可以用其他精油吗？</strong></td>
+            <td>智能香薰灯</td><td>v1</td>
+            <td><span class="tag tag--green">已发布</span></td><td>45</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑（演示）')">编辑</a></td>
+          </tr>
+          <tr>
+            <td><strong>K87 键盘如何切换三模？</strong></td>
+            <td>K87 键盘</td><td>v1</td>
+            <td><span class="tag tag--gray">已停用</span></td><td>历史 210</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已恢复发布（演示）')">恢复</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice notice--info" style="margin-top:14px">
+      FAQ 发布后进入知识库参与 RAG 检索；命中量过低（30 天 &lt; 5 次）的 FAQ 会进入优化建议列表。
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

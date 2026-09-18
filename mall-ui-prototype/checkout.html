@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>确认订单 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body class="checkout-page">
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <nav class="header-nav">
+      <a href="cart.html">返回购物车</a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap section">
+  <div class="section__head">
+    <div><span class="micro">确认订单</span><h2>核对信息并提交</h2></div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <!-- 地址 -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">收货地址</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="addr-grid">
+          <label class="addr-card" style="display:block;padding:14px;border:2px solid var(--cta);border-radius:12px;cursor:pointer;background:var(--surface)">
+            <input type="radio" name="addr" checked style="position:absolute;opacity:0" />
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>李同学 138****8001</strong>
+              <span class="tag tag--green">默认</span>
+            </div>
+            <p class="caption" style="margin-top:6px">湖北省 武汉市 洪山区 某某大学 学生公寓 5 栋 302</p>
+          </label>
+          <label class="addr-card" style="display:block;padding:14px;border:2px solid var(--line);border-radius:12px;cursor:pointer">
+            <input type="radio" name="addr" style="position:absolute;opacity:0" />
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>李同学 138****8001</strong>
+            </div>
+            <p class="caption" style="margin-top:6px">湖北省 黄石市 黄石港区 幸福里小区 2 栋 1 单元 601</p>
+          </label>
+        </div>
+        <a class="btn btn--text btn--sm" href="account.html" style="margin-top:10px">＋ 使用新地址</a>
+      </section>
+
+      <!-- 商品清单 -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">商品清单（服务端已重算价格与库存）</h3>
+        <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <img src="assets/products/headphones.jpg" alt="黑色头戴式降噪耳机" style="width:60px;height:60px;border-radius:10px" />
+          <div style="flex:1"><strong>智听 Pro 降噪耳机</strong><p class="caption">曜石黑 · 标准版 × 1</p></div>
+          <span>¥899.00</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <img src="assets/products/keyboard.jpg" alt="白色紧凑型机械键盘" style="width:60px;height:60px;border-radius:10px" />
+          <div style="flex:1"><strong>云文档机械键盘 K87</strong><p class="caption">白轴 · 三模版 × 1</p></div>
+          <span>¥459.00</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:10px 0">
+          <img src="assets/products/lamp.jpg" alt="白色极简氛围灯" style="width:60px;height:60px;border-radius:10px" />
+          <div style="flex:1"><strong>智能香薰灯</strong><p class="caption">暖光可调版 × 1</p></div>
+          <span>¥189.00</span>
+        </div>
+      </section>
+
+      <!-- 备注 -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">订单备注（选填）</h3>
+        <div class="field" style="margin:0">
+          <input placeholder="如：放驿站 / 工作日白天配送" aria-label="订单备注" />
+        </div>
+      </section>
+    </div>
+
+    <!-- 提交栏 -->
+    <aside class="card panel" style="position:sticky;top:88px">
+      <h3 class="h3" style="margin-bottom:14px">金额明细</h3>
+      <div class="amount-row"><span>商品金额</span><span>¥1547.00</span></div>
+      <div class="amount-row"><span>运费</span><span>¥0.00</span></div>
+      <div class="amount-row"><span>优惠</span><span style="color:var(--primary)">-¥0.00</span></div>
+      <div class="amount-row total"><span>应付合计</span><b>¥1547.00</b></div>
+      <div class="notice notice--info" style="margin:14px 0">
+        提交后请在 30 分钟内完成支付，超时订单自动取消并释放库存。本订单提交具备幂等保护，重复点击不会生成重复订单。
+      </div>
+      <button class="btn btn--cta btn--lg" id="submitBtn" style="width:100%" onclick="submitOrder(this)">提交订单</button>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+<script>
+function submitOrder(btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> 正在创建订单…';
+  setTimeout(() => location.href = 'pay-result.html?state=success', 900);
+}
+// 地址卡片选中态
+document.querySelectorAll('.addr-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.addr-card').forEach(c => {
+      c.style.borderColor = 'var(--line)';
+      c.style.background = 'var(--surface)';
+    });
+    card.style.borderColor = 'var(--cta)';
+    card.style.background = 'var(--surface)';
+  });
+});
+</script>
+</body>
+</html>

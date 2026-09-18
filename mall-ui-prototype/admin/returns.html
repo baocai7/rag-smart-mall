@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>退货入库 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">订单履约 · B13</span><h1 class="h1">退货入库</h1></div>
+      <span class="caption">规则：售后单「审核通过」后才允许入库登记</span>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>售后单</th><th>商品</th><th>退货原因</th><th>售后状态</th><th>退回物流</th><th>入库</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>AS20260830-1024</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/speaker8/80/80" alt="" />声湃便携蓝牙音箱 ×1</div></td>
+            <td>七天无理由</td>
+            <td><span class="tag tag--amber">审核中</span></td>
+            <td>—</td>
+            <td><span class="tag tag--gray">不可入库</span></td>
+            <td><span class="caption" title="审核通过后才能登记入库">等待审核</span></td>
+          </tr>
+          <tr>
+            <td>AS20260828-0096</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/earbuds9/80/80" alt="" />云雀真无线耳机 ×1</div></td>
+            <td>质量问题</td>
+            <td><span class="tag tag--green">审核通过</span></td>
+            <td>SF9912003 · 运输中</td>
+            <td><span class="tag tag--blue">待入库</span></td>
+            <td><button class="btn btn--primary btn--sm" onclick="document.getElementById('inBox').hidden=false">登记入库</button></td>
+          </tr>
+          <tr>
+            <td>AS20260820-0051</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/stand7/80/80" alt="" />显示器支架臂 ×1</div></td>
+            <td>少发配件</td>
+            <td><span class="tag tag--green">审核通过</span></td>
+            <td>ZT8820011 · 已签收</td>
+            <td><span class="tag tag--green">已入库</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看入库记录（演示）')">记录</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="inBox" class="card panel" style="margin-top:16px;border-color:var(--primary)" hidden>
+      <h3 class="h3" style="margin-bottom:12px">入库登记 · AS20260828-0096</h3>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr 1fr;gap:0 16px">
+        <div class="field"><label>验收结果</label><select><option>完好可二次销售</option><option>包装破损</option><option>商品损坏（转损耗）</option></select></div>
+        <div class="field"><label>入库数量</label><input type="number" value="1" min="1" /></div>
+        <div class="field"><label>存放库位</label><input placeholder="如 A-03-12" /></div>
+      </div>
+      <div class="notice notice--info" style="margin-bottom:12px">入库后库存自动 +1（版本校验），并触发退款流程；验收为「损坏」时转入损耗流水而非可售库存。</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--primary" onclick="toast('入库成功，库存已更新（演示）');document.getElementById('inBox').hidden=true">确认入库</button>
+        <button class="btn btn--ghost" onclick="document.getElementById('inBox').hidden=true">取消</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>工作台 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <span class="micro">运营台</span>
+        <h1 class="h1">工作台</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <span class="tag tag--green">全部系统正常</span>
+        <button class="btn btn--ghost btn--sm" onclick="toast('已刷新数据')">刷新</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <span class="caption">今日订单</span>
+        <p class="num">128</p>
+        <span class="trend trend--up">↑ 较昨日 +12.3%</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">今日 GMV</span>
+        <p class="num">¥46,209</p>
+        <span class="trend trend--up">↑ 较昨日 +8.7%</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">AI 问答次数</span>
+        <p class="num">1,842</p>
+        <span class="trend trend--up">↑ 引用命中率 96.2%</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">待处理售后</span>
+        <p class="num">7</p>
+        <span class="trend trend--down">2 件超时预警</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:16px" class="admin-cols">
+      <section class="card panel">
+        <div class="section__head" style="margin-bottom:14px">
+          <h3 class="h3">待履约订单（近 24 小时）</h3>
+          <a class="more" href="index.html">全部 →</a>
+        </div>
+        <table class="data">
+          <thead><tr><th>订单号</th><th>商品</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>ZG2026090100002</td>
+              <td><div class="t-product"><img src="https://picsum.photos/seed/band3/80/80" alt="" />昼夜心率手环 S3 ×1</div></td>
+              <td>¥599.00</td><td><span class="tag tag--amber">待拣货</span></td>
+              <td><button class="btn btn--primary btn--sm" onclick="toast('已标记发货（演示）')">发货</button></td>
+            </tr>
+            <tr>
+              <td>ZG2026090100003</td>
+              <td><div class="t-product"><img src="https://picsum.photos/seed/keyboard1/80/80" alt="" />云文档机械键盘 ×2</div></td>
+              <td>¥918.00</td><td><span class="tag tag--amber">待拣货</span></td>
+              <td><button class="btn btn--primary btn--sm" onclick="toast('已标记发货（演示）')">发货</button></td>
+            </tr>
+            <tr>
+              <td>ZG2026090100004</td>
+              <td><div class="t-product"><img src="https://picsum.photos/seed/lamp4/80/80" alt="" />智能香薰灯 ×1</div></td>
+              <td>¥189.00</td><td><span class="tag tag--red">库存异常</span></td>
+              <td><button class="btn btn--ghost btn--sm" onclick="toast('已转入异常队列（演示）')">处理</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div>
+        <section class="card panel" style="margin-bottom:16px">
+          <h3 class="h3" style="margin-bottom:14px">知识库索引健康</h3>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+            <span>商品索引同步率</span><strong>99.2%</strong>
+          </div>
+          <div class="progress" style="margin-bottom:14px"><i style="width:99.2%"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+            <span>知识文档向量化</span><strong>96.8%</strong>
+          </div>
+          <div class="progress" style="margin-bottom:14px"><i style="width:96.8%"></i></div>
+          <div class="notice notice--ok">最近一次全量重建：今天 03:00，耗时 2 分 41 秒，无失败分片。</div>
+        </section>
+
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom:14px">AI 服务质量（今日）</h3>
+          <div class="amount-row"><span>回答总数</span><span>1,842</span></div>
+          <div class="amount-row"><span>带来源引用</span><span style="color:var(--primary);font-weight:700">96.2%</span></div>
+          <div class="amount-row"><span>拒答（边界外问题）</span><span>23 次</span></div>
+          <div class="amount-row"><span>降级（模型超时）</span><span>2 次</span></div>
+          <div class="amount-row"><span>用户点踩</span><span style="color:var(--danger)">5 次（已入标注队列）</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

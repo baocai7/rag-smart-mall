@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">转人工服务</title><desc id="desc">智能节点通过对话气泡连接客服节点，表达转人工协助</desc>
+  <rect width="480" height="320" rx="24" fill="#f6f4f1"/>
+  <path d="M128 157h224" fill="none" stroke="#0f766e" stroke-width="5" stroke-dasharray="8 12"/>
+  <circle cx="240" cy="157" r="37" fill="#ccfbf1" stroke="#0f766e" stroke-width="5"/>
+  <path d="m240 134 7 17 17 7-17 7-7 17-7-17-17-7 17-7Z" fill="#fff" stroke="#0f766e" stroke-width="4"/>
+  <g transform="translate(56 91)"><path d="M16 0h103v73H16A16 16 0 0 1 0 57V16A16 16 0 0 1 16 0Z" fill="#fff" stroke="#1d4e5f" stroke-width="5"/><path d="m27 55 14-15 17 12 15-18 24 21" fill="none" stroke="#c2410c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(322 81)"><circle cx="51" cy="51" r="46" fill="#fff" stroke="#1d4e5f" stroke-width="5"/><circle cx="51" cy="42" r="14" fill="#e8f1f4" stroke="#0f766e" stroke-width="4"/><path d="M24 82c8-21 46-21 54 0" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/><path d="M51 6v-13M17 17 8 8M85 17l9-9" stroke="#c2410c" stroke-width="5" stroke-linecap="round"/></g>
+  <circle cx="77" cy="241" r="7" fill="#0f766e"/><path d="m399 218 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z" fill="#c2410c"/>
+</svg>

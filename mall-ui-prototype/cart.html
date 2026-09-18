@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>购物车 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cart-page">
+  <div class="wrap">
+    <div class="cart-page-head">
+      <div><h1>购物车</h1><p>已选择 <strong id="selectedCount">3</strong> 件商品</p></div>
+      <label class="cart-check-all"><input type="checkbox" id="checkAll" checked /><span>全选</span></label>
+    </div>
+
+    <div class="cart-layout">
+      <div class="cart-content">
+        <section class="cart-list" aria-labelledby="cartStoreTitle">
+          <div class="cart-list__store">
+            <div><strong id="cartStoreTitle">智购自营</strong><span>官方仓发货</span></div>
+            <span class="cart-shipping-state">已满足免运费</span>
+          </div>
+          <div class="cart-table-head" aria-hidden="true"><span></span><span></span><span>商品信息</span><span>单价</span><span>数量 / 小计 / 操作</span></div>
+
+          <article class="cart-item cart-line">
+            <label class="cart-item__check"><input type="checkbox" class="line-check" data-price="899" checked aria-label="选择 智听 Pro 降噪耳机" /></label>
+            <a class="cart-item__image" href="product.html"><img src="assets/products/headphones.jpg" alt="黑色头戴式降噪耳机" /></a>
+            <div class="cart-item__info"><a href="product.html">智听 Pro 降噪耳机</a><p>曜石黑 · 标准版</p><span class="cart-service">7 天无理由退换</span></div>
+            <div class="cart-item__unit"><span>单价</span><strong>¥899.00</strong></div>
+            <div class="cart-item__purchase"><div class="qty"><button type="button" data-step="-" aria-label="减少智听 Pro数量">−</button><input value="1" inputmode="numeric" aria-label="智听 Pro 数量" /><button type="button" data-step="+" aria-label="增加智听 Pro 数量">＋</button></div><strong class="cart-item__subtotal">¥899.00</strong><button type="button" class="cart-item__remove" onclick="removeCartItem(this)">删除</button></div>
+          </article>
+
+          <article class="cart-item cart-line">
+            <label class="cart-item__check"><input type="checkbox" class="line-check" data-price="459" checked aria-label="选择 云文档机械键盘 K87" /></label>
+            <a class="cart-item__image" href="product.html"><img src="assets/products/keyboard.jpg" alt="白色紧凑型机械键盘" /></a>
+            <div class="cart-item__info"><a href="product.html">云文档机械键盘 K87</a><p>白轴 · 三模版</p><span class="cart-service">一年质保</span></div>
+            <div class="cart-item__unit"><span>单价</span><strong>¥459.00</strong></div>
+            <div class="cart-item__purchase"><div class="qty"><button type="button" data-step="-" aria-label="减少 K87 数量">−</button><input value="1" inputmode="numeric" aria-label="K87 数量" /><button type="button" data-step="+" aria-label="增加 K87 数量">＋</button></div><strong class="cart-item__subtotal">¥459.00</strong><button type="button" class="cart-item__remove" onclick="removeCartItem(this)">删除</button></div>
+          </article>
+
+          <article class="cart-item cart-line">
+            <label class="cart-item__check"><input type="checkbox" class="line-check" data-price="189" checked aria-label="选择 智能香薰灯" /></label>
+            <a class="cart-item__image" href="product.html"><img src="assets/products/lamp.jpg" alt="白色极简氛围灯" /></a>
+            <div class="cart-item__info"><a href="product.html">智能香薰灯</a><p>暖光可调版</p><span class="cart-stock">仅剩 3 件</span></div>
+            <div class="cart-item__unit"><span>单价</span><strong>¥189.00</strong></div>
+            <div class="cart-item__purchase"><div class="qty"><button type="button" data-step="-" aria-label="减少香薰灯数量">−</button><input value="1" inputmode="numeric" aria-label="香薰灯数量" /><button type="button" data-step="+" aria-label="增加香薰灯数量">＋</button></div><strong class="cart-item__subtotal">¥189.00</strong><button type="button" class="cart-item__remove" onclick="removeCartItem(this)">删除</button></div>
+          </article>
+        </section>
+
+        <div class="cart-merge-note"><span aria-hidden="true">i</span><p>登录前的临时购物车已合并，新增 1 件「智能香薰灯」。</p></div>
+
+        <section class="cart-invalid" aria-labelledby="invalidTitle">
+          <div class="cart-invalid__head"><h2 id="invalidTitle">失效商品</h2><button type="button" onclick="this.closest('.cart-invalid').remove();toast('已清除失效商品')">清空失效商品</button></div>
+          <div class="cart-invalid__item"><span>失效</span><img src="assets/products/wired-headphones.jpg" alt="经典有线耳机" /><div><strong>经典有线耳机</strong><p>商品已下架，无法参与结算</p></div><b>¥99.00</b></div>
+        </section>
+      </div>
+
+      <aside class="cart-summary">
+        <div class="cart-summary__head"><h2>订单摘要</h2><span><b id="lineCount">3</b> 件商品</span></div>
+        <dl class="cart-summary__rows"><div><dt>商品金额</dt><dd id="sumGoods">¥1,547.00</dd></div><div><dt>优惠券</dt><dd><button type="button" onclick="toast('暂无可用优惠券')">暂无可用</button></dd></div><div><dt>配送费</dt><dd>¥0.00</dd></div></dl>
+        <div class="cart-summary__free"><span aria-hidden="true">✓</span> 已满足 ¥99 包邮条件</div>
+        <div class="cart-summary__total"><div><span>应付合计</span><small>含运费</small></div><strong id="sumTotal">¥1,547.00</strong></div>
+        <button id="checkoutButton" class="btn btn--cta btn--lg cart-summary__checkout" onclick="location.href='checkout.html'">去结算 <span>（<b id="btnCount">3</b>）</span></button>
+        <p class="cart-summary__hint">商品价格与库存将在提交订单前再次确认</p>
+        <a class="cart-summary__continue" href="index.html">继续购物 <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </div>
+
+  <div class="cart-mobile-bar">
+    <div><span>合计</span><strong id="mobileTotal">¥1,547.00</strong></div>
+    <button id="mobileCheckoutButton" class="btn btn--cta" onclick="location.href='checkout.html'">结算（<b id="mobileCount">3</b>）</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+<script>
+function recalc() {
+  const lines = [...document.querySelectorAll('.line-check:checked')];
+  const qtys = lines.map(l => parseInt(l.closest('.cart-line').querySelector('.qty input').value || '1', 10));
+  const total = lines.reduce((s, l, i) => s + parseFloat(l.dataset.price) * qtys[i], 0);
+  const count = qtys.reduce((a, b) => a + b, 0);
+  const money = '¥' + total.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('sumGoods').textContent = money;
+  document.getElementById('sumTotal').textContent = money;
+  document.getElementById('mobileTotal').textContent = money;
+  document.getElementById('lineCount').textContent = count;
+  document.getElementById('btnCount').textContent = count;
+  document.getElementById('mobileCount').textContent = count;
+  document.getElementById('selectedCount').textContent = count;
+  document.getElementById('checkoutButton').disabled = count === 0;
+  document.getElementById('mobileCheckoutButton').disabled = count === 0;
+  const all = [...document.querySelectorAll('.line-check')];
+  const checkAll = document.getElementById('checkAll');
+  checkAll.checked = all.length > 0 && all.every(c => c.checked);
+  checkAll.indeterminate = lines.length > 0 && !checkAll.checked;
+}
+function removeCartItem(button) {
+  button.closest('.cart-item').remove();
+  toast('已移出购物车');
+  recalc();
+}
+document.addEventListener('change', e => { if (e.target.closest('.qty') || e.target.classList?.contains('line-check')) recalc(); });
+document.getElementById('checkAll').addEventListener('change', function () {
+  document.querySelectorAll('.line-check').forEach(c => c.checked = this.checked);
+  recalc();
+});
+</script>
+</body>
+</html>

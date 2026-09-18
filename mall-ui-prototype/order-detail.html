@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>订单详情 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="account-subpage">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="account.html">个人中心</a><span>/</span><a href="orders.html">我的订单</a><span>/</span><strong>订单详情</strong></div>
+  <div class="wrap order-detail-page">
+    <section class="order-detail-hero">
+      <div class="order-detail-hero__status">
+        <span class="order-state-label">待收货</span>
+        <h1>预计明天送达</h1>
+        <p>包裹正在运往武汉市洪山区，配送前快递员将联系你。</p>
+      </div>
+      <div class="order-detail-hero__meta">
+        <div><span>订单编号</span><strong>ZG2026090100001</strong></div>
+        <div><span>下单时间</span><strong>2026-09-01 14:22</strong></div>
+      </div>
+      <div class="order-detail-hero__actions">
+        <a class="btn btn--ghost btn--sm" href="after-sale.html">申请售后</a>
+        <a class="btn btn--ghost btn--sm" href="assistant.html?q=我的订单 ZG2026090100001 到哪了">查询物流</a>
+        <button class="btn btn--primary btn--sm" onclick="toast('已确认收货（演示）')">确认收货</button>
+      </div>
+    </section>
+
+    <ol class="order-progress" aria-label="订单进度">
+      <li class="done"><i>1</i><div><strong>提交订单</strong><span>09-01 14:22</span></div></li>
+      <li class="done"><i>2</i><div><strong>付款成功</strong><span>09-01 14:35</span></div></li>
+      <li class="done"><i>3</i><div><strong>商品出库</strong><span>09-01 16:12</span></div></li>
+      <li class="current"><i>4</i><div><strong>运输中</strong><span>预计 09-07</span></div></li>
+      <li><i>5</i><div><strong>完成</strong><span>等待签收</span></div></li>
+    </ol>
+
+    <div class="order-detail-layout">
+      <div class="order-detail-primary">
+        <section class="order-panel shipment-panel">
+          <div class="order-panel__head"><div><span class="micro">DELIVERY</span><h2>物流动态</h2></div><span>顺丰速运 · SF1024888666</span></div>
+          <div class="shipment-latest">
+            <div class="shipment-latest__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+            <div><strong>快件已到达武汉转运中心</strong><p>2026-09-06 18:40 · 武汉市</p></div>
+            <a href="assistant.html?q=查询订单 ZG2026090100001 的物流">查看完整物流 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="shipment-history"><div><time>09-06 18:40</time><p>快件已到达武汉转运中心，等待发往配送站</p></div><div><time>09-06 16:55</time><p>快件已从黄石分拨中心发出</p></div><div><time>09-06 16:12</time><p>商家已发货，顺丰速运已揽收</p></div></div>
+        </section>
+
+        <section class="order-panel">
+          <div class="order-panel__head"><div><span class="micro">ITEMS</span><h2>商品清单</h2></div><span>共 3 件</span></div>
+          <div class="order-products-table">
+            <div class="order-product-row"><img src="assets/products/headphones.jpg" alt="智听 Pro 降噪耳机" /><div><strong>智听 Pro 降噪耳机</strong><p>曜石黑 · 标准版</p></div><span>× 1</span><b>¥899.00</b><a href="after-sale.html">申请售后</a></div>
+            <div class="order-product-row"><img src="assets/products/keyboard.jpg" alt="云文档机械键盘 K87" /><div><strong>云文档机械键盘 K87</strong><p>白轴 · 三模版</p></div><span>× 1</span><b>¥459.00</b><a href="after-sale.html">申请售后</a></div>
+            <div class="order-product-row"><img src="assets/products/lamp.jpg" alt="智能香薰灯" /><div><strong>智能香薰灯</strong><p>暖光可调版</p></div><span>× 1</span><b>¥189.00</b><a href="after-sale.html">申请售后</a></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="order-detail-aside">
+        <section class="order-panel order-payment">
+          <div class="order-panel__head"><div><span class="micro">PAYMENT</span><h2>订单金额</h2></div></div>
+          <dl><div><dt>商品总额</dt><dd>¥1,547.00</dd></div><div><dt>运费</dt><dd>¥0.00</dd></div><div><dt>优惠</dt><dd>- ¥0.00</dd></div><div class="total"><dt>实付款</dt><dd>¥1,547.00</dd></div></dl>
+        </section>
+        <section class="order-panel order-info-panel">
+          <div class="order-info-section"><h2>收货信息</h2><strong>李同学&nbsp;&nbsp;138****8001</strong><p>湖北省 武汉市 洪山区 某某大学<br />学生公寓 5 栋 302</p></div>
+          <div class="order-info-section"><h2>支付信息</h2><p><span>支付方式</span><strong>在线支付</strong></p><p><span>支付时间</span><strong>09-01 14:35</strong></p></div>
+          <div class="order-info-section"><h2>需要帮助？</h2><a href="assistant.html?q=订单 ZG2026090100001 有什么问题可以处理">联系 AI 客服 <span aria-hidden="true">→</span></a></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

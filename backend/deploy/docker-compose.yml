@@ -1,0 +1,29 @@
+services:
+  smart-mall-app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        MODULE: smart-mall-app
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SMART_MALL_APP_PORT: 8080
+      MODEL_CHAT_BASE_URL: ${MODEL_CHAT_BASE_URL:-}
+      MODEL_CHAT_API_KEY: ${MODEL_CHAT_API_KEY:-}
+      MODEL_EMBEDDING_BASE_URL: ${MODEL_EMBEDDING_BASE_URL:-}
+      MODEL_EMBEDDING_API_KEY: ${MODEL_EMBEDDING_API_KEY:-}
+    ports:
+      - "${SMART_MALL_APP_PORT:-8080}:8080"
+
+  mall-ops-mcp:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        MODULE: mall-ops-mcp
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      MALL_OPS_MCP_ADDRESS: 0.0.0.0
+      MALL_OPS_MCP_PORT: 8081
+    ports:
+      - "${MALL_OPS_MCP_PORT:-8081}:8081"

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>库存盘点调整 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">订单履约 · B11</span><h1 class="h1">库存盘点调整</h1></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="tag tag--blue">授权仓库：武汉仓</span>
+        <button class="btn btn--ghost" onclick="toast('库存流水已导出（演示）')">导出流水</button>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card stat-card"><span class="caption">SKU 总数</span><p class="num">32</p><span class="trend trend--up">武汉仓</span></div>
+      <div class="card stat-card"><span class="caption">库存预警</span><p class="num">2</p><span class="trend trend--down">≤ 安全库存 5 件</span></div>
+      <div class="card stat-card"><span class="caption">今日调整次数</span><p class="num">6</p><span class="trend trend--up">全部已审计</span></div>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>SKU</th><th>商品</th><th>现货</th><th>锁定（待履约）</th><th>可用</th><th>版本号</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>ATH-PRO-BK</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/headphone1/80/80" alt="" />智听 Pro · 曜石黑标准版</div></td>
+            <td>26</td><td>3</td><td><strong>23</strong></td><td>v18</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();document.getElementById('adjBox').hidden=false">调整</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看流水（演示）')">流水</a></td>
+          </tr>
+          <tr>
+            <td>LAMP-WARM-01</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/lamp4/80/80" alt="" />智能香薰灯 · 暖光版</div></td>
+            <td style="color:var(--warning);font-weight:700">3</td><td>1</td><td style="color:var(--warning);font-weight:700">2</td><td>v7</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();document.getElementById('adjBox').hidden=false">调整</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看流水（演示）')">流水</a></td>
+          </tr>
+          <tr>
+            <td>K87-WHITE-3M</td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/keyboard1/80/80" alt="" />K87 键盘 · 白轴三模</div></td>
+            <td>52</td><td>2</td><td><strong>50</strong></td><td>v11</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();document.getElementById('adjBox').hidden=false">调整</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看流水（演示）')">流水</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 调整弹层 -->
+    <div id="adjBox" class="card panel" style="margin-top:16px;border-color:#fcd34d" hidden>
+      <h3 class="h3" style="margin-bottom:12px">库存调整 · ATH-PRO-BK（当前版本 v18）</h3>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr 1fr;gap:0 16px">
+        <div class="field"><label>调整类型</label><select><option>盘点增加</option><option>盘点减少</option><option>损耗登记</option><option>退货入库</option></select></div>
+        <div class="field"><label>数量 <b>*</b></label><input type="number" value="1" min="1" /></div>
+        <div class="field"><label>原因 <b>*</b></label><input placeholder="如：月度盘点差异" /></div>
+      </div>
+      <div class="notice notice--warn" style="margin-bottom:12px">提交时校验版本号（乐观锁）：若库存已被其他操作变更，将提示「版本冲突，请刷新后重试」；可用库存不允许调整为负数。</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--primary" onclick="toast('调整成功，版本 v18 → v19（演示）');document.getElementById('adjBox').hidden=true">提交调整</button>
+        <button class="btn btn--ghost" onclick="document.getElementById('adjBox').hidden=true">取消</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

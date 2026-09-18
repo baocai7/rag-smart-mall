@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">智购智能选择环图标</title>
+  <desc id="desc">一条开放的黑色圆角选择路径，内部有筛选轨迹，右上方蓝色圆点表示 AI 推荐结果。</desc>
+
+  <!-- A single open loop: part selection frame, part shopping-bag base, part conversation turn. -->
+  <path id="selection-loop" fill="none" stroke="#1D1D1F" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" d="M300 430V646C300 696 330 730 382 730H642C694 730 724 696 724 646V478C724 430 697 402 650 402H590"/>
+
+  <!-- Small inner trajectory: the system narrows many options into one answer. -->
+  <path id="selection-trace" fill="none" stroke="#D2D2D7" stroke-width="22" stroke-linecap="round" d="M420 526C466 484 554 484 600 526"/>
+
+  <!-- The endpoint is a recommendation, not a decorative sparkle. -->
+  <circle id="recommendation-point" cx="674" cy="332" r="28" fill="#0071E3"/>
+
+  <!-- A short neutral guide connects the open loop to the selected result. -->
+  <path id="recommendation-guide" fill="none" stroke="#D2D2D7" stroke-width="18" stroke-linecap="round" d="M650 402C661 380 668 357 674 332"/>
+</svg>

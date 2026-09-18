@@ -1,0 +1,12 @@
+{
+  "confirmed": false,
+  "acceptedBy": null,
+  "at": null,
+  "items": [
+    {"id":"OQ-01","status":"open","blocks":"external model configuration and performance acceptance","confirmer":"项目负责人"},
+    {"id":"OQ-02","status":"open","blocks":"embedding mapping and index rebuild policy","confirmer":"项目负责人"},
+    {"id":"OQ-03","status":"open","blocks":"north-star metric and thesis evaluation wording","confirmer":"指导教师"},
+    {"id":"OQ-04","status":"open","blocks":"DOCX/PDF packaging decision","confirmer":"项目负责人"},
+    {"id":"OQ-05","status":"open","blocks":"MCP deployment boundary","confirmer":"项目负责人"}
+  ]
+}

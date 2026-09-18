@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健康与任务 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B24</span><h1 class="h1">健康与任务</h1></div>
+      <button class="btn btn--ghost btn--sm" onclick="toast('已刷新（演示）')">刷新</button>
+    </div>
+
+    <!-- 依赖健康 -->
+    <div class="stat-grid">
+      <div class="card stat-card"><span class="caption">MySQL</span><p class="num" style="color:var(--success)">●</p><span class="trend trend--up">正常 · 延迟 3ms</span></div>
+      <div class="card stat-card"><span class="caption">Redis</span><p class="num" style="color:var(--success)">●</p><span class="trend trend--up">正常 · 命中率 98.2%</span></div>
+      <div class="card stat-card"><span class="caption">Elasticsearch</span><p class="num" style="color:var(--success)">●</p><span class="trend trend--up">green · 2 索引</span></div>
+      <div class="card stat-card"><span class="caption">MinIO</span><p class="num" style="color:var(--success)">●</p><span class="trend trend--up">正常 · 用量 1.2GB</span></div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:16px">
+      <!-- 外部 API -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">外部模型 API</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div><strong>Chat API（当前 ACTIVE 模型档案）</strong><p class="caption">P95 延迟 1.8s · 成功率 99.7% · 供应商与模型名由配置决定，不写死</p></div>
+          <span class="tag tag--green">正常</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+          <div><strong>Embedding API（维度待 OQ-02 锁定）</strong><p class="caption">今日 03:12 曾超时率 &gt;5%，已自动恢复</p></div>
+          <span class="tag tag--amber">关注</span>
+        </div>
+      </section>
+
+      <!-- 任务队列 -->
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">异步任务队列</h3>
+        <div class="amount-row"><span>索引作业（运行中）</span><span>2</span></div>
+        <div class="amount-row"><span>Outbox 待投递</span><span>0</span></div>
+        <div class="amount-row"><span>重试中</span><span>1（IDX-20260901-005，第 2 次）</span></div>
+        <div class="amount-row"><span style="color:var(--danger)">死信</span><span style="color:var(--danger);font-weight:700">1（需人工介入）</span></div>
+        <button class="btn btn--ghost btn--sm" style="margin-top:12px" onclick="toast('打开死信处理（演示）')">处理死信</button>
+      </section>
+    </div>
+
+    <!-- 告警 -->
+    <section class="card panel" style="margin-top:16px">
+      <h3 class="h3" style="margin-bottom:14px">告警事件</h3>
+      <table class="data">
+        <thead><tr><th>时间</th><th>级别</th><th>事件</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>09-01 03:12</td><td><span class="tag tag--amber">WARN</span></td><td>Embedding API 超时率 6.2%，触发降级策略（关键词检索兜底）</td><td><span class="tag tag--green">已恢复</span></td></tr>
+          <tr><td>08-31 14:20</td><td><span class="tag tag--red">ERROR</span></td><td>索引作业 IDX-20260831-019 三次重试失败，进入死信</td><td><span class="tag tag--amber">待处理</span></td></tr>
+          <tr><td>08-30 22:40</td><td><span class="tag tag--amber">WARN</span></td><td>ES 分片重平衡，检索延迟升高</td><td><span class="tag tag--green">已恢复</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

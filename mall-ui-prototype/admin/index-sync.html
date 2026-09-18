@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>索引同步 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">商品与目录 · B05</span><h1 class="h1">索引同步</h1></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--ghost" onclick="toast('已对账完成，无差异（演示）')">MySQL/ES 对账</button>
+        <button class="btn btn--danger-ghost" onclick="document.getElementById('rebuildConfirm').hidden=false">重建索引</button>
+      </div>
+    </div>
+
+    <div id="rebuildConfirm" class="card panel" style="margin-bottom:16px;border-color:#fecaca" hidden>
+      <h3 class="h3" style="color:var(--danger);margin-bottom:8px">高风险操作：重建索引</h3>
+      <p class="caption" style="margin-bottom:10px">将清空并重建 product 索引，期间搜索可能短暂降级为仅关键词。该操作需要管理员权限并记入审计日志。</p>
+      <div class="field" style="max-width:320px"><label>输入「REBUILD」确认</label><input placeholder="REBUILD" /></div>
+      <button class="btn btn--danger-ghost" onclick="toast('重建任务已提交（演示）')">确认重建</button>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card stat-card"><span class="caption">product 索引文档数</span><p class="num">24</p><span class="trend trend--up">与 MySQL 一致</span></div>
+      <div class="card stat-card"><span class="caption">knowledge_chunk 块数</span><p class="num">1,286</p><span class="trend trend--up">同步率 96.8%</span></div>
+      <div class="card stat-card"><span class="caption">待同步 / 失败</span><p class="num">3 / 1</p><span class="trend trend--down">1 个失败待重试</span></div>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>作业号</th><th>类型</th><th>对象</th><th>阶段</th><th>进度</th><th>状态</th><th>发起时间</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>IDX-20260901-009</td><td>商品更新</td><td>智能香薰灯</td><td>写入 ES</td>
+            <td><div class="progress" style="width:100px"><i style="width:62%"></i></div></td>
+            <td><span class="tag tag--blue">进行中</span></td><td>19:40</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看作业详情（演示）')">详情</a></td>
+          </tr>
+          <tr>
+            <td>IDX-20260901-008</td><td>知识入库</td><td>K87 说明书 v1</td><td>向量化</td>
+            <td><div class="progress" style="width:100px"><i style="width:62%"></i></div></td>
+            <td><span class="tag tag--blue">进行中</span></td><td>19:40</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看作业详情（演示）')">详情</a></td>
+          </tr>
+          <tr>
+            <td>IDX-20260901-005</td><td>商品更新</td><td>经典有线耳机</td><td>—</td>
+            <td>—</td>
+            <td><span class="tag tag--red">失败</span></td><td>15:33</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已重试（演示）')">重试</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('错误：文档已删除，ES 侧移除确认超时（演示）')">原因</a></td>
+          </tr>
+          <tr>
+            <td>IDX-20260901-001</td><td>全量重建</td><td>product 全量</td><td>完成</td>
+            <td><div class="progress" style="width:100px"><i style="width:100%"></i></div></td>
+            <td><span class="tag tag--green">成功</span></td><td>03:00</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看报告（演示）')">报告</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice notice--info" style="margin-top:14px">
+      索引作业通过 Outbox 事件驱动，失败自动重试 3 次后进入死信；「stale（版本滞后）」商品在后台列表中以黄色标记提示。
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

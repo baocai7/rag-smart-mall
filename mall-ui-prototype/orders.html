@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的订单 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+</header>
+
+<main class="account-subpage order-page">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="account.html">个人中心</a><span>/</span><strong>我的订单</strong></div>
+  <div class="wrap account-shell">
+    <aside class="account-sidebar">
+      <p class="account-nav__label">账户中心</p>
+      <nav class="account-nav"><a href="account.html">账户首页</a><a class="active" href="orders.html">我的订单</a><a href="addresses.html">收货地址</a><a href="sessions.html">AI 会话记录</a><a href="orders.html">退款与售后</a></nav>
+      <p class="account-nav__label">账户设置</p>
+      <nav class="account-nav"><a href="privacy.html">个人资料</a><a href="privacy.html">账号与安全</a><a href="privacy.html">隐私设置</a></nav>
+    </aside>
+    <div class="account-content-area">
+      <div class="account-page-head">
+        <div><span class="micro">ORDERS</span><h1>我的订单</h1><p>查看订单进度、物流信息与售后状态。</p></div>
+        <div class="account-page-head__actions"><a class="btn btn--ghost btn--sm" href="assistant.html?q=我的订单情况">问 AI 查订单</a></div>
+      </div>
+      <div class="account-filter-tabs" data-tabs>
+        <button class="active" data-tab-target="#ord-all">全部<span class="count">4</span></button><button data-tab-target="#ord-all">待支付<span class="count">1</span></button><button data-tab-target="#ord-all">待收货<span class="count">1</span></button><button data-tab-target="#ord-all">已完成<span class="count">1</span></button><button data-tab-target="#ord-all">退款 / 售后<span class="count">1</span></button><button data-tab-target="#ord-none">空态示例</button>
+      </div>
+      <div id="ord-all" class="tab-pane order-list">
+        <article class="order-item">
+          <a href="order-detail.html"><div class="order-item__head"><span><b>2026-09-01 14:22</b>&nbsp;&nbsp;订单号 ZG2026090100001</span><span>顺丰速运 SF1024888666</span></div><div class="order-item__body"><div class="order-product"><div class="order-product__images"><img src="assets/products/headphones.jpg" alt="智听 Pro 耳机" /><img src="assets/products/keyboard.jpg" alt="云文档机械键盘" /><img src="assets/products/lamp.jpg" alt="智能香薰灯" /></div><div class="order-product__copy"><strong>智听 Pro 耳机等 3 件商品</strong><p>曜石黑、白轴三模版等</p></div></div><div class="order-item__state"><strong>运输中</strong><span>预计明天送达</span></div><div class="order-item__amount"><strong>¥1,547</strong><span>在线支付</span></div></div></a><div class="order-item__actions"><button class="btn btn--ghost btn--sm" onclick="toast('已提醒物流更新（演示）')">催物流</button><a class="btn btn--primary btn--sm" href="order-detail.html">查看物流</a></div>
+        </article>
+        <article class="order-item">
+          <a href="order-detail.html"><div class="order-item__head"><span><b>2026-09-01 16:05</b>&nbsp;&nbsp;订单号 ZG2026090100002</span><span class="tag tag--amber">剩余 24 分钟</span></div><div class="order-item__body"><div class="order-product"><img src="assets/products/smartwatch.jpg" alt="昼夜心率手环 S3" /><div class="order-product__copy"><strong>昼夜心率手环 S3</strong><p>运动版 × 1</p></div></div><div class="order-item__state"><strong>等待付款</strong><span>超时后自动关闭</span></div><div class="order-item__amount"><strong>¥599</strong><span>在线支付</span></div></div></a><div class="order-item__actions"><button class="btn btn--ghost btn--sm" onclick="toast('订单已取消（演示）')">取消订单</button><a class="btn btn--cta btn--sm" href="pay-result.html">立即付款</a></div>
+        </article>
+        <article class="order-item">
+          <a href="order-detail.html"><div class="order-item__head"><span><b>2026-08-25 10:11</b>&nbsp;&nbsp;订单号 ZG2026082500007</span><span>交易完成</span></div><div class="order-item__body"><div class="order-product"><img src="assets/products/backpack.jpg" alt="轻量通勤双肩包" /><div class="order-product__copy"><strong>轻量通勤双肩包</strong><p>分区收纳版 × 1</p></div></div><div class="order-item__state"><strong>已完成</strong><span>2026-08-28 签收</span></div><div class="order-item__amount"><strong>¥249</strong><span>在线支付</span></div></div></a><div class="order-item__actions"><button class="btn btn--ghost btn--sm" onclick="toast('已再次加入购物车')">再次购买</button><a class="btn btn--ghost btn--sm" href="after-sale.html">申请售后</a></div>
+        </article>
+        <article class="order-item">
+          <a href="order-detail.html"><div class="order-item__head"><span><b>2026-08-20 09:40</b>&nbsp;&nbsp;订单号 ZG2026082000003</span><span>服务单 AS20260830-1024</span></div><div class="order-item__body"><div class="order-product"><img src="assets/products/speaker.jpg" alt="声湃便携蓝牙音箱" /><div class="order-product__copy"><strong>声湃便携蓝牙音箱</strong><p>退货退款申请</p></div></div><div class="order-item__state"><strong>售后审核中</strong><span>预计 1 个工作日完成</span></div><div class="order-item__amount"><strong>¥399</strong><span>原路退款</span></div></div></a><div class="order-item__actions"><a class="btn btn--ghost btn--sm" href="assistant.html?q=我的售后单 AS20260830-1024 进度如何">查询售后进度</a></div>
+        </article>
+      </div>
+      <div id="ord-none" class="tab-pane" hidden><div class="empty"><div class="empty__icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg></div><h3>还没有订单</h3><p>去首页逛逛，或者让 AI 导购帮你挑第一件商品。</p><a class="btn btn--primary" href="index.html">去逛逛</a></div></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

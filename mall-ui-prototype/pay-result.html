@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>支付结果 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body class="pay-result-page">
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <nav class="header-nav"><a href="orders.html">我的订单</a></nav>
+  </div>
+</header>
+
+<main class="wrap section" style="max-width:640px">
+  <div class="tabs" data-tabs style="justify-content:center;margin-bottom:22px">
+    <button class="active" data-tab-target="#pay-ok">支付成功</button>
+    <button data-tab-target="#pay-fail">支付失败</button>
+    <button data-tab-target="#pay-dup">重复支付</button>
+  </div>
+
+  <!-- 成功 -->
+  <div id="pay-ok" class="tab-pane card panel" style="text-align:center;padding:52px 28px">
+    <div class="empty__icon" style="margin:0 auto 16px;background:var(--primary-soft);color:var(--primary)">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h1 class="h1">支付成功</h1>
+    <p class="caption" style="margin:10px 0 4px">订单号 ZG2026090100001 · 实付 ¥1547.00</p>
+    <p class="caption">仓库已开始备货，发货后你会收到通知。</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <a class="btn btn--primary" href="order-detail.html">查看订单</a>
+      <a class="btn btn--ghost" href="index.html">继续逛逛</a>
+      <a class="btn btn--text" href="assistant.html?q=我的订单 ZG2026090100001 到哪了">问 AI 查物流</a>
+    </div>
+  </div>
+
+  <!-- 失败 -->
+  <div id="pay-fail" class="tab-pane card panel" style="text-align:center;padding:52px 28px" hidden>
+    <div class="empty__icon" style="margin:0 auto 16px;background:var(--danger-soft);color:var(--danger)">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </div>
+    <h1 class="h1">支付未完成</h1>
+    <p class="caption" style="margin:10px 0 4px">模拟支付渠道返回失败，订单仍处于待支付状态。</p>
+    <p class="caption">订单保留 30 分钟，期间可重新支付，不会重复扣款。</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <a class="btn btn--cta" href="pay-result.html">重新支付</a>
+      <a class="btn btn--ghost" href="order-detail.html">查看订单</a>
+    </div>
+  </div>
+
+  <!-- 重复支付 -->
+  <div id="pay-dup" class="tab-pane card panel" style="text-align:center;padding:52px 28px" hidden>
+    <div class="empty__icon" style="margin:0 auto 16px;background:var(--warning-soft);color:var(--warning)">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    </div>
+    <h1 class="h1">该订单已支付</h1>
+    <p class="caption" style="margin:10px 0 4px">检测到重复支付请求，已被幂等保护拦截，未产生二次扣款。</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <a class="btn btn--primary" href="order-detail.html">查看订单</a>
+      <a class="btn btn--ghost" href="index.html">返回首页</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>商品管理 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <span class="micro">商品与目录</span>
+        <h1 class="h1">商品管理</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--ghost" onclick="toast('打开批量导入（演示）')">批量导入</button>
+        <button class="btn btn--primary" onclick="toast('打开新建商品表单（演示）')">＋ 新建商品</button>
+      </div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="card panel" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+      <input placeholder="搜索商品名 / SPU 编码" style="min-height:40px;padding:0 14px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit;width:240px" />
+      <select style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit">
+        <option>全部分类</option><option>影音娱乐</option><option>办公设备</option><option>智能家居</option>
+      </select>
+      <select style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit">
+        <option>全部状态</option><option>在售</option><option>已下架</option>
+      </select>
+      <select style="min-height:40px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit">
+        <option>索引状态：全部</option><option>已同步</option><option>待同步</option>
+      </select>
+      <button class="btn btn--ghost btn--sm" onclick="toast('已重置筛选')">重置</button>
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead>
+          <tr><th>商品</th><th>分类</th><th>价格区间</th><th>库存</th><th>状态</th><th>索引</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/headphone1/80/80" alt="" /><div><strong>智听 Pro 降噪耳机</strong><p class="caption">SPU-1001 · 3 个 SKU</p></div></div></td>
+            <td>影音娱乐 / 耳机</td><td>¥899–1099</td><td>34</td>
+            <td><span class="tag tag--green">在售</span></td>
+            <td><span class="tag tag--blue">已同步</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('打开编辑（演示）')">编辑</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已下架（演示）')" style="color:var(--danger)">下架</a></td>
+          </tr>
+          <tr>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/keyboard1/80/80" alt="" /><div><strong>云文档机械键盘 K87</strong><p class="caption">SPU-1002 · 2 个 SKU</p></div></div></td>
+            <td>办公设备 / 键盘鼠标</td><td>¥459–479</td><td>52</td>
+            <td><span class="tag tag--green">在售</span></td>
+            <td><span class="tag tag--blue">已同步</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('打开编辑（演示）')">编辑</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已下架（演示）')" style="color:var(--danger)">下架</a></td>
+          </tr>
+          <tr>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/lamp4/80/80" alt="" /><div><strong>智能香薰灯</strong><p class="caption">SPU-1008 · 2 个 SKU</p></div></div></td>
+            <td>智能家居 / 灯饰香氛</td><td>¥189–199</td><td style="color:var(--warning);font-weight:700">3（预警）</td>
+            <td><span class="tag tag--green">在售</span></td>
+            <td><span class="tag tag--amber">待同步</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('打开编辑（演示）')">编辑</a><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已触发索引同步')">同步</a></td>
+          </tr>
+          <tr>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/wired10/80/80" alt="" style="filter:grayscale(1)" /><div><strong>经典有线耳机</strong><p class="caption">SPU-1009 · 1 个 SKU</p></div></div></td>
+            <td>影音娱乐 / 耳机</td><td>¥99</td><td>0</td>
+            <td><span class="tag tag--gray">已下架</span></td>
+            <td><span class="tag tag--gray">已移除</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已重新上架（演示）')">重新上架</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <span class="caption">共 24 个商品 · 第 1/3 页</span>
+      <div class="chips">
+        <button class="chip">上一页</button>
+        <button class="chip active">1</button>
+        <button class="chip">2</button>
+        <button class="chip">3</button>
+        <button class="chip">下一页</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

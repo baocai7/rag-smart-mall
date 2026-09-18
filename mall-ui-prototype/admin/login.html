@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>后台登录 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body style="background:#0c1f17">
+
+<main style="min-height:100vh;display:grid;place-items:center;padding:24px">
+  <div class="card" style="width:min(100%,420px);padding:36px;box-shadow:var(--shadow-3)">
+    <a class="logo" href="index.html" style="justify-content:center;margin-bottom:8px">
+      <span class="logo__mark">智</span><span>智购运营台<small>ADMIN CONSOLE</small></span>
+    </a>
+    <p class="caption" style="text-align:center;margin-bottom:26px">仅限授权运营与管理人员登录，全部操作将记入审计日志</p>
+
+    <form onsubmit="event.preventDefault();location.href='index.html'">
+      <div class="field">
+        <label>工号 / 用户名</label>
+        <input required placeholder="请输入工号" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" required minlength="6" placeholder="请输入密码" autocomplete="current-password" />
+      </div>
+      <div class="field">
+        <label>角色</label>
+        <select>
+          <option>商品 / 内容运营</option>
+          <option>仓储 / 履约专员</option>
+          <option>客服 / 智能运营</option>
+          <option>平台管理员</option>
+        </select>
+        <p class="hint">登录后菜单按角色权限裁剪；接口仍执行服务端 401/403 校验</p>
+      </div>
+      <button class="btn btn--primary btn--lg" type="submit" style="width:100%">登 录</button>
+    </form>
+
+    <div class="notice notice--warn" style="margin-top:22px">
+      连续失败 5 次将锁定账号 10 分钟；账号停用、锁定状态会显示具体原因（401/403 语义区分）。
+    </div>
+  </div>
+</main>
+
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

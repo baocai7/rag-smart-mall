@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>系统参数 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B21</span><h1 class="h1">系统参数</h1></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="tag tag--blue">配置版本 v23 · 已发布</span>
+        <button class="btn btn--primary" onclick="toast('配置已发布为新版本 v24（演示）')">发布变更</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:16px">
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">功能开关</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div><strong>AI 问答</strong><p class="caption">关闭后前台入口隐藏</p></div>
+          <input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--primary)" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div><strong>AI 导购模式</strong><p class="caption">对话式引导推荐</p></div>
+          <input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--primary)" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div><strong>首页推荐位</strong><p class="caption">按热门 / 新品 / 场景规则展示；不采集行为做个性化推荐</p></div>
+          <input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--primary)" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+          <div><strong>游客 AI 问答</strong><p class="caption">未登录也可使用（限流更严格）</p></div>
+          <input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--primary)" />
+        </div>
+      </section>
+
+      <section class="card panel">
+        <h3 class="h3" style="margin-bottom:14px">限额与降级</h3>
+        <div class="field"><label>游客问答限流（次/小时/IP）</label><input value="20" /></div>
+        <div class="field"><label>登录用户问答限流（次/小时）</label><input value="100" /></div>
+        <div class="field"><label>单次回答最大引用数</label><input value="5" /></div>
+        <div class="field"><label>模型超时阈值（秒）</label><input value="15" /><p class="hint">超时后自动降级为关键词检索回答并标注「降级模式」</p></div>
+        <div class="field"><label>订单支付保留时长（分钟）</label><input value="30" /></div>
+      </section>
+    </div>
+
+    <section class="card panel" style="margin-top:16px">
+      <h3 class="h3" style="margin-bottom:12px">配置变更历史</h3>
+      <div class="timeline">
+        <div class="timeline__item"><time>09-01 10:00 · 管理员</time><p>发布 v23：游客限流 10 → 20 次/小时</p></div>
+        <div class="timeline__item"><time>08-28 15:20 · 管理员</time><p>发布 v22：开启 AI 导购模式</p></div>
+        <div class="timeline__item"><time>08-20 09:05 · 管理员</time><p>发布 v21：模型超时阈值 10s → 15s</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>待履约队列 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">订单履约 · B09</span><h1 class="h1">待履约队列</h1></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="tag tag--blue">授权仓库：武汉仓</span>
+        <button class="btn btn--ghost btn--sm" onclick="toast('已刷新队列')">刷新</button>
+      </div>
+    </div>
+
+    <div class="notice notice--info" style="margin-bottom:16px">
+      仅显示已支付（PAID）且属于授权仓库的订单；非授权仓库订单不展示，接口侧返回 403 并附恢复路径。
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th></th><th>订单号</th><th>商品</th><th>收货人</th><th>金额</th><th>支付时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox" style="width:16px;height:16px;accent-color:var(--primary)" /></td>
+            <td><strong>ZG2026090100002</strong></td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/band3/80/80" alt="" />昼夜心率手环 S3 ×1</div></td>
+            <td>李同学 · 武汉</td><td>¥599.00</td><td>16:05</td>
+            <td><span class="tag tag--amber">待拣货</span></td>
+            <td><a class="btn btn--primary btn--sm" href="shipping.html">去发货</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" style="width:16px;height:16px;accent-color:var(--primary)" /></td>
+            <td><strong>ZG2026090100003</strong></td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/keyboard1/80/80" alt="" />云文档机械键盘 ×2</div></td>
+            <td>王女士 · 黄石</td><td>¥918.00</td><td>15:47</td>
+            <td><span class="tag tag--amber">待拣货</span></td>
+            <td><a class="btn btn--primary btn--sm" href="shipping.html">去发货</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" style="width:16px;height:16px;accent-color:var(--primary)" /></td>
+            <td><strong>ZG2026090100005</strong></td>
+            <td><div class="t-product"><img src="https://picsum.photos/seed/stand7/80/80" alt="" />显示器支架臂 ×1</div></td>
+            <td>陈先生 · 鄂州</td><td>¥249.00</td><td>14:30</td>
+            <td><span class="tag tag--blue">拣货中</span></td>
+            <td><a class="btn btn--primary btn--sm" href="shipping.html">去发货</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:14px;align-items:center">
+      <button class="btn btn--ghost btn--sm" onclick="toast('已批量打印拣货单（演示）')">批量打印拣货单</button>
+      <button class="btn btn--ghost btn--sm" onclick="toast('已批量转入拣货中（演示）')">批量开始拣货</button>
+      <span class="caption" style="margin-left:auto">共 3 单 · 超时（&gt;24h 未发货）0 单</span>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

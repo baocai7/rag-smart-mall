@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MCP 工具策略 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">平台治理 · B23</span><h1 class="h1">MCP 工具策略</h1></div>
+      <span class="tag tag--green">首期策略：只读 allowlist，禁止任何写操作</span>
+    </div>
+
+    <div class="notice notice--info" style="margin-bottom:16px">
+      MCP 工具让 AI 能查询实时业务数据（价格、库存、订单、物流）。所有工具仅暴露只读 Schema；每次调用都带工具名与时间戳展示给用户，并记录调用日志。
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>工具</th><th>说明</th><th>Schema</th><th>授权角色</th><th>今日调用</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>getProductRealtimeInfo</strong></td>
+            <td>查询商品实时价格与可售库存</td>
+            <td><code style="font-size:12px">productId/skuId → price, available</code></td>
+            <td>AI 助手（游客+用户）</td><td>412</td>
+            <td><span class="tag tag--green">ACTIVE</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看调用日志（演示）')">日志</a></td>
+          </tr>
+          <tr>
+            <td><strong>getOrderStatus</strong></td>
+            <td>查询本人订单状态与物流事件</td>
+            <td><code style="font-size:12px">orderNo → status, events</code></td>
+            <td>AI 助手（仅登录用户，本人订单）</td><td>296</td>
+            <td><span class="tag tag--green">ACTIVE</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看调用日志（演示）')">日志</a></td>
+          </tr>
+          <tr>
+            <td><strong>estimateDelivery</strong></td>
+            <td>按仓库与地址估算配送时效</td>
+            <td><code style="font-size:12px">warehouseId, region → eta</code></td>
+            <td>AI 助手（游客+用户）</td><td>138</td>
+            <td><span class="tag tag--green">ACTIVE</span></td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看调用日志（演示）')">日志</a></td>
+          </tr>
+          <tr>
+            <td><strong>写操作类工具（未纳入首期）</strong></td>
+            <td>下单、改库存、发货等写操作不在首期范围</td>
+            <td>—</td>
+            <td>—</td><td>—</td>
+            <td><span class="tag tag--gray">已禁用</span></td>
+            <td><span class="caption">首期只读策略</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="card panel" style="margin-top:16px">
+      <h3 class="h3" style="margin-bottom:12px">调用安全规则</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.8">
+        <span>✓ 订单/售后类工具强制校验会话身份，只能查询<b>本人</b>数据（越权请求返回不存在）</span>
+        <span>✓ 工具调用结果必须带「数据查询时间」展示，防止用户把历史数据误认为实时</span>
+        <span>✓ 单会话工具调用上限 10 次，超出后提示转人工</span>
+        <span>✓ 全部调用记录入 <code style="font-size:13px">ai_mcp_call</code> 日志，可按 traceId 追溯</span>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

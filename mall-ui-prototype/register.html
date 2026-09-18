@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>注册 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body class="auth-page">
+
+<main style="min-height:100vh;display:grid;place-items:center;padding:24px">
+  <div class="card auth-card" style="width:min(100%,460px);padding:36px;box-shadow:var(--shadow-2)">
+    <a class="logo" href="index.html" style="justify-content:center;margin-bottom:8px">
+      <img class="logo__icon" src="assets/branding/zhigou-selection-loop-v1.svg" alt="" aria-hidden="true" /><span>智购<small>AI SHOPPING</small></span>
+    </a>
+    <p class="caption" style="text-align:center;margin-bottom:26px">注册即同意《用户协议》与《隐私政策》</p>
+
+    <form onsubmit="event.preventDefault();location.href='login.html'">
+      <div class="field">
+        <label>用户名 <b>*</b></label>
+        <input required minlength="3" placeholder="3–20 位字母、数字或下划线" />
+        <p class="hint">用户名将公开展示，注册后不可修改</p>
+      </div>
+      <div class="field">
+        <label>手机号 <b>*</b></label>
+        <div style="display:flex;gap:10px">
+          <input required pattern="1[0-9]{10}" placeholder="11 位手机号" style="flex:1" />
+          <button class="btn btn--ghost" type="button" onclick="toast('验证码已发送（演示）')">获取验证码</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>短信验证码 <b>*</b></label>
+        <input required maxlength="6" placeholder="6 位数字" />
+      </div>
+      <div class="field">
+        <label>设置密码 <b>*</b></label>
+        <input type="password" required minlength="8" placeholder="至少 8 位，建议包含字母和数字" />
+        <p class="hint">密码使用 BCrypt 加密存储，平台无法查看明文</p>
+      </div>
+      <button class="btn btn--cta btn--lg" type="submit" style="width:100%">注册并登录</button>
+    </form>
+
+    <p style="text-align:center;margin-top:16px;font-size:13px">
+      已有账号？<a href="login.html" style="color:var(--primary);font-weight:700">直接登录</a>
+    </p>
+  </div>
+</main>
+
+<script src="assets/js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">智购包菜叶球购物袋图标</title>
+  <desc id="desc">一个比例紧凑的黑色购物袋托住圆润的包菜叶球，叶心以蓝色小闪光提示智能。</desc>
+
+  <!-- One compact mark: the handle, cabbage ball, and bag share a centered axis. -->
+  <g id="logo-handle" fill="none" stroke="#1D1D1F" stroke-width="58" stroke-linecap="round">
+    <path d="M374 408C374 274 650 274 650 408"/>
+  </g>
+
+  <g id="logo-cabbage">
+    <!-- Broad outer leaves keep the head round instead of flower-like. -->
+    <path fill="#3F8F50" d="M512 157C632 157 731 232 739 337C747 445 652 510 512 510C372 510 277 445 285 337C293 232 392 157 512 157Z"/>
+    <path fill="#69B96F" d="M512 184C443 158 365 194 333 265C307 323 327 390 384 429C416 451 454 463 492 466C452 425 433 374 440 321C447 265 474 218 512 184Z"/>
+    <path fill="#8BCF8F" d="M512 184C581 158 659 194 691 265C717 323 697 390 640 429C608 451 570 463 532 466C572 425 591 374 584 321C577 265 550 218 512 184Z"/>
+    <path fill="#A5DDA5" d="M512 178C470 218 452 270 458 326C464 383 483 423 512 454C541 423 560 383 566 326C572 270 554 218 512 178Z"/>
+    <path fill="#2F7D45" d="M350 314C374 267 414 241 462 232C428 278 416 332 429 388C440 431 462 463 493 488C425 481 368 449 337 404C316 374 318 342 350 314Z"/>
+    <path fill="#4B9F5B" d="M674 314C650 267 610 241 562 232C596 278 608 332 595 388C584 431 562 463 531 488C599 481 656 449 687 404C708 374 706 342 674 314Z"/>
+    <path id="logo-heart" fill="#236B3A" d="M512 224C539 255 551 289 548 327C545 366 533 400 512 428C491 400 479 366 476 327C473 289 485 255 512 224Z"/>
+    <path fill="#A5DDA5" d="M512 252C526 274 532 299 530 326C528 350 522 370 512 387C502 370 496 350 494 326C492 299 498 274 512 252Z"/>
+  </g>
+
+  <!-- Shorter body reduces dead space while keeping a clear shopping-bag silhouette. -->
+  <path id="logo-body" fill="#1D1D1F" d="M250 382H774C812 382 841 413 836 451L787 763C782 796 754 820 720 820H304C270 820 242 796 237 763L188 451C183 413 212 382 250 382Z"/>
+
+  <!-- A restrained lower fold gives the bag a finished base without adding decoration. -->
+  <path id="logo-fold" fill="none" stroke="#2F2F33" stroke-width="18" stroke-linecap="round" d="M330 738C414 764 610 764 694 738"/>
+
+  <path id="logo-spark" fill="#0071E3" d="M596 220L606 247L633 257L606 267L596 294L586 267L559 257L586 247L596 220Z"/>
+</svg>

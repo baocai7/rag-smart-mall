@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>分类 / 品牌 / 属性 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">商品与目录 · B02</span><h1 class="h1">分类 / 品牌 / 属性</h1></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--ghost" onclick="toast('打开新增品牌（演示）')">＋ 新增品牌</button>
+        <button class="btn btn--primary" onclick="toast('打开新增分类（演示）')">＋ 新增分类</button>
+      </div>
+    </div>
+
+    <div class="tabs" data-tabs style="margin-bottom:16px">
+      <button class="active" data-tab-target="#tab-cat">分类树</button>
+      <button data-tab-target="#tab-brand">品牌</button>
+      <button data-tab-target="#tab-attr">属性模板</button>
+    </div>
+
+    <!-- 分类树 -->
+    <div id="tab-cat" class="tab-pane">
+      <div class="grid-2" style="grid-template-columns:300px 1fr">
+        <div class="card panel">
+          <h3 class="h3" style="margin-bottom:12px">分类树</h3>
+          <div style="font-size:14px;line-height:2.1">
+            <div>▾ <strong>影音娱乐</strong> <span class="caption">（12 商品）</span></div>
+            <div style="padding-left:22px;color:var(--primary);font-weight:700">├ 耳机 <span class="caption">（8）</span></div>
+            <div style="padding-left:22px">└ 音箱 <span class="caption">（4）</span></div>
+            <div>▸ <strong>办公设备</strong> <span class="caption">（6）</span></div>
+            <div>▸ <strong>智能家居</strong> <span class="caption">（4）</span></div>
+            <div>▸ <strong>可穿戴</strong> <span class="caption">（1）</span></div>
+            <div>▸ <strong>厨房电器</strong> <span class="caption">（1）</span></div>
+            <div>▸ <strong>出行户外</strong> <span class="caption">（1）</span></div>
+          </div>
+        </div>
+        <div class="card panel">
+          <div class="section__head" style="margin-bottom:14px">
+            <h3 class="h3">耳机 · 分类详情</h3>
+            <span class="tag tag--green">启用中</span>
+          </div>
+          <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:0 20px">
+            <div class="field"><label>分类名称</label><input value="耳机" /></div>
+            <div class="field"><label>排序</label><input value="1" /></div>
+          </div>
+          <div class="notice notice--warn" style="margin-bottom:14px">
+            该分类关联 8 个商品，不可直接删除；如需停用，商品将归入「未分类」。
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn--primary" onclick="toast('分类已保存')">保存</button>
+            <button class="btn btn--danger-ghost" onclick="toast('已停用该分类（演示）')">停用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 品牌 -->
+    <div id="tab-brand" class="tab-pane" hidden>
+      <div class="card table-card">
+        <table class="data">
+          <thead><tr><th>品牌</th><th>首字母</th><th>关联商品</th><th>排序</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Aurora</strong></td><td>A</td><td>4</td><td>1</td><td><span class="tag tag--green">启用</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑品牌（演示）')">编辑</a></td></tr>
+            <tr><td><strong>Soniq</strong></td><td>S</td><td>2</td><td>2</td><td><span class="tag tag--green">启用</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑品牌（演示）')">编辑</a></td></tr>
+            <tr><td><strong>Typeflow</strong></td><td>T</td><td>1</td><td>3</td><td><span class="tag tag--gray">停用</span></td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已启用（演示）')">启用</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 属性模板 -->
+    <div id="tab-attr" class="tab-pane" hidden>
+      <div class="card table-card">
+        <table class="data">
+          <thead><tr><th>属性名</th><th>适用分类</th><th>可选值</th><th>参与 SKU 规格</th><th>可搜索</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><strong>颜色</strong></td><td>耳机</td><td>曜石黑 / 雾银</td><td><span class="tag tag--blue">是</span></td><td>是</td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑属性（演示）')">编辑</a></td></tr>
+            <tr><td><strong>版本</strong></td><td>耳机</td><td>标准版 / 充电盒套装</td><td><span class="tag tag--blue">是</span></td><td>否</td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑属性（演示）')">编辑</a></td></tr>
+            <tr><td><strong>防水等级</strong></td><td>耳机 / 音箱</td><td>IPX4 / IPX7</td><td><span class="tag tag--gray">否</span></td><td>是</td><td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('编辑属性（演示）')">编辑</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice notice--info" style="margin-top:14px">「参与 SKU 规格」的属性决定可售单元组合；修改已关联商品的属性需要走变更审核。</div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

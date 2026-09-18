@@ -1,0 +1,33 @@
+# 外部模型供应商契约（v1.1）
+
+## 1. 范围
+
+首期采用一个外部 Chat API 和一个外部 Embedding API，优先使用 OpenAI-compatible 协议；系统保留 adapter，但不承诺多供应商并行运行。API Key 只能来自环境变量或密钥文件指针。
+
+## 2. 配置登记
+
+| 字段 | 要求 | 状态 |
+|---|---|---|
+| provider/baseUrl | 供应商名称、端点和协议版本 | OQ-01，项目负责人确认 |
+| chatModel | 模型名称、上下文窗口、结构化输出能力 | OQ-01，项目负责人确认 |
+| embeddingModel | 模型名称、版本和语言支持 | OQ-02，项目负责人确认 |
+| dimension | 向量维度；当前建议 1024 | OQ-02，首次建索引前锁定 |
+| timeoutMs | Chat、Embedding 分别配置 | 建议 3000/5000，实测后确认 |
+| retryPolicy | 最大重试、退避、可重试错误 | 最多 2 次，不重试鉴权/参数错误 |
+| rateLimit/budget | 每分钟请求、每日 token、预算上限 | OQ-01，项目负责人确认 |
+| region/dataRetention | 数据区域和供应商保留政策 | OQ-01，安全负责人确认 |
+
+## 3. 运行规则
+
+1. Chat API 超时或限流时，P0 RAG 进入 `DEGRADED`/`REFUSED`，不能编造事实；AI 导购可降级为筛选表单。
+2. Embedding 返回维度与 `dimension` 不一致时，任务立即 `FAILED`，不得写入当前索引。
+3. 更换 Embedding 模型或维度必须创建新索引版本，完成数量/hash 校验后再切换 alias。
+4. 每次 AI 请求 trace 记录 provider、model、modelVersion、promptVersion、indexVersion、耗时和终态，不记录 API Key、完整地址或未脱敏敏感信息。
+5. 供应商切换必须提交 `CR`，评估 Prompt、上下文、评测结果、成本和排期影响。
+
+## 4. 关闭证据
+
+- 脱敏配置示例。
+- 20 条黄金问题在同一配置下的运行记录。
+- 一次全量知识索引和维度校验记录。
+- 供应商/Embedding 变更时的新索引迁移演练。

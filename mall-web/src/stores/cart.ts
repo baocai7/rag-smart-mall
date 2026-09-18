@@ -1,0 +1,87 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { cartApi } from '@/api/commerce'
+import type { CartLine } from '@/types/commerce'
+import { useAuthStore } from '@/stores/auth'
+import { useCartBadgeStore } from '@/stores/cartBadge'
+
+export const useCartStore = defineStore('cart', () => {
+  const lines = ref<CartLine[]>([])
+  const loading = ref(false)
+
+  const selectedLines = computed(() => lines.value.filter((l) => l.selected && !l.issue))
+  const selectedCount = computed(() =>
+    selectedLines.value.reduce((s, l) => s + l.quantity, 0),
+  )
+  const estimateAmount = computed(() =>
+    selectedLines.value
+      .reduce((s, l) => s + Number(l.unitPrice) * l.quantity, 0)
+      .toFixed(2),
+  )
+  const totalQty = computed(() => lines.value.reduce((s, l) => s + l.quantity, 0))
+
+  function userId() {
+    const auth = useAuthStore()
+    return auth.user?.id || null
+  }
+
+  function syncBadge() {
+    useCartBadgeStore().setCount(totalQty.value)
+  }
+
+  async function load() {
+    loading.value = true
+    try {
+      lines.value = await cartApi.list(userId())
+      syncBadge()
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function add(productId: string, skuId: string, quantity: number) {
+    lines.value = await cartApi.add(userId(), { productId, skuId, quantity })
+    syncBadge()
+  }
+
+  async function updateQty(lineId: string, quantity: number) {
+    lines.value = await cartApi.update(userId(), lineId, { quantity })
+    syncBadge()
+  }
+
+  async function toggleSelect(lineId: string, selected: boolean) {
+    lines.value = await cartApi.update(userId(), lineId, { selected })
+  }
+
+  async function selectAll(selected: boolean) {
+    lines.value = await cartApi.selectAll(userId(), selected)
+  }
+
+  async function remove(lineId: string) {
+    lines.value = await cartApi.remove(userId(), lineId)
+    syncBadge()
+  }
+
+  async function mergeGuestIfNeeded() {
+    const auth = useAuthStore()
+    if (!auth.user?.id) return
+    lines.value = await cartApi.mergeGuest(auth.user.id)
+    syncBadge()
+  }
+
+  return {
+    lines,
+    loading,
+    selectedLines,
+    selectedCount,
+    estimateAmount,
+    totalQty,
+    load,
+    add,
+    updateQty,
+    toggleSelect,
+    selectAll,
+    remove,
+    mergeGuestIfNeeded,
+  }
+})

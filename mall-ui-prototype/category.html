@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>分类 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <form class="header-search" action="search.html">
+      <input type="search" placeholder="搜索商品，或直接问 AI…" aria-label="搜索商品" />
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="header-nav">
+      <a href="assistant.html">AI 助手</a>
+      <a href="orders.html">我的订单</a>
+      <a class="icon-btn" href="cart.html" aria-label="购物车">购物车<span class="dot">3</span></a>
+      <a href="account.html">你好，李同学</a>
+    </nav>
+  </div>
+  <nav class="cat-nav">
+    <div class="wrap">
+      <a href="category.html" class="active">全部商品</a>
+      <a href="category.html">影音娱乐</a>
+      <a href="category.html">办公设备</a>
+      <a href="category.html">智能家居</a>
+      <a href="category.html">可穿戴</a>
+      <a href="category.html">厨房电器</a>
+      <a href="category.html">出行户外</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="category-intro">
+    <div class="wrap">
+      <div class="category-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="category.html">影音娱乐</a><span>/</span><strong>耳机与音箱</strong></div>
+      <div class="category-intro__row"><div><h1>耳机与音箱</h1><p>精选耳机、音箱与个人音频设备</p></div><span><strong>24</strong> 件商品</span></div>
+    </div>
+  </section>
+
+  <section class="wrap category-content">
+    <div class="catalog-filters" aria-label="商品筛选">
+      <div class="catalog-filter-row"><strong>分类</strong><div class="chips"><button class="chip active" data-group="sub">全部</button><button class="chip" data-group="sub">头戴式</button><button class="chip" data-group="sub">真无线</button><button class="chip" data-group="sub">便携音箱</button><button class="chip" data-group="sub">有线耳机</button></div></div>
+      <div class="catalog-filter-row"><strong>品牌</strong><div class="chips"><button class="chip active" data-group="brand">全部</button><button class="chip" data-group="brand">Aurora</button><button class="chip" data-group="brand">Soniq</button><button class="chip" data-group="brand">NOVA</button></div></div>
+      <div class="catalog-filter-row"><strong>价格</strong><div class="chips"><button class="chip active" data-group="price">全部</button><button class="chip" data-group="price">¥500 以下</button><button class="chip" data-group="price">¥500–1000</button><button class="chip" data-group="price">¥1000 以上</button></div><button class="catalog-filter-reset" onclick="document.querySelectorAll('.catalog-filters .chip').forEach(c=>c.classList.toggle('active',c.textContent==='全部'));toast('已重置筛选')">重置</button></div>
+    </div>
+
+    <div class="catalog-toolbar" data-tabs>
+      <div class="catalog-sort"><button class="active" data-tab-target="#pane-rel">综合</button><button data-tab-target="#pane-rel">销量</button><button data-tab-target="#pane-rel">新品</button><button data-tab-target="#pane-rel">价格 <span aria-hidden="true">↕</span></button></div>
+      <div class="catalog-toolbar__right"><span>共 24 件</span><button data-tab-target="#pane-empty">查看空态</button></div>
+    </div>
+
+    <div id="pane-rel" class="tab-pane catalog-grid">
+      <article class="catalog-card">
+        <a class="catalog-card__media" href="product.html"><img src="assets/products/headphones.jpg" width="640" height="427" alt="黑色头戴式降噪耳机" fetchpriority="high" /><span class="catalog-badge catalog-badge--sale">限时优惠</span></a>
+        <div class="catalog-card__body"><span class="catalog-card__brand">AURORA</span><a href="product.html"><h2>智听 Pro 降噪耳机</h2></a><p>旗舰降噪 · 40 小时续航</p><div class="catalog-card__meta"><span>4.9 分</span><span>1200+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>899</strong><button class="add-cart" aria-label="将智听 Pro 降噪耳机加入购物车">加入购物车</button></div></div>
+      </article>
+      <article class="catalog-card">
+        <a class="catalog-card__media catalog-card__media--dark" href="product.html"><img src="assets/products/headphones-silver.jpg" width="800" height="533" alt="银黑色头戴式耳机" loading="lazy" /></a>
+        <div class="catalog-card__body"><span class="catalog-card__brand">AURORA</span><a href="product.html"><h2>静界 ANC 头戴式耳机</h2></a><p>自适应降噪 · 舒适佩戴</p><div class="catalog-card__meta"><span>4.8 分</span><span>860+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>1,099</strong><button class="add-cart" aria-label="将静界 ANC 头戴式耳机加入购物车">加入购物车</button></div></div>
+      </article>
+      <article class="catalog-card">
+        <a class="catalog-card__media" href="product.html"><img src="assets/products/speaker.jpg" width="800" height="450" alt="黑色便携蓝牙音箱" loading="lazy" /><span class="catalog-badge">新品</span></a>
+        <div class="catalog-card__body"><span class="catalog-card__brand">JBL</span><a href="product.html"><h2>Flip 5 便携蓝牙音箱</h2></a><p>防水机身 · 立体声互联</p><div class="catalog-card__meta"><span>4.7 分</span><span>430+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>399</strong><button class="add-cart" aria-label="将 Flip 5 便携蓝牙音箱加入购物车">加入购物车</button></div></div>
+      </article>
+      <article class="catalog-card">
+        <a class="catalog-card__media catalog-card__media--dark" href="product.html"><img src="assets/products/earbuds.jpg" width="800" height="533" alt="黑色真无线蓝牙耳机" loading="lazy" /></a>
+        <div class="catalog-card__body"><span class="catalog-card__brand">NOVA</span><a href="product.html"><h2>云雀真无线耳机</h2></a><p>半入耳设计 · 低延迟模式</p><div class="catalog-card__meta"><span>4.8 分</span><span>670+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>349</strong><button class="add-cart" aria-label="将云雀真无线耳机加入购物车">加入购物车</button></div></div>
+      </article>
+      <article class="catalog-card">
+        <a class="catalog-card__media" href="product.html"><img src="assets/products/wired-headphones.jpg" width="640" height="427" alt="银色有线头戴式耳机" loading="lazy" /></a>
+        <div class="catalog-card__body"><span class="catalog-card__brand">AURORA</span><a href="product.html"><h2>经典监听有线耳机</h2></a><p>3.5 mm 接口 · 轻量头梁</p><div class="catalog-card__meta"><span>4.6 分</span><span>320+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>299</strong><button class="add-cart" aria-label="将经典监听有线耳机加入购物车">加入购物车</button></div></div>
+      </article>
+      <article class="catalog-card catalog-card--unavailable">
+        <div class="catalog-card__media catalog-card__media--dark"><img src="assets/products/headphones-silver.jpg" width="800" height="533" alt="已下架的头戴式耳机" loading="lazy" /><span class="catalog-badge catalog-badge--muted">已下架</span></div>
+        <div class="catalog-card__body"><span class="catalog-card__brand">SONIQ</span><h2>Studio Lite 头戴式耳机</h2><p>该型号暂时无法购买</p><div class="catalog-card__meta"><span>4.5 分</span><span>190+ 评价</span></div><div class="catalog-card__foot"><strong><small>¥</small>599</strong><button class="add-cart" disabled>暂不可售</button></div></div>
+      </article>
+    </div>
+
+    <div id="pane-empty" class="tab-pane" hidden>
+      <div class="empty catalog-empty"><div class="empty__icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><h2>没有找到匹配商品</h2><p>调整筛选条件，或者让 AI 导购推荐相近商品。</p><div class="catalog-empty__actions"><button class="btn btn--ghost" onclick="toast('已重置筛选')">重置筛选</button><a class="btn btn--primary" href="assistant.html?mode=guide">问 AI 导购</a></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>

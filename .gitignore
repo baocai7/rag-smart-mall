@@ -1,0 +1,71 @@
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+
+# Local assistant/tool state and rollback workspace
+.workbuddy/
+.codex/
+
+# IntelliJ IDEA / VS Code
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Java / Maven build output
+target/
+**/target/
+*.class
+.flattened-pom.xml
+dependency-reduced-pom.xml
+
+# Node / frontend build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Runtime logs, caches and temporary files
+logs/
+**/logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.cache/
+**/.cache/
+
+# Local environment and secrets (examples remain tracked)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+!**/env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Local infrastructure data and backups
+.docker-data/
+**/.docker-data/
+*.bak
+*.dump
+

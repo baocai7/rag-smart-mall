@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>版本与回滚 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">知识库 · B08</span><h1 class="h1">版本与回滚</h1></div>
+      <span class="caption">AI 问答只引用「已生效（ACTIVE）」版本；alias 切换前强制校验</span>
+    </div>
+
+    <!-- 当前生效 -->
+    <section class="card panel" style="margin-bottom:16px;border-color:var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <span class="tag tag--green">当前生效 ACTIVE</span>
+          <h3 class="h3" style="margin:8px 0 4px">智听 Pro 说明书 · v3</h3>
+          <p class="caption">86 个切分块 · 2026-08-28 11:20 生效 · 近 7 天被引用 312 次 · 引用满意度 96%</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn--ghost btn--sm" onclick="document.getElementById('citePreview').hidden=!document.getElementById('citePreview').hidden">引用预览</button>
+          <button class="btn btn--danger-ghost btn--sm" onclick="toast('已停用该版本，需先指定替代版本（演示）')">停用</button>
+        </div>
+      </div>
+      <div id="citePreview" class="notice notice--info" style="margin-top:14px" hidden>
+        引用示例：用户问「保修政策」→ 命中块 #KB-1042「12 个月整机保修，人为损坏除外…」（v3，第 2 页，得分 0.96）。
+      </div>
+    </section>
+
+    <!-- 版本列表 -->
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>版本</th><th>切分块</th><th>状态</th><th>内容哈希</th><th>创建时间</th><th>被引用</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>v4（草稿）</strong></td><td>88</td><td><span class="tag tag--amber">待审核</span></td>
+            <td class="caption">a91f…c2</td><td>2026-09-01 19:12</td><td>—</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('与 v3 差异：新增 2 块、修改 3 块（演示）')">对比 v3</a>
+              <a class="btn--text btn btn--sm" style="color:var(--primary)" href="#" onclick="event.preventDefault();toast('v4 已发布并切换 alias（演示）')">发布生效</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>v3</strong></td><td>86</td><td><span class="tag tag--green">已生效</span></td>
+            <td class="caption">77b0…1e</td><td>2026-08-28 11:20</td><td>312 次</td>
+            <td><span class="caption">当前版本</span></td>
+          </tr>
+          <tr>
+            <td><strong>v2</strong></td><td>80</td><td><span class="tag tag--gray">已归档</span></td>
+            <td class="caption">3c4d…9a</td><td>2026-08-10 09:40</td><td>历史 1,204 次</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();document.getElementById('rollbackBox').hidden=false">回滚到此版本</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>v1</strong></td><td>76</td><td><span class="tag tag--gray">已归档</span></td>
+            <td class="caption">e512…f7</td><td>2026-07-22 14:05</td><td>历史 860 次</td>
+            <td><a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();document.getElementById('rollbackBox').hidden=false">回滚到此版本</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 回滚确认 -->
+    <div id="rollbackBox" class="card panel" style="margin-top:16px;border-color:#fecaca" hidden>
+      <h3 class="h3" style="color:var(--danger);margin-bottom:8px">高风险操作：版本回滚</h3>
+      <p class="caption" style="margin-bottom:10px">回滚将把 alias 切回历史版本，AI 回答立即引用旧内容。该操作记入审计日志。</p>
+      <div class="field" style="max-width:420px"><label>回滚原因 <b>*</b></label><textarea placeholder="例如：v3 第 5 块存在过时价格信息，回滚至 v2 并重新修订"></textarea></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--danger-ghost" onclick="toast('已回滚并通知审核（演示）')">确认回滚</button>
+        <button class="btn btn--ghost" onclick="document.getElementById('rollbackBox').hidden=true">取消</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

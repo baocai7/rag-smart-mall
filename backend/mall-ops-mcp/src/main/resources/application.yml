@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: mall-ops-mcp
+  ai:
+    mcp:
+      server:
+        name: mall-ops-mcp
+        version: "@project.version@"
+        type: SYNC
+
+server:
+  address: ${MALL_OPS_MCP_ADDRESS:127.0.0.1}
+  port: ${MALL_OPS_MCP_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: "@project.version@"
+    description: Smart Mall read-only MCP server shell
+
+mall-ops-mcp:
+  tools-enabled: false
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-no-trace}] [%thread] %logger{36} - %msg%n"

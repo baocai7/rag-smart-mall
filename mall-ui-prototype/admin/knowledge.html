@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识库管理 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <span class="micro">知识库</span>
+        <h1 class="h1">知识来源</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--ghost" onclick="toast('打开重建索引确认（演示）')">重建索引</button>
+        <button class="btn btn--primary" onclick="toast('打开上传对话框（演示）')">＋ 上传文档</button>
+      </div>
+    </div>
+
+    <div class="notice notice--info" style="margin-bottom:16px">
+      知识文档经解析 → 切分 → 向量化后写入 Elasticsearch knowledge_chunk 索引，AI 问答仅引用「已生效」版本的内容。
+    </div>
+
+    <div class="card table-card">
+      <table class="data">
+        <thead>
+          <tr><th>文档</th><th>关联商品</th><th>版本</th><th>切分块</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>智听 Pro 说明书.pdf</strong><p class="caption">2.4 MB · 上传人 运营-小王</p></td>
+            <td>智听 Pro 降噪耳机</td><td>v3</td><td>86</td>
+            <td><span class="tag tag--green">已生效</span></td><td>2026-08-28 11:20</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看切分预览（演示）')">预览</a>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已回滚到 v2（演示）')">回滚</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>智听 Pro 售后政策 v2.1.pdf</strong><p class="caption">860 KB</p></td>
+            <td>智听 Pro 降噪耳机</td><td>v2.1</td><td>24</td>
+            <td><span class="tag tag--green">已生效</span></td><td>2026-08-30 09:12</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看切分预览（演示）')">预览</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>云文档键盘 K87 说明书.pdf</strong><p class="caption">1.8 MB</p></td>
+            <td>云文档机械键盘 K87</td><td>v1</td><td>—</td>
+            <td><span class="tag tag--blue">解析中 62%</span></td><td>2026-09-01 19:40</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('查看解析进度（演示）')">进度</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>全平台 FAQ 合集.md</strong><p class="caption">120 KB</p></td>
+            <td>全店通用</td><td>v5</td><td>142</td>
+            <td><span class="tag tag--amber">待审核</span></td><td>2026-09-01 17:05</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('审核通过并已生效（演示）')">审核通过</a>
+              <a class="btn--text btn btn--sm" style="color:var(--danger)" href="#" onclick="event.preventDefault();toast('已驳回（演示）')">驳回</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>旧版音箱说明书.docx</strong><p class="caption">3.1 MB</p></td>
+            <td>经典有线耳机</td><td>v1</td><td>—</td>
+            <td><span class="tag tag--red">解析失败</span></td><td>2026-08-29 15:33</td>
+            <td>
+              <a class="btn--text btn btn--sm" href="#" onclick="event.preventDefault();toast('已重试解析（演示）')">重试</a>
+              <a class="btn--text btn btn--sm" style="color:var(--danger)" href="#" onclick="event.preventDefault();toast('已删除（演示）')">删除</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 解析进度示例 -->
+    <section class="card panel" style="margin-top:16px">
+      <div class="section__head" style="margin-bottom:12px">
+        <h3 class="h3">正在解析：云文档键盘 K87 说明书.pdf</h3>
+        <span class="caption">作业 KB-JOB-20260901-006</span>
+      </div>
+      <div class="steps" style="margin:10px 0 18px">
+        <div class="step done"><span class="step__dot">✓</span><span class="step__label">文件提取</span></div>
+        <div class="step done"><span class="step__dot">✓</span><span class="step__label">文本切分</span></div>
+        <div class="step now"><span class="step__dot">3</span><span class="step__label">向量化</span></div>
+        <div class="step"><span class="step__dot">4</span><span class="step__label">写入索引</span></div>
+        <div class="step"><span class="step__dot">5</span><span class="step__label">审核生效</span></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span>向量化进度（53/86 块）</span><strong>62%</strong>
+      </div>
+      <div class="progress"><i style="width:62%"></i></div>
+    </section>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

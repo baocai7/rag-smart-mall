@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>反馈标注 · 智购运营台</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side" id="adminSide"></aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div><span class="micro">客服与质量 · B17</span><h1 class="h1">反馈标注</h1></div>
+      <span class="caption">点踩反馈关联 traceId，标注后进入知识修复或 Prompt 优化</span>
+    </div>
+
+    <div class="tabs" data-tabs style="margin-bottom:16px">
+      <button class="active" data-tab-target="#fb-todo">待标注<span class="count">5</span></button>
+      <button data-tab-target="#fb-done">已标注</button>
+    </div>
+
+    <div id="fb-todo" class="tab-pane">
+      <div class="card panel" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span class="tag tag--red">👎 点踩</span>
+          <span class="caption">traceId: tr-20260901-08f2 · 今天 18:42 · AI 助手全页</span>
+        </div>
+        <div class="notice notice--warn" style="margin:12px 0">
+          <strong>用户问：</strong>智听 Pro 能连 Switch 吗？<br />
+          <strong>AI 答：</strong>「支持蓝牙连接的设备都可以使用。」——用户点踩并留言：「答非所问，Switch 蓝牙音频有限制」
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="caption">标注为：</span>
+          <button class="chip" onclick="toast('已标注：知识缺失 → 已创建补充任务（演示）')">知识缺失</button>
+          <button class="chip" onclick="toast('已标注：检索错误（演示）')">检索召回错误</button>
+          <button class="chip" onclick="toast('已标注：回答质量问题 → 已转 Prompt 优化（演示）')">回答质量差</button>
+          <button class="chip" onclick="toast('已标注：无效反馈（演示）')">无效反馈</button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span class="tag tag--red">👎 点踩</span>
+          <span class="caption">traceId: tr-20260901-07a1 · 今天 17:15 · 商品详情抽屉</span>
+        </div>
+        <div class="notice notice--warn" style="margin:12px 0">
+          <strong>用户问：</strong>这个键盘有背光吗？<br />
+          <strong>AI 答：</strong>引用《K87 说明书》回答「支持三段式背光」。<b>用户反馈：商品页规格表写的是无背光。</b>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="caption">标注为：</span>
+          <button class="chip" onclick="toast('已标注：知识文档与商品数据冲突 → 已通知运营核对（演示）')">数据冲突</button>
+          <button class="chip" onclick="toast('已标注：检索错误（演示）')">检索召回错误</button>
+          <button class="chip" onclick="toast('已标注：无效反馈（演示）')">无效反馈</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fb-done" class="tab-pane" hidden>
+      <div class="empty">
+        <h3>今日已标注 12 条</h3>
+        <p>知识缺失 5 · 检索错误 3 · 数据冲突 2 · 无效 2 —— 已自动汇总进「RAG 质量报表」。</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/admin-shell.js"></script>
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+spring:
+  main:
+    banner-mode: off
+
+server:
+  address: 127.0.0.1
+
+mall-ops-mcp:
+  tools-enabled: false
+
+logging:
+  level:
+    root: WARN

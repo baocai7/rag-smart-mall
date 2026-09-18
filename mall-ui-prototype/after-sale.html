@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>申请售后 · 智购</title>
+<link rel="stylesheet" href="assets/css/main.css?v=brand-loop-1" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="logo" href="index.html"><span class="logo__mark">智</span><span>智购<small>AI SHOPPING</small></span></a>
+    <nav class="header-nav"><a href="order-detail.html">返回订单详情</a></nav>
+  </div>
+</header>
+
+<main class="account-subpage">
+  <div class="wrap account-breadcrumb"><a href="index.html">首页</a><span>/</span><a href="orders.html">我的订单</a><span>/</span><a href="order-detail.html">订单详情</a><span>/</span><strong>申请售后</strong></div>
+  <div class="wrap">
+    <div class="account-page-head"><div><span class="micro">AFTER-SALES</span><h1>申请售后</h1><p>订单 ZG2026090100001 · 请填写商品问题和期望处理方式。</p></div></div>
+    <form onsubmit="event.preventDefault();document.getElementById('asForm').hidden=true;document.getElementById('asDone').hidden=false;window.scrollTo(0,0)">
+      <div id="asForm" class="after-sale-layout">
+        <div class="after-sale-form">
+          <section class="after-sale-section"><h2>1. 选择商品</h2><label class="after-sale-product"><input type="checkbox" checked /><img src="assets/products/headphones.jpg" alt="智听 Pro 降噪耳机" /><div><strong>智听 Pro 降噪耳机</strong><p>曜石黑 · 标准版 × 1</p></div><span>¥899.00</span></label><label class="after-sale-product"><input type="checkbox" /><img src="assets/products/keyboard.jpg" alt="云文档机械键盘 K87" /><div><strong>云文档机械键盘 K87</strong><p>白轴 · 三模版 × 1</p></div><span>¥459.00</span></label></section>
+          <section class="after-sale-section"><h2>2. 选择处理方式</h2><div class="chips"><button type="button" class="chip active" data-group="astype">退货退款</button><button type="button" class="chip" data-group="astype">仅退款</button><button type="button" class="chip" data-group="astype">换货</button></div><p class="caption" style="margin-top:10px">已收到商品并需要寄回时，请选择“退货退款”。</p></section>
+          <section class="after-sale-section"><h2>3. 描述问题</h2><div class="field"><label>申请原因 <b>*</b></label><select required><option value="">请选择原因</option><option>质量问题</option><option>少发 / 错发</option><option>七天无理由退换</option><option>商品与描述不符</option><option>物流损坏</option></select></div><div class="field"><label>问题描述 <b>*</b></label><textarea required minlength="10" placeholder="请描述商品问题、使用情况等"></textarea></div><div class="field"><label>图片凭证（选填，最多 3 张）</label><label class="evidence-upload"><input type="file" accept="image/*" hidden />上传图片</label></div></section>
+        </div>
+        <aside class="after-sale-summary"><h2>退款明细</h2><dl><div><dt>已选商品</dt><dd>1 件</dd></div><div><dt>商品金额</dt><dd>¥899.00</dd></div><div><dt>退款方式</dt><dd>原支付账户</dd></div><div class="total"><dt>预计退款</dt><dd>¥899.00</dd></div></dl><button class="btn btn--cta" type="submit">提交售后申请</button><p class="caption" style="margin-top:12px;line-height:1.6">提交后客服将在 24 小时内完成审核。</p></aside>
+      </div>
+    </form>
+    <div id="asDone" class="detail-block" style="text-align:center;padding:52px 28px" hidden><div class="empty__icon" style="margin:0 auto 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div><h1 class="h1">售后申请已提交</h1><p class="caption" style="margin-top:8px">服务单号 AS20260901-1024 · 客服将在 24 小时内审核</p><div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn--primary" href="order-detail.html">查看订单</a><a class="btn btn--ghost" href="assistant.html?q=我的售后单 AS20260901-1024 进度如何">查询进度</a></div></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+</footer>
+<script src="assets/js/common.js?v=brand-loop-1"></script>
+</body>
+</html>
