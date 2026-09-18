@@ -66,6 +66,6 @@ application-local.properties
 # Local infrastructure data and backups
 .docker-data/
 **/.docker-data/
+backend/backend-backups/
 *.bak
 *.dump
-

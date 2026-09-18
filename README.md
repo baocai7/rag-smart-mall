@@ -26,12 +26,11 @@ rag-smart-mall/
 环境要求：Java 21、Maven 3.9+、Docker Desktop。
 
 ```bash
-cd backend/deploy
-cp env.example .env
-# 填写本地凭据后启动项目专用中间件
-docker compose --env-file .env -f docker-compose.yml up -d
-
 cd backend
+cp deploy/env.example deploy/.env
+# 填写本地凭据后启动项目专用中间件
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d
+
 mvn clean verify
 mvn -pl smart-mall-app spring-boot:run -Dspring-boot.run.profiles=dev
 ```
@@ -53,6 +52,8 @@ npm run dev
 - [项目文档索引](./项目文档索引.md)
 - [后端 Day 01 执行报告](./docs/05-评审与报告/后端工程搭建Day01执行报告.md)
 - [项目搭建日志（2026-09-17 至 2026-09-18）](./docs/05-评审与报告/项目搭建日志-2026-09-17至2026-09-18.md)
+- [今日完成报告（2026-09-18）](./docs/05-评审与报告/今日完成报告-2026-09-18.md)
+- [Docker 操作指南](./docs/05-评审与报告/Docker操作指南.md)
 - [数据库评审报告](./docs/05-评审与报告/数据库评审报告.md)
 - [前端架构最终基线](./docs/03-架构与技术方案/前端架构与技术选型-最终基线.md)
 
