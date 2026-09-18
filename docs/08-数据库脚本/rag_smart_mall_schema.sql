@@ -493,7 +493,7 @@ CREATE TABLE mall_product_media (
     (media_type IN ('IMAGE', 'VIDEO', 'DOCUMENT')),
   CONSTRAINT ck_mall_product_media_main CHECK (is_main IN (0, 1)),
   CONSTRAINT fk_mall_product_media_product FOREIGN KEY (product_id)
-    REFERENCES mall_product(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    REFERENCES mall_product(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_mall_product_media_file FOREIGN KEY (file_id)
     REFERENCES sys_file_object(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
@@ -1475,7 +1475,7 @@ CREATE TABLE ai_chat_session (
     (status IN ('ACTIVE', 'CLOSED', 'DELETED')),
   CONSTRAINT ck_ai_chat_session_paused CHECK (ai_paused IN (0, 1)),
   CONSTRAINT fk_ai_chat_session_user FOREIGN KEY (user_id)
-    REFERENCES sys_user(id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    REFERENCES sys_user(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_ai_chat_session_product FOREIGN KEY (product_id)
     REFERENCES mall_product(id) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
@@ -1569,7 +1569,7 @@ CREATE TABLE ai_message_feedback (
   CONSTRAINT fk_ai_message_feedback_message FOREIGN KEY (message_id)
     REFERENCES ai_chat_message(id) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT fk_ai_message_feedback_user FOREIGN KEY (user_id)
-    REFERENCES sys_user(id) ON DELETE SET NULL ON UPDATE RESTRICT
+    REFERENCES sys_user(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
   COMMENT='One owner feedback record per assistant answer';
 
@@ -2038,9 +2038,9 @@ CREATE TABLE ops_index_job (
   CONSTRAINT ck_ops_index_job_time CHECK
     (finished_at IS NULL OR started_at IS NULL OR finished_at >= started_at),
   CONSTRAINT fk_ops_index_job_product FOREIGN KEY (product_id)
-    REFERENCES mall_product(id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    REFERENCES mall_product(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_ops_index_job_knowledge FOREIGN KEY (knowledge_version_id)
-    REFERENCES ai_knowledge_version(id) ON DELETE SET NULL ON UPDATE RESTRICT,
+    REFERENCES ai_knowledge_version(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_ops_index_job_outbox FOREIGN KEY (outbox_event_id)
     REFERENCES ops_outbox_event(id) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT fk_ops_index_job_requester FOREIGN KEY (requested_by)
@@ -2642,7 +2642,7 @@ INSERT INTO ai_mcp_tool_version
 VALUES
   (1, 1, 1,
    '{"type":"object","additionalProperties":false,"required":["productId"],"properties":{"productId":{"type":"integer","minimum":1}}}',
-   '{"type":"object","additionalProperties":false,"required":["productId","price","stock","available","source","timestamp"],"properties":{"productId":{"type":"integer"},"price":{"type":"string","pattern":"^[0-9]+\\.[0-9]{2}$"},"stock":{"type":"integer","minimum":0},"available":{"type":"boolean"},"promotion":{"type":["string","null"]},"source":{"type":"string"},"timestamp":{"type":"string","format":"date-time"}}}',
+   '{"type":"object","additionalProperties":false,"required":["productId","price","stock","available","source","timestamp"],"properties":{"productId":{"type":"integer"},"price":{"type":"string","pattern":"^[0-9]+[.][0-9]{2}$"},"stock":{"type":"integer","minimum":0},"available":{"type":"boolean"},"promotion":{"type":["string","null"]},"source":{"type":"string"},"timestamp":{"type":"string","format":"date-time"}}}',
    'PRODUCT_REALTIME_QUERY', 3000, 1, 10, 10,
    JSON_OBJECT('allow', JSON_ARRAY('productId', 'price', 'stock', 'available',
                                    'promotion', 'source', 'timestamp')),

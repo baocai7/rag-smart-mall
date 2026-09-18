@@ -1,14 +1,38 @@
-# Deployment Baseline
+# 本地部署基线
 
-The Compose file currently starts only the two empty backend processes. MySQL,
-Redis, Elasticsearch, MinIO, external Chat/Embedding API credentials, and their
-adapters are intentionally deferred until the corresponding infrastructure is
-implemented. This baseline does not run or depend on Ollama.
+本目录使用 Docker Compose 提供项目专用的本地运行时基础设施，不复用或修改机器上已有的 MySQL、Redis、Elasticsearch、Kibana 容器和数据卷。
+
+## 组件版本
+
+| 组件 | 镜像 |
+|---|---|
+| MySQL | `mysql:8.0.36` |
+| Redis | `redis:7.2.14-alpine` |
+| Elasticsearch | `docker.elastic.co/elasticsearch/elasticsearch:8.15.3` |
+| Kibana | `docker.elastic.co/kibana/kibana:8.15.3` |
+| MinIO | `minio/minio:RELEASE.2025-09-07T16-13-09Z` |
+| MinIO Client | `minio/mc:RELEASE.2025-08-13T08-35-41Z` |
+
+所有宿主端口只绑定 `127.0.0.1`。MySQL、Redis、Elasticsearch 和 MinIO 使用独立命名卷；`minio-init` 幂等创建私有桶并关闭匿名访问。
+
+## 启动
 
 ```bash
+cd backend/deploy
 cp env.example .env
-docker compose up --build
+# 填写 .env 中本地开发凭据；不要提交该文件
+docker compose --env-file .env -f docker-compose.yml config
+docker compose --env-file .env -f docker-compose.yml pull
+docker compose --env-file .env -f docker-compose.yml up -d
+docker compose --env-file .env -f docker-compose.yml ps -a
 ```
 
-Do not use the local MCP network binding or unauthenticated protocol endpoints
-as a production security configuration.
+默认不启动 `apps` profile。主应用建议从 IntelliJ IDEA 使用 `dev` profile 启动；如需连同应用容器一起构建，显式增加 `--profile apps`。
+
+停止基础设施但保留数据：
+
+```bash
+docker compose --env-file .env -f docker-compose.yml stop
+```
+
+不要在包含有效数据时执行 `down -v`。生产环境不得沿用示例凭据、关闭 Elasticsearch 安全功能或直接暴露 MCP 协议端点。

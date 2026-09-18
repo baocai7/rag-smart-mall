@@ -1,3 +1,7 @@
+spring:
+  config:
+    import: optional:file:deploy/.env[.properties]
+
 logging:
   level:
     root: INFO
@@ -17,3 +21,6 @@ smart-mall:
     exchange-enabled: false
     mcp-enabled: false
     p2-enabled: false
+  infrastructure:
+    minio:
+      enabled: true

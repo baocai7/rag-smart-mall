@@ -5,6 +5,13 @@
 > 可见性：Private  
 > 默认分支：`main`
 
+## 0. 本项目当前状态
+
+- 私有仓库已经创建：<https://github.com/baocai7/rag-smart-mall>。
+- 本地远程地址为 `git@github.com:baocai7/rag-smart-mall.git`，使用 SSH 认证。
+- 首次提交 `caf7dc8 chore: initialize RAG smart mall project` 已推送到 `main`。
+- 后续提交继续在项目根目录执行本指南第 4 节命令，无需重复创建仓库或添加远程地址。
+
 ## 1. 首次创建仓库
 
 1. 登录 GitHub，进入 **New repository**。
@@ -44,7 +51,7 @@ git commit -m "chore: initialize RAG smart mall project"
 
 ```bash
 git branch -M main
-git remote add origin https://github.com/baocai7/rag-smart-mall.git
+git remote add origin git@github.com:baocai7/rag-smart-mall.git
 git push -u origin main
 ```
 
@@ -59,6 +66,8 @@ git ls-remote --heads origin main
 
 预期结果：本地 `main` 跟踪 `origin/main`，工作区无未提交文件，远端 `main` 与本地 HEAD 为同一提交。
 
+本项目实际使用 SSH 推送，已通过 `ssh -T git@github.com` 验证账号为 `baocai7`。若使用 HTTPS，GitHub 不接受账号密码，必须通过 Git Credential Manager 或 PAT 完成认证；不得把 PAT 写入远程 URL、脚本或文档。
+
 ## 4. 日常提交操作
 
 ```bash
@@ -69,6 +78,20 @@ git diff --cached
 git commit -m "feat: describe the completed change"
 git push
 ```
+
+本次基础设施搭建提交建议采用：
+
+```bash
+git status --short
+git diff --check
+git add backend README.md docs
+git diff --cached --stat
+git diff --cached --name-only
+git commit -m "chore: complete backend runtime foundation"
+git push origin main
+```
+
+提交后用 `git status --short --branch` 和 `git ls-remote --heads origin main` 确认本地与远端一致。`backend/deploy/.env`、Maven `target/`、IDE 配置和 Docker 数据卷不得出现在暂存列表中。
 
 提交信息建议：
 
@@ -118,4 +141,3 @@ git diff --cached --name-only
 ```
 
 当前项目约定：源码、SQL、文档、UI 原型和示例配置进入仓库；依赖、编译产物、IDE 本机状态、真实环境配置、容器数据卷和本地回滚工作区不进入仓库。
-

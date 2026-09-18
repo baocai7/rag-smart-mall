@@ -9,15 +9,17 @@ name is `smart-mall-backend`.
 - `mall-ops-mcp`: independent read-only MCP server shell.
 - `deploy`: environment templates and deployment notes.
 
-The Day 01 baseline intentionally contains no business controllers, entities,
-repositories, MCP tools, or domain services. It establishes the modular
-boundaries, environment profiles, deny-by-default security, error envelope,
-trace IDs, and architecture tests needed before business work starts.
+The current baseline intentionally contains no completed business controllers,
+entities, repositories, MCP tools, or domain services. It establishes the
+modular boundaries, environment profiles, deny-by-default security, error
+envelope, trace IDs, architecture tests, database migrations, and local runtime
+infrastructure needed before business work starts.
 
 ## Prerequisites
 
 - Java 21 (the IntelliJ project SDK is the development source of truth)
 - IntelliJ bundled Maven 3.9.9 or Maven 3.9+
+- Docker Desktop for MySQL, Redis, Elasticsearch, Kibana, and MinIO
 
 ## Verify
 
@@ -30,6 +32,12 @@ JAVA_HOME='/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home' \
 ## Run
 
 ```bash
+cd deploy
+cp env.example .env
+# Fill local-only credentials in .env.
+docker compose --env-file .env -f docker-compose.yml up -d
+
+cd ..
 mvn -pl smart-mall-app spring-boot:run -Dspring-boot.run.profiles=dev
 mvn -pl mall-ops-mcp spring-boot:run -Dspring-boot.run.profiles=dev
 ```
@@ -62,3 +70,7 @@ The proposed `EXCHANGE` change is kept under `db/pending/` with a `BLOCKED_P1`
 name, so Flyway cannot execute it accidentally. The DB-08 business demo data
 remains a separate seed package and must never be loaded by the production
 profile.
+
+The 2026-09-18 acceptance run applied V1-V3 successfully to a clean MySQL
+8.0.36 database and verified the aggregate Actuator health of MySQL, Redis,
+Elasticsearch, and the private MinIO bucket.

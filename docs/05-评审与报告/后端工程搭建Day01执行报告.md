@@ -1,8 +1,8 @@
 # 后端工程搭建 Day 01 执行报告
 
-> 执行日期：2026-09-17  
+> 执行日期：2026-09-17，基础设施复验：2026-09-18
 > 工程：`backend/smart-mall-backend`  
-> 结论：**工程底座 PASS；运行时基础设施接入仍为 NOT STARTED。**
+> 结论：**工程底座与本地运行时基础设施 PASS；业务功能开发尚未开始。**
 
 ## 1. 已完成
 
@@ -18,6 +18,10 @@
 | 协议底座 | PASS | 统一成功/错误/分页结构、traceId、HTTP 状态映射、CurrentPrincipal 边界 |
 | 构建测试 | PASS | `clean verify` 构建 3/3 SUCCESS；共 13 个测试，0 failure，0 error |
 | 真实启动 | PASS | `dev` profile 下主应用 8080、MCP 8081 均启动并返回 `200 UP` |
+| Docker 基础设施 | PASS | 独立 `smart-mall-*` 容器；MySQL 8.0.36、Redis 7.2.14、ES/Kibana 8.15.3、MinIO；未修改旧容器和旧卷 |
+| 数据库迁移 | PASS | 全新 MySQL 空库执行 Flyway V1-V3；75 张业务表；V3 `result_snapshot_json` 存在 |
+| 对象存储 | PASS | `smart-mall-dev` 桶已创建，匿名访问为 private |
+| 聚合健康 | PASS | 主应用 Actuator 显示 DB、Redis、Elasticsearch、MinIO 全部 UP |
 
 ## 2. 冒烟结果
 
@@ -27,18 +31,24 @@
 | `GET http://127.0.0.1:8080/api/framework-placeholder` | 未认证拒绝 | `401`，`code=ERR-004`，含 traceId |
 | `GET http://127.0.0.1:8081/actuator/health` | 公开健康检查 | `200`，`status=UP`，含 `X-Trace-Id` |
 | `GET http://127.0.0.1:8081/sse` | MCP 鉴权完成前拒绝 | `403`，含 `X-Trace-Id` |
+| `GET http://127.0.0.1:8080/actuator/health`（基础设施接入后） | 聚合依赖健康 | `200 UP`；DB、Redis、Elasticsearch、MinIO 均为 UP |
 
-## 3. 尚未完成
+## 3. 2026-09-18 基础设施补充结果
 
-以下内容没有被本次“工程搭建完成”覆盖：
+- 新建项目专用 Docker 网络、命名卷与容器，不复用旧 `mysql`、`my-redis`、`es`、`kibana`。
+- 接入 MyBatis-Plus、Connector/J、Flyway、Redis、Elasticsearch、MinIO、Resilience4j、OpenAPI 与 Testcontainers 依赖。
+- 修正 MySQL 8.0.36 对生成列、CHECK 与外键 referential action 组合的兼容约束，并同步设计文档和独立 schema。
+- 关闭 Flyway `${...}` 占位符替换，保证模型运行时配置以文本形式保存，不把密钥写入迁移。
+- 修正 MCP JSON Schema 的价格正则转义，V2 种子数据成功落库：67 个字典类型、279 个字典项。
 
-- MySQL、Redis 现有容器的启动、版本/健康检查和项目专用账号/命名空间。
-- 新建 Elasticsearch 8.15.3、匹配 Kibana 和独立数据卷。
-- MinIO 版本确认、容器、桶和初始化策略。
-- MyBatis-Plus、Connector/J、Flyway、Redis、ES、MinIO、Resilience4j、OpenAPI 的运行时接入。
-- V1-V3 在 MySQL 8 空库上的 Flyway/Testcontainers 验证和 DB-08 演示数据。
+## 4. 尚未完成
+
+以下内容不属于本次“第一天搭架构”完成范围：
+
 - JWT、RBAC、owner/data-scope、登录接口和所有商城/RAG/MCP 业务能力。
+- Testcontainers 的真实容器集成测试用例与 DB-08 业务演示数据。
+- staging/prod 的真实密钥、部署平台和备份恢复演练。
 
-## 4. 下一步 Gate
+## 5. 下一步 Gate
 
-下一步应先完成“本地运行时基础设施”而不是直接写业务：确认是否复用现有 MySQL/Redis；新建 ES 8.15.3 独立容器；确定 MinIO 版本；补项目级 Compose 和健康检查。获得基础设施实测结果后，再统一引入 MyBatis-Plus、MySQL Driver、Flyway 和 Testcontainers，并以空库迁移通过作为进入认证模块的 Gate。
+本地基础设施和空库迁移 Gate 已通过。下一阶段按计划进入认证垂直切片：JWT 密钥策略、登录/刷新/登出、RBAC、owner/data-scope、审计和对应集成测试；认证 Gate 通过后再开发商品与交易业务。

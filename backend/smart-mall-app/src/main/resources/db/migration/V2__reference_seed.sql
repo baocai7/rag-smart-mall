@@ -521,7 +521,7 @@ INSERT INTO ai_mcp_tool_version
 VALUES
   (1, 1, 1,
    '{"type":"object","additionalProperties":false,"required":["productId"],"properties":{"productId":{"type":"integer","minimum":1}}}',
-   '{"type":"object","additionalProperties":false,"required":["productId","price","stock","available","source","timestamp"],"properties":{"productId":{"type":"integer"},"price":{"type":"string","pattern":"^[0-9]+\\.[0-9]{2}$"},"stock":{"type":"integer","minimum":0},"available":{"type":"boolean"},"promotion":{"type":["string","null"]},"source":{"type":"string"},"timestamp":{"type":"string","format":"date-time"}}}',
+   '{"type":"object","additionalProperties":false,"required":["productId","price","stock","available","source","timestamp"],"properties":{"productId":{"type":"integer"},"price":{"type":"string","pattern":"^[0-9]+[.][0-9]{2}$"},"stock":{"type":"integer","minimum":0},"available":{"type":"boolean"},"promotion":{"type":["string","null"]},"source":{"type":"string"},"timestamp":{"type":"string","format":"date-time"}}}',
    'PRODUCT_REALTIME_QUERY', 3000, 1, 10, 10,
    JSON_OBJECT('allow', JSON_ARRAY('productId', 'price', 'stock', 'available',
                                    'promotion', 'source', 'timestamp')),

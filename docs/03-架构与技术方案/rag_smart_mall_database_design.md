@@ -1339,7 +1339,7 @@
 | `mall_product` | `mall_product_attribute` | 1:N | `product_id` | CASCADE | 商品编辑时可重建属性值。 |
 | `mall_product` | `mall_sku` | 1:N | `product_id` | RESTRICT | SKU 和历史交易存在时禁止物理删除 SPU。 |
 | `mall_sku`/`mall_attribute` | `mall_sku_spec` | M:N | 复合主键 | CASCADE/RESTRICT | SKU 删除清规格；属性被使用时禁止删除。 |
-| `mall_product` | `mall_product_media` | 1:N | `product_id` | CASCADE | 删除未交易商品时清关联，不删除 MinIO 对象元数据。 |
+| `mall_product` | `mall_product_media` | 1:N | `product_id` | RESTRICT | `product_id` 被主图条件唯一生成列使用；MySQL 8.0 不允许该组合采用 CASCADE。应用须先显式删除媒体关联，再删除未交易商品；不删除 MinIO 对象元数据。 |
 | `mall_product` | `mall_product_promotion` | 1:N | `product_id` | CASCADE | 仅展示活动。 |
 | `sys_user` | `mall_cart` | 1:N | `user_id` | RESTRICT | 可保留历史购物车；条件唯一键保证一个 ACTIVE。 |
 | `mall_cart` | `mall_cart_item` | 1:N | `cart_id` | CASCADE | 购物车从属项。 |
@@ -1368,10 +1368,11 @@
 | `ai_knowledge_version` | `ai_knowledge_chunk` | 1:N | `knowledge_version_id` | RESTRICT | MySQL 只登记 ES 分片元数据。 |
 | `ai_faq` | `ai_faq_version` | 1:N | `faq_id` | RESTRICT | FAQ 发布版本不可覆盖。 |
 | `ai_knowledge_version` | `ai_faq_version` | 1:N | `knowledge_version_id` | SET NULL | FAQ 发布可生成知识版本。 |
-| `sys_user` | `ai_chat_session` | 1:N | `user_id` | SET NULL | 注销后可匿名化会话。 |
+| `sys_user` | `ai_chat_session` | 1:N | `user_id` | RESTRICT | owner 检查约束要求用户或游客标识至少存在一个；账号注销采用软删除与脱敏，不物理删除用户。 |
 | `ai_chat_session` | `ai_chat_message` | 1:N | `session_id` | CASCADE | 用户删除会话为软删除；仅测试清理可级联。 |
 | `ai_chat_message` | `ai_message_citation` | 1:N | `message_id` | CASCADE | 回答删除时清引用关系。 |
 | `ai_chat_message` | `ai_message_feedback` | 1:0..1 | `message_id` 唯一 | CASCADE | 每条回答一份所有者反馈。 |
+| `sys_user` | `ai_message_feedback` | 1:N | `user_id` | RESTRICT | owner 检查约束要求用户或游客标识至少存在一个；账号注销采用软删除与脱敏。 |
 | `ai_chat_session` | `ai_trace` | 1:N | `session_id` | SET NULL | 安全追踪可在会话清理后保留匿名指标。 |
 | `ai_trace` | `ai_retrieval_hit` | 1:N | `trace_pk` | CASCADE | 检索诊断从属于追踪。 |
 | `ai_model_profile` | 知识版本/追踪/评测 | 1:N | 各模型档案 FK | SET NULL/RESTRICT | 历史评测必须保留模型版本引用。 |
@@ -1388,7 +1389,7 @@
 | `ai_eval_dataset` | `ai_eval_run` | 1:N | `dataset_id` | RESTRICT | 已运行数据集不可删除。 |
 | `ai_eval_run`/`ai_eval_case` | `ai_eval_result` | 1:N | `run_id`/`case_id` | CASCADE/RESTRICT | 每批每题唯一结果。 |
 | `ops_outbox_event` | `ops_index_job` | 1:N | `outbox_event_id` | SET NULL | 手工任务也可无 Outbox。 |
-| 商品/知识版本 | `ops_index_job` | 1:N | `product_id`/`knowledge_version_id` | SET NULL | 任务保留失败历史。 |
+| 商品/知识版本 | `ops_index_job` | 1:N | `product_id`/`knowledge_version_id` | RESTRICT | 任务目标互斥检查依赖这两个字段；索引任务保留审计与失败历史，主数据采用软删除。 |
 
 以下创建人、审核人、操作人和数据范围字段也是显式外键；为避免矩阵重复，统一在 ER 图中按字段语义标注：`sys_file_object.created_by`、`mall_product.created_by/updated_by`、`mall_search_term.created_by`、`mall_after_sale.reviewed_by`、`mall_after_sale_event.actor_user_id`、AI 模型/Prompt/MCP/知识/FAQ/评测实体的 `created_by` 或审核人字段，以及 `cs_ticket_event.actor_user_id`、`ops_maintenance_job.requested_by`。这些 FK 均采用 DDL 中声明的 `RESTRICT` 或 `SET NULL` 策略。
 

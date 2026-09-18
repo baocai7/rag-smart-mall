@@ -5,8 +5,9 @@
 ## 当前状态
 
 - 后端 Day 01 工程底座已完成：Java 21、Spring Boot 3.4.5、Maven 多模块、四环境配置、默认拒绝安全策略、统一错误协议、Trace ID 与架构测试。
+- 本地运行时基础设施已完成：项目专用 Docker MySQL 8.0.36、Redis 7.2.14、Elasticsearch/Kibana 8.15.3 和 MinIO 私有桶；Flyway V1-V3 已通过空库验收。
 - 前端实现位于 `mall-web/`；页面与视觉的唯一基线是 `mall-ui-prototype/`。
-- MySQL、Redis、Elasticsearch、MinIO、Flyway 和业务接口尚未完成运行时接入，不应将当前工程视为可用商城成品。
+- JWT/RBAC、商品、购物车、订单、库存、RAG、MCP 工具等业务接口尚未实现，不应将当前工程视为可用商城成品。
 
 ## 仓库结构
 
@@ -22,9 +23,14 @@ rag-smart-mall/
 
 ## 快速验证后端
 
-环境要求：Java 21、Maven 3.9+。
+环境要求：Java 21、Maven 3.9+、Docker Desktop。
 
 ```bash
+cd backend/deploy
+cp env.example .env
+# 填写本地凭据后启动项目专用中间件
+docker compose --env-file .env -f docker-compose.yml up -d
+
 cd backend
 mvn clean verify
 mvn -pl smart-mall-app spring-boot:run -Dspring-boot.run.profiles=dev
@@ -55,4 +61,3 @@ npm run dev
 - 真实 `.env`、本地 profile、证书、密钥、IDE 配置、依赖和构建产物均由根目录 `.gitignore` 排除。
 - 可提交的环境变量模板位于 `backend/deploy/env.example` 和 `mall-web/.env.example`，模板不得填写真实凭据。
 - 首次接入基础设施前，应复制模板到本地环境文件，并通过安全渠道注入密钥。
-

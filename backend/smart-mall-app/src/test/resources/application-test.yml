@@ -1,6 +1,10 @@
 spring:
   main:
     banner-mode: off
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
 
 smart-mall:
   features:
@@ -13,6 +17,11 @@ logging:
     root: WARN
 
 management:
+  health:
+    redis:
+      enabled: false
+    elasticsearch:
+      enabled: false
   endpoint:
     health:
       show-details: never
