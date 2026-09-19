@@ -74,3 +74,9 @@ profile.
 The 2026-09-18 acceptance run applied V1-V3 successfully to a clean MySQL
 8.0.36 database and verified the aggregate Actuator health of MySQL, Redis,
 Elasticsearch, and the private MinIO bucket.
+
+## Execution records
+
+- [`docs/day01/day01-record.md`](docs/day01/day01-record.md): total-plan Day 01 baseline, blockers, migration register, traceability seed, and evidence index.
+- [`docs/day02/day02-record.md`](docs/day02/day02-record.md): model-provider candidate review, API-key checklist, and Day 03 admission status.
+- [`tools/model-probe/README.md`](tools/model-probe/README.md): Docker-friendly 100-request Chat/Embedding probe prepared for Day 03.

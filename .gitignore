@@ -67,5 +67,6 @@ application-local.properties
 .docker-data/
 **/.docker-data/
 backend/backend-backups/
+backend/tools/model-probe/results/
 *.bak
 *.dump
