@@ -34,6 +34,7 @@ ArchUnit rules: 4 passed
 smart-mall-app: 200 UP
 mall-ops-mcp: 200 UP
 MySQL / Redis / Elasticsearch / MinIO: UP
+Codegen: 38 tables verified; 38 PO + 38 Mapper + 38 XML; no Controller/Service/Domain
 ```
 
 完整执行结果见：

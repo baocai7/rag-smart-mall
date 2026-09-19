@@ -87,16 +87,16 @@
 | [x] | 校验 | Validation starter | Boot 管理 | API 入参校验；不承载领域状态机 |
 | [x] | 安全 | Security starter | Boot 管理 | 认证授权骨架；当前默认拒绝尚不是完整 JWT/RBAC |
 | [x] | 健康 | Actuator | Boot 管理 | 健康、信息和指标；外部只暴露最小端点 |
-| [ ] | 持久化 | MyBatis-Plus starter | 建议与 codegen 3.5.17 同版，兼容测试后冻结 | 简单 CRUD；复杂锁、条件更新和统计使用显式 SQL |
-| [ ] | JDBC | MySQL Connector/J | codegen 当前为 8.4.0；运行时版本待统一 | 连接 MySQL 8.0.36；不由业务模块单独指定版本 |
-| [ ] | 迁移 | Flyway MySQL | 与 Boot 3.4.5 兼容版本 | 唯一建表/升级入口；禁止 `ddl-auto` 改表 |
-| [ ] | 缓存 | Spring Data Redis | Boot 管理 | 缓存、限流、短期状态；丢失不得破坏业务事实 |
-| [ ] | 搜索 | ES 客户端适配 | 与 ES 8.15.3 兼容，方案待确认 | 访问可重建读模型；不能替代 MySQL 事实查询 |
-| [ ] | 对象存储 | MinIO Java SDK | 与固定服务端版本联合冻结 | 私有桶、对象元数据和预签名 URL |
+| [x] | 持久化 | MyBatis-Plus starter 3.5.17 | runtime 与 codegen 同版，Java 21 构建和 dev 启动通过 | 简单 CRUD；复杂锁、条件更新和统计使用显式 SQL |
+| [x] | JDBC | MySQL Connector/J 9.1.0 | 运行时与 codegen 已统一，由 Spring Boot 3.4.5 依赖管理基线确定 | 连接 MySQL 8.0.36；业务模块不单独漂移版本 |
+| [x] | 迁移 | Flyway Core + MySQL | Boot 3.4.5 管理；MySQL 8.0.36 已执行 V1-V3 | 唯一建表/升级入口；禁止 `ddl-auto` 改表 |
+| [x] | 缓存 | Spring Data Redis | Boot 管理；Redis 7.2.14 健康检查通过 | 缓存、限流、短期状态；丢失不得破坏业务事实 |
+| [x] | 搜索 | Spring Data Elasticsearch | Boot 管理；ES 8.15.3 连接和健康检查通过 | mapping/索引仍须在 OQ-02 关闭后实现；MySQL 仍是事实源 |
+| [x] | 对象存储 | MinIO Java SDK 8.5.17 | 与固定服务端镜像联合验证，私有桶健康检查通过 | 私有桶、对象元数据和预签名 URL |
 | [ ] | AI | Spring AI Chat/Embedding starter | Spring AI 1.0.0 BOM；OQ-01/OQ-02 后选定 | 外部模型适配；模型名和维度不得写死在业务代码 |
 | [x] | MCP Server | Spring AI MCP Server WebMVC starter | Spring AI 1.0.0 BOM | 仅存在于 `mall-ops-mcp`；P1 前不实现真实工具 |
-| [ ] | 容错 | Resilience4j Boot 3 starter | 兼容性验证后冻结 | 外部 API/ES/MCP/MinIO 超时、熔断和隔离；非幂等写不自动重试 |
-| [ ] | API 文档 | springdoc-openapi | 2.x，具体版本待兼容测试 | 生成契约；staging/prod 受保护或关闭 UI |
+| [x] | 容错 | Resilience4j Boot 3 starter 2.3.0 | Java 21 / Boot 3.4.5 构建通过；具体策略随适配器实现 | 外部 API/ES/MCP/MinIO 超时、熔断和隔离；非幂等写不自动重试 |
+| [x] | API 文档 | springdoc-openapi 2.8.8 | Java 21 / Boot 3.4.5 构建通过；分组和 Schema 仍待契约 Gate | 生成契约；staging/prod 受保护或关闭 UI |
 
 ### 2.2 编译/开发期依赖
 
@@ -106,10 +106,10 @@
 | [x] | Spring Boot Test | Boot 管理 | JUnit 5、MockMvc、上下文测试 | 仅 test scope |
 | [x] | Spring Security Test | Boot 管理 | 401/403 和方法权限测试 | 仅 test scope |
 | [x] | ArchUnit JUnit 5 | 1.4.1 | 包边界和依赖方向测试 | 仅 test scope；规则需要补强 |
-| [ ] | Testcontainers | 版本待统一 | MySQL/Redis/ES/MinIO 集成测试 | 仅 test scope；不使用 H2 替代 MySQL 行为 |
+| [x] | Testcontainers | 1.20.6 BOM | MySQL 测试依赖已引入；真实容器集成用例仍待建立 | 仅 test scope；不使用 H2 替代 MySQL 行为 |
 | [x] | MyBatis-Plus Generator | 3.5.17 | 独立 `backend-codegen` 生成 PO/Mapper/XML | 不进入应用运行包，不生成 Controller/Application Service |
 | [x] | FreeMarker | 2.3.34 | codegen 模板 | 仅 codegen 模块 |
-| [x] | Codegen MySQL Driver | 8.4.0 | 读取目标库元数据 | 仅 codegen 模块；连接错误库必须失败 |
+| [x] | Codegen MySQL Driver | 9.1.0 | 读取目标库元数据；与主应用 runtime 统一并通过实库验证 | 仅 codegen 模块；连接错误库必须失败 |
 
 Day 01 不引入 Lombok 等非必要编译插件；优先使用 Java 21 record、构造器注入和明确类型。新增依赖必须写明责任、scope、版本来源、许可证/漏洞检查和可替代方案。
 
@@ -120,7 +120,7 @@ Day 01 不引入 Lombok 等非必要编译插件；优先使用 Java 21 record�
 | [x] | Spring Boot Maven Plugin | Parent 管理 | 重打包和运行 Spring Boot 模块 | 两个应用模块均能识别主类和打包 |
 | [x] | Maven Compiler Plugin | Parent 管理，`release=21` | Java 21 编译、参数名和告警 | effective POM 中 release 为 21 |
 | [x] | Maven Enforcer Plugin | 3.5.0 | 强制 Java 21、Maven 3.9+、禁止 SNAPSHOT | 错误工具链必须明确失败 |
-| [ ] | Maven Surefire | Parent 管理，实际版本需记录 | 单元测试 | `verify` 阶段执行单元测试 |
+| [x] | Maven Surefire | Parent 管理，实测 3.5.3 | 单元测试 | `verify` 阶段执行 13 项测试 |
 | [ ] | Maven Failsafe | 待配置并由父 POM统一 | Testcontainers 集成测试 | 集成测试和单元测试可分开执行/报告 |
 | [ ] | JaCoCo Maven Plugin | 版本待确认 | 覆盖率报告和后续门禁 | Day 01 可登记，不以虚高覆盖率替代关键场景 |
 | [ ] | 依赖漏洞扫描工具 | 工具和版本待确认 | 输出依赖风险报告 | 高危问题有结论，不允许静默忽略 |
@@ -132,7 +132,7 @@ Day 01 不引入 Lombok 等非必要编译插件；优先使用 Java 21 record�
 
 ### 3.1 初始化（09:00-10:00）
 
-- [ ] 确认项目总计划的基线冻结已经通过，并记录本次搭建使用的文档版本。
+- [x] 项目总计划基线已冻结，Day 01 执行记录、迁移台账、阻断台账和追踪种子均已提交。
 - [x] 复核 `.gitignore`、环境文件、私钥、API Key、数据库口令和构建产物；未发现提交中的真实密钥，`target/`、`.env` 和 `.idea/` 已忽略。
 - [x] 在 IntelliJ 将 Project SDK 切换为 `ms-21`（Java 21.0.12），Maven Importer JDK 和 Maven Runner JRE 均使用项目 SDK；Corretto 8 不再参与本项目构建。
 - [x] 使用 IntelliJ 捆绑 Maven 3.9.9 作为 dev 构建入口；已与 JBR 21 组合执行父工程 `validate` 并通过。
@@ -147,11 +147,11 @@ Day 01 不引入 Lombok 等非必要编译插件；优先使用 Java 21 record�
 ### 3.2 依赖引入（10:00-11:15）
 
 - [x] 在父 POM 统一 Spring AI、Java、ArchUnit 和 Enforcer 版本治理，子模块未重复声明公共版本。
-- [ ] 主应用先引入已经完成技术决策的持久化、迁移、Redis、容错和 OpenAPI 依赖；ES、MinIO、AI 等客户端尚未决策时只登记需求，不擅自选型或写死版本。
-- [x] 将现有测试依赖全部限制为 test scope，配置处理器保持 optional；数据库驱动尚未引入。
+- [x] 主应用已引入并验证持久化、迁移、Redis、ES、MinIO、容错和 OpenAPI 依赖；模型 Chat/Embedding starter 仍等待 OQ-01/OQ-02。
+- [x] 测试依赖全部限制为 test scope，配置处理器保持 optional；数据库驱动为 runtime scope。
 - [x] 保持 MCP starter 只在 `mall-ops-mcp`；主应用未提前引入 MCP Client。
 - [x] 配置/复核 compiler、enforcer、surefire；failsafe、JaCoCo 和漏洞扫描仍登记为后续 Gate。
-- [x] 已输出两个运行模块的 runtime dependency tree；Enforcer 已确认无 SNAPSHOT，当前未引入 ES 客户端。
+- [x] 已输出两个运行模块的 runtime dependency tree；Enforcer 确认无 SNAPSHOT，ES 客户端和服务端 8.15.3 已完成连接验证。
 
 产出物：父/子 POM 变更清单、依赖分类记录、依赖树、effective POM、兼容性问题单。
 
@@ -360,7 +360,7 @@ URI 统一使用名词、复数、小写和 kebab-case；查询条件使用 quer
 | 问题 ID | 待确认内容 | 影响 | 负责人/截止建议 |
 |---|---|---|---|
 | AD1-OQ01 | 是否在进入 CI/staging 前加入 Maven Wrapper；若加入则固定哪个 3.9.x | 跨 IDE/CI 构建可复现性，不阻塞当前 dev | 后端负责人，CI 建立前 |
-| AD1-OQ02 | MyBatis-Plus runtime 与 Connector/J 是否统一采用 codegen 的 3.5.17/8.4.0 | ORM/驱动兼容和版本漂移 | 后端负责人，POM 定稿前 |
+| AD1-OQ02 | MyBatis-Plus 3.5.17 与 Connector/J 9.1.0 已在 runtime/codegen 统一 | 已完成编译与 MySQL 8.0.36 开发库验证；后续升级继续由依赖基线统一管理 | CLOSED |
 | AD1-OQ03 | ES 使用 Spring Data Elasticsearch、官方 Java Client 或适配器组合；IK 镜像来源 | ES 客户端冲突、mapping 和部署 | 架构负责人，ES POC 前 |
 | AD1-OQ04 | MinIO 服务端镜像、Java SDK 和桶初始化版本 | 对象协议、漏洞和可复现部署 | 后端负责人，Compose 定稿前 |
 | AD1-OQ05 | OQ-01/OQ-02：Chat/Embedding provider、模型、数据条款、费用、限额和实际维度 | AI starter、配置校验和 ES mapping | 项目负责人/导师，正式索引前 |

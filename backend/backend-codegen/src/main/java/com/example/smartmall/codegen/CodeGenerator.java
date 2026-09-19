@@ -27,15 +27,15 @@ import java.util.stream.Collectors;
  */
 public final class CodeGenerator {
 
-    private static final String DEFAULT_DB_NAME = "rag_smart_mall";
-    private static final String DEFAULT_OUTPUT = "target/generated-sources";
+    private static final String DEFAULT_DB_NAME = "smart_mall";
+    private static final String DEFAULT_OUTPUT = "target/codegen-output";
     private static final List<String> P0_TABLES = List.of(
             "sys_user", "sys_role", "sys_permission", "sys_user_role", "sys_role_permission",
             "sys_auth_session", "sys_user_address", "sys_file_object",
             "mall_category", "mall_brand", "mall_product", "mall_product_media", "mall_sku",
             "mall_cart", "mall_cart_item", "mall_warehouse", "mall_inventory", "mall_inventory_log",
             "mall_order", "mall_order_address", "mall_order_item", "mall_order_status_log",
-            "mall_payment_intent", "mall_payment_attempt", "mall_payment_callback",
+            "mall_payment",
             "ai_knowledge_source", "ai_knowledge_version", "ai_knowledge_chunk",
             "ai_chat_session", "ai_chat_message", "ai_message_citation", "ai_trace",
             "ai_retrieval_hit", "ai_model_profile", "ai_prompt_template", "ai_prompt_version",

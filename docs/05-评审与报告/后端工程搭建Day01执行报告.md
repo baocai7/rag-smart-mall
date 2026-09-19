@@ -22,6 +22,7 @@
 | 数据库迁移 | PASS | 全新 MySQL 空库执行 Flyway V1-V3；75 张业务表；V3 `result_snapshot_json` 存在 |
 | 对象存储 | PASS | `smart-mall-dev` 桶已创建，匿名访问为 private |
 | 聚合健康 | PASS | 主应用 Actuator 显示 DB、Redis、Elasticsearch、MinIO 全部 UP |
+| 独立代码生成器 | PASS | 不进入父工程 reactor；连接 MySQL 8.0.36 校验 38 张 P0 表，生成 38 PO + 38 Mapper + 38 XML；不生成 Controller/Service/Domain |
 
 ## 2. 冒烟结果
 
@@ -40,6 +41,7 @@
 - 修正 MySQL 8.0.36 对生成列、CHECK 与外键 referential action 组合的兼容约束，并同步设计文档和独立 schema。
 - 关闭 Flyway `${...}` 占位符替换，保证模型运行时配置以文本形式保存，不把密钥写入迁移。
 - 修正 MCP JSON Schema 的价格正则转义，V2 种子数据成功落库：67 个字典类型、279 个字典项。
+- 修正 codegen 旧库名、旧支付三表和输出目录冲突；runtime/codegen 的 Connector/J 统一为 9.1.0，并补齐独立运行所需依赖。
 
 ## 4. 尚未完成
 
