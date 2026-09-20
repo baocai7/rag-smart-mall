@@ -2,7 +2,7 @@
 
 Vue 3 实现载体。**长什么样以 `mall-ui-prototype/` 为准**，本目录负责路由、壳、HTTP/SSE 和后续按原型填页。
 
-当前主路径是 C 端**框架**，不是旧 Clarity 商品页，也不是把 44 页 HTML 逐页抄进 Vue。
+当前主路径已经开始按原型填业务页：A01 登录、A02 注册、C01 首页、C02 分类、C03 搜索、C04 详情、C05 购物车、C13 个人中心、C14 收货地址已挂真实页面。其余 C 端路由仍是 `FrameworkCanvas`。
 
 ## 技术栈
 
@@ -11,9 +11,10 @@ Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE�
 ## 现在能看到什么
 
 - 44px Apple 顶栏：商店 / 影音 / 办公 / 智能家居 / 穿戴 / AI 导购 / 订单
-- 登录灰底居中卡、账户侧栏壳
-- 中间是 `FrameworkCanvas`（pageId + 对应原型文件），业务页尚未实现
-- 画布会显示 MSW 开关，以及是否探测到 `smart-mall-app` 的 `/actuator/health`
+- 首页按原型：分类轨、上新、精选推荐（仅 POPULAR/NEW/SCENE/SESSION）
+- 分类 / 搜索 / 详情 / 购物车走领域 API（开发期 MSW）；筛选条件在 URL
+- 登录 / 注册走领域 API（开发期 MSW），access token 只留内存
+- 个人中心 / 收货地址需登录；P2 资产项明确标为规划中
 
 ## 启动
 
@@ -47,4 +48,4 @@ npm run check
 
 ## 下一步
 
-按 `mall-ui-prototype` 填 C01 起的业务页；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。
+按 `mall-ui-prototype` 继续填 C06–C09 交易页与 C11 AI；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。

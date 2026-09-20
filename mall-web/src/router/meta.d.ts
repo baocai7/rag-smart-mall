@@ -8,6 +8,7 @@ declare module 'vue-router' {
     pageId?: string
     pageTitle?: string
     prototypeFile?: string
+    authCaption?: string
     requiresAuth?: boolean
     requiresAdminAuth?: boolean
     roles?: AdminRole[]

@@ -1,542 +1,268 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
-import PageLoading from '@/components/common/PageLoading.vue'
-import ErrorState from '@/components/common/ErrorState.vue'
-import { fetchProductDetail } from '@/api/catalog'
-import type { ProductDetail, ProductSku } from '@/types/catalog'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AsyncState from '@/components/common/AsyncState.vue'
+import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
+import { notify } from '@/app/notify'
+import { useAddToCart } from '@/composables/useAddToCart'
+import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
-import { useCartStore } from '@/stores/cart'
-import { useAssistantUiStore } from '@/stores/assistantUi'
+import type { ProductDetail, ProductSku } from '@/types/catalog'
+import { displayPrice } from '@/utils/catalog'
+import { sceneForCategoryId } from '@/constants/catalog-media'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const cart = useCartStore()
-const assistantUi = useAssistantUiStore()
-const adding = ref(false)
-
-const loading = ref(true)
-const product = ref<ProductDetail | null>(null)
-const notFound = ref(false)
+const { addingId, addSku } = useAddToCart()
 const activeImage = ref(0)
 const quantity = ref(1)
 const selected = ref<Record<string, string>>({})
-const activeTab = ref('detail')
+const activeTab = ref<'detail' | 'specs' | 'service' | 'reviews'>('detail')
+
+const {
+  data: product,
+  state,
+  error,
+  execute: load,
+} = useAsyncTask(async (signal) => {
+  const next = await fetchProductDetail(String(route.params.id), signal)
+  activeImage.value = 0
+  quantity.value = 1
+  const nextSelected: Record<string, string> = {}
+  next?.specAxes.forEach((axis) => {
+    nextSelected[axis.name] = axis.values[0]
+  })
+  selected.value = nextSelected
+  return next
+})
+
+const detail = computed(() => product.value as ProductDetail | null)
 
 const matchedSku = computed<ProductSku | null>(() => {
-  if (!product.value) return null
-  const axes = product.value.specAxes
-  const fullySelected = axes.every((a) => selected.value[a.name])
-  if (!fullySelected) return null
+  if (!detail.value) return null
+  const axes = detail.value.specAxes
+  if (!axes.length) {
+    return detail.value.skus.find((sku) => sku.onSale && sku.stockHint > 0) || detail.value.skus[0] || null
+  }
+  if (!axes.every((axis) => selected.value[axis.name])) return null
   return (
-    product.value.skus.find((sku) =>
-      axes.every((a) => sku.specs[a.name] === selected.value[a.name]),
-    ) || null
+    detail.value.skus.find((sku) => axes.every((axis) => sku.specs[axis.name] === selected.value[axis.name])) ||
+    null
   )
 })
 
-const ctaDisabledReason = computed(() => {
-  if (!product.value) return '商品不可用'
-  if (!product.value.specAxes.length) return ''
-  if (!matchedSku.value) return '请选择完整规格'
-  if (!matchedSku.value.onSale) return '该规格不可售'
-  if (matchedSku.value.stockHint <= 0) return '该规格暂无库存'
+const ctaReason = computed(() => {
+  if (!detail.value) return '商品不可用'
+  if (detail.value.specAxes.length && !matchedSku.value) return '请选择完整规格'
+  if (matchedSku.value && !matchedSku.value.onSale) return '该规格不可售'
+  if (matchedSku.value && matchedSku.value.stockHint <= 0) return '该规格暂无库存'
   return ''
 })
 
-const displayPrice = computed(
-  () => matchedSku.value?.price || product.value?.price || '—',
+const displayAmount = computed(() => matchedSku.value?.price || detail.value?.price || '')
+const categoryTo = computed(() => {
+  const id = detail.value?.categoryId || ''
+  return { path: '/category', query: { categoryId: id, scene: sceneForCategoryId(id) } }
+})
+
+watch(
+  () => route.params.id,
+  () => {
+    void load()
+  },
+  { immediate: true },
 )
 
-async function load() {
-  loading.value = true
-  notFound.value = false
-  product.value = null
-  try {
-    const id = String(route.params.id)
-    const detail = await fetchProductDetail(id)
-    if (!detail) {
-      notFound.value = true
-      return
-    }
-    product.value = detail
-    activeImage.value = 0
-    quantity.value = 1
-    selected.value = {}
-    // Preselect first available combination values lightly
-    detail.specAxes.forEach((axis) => {
-      selected.value[axis.name] = axis.values[0]
-    })
-  } finally {
-    loading.value = false
-  }
+function bump(delta: number) {
+  quantity.value = Math.min(99, Math.max(1, quantity.value + delta))
 }
 
-function selectSpec(name: string, value: string) {
-  selected.value[name] = value
-}
-
-function requireLogin(returnUrl: string) {
-  router.push({ path: '/login', query: { returnUrl } })
+function onQtyInput(event: Event) {
+  const value = Number((event.target as HTMLInputElement).value)
+  quantity.value = Number.isFinite(value) ? Math.min(99, Math.max(1, Math.round(value))) : 1
 }
 
 async function addCart() {
-  if (ctaDisabledReason.value) {
-    ElMessage.warning(ctaDisabledReason.value)
+  if (ctaReason.value) {
+    notify.warning(ctaReason.value)
     return
   }
-  if (!matchedSku.value || !product.value) return
-  adding.value = true
-  try {
-    await cart.add(product.value.id, matchedSku.value.id, quantity.value)
-    ElMessage.success(auth.isLoggedIn ? '已加入购物车' : '已加入临时购物车，登录后可合并结算')
-  } catch (e) {
-    ElMessage.error(e instanceof Error ? e.message : '加购失败')
-  } finally {
-    adding.value = false
+  if (!matchedSku.value || !detail.value) return
+  const ok = await addSku(detail.value.id, matchedSku.value.id, quantity.value, detail.value.title)
+  if (ok && !auth.isLoggedIn) {
+    notify.info('已加入临时购物车，登录后可合并结算')
   }
 }
 
 async function buyNow() {
-  if (ctaDisabledReason.value) {
-    ElMessage.warning(ctaDisabledReason.value)
+  if (ctaReason.value) {
+    notify.warning(ctaReason.value)
     return
   }
-  if (!matchedSku.value || !product.value) return
-  adding.value = true
-  try {
-    await cart.add(product.value.id, matchedSku.value.id, quantity.value)
-    if (!auth.isLoggedIn) {
-      requireLogin('/checkout')
-      return
-    }
-    router.push('/checkout')
-  } catch (e) {
-    ElMessage.error(e instanceof Error ? e.message : '加购失败')
-  } finally {
-    adding.value = false
+  if (!matchedSku.value || !detail.value) return
+  const ok = await addSku(detail.value.id, matchedSku.value.id, quantity.value, detail.value.title)
+  if (!ok) return
+  if (!auth.isLoggedIn) {
+    await router.push({ path: '/login', query: { returnUrl: '/checkout' } })
+    return
   }
+  await router.push('/checkout')
 }
-
-function askAi() {
-  assistantUi.openDrawer({
-    productId: product.value?.id,
-    question: product.value
-      ? `关于「${product.value.title}」的使用方法与注意事项`
-      : undefined,
-  })
-}
-
-watch(() => route.params.id, load, { immediate: true })
 </script>
 
 <template>
-  <div class="page-container detail-page">
-    <PageLoading v-if="loading" text="加载商品详情…" />
+  <div class="product-page">
+    <AsyncState
+      class="wrap product-shell"
+      :status="state"
+      :error="error"
+      empty-title="商品不存在或已下架"
+      empty-description="公开接口仅返回可售商品，下架商品不可直接访问。"
+      @retry="load"
+    >
+      <template v-if="detail">
+        <nav class="category-breadcrumb" aria-label="面包屑">
+          <RouterLink to="/">首页</RouterLink>
+          <span>/</span>
+          <RouterLink :to="categoryTo">{{ detail.categoryName }}</RouterLink>
+          <span>/</span>
+          <strong>{{ detail.title }}</strong>
+        </nav>
 
-    <ErrorState
-      v-else-if="notFound"
-      title="商品不存在或已下架"
-      description="公开接口仅返回可售商品，下架商品不可直接访问。"
-      retry-text="返回首页"
-      @retry="router.push('/')"
-    />
-
-    <template v-else-if="product">
-      <el-breadcrumb separator="/" class="crumb">
-        <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-        <el-breadcrumb-item :to="{ path: '/category', query: { categoryId: product.categoryId } }">
-          {{ product.categoryName }}
-        </el-breadcrumb-item>
-        <el-breadcrumb-item>{{ product.title }}</el-breadcrumb-item>
-      </el-breadcrumb>
-
-      <div class="hero-grid">
-        <div class="gallery">
-          <div class="gallery__label typo-micro">
-            <span>商品图片</span>
-            <span>{{ String(activeImage + 1).padStart(2, '0') }} / {{ String(product.images.length).padStart(2, '0') }}</span>
-          </div>
-          <div class="gallery__main">
-            <img :src="product.images[activeImage] || product.cover" :alt="product.title" />
-          </div>
-          <div class="gallery__thumbs">
-            <button
-              v-for="(img, idx) in product.images"
-              :key="img"
-              type="button"
-              :class="{ active: idx === activeImage }"
-              @click="activeImage = idx"
-            >
-              <img :src="img" alt="" />
-            </button>
-          </div>
-        </div>
-
-        <div class="buy">
-          <div class="buy__kicker">
-            <p class="typo-micro brand">{{ product.brand }} / {{ product.categoryName }}</p>
-            <span class="status-tag status-tag--success">可售</span>
-          </div>
-          <h1 class="typo-h1">{{ product.title }}</h1>
-          <p class="buy__code typo-micro">商品编号· {{ product.id.toUpperCase() }}</p>
-          <ul class="points">
-            <li v-for="p in product.sellingPoints" :key="p">{{ p }}</li>
-          </ul>
-
-          <div class="price-row">
-            <span class="price">¥{{ displayPrice }}</span>
-            <span class="typo-caption">展示价 · 结算以服务端重算为准</span>
-          </div>
-
-          <p class="typo-caption stock">
-            库存提示：
-            <template v-if="matchedSku">
-              {{ matchedSku.stockHint > 0 ? `约 ${matchedSku.stockHint} 件` : '暂无库存' }}
-            </template>
-            <template v-else>请选择规格</template>
-            <span class="muted">（实时库存登录后由 MCP 提供）</span>
-          </p>
-
-          <div v-for="axis in product.specAxes" :key="axis.name" class="spec-row">
-            <span class="typo-caption label">{{ axis.name }}</span>
-            <div class="spec-values">
+        <div class="product-main">
+          <div class="product-gallery">
+            <div class="product-gallery__stage">
+              <img
+                :src="detail.images[activeImage] || detail.cover"
+                :alt="detail.title"
+                width="900"
+                height="900"
+              />
+            </div>
+            <div class="product-gallery__thumbs">
               <button
-                v-for="val in axis.values"
-                :key="val"
+                v-for="(image, index) in detail.images"
+                :key="image"
                 type="button"
-                class="spec-chip"
-                :class="{ active: selected[axis.name] === val }"
-                @click="selectSpec(axis.name, val)"
+                :class="{ active: index === activeImage }"
+                :aria-label="`查看第 ${index + 1} 张图片`"
+                @click="activeImage = index"
               >
-                {{ val }}
+                <img :src="image" alt="" width="76" height="76" />
               </button>
             </div>
           </div>
 
-          <div class="spec-row">
-            <span class="typo-caption label">数量</span>
-            <el-input-number v-model="quantity" :min="1" :max="99" />
-          </div>
+          <div class="product-buy">
+            <div class="product-tags">
+              <span class="tag">可售</span>
+              <span class="tag tag--ai">说明书可问 AI</span>
+            </div>
+            <h1>{{ detail.title }}</h1>
+            <p class="caption">{{ detail.brand }} · {{ detail.sellingPoints.join(' · ') }}</p>
 
-          <p v-if="ctaDisabledReason" class="typo-caption warn">{{ ctaDisabledReason }}</p>
+            <div class="product-price-card">
+              <strong><small>¥</small>{{ displayPrice(displayAmount) }}</strong>
+              <span class="caption">展示价 · 结算以服务端重算为准</span>
+              <span class="caption">
+                <template v-if="matchedSku">
+                  {{ matchedSku.stockHint > 0 ? `库存提示约 ${matchedSku.stockHint} 件` : '暂无库存' }}
+                </template>
+                <template v-else>请选择规格</template>
+              </span>
+            </div>
 
-          <div class="actions">
-            <el-button
-              class="btn-action"
-              type="warning"
-              size="large"
-              :loading="adding"
-              :disabled="Boolean(ctaDisabledReason)"
-              @click="addCart"
-            >
-              加入购物车
-            </el-button>
-            <el-button
-              type="primary"
-              size="large"
-              :loading="adding"
-              :disabled="Boolean(ctaDisabledReason)"
-              @click="buyNow"
-            >
-              立即结算
-            </el-button>
-            <el-button class="btn-ai" size="large" :icon="ChatDotRound" @click="askAi">
-              问一问这款商品
-            </el-button>
+            <div v-for="axis in detail.specAxes" :key="axis.name" class="field">
+              <label>{{ axis.name }}</label>
+              <div class="chips">
+                <button
+                  v-for="value in axis.values"
+                  :key="value"
+                  class="chip"
+                  type="button"
+                  :class="{ active: selected[axis.name] === value }"
+                  @click="selected[axis.name] = value"
+                >
+                  {{ value }}
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="product-qty">数量</label>
+              <div class="qty">
+                <button type="button" aria-label="减少数量" :disabled="quantity <= 1" @click="bump(-1)">−</button>
+                <input id="product-qty" :value="quantity" inputmode="numeric" aria-label="数量" @change="onQtyInput" />
+                <button type="button" aria-label="增加数量" :disabled="quantity >= 99" @click="bump(1)">＋</button>
+              </div>
+            </div>
+
+            <p v-if="ctaReason" class="caption product-warn">{{ ctaReason }}</p>
+
+            <div class="product-actions">
+              <button
+                class="btn btn--cta btn--lg"
+                type="button"
+                :disabled="Boolean(ctaReason) || addingId === detail.id"
+                @click="addCart"
+              >
+                加入购物车
+              </button>
+              <button
+                class="btn btn--primary btn--lg"
+                type="button"
+                :disabled="Boolean(ctaReason) || addingId === detail.id"
+                @click="buyNow"
+              >
+                立即购买
+              </button>
+            </div>
+
+            <RouterLink class="product-ai" :to="`/assistant?productId=${detail.id}`">
+              <span class="product-ai__mark" aria-hidden="true">AI</span>
+              <span>
+                <strong>对这个商品有疑问？</strong>
+                <small>问保修、问连接、问规格区别——AI 按说明书和知识库回答</small>
+              </span>
+              <b>问 AI →</b>
+            </RouterLink>
           </div>
         </div>
-      </div>
 
-      <el-tabs v-model="activeTab" class="tabs">
-        <el-tab-pane label="商品详情" name="detail">
-          <p>{{ product.description }}</p>
-        </el-tab-pane>
-        <el-tab-pane label="规格参数" name="specs">
-          <el-descriptions :column="1" border>
-            <el-descriptions-item
-              v-for="row in product.specsTable"
-              :key="row.label"
-              :label="row.label"
-            >
-              {{ row.value }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-tab-pane>
-        <el-tab-pane label="使用说明摘要" name="usage">
-          <p>{{ product.usageSummary }}</p>
-        </el-tab-pane>
-        <el-tab-pane label="评价" name="reviews">
-          <p class="typo-caption">评价占位：首期不承诺真实评价体系。</p>
-        </el-tab-pane>
-      </el-tabs>
-    </template>
+        <section class="product-tabs" aria-label="商品资料">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" :class="{ active: activeTab === 'detail' }" @click="activeTab = 'detail'">商品详情</button>
+            <button type="button" role="tab" :class="{ active: activeTab === 'specs' }" @click="activeTab = 'specs'">规格参数</button>
+            <button type="button" role="tab" :class="{ active: activeTab === 'service' }" @click="activeTab = 'service'">售后政策</button>
+            <button type="button" role="tab" :class="{ active: activeTab === 'reviews' }" @click="activeTab = 'reviews'">用户评价（占位）</button>
+          </div>
+          <div v-if="activeTab === 'detail'" class="product-tabs__panel">
+            <p>{{ detail.description }}</p>
+            <img :src="detail.cover" :alt="`${detail.title}细节图`" width="960" height="640" />
+          </div>
+          <div v-else-if="activeTab === 'specs'" class="product-tabs__panel">
+            <table class="spec-table">
+              <tbody>
+                <tr v-for="row in detail.specsTable" :key="row.label">
+                  <th>{{ row.label }}</th>
+                  <td>{{ row.value }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else-if="activeTab === 'service'" class="product-tabs__panel">
+            <p class="notice notice--info">以下内容来自入库商品资料，AI 问答引用的是同一来源。</p>
+            <p>{{ detail.usageSummary }}</p>
+          </div>
+          <div v-else class="product-tabs__panel">
+            <div class="catalog-empty product-review-empty">
+              <h2>评价功能规划中</h2>
+              <p>当前版本以 AI 问答承载商品咨询，评价模块将在后续迭代开放。</p>
+            </div>
+          </div>
+        </section>
+      </template>
+    </AsyncState>
   </div>
 </template>
-
-<style scoped>
-.detail-page {
-  padding: 18px 0 56px;
-}
-
-.crumb {
-  margin-bottom: 22px;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
-  gap: 28px;
-  align-items: start;
-}
-
-.gallery {
-  padding: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-}
-
-.gallery__label {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  color: var(--ink-tertiary);
-}
-
-.gallery__main {
-  aspect-ratio: 1;
-  background: var(--bg-muted);
-  border: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.gallery__main img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.gallery__thumbs {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.gallery__thumbs button {
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  cursor: pointer;
-  background: #fff;
-}
-
-.gallery__thumbs button.active {
-  border-color: var(--ai);
-  box-shadow: 0 0 0 3px rgba(16, 151, 142, 0.12);
-}
-
-.gallery__thumbs img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.brand {
-  margin: 0 0 6px;
-}
-
-.buy h1 {
-  margin: 0 0 8px;
-  font-size: 38px;
-  line-height: 1.12;
-}
-
-.buy {
-  padding: 24px 26px 28px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--ai);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
-}
-
-.buy__kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.buy__kicker .brand {
-  margin: 0;
-  color: var(--brand);
-}
-
-.buy__code {
-  margin: 0 0 18px;
-  color: var(--ink-tertiary);
-}
-
-.points {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0 0 22px;
-  padding: 0;
-  color: var(--ink-secondary);
-  list-style: none;
-}
-
-.points li {
-  min-height: 54px;
-  padding: 10px;
-  background: var(--ai-soft);
-  border-left: 3px solid var(--ai);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.price-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  margin-bottom: 10px;
-  padding: 14px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.price {
-  font-size: 34px;
-  font-family: var(--font-mono);
-  color: var(--action);
-  font-weight: 700;
-}
-
-.stock {
-  margin: 0 0 16px;
-}
-
-.muted {
-  color: var(--ink-tertiary);
-}
-
-.spec-row {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.spec-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.spec-chip {
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.spec-chip.active {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.warn {
-  color: var(--warning);
-  margin: 0 0 8px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.tabs {
-  margin-top: 34px;
-  padding: 0 12px 24px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-surface);
-}
-
-@media (max-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .buy h1 {
-    font-size: 30px;
-  }
-
-  .actions {
-    position: sticky;
-    bottom: 0;
-    background: var(--bg-surface);
-    z-index: 20;
-    margin: 18px -26px -28px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--border);
-  }
-}
-
-@media (max-width: 560px) {
-  .detail-page {
-    padding-top: 12px;
-  }
-
-  .gallery {
-    padding: 10px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .buy {
-    padding: 18px 16px 22px;
-    border-left-width: 5px;
-  }
-
-  .points {
-    grid-template-columns: 1fr;
-  }
-
-  .points li {
-    min-height: 0;
-  }
-
-  .spec-row {
-    grid-template-columns: 52px 1fr;
-  }
-
-  .actions :deep(.el-button) {
-    flex: 1 1 100%;
-  }
-
-  .actions {
-    margin-inline: -16px;
-    margin-bottom: -22px;
-  }
-}
-</style>

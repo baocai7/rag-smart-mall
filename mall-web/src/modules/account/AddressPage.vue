@@ -1,48 +1,51 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import { addressApi, type Address } from '@/api/commerce'
-import { useAuthStore } from '@/stores/auth'
-import PageLoading from '@/components/common/PageLoading.vue'
-import EmptyState from '@/components/common/EmptyState.vue'
-import addressEmptyIllustration from '@/assets/illustrations/ill-address-empty.svg'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import AsyncState from '@/components/common/AsyncState.vue'
+import AppButton from '@/components/common/AppButton.vue'
+import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
+import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
+import { listAddresses, removeAddress, saveAddress } from '@/api/domains/account/account.api'
+import { useAsyncTask } from '@/composables/useAsyncTask'
+import { useFormSubmit } from '@/composables/useFormSubmit'
+import { isValidPhone, maskPhone, normalizePhone } from '@/utils/account'
+import type { Address } from '@/types/commerce'
 
-const auth = useAuthStore()
-const loading = ref(true)
-const list = ref<Address[]>([])
-const dialog = ref(false)
-const formRef = ref<FormInstance>()
+const REGIONS = [
+  { label: '湖北省 武汉市 洪山区', province: '湖北省', city: '武汉市', district: '洪山区' },
+  { label: '湖北省 黄石市 黄石港区', province: '湖北省', city: '黄石市', district: '黄石港区' },
+  { label: '上海市 上海市 浦东新区', province: '上海市', city: '上海市', district: '浦东新区' },
+]
+
+const {
+  data: addresses,
+  state,
+  error,
+  execute: load,
+  cancel,
+} = useAsyncTask((signal) => listAddresses(signal))
+const { submitting, fieldErrors, formError, submit, resetErrors } = useFormSubmit()
+
+const formOpen = ref(false)
 const editingId = ref<string | undefined>()
+const pendingDelete = ref<Address | null>(null)
+const deleting = ref(false)
+const summary = ref<HTMLElement | null>(null)
 
 const form = reactive({
   receiver: '',
   phone: '',
-  province: '上海市',
-  city: '上海市',
-  district: '',
+  region: REGIONS[0].label,
   detail: '',
   isDefault: false,
 })
 
-const rules: FormRules = {
-  receiver: [{ required: true, message: '请输入收货人', trigger: 'blur' }],
-  phone: [
-    { required: true, message: '请输入手机号', trigger: 'blur' },
-    { pattern: /^1\d{10}$/, message: '手机号格式不正确', trigger: 'blur' },
-  ],
-  district: [{ required: true, message: '请输入区县', trigger: 'blur' }],
-  detail: [{ required: true, message: '请输入详细地址', trigger: 'blur' }],
-}
+const list = computed(() => addresses.value || [])
 
-async function load() {
-  if (!auth.user?.id) return
-  loading.value = true
-  try {
-    list.value = await addressApi.list(auth.user.id)
-  } finally {
-    loading.value = false
-  }
+function regionOf(label: string) {
+  const found = REGIONS.find((item) => item.label === label)
+  if (found) return found
+  const [province = '', city = '', district = ''] = label.split(/\s+/)
+  return { label, province, city, district }
 }
 
 function openCreate() {
@@ -50,160 +53,194 @@ function openCreate() {
   Object.assign(form, {
     receiver: '',
     phone: '',
-    province: '上海市',
-    city: '上海市',
-    district: '',
+    region: REGIONS[0].label,
     detail: '',
-    isDefault: !list.value.length,
+    isDefault: list.value.length === 0,
   })
-  dialog.value = true
+  resetErrors()
+  formOpen.value = true
 }
 
 function openEdit(addr: Address) {
   editingId.value = addr.id
-  Object.assign(form, addr)
-  dialog.value = true
-}
-
-async function save() {
-  if (!formRef.value || !auth.user?.id) return
-  const ok = await formRef.value.validate().catch(() => false)
-  if (!ok) return
-  list.value = await addressApi.save(auth.user.id, { ...form, id: editingId.value })
-  dialog.value = false
-  ElMessage.success('已保存')
-}
-
-async function remove(addr: Address) {
-  await ElMessageBox.confirm('删除后不可恢复。历史订单仍保留地址快照。', '删除地址', {
-    type: 'warning',
+  Object.assign(form, {
+    receiver: addr.receiver,
+    phone: addr.phone,
+    region: `${addr.province} ${addr.city} ${addr.district}`,
+    detail: addr.detail,
+    isDefault: addr.isDefault,
   })
-  list.value = await addressApi.remove(auth.user!.id, addr.id)
-  ElMessage.success('已删除')
+  resetErrors()
+  formOpen.value = true
 }
 
-onMounted(load)
+function clientErrors() {
+  const errors: Record<string, string> = {}
+  if (!form.receiver.trim()) errors.receiver = '请输入收货人'
+  if (!isValidPhone(form.phone)) errors.phone = '请输入有效的 11 位手机号'
+  if (!form.detail.trim()) errors.detail = '请输入详细地址'
+  return errors
+}
+
+async function onSave() {
+  const local = clientErrors()
+  if (Object.keys(local).length) {
+    resetErrors()
+    Object.assign(fieldErrors, local)
+    formError.value = '请修正表单后重试'
+    requestAnimationFrame(() => summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus())
+    return
+  }
+  const region = regionOf(form.region)
+  try {
+    await submit(async () => {
+      const next = await saveAddress({
+        id: editingId.value,
+        receiver: form.receiver.trim(),
+        phone: normalizePhone(form.phone),
+        province: region.province,
+        city: region.city,
+        district: region.district,
+        detail: form.detail.trim(),
+        isDefault: form.isDefault,
+      })
+      addresses.value = next
+      formOpen.value = false
+    })
+  } catch {
+    requestAnimationFrame(() => summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus())
+  }
+}
+
+async function confirmDelete() {
+  if (!pendingDelete.value) return
+  deleting.value = true
+  try {
+    addresses.value = await removeAddress(pendingDelete.value.id)
+    pendingDelete.value = null
+  } finally {
+    deleting.value = false
+  }
+}
+
+async function setDefault(addr: Address) {
+  addresses.value = await saveAddress({ ...addr, isDefault: true })
+}
+
+onMounted(() => {
+  void load()
+})
+
+onUnmounted(() => {
+  cancel()
+})
 </script>
 
 <template>
-  <div class="address-page">
-    <div class="head">
-      <div>
-        <p class="typo-caption eyebrow">地址管理</p>
-        <h1 class="typo-h1">收货地址</h1>
-        <p class="typo-caption">下单时写入地址快照，此后修改不影响历史订单。</p>
-      </div>
-      <el-button type="primary" @click="openCreate">新增地址</el-button>
+  <div class="address-page-head account-page-head">
+    <div><h1>收货地址</h1></div>
+    <div class="account-page-head__actions">
+      <button class="btn btn--text btn--sm" type="button" @click="openCreate">
+        <span aria-hidden="true">＋</span> 新增地址
+      </button>
     </div>
-
-    <PageLoading v-if="loading" />
-    <EmptyState
-      v-else-if="!list.length"
-      title="还没有地址"
-      description="添加收货地址，结算时可以更快确认。"
-      action-text="新增地址"
-      :illustration="addressEmptyIllustration"
-      illustration-alt="地址卡片和定位标记"
-      @action="openCreate"
-    />
-
-    <div v-else class="list">
-      <article v-for="addr in list" :key="addr.id" class="card">
-        <div>
-          <strong>{{ addr.receiver }} {{ addr.phone }}</strong>
-          <span v-if="addr.isDefault" class="status-tag status-tag--success">默认</span>
-          <p class="typo-caption">
-            {{ addr.province }}{{ addr.city }}{{ addr.district }} {{ addr.detail }}
-          </p>
-        </div>
-        <div class="ops">
-          <el-button text type="primary" @click="openEdit(addr)">编辑</el-button>
-          <el-button text type="danger" @click="remove(addr)">删除</el-button>
-        </div>
-      </article>
-    </div>
-
-    <el-dialog v-model="dialog" :title="editingId ? '编辑地址' : '新增地址'" width="480px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <el-form-item label="收货人" prop="receiver">
-          <el-input v-model="form.receiver" />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="form.phone" />
-        </el-form-item>
-        <el-form-item label="省" prop="province">
-          <el-input v-model="form.province" />
-        </el-form-item>
-        <el-form-item label="市" prop="city">
-          <el-input v-model="form.city" />
-        </el-form-item>
-        <el-form-item label="区县" prop="district">
-          <el-input v-model="form.district" />
-        </el-form-item>
-        <el-form-item label="详细地址" prop="detail">
-          <el-input v-model="form.detail" type="textarea" />
-        </el-form-item>
-        <el-form-item>
-          <el-checkbox v-model="form.isDefault">设为默认地址</el-checkbox>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialog = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
-      </template>
-    </el-dialog>
   </div>
+
+  <section v-if="formOpen" class="address-form" aria-labelledby="address-form-title">
+    <div class="address-form__head">
+      <div>
+        <h2 id="address-form-title">{{ editingId ? '编辑收货地址' : '新增收货地址' }}</h2>
+        <p>填写配送信息。历史订单仍使用下单时的地址快照。</p>
+      </div>
+      <button type="button" aria-label="关闭地址表单" @click="formOpen = false">×</button>
+    </div>
+    <div ref="summary">
+      <FormErrorSummary
+        v-if="formError"
+        :errors="Object.keys(fieldErrors).length ? fieldErrors : { form: formError }"
+      />
+    </div>
+    <div class="address-form__grid">
+      <div class="field" :class="{ 'has-error': fieldErrors.receiver }">
+        <label for="address-receiver">收货人 <b>*</b></label>
+        <input id="address-receiver" v-model="form.receiver" autocomplete="name" placeholder="姓名" />
+      </div>
+      <div class="field" :class="{ 'has-error': fieldErrors.phone }">
+        <label for="address-phone">手机号 <b>*</b></label>
+        <input id="address-phone" v-model="form.phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号" />
+      </div>
+      <div class="field">
+        <label for="address-region">所在地区 <b>*</b></label>
+        <select id="address-region" v-model="form.region" autocomplete="address-level1">
+          <option v-if="!REGIONS.some((item) => item.label === form.region)" :value="form.region">{{ form.region }}</option>
+          <option v-for="item in REGIONS" :key="item.label" :value="item.label">{{ item.label }}</option>
+        </select>
+      </div>
+      <div class="field" :class="{ 'has-error': fieldErrors.detail }">
+        <label for="address-detail">详细地址 <b>*</b></label>
+        <input id="address-detail" v-model="form.detail" autocomplete="street-address" placeholder="街道、楼栋、门牌号" />
+      </div>
+    </div>
+    <label class="address-default-check">
+      <input v-model="form.isDefault" type="checkbox" />
+      设为默认收货地址
+    </label>
+    <div class="address-form__actions">
+      <AppButton type="button" size="small" :loading="submitting" @click="onSave">保存地址</AppButton>
+      <AppButton type="button" variant="ghost" size="small" :disabled="submitting" @click="formOpen = false">取消</AppButton>
+    </div>
+  </section>
+
+  <AsyncState
+    :status="state"
+    :error="error"
+    empty-title="还没有收货地址"
+    empty-description="添加后可在结算时选择。他人地址对你不可见。"
+    @retry="load"
+  >
+    <section class="address-book" aria-label="地址列表">
+      <div class="address-list">
+        <article
+          v-for="addr in list"
+          :key="addr.id"
+          class="address-card"
+          :class="{ 'address-card--default': addr.isDefault }"
+        >
+          <div class="address-card__identity">
+            <div>
+              <strong>{{ addr.receiver }}</strong>
+              <p>{{ maskPhone(addr.phone) }}</p>
+            </div>
+          </div>
+          <div class="address-card__location">
+            <div class="address-card__labels">
+              <span v-if="addr.isDefault" class="address-label">默认地址</span>
+            </div>
+            <p>{{ addr.province }} {{ addr.city }} {{ addr.district }}</p>
+            <strong>{{ addr.detail }}</strong>
+          </div>
+          <div class="address-card__actions">
+            <button class="address-action address-action--main" type="button" @click="openEdit(addr)">编辑</button>
+            <button v-if="!addr.isDefault" class="address-action" type="button" @click="setDefault(addr)">设为默认</button>
+            <button class="address-action danger" type="button" @click="pendingDelete = addr">删除</button>
+          </div>
+        </article>
+      </div>
+      <p class="account-note">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+        <span>历史订单使用下单时的地址，不受后续修改影响。</span>
+      </p>
+    </section>
+  </AsyncState>
+
+  <ConfirmActionDialog
+    :model-value="Boolean(pendingDelete)"
+    title="删除地址"
+    description="删除后不可恢复。历史订单仍保留当时的地址快照。"
+    confirm-text="删除"
+    danger
+    :busy="deleting"
+    @update:model-value="(open) => { if (!open) pendingDelete = null }"
+    @confirm="confirmDelete"
+  />
 </template>
-
-<style scoped>
-.address-page {
-  padding: 0 0 24px;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--brand);
-  font-weight: 600;
-}
-
-h1 {
-  margin: 0 0 6px;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.card p {
-  margin: 8px 0 0;
-}
-
-.card strong {
-  margin-right: 8px;
-}
-
-.ops {
-  display: flex;
-  align-items: flex-start;
-}
-</style>

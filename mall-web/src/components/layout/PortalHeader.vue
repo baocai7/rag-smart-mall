@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAuthStore } from '@/stores/auth'
 import { useCartBadgeStore } from '@/stores/cartBadge'
 
@@ -11,12 +12,19 @@ const auth = useAuthStore()
 const cartBadge = useCartBadgeStore()
 const menuOpen = ref(false)
 
+function categorySceneActive(scene: string) {
+  if (route.path !== '/category') return false
+  if (route.query.scene === scene) return true
+  const categoryId = typeof route.query.categoryId === 'string' ? route.query.categoryId : ''
+  return sceneForCategoryId(categoryId) === scene
+}
+
 const links = [
   { to: '/', label: '商店', match: () => route.path === '/' },
-  { to: '/category?scene=audio', label: '影音', match: () => route.path === '/category' && route.query.scene === 'audio' },
-  { to: '/category?scene=office', label: '办公', match: () => route.path === '/category' && route.query.scene === 'office' },
-  { to: '/category?scene=home', label: '智能家居', match: () => route.path === '/category' && route.query.scene === 'home' },
-  { to: '/category?scene=wear', label: '穿戴', match: () => route.path === '/category' && route.query.scene === 'wear' },
+  { to: '/category?scene=audio', label: '影音', match: () => categorySceneActive('audio') },
+  { to: '/category?scene=office', label: '办公', match: () => categorySceneActive('office') },
+  { to: '/category?scene=home', label: '智能家居', match: () => categorySceneActive('home') },
+  { to: '/category?scene=wear', label: '穿戴', match: () => categorySceneActive('wear') },
   { to: '/assistant', label: 'AI 导购', match: () => route.path.startsWith('/assistant') },
   { to: '/orders', label: '订单', match: () => route.path.startsWith('/orders') },
 ] as const
@@ -55,10 +63,17 @@ function closeMenu() {
           v-for="item in links"
           :key="item.label"
           :to="item.to"
-          :class="{ active: item.match() }"
-          @click="closeMenu"
+          custom
+          v-slot="{ href, navigate }"
         >
-          {{ item.label }}
+          <a
+            :href="href"
+            :class="{ active: item.match() }"
+            :aria-current="item.match() ? 'page' : undefined"
+            @click="(event: MouseEvent) => { navigate(event); closeMenu() }"
+          >
+            {{ item.label }}
+          </a>
         </RouterLink>
       </nav>
 

@@ -1,102 +1,181 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { orderApi } from '@/api/commerce'
+import { computed, onMounted, onUnmounted } from 'vue'
+import { RouterLink } from 'vue-router'
+import AsyncState from '@/components/common/AsyncState.vue'
+import { listAddresses } from '@/api/domains/account/account.api'
+import { listOrders } from '@/api/domains/order/order.api'
+import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
-import { useCartStore } from '@/stores/cart'
+import { greetingByHour, maskPhone } from '@/utils/account'
+import { formatYuan } from '@/utils/money'
+import { ORDER_STATUS_LABEL, type Order } from '@/types/commerce'
 
-const router = useRouter()
 const auth = useAuthStore()
-const cart = useCartStore()
-const pendingPay = ref(0)
-const shipped = ref(0)
+const greeting = greetingByHour()
 
-onMounted(async () => {
-  if (!auth.user?.id) return
-  await cart.load()
-  const orders = await orderApi.list(auth.user.id, 'ALL')
-  pendingPay.value = orders.filter((o) => o.status === 'PENDING_PAYMENT').length
-  shipped.value = orders.filter((o) => o.status === 'SHIPPED').length
+const {
+  data: orders,
+  state: orderState,
+  error: orderError,
+  execute: loadOrders,
+  cancel: cancelOrders,
+} = useAsyncTask((signal) => listOrders('ALL', signal))
+const {
+  data: addresses,
+  execute: loadAddresses,
+  cancel: cancelAddresses,
+} = useAsyncTask((signal) => listAddresses(signal))
+
+const displayName = computed(() => auth.user?.displayName || '同学')
+const avatarText = computed(() => displayName.value.slice(0, 1))
+const pendingPay = computed(() => (orders.value || []).filter((item) => item.status === 'PENDING_PAYMENT').length)
+const pendingShip = computed(() => (orders.value || []).filter((item) => item.status === 'PAID' || item.status === 'PICKING').length)
+const pendingReceive = computed(() => (orders.value || []).filter((item) => item.status === 'SHIPPED').length)
+const afterSale = computed(() => (orders.value || []).filter((item) => item.status === 'AFTER_SALE').length)
+const latest = computed(() => (orders.value || [])[0] as Order | undefined)
+const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
+
+onMounted(() => {
+  void loadOrders()
+  void loadAddresses()
+})
+
+onUnmounted(() => {
+  cancelOrders()
+  cancelAddresses()
 })
 </script>
 
 <template>
-  <div class="account">
-    <h1 class="typo-h1">你好，{{ auth.user?.displayName }}</h1>
-    <p class="typo-caption">账号 {{ auth.user?.account }}</p>
+  <section class="account-overview" aria-label="账户概览">
+    <div class="account-user">
+      <div class="account-user__avatar" aria-hidden="true">{{ avatarText }}</div>
+      <div class="account-user__copy">
+        <p class="account-user__hello">{{ greeting }}，{{ displayName }}</p>
+        <div class="account-user__meta">
+          <span>普通会员</span>
+          <i></i>
+          <span>账号 {{ auth.user?.account }}</span>
+        </div>
+      </div>
+      <span class="account-user__edit is-planned" title="P2 规划中">编辑资料</span>
+    </div>
+    <div class="account-assets" aria-label="账户资产">
+      <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>优惠券</small></span>
+      <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>积分</small></span>
+      <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>收藏商品</small></span>
+      <RouterLink to="/account/sessions"><strong>P1</strong><small>AI 会话记录</small></RouterLink>
+    </div>
+  </section>
 
-    <div class="grid">
-      <button type="button" class="tile" @click="router.push('/orders?status=PENDING_PAYMENT')">
-        <strong>{{ pendingPay }}</strong>
-        <span>待支付订单</span>
-      </button>
-      <button type="button" class="tile" @click="router.push('/orders?status=SHIPPED')">
-        <strong>{{ shipped }}</strong>
+  <section class="account-block account-orders">
+    <div class="account-block__head">
+      <div><h1>我的订单</h1></div>
+      <RouterLink to="/orders">全部订单 <span aria-hidden="true">→</span></RouterLink>
+    </div>
+    <div class="order-statuses">
+      <RouterLink to="/orders?status=PENDING_PAYMENT">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2l1.5 3h9L18 2M5 5h14l-1 16H6L5 5Z" /><path d="M9 9v2a3 3 0 0 0 6 0V9" /></svg>
+          <b v-if="pendingPay">{{ pendingPay }}</b>
+        </span>
+        <span>待付款</span>
+      </RouterLink>
+      <RouterLink to="/orders?status=PAID">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z" /><circle cx="7" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+          <b v-if="pendingShip">{{ pendingShip }}</b>
+        </span>
+        <span>待发货</span>
+      </RouterLink>
+      <RouterLink to="/orders?status=SHIPPED">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4Z" /><path d="M4 7v10l8 4 8-4V7M12 11v10" /></svg>
+          <b v-if="pendingReceive">{{ pendingReceive }}</b>
+        </span>
         <span>待收货</span>
-      </button>
-      <button type="button" class="tile" @click="router.push('/cart')">
-        <strong>{{ cart.totalQty }}</strong>
-        <span>购物车</span>
-      </button>
+      </RouterLink>
+      <RouterLink to="/orders?status=COMPLETED">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /></svg>
+        </span>
+        <span>待评价</span>
+      </RouterLink>
+      <RouterLink to="/orders?status=AFTER_SALE">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
+          <b v-if="afterSale">{{ afterSale }}</b>
+        </span>
+        <span>退款 / 售后</span>
+      </RouterLink>
     </div>
+    <AsyncState :status="orderState" :error="orderError" empty-title="还没有订单" empty-description="去商店看看，下单后会显示在这里。" @retry="loadOrders">
+      <div v-if="latest" class="recent-order">
+        <img :src="latest.items[0]?.cover" :alt="latest.items[0]?.title || '最近订单'" width="74" height="74" />
+        <div class="recent-order__info">
+          <span class="caption">订单号 {{ latest.orderNo }}</span>
+          <strong>{{ latest.items[0]?.title || '订单商品' }}</strong>
+          <span class="caption">{{ latest.items[0]?.specsText }} · 数量 {{ latest.items[0]?.quantity }}</span>
+        </div>
+        <div class="recent-order__status">
+          <strong>{{ ORDER_STATUS_LABEL[latest.status] }}</strong>
+          <span>{{ latest.shipment?.events[0]?.label || '以服务端状态为准' }}</span>
+        </div>
+        <div class="recent-order__price">
+          <strong>{{ formatYuan(latest.payAmount) }}</strong>
+          <RouterLink class="btn btn--ghost btn--sm" :to="`/orders/${latest.id}`">查看详情</RouterLink>
+        </div>
+      </div>
+      <p v-else class="recent-order__empty">登录后可在这里看到最近一笔订单。</p>
+    </AsyncState>
+  </section>
 
-    <div class="links">
-      <el-button @click="router.push('/orders')">全部订单</el-button>
-      <el-button @click="router.push('/account/addresses')">收货地址</el-button>
-      <el-button @click="router.push('/assistant')">问 AI</el-button>
-    </div>
+  <div class="account-dashboard-grid">
+    <section class="account-block account-services">
+      <div class="account-block__head"><div><h2>常用服务</h2></div></div>
+      <div class="service-grid">
+        <RouterLink to="/account/addresses">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2" /></svg>
+          <span><strong>收货地址</strong><small>{{ (addresses || []).length }} 个地址</small></span>
+        </RouterLink>
+        <RouterLink to="/account/sessions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /></svg>
+          <span><strong>AI 会话记录</strong><small>P1 规划中</small></span>
+        </RouterLink>
+        <RouterLink to="/orders">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+          <span><strong>退款与售后</strong><small>{{ afterSale ? `${afterSale} 单处理中` : '暂无售后' }}</small></span>
+        </RouterLink>
+        <span class="is-planned" title="P2 规划中">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
+          <span><strong>账号与安全</strong><small>规划中</small></span>
+        </span>
+      </div>
+    </section>
+
+    <section class="account-block account-preference">
+      <div class="account-block__head">
+        <div><h2>AI 导购偏好</h2></div>
+        <RouterLink to="/assistant?mode=guide">去调整</RouterLink>
+      </div>
+      <div class="preference-tags"><span>通勤降噪</span><span>桌面办公</span><span>轻量出行</span></div>
+      <p>以上来自你在 AI 导购对话中的显式描述，仅用于本次导购上下文，不采集浏览行为。</p>
+      <RouterLink class="preference-cta" to="/assistant?mode=guide">继续导购 <span aria-hidden="true">→</span></RouterLink>
+    </section>
   </div>
+
+  <section class="account-block account-address">
+    <div class="account-block__head">
+      <div><h2>默认收货地址</h2></div>
+      <RouterLink to="/account/addresses">管理地址 <span aria-hidden="true">→</span></RouterLink>
+    </div>
+    <div v-if="defaultAddress" class="address-summary">
+      <div>
+        <strong>{{ defaultAddress.receiver }}&nbsp;&nbsp;{{ maskPhone(defaultAddress.phone) }}</strong>
+        <p>{{ defaultAddress.province }} {{ defaultAddress.city }} {{ defaultAddress.district }} {{ defaultAddress.detail }}</p>
+      </div>
+      <span class="tag tag--green">默认</span>
+    </div>
+    <p v-else class="recent-order__empty">还没有收货地址，去添加一个。</p>
+  </section>
 </template>
-
-<style scoped>
-.account {
-  padding: 0 0 24px;
-}
-
-h1 {
-  margin: 0 0 6px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 24px 0;
-}
-
-.tile {
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.tile:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand);
-  box-shadow: var(--shadow-md);
-}
-
-.tile strong {
-  display: block;
-  font-size: 28px;
-  font-family: var(--font-en);
-  margin-bottom: 6px;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-@media (max-width: 700px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

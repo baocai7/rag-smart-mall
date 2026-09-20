@@ -10,12 +10,25 @@ export function ok<T>(data: T, status = 200) {
   )
 }
 
-export function fail(status: number, code: string, message: string) {
+export function fail(
+  status: number,
+  code: string,
+  message: string,
+  fieldErrors?: Record<string, string>,
+) {
   return HttpResponse.json(
     {
       code,
       message,
       traceId: `tr-${Date.now().toString(36)}`,
+      fieldErrors,
+      details: fieldErrors
+        ? Object.entries(fieldErrors).map(([field, text]) => ({
+            field,
+            code,
+            message: text,
+          }))
+        : undefined,
     },
     { status },
   )

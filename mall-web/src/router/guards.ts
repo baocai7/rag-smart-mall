@@ -13,6 +13,11 @@ export function installGuards(router: Router) {
       }
     }
 
+    if ((to.name === 'login' || to.name === 'register') && auth.isLoggedIn) {
+      const ret = to.query.returnUrl
+      return isSafeReturnUrl(ret) ? String(ret) : '/'
+    }
+
     if (to.path.startsWith('/admin') && to.name !== 'admin-login') {
       if (!auth.isAdminLoggedIn) {
         return {
@@ -25,8 +30,6 @@ export function installGuards(router: Router) {
         return { path: '/admin' }
       }
     }
-
-    // Framework cut: login/register are canvases, not live auth pages. Do not bounce.
 
     if (to.name === 'admin-login' && auth.isAdminLoggedIn) {
       const ret = to.query.returnUrl

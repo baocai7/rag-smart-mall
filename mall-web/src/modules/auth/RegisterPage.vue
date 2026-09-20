@@ -1,18 +1,27 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import type { FormInstance, FormRules } from 'element-plus'
-import { ElMessage } from 'element-plus'
+import { computed, reactive, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AppButton from '@/components/common/AppButton.vue'
+import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
+import { ApiError } from '@/api/http/error'
+import { useFormSubmit } from '@/composables/useFormSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import { isSafeReturnUrl } from '@/utils/safe-url'
+import {
+  isValidPhone,
+  isValidUsername,
+  normalizePhone,
+  normalizeUsername,
+  passwordStrength,
+} from '@/utils/account'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const cart = useCartStore()
-
-const formRef = ref<FormInstance>()
-const loading = ref(false)
+const { submitting, fieldErrors, formError, submit } = useFormSubmit()
+const summary = ref<HTMLElement | null>(null)
 
 const form = reactive({
   username: '',
@@ -22,176 +31,144 @@ const form = reactive({
   agree: false,
 })
 
-const validateConfirm = (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-  if (!value) {
-    callback(new Error('请再次输入密码'))
-  } else if (value !== form.password) {
-    callback(new Error('两次输入的密码不一致'))
-  } else {
-    callback()
-  }
+const strength = computed(() => passwordStrength(form.password))
+
+function clientErrors() {
+  const errors: Record<string, string> = {}
+  if (!isValidUsername(form.username)) errors.username = '用户名为 3–20 位字母、数字或下划线'
+  if (!isValidPhone(form.phone)) errors.phone = '请输入有效的 11 位手机号'
+  if (form.password.length < 8) errors.password = '密码至少 8 位'
+  if (form.confirmPassword !== form.password) errors.confirmPassword = '两次输入的密码不一致'
+  if (!form.agree) errors.agree = '请先阅读并同意协议'
+  return errors
 }
 
-const rules: FormRules = {
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名 3–20 个字符', trigger: 'blur' },
-  ],
-  phone: [
-    { required: true, message: '请输入手机号', trigger: 'blur' },
-    { pattern: /^1\d{10}$/, message: '请输入有效的手机号', trigger: 'blur' },
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少 6 位', trigger: 'blur' },
-  ],
-  confirmPassword: [{ validator: validateConfirm, trigger: 'blur' }],
-  agree: [
-    {
-      validator: (_r, v, cb) => (v ? cb() : cb(new Error('请先阅读并同意协议'))),
-      trigger: 'change',
-    },
-  ],
-}
-
-function passwordStrength(pwd: string) {
-  if (!pwd) return { label: '未输入', level: 0 }
-  let score = 0
-  if (pwd.length >= 6) score++
-  if (/[A-Za-z]/.test(pwd) && /\d/.test(pwd)) score++
-  if (/[^A-Za-z0-9]/.test(pwd) || pwd.length >= 10) score++
-  const map = ['弱', '中', '较强', '强']
-  return { label: map[score] || '弱', level: score }
-}
-
-const strength = () => passwordStrength(form.password)
-
-function safeReturnUrl(raw: unknown) {
-  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) {
-    return '/'
-  }
-  return raw
+function focusField(field: string) {
+  const el = document.getElementById(`register-${field}`)
+  el?.focus()
 }
 
 async function onSubmit() {
-  if (!formRef.value) return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-
-  loading.value = true
-  try {
-    auth.loginMock(form.username, form.username)
-    await cart.mergeGuestIfNeeded()
-    ElMessage.success('注册成功，已自动登录')
-    await router.replace(safeReturnUrl(route.query.returnUrl))
-  } finally {
-    loading.value = false
+  const local = clientErrors()
+  if (Object.keys(local).length) {
+    Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
+    Object.assign(fieldErrors, local)
+    formError.value = '请修正表单后重试'
+    requestAnimationFrame(() => {
+      summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus()
+    })
+    return
   }
-}
 
-function goLogin() {
-  router.push({
-    path: '/login',
-    query: route.query.returnUrl ? { returnUrl: String(route.query.returnUrl) } : undefined,
-  })
+  try {
+    await submit(async () => {
+      await auth.register({
+        username: normalizeUsername(form.username),
+        phone: normalizePhone(form.phone),
+        password: form.password,
+        agree: form.agree,
+      })
+      await cart.mergeGuestIfNeeded()
+      const ret = route.query.returnUrl
+      await router.replace(isSafeReturnUrl(ret) ? String(ret) : '/')
+    })
+  } catch (caught) {
+    if (!(caught instanceof ApiError)) return
+    requestAnimationFrame(() => {
+      summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus()
+    })
+  }
 }
 </script>
 
 <template>
-  <div class="register-page">
-    <p class="typo-micro eyebrow">注册智购会员</p>
-    <h1 class="typo-h1">创建账号</h1>
-    <p class="typo-caption intro">注册后可保留回跳地址，继续购物或继续提问。</p>
+  <form class="register-form" novalidate @submit.prevent="onSubmit">
+    <div ref="summary">
+      <FormErrorSummary
+        v-if="formError"
+        :errors="Object.keys(fieldErrors).length ? fieldErrors : { form: formError }"
+        @focus-field="focusField"
+      />
+    </div>
 
-    <el-form
-      ref="formRef"
-      :model="form"
-      :rules="rules"
-      label-position="top"
-      size="large"
-      @submit.prevent
-    >
-      <el-form-item label="用户名" prop="username">
-        <el-input v-model="form.username" placeholder="3–20 个字符" clearable />
-      </el-form-item>
-      <el-form-item label="手机号" prop="phone">
-        <el-input v-model="form.phone" placeholder="11 位手机号" clearable />
-      </el-form-item>
-      <el-form-item label="密码" prop="password">
-        <el-input
-          v-model="form.password"
-          type="password"
-          show-password
-          placeholder="至少 6 位"
-        />
-        <p class="typo-caption strength">
-          密码强度：
-          <span :data-level="strength().level">{{ strength().label }}</span>
-        </p>
-      </el-form-item>
-      <el-form-item label="确认密码" prop="confirmPassword">
-        <el-input
-          v-model="form.confirmPassword"
-          type="password"
-          show-password
-          placeholder="再次输入密码"
-        />
-      </el-form-item>
-      <el-form-item prop="agree">
-        <el-checkbox v-model="form.agree">
-          我已阅读并同意《用户协议》与《隐私说明》（演示文案）
-        </el-checkbox>
-      </el-form-item>
-      <el-button class="btn-brand register-page__submit" :loading="loading" @click="onSubmit">
-        注册并登录
-      </el-button>
-    </el-form>
+    <div class="field" :class="{ 'has-error': fieldErrors.username }">
+      <label for="register-username">用户名 <b>*</b></label>
+      <input
+        id="register-username"
+        v-model="form.username"
+        autocomplete="username"
+        required
+        minlength="3"
+        maxlength="20"
+        placeholder="3–20 位字母、数字或下划线"
+      />
+      <p class="hint">用户名将公开展示，注册后不可修改</p>
+      <p v-if="fieldErrors.username" class="error-msg">{{ fieldErrors.username }}</p>
+    </div>
 
-    <p class="register-page__foot typo-caption">
-      已有账号？
-      <el-button text type="primary" @click="goLogin">去登录</el-button>
-    </p>
-  </div>
+    <div class="field" :class="{ 'has-error': fieldErrors.phone }">
+      <label for="register-phone">手机号 <b>*</b></label>
+      <input
+        id="register-phone"
+        v-model="form.phone"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel"
+        required
+        placeholder="11 位手机号"
+      />
+      <p v-if="fieldErrors.phone" class="error-msg">{{ fieldErrors.phone }}</p>
+    </div>
+
+    <div class="field" :class="{ 'has-error': fieldErrors.password }">
+      <label for="register-password">设置密码 <b>*</b></label>
+      <input
+        id="register-password"
+        v-model="form.password"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+        placeholder="至少 8 位，建议包含字母和数字"
+      />
+      <div class="password-meter" aria-live="polite">
+        <div class="password-meter__bar" aria-hidden="true">
+          <i :class="{ 'is-on': strength.level >= 1, 'is-weak': strength.level === 1 }" />
+          <i :class="{ 'is-on': strength.level >= 2 }" />
+          <i :class="{ 'is-on': strength.level >= 3 }" />
+        </div>
+        <span class="hint">强度 {{ strength.label }}</span>
+      </div>
+      <p class="hint">密码使用服务端加密存储，平台无法查看明文</p>
+      <p v-if="fieldErrors.password" class="error-msg">{{ fieldErrors.password }}</p>
+    </div>
+
+    <div class="field" :class="{ 'has-error': fieldErrors.confirmPassword }">
+      <label for="register-confirmPassword">确认密码 <b>*</b></label>
+      <input
+        id="register-confirmPassword"
+        v-model="form.confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        required
+        placeholder="再次输入密码"
+      />
+      <p v-if="fieldErrors.confirmPassword" class="error-msg">{{ fieldErrors.confirmPassword }}</p>
+    </div>
+
+    <label class="auth-agree" :class="{ 'has-error': fieldErrors.agree }">
+      <input id="register-agree" v-model="form.agree" type="checkbox" />
+      <span>我已阅读并同意《用户协议》与《隐私政策》。短信验证码通道未接入前，以手机号唯一性校验为准。</span>
+    </label>
+    <p v-if="fieldErrors.agree" class="error-msg" style="margin: -10px 0 16px">{{ fieldErrors.agree }}</p>
+
+    <AppButton class="btn--block" type="submit" size="large" :loading="submitting">注册并登录</AppButton>
+  </form>
+
+  <p class="auth-switch">
+    已有账号？
+    <RouterLink :to="{ path: '/login', query: route.query.returnUrl ? { returnUrl: String(route.query.returnUrl) } : undefined }">
+      直接登录
+    </RouterLink>
+  </p>
 </template>
-
-<style scoped>
-.register-page .eyebrow {
-  margin: 0 0 8px;
-  color: var(--ai);
-}
-
-.register-page h1 {
-  margin: 0 0 8px;
-}
-
-.intro {
-  margin: 0 0 20px;
-}
-
-.strength {
-  margin: 6px 0 0;
-}
-
-.strength span[data-level='0'],
-.strength span[data-level='1'] {
-  color: var(--danger);
-}
-
-.strength span[data-level='2'] {
-  color: var(--warning);
-}
-
-.strength span[data-level='3'] {
-  color: var(--success);
-}
-
-.register-page__submit {
-  width: 100%;
-  height: var(--control-h);
-}
-
-.register-page__foot {
-  margin: 20px 0 0;
-  text-align: center;
-}
-</style>

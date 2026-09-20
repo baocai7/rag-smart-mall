@@ -1,9 +1,32 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import PortalHeader from '@/components/layout/PortalHeader.vue'
 import PortalFooter from '@/components/layout/PortalFooter.vue'
+import { RouteName } from '@/constants/route-names'
 
 const route = useRoute()
+
+const crumbs = computed(() => {
+  if (route.name === RouteName.Addresses) {
+    return [
+      { to: '/', title: '首页' },
+      { to: '/account', title: '个人中心' },
+      { title: '收货地址' },
+    ]
+  }
+  if (route.name === RouteName.Sessions) {
+    return [
+      { to: '/', title: '首页' },
+      { to: '/account', title: '个人中心' },
+      { title: 'AI 会话记录' },
+    ]
+  }
+  return [
+    { to: '/', title: '首页' },
+    { title: '个人中心' },
+  ]
+})
 
 const centerNav = [
   { to: '/account', title: '账户首页', exact: true },
@@ -27,6 +50,13 @@ function isActive(item: (typeof centerNav)[number]) {
     <a class="skip-link" href="#account-content">跳到账户内容</a>
     <PortalHeader />
     <div class="account-page">
+      <div class="wrap account-breadcrumb">
+        <template v-for="(crumb, index) in crumbs" :key="crumb.title">
+          <RouterLink v-if="crumb.to" :to="crumb.to">{{ crumb.title }}</RouterLink>
+          <strong v-else>{{ crumb.title }}</strong>
+          <span v-if="index < crumbs.length - 1">/</span>
+        </template>
+      </div>
       <div class="wrap account-layout">
         <aside class="account-sidebar">
           <p class="account-nav__label">账户中心</p>

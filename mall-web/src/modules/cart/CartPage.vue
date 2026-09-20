@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { RouterLink, useRouter } from 'vue-router'
+import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageLoading from '@/components/common/PageLoading.vue'
+import { notify } from '@/app/notify'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import type { CartLine } from '@/types/commerce'
 import { formatYuan } from '@/utils/money'
 import cartEmptyIllustration from '@/assets/illustrations/ill-cart-empty.svg'
 
@@ -13,331 +15,246 @@ const router = useRouter()
 const auth = useAuthStore()
 const cart = useCartStore()
 const busy = ref(false)
+const pendingRemove = ref<CartLine | null>(null)
 
-const allSelected = computed({
-  get: () => cart.lines.length > 0 && cart.lines.every((l) => l.selected),
-  set: async (v: boolean) => {
-    busy.value = true
-    try {
-      await cart.selectAll(v)
-    } finally {
-      busy.value = false
-    }
-  },
-})
-
-const hasInvalidSelected = computed(() =>
-  cart.lines.some((l) => l.selected && l.issue),
+const validLines = computed(() => cart.lines.filter((line) => !line.issue))
+const invalidLines = computed(() => cart.lines.filter((line) => line.issue))
+const allSelected = computed(
+  () => validLines.value.length > 0 && validLines.value.every((line) => line.selected),
 )
+const hasInvalidSelected = computed(() => cart.lines.some((line) => line.selected && line.issue))
 
 onMounted(async () => {
   if (auth.isLoggedIn) await cart.mergeGuestIfNeeded()
   await cart.load()
 })
 
-async function onQty(lineId: string, quantity: number | undefined) {
-  if (!quantity) return
+function lineAmount(line: CartLine) {
+  return (Number(line.unitPrice) * line.quantity).toFixed(2)
+}
+
+async function onQty(lineId: string, quantity: number) {
+  const next = Math.min(99, Math.max(1, Math.round(quantity)))
   busy.value = true
   try {
-    await cart.updateQty(lineId, quantity)
+    await cart.updateQty(lineId, next)
   } finally {
     busy.value = false
   }
+}
+
+function onQtyInput(line: CartLine, event: Event) {
+  const value = Number((event.target as HTMLInputElement).value)
+  if (!Number.isFinite(value)) return
+  void onQty(line.id, value)
 }
 
 async function onToggle(lineId: string, selected: boolean) {
   await cart.toggleSelect(lineId, selected)
 }
 
-async function onRemove(lineId: string) {
-  await ElMessageBox.confirm('确认删除该商品？', '删除', { type: 'warning' })
-  await cart.remove(lineId)
-  ElMessage.success('已删除')
+async function onSelectAll(selected: boolean) {
+  busy.value = true
+  try {
+    await cart.selectAll(selected)
+    if (selected) {
+      for (const line of cart.lines.filter((item) => item.issue && item.selected)) {
+        await cart.toggleSelect(line.id, false)
+      }
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
+async function confirmRemove() {
+  const line = pendingRemove.value
+  if (!line) return
+  busy.value = true
+  try {
+    await cart.remove(line.id)
+    pendingRemove.value = null
+    notify.success('已移出购物车')
+  } finally {
+    busy.value = false
+  }
+}
+
+async function clearInvalid() {
+  busy.value = true
+  try {
+    for (const line of invalidLines.value) {
+      await cart.remove(line.id)
+    }
+    notify.success('已清除失效商品')
+  } finally {
+    busy.value = false
+  }
 }
 
 function goCheckout() {
   if (!auth.isLoggedIn) {
-    router.push({ path: '/login', query: { returnUrl: '/checkout' } })
+    void router.push({ path: '/login', query: { returnUrl: '/checkout' } })
     return
   }
   if (!cart.selectedCount) {
-    ElMessage.warning('请先勾选商品')
+    notify.warning('请先勾选商品')
     return
   }
   if (hasInvalidSelected.value) {
-    ElMessage.error('勾选商品存在下架或库存问题，请先处理')
+    notify.error('勾选商品存在下架或库存问题，请先处理')
     return
   }
-  router.push('/checkout')
+  void router.push('/checkout')
 }
 </script>
 
 <template>
-  <div class="page-container cart-page">
-    <p class="typo-caption eyebrow">购物车</p>
-    <h1 class="typo-h1">购物车</h1>
-    <p class="typo-caption tip">
-      列表金额为展示估算；成交金额以下单页服务端重算为准。
-      <template v-if="!auth.isLoggedIn">当前为游客临时车，结算前需登录合并。</template>
-    </p>
-
-    <PageLoading v-if="cart.loading" />
-
-    <EmptyState
-      v-else-if="!cart.lines.length"
-      title="购物车是空的"
-      description="去首页挑几件可售商品吧。"
-      action-text="去逛逛"
-      :illustration="cartEmptyIllustration"
-      illustration-alt="购物车为空，商品卡正靠近购物车"
-      @action="router.push('/')"
-    />
-
-    <template v-else>
-      <div class="table">
-        <div class="table__head">
-          <span>选择</span>
-          <span>商品</span>
-          <span>单价</span>
-          <span>数量</span>
-          <span>小计</span>
-          <span>操作</span>
+  <div class="cart-page">
+    <div class="wrap">
+      <div class="cart-page-head">
+        <div>
+          <h1>购物车</h1>
+          <p>
+            已选择 <strong>{{ cart.selectedCount }}</strong> 件商品
+            <template v-if="!auth.isLoggedIn"> · 当前为游客临时车，结算前需登录合并</template>
+          </p>
         </div>
-
-        <div
-          v-for="line in cart.lines"
-          :key="line.id"
-          class="table__row"
-          :class="{ 'is-invalid': line.issue }"
-        >
-          <el-checkbox
-            :model-value="line.selected"
-            @change="(v: boolean | string | number) => onToggle(line.id, Boolean(v))"
+        <label v-if="validLines.length" class="cart-check-all">
+          <input
+            type="checkbox"
+            :checked="allSelected"
+            :disabled="busy"
+            @change="onSelectAll(($event.target as HTMLInputElement).checked)"
           />
-          <div class="product">
-            <img :src="line.cover" :alt="line.title" />
-            <div>
-              <strong>{{ line.title }}</strong>
-              <p class="typo-caption">{{ line.brand }} · {{ line.specsText }}</p>
-              <p v-if="line.issueMessage" class="issue">{{ line.issueMessage }}</p>
+          <span>全选</span>
+        </label>
+      </div>
+
+      <PageLoading v-if="cart.loading" />
+
+      <EmptyState
+        v-else-if="!cart.lines.length"
+        title="购物车是空的"
+        description="去首页挑几件可售商品吧。"
+        action-text="去逛逛"
+        :illustration="cartEmptyIllustration"
+        illustration-alt="购物车为空，商品卡正靠近购物车"
+        @action="router.push('/')"
+      />
+
+      <div v-else class="cart-layout">
+        <div class="cart-content">
+          <section v-if="validLines.length" class="cart-list" aria-labelledby="cartStoreTitle">
+            <div class="cart-list__store">
+              <div>
+                <strong id="cartStoreTitle">智购自营</strong>
+                <span>官方仓发货</span>
+              </div>
+              <span class="cart-shipping-state">展示金额以下单页重算为准</span>
             </div>
-          </div>
-          <span class="mono">{{ formatYuan(line.unitPrice) }}</span>
-          <el-input-number
-            :model-value="line.quantity"
-            :min="1"
-            :max="99"
-            size="small"
-            @change="(v: number | undefined) => onQty(line.id, v)"
-          />
-          <span class="mono">{{ formatYuan(Number(line.unitPrice) * line.quantity) }}</span>
-          <el-button text type="danger" @click="onRemove(line.id)">删除</el-button>
-        </div>
-      </div>
+            <div class="cart-table-head" aria-hidden="true">
+              <span></span><span></span><span>商品信息</span><span>单价</span><span>数量 / 小计 / 操作</span>
+            </div>
+            <article v-for="line in validLines" :key="line.id" class="cart-item">
+              <label class="cart-item__check">
+                <input
+                  type="checkbox"
+                  :checked="line.selected"
+                  :aria-label="`选择 ${line.title}`"
+                  @change="onToggle(line.id, ($event.target as HTMLInputElement).checked)"
+                />
+              </label>
+              <RouterLink class="cart-item__image" :to="`/product/${line.productId}`">
+                <img :src="line.cover" :alt="line.title" width="82" height="82" />
+              </RouterLink>
+              <div class="cart-item__info">
+                <RouterLink :to="`/product/${line.productId}`">{{ line.title }}</RouterLink>
+                <p>{{ line.brand }} · {{ line.specsText }}</p>
+              </div>
+              <div class="cart-item__unit">
+                <span>单价</span>
+                <strong>{{ formatYuan(line.unitPrice) }}</strong>
+              </div>
+              <div class="cart-item__purchase">
+                <div class="qty">
+                  <button type="button" :aria-label="`减少${line.title}数量`" :disabled="line.quantity <= 1 || busy" @click="onQty(line.id, line.quantity - 1)">−</button>
+                  <input :value="line.quantity" inputmode="numeric" :aria-label="`${line.title} 数量`" :disabled="busy" @change="onQtyInput(line, $event)" />
+                  <button type="button" :aria-label="`增加${line.title}数量`" :disabled="line.quantity >= 99 || busy" @click="onQty(line.id, line.quantity + 1)">＋</button>
+                </div>
+                <strong class="cart-item__subtotal">{{ formatYuan(lineAmount(line)) }}</strong>
+                <button type="button" class="cart-item__remove" @click="pendingRemove = line">删除</button>
+              </div>
+            </article>
+          </section>
 
-      <div class="bar">
-        <el-checkbox v-model="allSelected" :disabled="busy">全选</el-checkbox>
-        <span class="typo-caption">已选 {{ cart.selectedCount }} 件</span>
-        <div class="bar__right">
-          <div>
-            <strong>应付预估 {{ formatYuan(cart.estimateAmount) }}</strong>
-            <p class="typo-caption">以下单页重算为准</p>
+          <div v-if="!auth.isLoggedIn" class="cart-merge-note">
+            <span aria-hidden="true">i</span>
+            <p>登录后可将临时购物车合并到账号，再进行结算。</p>
           </div>
-          <el-button class="btn-action" type="warning" size="large" @click="goCheckout">
-            去结算
-          </el-button>
+
+          <section v-if="invalidLines.length" class="cart-invalid" aria-labelledby="invalidTitle">
+            <div class="cart-invalid__head">
+              <h2 id="invalidTitle">失效商品</h2>
+              <button type="button" :disabled="busy" @click="clearInvalid">清空失效商品</button>
+            </div>
+            <div v-for="line in invalidLines" :key="line.id" class="cart-invalid__item">
+              <span>{{ line.issue === 'OFF_SALE' ? '下架' : '失效' }}</span>
+              <img :src="line.cover" :alt="line.title" width="58" height="58" />
+              <div>
+                <strong>{{ line.title }}</strong>
+                <p>{{ line.issueMessage || '无法参与结算' }}</p>
+              </div>
+              <b>{{ formatYuan(line.unitPrice) }}</b>
+            </div>
+          </section>
         </div>
+
+        <aside class="cart-summary">
+          <div class="cart-summary__head">
+            <h2>订单摘要</h2>
+            <span><b>{{ cart.selectedCount }}</b> 件商品</span>
+          </div>
+          <dl class="cart-summary__rows">
+            <div>
+              <dt>商品金额</dt>
+              <dd>{{ formatYuan(cart.estimateAmount) }}</dd>
+            </div>
+            <div>
+              <dt>配送费</dt>
+              <dd>以下单页为准</dd>
+            </div>
+          </dl>
+          <div class="cart-summary__total">
+            <div>
+              <span>应付预估</span>
+              <small>成交金额以下单页服务端重算为准</small>
+            </div>
+            <strong>{{ formatYuan(cart.estimateAmount) }}</strong>
+          </div>
+          <button
+            class="btn btn--cta btn--lg cart-summary__checkout"
+            type="button"
+            :disabled="!cart.selectedCount || hasInvalidSelected"
+            @click="goCheckout"
+          >
+            去结算 <span>（{{ cart.selectedCount }}）</span>
+          </button>
+          <p class="cart-summary__hint">商品价格与库存将在提交订单前再次确认</p>
+          <RouterLink class="cart-summary__continue" to="/">继续购物 <span aria-hidden="true">→</span></RouterLink>
+        </aside>
       </div>
-    </template>
+    </div>
+
+    <ConfirmActionDialog
+      :model-value="Boolean(pendingRemove)"
+      title="移出购物车"
+      :description="pendingRemove ? `确认删除「${pendingRemove.title}」？` : ''"
+      confirm-text="删除"
+      danger
+      :busy="busy"
+      @update:model-value="(open) => { if (!open) pendingRemove = null }"
+      @confirm="confirmRemove"
+    />
   </div>
 </template>
-
-<style scoped>
-.cart-page {
-  padding: 18px 0 112px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--brand);
-  font-weight: 600;
-  font-family: var(--font-mono);
-}
-
-h1 {
-  margin: 0 0 8px;
-}
-
-.tip {
-  margin: 0 0 20px;
-}
-
-.table {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-}
-
-.table__head,
-.table__row {
-  display: grid;
-  grid-template-columns: 56px 1.6fr 100px 120px 100px 80px;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 16px;
-}
-
-.table__head {
-  background: var(--bg-muted);
-  font-size: var(--fs-caption);
-  color: var(--ink-secondary);
-  font-family: var(--font-sans);
-  font-weight: 700;
-}
-
-.table__row {
-  border-top: 1px solid var(--border-light);
-}
-
-.table__row.is-invalid {
-  background: #fef2f2;
-  box-shadow: inset 3px 0 0 var(--danger);
-}
-
-.product {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.product img {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-muted);
-}
-
-.product strong {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.product p {
-  margin: 0;
-}
-
-.issue {
-  color: var(--danger) !important;
-  margin-top: 4px !important;
-}
-
-.mono {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.bar {
-  position: sticky;
-  bottom: 0;
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
-
-.bar__right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.bar__right p {
-  margin: 2px 0 0;
-}
-
-@media (max-width: 900px) {
-  .table__head {
-    display: none;
-  }
-
-  .table__row {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    grid-template-areas:
-      'check product remove'
-      'check quantity subtotal';
-    gap: 10px;
-    padding: 14px 12px;
-  }
-
-  .table__row > :nth-child(1) {
-    grid-area: check;
-    align-self: start;
-    margin-top: 8px;
-  }
-
-  .table__row > :nth-child(2) {
-    grid-area: product;
-    min-width: 0;
-  }
-
-  .table__row > :nth-child(3) {
-    display: none;
-  }
-
-  .table__row > :nth-child(4) {
-    grid-area: quantity;
-    justify-self: start;
-  }
-
-  .table__row > :nth-child(5) {
-    grid-area: subtotal;
-    justify-self: end;
-  }
-
-  .table__row > :nth-child(6) {
-    grid-area: remove;
-    align-self: start;
-  }
-
-  .product img {
-    width: 64px;
-    height: 64px;
-  }
-
-  .bar {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 12px;
-    z-index: 50;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .bar__right {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .bar__right strong {
-    font-size: 14px;
-  }
-
-  .bar__right :deep(.el-button) {
-    flex: 0 0 auto;
-  }
-}
-</style>

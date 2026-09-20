@@ -1,386 +1,298 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import ProductCard from '@/components/common/ProductCard.vue'
-import PageLoading from '@/components/common/PageLoading.vue'
-import EmptyState from '@/components/common/EmptyState.vue'
-import ErrorState from '@/components/common/ErrorState.vue'
-import { fetchBrands, fetchCategoryTree, searchProducts } from '@/api/catalog'
-import type { CategoryNode, ProductSummary, SortKey } from '@/types/catalog'
-import { useCartStore } from '@/stores/cart'
-import { demoProductDetails } from '@/mocks/demo-data'
-import { ElMessage } from 'element-plus'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import AppPagination from '@/components/common/AppPagination.vue'
+import AsyncState from '@/components/common/AsyncState.vue'
+import CatalogProductCard from '@/components/commerce/CatalogProductCard.vue'
+import { fetchBrands, fetchCategoryTree, searchProducts } from '@/api/domains/catalog/catalog.api'
+import { useAddToCart } from '@/composables/useAddToCart'
+import { useAsyncTask } from '@/composables/useAsyncTask'
+import { useQueryState } from '@/composables/useQueryState'
+import {
+  PRICE_RANGES,
+  SORT_OPTIONS,
+  categoryIdFromScene,
+  priceRangeId,
+  sceneForCategoryId,
+} from '@/constants/catalog-media'
+import { UI } from '@/constants/ui'
+import type { CategoryNode, PageResult, ProductSummary, SortKey } from '@/types/catalog'
+import { findCategory } from '@/utils/catalog'
 
-const route = useRoute()
-const router = useRouter()
-const cart = useCartStore()
-
-const loading = ref(true)
-const error = ref('')
-const tree = ref<CategoryNode[]>([])
-const brands = ref<string[]>([])
-const items = ref<ProductSummary[]>([])
-const total = ref(0)
-
-const filters = reactive({
-  categoryId: '',
-  brand: '',
-  minPrice: undefined as number | undefined,
-  maxPrice: undefined as number | undefined,
-  sort: 'relevance' as SortKey,
-  page: 1,
-  size: 8,
-})
-
-const activeCategoryName = computed(() => {
-  const find = (nodes: CategoryNode[]): string | undefined => {
-    for (const n of nodes) {
-      if (n.id === filters.categoryId) return n.name
-      if (n.children) {
-        const hit = find(n.children)
-        if (hit) return hit
-      }
-    }
-    return undefined
-  }
-  return find(tree.value) || '全部分类'
-})
-
-function syncFromRoute() {
-  filters.categoryId = typeof route.query.categoryId === 'string' ? route.query.categoryId : ''
-  filters.brand = typeof route.query.brand === 'string' ? route.query.brand : ''
-  filters.sort = (typeof route.query.sort === 'string' ? route.query.sort : 'relevance') as SortKey
-  filters.page = Number(route.query.page || 1) || 1
-  filters.minPrice = route.query.minPrice ? Number(route.query.minPrice) : undefined
-  filters.maxPrice = route.query.maxPrice ? Number(route.query.maxPrice) : undefined
+type CategoryFilters = {
+  categoryId: string
+  scene: string
+  brand: string
+  minPrice: number | undefined
+  maxPrice: number | undefined
+  sort: SortKey
+  page: number
 }
 
-async function writeRoute(replace = true) {
-  const query: Record<string, string> = {}
-  if (filters.categoryId) query.categoryId = filters.categoryId
-  if (filters.brand) query.brand = filters.brand
-  if (filters.sort && filters.sort !== 'relevance') query.sort = filters.sort
-  if (filters.page > 1) query.page = String(filters.page)
-  if (filters.minPrice != null) query.minPrice = String(filters.minPrice)
-  if (filters.maxPrice != null) query.maxPrice = String(filters.maxPrice)
-  await router[replace ? 'replace' : 'push']({ path: '/category', query })
+const { addingId, addProduct } = useAddToCart()
+const tree = ref<CategoryNode[]>([])
+const brands = ref<string[]>([])
+
+const { read, write, watchRoute } = useQueryState<CategoryFilters>(
+  { categoryId: '', scene: '', brand: '', minPrice: undefined, maxPrice: undefined, sort: 'relevance', page: 1 },
+  (query) => ({
+    categoryId: typeof query.categoryId === 'string' ? query.categoryId : '',
+    scene: typeof query.scene === 'string' ? query.scene : '',
+    brand: typeof query.brand === 'string' ? query.brand : '',
+    minPrice: query.minPrice != null && query.minPrice !== '' ? Number(query.minPrice) : undefined,
+    maxPrice: query.maxPrice != null && query.maxPrice !== '' ? Number(query.maxPrice) : undefined,
+    sort: (typeof query.sort === 'string' ? query.sort : 'relevance') as SortKey,
+    page: Number(query.page || 1) || 1,
+  }),
+  (state) => ({
+    categoryId: state.categoryId || undefined,
+    scene: state.scene || undefined,
+    brand: state.brand || undefined,
+    minPrice: state.minPrice != null ? String(state.minPrice) : undefined,
+    maxPrice: state.maxPrice != null ? String(state.maxPrice) : undefined,
+    sort: state.sort !== 'relevance' ? state.sort : undefined,
+    page: state.page > 1 ? String(state.page) : undefined,
+  }),
+)
+
+const filters = ref(read())
+const activeCategoryId = computed(
+  () => filters.value.categoryId || categoryIdFromScene(filters.value.scene),
+)
+const categoryHit = computed(() =>
+  activeCategoryId.value ? findCategory(tree.value, activeCategoryId.value) : null,
+)
+const subcategories = computed(() => {
+  const hit = categoryHit.value
+  if (!hit) return []
+  if (hit.node.children?.length) return hit.node.children
+  return hit.parent?.children || []
+})
+const activeRange = computed(() => priceRangeId(filters.value.minPrice, filters.value.maxPrice))
+const heading = computed(() => categoryHit.value?.node.name || '全部商品')
+const introCopy = computed(() =>
+  categoryHit.value ? `精选${categoryHit.value.node.name}相关商品` : '浏览全部分类下的可售商品',
+)
+
+const {
+  data: result,
+  state,
+  error,
+  execute: loadList,
+  cancel,
+} = useAsyncTask((signal) =>
+  searchProducts(
+    {
+      categoryId: activeCategoryId.value || undefined,
+      brand: filters.value.brand || undefined,
+      minPrice: filters.value.minPrice,
+      maxPrice: filters.value.maxPrice,
+      sort: filters.value.sort,
+      page: filters.value.page,
+      size: UI.defaultPageSize,
+      onSaleOnly: true,
+    },
+    signal,
+  ),
+)
+
+const items = computed(() => (result.value as PageResult<ProductSummary> | null)?.items || [])
+const total = computed(() => (result.value as PageResult<ProductSummary> | null)?.total || 0)
+
+function syncAndLoad() {
+  filters.value = read()
+  void loadList()
+}
+
+function apply(patch: Partial<CategoryFilters>, push = true) {
+  const next: CategoryFilters = {
+    ...filters.value,
+    ...patch,
+    page: patch.page ?? 1,
+  }
+  if (patch.categoryId !== undefined) {
+    next.scene = sceneForCategoryId(patch.categoryId) || ''
+  }
+  filters.value = next
+  void write(next, !push)
+}
+
+function isRootActive(id: string) {
+  return activeCategoryId.value === id || activeCategoryId.value.startsWith(`${id}-`)
 }
 
 async function loadMeta() {
-  const [t, b] = await Promise.all([fetchCategoryTree(), fetchBrands()])
-  tree.value = t
-  brands.value = b
+  const [nextTree, nextBrands] = await Promise.all([fetchCategoryTree(), fetchBrands()])
+  tree.value = nextTree
+  brands.value = nextBrands
 }
 
-async function loadList() {
-  loading.value = true
-  error.value = ''
-  try {
-    const res = await searchProducts({
-      categoryId: filters.categoryId || undefined,
-      brand: filters.brand || undefined,
-      minPrice: filters.minPrice,
-      maxPrice: filters.maxPrice,
-      sort: filters.sort,
-      page: filters.page,
-      size: filters.size,
-    })
-    items.value = res.items
-    total.value = res.total
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : '加载失败'
-  } finally {
-    loading.value = false
-  }
-}
-
-async function refresh() {
-  syncFromRoute()
-  await loadList()
-}
-
-function onSelectCategory(id: string) {
-  filters.categoryId = id
-  filters.page = 1
-  writeRoute(false)
-}
-
-function applyFilters() {
-  filters.page = 1
-  writeRoute(false)
-}
-
-function onPageChange(page: number) {
-  filters.page = page
-  writeRoute(false)
-}
-
-function goProduct(id: string) {
-  router.push(`/product/${id}`)
-}
-
-async function onAddCart(p: ProductSummary) {
-  const detail = demoProductDetails.find((x) => x.id === p.id)
-  const sku = detail?.skus.find((s) => s.onSale && s.stockHint > 0)
-  if (!sku) {
-    ElMessage.warning('暂无可加购规格')
-    return
-  }
-  try {
-    await cart.add(p.id, sku.id, 1)
-    ElMessage.success(`已加入购物车：${p.title}`)
-  } catch (e) {
-    ElMessage.error(e instanceof Error ? e.message : '加购失败')
-  }
-}
-
-onMounted(async () => {
-  await loadMeta()
-  await refresh()
+onMounted(() => {
+  void loadMeta()
 })
-
-watch(() => route.query, refresh)
+watchRoute(syncAndLoad)
+onUnmounted(cancel)
 </script>
 
 <template>
-  <div class="page-container category-page">
-    <el-breadcrumb separator="/" class="crumb">
-      <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>分类</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ activeCategoryName }}</el-breadcrumb-item>
-    </el-breadcrumb>
-
-    <header class="catalog-head">
-      <div>
-        <p class="typo-micro">商品分类</p>
-        <h1 class="typo-h1">{{ activeCategoryName }}</h1>
+  <div class="category-page">
+    <nav class="cat-nav" aria-label="商品分类">
+      <div class="wrap">
+        <button type="button" :class="{ active: !activeCategoryId }" :aria-current="!activeCategoryId ? 'page' : undefined" @click="apply({ categoryId: '', scene: '' })">
+          全部商品
+        </button>
+        <button
+          v-for="root in tree"
+          :key="root.id"
+          type="button"
+          :class="{ active: isRootActive(root.id) }"
+          :aria-current="isRootActive(root.id) ? 'page' : undefined"
+          @click="apply({ categoryId: root.id })"
+        >
+          {{ root.name }}
+        </button>
       </div>
-      <div class="catalog-count">
-        <strong>{{ total }}</strong>
-        <span class="typo-caption">件可售商品</span>
-      </div>
-    </header>
+    </nav>
 
-    <div class="layout">
-      <aside class="side">
-        <p class="typo-micro side__kicker">分类导航</p>
-        <h2 class="typo-h3">分类</h2>
-        <el-tree
-          :data="tree"
-          node-key="id"
-          :props="{ label: 'name', children: 'children' }"
-          highlight-current
-          default-expand-all
-          :current-node-key="filters.categoryId"
-          @node-click="(data: CategoryNode) => onSelectCategory(data.id)"
-        />
-        <el-button class="clear" text type="primary" @click="onSelectCategory('')">
-          清除分类
-        </el-button>
-      </aside>
-
-      <section class="main">
-        <div class="filters">
-          <el-select v-model="filters.brand" clearable placeholder="品牌" style="width: 140px">
-            <el-option v-for="b in brands" :key="b" :label="b" :value="b" />
-          </el-select>
-          <el-input-number
-            v-model="filters.minPrice"
-            :min="0"
-            :controls="false"
-            placeholder="最低价"
-          />
-          <span class="typo-caption">—</span>
-          <el-input-number
-            v-model="filters.maxPrice"
-            :min="0"
-            :controls="false"
-            placeholder="最高价"
-          />
-          <el-select v-model="filters.sort" style="width: 140px">
-            <el-option label="相关度" value="relevance" />
-            <el-option label="价格从低到高" value="price_asc" />
-            <el-option label="价格从高到低" value="price_desc" />
-          </el-select>
-          <el-button class="btn-brand" @click="applyFilters">应用筛选</el-button>
-        </div>
-
-        <p class="typo-caption result-meta">
-          {{ activeCategoryName }} · 共 {{ total }} 件可售商品
-        </p>
-
-        <PageLoading v-if="loading" />
-        <ErrorState v-else-if="error" :description="error" @retry="loadList" />
-        <EmptyState
-          v-else-if="!items.length"
-          title="该分类下暂无商品"
-          description="试试其他分类，或清除筛选条件。"
-          action-text="清除筛选"
-          @action="() => { filters.brand=''; filters.minPrice=undefined; filters.maxPrice=undefined; applyFilters() }"
-        />
-        <template v-else>
-          <div class="grid">
-            <ProductCard
-              v-for="item in items"
-              :key="item.id"
-              :product="item"
-              @click="goProduct(item.id)"
-              @add-cart="onAddCart(item)"
-            />
+    <section class="category-intro">
+      <div class="wrap">
+        <nav class="category-breadcrumb" aria-label="面包屑">
+          <RouterLink to="/">首页</RouterLink>
+          <span>/</span>
+          <RouterLink to="/category">分类</RouterLink>
+          <template v-if="categoryHit">
+            <span>/</span>
+            <strong>{{ categoryHit.node.name }}</strong>
+          </template>
+        </nav>
+        <div class="category-intro__row">
+          <div>
+            <h1>{{ heading }}</h1>
+            <p>{{ introCopy }}</p>
           </div>
-          <div class="pager">
-            <el-pagination
-              background
-              layout="prev, pager, next"
-              :total="total"
-              :page-size="filters.size"
-              :current-page="filters.page"
-              @current-change="onPageChange"
-            />
+          <span><strong>{{ total }}</strong> 件商品</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap category-content">
+      <div class="catalog-filters" aria-label="商品筛选">
+        <div v-if="subcategories.length" class="catalog-filter-row">
+          <strong>分类</strong>
+          <div class="chips">
+            <button
+              class="chip"
+              type="button"
+              :class="{ active: categoryHit?.parent ? activeCategoryId === categoryHit.parent.id : activeCategoryId === categoryHit?.node.id }"
+              @click="apply({ categoryId: categoryHit?.parent?.id || categoryHit?.node.id || '' })"
+            >
+              全部
+            </button>
+            <button
+              v-for="child in subcategories"
+              :key="child.id"
+              class="chip"
+              type="button"
+              :class="{ active: activeCategoryId === child.id }"
+              @click="apply({ categoryId: child.id })"
+            >
+              {{ child.name }}
+            </button>
+          </div>
+        </div>
+        <div class="catalog-filter-row">
+          <strong>品牌</strong>
+          <div class="chips">
+            <button class="chip" type="button" :class="{ active: !filters.brand }" @click="apply({ brand: '' })">全部</button>
+            <button
+              v-for="brand in brands"
+              :key="brand"
+              class="chip"
+              type="button"
+              :class="{ active: filters.brand === brand }"
+              @click="apply({ brand })"
+            >
+              {{ brand }}
+            </button>
+          </div>
+        </div>
+        <div class="catalog-filter-row">
+          <strong>价格</strong>
+          <div class="chips">
+            <button
+              v-for="range in PRICE_RANGES"
+              :key="range.id"
+              class="chip"
+              type="button"
+              :class="{ active: activeRange === range.id }"
+              @click="apply({
+                minPrice: 'minPrice' in range ? range.minPrice : undefined,
+                maxPrice: 'maxPrice' in range ? range.maxPrice : undefined,
+              })"
+            >
+              {{ range.label }}
+            </button>
+          </div>
+          <button
+            class="catalog-filter-reset"
+            type="button"
+            @click="apply({ brand: '', minPrice: undefined, maxPrice: undefined, sort: 'relevance' })"
+          >
+            重置
+          </button>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="catalog-sort" role="tablist" aria-label="排序">
+          <button
+            v-for="option in SORT_OPTIONS"
+            :key="option.key"
+            type="button"
+            :class="{ active: filters.sort === option.key }"
+            @click="apply({ sort: option.key })"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+        <div class="catalog-toolbar__right">
+          <span>共 {{ total }} 件可售商品</span>
+        </div>
+      </div>
+
+      <AsyncState
+        :status="state"
+        :error="error"
+        empty-title="没有找到匹配商品"
+        empty-description="调整筛选条件，或者让 AI 导购推荐相近商品。"
+        @retry="loadList"
+      >
+        <div class="catalog-grid">
+          <CatalogProductCard
+            v-for="item in items"
+            :key="item.id"
+            :product="item"
+            :adding="addingId === item.id"
+            @add-cart="addProduct(item)"
+          />
+        </div>
+        <AppPagination
+          v-if="total > UI.defaultPageSize"
+          class="catalog-pager"
+          :page="filters.page"
+          :page-size="UI.defaultPageSize"
+          :total="total"
+          @update:page="(page) => apply({ page })"
+        />
+        <template #empty>
+          <div class="catalog-empty__actions">
+            <button class="btn btn--ghost" type="button" @click="apply({ brand: '', minPrice: undefined, maxPrice: undefined, sort: 'relevance' })">
+              重置筛选
+            </button>
+            <RouterLink class="btn btn--primary" to="/assistant?mode=guide">问 AI 导购</RouterLink>
           </div>
         </template>
-      </section>
-    </div>
+      </AsyncState>
+    </section>
   </div>
 </template>
-
-<style scoped>
-.category-page {
-  padding: 18px 0 48px;
-}
-
-.crumb {
-  margin-bottom: 18px;
-}
-
-.catalog-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 22px;
-  padding: 18px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.catalog-head p,
-.catalog-head h1 {
-  margin: 0;
-}
-
-.catalog-head p {
-  margin-bottom: 5px;
-  color: var(--brand);
-}
-
-.catalog-count {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.catalog-count strong {
-  color: var(--brand);
-  font: 800 34px/1 var(--font-mono);
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 228px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.side {
-  position: sticky;
-  top: 96px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
-}
-
-.side h2 {
-  margin: 0 0 12px;
-}
-
-.side__kicker {
-  margin: 0 0 4px;
-  color: var(--ai);
-}
-
-.clear {
-  margin-top: 8px;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 12px;
-  padding: 14px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.result-meta {
-  margin: 0 0 16px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-.pager {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .side {
-    position: static;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .catalog-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .catalog-count strong {
-    font-size: 28px;
-  }
-
-  .filters :deep(.el-select),
-  .filters :deep(.el-input-number) {
-    width: calc(50% - 6px) !important;
-  }
-
-  .filters > .typo-caption {
-    display: none;
-  }
-
-  .filters :deep(.el-button) {
-    width: 100%;
-  }
-}
-</style>

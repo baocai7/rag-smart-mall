@@ -1,0 +1,49 @@
+import { ref } from 'vue'
+import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
+import { notify } from '@/app/notify'
+import { useCartStore } from '@/stores/cart'
+import type { ProductSummary } from '@/types/catalog'
+
+export function useAddToCart() {
+  const cart = useCartStore()
+  const addingId = ref<string | null>(null)
+
+  async function addProduct(product: ProductSummary, quantity = 1) {
+    addingId.value = product.id
+    try {
+      let skuId = product.defaultSkuId
+      if (!skuId) {
+        const detail = await fetchProductDetail(product.id)
+        skuId = detail?.skus.find((sku) => sku.onSale && sku.stockHint > 0)?.id
+      }
+      if (!skuId) {
+        notify.warning('暂无可加购规格，请进入详情选择')
+        return false
+      }
+      await cart.add(product.id, skuId, quantity)
+      notify.success(`已加入购物车：${product.title}`)
+      return true
+    } catch (error) {
+      notify.error(error instanceof Error ? error.message : '加购失败')
+      return false
+    } finally {
+      addingId.value = null
+    }
+  }
+
+  async function addSku(productId: string, skuId: string, quantity: number, title?: string) {
+    addingId.value = productId
+    try {
+      await cart.add(productId, skuId, quantity)
+      notify.success(title ? `已加入购物车：${title}` : '已加入购物车')
+      return true
+    } catch (error) {
+      notify.error(error instanceof Error ? error.message : '加购失败')
+      return false
+    } finally {
+      addingId.value = null
+    }
+  }
+
+  return { addingId, addProduct, addSku }
+}

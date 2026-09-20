@@ -22,6 +22,8 @@ export type ProductSummary = {
   onSale: boolean
   categoryId: string
   categoryName: string
+  subtitle?: string
+  defaultSkuId?: string
 }
 
 export type ProductDetail = ProductSummary & {

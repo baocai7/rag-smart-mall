@@ -126,7 +126,7 @@ export async function mockProductDetail(id: string): Promise<ProductDetail | nul
 
 export async function mockHomeRecommendations() {
   await delay()
-  const onSale = demoProductDetails.filter((p) => p.onSale)
+  const onSale = demoProducts.filter((p) => p.onSale)
   const channels = ['POPULAR', 'NEW', 'SCENE'] as const
   const reasons = ['近期热门商品', '本期新品推荐', '适合当前购物场景']
   return onSale.slice(0, 6).map((product, index) => ({

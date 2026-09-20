@@ -1,165 +1,114 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import type { FormInstance, FormRules } from 'element-plus'
-import { ElMessage } from 'element-plus'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AppButton from '@/components/common/AppButton.vue'
+import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
+import { ApiError } from '@/api/http/error'
+import { useFormSubmit } from '@/composables/useFormSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import { isSafeReturnUrl } from '@/utils/safe-url'
+import { normalizeLoginAccount } from '@/utils/account'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const cart = useCartStore()
-
-const formRef = ref<FormInstance>()
-const loading = ref(false)
+const { submitting, fieldErrors, formError, submit } = useFormSubmit()
+const summary = ref<HTMLElement | null>(null)
 const rateLimited = ref(false)
+const retryAfter = ref<number | null>(null)
 
 const form = reactive({
   account: '',
   password: '',
-  remember: false,
 })
 
-const rules: FormRules = {
-  account: [{ required: true, message: '请输入用户名或手机号', trigger: 'blur' }],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少 6 位', trigger: 'blur' },
-  ],
-}
-
-function safeReturnUrl(raw: unknown) {
-  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) {
-    return '/'
-  }
-  return raw
+function focusField(field: string) {
+  const el = document.getElementById(`login-${field}`)
+  el?.focus()
 }
 
 async function onSubmit() {
-  if (!formRef.value || rateLimited.value) return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-
-  loading.value = true
+  rateLimited.value = false
+  retryAfter.value = null
   try {
-    // Part 1: mock login — real JWT refresh lands with FE-FND-008
-    if (form.account === 'blocked') {
+    await submit(async () => {
+      await auth.login({
+        account: normalizeLoginAccount(form.account),
+        password: form.password,
+      })
+      await cart.mergeGuestIfNeeded()
+      const ret = route.query.returnUrl
+      await router.replace(isSafeReturnUrl(ret) ? String(ret) : '/')
+    })
+  } catch (caught) {
+    const error = caught instanceof ApiError ? caught : null
+    if (error?.status === 429) {
       rateLimited.value = true
-      ElMessage.warning('登录失败次数过多，请稍后再试')
-      return
+      retryAfter.value = error.retryAfterSeconds ?? 60
     }
-    auth.loginMock(form.account)
-    await cart.mergeGuestIfNeeded()
-    ElMessage.success('登录成功')
-    await router.replace(safeReturnUrl(route.query.returnUrl))
-  } finally {
-    loading.value = false
+    requestAnimationFrame(() => {
+      summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus()
+    })
   }
-}
-
-function goRegister() {
-  router.push({
-    path: '/register',
-    query: route.query.returnUrl ? { returnUrl: String(route.query.returnUrl) } : undefined,
-  })
 }
 </script>
 
 <template>
-  <div class="login-page">
-    <p class="typo-micro eyebrow">会员登录</p>
-    <h1 class="typo-h1">登录智购</h1>
-    <p class="typo-caption intro">登录后可合并购物车、下单，并查询实时库存与订单状态。</p>
+  <form class="login-form" novalidate @submit.prevent="onSubmit">
+    <div ref="summary">
+      <FormErrorSummary
+        v-if="formError"
+        :errors="Object.keys(fieldErrors).length ? fieldErrors : { form: formError }"
+        :title="rateLimited ? '登录已被限流' : '请修正以下问题后重试'"
+        @focus-field="focusField"
+      />
+    </div>
 
-    <el-alert
-      v-if="rateLimited"
-      type="warning"
-      :closable="false"
-      show-icon
-      title="已触发限流，请稍后重试（演示账号 blocked 可复现）"
-      class="login-page__alert"
-    />
+    <div class="field" :class="{ 'has-error': fieldErrors.account }">
+      <label for="login-account">手机号 / 用户名</label>
+      <input
+        id="login-account"
+        v-model="form.account"
+        autocomplete="username"
+        required
+        placeholder="请输入手机号或用户名"
+      />
+      <p v-if="fieldErrors.account" class="error-msg">{{ fieldErrors.account }}</p>
+    </div>
 
-    <el-form
-      ref="formRef"
-      :model="form"
-      :rules="rules"
-      label-position="top"
-      size="large"
-      @submit.prevent
-    >
-      <el-form-item label="账号" prop="account">
-        <el-input
-          v-model="form.account"
-          placeholder="用户名 / 手机号"
-          clearable
-          autocomplete="username"
-        />
-      </el-form-item>
-      <el-form-item label="密码" prop="password">
-        <el-input
-          v-model="form.password"
-          type="password"
-          placeholder="请输入密码"
-          show-password
-          autocomplete="current-password"
-          @keyup.enter="onSubmit"
-        />
-      </el-form-item>
-      <div class="login-page__row">
-        <el-checkbox v-model="form.remember">记住我</el-checkbox>
-        <el-button text disabled type="info">忘记密码（占位）</el-button>
-      </div>
-      <el-button
-        class="btn-brand login-page__submit"
-        :loading="loading"
-        :disabled="rateLimited"
-        @click="onSubmit"
-      >
-        登录
-      </el-button>
-    </el-form>
+    <div class="field" :class="{ 'has-error': fieldErrors.password }">
+      <label for="login-password">密码</label>
+      <input
+        id="login-password"
+        v-model="form.password"
+        type="password"
+        minlength="6"
+        autocomplete="current-password"
+        required
+        placeholder="请输入密码"
+      />
+      <p v-if="fieldErrors.password" class="error-msg">{{ fieldErrors.password }}</p>
+    </div>
 
-    <p class="login-page__foot typo-caption">
-      还没有账号？
-      <el-button text type="primary" @click="goRegister">去注册</el-button>
+    <p v-if="rateLimited" class="field-error">
+      请{{ retryAfter ? ` ${retryAfter} 秒后` : '稍后' }}再试。
     </p>
+
+    <AppButton class="btn--block" type="submit" size="large" :loading="submitting" :disabled="rateLimited">
+      登 录
+    </AppButton>
+  </form>
+
+  <div class="auth-actions">
+    <RouterLink :to="{ path: '/register', query: route.query.returnUrl ? { returnUrl: String(route.query.returnUrl) } : undefined }">
+      注册新账号
+    </RouterLink>
+    <span class="caption">忘记密码暂未开放</span>
+  </div>
+
+  <div class="notice notice--info" style="margin-top: 22px">
+    演示账号：13800000001 / 任意 6 位以上密码。登录接口有限流保护，access token 只留在内存。
   </div>
 </template>
-
-<style scoped>
-.login-page .eyebrow {
-  margin: 0 0 8px;
-  color: var(--ai);
-}
-
-.login-page h1 {
-  margin: 0 0 8px;
-}
-
-.intro {
-  margin: 0 0 24px;
-}
-
-.login-page__alert {
-  margin-bottom: 16px;
-}
-
-.login-page__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.login-page__submit {
-  width: 100%;
-  height: var(--control-h);
-}
-
-.login-page__foot {
-  margin: 20px 0 0;
-  text-align: center;
-}
-</style>

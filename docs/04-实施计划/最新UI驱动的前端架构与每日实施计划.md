@@ -8,7 +8,7 @@
 > 需求基线：`/Users/ahs/Documents/毕设/docs/01-任务与开题/毕业设计任务说明书.md`  
 > 后端/数据库基线：`/Users/ahs/Documents/毕设/docs/04-实施计划/最新UI驱动的后端数据库审查与每日实施计划.md`  
 > 计划周期：16 周、80 个工作日；不启动旧项目服务  
-> 实现状态（2026-09-20）：Day 06–10 工程底座与 C 端壳已在 `mall-web` 落地；页面矩阵中「已落地」的旧 Vue 页已从主路由卸出，改为框架画布。健康检查已接到运行中的 `smart-mall-app`；业务联调仍受后端 `/api/v1` 未放行阻断。操作见 `docs/05-评审与报告/前端操作指南.md`。
+> 实现状态（2026-09-20）：Day 06–10 工程底座已落地。A01/A02/C01–C05/C13/C14 已按原型填页并走领域 API（开发期 MSW）。C06–C11、C15 仍是框架画布。业务联调仍受后端 `/api/v1` 未放行阻断。操作见 `docs/05-评审与报告/前端操作指南.md`。
 
 ## 1. 文档目的与执行口径
 
@@ -175,22 +175,22 @@ mall-web/src/
 
 | ID | 原型 | Vue 路由/组件 | 后端事实/API | 优先级 | 当前状态 | 计划 |
 |---|---|---|---|---|---|---|
-| A01 | `login.html` | `/login` → `LoginPage` | auth login/refresh | P0 | 已落地，仍有 mock 登录 | Day 12–15 替换真实认证 |
-| A02 | `register.html` | `/register` → `RegisterPage` | auth register | P0 | 已落地，仍有 mock 登录 | Day 11–15 |
-| C01 | `index.html` | `/` → `HomePage` | home recommendations/catalog | P0 | 已落地，商品数据仍有 mock | Day 20 |
-| C02 | `category.html` | `/category` → `CategoryPage` | categories/products/search | P0 | 已落地，需真实筛选 | Day 34–35 |
-| C03 | `search.html` | `/search` → `SearchPage` | hybrid search | P0 | 已落地，需 ES 联调 | Day 34–35 |
-| C04 | `product.html` | `/product/:id` → `ProductDetailPage` | product/SKU/media/stock | P0 | 已落地，需真实详情 | Day 20 |
-| C05 | `cart.html` | `/cart` → `CartPage` | cart lines/selection | P0 | 已落地，使用 commerce mock | Day 21–25 |
-| C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 已落地，使用 mock 订单 | Day 23–25 |
-| C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 已落地，仍调用 mockPay | Day 26–27 |
-| C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 已落地，需 owner API | Day 25 |
-| C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 已落地，MCP 区块待 P1 | Day 25、58 |
-| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 已落地，换货需 DB-02 | Day 61–65 视容量 |
-| C11 | `assistant.html` | `/assistant` → `AssistantPage` | session/chat/stream | P0 | 已落地，默认 Mock SSE | Day 48–50 |
+| A01 | `login.html` | `/login` → `LoginPage` | auth login/refresh | P0 | 已按原型填页，开发期 MSW | Day 12–15 替换真实认证 |
+| A02 | `register.html` | `/register` → `RegisterPage` | auth register | P0 | 已按原型填页，开发期 MSW | Day 11–15 |
+| C01 | `index.html` | `/` → `HomePage` | home recommendations/catalog | P0 | 已按原型填页，推荐走领域 API | Day 20 |
+| C02 | `category.html` | `/category` → `CategoryPage` | categories/products/search | P0 | 已按原型填页，URL 筛选 + MSW | Day 34–35 |
+| C03 | `search.html` | `/search` → `SearchPage` | hybrid search | P0 | 已按原型填页，无结果/ES 降级可演示 | Day 34–35 |
+| C04 | `product.html` | `/product/:id` → `ProductDetailPage` | product/SKU/media/stock | P0 | 已按原型填页，下架 404，加购走购物车 API | Day 20 |
+| C05 | `cart.html` | `/cart` → `CartPage` | cart lines/selection | P0 | 已按原型填页，失效项隔离，金额为展示估算 | Day 21–25 |
+| C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 主路径仍为画布 | Day 23–25 |
+| C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 主路径仍为画布 | Day 26–27 |
+| C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 主路径仍为画布 | Day 25 |
+| C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 主路径仍为画布 | Day 25、58 |
+| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 主路径仍为画布 | Day 61–65 视容量 |
+| C11 | `assistant.html` | `/assistant` → `AssistantPage` | session/chat/stream | P0 | 主路径仍为画布 | Day 48–50 |
 | C12 | 商品详情 AI 抽屉 | `AssistantDrawer` | product context + SSE | P0 | 组件存在 | Day 49–50 |
-| C13 | `account.html` | `/account` → `AccountPage` | account aggregate | P0 | 已落地，资产项需 P2 隔离 | Day 15、25 |
-| C14 | `addresses.html` | `/account/addresses` → `AddressPage` | address owner CRUD | P0 | 已落地，需真实 API | Day 15 |
+| C13 | `account.html` | `/account` → `AccountPage` | account aggregate | P0 | 已按原型填页，P2 资产占位 | Day 15、25 |
+| C14 | `addresses.html` | `/account/addresses` → `AddressPage` | address owner CRUD | P0 | 已按原型填页，开发期 MSW | Day 15 |
 | C15 | `sessions.html` | 待建 `/account/sessions` | sessions/messages | P1 | 缺少路由/页面 | Day 51 或 Day 65 后 |
 | C16 | `privacy.html` | 待建 `/account/privacy` | consent/privacy job | P2 | 缺少路由/页面 | Day 76 后，仅有表和 API 才开放 |
 

@@ -14,7 +14,7 @@ describe('readCsrfToken', () => {
 
 describe('formatYuan', () => {
   it('formats display strings only', () => {
-    expect(formatYuan('1099.5')).toBe('¥1099.50')
+    expect(formatYuan('1099.5')).toBe('¥1,099.50')
     expect(formatYuan('not-a-number')).toBe('¥—')
   })
 })

@@ -19,6 +19,7 @@ declare module 'vue' {
     AssistantDrawer: typeof import('./components/ai/AssistantDrawer.vue')['default']
     AssistantStatusBar: typeof import('./components/ai/AssistantStatusBar.vue')['default']
     AsyncState: typeof import('./components/common/AsyncState.vue')['default']
+    CatalogProductCard: typeof import('./components/commerce/CatalogProductCard.vue')['default']
     CitationList: typeof import('./components/ai/CitationList.vue')['default']
     ConfirmActionDialog: typeof import('./components/common/ConfirmActionDialog.vue')['default']
     DegradedBanner: typeof import('./components/common/DegradedBanner.vue')['default']

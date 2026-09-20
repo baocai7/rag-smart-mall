@@ -12,6 +12,8 @@ defineProps<{
   error?: ApiError | null
   emptyTitle?: string
   emptyDescription?: string
+  emptyIllustration?: string
+  emptyIllustrationAlt?: string
 }>()
 
 const emit = defineEmits<{
@@ -55,6 +57,8 @@ const emit = defineEmits<{
       v-else-if="status === 'empty'"
       :title="emptyTitle"
       :description="emptyDescription"
+      :illustration="emptyIllustration"
+      :illustration-alt="emptyIllustrationAlt"
       @action="emit('retry')"
     >
       <slot name="empty" />

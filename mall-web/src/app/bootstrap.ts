@@ -13,6 +13,7 @@ import App from '@/App.vue'
 import router from '@/router'
 import '@/assets/styles/base.css'
 import '@/assets/styles/prototype-chrome.css'
+import '@/assets/styles/c-end-pages.css'
 
 export async function bootstrap() {
   document.title = runtimeConfig.VITE_APP_TITLE

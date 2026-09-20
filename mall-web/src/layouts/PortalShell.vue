@@ -6,10 +6,14 @@ import PortalFooter from '@/components/layout/PortalFooter.vue'
 
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
+const isCommerceSurface = computed(() => {
+  const path = route.path
+  return path === '/' || path === '/category' || path === '/search' || path === '/cart' || path.startsWith('/product/')
+})
 </script>
 
 <template>
-  <div class="portal-shell" :class="{ 'home-page': isHome }">
+  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface }">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <PortalHeader />
     <div v-if="isHome" class="store-promo">
@@ -30,7 +34,7 @@ const isHome = computed(() => route.path === '/')
   background: #fff;
 }
 
-.portal-shell:not(.home-page) {
+.portal-shell:not(.home-page):not(.commerce-page) {
   background: #f5f5f7;
 }
 

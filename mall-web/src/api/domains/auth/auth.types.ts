@@ -7,6 +7,7 @@ export type LoginRequest = {
 
 export type RegisterRequest = {
   username: string
+  phone: string
   password: string
   agree: boolean
 }
