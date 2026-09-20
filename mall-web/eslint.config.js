@@ -54,6 +54,7 @@ export default tseslint.config(
       'src/modules/catalog/**/*.{ts,vue}',
       'src/modules/account/**/*.{ts,vue}',
       'src/modules/cart/CartPage.vue',
+      'src/modules/cart/CheckoutPage.vue',
       'src/modules/common/FrameworkCanvas.vue',
     ],
     rules: {

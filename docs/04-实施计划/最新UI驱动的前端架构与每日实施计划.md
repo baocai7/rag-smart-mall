@@ -8,7 +8,7 @@
 > 需求基线：`/Users/ahs/Documents/毕设/docs/01-任务与开题/毕业设计任务说明书.md`  
 > 后端/数据库基线：`/Users/ahs/Documents/毕设/docs/04-实施计划/最新UI驱动的后端数据库审查与每日实施计划.md`  
 > 计划周期：16 周、80 个工作日；不启动旧项目服务  
-> 实现状态（2026-09-20）：Day 06–10 工程底座已落地。A01/A02/C01–C05/C13/C14 已按原型填页并走领域 API（开发期 MSW）。C06–C11、C15 仍是框架画布。业务联调仍受后端 `/api/v1` 未放行阻断。操作见 `docs/05-评审与报告/前端操作指南.md`。
+> 实现状态（2026-09-20）：Day 06–10 工程底座已落地。A01/A02/C01–C06/C13/C14 已按原型填页并走领域 API（开发期 MSW）。C07–C11、C15 仍是框架画布。业务联调仍受后端 `/api/v1` 未放行阻断。操作见 `docs/05-评审与报告/前端操作指南.md`。
 
 ## 1. 文档目的与执行口径
 
@@ -182,7 +182,7 @@ mall-web/src/
 | C03 | `search.html` | `/search` → `SearchPage` | hybrid search | P0 | 已按原型填页，无结果/ES 降级可演示 | Day 34–35 |
 | C04 | `product.html` | `/product/:id` → `ProductDetailPage` | product/SKU/media/stock | P0 | 已按原型填页，下架 404，加购走购物车 API | Day 20 |
 | C05 | `cart.html` | `/cart` → `CartPage` | cart lines/selection | P0 | 已按原型填页，失效项隔离，金额为展示估算 | Day 21–25 |
-| C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 主路径仍为画布 | Day 23–25 |
+| C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 已按原型填页，金额来自服务端预览，提交后不自动支付 | Day 23–25 |
 | C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 主路径仍为画布 | Day 26–27 |
 | C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 主路径仍为画布 | Day 25 |
 | C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 主路径仍为画布 | Day 25、58 |

@@ -8,7 +8,14 @@ const route = useRoute()
 const isHome = computed(() => route.path === '/')
 const isCommerceSurface = computed(() => {
   const path = route.path
-  return path === '/' || path === '/category' || path === '/search' || path === '/cart' || path.startsWith('/product/')
+  return (
+    path === '/' ||
+    path === '/category' ||
+    path === '/search' ||
+    path === '/cart' ||
+    path === '/checkout' ||
+    path.startsWith('/product/')
+  )
 })
 </script>
 

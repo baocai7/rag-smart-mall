@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import PageLoading from '@/components/common/PageLoading.vue'
+import { RouterLink, useRouter } from 'vue-router'
 import ErrorState from '@/components/common/ErrorState.vue'
-import { addressApi, orderApi, type Address, type CheckoutPreview } from '@/api/commerce'
+import PageLoading from '@/components/common/PageLoading.vue'
+import { listAddresses } from '@/api/domains/account/account.api'
+import { createOrder, previewCheckout } from '@/api/domains/order/order.api'
+import { ApiError } from '@/api/http/error'
+import { notify } from '@/app/notify'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import type { Address, CheckoutPreview } from '@/types/commerce'
+import { maskPhone } from '@/utils/account'
+import { createIdempotencyKey } from '@/utils/idempotency'
 import { formatYuan } from '@/utils/money'
 import addressEmptyIllustration from '@/assets/illustrations/ill-address-empty.svg'
 import checkoutExpiredIllustration from '@/assets/illustrations/ill-checkout-expired.svg'
@@ -22,326 +27,212 @@ const addressId = ref('')
 const remark = ref('')
 const preview = ref<CheckoutPreview | null>(null)
 const previewExpired = ref(false)
+const loadError = ref('')
+const traceId = ref<string | undefined>()
 const idempotencyKey = ref('')
 
-const selectedAddress = computed(() => addresses.value.find((a) => a.id === addressId.value))
+const selectedAddress = computed(() => addresses.value.find((item) => item.id === addressId.value))
+const discountAmount = computed(() => {
+  if (!preview.value) return '0.00'
+  const goods = Number(preview.value.goodsAmount)
+  const freight = Number(preview.value.freightAmount)
+  const pay = Number(preview.value.payAmount)
+  const discount = goods + freight - pay
+  return Number.isFinite(discount) && discount > 0 ? discount.toFixed(2) : '0.00'
+})
 
-onMounted(async () => {
-  if (!auth.user?.id) {
-    router.replace({ path: '/login', query: { returnUrl: '/checkout' } })
+function asApiError(caught: unknown) {
+  return caught instanceof ApiError ? caught : null
+}
+
+async function load() {
+  if (!auth.isLoggedIn) {
+    await router.replace({ path: '/login', query: { returnUrl: '/checkout' } })
     return
   }
-  idempotencyKey.value = `idem_${auth.user.id}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+  loading.value = true
+  previewExpired.value = false
+  loadError.value = ''
+  traceId.value = undefined
+  preview.value = null
+  idempotencyKey.value = createIdempotencyKey()
   try {
-    addresses.value = await addressApi.list(auth.user.id)
-    addressId.value = addresses.value.find((a) => a.isDefault)?.id || addresses.value[0]?.id || ''
-    preview.value = await orderApi.preview(auth.user.id)
-    if (preview.value.invalidLines.length) {
-      await ElMessageBox.alert(
-        preview.value.invalidLines.map((i) => i.message).join('\n'),
-        '部分商品不可结算',
-        { type: 'error' },
-      )
-      router.replace('/cart')
+    addresses.value = await listAddresses()
+    addressId.value = addresses.value.find((item) => item.isDefault)?.id || addresses.value[0]?.id || ''
+    const next = await previewCheckout()
+    if (next.invalidLines.length) {
+      notify.error(next.invalidLines.map((item) => item.message).join('；'))
+      await router.replace('/cart')
       return
     }
-    if (!preview.value.items.length) {
-      ElMessage.warning('没有可结算商品')
-      router.replace('/cart')
+    if (!next.items.length) {
+      notify.warning('没有可结算商品')
+      await router.replace('/cart')
+      return
     }
-  } catch (e) {
+    preview.value = next
+  } catch (caught) {
+    const error = asApiError(caught)
     previewExpired.value = true
-    ElMessage.error(e instanceof Error ? e.message : '结算预览失败')
+    loadError.value = error?.message || (caught instanceof Error ? caught.message : '结算预览失败')
+    traceId.value = error?.traceId
   } finally {
     loading.value = false
   }
-})
+}
 
 async function submit() {
-  if (!auth.user?.id || !preview.value) return
+  if (!preview.value || submitting.value) return
   if (!addressId.value) {
-    ElMessage.warning('请选择收货地址')
+    notify.warning('请选择收货地址')
     return
   }
   submitting.value = true
   try {
-    const order = await orderApi.create(auth.user.id, {
+    const order = await createOrder({
       previewToken: preview.value.previewToken,
       addressId: addressId.value,
-      remark: remark.value,
+      remark: remark.value.trim() || undefined,
       idempotencyKey: idempotencyKey.value,
     })
     await cart.load()
-    // Auto mock-pay for demo continuity; result page can also replay
-    try {
-      await orderApi.mockPay(auth.user.id, order.id, true)
-    } catch {
-      // stay pending if pay fails
+    await router.replace({ path: `/pay-result/${order.id}`, query: { from: 'checkout' } })
+  } catch (caught) {
+    const error = asApiError(caught)
+    const message = error?.message || (caught instanceof Error ? caught.message : '下单失败')
+    notify.error(message)
+    if (error?.status === 409 || /过期|失效/.test(message)) {
+      previewExpired.value = true
+      loadError.value = message
+      traceId.value = error?.traceId
+      preview.value = null
     }
-    router.replace({ path: `/pay-result/${order.id}`, query: { from: 'checkout' } })
-  } catch (e) {
-    ElMessage.error(e instanceof Error ? e.message : '下单失败')
   } finally {
     submitting.value = false
   }
 }
+
+onMounted(() => {
+  void load()
+})
 </script>
 
 <template>
-  <div class="page-container checkout-page">
-    <p class="typo-caption eyebrow">确认订单</p>
-    <h1 class="typo-h1">确认订单</h1>
-
-    <PageLoading v-if="loading" text="正在服务端重算结算金额…" />
-
-    <ErrorState
-      v-else-if="previewExpired"
-      title="结算信息需要刷新"
-      description="结算预览已过期或暂时不可用，请重新获取最新的商品与金额。"
-      retry-text="重新获取"
-      :illustration="checkoutExpiredIllustration"
-      illustration-alt="订单摘要与刷新时钟"
-      @retry="router.go(0)"
-    />
-
-    <div v-else-if="preview" class="layout">
-      <div class="left">
-        <section class="panel">
-          <div class="panel__head">
-            <h2 class="typo-h3">收货地址</h2>
-            <el-button text type="primary" @click="router.push('/account/addresses')">
-              管理地址
-            </el-button>
-          </div>
-          <div v-if="!addresses.length" class="address-empty">
-            <img :src="addressEmptyIllustration" alt="地址卡片和定位标记" loading="lazy" />
-            <div>
-              <strong>还没有收货地址</strong>
-              <p class="typo-caption">新增地址后才能提交订单。</p>
-            </div>
-          </div>
-          <button
-            v-for="addr in addresses"
-            :key="addr.id"
-            type="button"
-            class="addr"
-            :class="{ active: addr.id === addressId }"
-            @click="addressId = addr.id"
-          >
-            <strong>{{ addr.receiver }} {{ addr.phone }}</strong>
-            <span class="typo-caption">
-              {{ addr.province }}{{ addr.city }}{{ addr.district }} {{ addr.detail }}
-            </span>
-            <span v-if="addr.isDefault" class="status-tag status-tag--success">默认</span>
-          </button>
-        </section>
-
-        <section class="panel">
-          <h2 class="typo-h3">商品清单（快照）</h2>
-          <div v-for="item in preview.items" :key="item.skuId" class="item">
-            <img :src="item.cover" :alt="item.title" />
-            <div>
-              <strong>{{ item.title }}</strong>
-              <p class="typo-caption">{{ item.specsText }} × {{ item.quantity }}</p>
-            </div>
-            <span class="mono">{{ formatYuan(item.amount) }}</span>
-          </div>
-        </section>
-
-        <section class="panel">
-          <h2 class="typo-h3">备注</h2>
-          <el-input v-model="remark" type="textarea" :rows="2" maxlength="100" show-word-limit />
-        </section>
+  <div class="checkout-page">
+    <div class="wrap">
+      <div class="checkout-head">
+        <p class="micro">确认订单</p>
+        <h1>核对信息并提交</h1>
       </div>
 
-      <aside class="right panel sticky">
-        <h2 class="typo-h3">金额明细</h2>
-        <div class="row"><span>商品金额</span><span>{{ formatYuan(preview.goodsAmount) }}</span></div>
-        <div class="row"><span>运费</span><span>{{ formatYuan(preview.freightAmount) }}</span></div>
-        <div class="row total">
-          <span>应付</span><strong>{{ formatYuan(preview.payAmount) }}</strong>
+      <PageLoading v-if="loading" text="正在服务端重算结算金额…" />
+
+      <ErrorState
+        v-else-if="previewExpired"
+        title="结算信息需要刷新"
+        :description="loadError || '结算预览已过期或暂时不可用，请重新获取最新的商品与金额。'"
+        retry-text="重新获取"
+        :illustration="checkoutExpiredIllustration"
+        illustration-alt="订单摘要与刷新时钟"
+        :trace-id="traceId"
+        @retry="load"
+      >
+        <RouterLink class="btn btn--ghost" to="/cart">返回购物车</RouterLink>
+      </ErrorState>
+
+      <div v-else-if="preview" class="checkout-layout">
+        <div class="checkout-main">
+          <section class="checkout-panel" aria-labelledby="checkoutAddressTitle">
+            <h2 id="checkoutAddressTitle">收货地址</h2>
+            <div v-if="!addresses.length" class="checkout-address-empty">
+              <img :src="addressEmptyIllustration" alt="" width="160" height="107" />
+              <div>
+                <strong>还没有收货地址</strong>
+                <p>新增地址后才能提交订单。</p>
+                <RouterLink class="btn btn--text btn--sm" to="/account/addresses">＋ 使用新地址</RouterLink>
+              </div>
+            </div>
+            <div v-else class="checkout-addr-grid" role="radiogroup" aria-labelledby="checkoutAddressTitle">
+              <label
+                v-for="addr in addresses"
+                :key="addr.id"
+                class="checkout-addr"
+                :class="{ 'is-selected': addr.id === addressId }"
+              >
+                <input v-model="addressId" type="radio" name="checkout-address" :value="addr.id" />
+                <div class="checkout-addr__row">
+                  <strong>{{ addr.receiver }} {{ maskPhone(addr.phone) }}</strong>
+                  <span v-if="addr.isDefault" class="tag tag--green">默认</span>
+                </div>
+                <p>{{ addr.province }} {{ addr.city }} {{ addr.district }} {{ addr.detail }}</p>
+              </label>
+            </div>
+            <RouterLink v-if="addresses.length" class="btn btn--text btn--sm checkout-new-addr" to="/account/addresses">
+              ＋ 使用新地址
+            </RouterLink>
+          </section>
+
+          <section class="checkout-panel" aria-labelledby="checkoutItemsTitle">
+            <h2 id="checkoutItemsTitle">商品清单（服务端已重算价格与库存）</h2>
+            <article v-for="item in preview.items" :key="item.skuId" class="checkout-item">
+              <img :src="item.cover" :alt="item.title" width="60" height="60" />
+              <div>
+                <strong>{{ item.title }}</strong>
+                <p>{{ item.specsText }} × {{ item.quantity }}</p>
+              </div>
+              <span>{{ formatYuan(item.amount) }}</span>
+            </article>
+          </section>
+
+          <section class="checkout-panel" aria-labelledby="checkoutRemarkTitle">
+            <h2 id="checkoutRemarkTitle">订单备注（选填）</h2>
+            <div class="field" style="margin: 0">
+              <input
+                id="checkout-remark"
+                v-model="remark"
+                maxlength="100"
+                aria-label="订单备注"
+                placeholder="如：放驿站 / 工作日白天配送"
+              />
+            </div>
+          </section>
         </div>
-        <p class="typo-caption">
-          收货：{{ selectedAddress ? `${selectedAddress.receiver} ${selectedAddress.phone}` : '未选择' }}
-        </p>
-        <el-button
-          class="btn-action"
-          type="warning"
-          size="large"
-          style="width: 100%"
-          :loading="submitting"
-          :disabled="!addressId"
-          @click="submit"
-        >
-          提交订单并模拟支付
-        </el-button>
-        <el-button text style="width: 100%" @click="router.push('/cart')">返回购物车</el-button>
-      </aside>
+
+        <aside class="checkout-panel checkout-summary" aria-labelledby="checkoutAmountTitle">
+          <h2 id="checkoutAmountTitle">金额明细</h2>
+          <div class="checkout-amount">
+            <span>商品金额</span>
+            <span>{{ formatYuan(preview.goodsAmount) }}</span>
+          </div>
+          <div class="checkout-amount">
+            <span>运费</span>
+            <span>{{ formatYuan(preview.freightAmount) }}</span>
+          </div>
+          <div class="checkout-amount checkout-amount--discount">
+            <span>优惠</span>
+            <span>{{ Number(discountAmount) > 0 ? `-${formatYuan(discountAmount)}` : formatYuan('0.00') }}</span>
+          </div>
+          <div class="checkout-amount checkout-amount--total">
+            <span>应付合计</span>
+            <b>{{ formatYuan(preview.payAmount) }}</b>
+          </div>
+          <p class="notice notice--info">
+            提交后请在 30 分钟内完成支付，超时订单自动取消并释放库存。本订单提交具备幂等保护，重复点击不会生成重复订单。
+          </p>
+          <p v-if="selectedAddress" class="checkout-summary__ship">
+            收货：{{ selectedAddress.receiver }} {{ maskPhone(selectedAddress.phone) }}
+          </p>
+          <button
+            class="btn btn--cta btn--lg checkout-submit"
+            type="button"
+            :disabled="submitting || !addressId"
+            :aria-busy="submitting"
+            @click="submit"
+          >
+            {{ submitting ? '正在创建订单…' : '提交订单' }}
+          </button>
+        </aside>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.checkout-page {
-  padding: 18px 0 56px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--brand);
-  font-weight: 600;
-  font-family: var(--font-mono);
-}
-
-h1 {
-  margin: 0 0 20px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 20px;
-  align-items: start;
-}
-
-.panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
-}
-
-.panel__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.address-empty {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0 4px;
-}
-
-.address-empty img {
-  width: 112px;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  border-radius: 10px;
-}
-
-.address-empty strong,
-.address-empty p {
-  margin: 0;
-}
-
-.address-empty p {
-  margin-top: 4px;
-}
-
-@media (max-width: 520px) {
-  .address-empty {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-.panel h2 {
-  margin: 0 0 12px;
-}
-
-.addr {
-  width: 100%;
-  text-align: left;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 12px;
-  background: #fff;
-  margin-bottom: 10px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  position: relative;
-}
-
-.addr.active {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 2px var(--brand);
-  background: var(--brand-soft);
-}
-
-.addr .status-tag {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 56px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--border-light);
-}
-
-.item:first-of-type {
-  border-top: 0;
-}
-
-.item img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-.item p {
-  margin: 4px 0 0;
-}
-
-.mono {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.sticky {
-  position: sticky;
-  top: 80px;
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  color: var(--ink-secondary);
-}
-
-.total {
-  margin: 16px 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  color: var(--ink);
-}
-
-.total strong {
-  font-size: 22px;
-  color: var(--action);
-  font-family: var(--font-mono);
-}
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .sticky {
-    position: static;
-  }
-}
-</style>

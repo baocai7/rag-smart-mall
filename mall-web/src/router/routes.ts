@@ -79,7 +79,7 @@ export const portalRoutes: RouteRecordRaw[] = [
       {
         path: 'checkout',
         name: RouteName.Checkout,
-        component: FrameworkCanvas,
+        component: () => import('@/modules/cart/CheckoutPage.vue'),
         meta: { title: '结算 · 智购', pageId: 'C06', pageTitle: '结算', prototypeFile: 'checkout.html', requiresAuth: true },
       },
       {

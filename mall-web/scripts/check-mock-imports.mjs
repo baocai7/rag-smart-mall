@@ -28,6 +28,7 @@ const blocked = [
   'modules/catalog',
   'modules/account',
   'modules/cart/CartPage.vue',
+  'modules/cart/CheckoutPage.vue',
   'modules/common/FrameworkCanvas.vue',
   'stores/auth.ts',
   'stores/cart.ts',
