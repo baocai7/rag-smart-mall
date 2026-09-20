@@ -70,7 +70,7 @@ class FlywayMigrationIT {
             assertThat(queryInt(statement,
                     "SELECT COUNT(*) FROM information_schema.columns "
                             + "WHERE table_schema = DATABASE() "
-                            + "AND table_name = 'ai_retrieval_hit' "
+                            + "AND table_name = 'mall_search_log' "
                             + "AND column_name = 'result_snapshot_json'"))
                     .isEqualTo(1);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_type")).isEqualTo(67);

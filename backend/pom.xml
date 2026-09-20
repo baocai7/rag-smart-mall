@@ -31,7 +31,7 @@
         <minio.version>8.5.17</minio.version>
         <resilience4j.version>2.3.0</resilience4j.version>
         <springdoc.version>2.8.8</springdoc.version>
-        <testcontainers.version>1.20.6</testcontainers.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
         <archunit.version>1.4.1</archunit.version>
         <maven-enforcer.version>3.5.0</maven-enforcer.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
