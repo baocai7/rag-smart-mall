@@ -1,0 +1,377 @@
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
+import apiClient from '../api/apiClient';
+import type { ApiResponse } from '../api/apiClient';
+
+export interface ErrorHandlerOptions {
+  showMessage?: boolean;
+  showNotification?: boolean;
+  logError?: boolean;
+}
+
+export interface HandlerMessageOptions {
+  duration?: number;
+  showNotification?: boolean;
+}
+
+export interface ConfirmDialogOptions {
+  confirmButtonText?: string;
+  cancelButtonText?: string;
+  type?: 'success' | 'info' | 'warning' | 'error';
+}
+
+export interface PromptDialogOptions extends ConfirmDialogOptions {
+  inputPattern?: RegExp | null;
+  inputErrorMessage?: string;
+  inputType?: string;
+  inputPlaceholder?: string;
+}
+
+// 用于安全读取 axios 错误对象上的字段（保持与原 JS 实现一致的读取语义）
+interface ApiErrorShape {
+  response?: { status: number; data?: { message?: string } };
+  request?: unknown;
+  message?: string;
+}
+
+interface ValidationErrorItem {
+  field?: string;
+  message?: string;
+}
+
+type MessageType = 'success' | 'info' | 'warning' | 'error';
+
+class ErrorHandler {
+  private errorCodes: Record<number, string> = {
+    400: '请求参数错误',
+    401: '未授权，请重新登录',
+    403: '拒绝访问',
+    404: '请求资源不存在',
+    405: '请求方法不允许',
+    408: '请求超时',
+    409: '资源冲突',
+    422: '数据验证失败',
+    429: '请求过于频繁',
+    500: '服务器内部错误',
+    502: '网关错误',
+    503: '服务不可用',
+    504: '网关超时'
+  };
+  private refreshTokenPromise: Promise<ApiResponse<{ token: string }>> | null = null;
+  private tokenRefreshThreshold = 300; // Token过期前5分钟自动刷新
+
+  // 解析JWT Token获取过期时间
+  parseTokenExpiration(token: string): number | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) return null;
+      // JWT使用Base64URL编码，需要转换为标准Base64
+      const base64Payload = payload
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+      // 处理可能缺失的填充字符
+      const paddedPayload = base64Payload.padEnd(base64Payload.length + (4 - base64Payload.length % 4) % 4, '=');
+      const decoded = JSON.parse(atob(paddedPayload)) as { exp: number };
+      return decoded.exp * 1000; // 返回毫秒时间戳
+    } catch (error) {
+      console.error('解析Token失败:', error);
+      return null;
+    }
+  }
+
+  // 检查Token是否即将过期（剩余时间少于阈值）
+  isTokenExpiringSoon(token: string): boolean {
+    const expTime = this.parseTokenExpiration(token);
+    if (!expTime) return false;
+    const now = Date.now();
+    return (expTime - now) < (this.tokenRefreshThreshold * 1000);
+  }
+
+  // 获取Token剩余时间（秒）
+  getTokenRemainingTime(token: string): number {
+    const expTime = this.parseTokenExpiration(token);
+    if (!expTime) return 0;
+    return Math.max(0, Math.floor((expTime - Date.now()) / 1000));
+  }
+
+  // 自动刷新Token
+  async autoRefreshToken(): Promise<string | null> {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+
+    // 如果正在刷新，等待同一个 promise 并解出 token
+    if (this.refreshTokenPromise) {
+      const pending = await this.refreshTokenPromise;
+      return pending && pending.code === 200 && pending.data ? pending.data.token : null;
+    }
+
+    try {
+      this.refreshTokenPromise = apiClient.post<ApiResponse<{ token: string }>>('/auth/refresh', { token });
+      const response = await this.refreshTokenPromise;
+
+      if (response.code === 200 && response.data) {
+        // 刷新成功，更新token
+        localStorage.setItem('token', response.data.token);
+        ElMessage.success('登录状态已刷新');
+        return response.data.token;
+      } else {
+        throw new Error('Token刷新失败');
+      }
+    } catch (error) {
+      console.error('Token刷新失败:', error);
+      this.handleUnauthorized();
+      return null;
+    } finally {
+      this.refreshTokenPromise = null;
+    }
+  }
+
+  handleError(error: unknown, options: ErrorHandlerOptions = {}): string | undefined {
+    const { showMessage = true, showNotification = false, logError = true } = options;
+
+    if (logError) {
+      console.error('Error occurred:', error);
+    }
+
+    let message = '操作失败';
+    let type: MessageType = 'error';
+
+    const err = error as ApiErrorShape;
+
+    if (err.response) {
+      const { status, data } = err.response;
+      message = data?.message || this.errorCodes[status] || `请求失败 (${status})`;
+
+      if (status === 401) {
+        this.handleUnauthorized();
+        return;
+      }
+
+      if (status === 403) {
+        message = '登录已过期或权限不足';
+        this.handleUnauthorized();
+        return;
+      }
+
+      if (status === 429) {
+        message = '操作过于频繁，请稍后再试';
+        type = 'warning';
+      }
+    } else if (err.request) {
+      message = '网络连接失败，请检查网络设置';
+    } else if (err.message) {
+      message = err.message;
+    }
+
+    if (showNotification) {
+      ElNotification({
+        title: '操作失败',
+        message,
+        type,
+        duration: 5000
+      });
+    } else if (showMessage) {
+      ElMessage({
+        message,
+        type,
+        duration: 3000
+      });
+    }
+
+    return message;
+  }
+
+  handleUnauthorized(): void {
+    ElMessageBox.alert('您的登录已过期，请重新登录', '提示', {
+      confirmButtonText: '确定',
+      type: 'warning',
+      callback: () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('userInfo');
+        window.location.href = '/login';
+      }
+    });
+  }
+
+  handleNetworkError(): void {
+    ElMessage({
+      message: '网络连接失败，请检查网络设置',
+      type: 'error',
+      duration: 5000
+    });
+  }
+
+  handleTimeout(): void {
+    ElMessage({
+      message: '请求超时，请稍后重试',
+      type: 'warning',
+      duration: 3000
+    });
+  }
+
+  handleValidationError(errors: unknown): void {
+    const messages: string[] = [];
+
+    if (Array.isArray(errors)) {
+      errors.forEach(error => {
+        const item = error as ValidationErrorItem;
+        if (item.field && item.message) {
+          messages.push(`${item.field}: ${item.message}`);
+        } else {
+          messages.push(item.message || String(error));
+        }
+      });
+    } else if (typeof errors === 'object') {
+      const record = errors as Record<string, unknown>;
+      Object.keys(record).forEach(field => {
+        messages.push(`${field}: ${record[field]}`);
+      });
+    }
+
+    if (messages.length > 0) {
+      ElMessage({
+        message: messages.join('\n'),
+        type: 'error',
+        duration: 5000,
+        dangerouslyUseHTMLString: true
+      });
+    }
+  }
+
+  handleSuccess(message: string, options: HandlerMessageOptions = {}): void {
+    const { duration = 3000, showNotification = false } = options;
+
+    if (showNotification) {
+      ElNotification({
+        title: '操作成功',
+        message,
+        type: 'success',
+        duration
+      });
+    } else {
+      ElMessage({
+        message,
+        type: 'success',
+        duration
+      });
+    }
+  }
+
+  handleWarning(message: string, options: HandlerMessageOptions = {}): void {
+    const { duration = 3000, showNotification = false } = options;
+
+    if (showNotification) {
+      ElNotification({
+        title: '提示',
+        message,
+        type: 'warning',
+        duration
+      });
+    } else {
+      ElMessage({
+        message,
+        type: 'warning',
+        duration
+      });
+    }
+  }
+
+  handleInfo(message: string, options: HandlerMessageOptions = {}): void {
+    const { duration = 3000, showNotification = false } = options;
+
+    if (showNotification) {
+      ElNotification({
+        title: '提示',
+        message,
+        type: 'info',
+        duration
+      });
+    } else {
+      ElMessage({
+        message,
+        type: 'info',
+        duration
+      });
+    }
+  }
+
+  confirm(message: string, title = '确认', options: ConfirmDialogOptions = {}): ReturnType<typeof ElMessageBox.confirm> {
+    const {
+      confirmButtonText = '确定',
+      cancelButtonText = '取消',
+      type = 'warning'
+    } = options;
+
+    return ElMessageBox.confirm(message, title, {
+      confirmButtonText,
+      cancelButtonText,
+      type
+    });
+  }
+
+  alert(message: string, title = '提示', options: ConfirmDialogOptions = {}): ReturnType<typeof ElMessageBox.alert> {
+    const {
+      confirmButtonText = '确定',
+      type = 'info'
+    } = options;
+
+    return ElMessageBox.alert(message, title, {
+      confirmButtonText,
+      type
+    });
+  }
+
+  prompt(message: string, title = '输入', options: PromptDialogOptions = {}): ReturnType<typeof ElMessageBox.prompt> {
+    const {
+      confirmButtonText = '确定',
+      cancelButtonText = '取消',
+      inputPattern = null,
+      inputErrorMessage = '输入格式不正确',
+      inputType = 'text',
+      inputPlaceholder = ''
+    } = options;
+
+    return ElMessageBox.prompt(message, title, {
+      confirmButtonText,
+      cancelButtonText,
+      inputPattern: inputPattern ?? undefined,
+      inputErrorMessage,
+      inputType,
+      inputPlaceholder
+    });
+  }
+}
+
+export const errorHandler = new ErrorHandler();
+
+export const withErrorHandling = <TArgs extends unknown[], TResult>(
+  fn: (...args: TArgs) => Promise<TResult>,
+  options: ErrorHandlerOptions = {}
+) => {
+  return async (...args: TArgs): Promise<TResult> => {
+    try {
+      return await fn(...args);
+    } catch (error) {
+      errorHandler.handleError(error, options);
+      throw error;
+    }
+  };
+};
+
+export const withAsyncErrorHandling = <TArgs extends unknown[], TResult>(
+  fn: (...args: TArgs) => Promise<TResult>,
+  options: ErrorHandlerOptions = {}
+) => {
+  return (...args: TArgs): Promise<TResult> => {
+    return fn(...args).catch(error => {
+      errorHandler.handleError(error, options);
+      throw error;
+    });
+  };
+};
+
+export default {
+  ErrorHandler,
+  errorHandler,
+  withErrorHandling,
+  withAsyncErrorHandling
+};
