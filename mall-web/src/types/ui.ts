@@ -1,0 +1,11 @@
+export type AsyncUiStatus =
+  | 'idle'
+  | 'loading'
+  | 'success'
+  | 'empty'
+  | 'forbidden'
+  | 'notFound'
+  | 'conflict'
+  | 'rateLimited'
+  | 'degraded'
+  | 'error'

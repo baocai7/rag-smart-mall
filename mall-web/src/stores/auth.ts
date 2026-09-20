@@ -1,31 +1,46 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { runtimeConfig } from '@/app/runtime-config'
+import * as authApi from '@/api/domains/auth/auth.api'
 import type { AdminRole, AppRole, AuthUser } from '@/types/auth'
+import type { LoginRequest, RegisterRequest } from '@/api/domains/auth/auth.types'
 
-const PORTAL_KEY = 'zg_portal_auth'
+const PORTAL_USER_KEY = 'zg_portal_user'
+const LEGACY_PORTAL_KEY = 'zg_portal_auth'
 const ADMIN_KEY = 'zg_admin_auth'
 
-type Persisted = {
+type PersistedAdmin = {
   user: AuthUser
   accessToken: string
 }
 
-function readPersisted(key: string): Persisted | null {
+function readJson<T>(key: string): T | null {
   try {
     const raw = sessionStorage.getItem(key)
     if (!raw) return null
-    return JSON.parse(raw) as Persisted
+    return JSON.parse(raw) as T
   } catch {
     return null
   }
 }
 
-function writePersisted(key: string, value: Persisted | null) {
-  if (!value) sessionStorage.removeItem(key)
+function writeJson(key: string, value: unknown | null) {
+  if (value == null) sessionStorage.removeItem(key)
   else sessionStorage.setItem(key, JSON.stringify(value))
 }
 
-/** Demo admin accounts for Part 2 RBAC menu clipping */
+function readPortalUser(): AuthUser | null {
+  const current = readJson<AuthUser>(PORTAL_USER_KEY)
+  if (current) return current
+  const legacy = readJson<{ user: AuthUser }>(LEGACY_PORTAL_KEY)
+  if (legacy?.user) {
+    sessionStorage.removeItem('zg_portal_auth')
+    writeJson(PORTAL_USER_KEY, legacy.user)
+    return legacy.user
+  }
+  return null
+}
+
 const ADMIN_ACCOUNTS: Record<string, { password: string; roles: AdminRole[]; name: string }> = {
   admin: { password: 'admin123', roles: ['ADMIN'], name: '平台管理员' },
   ops: { password: 'ops123', roles: ['OPS'], name: '商品运营' },
@@ -34,52 +49,102 @@ const ADMIN_ACCOUNTS: Record<string, { password: string; roles: AdminRole[]; nam
   super: { password: 'super123', roles: ['ADMIN', 'OPS', 'WAREHOUSE', 'CS'], name: '全能演示' },
 }
 
-export const useAuthStore = defineStore('auth', () => {
-  const portal = readPersisted(PORTAL_KEY)
-  const admin = readPersisted(ADMIN_KEY)
+function mintPortalToken(account: string) {
+  return `mock-portal-token-${account}`
+}
 
-  const user = ref<AuthUser | null>(portal?.user || null)
-  const accessToken = ref<string | null>(portal?.accessToken || null)
+export const useAuthStore = defineStore('auth', () => {
+  const savedPortalUser = runtimeConfig.VITE_ENABLE_MOCK ? readPortalUser() : null
+  const admin = readJson<PersistedAdmin>(ADMIN_KEY)
+
+  const user = ref<AuthUser | null>(savedPortalUser)
+  const accessToken = ref<string | null>(
+    savedPortalUser ? mintPortalToken(savedPortalUser.account) : null,
+  )
   const adminUser = ref<AuthUser | null>(admin?.user || null)
   const adminToken = ref<string | null>(admin?.accessToken || null)
 
   const isLoggedIn = computed(() => Boolean(user.value && accessToken.value))
   const isAdminLoggedIn = computed(() => Boolean(adminUser.value && adminToken.value))
 
-  function persistPortal() {
-    if (user.value && accessToken.value) {
-      writePersisted(PORTAL_KEY, { user: user.value, accessToken: accessToken.value })
-    } else {
-      writePersisted(PORTAL_KEY, null)
+  function persistPortalUser() {
+    if (!runtimeConfig.VITE_ENABLE_MOCK) {
+      writeJson(PORTAL_USER_KEY, null)
+      return
     }
+    writeJson(PORTAL_USER_KEY, user.value)
   }
 
   function persistAdmin() {
     if (adminUser.value && adminToken.value) {
-      writePersisted(ADMIN_KEY, { user: adminUser.value, accessToken: adminToken.value })
+      writeJson(ADMIN_KEY, { user: adminUser.value, accessToken: adminToken.value })
     } else {
-      writePersisted(ADMIN_KEY, null)
+      writeJson(ADMIN_KEY, null)
     }
+  }
+
+  function applyPortalSession(session: { user: AuthUser; accessToken: string }) {
+    user.value = session.user
+    accessToken.value = session.accessToken
+    persistPortalUser()
+  }
+
+  async function login(payload: LoginRequest) {
+    const session = await authApi.login(payload)
+    applyPortalSession(session)
+    return session
+  }
+
+  async function register(payload: RegisterRequest) {
+    const session = await authApi.register(payload)
+    applyPortalSession(session)
+    return session
   }
 
   function loginMock(account: string, displayName?: string) {
     const normalized = account.trim().toLowerCase() || 'guest'
-    user.value = {
-      // Per-account id so cart/orders do not leak across demo users
-      id: `u-${normalized}`,
-      account: normalized,
-      displayName: displayName || account,
-      roles: ['CONSUMER'],
-      realm: 'portal',
-    }
-    accessToken.value = `mock-portal-token-${normalized}`
-    persistPortal()
+    applyPortalSession({
+      user: {
+        id: `u-${normalized}`,
+        account: normalized,
+        displayName: displayName || account,
+        roles: ['CONSUMER'],
+        realm: 'portal',
+      },
+      accessToken: mintPortalToken(normalized),
+    })
   }
 
   function logout() {
     user.value = null
     accessToken.value = null
-    persistPortal()
+    persistPortalUser()
+    void authApi.logout().catch(() => undefined)
+  }
+
+  async function refreshSession() {
+    if (runtimeConfig.VITE_ENABLE_MOCK) {
+      if (!user.value) throw new Error('AUTH_SESSION_EXPIRED')
+      accessToken.value = mintPortalToken(user.value.account)
+      return
+    }
+    const session = await authApi.refreshSession()
+    applyPortalSession(session)
+  }
+
+  async function restoreSession() {
+    if (runtimeConfig.VITE_ENABLE_MOCK) {
+      if (user.value) accessToken.value = mintPortalToken(user.value.account)
+      return
+    }
+    try {
+      const session = await authApi.refreshSession()
+      applyPortalSession(session)
+    } catch {
+      user.value = null
+      accessToken.value = null
+      persistPortalUser()
+    }
   }
 
   function loginAdmin(account: string, password: string): { ok: true } | { ok: false; message: string } {
@@ -123,8 +188,12 @@ export const useAuthStore = defineStore('auth', () => {
     adminToken,
     isLoggedIn,
     isAdminLoggedIn,
+    login,
+    register,
     loginMock,
     logout,
+    restoreSession,
+    refreshSession,
     loginAdmin,
     logoutAdmin,
     hasAdminRole,

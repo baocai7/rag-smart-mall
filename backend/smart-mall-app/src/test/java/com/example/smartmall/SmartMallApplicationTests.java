@@ -1,7 +1,11 @@
 package com.example.smartmall;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN;
+import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD;
+import static org.springframework.http.HttpHeaders.ORIGIN;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -42,12 +46,36 @@ class SmartMallApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Trace-Id", org.hamcrest.Matchers.matchesPattern(
                         "[0-9A-HJKMNP-TV-Z]{26}")))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(jsonPath("$.status").value("UP"));
     }
 
     @Test
+    void openApiGroupsAreAvailableInTestProfile() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Smart Mall API"))
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth").exists());
+
+        mockMvc.perform(get("/v3/api-docs/consumer")).andExpect(status().isOk());
+        mockMvc.perform(get("/v3/api-docs/admin")).andExpect(status().isOk());
+        mockMvc.perform(get("/v3/api-docs/internal")).andExpect(status().isOk());
+    }
+
+    @Test
+    void configuredDevelopmentOriginPassesCorsPreflight() throws Exception {
+        mockMvc.perform(options("/api/v1/products")
+                        .header(ORIGIN, "http://localhost:5173")
+                        .header(ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+    }
+
+    @Test
     void unknownApplicationRouteIsDeniedByDefault() throws Exception {
-        mockMvc.perform(get("/api/framework-placeholder"))
+        mockMvc.perform(get("/api/v1/framework-placeholder"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().exists("X-Trace-Id"))
                 .andExpect(jsonPath("$.code").value("ERR-004"))
@@ -56,7 +84,7 @@ class SmartMallApplicationTests {
 
     @Test
     void authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope() throws Exception {
-        mockMvc.perform(get("/api/framework-placeholder").with(user("framework-user")))
+        mockMvc.perform(get("/api/v1/framework-placeholder").with(user("framework-user")))
                 .andExpect(status().isForbidden())
                 .andExpect(header().exists("X-Trace-Id"))
                 .andExpect(jsonPath("$.code").value("ERR-003"))

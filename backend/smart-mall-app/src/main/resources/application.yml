@@ -35,6 +35,12 @@ spring:
     deserialization:
       fail-on-unknown-properties: true
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 server:
   port: ${SMART_MALL_APP_PORT:8080}
   shutdown: graceful
@@ -58,6 +64,18 @@ info:
     description: Smart Mall modular monolith application
 
 smart-mall:
+  security:
+    cors:
+      allowed-origins: []
+    secrets:
+      jwt-signing-key: ${JWT_SIGNING_KEY:}
+      pii-encryption-key: ${PII_ENCRYPTION_KEY:}
+      pii-hmac-key: ${PII_HMAC_KEY:}
+  deployment:
+    environment-name: dev
+    database-name: ${MYSQL_DATABASE:smart_mall}
+    minio-bucket: ${MINIO_BUCKET:smart-mall-dev}
+    elasticsearch-index-prefix: smart-mall-dev
   features:
     exchange-enabled: false
     mcp-enabled: false

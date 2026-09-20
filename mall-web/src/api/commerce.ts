@@ -1,22 +1,6 @@
-import {
-  dbAddCart,
-  dbCancelOrder,
-  dbConfirmReceive,
-  dbCreateOrder,
-  dbDeleteAddress,
-  dbGetCart,
-  dbGetOrder,
-  dbListAddresses,
-  dbListOrders,
-  dbMergeGuestCart,
-  dbMockPay,
-  dbPreviewCheckout,
-  dbRemoveCartLine,
-  dbSaveAddress,
-  dbSelectAll,
-  dbShipOrder,
-  dbUpdateCartLine,
-} from '@/mocks/commerce-db'
+import * as accountDomain from '@/api/domains/account/account.api'
+import * as cartDomain from '@/api/domains/cart/cart.api'
+import * as orderDomain from '@/api/domains/order/order.api'
 import type {
   Address,
   CartLine,
@@ -31,38 +15,38 @@ export function cartUserId(authUserId: string | undefined | null) {
 }
 
 export const cartApi = {
-  list: (userId: string | null) => dbGetCart(userId),
+  list: (_userId: string | null) => cartDomain.listCart(),
   add: (
-    userId: string | null,
+    _userId: string | null,
     payload: { productId: string; skuId: string; quantity: number },
-  ) => dbAddCart(userId, payload),
+  ) => cartDomain.addCartItem(payload),
   update: (
-    userId: string | null,
+    _userId: string | null,
     lineId: string,
     patch: { quantity?: number; selected?: boolean },
-  ) => dbUpdateCartLine(userId, lineId, patch),
-  remove: (userId: string | null, lineId: string) => dbRemoveCartLine(userId, lineId),
-  selectAll: (userId: string | null, selected: boolean) => dbSelectAll(userId, selected),
-  mergeGuest: (userId: string) => dbMergeGuestCart(userId),
+  ) => cartDomain.updateCartLine(lineId, patch),
+  remove: (_userId: string | null, lineId: string) => cartDomain.removeCartLine(lineId),
+  selectAll: (_userId: string | null, selected: boolean) => cartDomain.selectAllCart(selected),
+  mergeGuest: (_userId: string) => cartDomain.mergeGuestCart(),
 }
 
 export const addressApi = {
-  list: (userId: string) => dbListAddresses(userId),
-  save: (userId: string, input: Omit<Address, 'id'> & { id?: string }) =>
-    dbSaveAddress(userId, input),
-  remove: (userId: string, id: string) => dbDeleteAddress(userId, id),
+  list: (_userId: string) => accountDomain.listAddresses(),
+  save: (_userId: string, input: Omit<Address, 'id'> & { id?: string }) =>
+    accountDomain.saveAddress(input),
+  remove: (_userId: string, id: string) => accountDomain.removeAddress(id),
 }
 
 export const orderApi = {
-  preview: (userId: string) => dbPreviewCheckout(userId),
-  create: (userId: string, payload: CreateOrderPayload) => dbCreateOrder(userId, payload),
-  mockPay: (userId: string, orderId: string, succeed?: boolean) =>
-    dbMockPay(userId, orderId, succeed),
-  cancel: (userId: string, orderId: string) => dbCancelOrder(userId, orderId),
-  confirm: (userId: string, orderId: string) => dbConfirmReceive(userId, orderId),
-  shipDemo: (userId: string, orderId: string) => dbShipOrder(userId, orderId),
-  list: (userId: string, status?: OrderStatus | 'ALL') => dbListOrders(userId, status),
-  get: (userId: string, orderId: string) => dbGetOrder(userId, orderId),
+  preview: (_userId: string) => orderDomain.previewCheckout(),
+  create: (_userId: string, payload: CreateOrderPayload) => orderDomain.createOrder(payload),
+  mockPay: (_userId: string, orderId: string, succeed?: boolean) =>
+    orderDomain.mockPayOrder(orderId, succeed),
+  cancel: (_userId: string, orderId: string) => orderDomain.cancelOrder(orderId),
+  confirm: (_userId: string, orderId: string) => orderDomain.confirmOrder(orderId),
+  shipDemo: (_userId: string, orderId: string) => orderDomain.shipOrderDemo(orderId),
+  list: (_userId: string, status?: OrderStatus | 'ALL') => orderDomain.listOrders(status),
+  get: (_userId: string, orderId: string) => orderDomain.getOrder(orderId),
 }
 
 export type { CartLine, Address, CheckoutPreview, Order, OrderStatus }

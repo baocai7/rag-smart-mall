@@ -34,17 +34,17 @@ defineProps<{
 }
 
 .degraded-banner--warning {
-  background: #ffedd5;
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
 .degraded-banner--info {
-  background: var(--brand-soft);
-  color: var(--brand);
+  background: var(--cta-soft);
+  color: var(--cta);
 }
 
 .degraded-banner--danger {
-  background: #fee2e2;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 </style>

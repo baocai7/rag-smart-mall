@@ -1,17 +1,11 @@
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import ElementPlus from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import 'element-plus/dist/index.css'
+import { bootstrap } from '@/app/bootstrap'
+import { reportError } from '@/app/observability'
 
-import App from './App.vue'
-import router from './router'
-import '@/assets/styles/base.css'
-
-const app = createApp(App)
-
-app.use(createPinia())
-app.use(router)
-app.use(ElementPlus, { locale: zhCn, size: 'default' })
-
-app.mount('#app')
+bootstrap().catch((error) => {
+  reportError(error, { source: 'bootstrap' })
+  const root = document.getElementById('app')
+  if (root) {
+    root.innerHTML =
+      '<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui,sans-serif;"><h1>应用未能启动</h1><p>请刷新页面。如果问题持续，请检查本地环境配置后重试。</p></main>'
+  }
+})

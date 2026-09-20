@@ -8,19 +8,14 @@ import org.junit.jupiter.api.Test;
 
 class ModuleBoundaryTests {
 
-    private static final String[] BUSINESS_PACKAGES = {
-        "..auth..",
-        "..file..",
-        "..catalog..",
-        "..search..",
-        "..trade..",
-        "..fulfillment..",
-        "..knowledge..",
-        "..rag..",
-        "..mcp..",
-        "..support..",
-        "..admin.."
+    private static final String[] BUSINESS_MODULES = {
+        "auth", "file", "catalog", "search", "trade", "fulfillment",
+        "knowledge", "rag", "mcp", "support", "admin"
     };
+
+    private static final String[] BUSINESS_PACKAGES = java.util.Arrays.stream(BUSINESS_MODULES)
+            .map(module -> ".." + module + "..")
+            .toArray(String[]::new);
 
     @Test
     void sharedKernelDoesNotDependOnBusinessModules() {
@@ -84,5 +79,28 @@ class ModuleBoundaryTests {
 
         rule.allowEmptyShould(true)
                 .check(new ClassFileImporter().importPackages("com.example.smartmall"));
+    }
+
+    @Test
+    void modulesOnlyReachOtherModulesThroughApplicationLayer() {
+        var imported = new ClassFileImporter().importPackages("com.example.smartmall");
+        for (String sourceModule : BUSINESS_MODULES) {
+            String[] forbiddenTargets = java.util.Arrays.stream(BUSINESS_MODULES)
+                    .filter(targetModule -> !targetModule.equals(sourceModule))
+                    .flatMap(targetModule -> java.util.stream.Stream.of(
+                            ".." + targetModule + ".api..",
+                            ".." + targetModule + ".domain..",
+                            ".." + targetModule + ".infrastructure.."))
+                    .toArray(String[]::new);
+
+            noClasses()
+                    .that()
+                    .resideInAPackage(".." + sourceModule + "..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(forbiddenTargets)
+                    .allowEmptyShould(true)
+                    .check(imported);
+        }
     }
 }

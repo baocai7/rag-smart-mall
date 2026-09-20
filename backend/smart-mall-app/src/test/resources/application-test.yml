@@ -6,7 +6,17 @@ spring:
       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
 smart-mall:
+  security:
+    cors:
+      allowed-origins:
+        - http://localhost:5173
   features:
     exchange-enabled: false
     mcp-enabled: false

@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { RouterLink, useRoute } from 'vue-router'
+import PortalHeader from '@/components/layout/PortalHeader.vue'
+import PortalFooter from '@/components/layout/PortalFooter.vue'
+
+const route = useRoute()
+
+const centerNav = [
+  { to: '/account', title: '账户首页', exact: true },
+  { to: '/orders', title: '我的订单', match: () => route.path === '/orders' || /^\/orders\/[^/]+$/.test(route.path) },
+  { to: '/account/addresses', title: '收货地址' },
+  { to: '/account/sessions', title: 'AI 会话记录' },
+  { to: '/orders', title: '退款与售后', key: 'after-sale', match: () => route.path.includes('after-sale') },
+]
+
+const plannedNav = ['个人资料', '账号与安全', '隐私设置']
+
+function isActive(item: (typeof centerNav)[number]) {
+  if (item.match) return item.match()
+  if (item.exact) return route.path === item.to
+  return route.path.startsWith(item.to)
+}
+</script>
+
+<template>
+  <div class="account-shell">
+    <a class="skip-link" href="#account-content">跳到账户内容</a>
+    <PortalHeader />
+    <div class="account-page">
+      <div class="wrap account-layout">
+        <aside class="account-sidebar">
+          <p class="account-nav__label">账户中心</p>
+          <nav class="account-nav" aria-label="账户导航">
+            <RouterLink
+              v-for="item in centerNav"
+              :key="item.key ?? item.to + item.title"
+              :to="item.to"
+              :class="{ active: isActive(item) }"
+            >
+              {{ item.title }}
+            </RouterLink>
+          </nav>
+          <p class="account-nav__label">账户设置</p>
+          <nav class="account-nav" aria-label="账户设置">
+            <span v-for="title in plannedNav" :key="title" class="is-planned" :title="`${title} · P2 规划中`">
+              {{ title }}
+            </span>
+          </nav>
+        </aside>
+        <main id="account-content" class="account-main">
+          <RouterView />
+        </main>
+      </div>
+    </div>
+    <PortalFooter />
+  </div>
+</template>
+
+<style scoped>
+.account-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f7;
+}
+</style>

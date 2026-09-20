@@ -51,6 +51,10 @@ logs/
 !.env.example
 !**/.env.example
 !**/env.example
+!mall-web/.env.development
+!mall-web/.env.test
+!mall-web/.env.staging
+!mall-web/.env.production
 application-local.yml
 application-local.yaml
 application-local.properties

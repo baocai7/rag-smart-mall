@@ -2,28 +2,28 @@
 @forward 'element-plus/theme-chalk/src/common/var.scss' with (
   $colors: (
     'primary': (
-      'base': #0b5550,
+      'base': #0071e3,
     ),
     'success': (
-      'base': #188455,
+      'base': #248a3d,
     ),
     'warning': (
-      'base': #ad6d08,
+      'base': #a66a16,
     ),
     'danger': (
-      'base': #d9463e,
+      'base': #c2413b,
     ),
     'info': (
-      'base': #5f6a72,
+      'base': #5e6b7e,
     ),
   ),
   $border-radius: (
-    'base': 6px,
-    'small': 4px,
-    'round': 8px,
+    'base': 8px,
+    'small': 6px,
+    'round': 980px,
   ),
   $button: (
-    'border-radius': 6px,
+    'border-radius': 8px,
   ),
   $input: (
     'border-radius': 8px,

@@ -23,6 +23,9 @@ infrastructure needed before business work starts.
 
 ## Verify
 
+`clean verify` includes the MySQL 8.0.36 Testcontainers/Flyway integration gate,
+so Docker Desktop must be running and accessible to Maven.
+
 ```bash
 JAVA_HOME='/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home' \
   '/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin/mvn' \
@@ -30,6 +33,10 @@ JAVA_HOME='/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home' \
 ```
 
 ## Run
+
+The complete local startup, verification, shutdown, and troubleshooting guide is
+available in
+[`docs/05-评审与报告/后端项目启动与停止操作指南.md`](../docs/05-评审与报告/后端项目启动与停止操作指南.md).
 
 ```bash
 cd deploy
@@ -79,4 +86,6 @@ Elasticsearch, and the private MinIO bucket.
 
 - [`docs/day01/day01-record.md`](docs/day01/day01-record.md): total-plan Day 01 baseline, blockers, migration register, traceability seed, and evidence index.
 - [`docs/day02/day02-record.md`](docs/day02/day02-record.md): model-provider candidate review, API-key checklist, and Day 03 admission status.
+- [`docs/contracts/public-api-v1.md`](docs/contracts/public-api-v1.md): frozen HTTP envelope, path, pagination, headers, SSE, CORS, and versioning rules.
+- [`docs/g1/foundation-closeout.md`](docs/g1/foundation-closeout.md): G1 foundation implementation and remaining gate evidence.
 - [`tools/model-probe/README.md`](tools/model-probe/README.md): Docker-friendly 100-request Chat/Embedding probe prepared for Day 03.

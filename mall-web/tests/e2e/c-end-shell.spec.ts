@@ -1,0 +1,9 @@
+import { expect, test } from '@playwright/test'
+
+test('C-end framework chrome is mounted', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '商店' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /智购商店/ })).toBeVisible()
+  await expect(page.getByText('C01')).toBeVisible()
+})

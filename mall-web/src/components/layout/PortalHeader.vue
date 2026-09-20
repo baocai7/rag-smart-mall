@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { useCartBadgeStore } from '@/stores/cartBadge'
+
+const brandMark = '/branding/zhigou-selection-loop-v1.svg'
+
+const route = useRoute()
+const auth = useAuthStore()
+const cartBadge = useCartBadgeStore()
+const menuOpen = ref(false)
+
+const links = [
+  { to: '/', label: '商店', match: () => route.path === '/' },
+  { to: '/category?scene=audio', label: '影音', match: () => route.path === '/category' && route.query.scene === 'audio' },
+  { to: '/category?scene=office', label: '办公', match: () => route.path === '/category' && route.query.scene === 'office' },
+  { to: '/category?scene=home', label: '智能家居', match: () => route.path === '/category' && route.query.scene === 'home' },
+  { to: '/category?scene=wear', label: '穿戴', match: () => route.path === '/category' && route.query.scene === 'wear' },
+  { to: '/assistant', label: 'AI 导购', match: () => route.path.startsWith('/assistant') },
+  { to: '/orders', label: '订单', match: () => route.path.startsWith('/orders') },
+] as const
+
+const cartLabel = computed(() =>
+  cartBadge.count ? `购物车，${cartBadge.count} 件商品` : '购物车',
+)
+
+const accountTo = computed(() =>
+  auth.isLoggedIn ? '/account' : { path: '/login', query: { returnUrl: route.fullPath } },
+)
+
+watch(menuOpen, (open) => {
+  document.documentElement.classList.toggle('nav-open', open)
+})
+
+onUnmounted(() => {
+  document.documentElement.classList.remove('nav-open')
+})
+
+function closeMenu() {
+  menuOpen.value = false
+}
+</script>
+
+<template>
+  <header class="site-header" :class="{ 'site-header--open': menuOpen }">
+    <div class="wrap site-header__bar">
+      <RouterLink class="logo" to="/" aria-label="智购商店首页" @click="closeMenu">
+        <img class="logo__icon" :src="brandMark" alt="" aria-hidden="true" />
+        <span class="logo__word">智购</span>
+      </RouterLink>
+
+      <nav class="global-nav" aria-label="全局导航">
+        <RouterLink
+          v-for="item in links"
+          :key="item.label"
+          :to="item.to"
+          :class="{ active: item.match() }"
+          @click="closeMenu"
+        >
+          {{ item.label }}
+        </RouterLink>
+      </nav>
+
+      <nav class="global-actions" aria-label="快捷操作">
+        <RouterLink class="nav-icon" to="/search" aria-label="搜索" title="搜索" @click="closeMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+        </RouterLink>
+        <RouterLink class="nav-icon nav-icon--bag" to="/cart" :aria-label="cartLabel" title="购物车" @click="closeMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.5h11l1 12h-13l1-12Z" /><path d="M9 9V6.5a3 3 0 0 1 6 0V9" /></svg>
+          <span v-if="cartBadge.count" class="nav-badge">{{ cartBadge.count > 99 ? '99+' : cartBadge.count }}</span>
+        </RouterLink>
+        <RouterLink class="nav-icon" :to="accountTo" aria-label="个人中心" title="个人中心" @click="closeMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.25" /><path d="M5.75 20a6.25 6.25 0 0 1 12.5 0" /></svg>
+        </RouterLink>
+        <button
+          class="global-menu"
+          type="button"
+          :aria-label="menuOpen ? '关闭导航菜单' : '打开导航菜单'"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
+        >
+          <svg v-if="menuOpen" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14" /></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+</template>

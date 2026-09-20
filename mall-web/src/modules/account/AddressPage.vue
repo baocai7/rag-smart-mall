@@ -86,7 +86,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="page-container address-page">
+  <div class="address-page">
     <div class="head">
       <div>
         <p class="typo-caption eyebrow">地址管理</p>
@@ -157,7 +157,7 @@ onMounted(load)
 
 <style scoped>
 .address-page {
-  padding: 28px 0 48px;
+  padding: 0 0 24px;
 }
 
 .head {

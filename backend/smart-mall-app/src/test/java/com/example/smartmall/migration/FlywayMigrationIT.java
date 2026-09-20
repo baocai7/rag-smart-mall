@@ -1,0 +1,97 @@
+package com.example.smartmall.migration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationVersion;
+import org.flywaydb.core.api.output.MigrateResult;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+
+@Testcontainers
+class FlywayMigrationIT {
+
+    private static final DockerImageName MYSQL_IMAGE = DockerImageName.parse("mysql:8.0.36");
+
+    @Container
+    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(MYSQL_IMAGE)
+            .withDatabaseName("smart_mall_migration_it")
+            .withUsername("smart_mall_test")
+            .withPassword("smart_mall_test_password");
+
+    @Test
+    void emptyDatabaseUpgradesToLatestAndRepeatedRunIsIdempotent() throws SQLException {
+        Flyway throughV2 = configuration().target(MigrationVersion.fromVersion("2")).load();
+        MigrateResult baselineResult = throughV2.migrate();
+        assertThat(baselineResult.migrationsExecuted).isEqualTo(2);
+
+        Flyway latest = configuration().load();
+        MigrateResult upgradeResult = latest.migrate();
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(1);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("3");
+
+        MigrateResult repeatedResult = latest.migrate();
+        assertThat(repeatedResult.migrationsExecuted).isZero();
+        latest.validate();
+
+        try (Connection connection = DriverManager.getConnection(
+                        MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+                Statement statement = connection.createStatement()) {
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.tables "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_type = 'BASE TABLE' "
+                            + "AND table_name <> 'flyway_schema_history'"))
+                    .isEqualTo(75);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND extra LIKE '%STORED GENERATED%'"))
+                    .isGreaterThanOrEqualTo(8);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.table_constraints "
+                            + "WHERE table_schema = DATABASE() AND constraint_type = 'CHECK'"))
+                    .isGreaterThan(20);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.statistics "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'sys_user_address' "
+                            + "AND index_name = 'uk_sys_user_address_default' "
+                            + "AND non_unique = 0"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'ai_retrieval_hit' "
+                            + "AND column_name = 'result_snapshot_json'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_type")).isEqualTo(67);
+            assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_item")).isEqualTo(279);
+        }
+    }
+
+    private org.flywaydb.core.api.configuration.FluentConfiguration configuration() {
+        return Flyway.configure()
+                .dataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())
+                .locations("classpath:db/migration")
+                .placeholderReplacement(false)
+                .baselineOnMigrate(false)
+                .cleanDisabled(true)
+                .validateMigrationNaming(true);
+    }
+
+    private int queryInt(Statement statement, String sql) throws SQLException {
+        try (ResultSet result = statement.executeQuery(sql)) {
+            assertThat(result.next()).isTrue();
+            return result.getInt(1);
+        }
+    }
+}

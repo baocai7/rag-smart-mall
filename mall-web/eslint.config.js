@@ -1,0 +1,89 @@
+import js from '@eslint/js'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+import pluginVue from 'eslint-plugin-vue'
+
+export default tseslint.config(
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'src/auto-imports.d.ts',
+      'src/components.d.ts',
+      'src/api/generated/**',
+      'public/mockServiceWorker.js',
+    ],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...pluginVue.configs['flat/essential'],
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser,
+      },
+    },
+  },
+  {
+    files: [
+      'src/api/domains/**/*.ts',
+      'src/api/http/**/*.ts',
+      'src/api/stream/**/*.ts',
+      'src/app/**/*.ts',
+      'src/stores/auth.ts',
+      'src/stores/cart.ts',
+      'src/stores/cartBadge.ts',
+      'src/stores/assistantUi.ts',
+      'src/composables/useAsyncTask.ts',
+      'src/composables/useFormSubmit.ts',
+      'src/composables/usePagination.ts',
+      'src/composables/useQueryState.ts',
+      'src/composables/useRequestScope.ts',
+      'src/composables/useSseChat.ts',
+      'src/composables/useUpload.ts',
+      'src/components/common/**/*.{ts,vue}',
+      'src/components/layout/**/*.{ts,vue}',
+      'src/layouts/AuthLayout.vue',
+      'src/layouts/PortalShell.vue',
+      'src/layouts/AccountShell.vue',
+      'src/modules/common/FrameworkCanvas.vue',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/mocks', '@/mocks/*'],
+              message: 'C-end production code must not import mocks. Use MSW at the HTTP boundary.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/modules/**/*.{ts,vue}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [{ name: 'axios', message: 'Pages must use domain APIs, not axios.' }],
+        },
+      ],
+    },
+  },
+  {
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      'vue/multi-word-component-names': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+)

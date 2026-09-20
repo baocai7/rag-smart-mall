@@ -1,42 +1,23 @@
-# 智购 mall-web
+# 智购 mall-web（C 端）
 
-基于 UI 设计说明书与前端任务拆分的 Vue 3 前台 / 后台工程。
+Vue 3 实现载体。**长什么样以 `mall-ui-prototype/` 为准**，本目录负责路由、壳、HTTP/SSE 和后续按原型填页。
 
-## 视觉体系
+当前主路径是 C 端**框架**，不是旧 Clarity 商品页，也不是把 44 页 HTML 逐页抄进 Vue。
 
-当前采用 **CLARITY**（见仓库根目录 `rag_smart_mall_ui_redesign_v2.md`）：
-暖石灰底 × 海石蓝 Brand × 琥珀 Action × AI 青绿。
+## 技术栈
 
-## 已完成阶段
+Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE。开发期可用 MSW 2 替身 `/api/v1`。
 
-| 阶段 | 内容 |
-| --- | --- |
-| 第一部分 | 工程、Token、Portal/Auth 壳、A01/A02/C01 |
-| 第二部分 | AdminShell、B00/B01、C02/C03/C04、RBAC |
-| 第三部分 | C05–C09 交易闭环、C13/C14 账户与地址 |
-| 视觉重构 | CLARITY Token / 三壳 / 按钮语义 / 前台页收口 |
-| 第四部分 | FE-AI：C11/C12 Mock SSE、状态机、引用 / 拒答 / MCP 结果卡 |
-| 第五部分 | 后台商品域：B02 分类品牌、B03 商品列表、B05 索引同步 |
-| 第六部分 | B04 商品编辑（基础 / SKU / 媒体 / 知识入口） |
-| 第七部分 | B06 知识列表、B07 上传与解析任务（异步进度 / 重试 / 分块预览） |
-| 第八部分 | B09 待履约队列、B10 发货录入、B11 库存盘点 |
-| 第九部分 | B14 咨询队列、B16 FAQ 管理 |
-| 第十部分 | B20 用户权限、B21 系统参数、B24 健康与任务、B25 审计日志 |
+## 现在能看到什么
 
-## 第五 — 十部分演示
-
-```text
-后台登录（admin / admin123）
-→ 用户权限：禁用 ops_temp、重置凭证、改角色（最后 ADMIN 保护）
-→ 系统参数：改阈值 / 开关；密钥仅覆盖不回显
-→ 健康与任务：组件灯 + 失败重试；清缓存输入「清理平台缓存」
-→ 审计：按 actor / action / traceId 筛选看 before/after
-客服：cs / cs123 → 咨询队列 / FAQ
-```
-
-数据另含 `zg_admin_support_v1`、`zg_admin_platform_v1`。
+- 44px Apple 顶栏：商店 / 影音 / 办公 / 智能家居 / 穿戴 / AI 导购 / 订单
+- 登录灰底居中卡、账户侧栏壳
+- 中间是 `FrameworkCanvas`（pageId + 对应原型文件），业务页尚未实现
+- 画布会显示 MSW 开关，以及是否探测到 `smart-mall-app` 的 `/actuator/health`
 
 ## 启动
+
+操作细节见仓库文档 `docs/05-评审与报告/前端操作指南.md`。
 
 ```bash
 cd mall-web
@@ -44,10 +25,26 @@ npm install
 npm run dev
 ```
 
-- 前台：http://127.0.0.1:5173/
-- 后台：http://127.0.0.1:5173/admin/login
-- AI：http://127.0.0.1:5173/assistant
+浏览器打开终端给出的地址（默认 `http://127.0.0.1:5173/`，端口占用时会递增）。
+
+开发默认 `VITE_ENABLE_MOCK=true`。后端目前只放行 Actuator，没有 C 端业务 Controller，不要为了「联调」关掉 Mock 后指望商品接口可用。
+
+接到正在运行的后端：
+
+```bash
+npm run check:backend
+```
+
+需要 Docker Desktop + `backend` 的 Compose + `smart-mall-app`（profile `dev`）监听 `8080`。2026-09-20 本机已实测该健康检查为 `UP`，Vite 代理 `/actuator/health` 同步返回 `UP`。详情见仓库 `docs/05-评审与报告/前端操作指南.md`。
+
+## 质量门禁
+
+```bash
+npm run check
+```
+
+含 mock 扫描、环境检查、OpenAPI 生成入口、类型、lint、单元/组件测试、生产构建。
 
 ## 下一步
 
-P1：B15 接管台、B18 报表、B22/B23 模型与 MCP；或联调真实后端 API。
+按 `mall-ui-prototype` 填 C01 起的业务页；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。

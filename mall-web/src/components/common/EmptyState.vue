@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Box } from '@element-plus/icons-vue'
+import AppButton from './AppButton.vue'
 
 defineProps<{
   title?: string
@@ -24,14 +24,12 @@ const emit = defineEmits<{
       :aria-hidden="illustrationAlt ? undefined : true"
       loading="lazy"
     />
-    <span v-if="!illustration" class="empty-state__glyph" aria-hidden="true">
-      <el-icon><Box /></el-icon>
-    </span>
-    <h3 class="typo-h2">{{ title || '暂无内容' }}</h3>
-    <p class="typo-caption">{{ description || '换个条件试试，或返回继续浏览。' }}</p>
-    <el-button v-if="actionText" class="btn-brand" @click="emit('action')">
+    <span v-else class="empty-state__glyph" aria-hidden="true" />
+    <h3>{{ title || '暂无内容' }}</h3>
+    <p>{{ description || '换个条件试试，或返回继续浏览。' }}</p>
+    <AppButton v-if="actionText" variant="ghost" @click="emit('action')">
       {{ actionText }}
-    </el-button>
+    </AppButton>
     <slot />
   </div>
 </template>
@@ -43,22 +41,16 @@ const emit = defineEmits<{
   align-items: center;
   justify-content: center;
   gap: 12px;
+  min-height: 220px;
   padding: 56px 24px;
   text-align: center;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
 }
 
 .empty-state__glyph {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  font-size: 26px;
-  color: var(--brand);
-  background: var(--brand-soft);
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--primary-soft);
 }
 
 .empty-state__illustration {
@@ -66,16 +58,21 @@ const emit = defineEmits<{
   width: min(100%, 280px);
   aspect-ratio: 3 / 2;
   object-fit: contain;
-  border-radius: 16px;
 }
-
 
 .empty-state h3,
 .empty-state p {
   margin: 0;
+  max-width: 360px;
 }
 
-.empty-state p.typo-caption {
-  max-width: 320px;
+.empty-state h3 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  color: var(--muted);
+  font-size: 14px;
 }
 </style>

@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  Fold,
-  Expand,
-  SwitchButton,
-  Monitor,
-} from '@element-plus/icons-vue'
+import { Expand, Fold, Monitor, SwitchButton } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { adminMenu } from '@/config/admin-menu'
 import type { AdminRole, MenuItem } from '@/types/auth'
@@ -23,9 +18,9 @@ function allowed(item: MenuItem) {
 const menus = computed(() =>
   adminMenu
     .filter(allowed)
-    .map((m) => ({
-      ...m,
-      children: m.children?.filter(allowed),
+    .map((item) => ({
+      ...item,
+      children: item.children?.filter(allowed),
     })),
 )
 
@@ -49,29 +44,20 @@ function goPortal() {
 </script>
 
 <template>
-  <div class="admin-shell" :class="{ 'admin-shell--collapsed': collapsed }">
+  <div class="admin-shell" :class="{ 'is-collapsed': collapsed }">
+    <a class="skip-link" href="#admin-content">跳到工作台内容</a>
     <aside class="admin-side">
       <div class="admin-side__brand">
-        <span class="admin-side__mark" aria-hidden="true" />
         <strong>智购</strong>
         <span v-if="!collapsed">运营台</span>
       </div>
-      <el-menu
-        :default-active="active"
-        :collapse="collapsed"
-        router
-        class="admin-side__menu"
-      >
+      <el-menu :default-active="active" :collapse="collapsed" router class="admin-side__menu">
         <template v-for="item in menus" :key="item.path">
           <el-sub-menu v-if="item.children?.length" :index="item.path">
             <template #title>
               <span>{{ item.title }}</span>
             </template>
-            <el-menu-item
-              v-for="child in item.children"
-              :key="child.path"
-              :index="child.path"
-            >
+            <el-menu-item v-for="child in item.children" :key="child.path" :index="child.path">
               {{ child.title }}
             </el-menu-item>
           </el-sub-menu>
@@ -99,22 +85,22 @@ function goPortal() {
         </div>
         <div class="admin-top__right">
           <div class="health" title="依赖健康（演示）">
-            <span
-              v-for="h in health"
-              :key="h.name"
-              class="health__dot"
-              :class="h.ok ? 'is-ok' : 'is-bad'"
-            >
-              {{ h.name }}
+            <span v-for="item in health" :key="item.name" class="health__dot" :class="item.ok ? 'is-ok' : 'is-bad'">
+              {{ item.name }}
             </span>
           </div>
-          <el-button text :icon="Monitor" @click="goPortal">前台</el-button>
-          <span class="typo-caption user">{{ auth.adminUser?.displayName }}</span>
-          <el-button text type="danger" :icon="SwitchButton" @click="logout">退出</el-button>
+          <el-button text @click="goPortal">
+            <el-icon><Monitor /></el-icon>
+            前台
+          </el-button>
+          <span class="user">{{ auth.adminUser?.displayName }}</span>
+          <el-button text @click="logout">
+            <el-icon><SwitchButton /></el-icon>
+            退出
+          </el-button>
         </div>
       </header>
-
-      <section class="admin-content">
+      <section id="admin-content" class="admin-content">
         <RouterView />
       </section>
     </div>
@@ -123,54 +109,41 @@ function goPortal() {
 
 <style scoped>
 .admin-shell {
-  --side-w: 240px;
+  --side-w: var(--admin-side-w);
   min-height: 100vh;
   display: grid;
   grid-template-columns: var(--side-w) 1fr;
-  background: var(--bg-page);
+  background: var(--bg);
 }
 
-.admin-shell--collapsed {
+.admin-shell.is-collapsed {
   --side-w: 64px;
 }
 
 .admin-side {
-  background: var(--brand-deep);
-  color: #fff;
   min-height: 100vh;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  position: relative;
-  z-index: 2;
+  background: #1d1d1f;
+  color: #a1a1a6;
 }
 
 .admin-side__brand {
-  height: 56px;
   display: flex;
+  height: var(--admin-top-h);
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.admin-side__mark {
-  width: 4px;
-  height: 22px;
-  background: var(--action);
-  border-radius: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .admin-side__brand strong {
-  font-family: var(--font-display);
   color: #fff;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .admin-side__brand span {
-  color: rgba(255, 255, 255, 0.55);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
+  color: #86868b;
+  font-size: 12px;
 }
 
 .admin-side__menu {
@@ -179,7 +152,7 @@ function goPortal() {
 }
 
 .admin-side__menu:not(.el-menu--collapse) {
-  width: 240px;
+  width: var(--admin-side-w);
 }
 
 .admin-side :deep(.el-menu) {
@@ -189,9 +162,10 @@ function goPortal() {
 
 .admin-side :deep(.el-menu-item),
 .admin-side :deep(.el-sub-menu__title) {
-  color: rgba(255, 255, 255, 0.72);
-  border-radius: 6px;
+  height: 44px;
   margin: 2px 8px;
+  border-radius: 8px;
+  color: #d2d2d7;
 }
 
 .admin-side :deep(.el-menu-item:hover),
@@ -201,20 +175,19 @@ function goPortal() {
 }
 
 .admin-side :deep(.el-menu-item.is-active) {
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(0, 113, 227, 0.18) !important;
   color: #fff;
-  box-shadow: inset 3px 0 0 var(--action);
+  box-shadow: inset 3px 0 0 var(--cta);
 }
 
 .admin-top {
-  min-height: 62px;
   display: flex;
+  min-height: var(--admin-top-h);
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .admin-top__left,
@@ -224,36 +197,36 @@ function goPortal() {
   gap: 12px;
 }
 
+.admin-top :deep(.el-button) {
+  min-height: var(--tap-size);
+}
+
 .health {
   display: flex;
   gap: 8px;
 }
 
 .health__dot {
-  font-size: 11px;
-  font-family: var(--font-sans);
-  font-weight: 700;
   padding: 2px 8px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-muted);
+  border-radius: 980px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .health__dot.is-ok {
   color: var(--success);
-  border-color: var(--success);
-  background: #e5f6ec;
+  background: var(--success-soft);
 }
 
 .health__dot.is-bad {
   color: var(--warning);
-  border-color: var(--warning);
-  background: #fff3d6;
+  background: var(--warning-soft);
 }
 
 .user {
-  color: var(--ink-secondary);
-  font-family: var(--font-sans);
+  color: var(--ink-2);
   font-size: 12px;
 }
 
@@ -270,10 +243,7 @@ function goPortal() {
     min-height: auto;
     position: sticky;
     top: 0;
-  }
-
-  .admin-side__brand {
-    height: 48px;
+    z-index: 4;
   }
 
   .admin-side__menu:not(.el-menu--collapse) {
@@ -292,23 +262,8 @@ function goPortal() {
     white-space: nowrap;
   }
 
-  .admin-side :deep(.el-sub-menu) {
-    flex: 0 0 auto;
-  }
-
-  .admin-top {
-    min-height: 58px;
-    padding: 8px 14px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .admin-top__right {
-    margin-left: auto;
-  }
-
   .health,
-  .admin-top .user {
+  .user {
     display: none;
   }
 

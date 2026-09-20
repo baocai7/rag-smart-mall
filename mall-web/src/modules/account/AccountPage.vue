@@ -18,16 +18,10 @@ onMounted(async () => {
   pendingPay.value = orders.filter((o) => o.status === 'PENDING_PAYMENT').length
   shipped.value = orders.filter((o) => o.status === 'SHIPPED').length
 })
-
-function logout() {
-  auth.logout()
-  router.push('/login')
-}
 </script>
 
 <template>
-  <div class="page-container account">
-    <p class="typo-caption eyebrow">个人中心</p>
+  <div class="account">
     <h1 class="typo-h1">你好，{{ auth.user?.displayName }}</h1>
     <p class="typo-caption">账号 {{ auth.user?.account }}</p>
 
@@ -49,21 +43,14 @@ function logout() {
     <div class="links">
       <el-button @click="router.push('/orders')">全部订单</el-button>
       <el-button @click="router.push('/account/addresses')">收货地址</el-button>
-      <el-button @click="router.push('/assistant')">会话 / AI</el-button>
-      <el-button type="danger" plain @click="logout">退出登录</el-button>
+      <el-button @click="router.push('/assistant')">问 AI</el-button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .account {
-  padding: 28px 0 48px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--brand);
-  font-weight: 600;
+  padding: 0 0 24px;
 }
 
 h1 {

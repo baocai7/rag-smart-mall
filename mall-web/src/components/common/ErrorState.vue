@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppButton from './AppButton.vue'
+
 defineProps<{
   title?: string
   description?: string
@@ -23,12 +25,13 @@ const emit = defineEmits<{
       :aria-hidden="illustrationAlt ? undefined : true"
       loading="lazy"
     />
-    <h3 class="typo-h3">{{ title || '加载失败' }}</h3>
-    <p class="typo-caption">{{ description || '请稍后重试。依赖服务不可用时不会静默降级为假数据。' }}</p>
-    <p v-if="traceId" class="typo-micro error-state__trace">traceId: {{ traceId }}</p>
-    <el-button type="primary" plain @click="emit('retry')">
+    <h3>{{ title || '加载失败' }}</h3>
+    <p>{{ description || '请稍后重试。依赖服务不可用时不会静默降级为假数据。' }}</p>
+    <p v-if="traceId" class="error-state__trace">traceId: {{ traceId }}</p>
+    <AppButton variant="ghost" @click="emit('retry')">
       {{ retryText || '重试' }}
-    </el-button>
+    </AppButton>
+    <slot />
   </div>
 </template>
 
@@ -37,23 +40,32 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: 12px;
+  min-height: 220px;
   padding: 40px 24px;
   text-align: center;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 
 .error-state h3,
 .error-state p {
   margin: 0;
+  max-width: 420px;
+}
+
+.error-state h3 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.error-state p {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .error-state__trace {
   color: var(--ink-tertiary);
   font-family: var(--font-mono);
+  font-size: 12px;
 }
 
 .error-state__illustration {
@@ -61,6 +73,5 @@ const emit = defineEmits<{
   width: min(100%, 260px);
   aspect-ratio: 3 / 2;
   object-fit: contain;
-  border-radius: 16px;
 }
 </style>
