@@ -6,6 +6,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { User, Lock, View, Hide, Sunny, Moon, Monitor } from '@element-plus/icons-vue';
 import { useUserStore } from '@/stores/user';
 import type { UserInfo } from '@/stores/user';
+import { usePermissionStore } from '@/stores/permission';
 import { useSettingsStore } from '@/stores/settings';
 import topographySvg from '@/assets/topography.svg';
 
@@ -28,6 +29,7 @@ interface TextureMaskParams {
 
 const router = useRouter();
 const userStore = useUserStore();
+const permissionStore = usePermissionStore();
 const settingsStore = useSettingsStore();
 const loginFormRef = ref<FormInstance | null>(null);
 const loginForm = ref<LoginForm>({
@@ -43,6 +45,17 @@ const loginRules: FormRules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 };
 
+/**
+ * 登录模式开关。
+ *
+ * - 默认走 **Mock 登录**：后端业务接口尚未开放（`/api/v1/**` 全部 401），Mock 保证页面可用；
+ * - 当 `VITE_ENABLE_MOCK` 显式设为 `'false'` 时，改走真实接口 `userStore.login()`。
+ *
+ * 后端接口就绪后，在 `admin-web/.env.local` 写入 `VITE_ENABLE_MOCK=false` 即可切换，
+ * 无需改动本文件。
+ */
+const USE_MOCK_LOGIN = import.meta.env.VITE_ENABLE_MOCK !== 'false';
+
 const handleLogin = async (): Promise<void> => {
   if (!loginFormRef.value) return;
 
@@ -51,16 +64,24 @@ const handleLogin = async (): Promise<void> => {
 
   loading.value = true;
   try {
-    const mockToken = 'mock-token-' + Date.now();
-    const mockUser: UserInfo = {
-      id: 1,
-      username: loginForm.value.username || 'admin',
-      realName: loginForm.value.username || '管理员',
-      role: 'admin'
-    };
+    if (USE_MOCK_LOGIN) {
+      const mockToken = 'mock-token-' + Date.now();
+      const mockUser: UserInfo = {
+        id: 1,
+        username: loginForm.value.username || 'admin',
+        realName: loginForm.value.username || '管理员',
+        role: 'admin',
+        roles: ['ADMIN']
+      };
 
-    userStore.setToken(mockToken);
-    userStore.setUserInfo(mockUser);
+      userStore.setToken(mockToken);
+      userStore.setUserInfo(mockUser);
+      // Mock 模式下同样走一遍「角色 → 菜单」链路，便于验证侧边栏按角色渲染
+      permissionStore.applyRoles(['ADMIN']);
+    } else {
+      // 真实链路：/auth/login 成功后自动装载角色与菜单（见 stores/user.ts 的 login）
+      await userStore.login(loginForm.value.username, loginForm.value.password);
+    }
 
     ElMessage.success('登录成功');
     router.push('/home');

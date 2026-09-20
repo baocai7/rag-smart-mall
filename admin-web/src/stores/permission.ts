@@ -1,25 +1,36 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useUserStore } from './user'
 import type { RouteRecordRaw } from 'vue-router'
 import type { NavMenuItem } from '@/types/menu'
+import type { AppRole } from '@/types/auth'
+import { authApi } from '@/api'
+import { ADMIN_MENU, filterMenuByRoles, toNavMenuItems } from '@/config/admin-menu'
 
+/**
+ * 权限 / 菜单 store。
+ *
+ * 注意：本 store **不依赖 `stores/user`**（避免与 user store 形成循环引用）。
+ * 角色判定统一走本 store 自己的 `roles`，由 `loadFromServer()` 从 `/auth/me` 写入。
+ */
 export const usePermissionStore = defineStore('permission', () => {
   const routes = ref<RouteRecordRaw[]>([])
   const menus = ref<NavMenuItem[]>([])
   const permissions = ref<string[]>([])
-  const roles = ref<string[]>([])
+  const roles = ref<AppRole[]>([])
+  /** 是否已成功从后端装载过权限（用于避免守卫里重复请求） */
+  const loaded = ref(false)
+
+  const isAdmin = (): boolean => roles.value.includes('ADMIN')
 
   const hasPermission = (perm?: string): boolean => {
     if (!perm) return true
-    const userStore = useUserStore()
-    if (userStore.isAdmin) return true
+    if (isAdmin()) return true
     return permissions.value.includes(perm)
   }
 
   const hasRole = (role?: string): boolean => {
     if (!role) return true
-    return roles.value.includes(role)
+    return (roles.value as string[]).includes(role)
   }
 
   const hasAnyPermission = (perms?: string[]): boolean => {
@@ -36,7 +47,7 @@ export const usePermissionStore = defineStore('permission', () => {
     permissions.value = perms || []
   }
 
-  function setRoles(r: string[] | null | undefined) {
+  function setRoles(r: AppRole[] | null | undefined) {
     roles.value = r || []
   }
 
@@ -53,11 +64,46 @@ export const usePermissionStore = defineStore('permission', () => {
     roles.value = []
     menus.value = []
     routes.value = []
+    loaded.value = false
+  }
+
+  /**
+   * **仅用本地角色**生成菜单，不请求后端。
+   * 供 Mock 登录、离线演示与单元测试使用；真实链路见 `loadFromServer()`。
+   */
+  function applyRoles(userRoles: AppRole[]): void {
+    setRoles(userRoles)
+    setMenus(toNavMenuItems(filterMenuByRoles(ADMIN_MENU, userRoles)))
+    loaded.value = true
+  }
+
+  /**
+   * 从后端装载角色并按角色生成菜单。
+   *
+   * 链路：`GET /auth/me` → 角色 → `filterMenuByRoles(ADMIN_MENU, roles)` → `setMenus()`
+   *
+   * 失败时**不抛错、不改动已有状态**，交由调用方降级：
+   * 菜单为空时 `Sidebar.vue` / `Navbar.vue` 会自动回落到各自内置的 `defaultMenus`。
+   *
+   * 后端若改为直接下发菜单树，只把 `applyRoles(...)` 换成「请求菜单接口 → toNavMenuItems(结果)」即可。
+   */
+  async function loadFromServer(): Promise<boolean> {
+    try {
+      const user = await authApi.getCurrentUser()
+      applyRoles((user?.roles ?? []) as AppRole[])
+      return true
+    } catch (error) {
+      // 后端接口尚未开放时的预期分支：保持现状，UI 会回落到 defaultMenus
+      console.warn('[permission] 装载菜单失败，回落到内置 defaultMenus：', error)
+      return false
+    }
   }
 
   return {
-    routes, menus, permissions, roles,
+    routes, menus, permissions, roles, loaded,
+    isAdmin,
     hasPermission, hasRole, hasAnyPermission, hasAllPermissions,
-    setPermissions, setRoles, setMenus, setRoutes, clearPermissions
+    setPermissions, setRoles, setMenus, setRoutes, clearPermissions,
+    applyRoles, loadFromServer
   }
 })
