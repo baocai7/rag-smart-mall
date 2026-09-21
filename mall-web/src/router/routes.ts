@@ -85,26 +85,20 @@ export const portalRoutes: RouteRecordRaw[] = [
       {
         path: 'pay-result/:id',
         name: RouteName.PayResult,
-        component: FrameworkCanvas,
+        component: () => import('@/modules/order/PayResultPage.vue'),
         meta: { title: '支付结果 · 智购', pageId: 'C07', pageTitle: '支付结果', prototypeFile: 'pay-result.html', requiresAuth: true },
-      },
-      {
-        path: 'orders',
-        name: RouteName.Orders,
-        component: FrameworkCanvas,
-        meta: { title: '我的订单 · 智购', pageId: 'C08', pageTitle: '我的订单', prototypeFile: 'orders.html', requiresAuth: true },
-      },
-      {
-        path: 'orders/:id',
-        name: RouteName.OrderDetail,
-        component: FrameworkCanvas,
-        meta: { title: '订单详情 · 智购', pageId: 'C09', pageTitle: '订单详情', prototypeFile: 'order-detail.html', requiresAuth: true },
       },
       {
         path: 'orders/:id/after-sale',
         name: RouteName.AfterSale,
         component: FrameworkCanvas,
         meta: { title: '申请售后 · 智购', pageId: 'C10', pageTitle: '申请售后', prototypeFile: 'after-sale.html', requiresAuth: true },
+      },
+      {
+        path: 'orders/:id',
+        name: RouteName.OrderDetail,
+        component: () => import('@/modules/order/OrderDetailPage.vue'),
+        meta: { title: '订单详情 · 智购', pageId: 'C09', pageTitle: '订单详情', prototypeFile: 'order-detail.html', requiresAuth: true },
       },
       {
         path: 'assistant',
@@ -136,6 +130,19 @@ export const portalRoutes: RouteRecordRaw[] = [
         name: RouteName.Sessions,
         component: FrameworkCanvas,
         meta: { title: '会话历史 · 智购', pageId: 'C15', pageTitle: 'AI 会话记录', prototypeFile: 'sessions.html', requiresAuth: true },
+      },
+    ],
+  },
+  {
+    path: '/orders',
+    component: () => import('@/layouts/AccountShell.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: RouteName.Orders,
+        component: () => import('@/modules/order/OrderListPage.vue'),
+        meta: { title: '我的订单 · 智购', pageId: 'C08', pageTitle: '我的订单', prototypeFile: 'orders.html', requiresAuth: true },
       },
     ],
   },

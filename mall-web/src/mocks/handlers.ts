@@ -42,6 +42,13 @@ import {
 
 const prefix = '/api/v1'
 
+function asCommerceError(caught: unknown) {
+  const message = caught instanceof Error ? caught.message : '操作失败'
+  if (/不存在/.test(message)) return fail(404, 'NOT_FOUND', message)
+  if (/不可|仅已/.test(message)) return fail(409, 'CONFLICT', message)
+  return fail(400, 'BAD_REQUEST', message)
+}
+
 type RegisteredAccount = {
   username: string
   phone: string
@@ -250,22 +257,38 @@ export const portalHandlers = [
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
     const body = (await request.json().catch(() => ({ succeed: true }))) as { succeed?: boolean }
-    return ok(await dbMockPay(auth.userId, String(params.id), body.succeed !== false))
+    try {
+      return ok(await dbMockPay(auth.userId, String(params.id), body.succeed !== false))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
   http.post(`${prefix}/orders/:id/cancel`, async ({ request, params }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
-    return ok(await dbCancelOrder(auth.userId, String(params.id)))
+    try {
+      return ok(await dbCancelOrder(auth.userId, String(params.id)))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
   http.post(`${prefix}/orders/:id/confirm`, async ({ request, params }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
-    return ok(await dbConfirmReceive(auth.userId, String(params.id)))
+    try {
+      return ok(await dbConfirmReceive(auth.userId, String(params.id)))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
   http.post(`${prefix}/orders/:id/ship-demo`, async ({ request, params }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
-    return ok(await dbShipOrder(auth.userId, String(params.id)))
+    try {
+      return ok(await dbShipOrder(auth.userId, String(params.id)))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
 
   http.post(`${prefix}/assistant/chat/stream`, async ({ request }) => {

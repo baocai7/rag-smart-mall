@@ -14,7 +14,9 @@ const isCommerceSurface = computed(() => {
     path === '/search' ||
     path === '/cart' ||
     path === '/checkout' ||
-    path.startsWith('/product/')
+    path.startsWith('/product/') ||
+    path.startsWith('/pay-result/') ||
+    /^\/orders\/[^/]+/.test(path)
   )
 })
 </script>

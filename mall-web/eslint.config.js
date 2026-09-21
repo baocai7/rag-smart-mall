@@ -55,7 +55,12 @@ export default tseslint.config(
       'src/modules/account/**/*.{ts,vue}',
       'src/modules/cart/CartPage.vue',
       'src/modules/cart/CheckoutPage.vue',
+      'src/modules/order/PayResultPage.vue',
+      'src/modules/order/OrderListPage.vue',
+      'src/modules/order/OrderDetailPage.vue',
       'src/modules/common/FrameworkCanvas.vue',
+      'src/utils/datetime.ts',
+      'src/utils/order.ts',
     ],
     rules: {
       'no-restricted-imports': [

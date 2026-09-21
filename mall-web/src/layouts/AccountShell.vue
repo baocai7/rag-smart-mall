@@ -22,6 +22,13 @@ const crumbs = computed(() => {
       { title: 'AI 会话记录' },
     ]
   }
+  if (route.name === RouteName.Orders) {
+    return [
+      { to: '/', title: '首页' },
+      { to: '/account', title: '个人中心' },
+      { title: '我的订单' },
+    ]
+  }
   return [
     { to: '/', title: '首页' },
     { title: '个人中心' },
@@ -65,9 +72,17 @@ function isActive(item: (typeof centerNav)[number]) {
               v-for="item in centerNav"
               :key="item.key ?? item.to + item.title"
               :to="item.to"
-              :class="{ active: isActive(item) }"
+              custom
+              v-slot="{ href, navigate }"
             >
-              {{ item.title }}
+              <a
+                :href="href"
+                :class="{ active: isActive(item) }"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                @click="navigate"
+              >
+                {{ item.title }}
+              </a>
             </RouterLink>
           </nav>
           <p class="account-nav__label">账户设置</p>

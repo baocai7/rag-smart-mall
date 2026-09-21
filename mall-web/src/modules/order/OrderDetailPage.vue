@@ -1,310 +1,362 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import PageLoading from '@/components/common/PageLoading.vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
-import { orderApi, type Order } from '@/api/commerce'
-import { ORDER_STATUS_LABEL, type OrderStatus } from '@/types/commerce'
+import PageLoading from '@/components/common/PageLoading.vue'
+import { cancelOrder, confirmOrder, getOrder, shipOrderDemo } from '@/api/domains/order/order.api'
+import { ApiError } from '@/api/http/error'
+import { notify } from '@/app/notify'
+import { useAddToCart } from '@/composables/useAddToCart'
 import { useAuthStore } from '@/stores/auth'
+import type { Order } from '@/types/commerce'
+import { maskPhone } from '@/utils/account'
+import { formatDateTime, formatShortDateTime } from '@/utils/datetime'
 import { formatYuan } from '@/utils/money'
-import logisticsEmptyIllustration from '@/assets/illustrations/ill-logistics-empty.svg'
+import { orderDiscount, orderHeroCopy, orderItemCount, progressSteps } from '@/utils/order'
 
-const STEPS: OrderStatus[] = [
-  'PENDING_PAYMENT',
-  'PAID',
-  'PICKING',
-  'SHIPPED',
-  'COMPLETED',
-]
-
+const isDev = import.meta.env.DEV
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const loading = ref(true)
-const order = ref<Order | null>(null)
+const { addSku, addingId } = useAddToCart()
 
-const activeStep = computed(() => {
-  if (!order.value) return 0
-  if (order.value.status === 'CANCELLED' || order.value.status === 'AFTER_SALE') return 0
-  return Math.max(0, STEPS.indexOf(order.value.status))
+const loading = ref(true)
+const acting = ref(false)
+const order = ref<Order | null>(null)
+const loadError = ref('')
+const pendingCancel = ref(false)
+const pendingReceive = ref(false)
+
+const orderId = computed(() => String(route.params.id || ''))
+const hero = computed(() => (order.value ? orderHeroCopy(order.value) : null))
+const steps = computed(() => (order.value ? progressSteps(order.value) : []))
+const showProgress = computed(() => {
+  const status = order.value?.status
+  return status !== 'CANCELLED' && status !== 'AFTER_SALE'
 })
+const latestShipment = computed(() => order.value?.shipment?.events[0])
+const assistantQuery = computed(() =>
+  order.value ? `/assistant?q=${encodeURIComponent(`我的订单 ${order.value.orderNo} 到哪了`)}` : '/assistant',
+)
+const canAfterSale = computed(() =>
+  ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value?.status || ''),
+)
+
+function asApiError(caught: unknown) {
+  return caught instanceof ApiError ? caught : null
+}
 
 async function load() {
-  if (!auth.user?.id) return
+  if (!auth.isLoggedIn) {
+    await router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
+    return
+  }
   loading.value = true
+  loadError.value = ''
   try {
-    order.value = await orderApi.get(auth.user.id, String(route.params.id))
+    order.value = await getOrder(orderId.value)
+    if (!order.value) loadError.value = '订单不存在'
+  } catch (caught) {
+    order.value = null
+    loadError.value = asApiError(caught)?.message || '订单不存在'
   } finally {
     loading.value = false
   }
 }
 
-async function cancel() {
-  await ElMessageBox.confirm('确认取消？', '取消订单')
-  order.value = await orderApi.cancel(auth.user!.id, order.value!.id)
-  ElMessage.success('已取消')
+async function confirmCancel() {
+  if (!order.value || acting.value) return
+  acting.value = true
+  try {
+    order.value = await cancelOrder(order.value.id)
+    pendingCancel.value = false
+    notify.success('订单已取消，库存已释放')
+  } catch (caught) {
+    notify.error(asApiError(caught)?.message || '取消失败')
+  } finally {
+    acting.value = false
+  }
 }
 
-async function pay() {
-  router.push(`/pay-result/${order.value!.id}?retry=1`)
+async function confirmReceive() {
+  if (!order.value || acting.value) return
+  acting.value = true
+  try {
+    order.value = await confirmOrder(order.value.id)
+    pendingReceive.value = false
+    notify.success('已确认收货')
+  } catch (caught) {
+    notify.error(asApiError(caught)?.message || '确认收货失败')
+  } finally {
+    acting.value = false
+  }
 }
 
 async function shipDemo() {
-  order.value = await orderApi.shipDemo(auth.user!.id, order.value!.id)
-  ElMessage.success('演示发货成功')
+  if (!order.value || acting.value) return
+  acting.value = true
+  try {
+    order.value = await shipOrderDemo(order.value.id)
+    notify.success('演示发货成功')
+  } catch (caught) {
+    notify.error(asApiError(caught)?.message || '发货失败')
+  } finally {
+    acting.value = false
+  }
 }
 
-async function confirm() {
-  await ElMessageBox.confirm('确认已收到商品？', '确认收货')
-  order.value = await orderApi.confirm(auth.user!.id, order.value!.id)
-  ElMessage.success('已确认收货')
+async function buyAgain() {
+  if (!order.value) return
+  for (const item of order.value.items) {
+    await addSku(item.productId, item.skuId, item.quantity, item.title)
+  }
 }
 
-onMounted(load)
-watch(() => route.params.id, load)
+onMounted(() => {
+  void load()
+})
+
+onUnmounted(() => {
+  acting.value = false
+})
+
+watch(orderId, () => {
+  void load()
+})
 </script>
 
 <template>
-  <div class="page-container detail">
-    <PageLoading v-if="loading" />
-    <ErrorState
-      v-else-if="!order"
-      title="订单不存在"
-      description="只能查看本人订单；越权对象按不存在处理。"
-      @retry="router.push('/orders')"
-    />
+  <div class="order-detail-page">
+    <div class="wrap">
+      <nav class="account-breadcrumb" aria-label="面包屑">
+        <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/account">个人中心</RouterLink>
+        <span>/</span>
+        <RouterLink to="/orders">我的订单</RouterLink>
+        <span>/</span>
+        <strong>订单详情</strong>
+      </nav>
 
-    <template v-else>
-      <p class="typo-caption eyebrow">订单详情</p>
-      <div class="head">
-        <div>
-          <h1 class="typo-h1">{{ ORDER_STATUS_LABEL[order.status] }}</h1>
-          <p class="typo-caption">{{ order.orderNo }} · {{ new Date(order.createdAt).toLocaleString() }}</p>
-        </div>
-        <div class="actions">
-          <el-button v-if="order.status === 'PENDING_PAYMENT'" class="btn-action" type="warning" @click="pay">
-            去支付
-          </el-button>
-          <el-button v-if="order.status === 'PENDING_PAYMENT'" @click="cancel">取消订单</el-button>
-          <el-button
-            v-if="order.status === 'PAID' || order.status === 'PICKING'"
-            type="primary"
-            plain
-            @click="shipDemo"
-          >
-            模拟发货（演示）
-          </el-button>
-          <el-button v-if="order.status === 'SHIPPED'" type="primary" @click="confirm">确认收货</el-button>
-          <el-button
-            v-if="['PAID', 'PICKING', 'SHIPPED', 'COMPLETED'].includes(order.status)"
-            plain
-            @click="router.push(`/orders/${order.id}/after-sale`)"
-          >
-            申请售后
-          </el-button>
-          <el-button @click="router.push({ path: '/assistant', query: { q: `我的订单 ${order.orderNo} 到哪了` } })">
-            用 AI 查状态
-          </el-button>
-        </div>
-      </div>
+      <PageLoading v-if="loading && !order" text="加载订单…" />
+      <ErrorState
+        v-else-if="!order"
+        title="订单不存在"
+        :description="loadError || '只能查看本人订单；越权对象按不存在处理。'"
+        retry-text="订单中心"
+        @retry="router.push('/orders')"
+      />
 
-      <el-steps
-        v-if="order.status !== 'CANCELLED' && order.status !== 'AFTER_SALE'"
-        :active="activeStep"
-        finish-status="success"
-        align-center
-        class="steps"
-      >
-        <el-step v-for="s in STEPS" :key="s" :title="ORDER_STATUS_LABEL[s]" />
-      </el-steps>
-
-      <section class="panel">
-        <h2 class="typo-h3">状态时间线</h2>
-        <el-timeline>
-          <el-timeline-item
-            v-for="(ev, idx) in [...order.timeline].reverse()"
-            :key="idx"
-            :timestamp="new Date(ev.at).toLocaleString()"
-          >
-            {{ ev.label }}
-            <span v-if="ev.actor" class="typo-caption"> · {{ ev.actor }}</span>
-          </el-timeline-item>
-        </el-timeline>
-      </section>
-
-      <section class="panel">
-        <h2 class="typo-h3">收货快照</h2>
-        <p>
-          {{ order.addressSnapshot.receiver }} {{ order.addressSnapshot.phone }}
-        </p>
-        <p class="typo-caption">
-          {{ order.addressSnapshot.province }}{{ order.addressSnapshot.city }}{{ order.addressSnapshot.district }}
-          {{ order.addressSnapshot.detail }}
-        </p>
-        <p class="typo-caption">地址快照不随地址簿修改而变化</p>
-      </section>
-
-      <section class="panel">
-        <h2 class="typo-h3">商品明细</h2>
-        <div v-for="item in order.items" :key="item.skuId" class="item">
-          <img :src="item.cover" :alt="item.title" />
-          <div>
-            <strong>{{ item.title }}</strong>
-            <p class="typo-caption">{{ item.specsText }} × {{ item.quantity }}</p>
+      <template v-else>
+        <section class="order-detail-hero">
+          <div class="order-detail-hero__status">
+            <span class="order-state-label">{{ hero?.label }}</span>
+            <h1>{{ hero?.title }}</h1>
+            <p>{{ hero?.description }}</p>
           </div>
-          <span>{{ formatYuan(item.amount) }}</span>
-        </div>
-        <div class="amount-rows">
-          <div><span>商品金额</span><span>{{ formatYuan(order.goodsAmount) }}</span></div>
-          <div><span>运费</span><span>{{ formatYuan(order.freightAmount) }}</span></div>
-          <div class="pay"><span>实付</span><strong>{{ formatYuan(order.payAmount) }}</strong></div>
-        </div>
-      </section>
+          <div class="order-detail-hero__meta">
+            <div>
+              <span>订单编号</span>
+              <strong>{{ order.orderNo }}</strong>
+            </div>
+            <div>
+              <span>下单时间</span>
+              <strong>{{ formatDateTime(order.createdAt) }}</strong>
+            </div>
+          </div>
+          <div class="order-detail-hero__actions">
+            <RouterLink v-if="order.status === 'PENDING_PAYMENT'" class="btn btn--cta btn--sm" :to="`/pay-result/${order.id}?from=orders`">
+              立即付款
+            </RouterLink>
+            <button
+              v-if="order.status === 'PENDING_PAYMENT'"
+              class="btn btn--ghost btn--sm"
+              type="button"
+              @click="pendingCancel = true"
+            >
+              取消订单
+            </button>
+            <button
+              v-if="isDev && (order.status === 'PAID' || order.status === 'PICKING')"
+              class="btn btn--ghost btn--sm"
+              type="button"
+              :disabled="acting"
+              @click="shipDemo"
+            >
+              模拟发货
+            </button>
+            <RouterLink v-if="canAfterSale" class="btn btn--ghost btn--sm" :to="`/orders/${order.id}/after-sale`">
+              申请售后
+            </RouterLink>
+            <RouterLink class="btn btn--ghost btn--sm" :to="assistantQuery">查询物流</RouterLink>
+            <button
+              v-if="order.status === 'SHIPPED'"
+              class="btn btn--primary btn--sm"
+              type="button"
+              @click="pendingReceive = true"
+            >
+              确认收货
+            </button>
+            <button
+              v-if="order.status === 'COMPLETED' || order.status === 'CANCELLED'"
+              class="btn btn--ghost btn--sm"
+              type="button"
+              :disabled="Boolean(addingId)"
+              @click="buyAgain"
+            >
+              再次购买
+            </button>
+          </div>
+        </section>
 
-      <section v-if="order.shipment" class="panel">
-        <h2 class="typo-h3">物流</h2>
-        <p>{{ order.shipment.company }} · {{ order.shipment.trackingNo }}</p>
-        <el-timeline>
-          <el-timeline-item
-            v-for="(ev, idx) in order.shipment.events"
-            :key="idx"
-            :timestamp="new Date(ev.at).toLocaleString()"
-          >
-            {{ ev.label }}
-          </el-timeline-item>
-        </el-timeline>
-      </section>
-      <section v-else class="panel logistics-empty">
-        <div>
-          <h2 class="typo-h3">暂无物流更新</h2>
-          <p class="typo-caption">包裹发出后，物流轨迹会显示在这里。</p>
+        <ol v-if="showProgress" class="order-progress" aria-label="订单进度">
+          <li v-for="(step, index) in steps" :key="step.title" :class="step.state">
+            <i>{{ index + 1 }}</i>
+            <div>
+              <strong>{{ step.title }}</strong>
+              <span>{{ step.time }}</span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="order-detail-layout">
+          <div class="order-detail-primary">
+            <section class="order-panel shipment-panel">
+              <div class="order-panel__head">
+                <div>
+                  <span class="micro">DELIVERY</span>
+                  <h2>物流动态</h2>
+                </div>
+                <span v-if="order.shipment">{{ order.shipment.company }} · {{ order.shipment.trackingNo }}</span>
+              </div>
+              <template v-if="order.shipment">
+                <div class="shipment-latest">
+                  <div class="shipment-latest__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z" />
+                      <circle cx="7" cy="18" r="2" />
+                      <circle cx="18" cy="18" r="2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <strong>{{ latestShipment?.label || '运输中' }}</strong>
+                    <p>{{ formatDateTime(latestShipment?.at) }} · {{ order.addressSnapshot.city }}</p>
+                  </div>
+                  <RouterLink :to="assistantQuery">查看完整物流 <span aria-hidden="true">→</span></RouterLink>
+                </div>
+                <div class="shipment-history">
+                  <div v-for="(event, index) in order.shipment.events" :key="`${event.at}-${index}`">
+                    <time>{{ formatShortDateTime(event.at) }}</time>
+                    <p>{{ event.label }}</p>
+                  </div>
+                </div>
+              </template>
+              <p v-else class="order-empty-copy">包裹发出后，物流轨迹会显示在这里。</p>
+            </section>
+
+            <section class="order-panel">
+              <div class="order-panel__head">
+                <div>
+                  <span class="micro">ITEMS</span>
+                  <h2>商品清单</h2>
+                </div>
+                <span>共 {{ orderItemCount(order) }} 件</span>
+              </div>
+              <div class="order-products-table">
+                <div v-for="item in order.items" :key="item.skuId" class="order-product-row">
+                  <img :src="item.cover" :alt="item.title" width="62" height="62" />
+                  <div>
+                    <strong>{{ item.title }}</strong>
+                    <p>{{ item.specsText }}</p>
+                  </div>
+                  <span>× {{ item.quantity }}</span>
+                  <b>{{ formatYuan(item.amount) }}</b>
+                  <RouterLink v-if="canAfterSale" :to="`/orders/${order.id}/after-sale`">申请售后</RouterLink>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="order-detail-aside">
+            <section class="order-panel order-payment">
+              <div class="order-panel__head">
+                <div>
+                  <span class="micro">PAYMENT</span>
+                  <h2>订单金额</h2>
+                </div>
+              </div>
+              <dl>
+                <div>
+                  <dt>商品总额</dt>
+                  <dd>{{ formatYuan(order.goodsAmount) }}</dd>
+                </div>
+                <div>
+                  <dt>运费</dt>
+                  <dd>{{ formatYuan(order.freightAmount) }}</dd>
+                </div>
+                <div>
+                  <dt>优惠</dt>
+                  <dd>- {{ formatYuan(orderDiscount(order)) }}</dd>
+                </div>
+                <div class="total">
+                  <dt>实付款</dt>
+                  <dd>{{ formatYuan(order.payAmount) }}</dd>
+                </div>
+              </dl>
+            </section>
+            <section class="order-panel order-info-panel">
+              <div class="order-info-section">
+                <h2>收货信息</h2>
+                <strong>{{ order.addressSnapshot.receiver }}&nbsp;&nbsp;{{ maskPhone(order.addressSnapshot.phone) }}</strong>
+                <p>
+                  {{ order.addressSnapshot.province }} {{ order.addressSnapshot.city }} {{ order.addressSnapshot.district }}
+                  {{ order.addressSnapshot.detail }}
+                </p>
+                <p class="caption">地址快照不随地址簿修改而变化</p>
+              </div>
+              <div class="order-info-section">
+                <h2>支付信息</h2>
+                <p><span>支付方式</span><strong>在线支付</strong></p>
+                <p>
+                  <span>支付时间</span>
+                  <strong>{{ order.paidAt ? formatShortDateTime(order.paidAt) : '尚未支付' }}</strong>
+                </p>
+              </div>
+              <div v-if="order.remark" class="order-info-section">
+                <h2>订单备注</h2>
+                <p>{{ order.remark }}</p>
+              </div>
+              <div class="order-info-section">
+                <h2>需要帮助？</h2>
+                <RouterLink :to="`/assistant?q=${encodeURIComponent(`订单 ${order.orderNo} 有什么问题可以处理`)}`">
+                  联系 AI 客服 <span aria-hidden="true">→</span>
+                </RouterLink>
+              </div>
+            </section>
+          </aside>
         </div>
-        <img :src="logisticsEmptyIllustration" alt="包裹与尚未更新的物流节点" loading="lazy" />
-      </section>
-    </template>
+      </template>
+    </div>
+
+    <ConfirmActionDialog
+      :model-value="pendingCancel"
+      title="取消订单"
+      description="确认取消该待支付订单？预占库存将释放。"
+      confirm-text="取消订单"
+      danger
+      :busy="acting"
+      @update:model-value="(open) => { pendingCancel = open }"
+      @confirm="confirmCancel"
+    />
+    <ConfirmActionDialog
+      :model-value="pendingReceive"
+      title="确认收货"
+      description="确认已收到商品？确认后订单将标记为已完成。"
+      confirm-text="确认收货"
+      :busy="acting"
+      @update:model-value="(open) => { pendingReceive = open }"
+      @confirm="confirmReceive"
+    />
   </div>
 </template>
-
-<style scoped>
-.detail {
-  padding: 28px 0 48px;
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.head h1 {
-  margin: 0 0 6px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.steps {
-  margin-bottom: 20px;
-}
-
-.panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  margin-bottom: 14px;
-}
-
-.panel h2 {
-  margin: 0 0 12px;
-}
-
-.logistics-empty {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.logistics-empty p {
-  margin: 0;
-}
-
-.logistics-empty img {
-  width: 180px;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  border-radius: 12px;
-}
-
-@media (max-width: 640px) {
-  .logistics-empty {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .logistics-empty img {
-    width: min(100%, 240px);
-    align-self: center;
-  }
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 64px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.item:first-of-type {
-  border-top: 0;
-}
-
-.item img {
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.item p {
-  margin: 4px 0 0;
-}
-
-.amount-rows {
-  margin-top: 12px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-}
-
-.amount-rows > div {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  color: var(--ink-secondary);
-}
-
-.pay {
-  color: var(--ink) !important;
-}
-
-.pay strong {
-  color: var(--action);
-  font-size: 18px;
-  font-family: var(--font-en);
-}
-</style>
