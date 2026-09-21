@@ -165,7 +165,7 @@
   font-weight: 600;
 }
 
-.site-header--checkout .site-header__bar {
+.site-header--compact .site-header__bar {
   grid-template-columns: auto minmax(0, 1fr);
 }
 
@@ -544,13 +544,13 @@
     overflow: hidden;
   }
 
-  .site-header--checkout .site-header__bar {
+  .site-header--compact .site-header__bar {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .site-header--checkout .header-nav a,
-  .site-header--checkout .header-nav a:first-child,
-  .site-header--checkout .header-nav a:last-child {
+  .site-header--compact .header-nav a,
+  .site-header--compact .header-nav a:first-child,
+  .site-header--compact .header-nav a:last-child {
     display: inline-flex;
   }
 

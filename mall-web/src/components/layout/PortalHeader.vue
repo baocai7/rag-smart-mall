@@ -38,6 +38,8 @@ const accountTo = computed(() =>
 )
 
 const isCheckout = computed(() => route.path === '/checkout')
+const isPayResult = computed(() => route.path.startsWith('/pay-result/'))
+const isCompactHeader = computed(() => isCheckout.value || isPayResult.value)
 const accountLabel = computed(() =>
   auth.user?.displayName ? `你好，${auth.user.displayName}` : '个人中心',
 )
@@ -46,8 +48,8 @@ watch(menuOpen, (open) => {
   document.documentElement.classList.toggle('nav-open', open)
 })
 
-watch(isCheckout, (checkout) => {
-  if (checkout) closeMenu()
+watch(isCompactHeader, (compact) => {
+  if (compact) closeMenu()
 })
 
 onUnmounted(() => {
@@ -60,7 +62,7 @@ function closeMenu() {
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'site-header--open': menuOpen, 'site-header--checkout': isCheckout }">
+  <header class="site-header" :class="{ 'site-header--open': menuOpen, 'site-header--compact': isCompactHeader }">
     <div class="wrap site-header__bar">
       <RouterLink class="logo" to="/" aria-label="智购商店首页" @click="closeMenu">
         <img class="logo__icon" :src="brandMark" alt="" aria-hidden="true" />
@@ -70,6 +72,10 @@ function closeMenu() {
       <nav v-if="isCheckout" class="header-nav" aria-label="结算导航">
         <RouterLink to="/cart">返回购物车</RouterLink>
         <RouterLink :to="accountTo">{{ accountLabel }}</RouterLink>
+      </nav>
+
+      <nav v-else-if="isPayResult" class="header-nav" aria-label="支付结果导航">
+        <RouterLink to="/orders">我的订单</RouterLink>
       </nav>
 
       <template v-else>
