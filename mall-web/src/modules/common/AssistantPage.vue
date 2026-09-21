@@ -1,895 +1,490 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  ChatDotRound,
-  CircleCheck,
-  Plus,
-  Promotion,
-  Right,
-  User,
-  VideoPause,
-} from '@element-plus/icons-vue'
-import { useRoute, useRouter } from 'vue-router'
-import { demoProductDetails } from '@/mocks/demo-data'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
+import { fetchHomeRecommendations } from '@/api/domains/recommend/recommend.api'
+import { notify } from '@/app/notify'
+import { useAddToCart } from '@/composables/useAddToCart'
 import { useAssistantChat } from '@/composables/useAssistantChat'
-import AssistantStatusBar from '@/components/ai/AssistantStatusBar.vue'
-import CitationList from '@/components/ai/CitationList.vue'
-import RefusalPanel from '@/components/ai/RefusalPanel.vue'
-import ToolResultCard from '@/components/ai/ToolResultCard.vue'
-import GuideMode from '@/components/ai/GuideMode.vue'
-import noEvidenceIllustration from '@/assets/illustrations/ill-ai-no-evidence.svg'
+import { useShoppingGuide, type GuideMessage } from '@/composables/useShoppingGuide'
+import { useAuthStore } from '@/stores/auth'
+import type { ProductSummary } from '@/types/catalog'
+import {
+  createAssistantSessionId,
+  getAssistantSession,
+  inferChatKind,
+  isToday,
+  listAssistantSessions,
+  upsertAssistantSession,
+  type AssistantSessionRecord,
+} from '@/utils/assistant-sessions'
+import { formatSessionStamp } from '@/utils/datetime'
 
-const router = useRouter()
+const STARTERS = [
+  { title: '选购建议', text: '通勤降噪耳机怎么选？', prompt: '通勤降噪耳机怎么选？' },
+  { title: '售后政策', text: '智听 Pro 保修多久？', prompt: '智听 Pro 的保修政策是什么？' },
+  { title: '订单查询', text: '我的包裹到哪里了？', prompt: '我的订单 ZG2026090100001 到哪了？' },
+]
+
+const QUICK_ASKS = [
+  { label: '查询订单物流', prompt: '我的订单 ZG2026090100001 到哪了？' },
+  { label: '查看售后政策', prompt: '智听 Pro 的保修政策是什么？' },
+  { label: '测试回答边界', prompt: '推荐一下治脱发的神药' },
+]
+
 const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+const { addProduct, addingId } = useAddToCart()
 
-const mode = ref<'chat' | 'guide'>(
-  route.query.mode === 'guide' ? 'guide' : 'chat',
-)
+const mode = ref<'chat' | 'guide'>(route.query.mode === 'guide' ? 'guide' : 'chat')
+const sessionId = ref(createAssistantSessionId())
+const composer = ref('')
+const flowEl = ref<HTMLElement | null>(null)
+const featured = ref<ProductSummary | null>(null)
+const history = ref<AssistantSessionRecord[]>([])
 
 const productId = computed(() =>
   typeof route.query.productId === 'string' ? route.query.productId : undefined,
 )
 
 const {
-  status,
+  status: chatStatus,
   statusLabel,
-  messages,
-  toolName,
-  traceId,
-  busy,
-  send,
-  stop,
-  reset,
-} = useAssistantChat({ productId })
+  messages: chatMessages,
+  busy: chatBusy,
+  send: sendChat,
+  reset: resetChat,
+  hydrate,
+} = useAssistantChat({ productId, sessionId })
 
-const composer = ref('')
-const conversation = ref<HTMLElement | null>(null)
+const {
+  messages: guideMessages,
+  busy: guideBusy,
+  finished: guideFinished,
+  send: sendGuide,
+  onChip,
+  reset: resetGuide,
+  MAX_ROUNDS,
+} = useShoppingGuide()
 
-const featuredProduct = computed(
-  () => demoProductDetails.find((p) => p.id === productId.value) || demoProductDetails[0],
-)
+const showWelcome = computed(() => mode.value === 'chat' && chatMessages.value.length === 0 && !chatBusy.value)
+const todayHistory = computed(() => history.value.filter((item) => isToday(item.updatedAt)))
+const recentHistory = computed(() => history.value.filter((item) => !isToday(item.updatedAt)))
 
-const chatMessages = computed(() => messages.value.filter((message) => message.id !== 'welcome'))
+const statusText = computed(() => {
+  if (mode.value === 'guide') {
+    if (guideBusy.value) return '正在解析需求并检索候选商品…'
+    if (guideFinished.value) return '推荐完成 · Top-3（含理由与对比）'
+    return `就绪 · 对话式引导推荐（最多 ${MAX_ROUNDS} 轮追问）`
+  }
+  if (chatStatus.value === 'IDLE') return '就绪 · 基于商品知识库检索回答'
+  if (chatStatus.value === 'COMPLETED') return '就绪'
+  if (chatStatus.value === 'CANCELLED') return '已停止'
+  return statusLabel.value
+})
 
-const prompts = [
-  '通勤降噪耳机怎么选？',
-  '智听 Pro 能同时连两台设备吗？',
-  '这款耳机的保修政策是什么？',
-  '现在有库存吗？',
-]
+function loadHistory() {
+  history.value = listAssistantSessions(auth.user?.id)
+}
 
-function scrollToBottom() {
+function persistChat() {
+  const users = chatMessages.value.filter((item) => item.role === 'user')
+  if (!users.length) return
+  const last = [...chatMessages.value].reverse().find((item) => item.role === 'assistant')
+  upsertAssistantSession(
+    {
+      id: sessionId.value,
+      title: users[0].text.slice(0, 28),
+      preview: last?.text?.slice(0, 80) || users[0].text,
+      kind: inferChatKind(`${users[0].text}${last?.text || ''}`, last?.refused),
+      mode: 'chat',
+      updatedAt: new Date().toISOString(),
+      messageCount: chatMessages.value.length,
+      citationCount: chatMessages.value.reduce((sum, item) => sum + (item.citations?.length || 0), 0),
+      messages: chatMessages.value.map((item) => ({
+        id: item.id,
+        role: item.role,
+        text: item.text,
+        refused: item.refused,
+        citations: item.citations,
+        toolResult: item.toolResult,
+      })),
+    },
+    auth.user?.id,
+  )
+  loadHistory()
+}
+
+function persistGuide() {
+  const users = guideMessages.value.filter((item) => item.role === 'user')
+  if (!users.length) return
+  const last = [...guideMessages.value].reverse().find((item) => item.role === 'assistant')
+  upsertAssistantSession(
+    {
+      id: sessionId.value,
+      title: users[0].text.slice(0, 28),
+      preview: last?.text?.slice(0, 80) || users[0].text,
+      kind: 'GUIDE',
+      mode: 'guide',
+      updatedAt: new Date().toISOString(),
+      messageCount: guideMessages.value.length,
+      citationCount: 0,
+    },
+    auth.user?.id,
+  )
+  loadHistory()
+}
+
+function scrollFlow() {
   nextTick(() => {
-    conversation.value?.scrollTo({
-      top: conversation.value.scrollHeight,
+    flowEl.value?.scrollTo({
+      top: flowEl.value.scrollHeight,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     })
   })
 }
 
-watch(
-  () => messages.value.map((m) => `${m.id}:${m.text.length}:${m.streaming}`).join('|'),
-  () => scrollToBottom(),
-)
+function syncQuery(next: { mode?: 'chat' | 'guide'; session?: string; q?: string | null }) {
+  const query = { ...route.query }
+  if (next.mode === 'guide') query.mode = 'guide'
+  else delete query.mode
+  if (next.session) query.session = next.session
+  else delete query.session
+  if (next.q === null) delete query.q
+  void router.replace({ query })
+}
 
-function usePrompt(prompt: string) {
-  composer.value = prompt
-  onSend()
+function startChat() {
+  mode.value = 'chat'
+  resetChat()
+  sessionId.value = createAssistantSessionId()
+  syncQuery({ mode: 'chat', session: sessionId.value, q: null })
+}
+
+function startGuide() {
+  mode.value = 'guide'
+  resetGuide()
+  sessionId.value = createAssistantSessionId()
+  syncQuery({ mode: 'guide', session: sessionId.value, q: null })
+}
+
+function newConversation() {
+  if (mode.value === 'guide') startGuide()
+  else startChat()
+  notify.info('已开始新对话')
+}
+
+function setMode(next: 'chat' | 'guide') {
+  if (next === mode.value) return
+  if (next === 'guide') startGuide()
+  else startChat()
+}
+
+async function ask(prompt: string) {
+  const q = prompt.trim()
+  if (!q) return
+  if (mode.value !== 'chat') startChat()
+  composer.value = ''
+  await sendChat(q)
+  persistChat()
+  scrollFlow()
 }
 
 async function onSend() {
-  const q = composer.value
-  if (!q.trim() || busy.value) return
+  const q = composer.value.trim()
+  if (!q) return
   composer.value = ''
-  await send(q)
+  if (mode.value === 'guide') {
+    await sendGuide(q)
+    persistGuide()
+  } else {
+    await sendChat(q)
+    persistChat()
+  }
+  scrollFlow()
 }
 
-function resetConversation() {
-  composer.value = ''
-  reset()
-  scrollToBottom()
+async function pickChip(message: GuideMessage, chip: { label: string; value: string }) {
+  await onChip(message, chip)
+  persistGuide()
+  scrollFlow()
 }
+
+function openSession(record: AssistantSessionRecord) {
+  sessionId.value = record.id
+  mode.value = record.mode
+  if (record.mode === 'guide') {
+    resetGuide()
+  } else if (record.messages?.length) {
+    hydrate(record.messages, record.id)
+  } else {
+    resetChat()
+    sessionId.value = record.id
+  }
+  syncQuery({ mode: record.mode, session: record.id, q: null })
+}
+
+async function loadFeatured() {
+  try {
+    if (productId.value) {
+      const detail = await fetchProductDetail(productId.value)
+      if (detail) {
+        featured.value = detail
+        return
+      }
+    }
+    const recs = await fetchHomeRecommendations()
+    featured.value = recs.find((item) => item.channel === 'POPULAR')?.product || recs[0]?.product || null
+  } catch {
+    featured.value = null
+  }
+}
+
+watch(
+  () =>
+    mode.value === 'chat'
+      ? chatMessages.value.map((item) => `${item.id}:${item.text.length}:${item.streaming}`).join('|')
+      : guideMessages.value.map((item) => item.id).join('|'),
+  () => scrollFlow(),
+)
 
 onMounted(async () => {
-  const q = typeof route.query.q === 'string' ? route.query.q : ''
-  if (q) {
-    composer.value = q
-    await onSend()
-    router.replace({ path: '/assistant', query: { productId: productId.value } })
-  }
-})
-
-onUnmounted(() => {
-  stop()
+  loadHistory()
+  await loadFeatured()
+  const savedId = typeof route.query.session === 'string' ? route.query.session : ''
+  const saved = savedId ? getAssistantSession(savedId, auth.user?.id) : null
+  if (saved) openSession(saved)
+  else if (route.query.mode === 'guide') startGuide()
+  const q = typeof route.query.q === 'string' ? route.query.q.trim() : ''
+  if (q && !saved) await ask(q)
 })
 </script>
 
 <template>
   <div class="assistant-page">
-    <aside class="assistant-side">
-      <div class="assistant-side__brand">
-        <span class="assistant-side__mark" aria-hidden="true">
-          <el-icon><ChatDotRound /></el-icon>
-        </span>
-        <div>
-          <strong>智购智能助手</strong>
-          <p>基于你的购物上下文</p>
+    <div class="assistant-workbench">
+      <aside class="chat-side">
+        <div class="chat-side__top">
+          <strong>对话</strong>
+          <button class="chat-new" type="button" title="新建对话" aria-label="新建对话" @click="newConversation">
+            <span aria-hidden="true">＋</span>
+          </button>
         </div>
-      </div>
-
-      <section class="assistant-side__section">
-        <p class="assistant-side__label">正在了解</p>
-        <button
-          class="context-product"
-          type="button"
-          @click="router.push('/product/' + featuredProduct.id)"
-        >
-          <img :src="featuredProduct.cover" :alt="featuredProduct.title" />
-          <span>
-            <strong>{{ featuredProduct.title }}</strong>
-            <small>{{ featuredProduct.brand }} · ¥{{ featuredProduct.price }}</small>
-          </span>
-        </button>
-      </section>
-
-      <section class="assistant-side__section">
-        <p class="assistant-side__label">快速提问</p>
-        <button
-          v-for="prompt in prompts"
-          :key="prompt"
-          type="button"
-          class="prompt"
-          :disabled="busy"
-          @click="usePrompt(prompt)"
-        >
-          <strong>{{ prompt }}</strong>
-          <el-icon aria-hidden="true"><Right /></el-icon>
-        </button>
-      </section>
-
-      <div class="assistant-side__health">
-        <span class="assistant-side__online">
-          <el-icon aria-hidden="true"><CircleCheck /></el-icon>
-          服务已就绪
-        </span>
-        <p>回答范围仅限可检索的商品与知识来源</p>
-      </div>
-    </aside>
-
-    <section class="assistant-workspace">
-      <header class="assistant-head">
-        <div class="assistant-head__copy">
-          <p>智能购物顾问</p>
-          <h1>{{ mode === 'chat' ? '今天想了解什么？' : '一起找到更合适的商品' }}</h1>
-          <span>
-            {{ mode === 'chat'
-              ? '回答会标注资料来源，也可以查询实时库存。'
-              : '说说你的预算和使用场景，我会逐步帮你缩小选择。' }}
-          </span>
-        </div>
-        <div class="assistant-head__actions">
-          <div class="mode-switch" role="tablist" aria-label="助手模式切换">
+        <div class="chat-history">
+          <template v-if="todayHistory.length">
+            <p class="chat-side__label">今天</p>
             <button
+              v-for="item in todayHistory"
+              :key="item.id"
               type="button"
-              role="tab"
-              class="mode-switch__btn"
-              :class="{ active: mode === 'chat' }"
-              :aria-selected="mode === 'chat'"
-              @click="mode = 'chat'"
+              class="chat-history__item"
+              :class="{ active: item.id === sessionId }"
+              @click="openSession(item)"
             >
-              问答模式
+              <strong>{{ item.title }}</strong>
+              <span>{{ formatSessionStamp(item.updatedAt) }}</span>
             </button>
+          </template>
+          <template v-if="recentHistory.length">
+            <p class="chat-side__label">最近</p>
             <button
+              v-for="item in recentHistory"
+              :key="item.id"
               type="button"
-              role="tab"
-              class="mode-switch__btn"
-              :class="{ active: mode === 'guide' }"
-              :aria-selected="mode === 'guide'"
-              @click="mode = 'guide'"
+              class="chat-history__item"
+              :class="{ active: item.id === sessionId }"
+              @click="openSession(item)"
             >
-              导购模式
+              <strong>{{ item.title }}</strong>
+              <span>{{ formatSessionStamp(item.updatedAt) }}</span>
             </button>
-          </div>
-          <template v-if="mode === 'chat'">
-            <el-button v-if="busy" :icon="VideoPause" @click="stop()">停止生成</el-button>
-            <el-button text :icon="Plus" @click="resetConversation">新会话</el-button>
           </template>
         </div>
-      </header>
+        <div class="chat-side__quick">
+          <p class="chat-side__label">快捷提问</p>
+          <button v-for="item in QUICK_ASKS" :key="item.label" type="button" @click="ask(item.prompt)">
+            {{ item.label }}
+          </button>
+        </div>
+        <p class="chat-side__foot"><span></span>商品知识库与订单数据已连接</p>
+      </aside>
 
-      <GuideMode v-if="mode === 'guide'" />
-
-      <template v-else>
-      <AssistantStatusBar
-        :status="status"
-        :label="statusLabel"
-        :tool-name="toolName"
-        :trace-id="traceId"
-      />
-
-      <div ref="conversation" class="conversation" aria-live="polite">
-        <div v-if="chatMessages.length === 0" class="assistant-welcome">
-          <span class="assistant-welcome__mark" aria-hidden="true">
-            <el-icon><ChatDotRound /></el-icon>
-          </span>
-          <h2>从一个问题开始</h2>
-          <p>规格、使用体验、售后政策或购买建议，都可以直接问。</p>
-          <div class="assistant-welcome__prompts" aria-label="推荐问题">
-            <button
-              v-for="prompt in prompts.slice(0, 3)"
-              :key="prompt"
-              type="button"
-              :disabled="busy"
-              @click="usePrompt(prompt)"
-            >
-              <span>{{ prompt }}</span>
-              <el-icon aria-hidden="true"><Right /></el-icon>
+      <section class="chat-main">
+        <header class="chat-head">
+          <div class="chat-head__copy">
+            <h1>{{ mode === 'guide' ? '智能导购' : '商品问答' }}</h1>
+            <p>{{ mode === 'guide' ? '通过预算和场景逐步筛选商品' : '引用商品资料与售后政策回答' }}</p>
+            <div class="chat-status" role="status">
+              <span class="pulse" aria-hidden="true"></span>
+              <span>{{ statusText }}</span>
+            </div>
+          </div>
+          <div class="seg" role="tablist" aria-label="助手模式">
+            <button type="button" role="tab" :aria-selected="mode === 'chat'" :class="{ active: mode === 'chat' }" @click="setMode('chat')">
+              商品问答
+            </button>
+            <button type="button" role="tab" :aria-selected="mode === 'guide'" :class="{ active: mode === 'guide' }" @click="setMode('guide')">
+              智能导购
             </button>
           </div>
-        </div>
-        <article
-          v-for="message in chatMessages"
-          :key="message.id"
-          class="message"
-          :class="'message--' + message.role"
-        >
-          <div class="message__avatar" aria-hidden="true">
-            <el-icon v-if="message.role === 'assistant'"><ChatDotRound /></el-icon>
-            <el-icon v-else><User /></el-icon>
-          </div>
-          <div class="message__content">
-            <div class="message__label typo-micro">
-              {{ message.role === 'assistant' ? '智购 AI' : '你' }}
-            </div>
+        </header>
 
-            <RefusalPanel
-              v-if="message.refused"
-              :text="message.text"
-              :illustration="noEvidenceIllustration"
-            />
-            <template v-else>
-              <div
-                class="message__bubble"
-                :class="{ streaming: message.streaming, degraded: message.degraded }"
-              >
-                {{ message.text || (message.streaming ? '检索中…' : '') }}
+        <div ref="flowEl" class="chat-flow" aria-live="polite">
+          <div v-if="showWelcome" class="assistant-welcome">
+            <div class="assistant-welcome__top">
+              <div class="assistant-welcome__copy">
+                <p class="assistant-welcome__eyebrow">智购 AI</p>
+                <h2>今天想买点什么？</h2>
+                <p>告诉我预算和使用场景，也可以直接查询商品、订单与售后。</p>
+                <div class="assistant-capabilities" aria-label="助手能力">
+                  <span>商品资料</span><span>实时订单</span><span>售后政策</span>
+                </div>
               </div>
-              <ToolResultCard v-if="message.toolResult" :result="message.toolResult" />
-              <CitationList v-if="message.citations?.length" :citations="message.citations" />
-              <p v-if="message.traceId" class="typo-micro message__trace">
-                traceId {{ message.traceId }}
-              </p>
-            </template>
+              <RouterLink
+                v-if="featured"
+                class="assistant-featured"
+                :to="`/product/${featured.id}`"
+                :aria-label="`查看${featured.title}`"
+              >
+                <img :src="featured.cover" :alt="featured.title" />
+                <span>
+                  <small>当前热门</small>
+                  <strong>{{ featured.title }}</strong>
+                  <b>进一步了解&nbsp;›</b>
+                </span>
+              </RouterLink>
+            </div>
+            <div class="assistant-starters">
+              <button v-for="item in STARTERS" :key="item.title" type="button" @click="ask(item.prompt)">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.text }}</span>
+              </button>
+              <button type="button" @click="setMode('guide')">
+                <strong>智能导购</strong>
+                <span>根据预算筛选商品</span>
+              </button>
+            </div>
           </div>
-        </article>
-      </div>
 
-      <form class="composer" @submit.prevent="onSend">
-        <label class="sr-only" for="assistant-composer">输入你的问题</label>
-        <div class="composer__surface">
-          <el-input
-            id="assistant-composer"
-            v-model="composer"
-            class="composer__input"
-            type="textarea"
-            :autosize="{ minRows: 1, maxRows: 3 }"
-            maxlength="240"
-            placeholder="问商品规格、使用方法、售后或购买建议"
-            :disabled="busy"
-            @keyup.enter.exact.prevent="onSend"
-          />
-          <el-button
-            circle
-            class="btn-ai composer__send"
-            native-type="submit"
-            :icon="Promotion"
-            :loading="busy"
-            :disabled="!composer.trim()"
-            aria-label="发送消息"
-            title="发送消息"
-          />
+          <template v-else-if="mode === 'chat'">
+            <div v-for="message in chatMessages" :key="message.id" class="msg" :class="{ 'msg--user': message.role === 'user' }">
+              <div class="msg__avatar" aria-hidden="true">{{ message.role === 'user' ? '我' : '智' }}</div>
+              <div>
+                <div class="msg__author">{{ message.role === 'user' ? '你' : '智购 AI' }}</div>
+                <div
+                  v-if="message.streaming && !message.text"
+                  class="msg__bubble"
+                >
+                  <span class="typing"><i></i><i></i><i></i></span>
+                </div>
+                <div v-else class="msg__bubble" :class="{ msg__refuse: message.refused }">{{ message.text }}</div>
+                <p v-if="message.toolResult" class="caption">
+                  {{ message.toolResult.source }} ·
+                  {{ message.toolResult.fields.map((field) => `${field.label} ${field.value}`).join('，') }}
+                </p>
+                <div v-if="message.citations?.length" class="msg__cite">
+                  <RouterLink
+                    v-for="(cite, index) in message.citations"
+                    :key="`${cite.sourceFile}-${index}`"
+                    :to="cite.productId ? `/product/${cite.productId}` : '/search'"
+                    :aria-label="`查看引用：${cite.sourceFile}`"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    <span>{{ cite.sourceFile }}{{ cite.page ? ` · ${cite.page}` : '' }}{{ cite.score != null ? ` · 相关度 ${cite.score.toFixed(2)}` : '' }}</span>
+                  </RouterLink>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
+            <div v-for="message in guideMessages" :key="message.id" class="msg" :class="{ 'msg--user': message.role === 'user' }">
+              <div class="msg__avatar" aria-hidden="true">{{ message.role === 'user' ? '我' : '智' }}</div>
+              <div>
+                <div class="msg__author">{{ message.role === 'user' ? '你' : '智购 AI' }}</div>
+                <div class="msg__bubble">{{ message.text }}</div>
+                <div v-if="message.chips?.length && !message.answered" class="quick-replies">
+                  <button
+                    v-for="chip in message.chips"
+                    :key="chip.value"
+                    type="button"
+                    class="chip"
+                    :disabled="guideBusy"
+                    @click="pickChip(message, chip)"
+                  >
+                    {{ chip.label }}
+                  </button>
+                </div>
+                <div v-if="message.recommendations?.length" class="grec">
+                  <div v-for="item in message.recommendations" :key="item.product.id" class="grec__card">
+                    <img :src="item.product.cover" :alt="item.product.title" loading="lazy" />
+                    <div class="grec__body">
+                      <span class="grec__title">{{ item.product.title }}</span>
+                      <div class="grec__row">
+                        <span class="price"><small>¥</small>{{ Math.round(Number(item.product.price)) }}</span>
+                        <span class="tag" :class="item.stockLabel === '现货' ? 'tag--green' : 'tag--amber'">{{ item.stockLabel }}</span>
+                      </div>
+                      <p class="grec__reason">{{ item.reason }}</p>
+                      <div class="grec__actions">
+                        <RouterLink class="grec__detail" :to="`/product/${item.product.id}`">看详情</RouterLink>
+                        <button
+                          class="add-cart"
+                          type="button"
+                          :disabled="addingId === item.product.id"
+                          :aria-label="`将${item.product.title}加入购物车`"
+                          @click="addProduct(item.product)"
+                        >
+                          加购
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <table v-if="message.comparison?.length" class="cmp">
+                  <thead>
+                    <tr>
+                      <th>对比项</th>
+                      <th v-for="item in message.recommendations" :key="item.product.id">{{ item.product.title }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in message.comparison" :key="row.label">
+                      <th>{{ row.label }}</th>
+                      <td v-for="(value, index) in row.values" :key="index">{{ value }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-if="message.recommendations?.length" class="caption">推荐基于商品库检索与知识文档生成；价格与库存以结算页实时确认为准。</p>
+              </div>
+            </div>
+            <div v-if="guideBusy" class="msg">
+              <div class="msg__avatar" aria-hidden="true">智</div>
+              <div>
+                <div class="msg__author">智购 AI</div>
+                <div class="msg__bubble"><span class="typing"><i></i><i></i><i></i></span></div>
+              </div>
+            </div>
+          </template>
         </div>
-      </form>
-      <p class="assistant-disclaimer typo-caption">
-        AI 仅基于已检索到的资料回答；不能确认的内容会明确说明。演示流为本地 Mock SSE。
-      </p>
-      </template>
-    </section>
+
+        <form class="chat-input" @submit.prevent="onSend">
+          <input
+            v-model="composer"
+            maxlength="240"
+            autocomplete="off"
+            :disabled="mode === 'chat' ? chatBusy : guideBusy"
+            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '询问商品、订单、售后或购买建议'"
+            aria-label="向 AI 购物助手提问"
+          />
+          <button class="chat-send" type="submit" :disabled="!composer.trim()" aria-label="发送">
+            <span aria-hidden="true">↑</span>
+          </button>
+        </form>
+      </section>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.assistant-page {
-  width: min(calc(100% - 48px), 1180px);
-  height: calc(100vh - 186px);
-  height: calc(100dvh - 186px);
-  min-height: 520px;
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  margin: 8px auto 32px;
-  overflow: hidden;
-  border: 1px solid #dedede;
-  border-radius: 8px;
-  background: var(--bg-surface);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.06);
-}
-
-.assistant-side {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  color: var(--ink);
-  background: #f5f5f7;
-  border-right: 1px solid #dedede;
-}
-
-.assistant-side__brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 88px;
-  padding: 20px;
-  border-bottom: 1px solid #dedede;
-}
-
-.assistant-side__mark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  color: #fff;
-  background: var(--ink);
-  border: 0;
-  border-radius: 50%;
-  font-size: 17px;
-}
-
-.assistant-side__brand p,
-.assistant-side__brand strong {
-  margin: 0;
-}
-
-.assistant-side__brand strong {
-  display: block;
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.assistant-side__brand p {
-  margin-top: 3px;
-  color: var(--ink-secondary);
-  font-size: 12px;
-}
-
-.assistant-side__section {
-  padding: 20px;
-  border-bottom: 1px solid #dedede;
-}
-
-.assistant-side__label {
-  margin: 0 0 12px;
-  color: var(--ink-secondary);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.context-product {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 10px;
-  width: 100%;
-  padding: 9px;
-  text-align: left;
-  color: var(--ink);
-  border: 1px solid #dedede;
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.context-product:hover {
-  border-color: #b8b8bd;
-  background: #fbfbfd;
-}
-
-.context-product:focus-visible,
-.prompt:focus-visible,
-.mode-switch__btn:focus-visible,
-.assistant-welcome__prompts button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.context-product img {
-  width: 54px;
-  height: 54px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
-.context-product strong,
-.context-product small {
-  display: block;
-}
-
-.context-product strong {
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.context-product small {
-  margin-top: 4px;
-  color: var(--ink-secondary);
-  font-size: 11px;
-}
-
-.prompt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 0;
-  text-align: left;
-  color: var(--ink-secondary);
-  border: 0;
-  border-top: 1px solid #dedede;
-  background: transparent;
-  cursor: pointer;
-  transition: color 180ms ease;
-}
-
-.prompt:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.prompt:hover:not(:disabled) {
-  color: var(--ink);
-}
-
-.prompt > .el-icon {
-  color: var(--ink-tertiary);
-}
-
-.prompt strong {
-  font-size: 13px;
-  line-height: 1.5;
-  font-weight: 500;
-}
-
-.assistant-side__health {
-  margin-top: auto;
-  padding: 18px 20px;
-  border-top: 1px solid #dedede;
-}
-
-.assistant-side__online {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--success);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.assistant-side__health p {
-  margin: 8px 0 0;
-  color: var(--ink-tertiary);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.assistant-workspace {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  background: #fff;
-}
-
-.assistant-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 32px 20px;
-  border-bottom: 1px solid #e5e5e7;
-}
-
-.assistant-head__copy p,
-.assistant-head__copy h1,
-.assistant-head__copy span {
-  margin: 0;
-}
-
-.assistant-head__copy p {
-  margin-bottom: 4px;
-  color: var(--ink-secondary);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.assistant-head__copy h1 {
-  font-size: 26px;
-  line-height: 1.2;
-  letter-spacing: 0;
-}
-
-.assistant-head__copy span {
-  display: block;
-  margin-top: 6px;
-  color: var(--ink-secondary);
-  font-size: 13px;
-}
-
-.assistant-head__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.assistant-head__actions :deep(.el-button) {
-  min-height: 44px;
-}
-
-.mode-switch {
-  display: inline-flex;
-  padding: 2px;
-  background: #ececef;
-  border-radius: 8px;
-}
-
-.mode-switch__btn {
-  min-height: 44px;
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.mode-switch__btn:hover {
-  color: var(--ink);
-}
-
-.mode-switch__btn.active {
-  color: var(--ink);
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-}
-
-.conversation {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  width: min(calc(100% - 64px), 780px);
-  margin: 0 auto;
-  padding: 24px 0;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: #d2d2d7 transparent;
-}
-
-.assistant-welcome {
-  display: flex;
-  min-height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 0 20px;
-  text-align: center;
-}
-
-.assistant-welcome__mark {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  color: #fff;
-  background: var(--ink);
-  border-radius: 50%;
-  font-size: 19px;
-}
-
-.assistant-welcome h2 {
-  margin: 16px 0 0;
-  font-size: 24px;
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-
-.assistant-welcome > p {
-  margin: 8px 0 0;
-  color: var(--ink-secondary);
-  font-size: 14px;
-}
-
-.assistant-welcome__prompts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  margin-top: 24px;
-}
-
-.assistant-welcome__prompts button {
-  display: flex;
-  min-width: 0;
-  min-height: 64px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px;
-  color: var(--ink);
-  text-align: left;
-  background: #f5f5f7;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.assistant-welcome__prompts button:hover:not(:disabled) {
-  background: #fff;
-  border-color: #c7c7cc;
-}
-
-.assistant-welcome__prompts button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.assistant-welcome__prompts span {
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.assistant-welcome__prompts .el-icon {
-  flex: 0 0 auto;
-  color: var(--ink-tertiary);
-}
-
-.message {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  max-width: 88%;
-  margin-bottom: 26px;
-}
-
-.message--user {
-  flex-direction: row-reverse;
-  margin-left: auto;
-}
-
-.message__avatar {
-  display: grid;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  color: #fff;
-  background: var(--ink);
-  border-radius: 50%;
-}
-
-.message--user .message__avatar {
-  color: var(--ink-secondary);
-  background: #e8e8ed;
-}
-
-.message__content {
-  min-width: 0;
-}
-
-.message__label {
-  margin: 0 0 5px;
-  color: var(--ink-tertiary);
-}
-
-.message--user .message__label {
-  text-align: right;
-}
-
-.message__bubble {
-  padding: 2px 0;
-  white-space: pre-wrap;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  line-height: 1.7;
-}
-
-.message--user .message__bubble {
-  padding: 10px 14px;
-  color: var(--ink);
-  background: #f0f0f2;
-  border-radius: 8px;
-}
-
-.message__bubble.degraded {
-  padding: 10px 12px;
-  border-left: 3px solid var(--warning);
-  background: #fff8ec;
-}
-
-.message__bubble.streaming::after {
-  content: '|';
-  margin-left: 2px;
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .conversation {
-    scroll-behavior: auto;
-  }
-
-  .message__bubble.streaming::after {
-    animation: none;
-  }
-}
-
-.message__trace {
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  color: var(--ink-tertiary);
-}
-
-.composer {
-  width: min(calc(100% - 64px), 780px);
-  margin: 0 auto;
-  padding-top: 8px;
-}
-
-.composer__surface {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: end;
-  gap: 8px;
-  min-height: 58px;
-  padding: 7px 7px 7px 14px;
-  background: #fff;
-  border: 1px solid #c7c7cc;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.composer__surface:focus-within {
-  border-color: #86868b;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.composer__input :deep(.el-textarea__inner) {
-  min-height: 42px !important;
-  padding: 10px 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  resize: none;
-  line-height: 1.5;
-}
-
-.composer__send {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
-  border-radius: 50% !important;
-}
-
-.assistant-disclaimer {
-  width: min(calc(100% - 64px), 780px);
-  margin: 8px auto 14px;
-  color: var(--ink-tertiary);
-  text-align: center;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (max-width: 900px) {
-  .assistant-page {
-    width: min(calc(100% - 24px), 1180px);
-    grid-template-columns: 1fr;
-    height: calc(100dvh - 172px);
-    min-height: 560px;
-  }
-
-  .assistant-side {
-    display: none;
-  }
-
-  .assistant-head {
-    padding-inline: 24px;
-  }
-}
-
-@media (max-width: 640px) {
-  .assistant-page {
-    width: 100%;
-    min-height: 620px;
-    margin-top: 0;
-    border-right: 0;
-    border-left: 0;
-    border-radius: 0;
-  }
-
-  .assistant-head {
-    flex-direction: column;
-    padding: 18px 16px 16px;
-  }
-
-  .assistant-head__copy h1 {
-    font-size: 22px;
-  }
-
-  .assistant-head__actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .mode-switch {
-    flex: 1;
-  }
-
-  .mode-switch__btn {
-    flex: 1;
-    padding-inline: 8px;
-  }
-
-  .conversation,
-  .composer,
-  .assistant-disclaimer {
-    width: calc(100% - 32px);
-  }
-
-  .assistant-welcome {
-    justify-content: flex-start;
-    padding-top: 18px;
-  }
-
-  .assistant-welcome__prompts {
-    grid-template-columns: 1fr;
-    margin-top: 18px;
-  }
-
-  .assistant-welcome__prompts button {
-    min-height: 48px;
-  }
-
-  .message {
-    max-width: 100%;
-  }
-
-  .message__avatar {
-    display: none;
-  }
-}
-</style>

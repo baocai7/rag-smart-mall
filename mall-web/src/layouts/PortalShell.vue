@@ -14,15 +14,17 @@ const isCommerceSurface = computed(() => {
     path === '/search' ||
     path === '/cart' ||
     path === '/checkout' ||
+    path === '/assistant' ||
     path.startsWith('/product/') ||
     path.startsWith('/pay-result/') ||
     /^\/orders\/[^/]+/.test(path)
   )
 })
+const isAssistant = computed(() => route.path === '/assistant')
 </script>
 
 <template>
-  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface }">
+  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface, 'assistant-shell': isAssistant }">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <PortalHeader />
     <div v-if="isHome" class="store-promo">
@@ -31,7 +33,7 @@ const isCommerceSurface = computed(() => {
     <main id="main-content">
       <RouterView />
     </main>
-    <PortalFooter />
+    <PortalFooter v-if="!isAssistant" />
   </div>
 </template>
 
@@ -49,5 +51,15 @@ const isCommerceSurface = computed(() => {
 
 main {
   flex: 1;
+}
+
+.assistant-shell main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.assistant-shell {
+  overflow: hidden;
 }
 </style>

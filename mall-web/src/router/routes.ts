@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import PortalShell from '@/layouts/PortalShell.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
-import FrameworkCanvas from '@/modules/common/FrameworkCanvas.vue'
 import { RouteName } from '@/constants/route-names'
 import { adminRoutes } from './admin-routes'
 
@@ -103,7 +102,7 @@ export const portalRoutes: RouteRecordRaw[] = [
       {
         path: 'assistant',
         name: RouteName.Assistant,
-        component: FrameworkCanvas,
+        component: () => import('@/modules/common/AssistantPage.vue'),
         meta: { title: 'AI 助手 · 智购', pageId: 'C11', pageTitle: 'AI 导购', prototypeFile: 'assistant.html' },
       },
     ],
@@ -128,7 +127,7 @@ export const portalRoutes: RouteRecordRaw[] = [
       {
         path: 'sessions',
         name: RouteName.Sessions,
-        component: FrameworkCanvas,
+        component: () => import('@/modules/account/SessionsPage.vue'),
         meta: { title: '会话历史 · 智购', pageId: 'C15', pageTitle: 'AI 会话记录', prototypeFile: 'sessions.html', requiresAuth: true },
       },
     ],

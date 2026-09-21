@@ -7,6 +7,7 @@ import { listOrders } from '@/api/domains/order/order.api'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
 import { greetingByHour, maskPhone } from '@/utils/account'
+import { listAssistantSessions } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
 import { ORDER_STATUS_LABEL, type Order } from '@/types/commerce'
 
@@ -34,6 +35,7 @@ const pendingReceive = computed(() => (orders.value || []).filter((item) => item
 const afterSale = computed(() => (orders.value || []).filter((item) => item.status === 'AFTER_SALE').length)
 const latest = computed(() => (orders.value || [])[0] as Order | undefined)
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
+const sessionCount = computed(() => listAssistantSessions(auth.user?.id).length)
 
 onMounted(() => {
   void loadOrders()
@@ -64,7 +66,7 @@ onUnmounted(() => {
       <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>优惠券</small></span>
       <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>积分</small></span>
       <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>收藏商品</small></span>
-      <RouterLink to="/account/sessions"><strong>P1</strong><small>AI 会话记录</small></RouterLink>
+      <RouterLink to="/account/sessions"><strong>{{ sessionCount }}</strong><small>AI 会话记录</small></RouterLink>
     </div>
   </section>
 

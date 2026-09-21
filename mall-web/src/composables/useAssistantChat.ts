@@ -1,5 +1,5 @@
 import { computed, ref, type Ref } from 'vue'
-import { streamAssistantChat } from '@/api/assistant'
+import { streamAssistantChat } from '@/api/domains/assistant/assistant.api'
 import type {
   AssistantStatus,
   ChatMessage,
@@ -15,21 +15,8 @@ export function useAssistantChat(opts?: {
   sessionId?: Ref<string | undefined>
 }) {
   const status = ref<AssistantStatus>('IDLE')
-  const messages = ref<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      text: '我会先检索商品事实、说明书和售后政策，再给出可追溯的回答。没有依据时会明确拒答。',
-      citations: [
-        {
-          sourceFile: '智能购物问答边界.md',
-          page: '§1',
-          score: 0.94,
-          snippet: '回答范围与拒答规则',
-        },
-      ],
-    },
-  ])
+  const messages = ref<ChatMessage[]>([])
+  const sessionId = opts?.sessionId ?? ref<string>()
   const toolName = ref<string>()
   const traceId = ref<string>()
   const errorMessage = ref<string>()
@@ -70,21 +57,18 @@ export function useAssistantChat(opts?: {
     traceId.value = undefined
     errorMessage.value = undefined
     activeAssistantId = null
-    messages.value = [
-      {
-        id: 'welcome',
-        role: 'assistant',
-        text: '我会先检索商品事实、说明书和售后政策，再给出可追溯的回答。没有依据时会明确拒答。',
-        citations: [
-          {
-            sourceFile: '智能购物问答边界.md',
-            page: '§1',
-            score: 0.94,
-            snippet: '回答范围与拒答规则',
-          },
-        ],
-      },
-    ]
+    messages.value = []
+    sessionId.value = undefined
+  }
+
+  function hydrate(next: ChatMessage[], nextSessionId?: string) {
+    stop()
+    status.value = 'IDLE'
+    toolName.value = undefined
+    errorMessage.value = undefined
+    activeAssistantId = null
+    messages.value = next.map((item) => ({ ...item, streaming: false }))
+    if (nextSessionId) sessionId.value = nextSessionId
   }
 
   function stop() {
@@ -139,7 +123,7 @@ export function useAssistantChat(opts?: {
           message: q,
           productIds: opts?.productId?.value ? [opts.productId.value] : [],
           mode: 'auto',
-          sessionId: opts?.sessionId?.value,
+          sessionId: sessionId.value,
         },
         (ev) => {
           const phase = status.value as AssistantStatus
@@ -150,6 +134,7 @@ export function useAssistantChat(opts?: {
 
           switch (ev.type) {
             case 'accepted':
+              if (ev.sessionId) sessionId.value = ev.sessionId
               if (!TERMINAL.includes(phase)) status.value = 'RETRIEVING'
               break
             case 'status':
@@ -247,6 +232,7 @@ export function useAssistantChat(opts?: {
     status,
     statusLabel,
     messages,
+    sessionId,
     toolName,
     traceId,
     errorMessage,
@@ -254,5 +240,6 @@ export function useAssistantChat(opts?: {
     send,
     stop,
     reset,
+    hydrate,
   }
 }

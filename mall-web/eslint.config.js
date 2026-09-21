@@ -43,6 +43,8 @@ export default tseslint.config(
       'src/composables/useSseChat.ts',
       'src/composables/useUpload.ts',
       'src/composables/useAddToCart.ts',
+      'src/composables/useAssistantChat.ts',
+      'src/composables/useShoppingGuide.ts',
       'src/utils/catalog.ts',
       'src/components/common/**/*.{ts,vue}',
       'src/components/layout/**/*.{ts,vue}',
@@ -59,9 +61,11 @@ export default tseslint.config(
       'src/modules/order/OrderListPage.vue',
       'src/modules/order/OrderDetailPage.vue',
       'src/modules/order/AfterSalePage.vue',
+      'src/modules/common/AssistantPage.vue',
       'src/modules/common/FrameworkCanvas.vue',
       'src/utils/datetime.ts',
       'src/utils/order.ts',
+      'src/utils/assistant-sessions.ts',
     ],
     rules: {
       'no-restricted-imports': [

@@ -1,10 +1,11 @@
 import { computed, ref } from 'vue'
-import { demoCategories, demoProductDetails } from '@/mocks/demo-data'
-import type { ProductDetail } from '@/types/catalog'
+import { fetchCategoryTree, fetchProductDetail, searchProducts } from '@/api/domains/catalog/catalog.api'
+import type { CategoryNode, ProductDetail, ProductSummary } from '@/types/catalog'
+import { findCategoryByName } from '@/utils/catalog'
 
-/** 导购偏好槽位（对应后端 guide:session:{userId} 中的 slots） */
 export interface GuideSlots {
   category?: string
+  categoryId?: string
   budgetMin?: number
   budgetMax?: number
   scenario?: string
@@ -20,6 +21,7 @@ export interface GuideRecItem {
   product: ProductDetail
   reason: string
   highlights: string[]
+  stockLabel: string
 }
 
 export interface GuideMessage {
@@ -52,9 +54,9 @@ const CATEGORY_KEYWORDS: Record<string, string> = {
   户外: '出行户外',
 }
 
+const GUIDE_CATEGORIES = ['耳机', '音箱', '键盘鼠标', '可穿戴', '出行户外', '灯饰香氛']
 const SCENARIOS = ['通勤', '办公', '游戏', '运动', '旅行户外', '居家', '送礼', '学生宿舍']
 const PREFERENCES = ['性价比优先', '性能配置', '便携轻便', '颜值设计']
-
 const MAX_ROUNDS = 5
 
 function uid() {
@@ -74,20 +76,25 @@ function extractBudget(text: string): { min?: number; max?: number } {
   return {}
 }
 
+function stockLabel(product: ProductDetail) {
+  return product.skus.some((sku) => sku.onSale && sku.stockHint > 5) ? '现货' : '紧张'
+}
+
 export function useShoppingGuide() {
   const messages = ref<GuideMessage[]>([])
   const slots = ref<GuideSlots>({})
   const round = ref(0)
   const busy = ref(false)
   const finished = ref(false)
+  const catalog = ref<ProductSummary[]>([])
+  const tree = ref<CategoryNode[]>([])
 
   const slotSummary = computed(() => {
     const parts: string[] = []
     if (slots.value.category) parts.push(`品类：${slots.value.category}`)
-    if (slots.value.budgetMax || slots.value.budgetMin)
-      parts.push(
-        `预算：${slots.value.budgetMin ?? 0}–${slots.value.budgetMax ?? '∞'} 元`,
-      )
+    if (slots.value.budgetMax || slots.value.budgetMin) {
+      parts.push(`预算：${slots.value.budgetMin ?? 0}–${slots.value.budgetMax ?? '∞'} 元`)
+    }
     if (slots.value.scenario) parts.push(`场景：${slots.value.scenario}`)
     if (slots.value.preference) parts.push(`偏好：${slots.value.preference}`)
     return parts
@@ -101,12 +108,33 @@ export function useShoppingGuide() {
     messages.value.push({ id: uid(), role: 'user', kind: 'text', text })
   }
 
-  /** 模拟"向量召回 + 条件过滤"：按槽位过滤商品库 */
-  function candidates(): ProductDetail[] {
-    return demoProductDetails.filter((p) => {
-      if (!p.onSale) return false
-      if (slots.value.category && p.categoryName !== slots.value.category) return false
-      const price = Number(p.price)
+  async function ensureCatalog() {
+    if (catalog.value.length && tree.value.length) return
+    const [nodes, page] = await Promise.all([
+      fetchCategoryTree(),
+      searchProducts({ onSaleOnly: true, size: 40 }),
+    ])
+    tree.value = nodes
+    catalog.value = page.items
+  }
+
+  function resolveCategory(name: string) {
+    const node = findCategoryByName(tree.value, name)
+    slots.value.category = name
+    slots.value.categoryId = node?.id
+  }
+
+  function candidates(): ProductSummary[] {
+    return catalog.value.filter((product) => {
+      if (!product.onSale) return false
+      if (slots.value.categoryId && product.categoryId !== slots.value.categoryId) {
+        if (!product.categoryId.startsWith(`${slots.value.categoryId}-`) && product.categoryName !== slots.value.category) {
+          return false
+        }
+      } else if (slots.value.category && product.categoryName !== slots.value.category) {
+        return false
+      }
+      const price = Number(product.price)
       if (slots.value.budgetMax !== undefined && price > slots.value.budgetMax) return false
       if (slots.value.budgetMin !== undefined && price < slots.value.budgetMin) return false
       return true
@@ -116,22 +144,22 @@ export function useShoppingGuide() {
   function extractSlots(text: string) {
     for (const [kw, cat] of Object.entries(CATEGORY_KEYWORDS)) {
       if (text.includes(kw)) {
-        slots.value.category = cat
+        resolveCategory(cat)
         break
       }
     }
     const budget = extractBudget(text)
     if (budget.max !== undefined) slots.value.budgetMax = budget.max
     if (budget.min !== undefined) slots.value.budgetMin = budget.min
-    for (const s of SCENARIOS) {
-      if (text.includes(s.replace(/户外|宿舍/, '')) || text.includes(s)) {
-        slots.value.scenario = s
+    for (const scene of SCENARIOS) {
+      if (text.includes(scene.replace(/户外|宿舍/, '')) || text.includes(scene)) {
+        slots.value.scenario = scene
         break
       }
     }
-    for (const p of PREFERENCES) {
-      if (text.includes(p.slice(0, 2))) {
-        slots.value.preference = p
+    for (const preference of PREFERENCES) {
+      if (text.includes(preference.slice(0, 2))) {
+        slots.value.preference = preference
         break
       }
     }
@@ -139,38 +167,43 @@ export function useShoppingGuide() {
 
   function ask(slotKey: string, text: string, chips: GuideChip[]) {
     round.value += 1
-    pushAssistant({ kind: 'question', text, chips: [...chips, { label: '不限', value: `${slotKey}:*` }] })
+    pushAssistant({
+      kind: 'question',
+      text,
+      chips: [...chips, { label: '不限', value: `${slotKey}:*` }],
+    })
   }
 
-  function score(product: ProductDetail): number {
-    let s = 0
-    const haystack = `${product.title}${product.description}${product.sellingPoints.join('')}`
-    if (slots.value.scenario && haystack.includes(slots.value.scenario.replace(/户外/, ''))) s += 2
+  function score(product: ProductSummary, detail?: ProductDetail | null) {
+    let value = 0
+    const haystack = `${product.title}${product.subtitle || ''}${detail?.description || ''}${detail?.sellingPoints.join('') || ''}`
+    if (slots.value.scenario && haystack.includes(slots.value.scenario.replace(/户外/, ''))) value += 2
     if (slots.value.preference) {
       const kw = slots.value.preference.slice(0, 2)
-      if (kw === '性价' && Number(product.price) < 500) s += 2
-      if (kw === '性能' && product.sellingPoints.length >= 3) s += 2
-      if (kw === '便携' && /折叠|轻|迷你|便携/.test(haystack)) s += 2
-      if (kw === '颜值' && product.images.length > 1) s += 2
+      if (kw === '性价' && Number(product.price) < 500) value += 2
+      if (kw === '性能' && (detail?.sellingPoints.length || 0) >= 3) value += 2
+      if (kw === '便携' && /折叠|轻|迷你|便携/.test(haystack)) value += 2
+      if (kw === '颜值' && (detail?.images.length || 0) > 1) value += 2
     }
-    if (slots.value.budgetMax !== undefined && Number(product.price) <= slots.value.budgetMax) s += 2
-    return s
+    if (slots.value.budgetMax !== undefined && Number(product.price) <= slots.value.budgetMax) value += 2
+    return value
   }
 
-  function makeReason(product: ProductDetail): string {
+  function makeReason(product: ProductDetail) {
     const price = Number(product.price)
     const parts: string[] = []
-    if (slots.value.budgetMax !== undefined && price <= slots.value.budgetMax)
-      parts.push(`¥${product.price} 在你的预算内`)
-    else parts.push(`¥${product.price}`)
-    if (slots.value.scenario)
-      parts.push(`${product.sellingPoints[0]} 适合${slots.value.scenario}场景`)
+    if (slots.value.budgetMax !== undefined && price <= slots.value.budgetMax) {
+      parts.push(`¥${Math.round(price)} 在你的预算内`)
+    } else {
+      parts.push(`¥${Math.round(price)}`)
+    }
+    if (slots.value.scenario) parts.push(`${product.sellingPoints[0]} 适合${slots.value.scenario}场景`)
     else parts.push(`主打${product.sellingPoints[0]}`)
     if (slots.value.preference === '性价比优先') parts.push('同品类里价格更友好')
     return parts.join('；')
   }
 
-  function recommend() {
+  async function recommend() {
     finished.value = true
     const pool = candidates()
     if (!pool.length) {
@@ -185,60 +218,75 @@ export function useShoppingGuide() {
       })
       return
     }
-    const top = [...pool].sort((a, b) => score(b) - score(a)).slice(0, 3)
-    const items: GuideRecItem[] = top.map((p) => ({
-      product: p,
-      reason: makeReason(p),
-      highlights: p.sellingPoints.slice(0, 3),
+    const ranked = [...pool]
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 3)
+    const details = (
+      await Promise.all(ranked.map((item) => fetchProductDetail(item.id)))
+    ).filter((item): item is ProductDetail => Boolean(item))
+    if (!details.length) {
+      pushAssistant({ kind: 'notice', text: '候选商品详情暂时读不到，请稍后再试。' })
+      return
+    }
+    const items: GuideRecItem[] = details.map((product) => ({
+      product,
+      reason: makeReason(product),
+      highlights: product.sellingPoints.slice(0, 3),
+      stockLabel: stockLabel(product),
     }))
     pushAssistant({
       kind: 'recommend',
-      text: `结合你提供的信息，从 ${pool.length} 个候选里挑出这 ${items.length} 款——理由都写在卡片上了：`,
+      text: `结合你提供的信息${slotSummary.value.length ? `（${slotSummary.value.join(' · ')}）` : ''}，从 ${pool.length} 个候选里挑出这 ${items.length} 款——理由都写在卡片上了：`,
       recommendations: items,
       comparison: [
-        { label: '价格', values: top.map((p) => `¥${p.price}`) },
-        { label: '核心卖点', values: top.map((p) => p.sellingPoints[0]) },
-        { label: '规格亮点', values: top.map((p) => p.specsTable[0]?.value ?? '—') },
-        { label: '库存', values: top.map((p) => (p.skus.some((s) => s.stockHint > 5) ? '现货' : '紧张')) },
+        { label: '价格', values: details.map((item) => `¥${Math.round(Number(item.price))}`) },
+        { label: '核心卖点', values: details.map((item) => item.sellingPoints[0] || '—') },
+        { label: '库存', values: details.map((item) => stockLabel(item)) },
       ],
     })
   }
 
-  /** 决定下一步：还缺哪个高区分度槽位 */
-  function nextStep() {
+  async function nextStep() {
+    await ensureCatalog()
     const pool = candidates()
     if (round.value >= MAX_ROUNDS || pool.length <= 5) {
-      recommend()
+      await recommend()
       return
     }
     if (!slots.value.category) {
       ask(
         'category',
         '先帮你圈个范围——想买哪一类？',
-        demoCategories.map((c) => ({ label: c.name, value: `category:${c.name}` })),
+        GUIDE_CATEGORIES.map((name) => ({ label: name, value: `category:${name}` })),
       )
-    } else if (slots.value.budgetMax === undefined && slots.value.budgetMin === undefined) {
-      ask('budget', '预算大概在什么区间？', [
+      return
+    }
+    if (slots.value.budgetMax === undefined && slots.value.budgetMin === undefined) {
+      ask('budget', `「${slots.value.category}」里有 ${pool.length} 件候选。预算大概在什么区间？`, [
         { label: '500 元以内', value: 'budget:0-500' },
-        { label: '500–1000 元', value: 'budget:500-1000' },
-        { label: '1000–2000 元', value: 'budget:1000-2000' },
+        { label: '1000 元以内', value: 'budget:0-1000' },
+        { label: '2000 元以内', value: 'budget:0-2000' },
         { label: '2000 元以上', value: 'budget:2000-*' },
       ])
-    } else if (!slots.value.scenario) {
+      return
+    }
+    if (!slots.value.scenario) {
       ask(
         'scenario',
         `主要在什么场景用？这样我能把「${slots.value.category}」挑得更准。`,
-        SCENARIOS.map((s) => ({ label: s, value: `scenario:${s}` })),
+        SCENARIOS.map((scene) => ({ label: scene, value: `scenario:${scene}` })),
       )
-    } else if (!slots.value.preference) {
+      return
+    }
+    if (!slots.value.preference) {
       ask(
         'preference',
         '最后确认一下更看重哪一点：',
-        PREFERENCES.map((p) => ({ label: p, value: `preference:${p}` })),
+        PREFERENCES.map((preference) => ({ label: preference, value: `preference:${preference}` })),
       )
-    } else {
-      recommend()
+      return
     }
+    await recommend()
   }
 
   function applyChip(value: string): string | null {
@@ -251,6 +299,7 @@ export function useShoppingGuide() {
       }
       if (raw === 'category') {
         delete slots.value.category
+        delete slots.value.categoryId
         return '已移除品类限制'
       }
       if (raw === 'all') {
@@ -260,7 +309,7 @@ export function useShoppingGuide() {
       return null
     }
     if (raw === '*') return null
-    if (key === 'category') slots.value.category = raw
+    if (key === 'category' && raw) resolveCategory(raw)
     if (key === 'scenario') slots.value.scenario = raw
     if (key === 'preference') slots.value.preference = raw
     if (key === 'budget') {
@@ -277,10 +326,13 @@ export function useShoppingGuide() {
     pushUser(chip.label)
     const relaxNote = applyChip(chip.value)
     busy.value = true
-    await new Promise((r) => setTimeout(r, 420))
-    if (relaxNote) pushAssistant({ kind: 'notice', text: relaxNote + '，我重新筛一下……' })
-    nextStep()
-    busy.value = false
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 280))
+      if (relaxNote) pushAssistant({ kind: 'notice', text: `${relaxNote}，我重新筛一下……` })
+      await nextStep()
+    } finally {
+      busy.value = false
+    }
   }
 
   async function send(text: string) {
@@ -289,9 +341,12 @@ export function useShoppingGuide() {
     pushUser(q)
     extractSlots(q)
     busy.value = true
-    await new Promise((r) => setTimeout(r, 480))
-    nextStep()
-    busy.value = false
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 280))
+      await nextStep()
+    } finally {
+      busy.value = false
+    }
   }
 
   function reset() {
@@ -299,6 +354,7 @@ export function useShoppingGuide() {
     slots.value = {}
     round.value = 0
     finished.value = false
+    catalog.value = []
     pushAssistant({
       kind: 'text',
       text: '我是智购 AI 导购。直接告诉我你想买什么、预算多少、给谁用——我会像导购一样问清楚几个关键点，再给你带理由的推荐。试试：「想买露营用的装备，预算一千左右」',
