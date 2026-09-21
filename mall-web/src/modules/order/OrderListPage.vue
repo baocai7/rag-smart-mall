@@ -250,6 +250,11 @@ onUnmounted(() => {
         </article>
       </div>
       <div v-else class="empty order-empty">
+        <div class="empty__icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </div>
         <h3>这个状态下还没有订单</h3>
         <p>换个筛选看看，或去商店继续逛逛。</p>
         <RouterLink class="btn btn--primary" to="/">去逛逛</RouterLink>

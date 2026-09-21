@@ -263,8 +263,13 @@ async function buyNow() {
             <p>{{ detail.usageSummary }}</p>
           </div>
           <div v-else class="product-tabs__panel">
-            <div class="catalog-empty product-review-empty">
-              <h2>评价功能规划中</h2>
+            <div class="empty product-review-empty">
+              <div class="empty__icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z" />
+                </svg>
+              </div>
+              <h3>评价功能规划中</h3>
               <p>当前版本以 AI 问答承载商品咨询，评价模块将在后续迭代开放。</p>
             </div>
           </div>
