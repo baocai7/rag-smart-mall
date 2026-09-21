@@ -19,7 +19,7 @@ const caption = computed(() =>
       <div class="auth-card" :class="{ 'auth-card--wide': isRegister }">
         <RouterLink class="logo" to="/" aria-label="返回首页">
           <img class="logo__icon" :src="brandMark" alt="" aria-hidden="true" />
-          <span class="logo__word">智购</span>
+          <span>智购<small>AI SHOPPING</small></span>
         </RouterLink>
         <p class="caption">{{ caption }}</p>
         <RouterView />

@@ -86,6 +86,20 @@
   font-weight: 600;
 }
 
+.auth-forgot {
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-forgot:hover {
+  color: var(--cta);
+}
+
 .auth-switch {
   margin: 16px 0 0;
   color: var(--ink-2);

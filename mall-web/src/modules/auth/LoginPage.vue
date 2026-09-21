@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/common/AppButton.vue'
 import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
 import { ApiError } from '@/api/http/error'
+import { notify } from '@/app/notify'
 import { useFormSubmit } from '@/composables/useFormSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
@@ -23,6 +24,10 @@ const form = reactive({
   account: '',
   password: '',
 })
+
+function plannedForgot() {
+  notify.info('忘记密码为规划中能力，当前请使用演示账号登录。')
+}
 
 function focusField(field: string) {
   const el = document.getElementById(`login-${field}`)
@@ -105,7 +110,7 @@ async function onSubmit() {
     <RouterLink :to="{ path: '/register', query: route.query.returnUrl ? { returnUrl: String(route.query.returnUrl) } : undefined }">
       注册新账号
     </RouterLink>
-    <span class="caption">忘记密码暂未开放</span>
+    <button class="auth-forgot" type="button" @click="plannedForgot">忘记密码</button>
   </div>
 
   <div class="notice notice--info" style="margin-top: 22px">

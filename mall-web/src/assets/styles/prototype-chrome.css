@@ -388,21 +388,36 @@
 
 .auth-page .auth-card {
   width: min(100%, 420px);
-  padding: 42px;
+  padding: 36px;
   background: #fff;
   border: 0;
   border-radius: 28px;
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
 }
 
 .auth-page .auth-card .logo {
   justify-content: center;
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+}
+
+.auth-page .auth-card .logo span {
+  display: grid;
+  justify-items: center;
+}
+
+.auth-page .auth-card .logo small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  line-height: 1;
 }
 
 .auth-page .auth-card .caption {
-  margin: 0 0 8px;
+  margin: 0 0 26px;
   text-align: center;
 }
 

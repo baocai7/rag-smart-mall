@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/common/AppButton.vue'
 import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
 import { ApiError } from '@/api/http/error'
+import { notify } from '@/app/notify'
 import { useFormSubmit } from '@/composables/useFormSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
@@ -41,6 +42,10 @@ function clientErrors() {
   if (form.confirmPassword !== form.password) errors.confirmPassword = '两次输入的密码不一致'
   if (!form.agree) errors.agree = '请先阅读并同意协议'
   return errors
+}
+
+function plannedSms() {
+  notify.info('短信验证码通道规划中，注册以手机号唯一性校验为准，不会假装已经发码。')
 }
 
 function focusField(field: string) {
@@ -108,15 +113,18 @@ async function onSubmit() {
 
     <div class="field" :class="{ 'has-error': fieldErrors.phone }">
       <label for="register-phone">手机号 <b>*</b></label>
-      <input
-        id="register-phone"
-        v-model="form.phone"
-        type="tel"
-        inputmode="numeric"
-        autocomplete="tel"
-        required
-        placeholder="11 位手机号"
-      />
+      <div class="field-row">
+        <input
+          id="register-phone"
+          v-model="form.phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          required
+          placeholder="11 位手机号"
+        />
+        <button class="btn btn--ghost" type="button" @click="plannedSms">获取验证码</button>
+      </div>
       <p v-if="fieldErrors.phone" class="error-msg">{{ fieldErrors.phone }}</p>
     </div>
 
