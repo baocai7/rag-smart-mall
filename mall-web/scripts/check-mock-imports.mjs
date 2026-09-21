@@ -36,6 +36,8 @@ const blocked = [
   'utils/datetime.ts',
   'utils/order.ts',
   'utils/assistant-sessions.ts',
+  'utils/privacy.ts',
+  'components/ai',
   'composables/useAssistantChat.ts',
   'composables/useShoppingGuide.ts',
   'modules/common/AssistantPage.vue',

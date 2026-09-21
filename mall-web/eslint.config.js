@@ -66,6 +66,8 @@ export default tseslint.config(
       'src/utils/datetime.ts',
       'src/utils/order.ts',
       'src/utils/assistant-sessions.ts',
+      'src/utils/privacy.ts',
+      'src/components/ai/**/*.{ts,vue}',
     ],
     rules: {
       'no-restricted-imports': [

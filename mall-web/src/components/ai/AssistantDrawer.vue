@@ -1,228 +1,215 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { ChatDotRound, VideoPause } from '@element-plus/icons-vue'
-import { storeToRefs } from 'pinia'
-import { useAssistantUiStore } from '@/stores/assistantUi'
+import { RouterLink, useRoute } from 'vue-router'
+import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
 import { useAssistantChat } from '@/composables/useAssistantChat'
-import { demoProductDetails } from '@/mocks/demo-data'
-import AssistantStatusBar from '@/components/ai/AssistantStatusBar.vue'
-import CitationList from '@/components/ai/CitationList.vue'
-import RefusalPanel from '@/components/ai/RefusalPanel.vue'
-import ToolResultCard from '@/components/ai/ToolResultCard.vue'
+import { useAssistantUiStore } from '@/stores/assistantUi'
+import { useAuthStore } from '@/stores/auth'
+import type { ProductSummary } from '@/types/catalog'
+import {
+  createAssistantSessionId,
+  inferChatKind,
+  upsertAssistantSession,
+} from '@/utils/assistant-sessions'
+import { displayPrice } from '@/utils/catalog'
+
+const STARTERS = ['这款的保修政策是什么？', '现在有库存吗？', '能同时连两台设备吗？']
 
 const ui = useAssistantUiStore()
-const { drawerOpen, productId, draftQuestion } = storeToRefs(ui)
-
-const productIdRef = computed(() => productId.value)
-const { status, statusLabel, messages, toolName, traceId, busy, send, stop } = useAssistantChat({
-  productId: productIdRef,
-})
+const auth = useAuthStore()
+const route = useRoute()
+const productId = computed(() => ui.productId)
+const dialogEl = ref<HTMLDialogElement | null>(null)
 const composer = ref('')
 const scroller = ref<HTMLElement | null>(null)
+const product = ref<ProductSummary | null>(null)
+const persistId = ref(createAssistantSessionId())
 
-const contextProduct = computed(
-  () => demoProductDetails.find((p) => p.id === productId.value) || demoProductDetails[0],
-)
-
-watch(drawerOpen, async (open) => {
-  if (!open) return
-  if (draftQuestion.value) {
-    composer.value = draftQuestion.value
-    ui.draftQuestion = ''
-  }
-  await nextTick()
-  scrollBottom()
+const { statusLabel, messages, sessionId, busy, send, stop, reset } = useAssistantChat({
+  productId,
 })
 
-watch(
-  () => messages.value.map((m) => m.text).join('').length,
-  () => scrollBottom(),
+const fullAssistantTo = computed(() =>
+  productId.value ? `/assistant?productId=${encodeURIComponent(productId.value)}` : '/assistant',
 )
 
 function scrollBottom() {
   nextTick(() => {
-    scroller.value?.scrollTo({ top: scroller.value.scrollHeight, behavior: 'smooth' })
+    scroller.value?.scrollTo({
+      top: scroller.value.scrollHeight,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
   })
 }
 
-async function onSend() {
-  const q = composer.value
-  composer.value = ''
-  await send(q)
-}
-
-function onClose() {
-  stop()
-  ui.closeDrawer()
-}
-</script>
-
-<template>
-  <el-drawer
-    v-model="drawerOpen"
-    size="460px"
-    direction="rtl"
-    class="assistant-drawer"
-    :destroy-on-close="false"
-    @close="onClose"
-  >
-    <template #header>
-      <div class="drawer-head">
-        <p class="typo-micro">C12 · 商品上下文问答</p>
-        <strong>智购 AI</strong>
-      </div>
-    </template>
-
-    <div class="context">
-      <img :src="contextProduct.cover" :alt="contextProduct.title" />
-      <div>
-        <strong>{{ contextProduct.title }}</strong>
-        <p class="typo-caption">{{ contextProduct.brand }} · ¥{{ contextProduct.price }}</p>
-      </div>
-    </div>
-
-    <AssistantStatusBar
-      :status="status"
-      :label="statusLabel"
-      :tool-name="toolName"
-      :trace-id="traceId"
-    />
-
-    <div ref="scroller" class="messages" aria-live="polite">
-      <article v-for="m in messages" :key="m.id" class="msg" :class="'msg--' + m.role">
-        <RefusalPanel v-if="m.refused" :text="m.text" />
-        <template v-else>
-          <div class="bubble" :class="{ streaming: m.streaming }">{{ m.text || '…' }}</div>
-          <ToolResultCard v-if="m.toolResult" :result="m.toolResult" />
-          <CitationList v-if="m.citations?.length" :citations="m.citations" />
-          <p v-if="m.traceId" class="typo-micro trace">traceId {{ m.traceId }}</p>
-        </template>
-      </article>
-    </div>
-
-    <form class="composer" @submit.prevent="onSend">
-      <el-input
-        v-model="composer"
-        type="textarea"
-        :autosize="{ minRows: 2, maxRows: 4 }"
-        maxlength="240"
-        placeholder="问这款商品的规格、售后或库存"
-        :disabled="busy"
-        @keyup.enter.exact.prevent="onSend"
-      />
-      <div class="composer__actions">
-        <el-button v-if="busy" :icon="VideoPause" @click="stop()">停止</el-button>
-        <el-button
-          class="btn-ai"
-          native-type="submit"
-          :icon="ChatDotRound"
-          :loading="busy"
-          :disabled="!composer.trim()"
-        >
-          发送
-        </el-button>
-      </div>
-    </form>
-  </el-drawer>
-</template>
-
-<style scoped>
-.drawer-head p {
-  margin: 0 0 2px;
-  color: var(--ai);
-  font-family: var(--font-mono);
-}
-
-.drawer-head strong {
-  font-size: 18px;
-}
-
-.context {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--brand-soft);
-}
-
-.context img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
-.context strong {
-  display: block;
-  font-size: 14px;
-}
-
-.context p {
-  margin: 4px 0 0;
-}
-
-.messages {
-  height: calc(100vh - 340px);
-  min-height: 280px;
-  overflow-y: auto;
-  margin: 14px 0;
-  padding-right: 4px;
-}
-
-.msg {
-  margin-bottom: 16px;
-}
-
-.msg--user {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.msg--user .bubble {
-  max-width: 92%;
-  background: var(--brand);
-  color: #fff;
-  border-color: var(--brand);
-}
-
-.bubble {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--ai);
-  border-radius: 10px;
-  background: var(--bg-surface);
-  white-space: pre-wrap;
-  line-height: 1.55;
-}
-
-.bubble.streaming::after {
-  content: '|';
-  margin-left: 2px;
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
+async function loadProduct() {
+  if (!productId.value) {
+    product.value = null
+    return
+  }
+  try {
+    product.value = await fetchProductDetail(productId.value)
+  } catch {
+    product.value = null
   }
 }
 
-.trace {
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  color: var(--ink-tertiary);
+function persistChat() {
+  const users = messages.value.filter((item) => item.role === 'user')
+  if (!users.length) return
+  const last = [...messages.value].reverse().find((item) => item.role === 'assistant')
+  upsertAssistantSession(
+    {
+      id: sessionId.value || persistId.value,
+      title: users[0].text.slice(0, 28),
+      preview: last?.text?.slice(0, 80) || users[0].text,
+      kind: inferChatKind(`${users[0].text}${last?.text || ''}`, last?.refused),
+      mode: 'chat',
+      updatedAt: new Date().toISOString(),
+      messageCount: messages.value.length,
+      citationCount: messages.value.reduce((sum, item) => sum + (item.citations?.length || 0), 0),
+      messages: messages.value.map((item) => ({
+        id: item.id,
+        role: item.role,
+        text: item.text,
+        refused: item.refused,
+        citations: item.citations,
+        toolResult: item.toolResult,
+      })),
+    },
+    auth.user?.id,
+  )
 }
 
-.composer {
-  display: grid;
-  gap: 10px;
+async function ask(prompt: string) {
+  const q = prompt.trim()
+  if (!q || busy.value) return
+  composer.value = ''
+  await send(q)
+  persistChat()
+  scrollBottom()
 }
 
-.composer__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+async function onSend() {
+  await ask(composer.value)
 }
-</style>
+
+function onClose() {
+  persistChat()
+  stop()
+  if (ui.drawerOpen) ui.closeDrawer()
+}
+
+function requestClose() {
+  if (dialogEl.value?.open) dialogEl.value.close()
+  else onClose()
+}
+
+function onDialogClick(event: MouseEvent) {
+  if (event.target === dialogEl.value) requestClose()
+}
+
+watch(
+  () => ui.drawerOpen,
+  async (open) => {
+    if (open) {
+      persistId.value = createAssistantSessionId()
+      reset()
+      composer.value = ui.draftQuestion
+      ui.draftQuestion = ''
+      await loadProduct()
+      dialogEl.value?.showModal()
+      await nextTick()
+      if (composer.value.trim()) await onSend()
+      else scrollBottom()
+      return
+    }
+    if (dialogEl.value?.open) dialogEl.value.close()
+  },
+)
+
+watch(
+  () => messages.value.map((item) => `${item.id}:${item.text.length}:${item.streaming}`).join('|'),
+  () => scrollBottom(),
+)
+
+watch(
+  () => route.fullPath,
+  (path) => {
+    if (path.startsWith('/assistant') && ui.drawerOpen) requestClose()
+  },
+)
+</script>
+
+<template>
+  <dialog
+    ref="dialogEl"
+    class="assistant-drawer"
+    aria-labelledby="assistant-drawer-title"
+    @close="onClose"
+    @click="onDialogClick"
+  >
+    <header class="assistant-drawer__head">
+      <div>
+        <p>商品问答</p>
+        <h2 id="assistant-drawer-title">智购 AI</h2>
+      </div>
+      <button type="button" class="assistant-drawer__close" aria-label="关闭" @click="requestClose">×</button>
+    </header>
+
+    <RouterLink v-if="product" class="assistant-drawer__product" :to="`/product/${product.id}`">
+      <img :src="product.cover" :alt="product.title" />
+      <span>
+        <strong>{{ product.title }}</strong>
+        <small>{{ product.brand }} · ¥{{ displayPrice(product.price) }}</small>
+      </span>
+    </RouterLink>
+
+    <p class="assistant-drawer__status" role="status">{{ statusLabel }}</p>
+
+    <div ref="scroller" class="assistant-drawer__flow" aria-live="polite">
+      <div v-if="!messages.length" class="assistant-drawer__welcome">
+        <p>结合当前商品资料回答规格、售后与库存。没有依据时会明确拒答。</p>
+        <div class="assistant-drawer__starters">
+          <button v-for="item in STARTERS" :key="item" type="button" @click="ask(item)">
+            {{ item }}
+          </button>
+        </div>
+      </div>
+      <article v-for="message in messages" :key="message.id" class="msg" :class="{ 'msg--user': message.role === 'user' }">
+        <div class="msg__bubble" :class="{ msg__refuse: message.refused }">
+          {{ message.text || (message.streaming ? '正在生成…' : '') }}
+        </div>
+        <p v-if="message.toolResult" class="caption">
+          {{ message.toolResult.fields.map((field) => `${field.label} ${field.value}`).join('，') }}
+        </p>
+        <div v-if="message.citations?.length" class="msg__cite">
+          <RouterLink
+            v-for="(cite, index) in message.citations"
+            :key="`${cite.sourceFile}-${index}`"
+            :to="cite.productId ? `/product/${cite.productId}` : '/search'"
+          >
+            {{ cite.sourceFile }}{{ cite.page ? ` · ${cite.page}` : '' }}
+          </RouterLink>
+        </div>
+      </article>
+    </div>
+
+    <form class="assistant-drawer__input" @submit.prevent="onSend">
+      <input
+        v-model="composer"
+        maxlength="240"
+        :disabled="busy"
+        :placeholder="product ? `询问${product.title}的规格、售后或库存` : '询问商品规格、售后或库存'"
+        aria-label="向 AI 提问当前商品"
+      />
+      <button type="button" class="chat-send chat-send--ghost" :disabled="!busy" aria-label="停止生成" @click="stop">
+        停
+      </button>
+      <button class="chat-send" type="submit" :disabled="busy || !composer.trim()" aria-label="发送">
+        <span aria-hidden="true">↑</span>
+      </button>
+    </form>
+    <RouterLink class="assistant-drawer__full" :to="fullAssistantTo" @click="requestClose">打开完整助手</RouterLink>
+  </dialog>
+</template>

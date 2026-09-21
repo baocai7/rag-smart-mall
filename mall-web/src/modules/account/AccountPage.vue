@@ -60,7 +60,7 @@ onUnmounted(() => {
           <span>账号 {{ auth.user?.account }}</span>
         </div>
       </div>
-      <span class="account-user__edit is-planned" title="P2 规划中">编辑资料</span>
+      <RouterLink class="account-user__edit" to="/account/privacy?section=profile">编辑资料</RouterLink>
     </div>
     <div class="account-assets" aria-label="账户资产">
       <span class="is-planned" title="规划中，未开放"><strong>规划中</strong><small>优惠券</small></span>
@@ -142,16 +142,16 @@ onUnmounted(() => {
         </RouterLink>
         <RouterLink to="/account/sessions">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /></svg>
-          <span><strong>AI 会话记录</strong><small>P1 规划中</small></span>
+          <span><strong>AI 会话记录</strong><small>{{ sessionCount ? `${sessionCount} 条` : '本机记录' }}</small></span>
         </RouterLink>
         <RouterLink to="/orders">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
           <span><strong>退款与售后</strong><small>{{ afterSale ? `${afterSale} 单处理中` : '暂无售后' }}</small></span>
         </RouterLink>
-        <span class="is-planned" title="P2 规划中">
+        <RouterLink to="/account/privacy">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
-          <span><strong>账号与安全</strong><small>规划中</small></span>
-        </span>
+          <span><strong>账号与安全</strong><small>隐私与登录保护</small></span>
+        </RouterLink>
       </div>
     </section>
 

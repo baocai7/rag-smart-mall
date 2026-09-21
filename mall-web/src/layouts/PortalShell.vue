@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import PortalHeader from '@/components/layout/PortalHeader.vue'
 import PortalFooter from '@/components/layout/PortalFooter.vue'
+import AssistantDrawer from '@/components/ai/AssistantDrawer.vue'
 
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
@@ -34,6 +35,7 @@ const isAssistant = computed(() => route.path === '/assistant')
       <RouterView />
     </main>
     <PortalFooter v-if="!isAssistant" />
+    <AssistantDrawer />
   </div>
 </template>
 

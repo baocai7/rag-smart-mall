@@ -130,6 +130,12 @@ export const portalRoutes: RouteRecordRaw[] = [
         component: () => import('@/modules/account/SessionsPage.vue'),
         meta: { title: '会话历史 · 智购', pageId: 'C15', pageTitle: 'AI 会话记录', prototypeFile: 'sessions.html', requiresAuth: true },
       },
+      {
+        path: 'privacy',
+        name: RouteName.Privacy,
+        component: () => import('@/modules/account/PrivacyPage.vue'),
+        meta: { title: '账号与隐私 · 智购', pageId: 'C16', pageTitle: '账号与隐私', prototypeFile: 'privacy.html', requiresAuth: true },
+      },
     ],
   },
   {

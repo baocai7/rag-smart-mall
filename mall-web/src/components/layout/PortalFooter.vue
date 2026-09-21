@@ -30,7 +30,7 @@ const brandMark = '/branding/zhigou-selection-loop-v1.svg'
         <h4>账户</h4>
         <RouterLink to="/account">个人中心</RouterLink>
         <RouterLink to="/account/addresses">收货地址</RouterLink>
-        <span>隐私设置</span>
+        <RouterLink to="/account/privacy">隐私设置</RouterLink>
       </div>
     </div>
     <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>

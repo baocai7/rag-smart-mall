@@ -1,0 +1,58 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  clearGuideSessions,
+  listAssistantSessions,
+  upsertAssistantSession,
+} from '@/utils/assistant-sessions'
+import { isGuideMemoryEnabled, readPrivacyPrefs, writePrivacyPrefs } from '@/utils/privacy'
+
+afterEach(() => {
+  localStorage.clear()
+})
+
+describe('privacy prefs', () => {
+  it('defaults to login protect and guide memory on', () => {
+    expect(readPrivacyPrefs('u1')).toEqual({ loginProtect: true, rememberGuide: true })
+    expect(isGuideMemoryEnabled('u1')).toBe(true)
+  })
+
+  it('keeps prefs per user', () => {
+    writePrivacyPrefs({ loginProtect: false, rememberGuide: false }, 'u1')
+    expect(isGuideMemoryEnabled('u1')).toBe(false)
+    expect(isGuideMemoryEnabled('u2')).toBe(true)
+  })
+})
+
+describe('clearGuideSessions', () => {
+  it('removes only GUIDE records for that user', () => {
+    upsertAssistantSession(
+      {
+        id: 'g1',
+        title: '导购',
+        preview: '露营',
+        kind: 'GUIDE',
+        mode: 'guide',
+        updatedAt: '2026-09-21T00:00:00.000Z',
+        messageCount: 2,
+        citationCount: 0,
+      },
+      'u1',
+    )
+    upsertAssistantSession(
+      {
+        id: 'c1',
+        title: '保修',
+        preview: '12 个月',
+        kind: 'CHAT',
+        mode: 'chat',
+        updatedAt: '2026-09-21T01:00:00.000Z',
+        messageCount: 2,
+        citationCount: 1,
+      },
+      'u1',
+    )
+    clearGuideSessions('u1')
+    const next = listAssistantSessions('u1')
+    expect(next.map((item) => item.id)).toEqual(['c1'])
+  })
+})

@@ -22,6 +22,13 @@ const crumbs = computed(() => {
       { title: 'AI 会话记录' },
     ]
   }
+  if (route.name === RouteName.Privacy) {
+    return [
+      { to: '/', title: '首页' },
+      { to: '/account', title: '个人中心' },
+      { title: '账号与隐私' },
+    ]
+  }
   if (route.name === RouteName.Orders) {
     return [
       { to: '/', title: '首页' },
@@ -43,12 +50,22 @@ const centerNav = [
   { to: '/orders', title: '退款与售后', key: 'after-sale', match: () => route.path.includes('after-sale') },
 ]
 
-const plannedNav = ['个人资料', '账号与安全', '隐私设置']
+const settingsNav = [
+  { to: '/account/privacy?section=profile', title: '个人资料', section: 'profile' },
+  { to: '/account/privacy', title: '账号与安全', section: 'security' },
+  { to: '/account/privacy?section=privacy', title: '隐私设置', section: 'privacy' },
+]
 
 function isActive(item: (typeof centerNav)[number]) {
   if (item.match) return item.match()
   if (item.exact) return route.path === item.to
   return route.path.startsWith(item.to)
+}
+
+function isSettingActive(item: (typeof settingsNav)[number]) {
+  if (route.path !== '/account/privacy') return false
+  const section = String(route.query.section || 'security')
+  return section === item.section
 }
 </script>
 
@@ -87,9 +104,22 @@ function isActive(item: (typeof centerNav)[number]) {
           </nav>
           <p class="account-nav__label">账户设置</p>
           <nav class="account-nav" aria-label="账户设置">
-            <span v-for="title in plannedNav" :key="title" class="is-planned" :title="`${title} · P2 规划中`">
-              {{ title }}
-            </span>
+            <RouterLink
+              v-for="item in settingsNav"
+              :key="item.title"
+              :to="item.to"
+              custom
+              v-slot="{ href, navigate }"
+            >
+              <a
+                :href="href"
+                :class="{ active: isSettingActive(item) }"
+                :aria-current="isSettingActive(item) ? 'page' : undefined"
+                @click="navigate"
+              >
+                {{ item.title }}
+              </a>
+            </RouterLink>
           </nav>
         </aside>
         <main id="account-content" class="account-main">

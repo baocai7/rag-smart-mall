@@ -8,12 +8,14 @@ import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
 import type { ProductDetail, ProductSku } from '@/types/catalog'
-import { displayPrice } from '@/utils/catalog'
 import { sceneForCategoryId } from '@/constants/catalog-media'
+import { useAssistantUiStore } from '@/stores/assistantUi'
+import { displayPrice } from '@/utils/catalog'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const assistantUi = useAssistantUiStore()
 const { addingId, addSku } = useAddToCart()
 const activeImage = ref(0)
 const quantity = ref(1)
@@ -93,6 +95,11 @@ async function addCart() {
   if (ok && !auth.isLoggedIn) {
     notify.info('已加入临时购物车，登录后可合并结算')
   }
+}
+
+function askProductAi() {
+  if (!detail.value) return
+  assistantUi.openDrawer({ productId: detail.value.id })
 }
 
 async function buyNow() {
@@ -219,14 +226,14 @@ async function buyNow() {
               </button>
             </div>
 
-            <RouterLink class="product-ai" :to="`/assistant?productId=${detail.id}`">
+            <button class="product-ai" type="button" @click="askProductAi">
               <span class="product-ai__mark" aria-hidden="true">AI</span>
               <span>
                 <strong>对这个商品有疑问？</strong>
                 <small>问保修、问连接、问规格区别——AI 按说明书和知识库回答</small>
               </span>
               <b>问 AI →</b>
-            </RouterLink>
+            </button>
           </div>
         </div>
 

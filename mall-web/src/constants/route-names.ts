@@ -15,6 +15,7 @@ export const RouteName = {
   Account: 'account',
   Addresses: 'addresses',
   Sessions: 'account-sessions',
+  Privacy: 'account-privacy',
   NotFound: 'not-found',
 } as const
 

@@ -79,6 +79,16 @@
   border-color: #0071e3;
 }
 
+.btn--danger-ghost {
+  color: var(--danger);
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.btn--danger-ghost:hover {
+  border-color: var(--danger);
+}
+
 .btn--lg {
   min-height: 48px;
   padding-inline: 24px;

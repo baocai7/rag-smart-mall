@@ -18,7 +18,12 @@ import {
   upsertAssistantSession,
   type AssistantSessionRecord,
 } from '@/utils/assistant-sessions'
+import { isGuideMemoryEnabled } from '@/utils/privacy'
 import { formatSessionStamp } from '@/utils/datetime'
+
+function sessionStamp(value: string) {
+  return formatSessionStamp(value)
+}
 
 const STARTERS = [
   { title: '选购建议', text: '通勤降噪耳机怎么选？', prompt: '通勤降噪耳机怎么选？' },
@@ -117,6 +122,7 @@ function persistChat() {
 }
 
 function persistGuide() {
+  if (!isGuideMemoryEnabled(auth.user?.id)) return
   const users = guideMessages.value.filter((item) => item.role === 'user')
   if (!users.length) return
   const last = [...guideMessages.value].reverse().find((item) => item.role === 'assistant')
@@ -283,7 +289,7 @@ onMounted(async () => {
               @click="openSession(item)"
             >
               <strong>{{ item.title }}</strong>
-              <span>{{ formatSessionStamp(item.updatedAt) }}</span>
+              <span>{{ sessionStamp(item.updatedAt) }}</span>
             </button>
           </template>
           <template v-if="recentHistory.length">
@@ -297,7 +303,7 @@ onMounted(async () => {
               @click="openSession(item)"
             >
               <strong>{{ item.title }}</strong>
-              <span>{{ formatSessionStamp(item.updatedAt) }}</span>
+              <span>{{ sessionStamp(item.updatedAt) }}</span>
             </button>
           </template>
         </div>

@@ -90,3 +90,10 @@ export function sessionKindClass(kind: AssistantSessionKind) {
 export function isToday(value: string) {
   return isSameShanghaiDay(value)
 }
+
+export function clearGuideSessions(userId?: string | null) {
+  const key = ownerKey(userId)
+  const store = readStore()
+  store[key] = (store[key] || []).filter((item) => item.kind !== 'GUIDE')
+  writeStore(store)
+}

@@ -183,16 +183,16 @@ mall-web/src/
 | C04 | `product.html` | `/product/:id` → `ProductDetailPage` | product/SKU/media/stock | P0 | 已按原型填页，下架 404，加购走购物车 API | Day 20 |
 | C05 | `cart.html` | `/cart` → `CartPage` | cart lines/selection | P0 | 已按原型填页，失效项隔离，金额为展示估算 | Day 21–25 |
 | C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 已按原型填页，金额来自服务端预览，提交后不自动支付 | Day 23–25 |
-| C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 主路径仍为画布 | Day 26–27 |
-| C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 主路径仍为画布 | Day 25 |
-| C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 主路径仍为画布 | Day 25、58 |
-| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 主路径仍为画布 | Day 61–65 视容量 |
-| C11 | `assistant.html` | `/assistant` → `AssistantPage` | session/chat/stream | P0 | 主路径仍为画布 | Day 48–50 |
-| C12 | 商品详情 AI 抽屉 | `AssistantDrawer` | product context + SSE | P0 | 组件存在 | Day 49–50 |
+| C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 已按原型填页，显式 mock-pay | Day 26–27 |
+| C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 已按原型填页，账户侧栏 | Day 25 |
+| C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 已按原型填页，全宽进度与金额快照 | Day 25、58 |
+| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 已按原型填页，开发期 MSW | Day 61–65 视容量 |
+| C11 | `assistant.html` | `/assistant` → `AssistantPage` | session/chat/stream | P0 | 已按原型填页，SSE + 导购检索 | Day 48–50 |
+| C12 | 商品详情 AI 抽屉 | `AssistantDrawer` | product context + SSE | P0 | 已按原型接上，详情页打开抽屉并带 productId | Day 49–50 |
 | C13 | `account.html` | `/account` → `AccountPage` | account aggregate | P0 | 已按原型填页，P2 资产占位 | Day 15、25 |
 | C14 | `addresses.html` | `/account/addresses` → `AddressPage` | address owner CRUD | P0 | 已按原型填页，开发期 MSW | Day 15 |
-| C15 | `sessions.html` | 待建 `/account/sessions` | sessions/messages | P1 | 缺少路由/页面 | Day 51 或 Day 65 后 |
-| C16 | `privacy.html` | 待建 `/account/privacy` | consent/privacy job | P2 | 缺少路由/页面 | Day 76 后，仅有表和 API 才开放 |
+| C15 | `sessions.html` | `/account/sessions` → `SessionsPage` | sessions/messages | P1 | 已按原型填页，本机会话列表 | Day 51 或 Day 65 后 |
+| C16 | `privacy.html` | `/account/privacy` → `PrivacyPage` | consent/privacy job | P2 | 已按原型填视觉占位；导出/注销不伪造后端任务 | Day 76 后，仅有表和 API 才开放 |
 
 ### 5.2 管理端
 
