@@ -96,7 +96,31 @@
 | `Idempotency-Key` | 建单、支付、库存、高风险任务 | 业务范围内唯一，并与请求摘要绑定 |
 | `X-CSRF-Token` | 后续 refresh/logout Cookie 端点 | 与 Origin/Referer 校验同时使用 |
 
-当前认证尚未实现，除 health/info 和 dev/test OpenAPI 外的请求仍默认拒绝。
+当前仅注册端点已实现并公开；登录、refresh、logout、me 和其他业务请求仍默认拒绝。
+
+### 5.1 注册
+
+`POST /api/v1/auth/register` 为公开端点，请求结构：
+
+```json
+{
+  "username": "alice_01",
+  "phone": "13800138000",
+  "password": "a-password-with-at-least-8-characters",
+  "agree": true
+}
+```
+
+约束：
+
+- `username` 为 3-20 位字母、数字或下划线，服务端去除首尾空格并转为小写；
+- `phone` 为 11 位中国大陆手机号，服务端使用 HMAC-SHA-256 做唯一查询、AES-256-GCM 保存密文；
+- `password` 为 8-64 个字符，使用 BCrypt cost 12 保存；
+- `agree` 必须为 `true`；
+- 创建用户和绑定内置 `CUSTOMER` 角色在同一事务内完成；
+- 成功返回 `201 Created` 和 `Location: /api/v1/users/me`；
+- 用户名或手机号重复统一返回 `409 / ERR-006`，不暴露具体冲突字段；
+- 当前响应只返回用户 ID、规范化用户名和角色，不返回手机号、密码、access token 或 refresh Cookie；自动登录将在 JWT/refresh 切片完成后接入。
 
 ## 6. SSE 事件契约
 

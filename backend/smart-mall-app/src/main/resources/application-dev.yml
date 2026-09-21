@@ -14,6 +14,7 @@ logging:
   level:
     root: INFO
     com.example.smartmall: DEBUG
+    com.example.smartmall.auth.infrastructure.UserRegistrationMapper: INFO
 
 management:
   endpoints:

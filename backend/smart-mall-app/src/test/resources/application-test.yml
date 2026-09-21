@@ -17,6 +17,9 @@ smart-mall:
     cors:
       allowed-origins:
         - http://localhost:5173
+    secrets:
+      pii-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      pii-hmac-key: YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODk=
   features:
     exchange-enabled: false
     mcp-enabled: false

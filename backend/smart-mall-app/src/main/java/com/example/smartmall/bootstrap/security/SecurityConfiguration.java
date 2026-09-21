@@ -1,15 +1,21 @@
 package com.example.smartmall.bootstrap.security;
 
+import com.example.smartmall.auth.domain.MobileProtector;
+import com.example.smartmall.auth.infrastructure.AesGcmMobileProtector;
 import com.example.smartmall.shared.api.ApiHeaders;
 import com.example.smartmall.shared.trace.TraceContext;
+import java.security.SecureRandom;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -48,6 +54,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register")
+                        .permitAll()
                         .anyRequest()
                         .denyAll())
                 .build();
@@ -76,5 +84,20 @@ public class SecurityConfiguration {
     @Bean
     UserDetailsService emptyUserDetailsService() {
         return new InMemoryUserDetailsManager();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    MobileProtector mobileProtector(
+            SecuritySecretsProperties secrets,
+            SecureRandom secureRandom) {
+        return new AesGcmMobileProtector(
+                secrets.piiEncryptionKey(),
+                secrets.piiHmacKey(),
+                secureRandom);
     }
 }

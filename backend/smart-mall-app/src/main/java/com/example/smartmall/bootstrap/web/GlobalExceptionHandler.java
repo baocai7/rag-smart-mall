@@ -1,6 +1,7 @@
 package com.example.smartmall.bootstrap.web;
 
 import com.example.smartmall.shared.error.ApiErrorResponse;
+import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.error.FieldViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -47,6 +48,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleUnreadableRequest() {
         return response(ErrorCode.REQUEST_NOT_READABLE, "Request body is invalid.", List.of());
+    }
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ApiErrorResponse> handleApiException(ApiException exception) {
+        return response(exception.errorCode(), exception.getMessage(), List.of());
     }
 
     @ExceptionHandler(Exception.class)
