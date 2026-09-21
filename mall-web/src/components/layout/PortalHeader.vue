@@ -37,8 +37,17 @@ const accountTo = computed(() =>
   auth.isLoggedIn ? '/account' : { path: '/login', query: { returnUrl: route.fullPath } },
 )
 
+const isCheckout = computed(() => route.path === '/checkout')
+const accountLabel = computed(() =>
+  auth.user?.displayName ? `你好，${auth.user.displayName}` : '个人中心',
+)
+
 watch(menuOpen, (open) => {
   document.documentElement.classList.toggle('nav-open', open)
+})
+
+watch(isCheckout, (checkout) => {
+  if (checkout) closeMenu()
 })
 
 onUnmounted(() => {
@@ -51,12 +60,19 @@ function closeMenu() {
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'site-header--open': menuOpen }">
+  <header class="site-header" :class="{ 'site-header--open': menuOpen, 'site-header--checkout': isCheckout }">
     <div class="wrap site-header__bar">
       <RouterLink class="logo" to="/" aria-label="智购商店首页" @click="closeMenu">
         <img class="logo__icon" :src="brandMark" alt="" aria-hidden="true" />
         <span class="logo__word">智购</span>
       </RouterLink>
+
+      <nav v-if="isCheckout" class="header-nav" aria-label="结算导航">
+        <RouterLink to="/cart">返回购物车</RouterLink>
+        <RouterLink :to="accountTo">{{ accountLabel }}</RouterLink>
+      </nav>
+
+      <template v-else>
 
       <nav class="global-nav" aria-label="全局导航">
         <RouterLink
@@ -99,6 +115,7 @@ function closeMenu() {
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14" /></svg>
         </button>
       </nav>
+      </template>
     </div>
   </header>
 </template>

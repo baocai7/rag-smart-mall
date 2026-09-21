@@ -22,10 +22,11 @@ const isCommerceSurface = computed(() => {
   )
 })
 const isAssistant = computed(() => route.path === '/assistant')
+const isCheckout = computed(() => route.path === '/checkout')
 </script>
 
 <template>
-  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface, 'assistant-shell': isAssistant }">
+  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface, 'assistant-shell': isAssistant, 'checkout-page': isCheckout }">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <PortalHeader />
     <div v-if="isHome" class="store-promo">
@@ -34,7 +35,7 @@ const isAssistant = computed(() => route.path === '/assistant')
     <main id="main-content">
       <RouterView />
     </main>
-    <PortalFooter v-if="!isAssistant" />
+    <PortalFooter v-if="!isAssistant && !isCheckout" />
     <AssistantDrawer />
   </div>
 </template>
