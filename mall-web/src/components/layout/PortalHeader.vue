@@ -39,10 +39,15 @@ const accountTo = computed(() =>
 
 const isCheckout = computed(() => route.path === '/checkout')
 const isPayResult = computed(() => route.path.startsWith('/pay-result/'))
-const isCompactHeader = computed(() => isCheckout.value || isPayResult.value)
+const isAfterSale = computed(() => /^\/orders\/[^/]+\/after-sale$/.test(route.path))
+const isCompactHeader = computed(() => isCheckout.value || isPayResult.value || isAfterSale.value)
 const accountLabel = computed(() =>
   auth.user?.displayName ? `你好，${auth.user.displayName}` : '个人中心',
 )
+const afterSaleBackTo = computed(() => {
+  const id = typeof route.params.id === 'string' ? route.params.id : ''
+  return id ? `/orders/${id}` : '/orders'
+})
 
 watch(menuOpen, (open) => {
   document.documentElement.classList.toggle('nav-open', open)
@@ -76,6 +81,10 @@ function closeMenu() {
 
       <nav v-else-if="isPayResult" class="header-nav" aria-label="支付结果导航">
         <RouterLink to="/orders">我的订单</RouterLink>
+      </nav>
+
+      <nav v-else-if="isAfterSale" class="header-nav" aria-label="售后导航">
+        <RouterLink :to="afterSaleBackTo">返回订单详情</RouterLink>
       </nav>
 
       <template v-else>
