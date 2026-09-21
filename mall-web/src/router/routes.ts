@@ -153,9 +153,15 @@ export const portalRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    name: RouteName.NotFound,
-    component: () => import('@/modules/common/NotFoundPage.vue'),
-    meta: { title: '404 · 智购', pageId: '404' },
+    component: PortalShell,
+    children: [
+      {
+        path: '',
+        name: RouteName.NotFound,
+        component: () => import('@/modules/common/NotFoundPage.vue'),
+        meta: { title: '404 · 智购', pageId: '404' },
+      },
+    ],
   },
 ]
 

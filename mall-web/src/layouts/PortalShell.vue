@@ -24,10 +24,11 @@ const isCommerceSurface = computed(() => {
 const isAssistant = computed(() => route.path === '/assistant')
 const isCheckout = computed(() => route.path === '/checkout')
 const isPayResult = computed(() => route.path.startsWith('/pay-result/'))
+const isNotFound = computed(() => route.name === 'not-found')
 </script>
 
 <template>
-  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface, 'assistant-shell': isAssistant, 'checkout-page': isCheckout, 'pay-result-page': isPayResult }">
+  <div class="portal-shell" :class="{ 'home-page': isHome, 'commerce-page': isCommerceSurface || isNotFound, 'assistant-shell': isAssistant, 'checkout-page': isCheckout, 'pay-result-page': isPayResult }">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <PortalHeader />
     <div v-if="isHome" class="store-promo">

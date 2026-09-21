@@ -42,6 +42,7 @@ const blocked = [
   'composables/useShoppingGuide.ts',
   'modules/common/AssistantPage.vue',
   'modules/common/FrameworkCanvas.vue',
+  'modules/common/NotFoundPage.vue',
   'stores/auth.ts',
   'stores/cart.ts',
   'stores/assistantUi.ts',

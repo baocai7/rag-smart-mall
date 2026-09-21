@@ -63,6 +63,7 @@ export default tseslint.config(
       'src/modules/order/AfterSalePage.vue',
       'src/modules/common/AssistantPage.vue',
       'src/modules/common/FrameworkCanvas.vue',
+      'src/modules/common/NotFoundPage.vue',
       'src/utils/datetime.ts',
       'src/utils/order.ts',
       'src/utils/assistant-sessions.ts',

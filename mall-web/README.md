@@ -23,6 +23,7 @@ Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE�
 - 登录 / 注册走领域 API（开发期 MSW），access token 只留内存
 - 结算页顶栏按原型收成 Logo + 返回购物车 + 问候，不展示全站导航与页脚
 - 支付结果页顶栏按原型收成 Logo + 我的订单，保留页脚版权条
+- 未知路由走商店壳上的原型空态，提供回首页和问 AI
 - 个人中心 / 收货地址需登录；优惠券、积分、收藏仍标为规划中
 
 ## 启动
