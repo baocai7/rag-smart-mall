@@ -23,6 +23,13 @@ const allSelected = computed(
   () => validLines.value.length > 0 && validLines.value.every((line) => line.selected),
 )
 const hasInvalidSelected = computed(() => cart.lines.some((line) => line.selected && line.issue))
+const meetsFreeShipping = computed(
+  () => cart.selectedCount > 0 && Number(cart.estimateAmount) >= 99,
+)
+
+function showNoCoupon() {
+  notify.info('暂无可用优惠券')
+}
 
 onMounted(async () => {
   if (auth.isLoggedIn) await cart.mergeGuestIfNeeded()
@@ -151,7 +158,9 @@ function goCheckout() {
                 <strong id="cartStoreTitle">智购自营</strong>
                 <span>官方仓发货</span>
               </div>
-              <span class="cart-shipping-state">展示金额以下单页重算为准</span>
+              <span class="cart-shipping-state" :class="{ 'is-free': meetsFreeShipping }">
+                {{ meetsFreeShipping ? '已满足免运费' : '展示金额以下单页重算为准' }}
+              </span>
             </div>
             <div class="cart-table-head" aria-hidden="true">
               <span></span><span></span><span>商品信息</span><span>单价</span><span>数量 / 小计 / 操作</span>
@@ -171,6 +180,7 @@ function goCheckout() {
               <div class="cart-item__info">
                 <RouterLink :to="`/product/${line.productId}`">{{ line.title }}</RouterLink>
                 <p>{{ line.brand }} · {{ line.specsText }}</p>
+                <span class="cart-service">7 天无理由退换</span>
               </div>
               <div class="cart-item__unit">
                 <span>单价</span>
@@ -221,10 +231,19 @@ function goCheckout() {
               <dd>{{ formatYuan(cart.estimateAmount) }}</dd>
             </div>
             <div>
+              <dt>优惠券</dt>
+              <dd>
+                <button type="button" @click="showNoCoupon">暂无可用</button>
+              </dd>
+            </div>
+            <div>
               <dt>配送费</dt>
               <dd>以下单页为准</dd>
             </div>
           </dl>
+          <div v-if="meetsFreeShipping" class="cart-summary__free">
+            <span aria-hidden="true">✓</span> 已满足 ¥99 包邮条件
+          </div>
           <div class="cart-summary__total">
             <div>
               <span>应付预估</span>

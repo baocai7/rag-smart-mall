@@ -2061,6 +2061,19 @@
   font-size: 12px;
 }
 
+.cart-shipping-state.is-free {
+  color: var(--cta);
+  font-weight: 700;
+}
+
+.cart-service {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--cta);
+  font-size: 10px;
+  font-weight: 650;
+}
+
 .cart-table-head,
 .cart-item {
   min-height: 126px;
@@ -2236,6 +2249,19 @@
   padding: 6px 0;
   color: #515154;
   font-size: 14px;
+}
+
+.cart-summary__rows button {
+  padding: 0;
+  color: var(--cta);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.cart-summary__rows button:hover {
+  text-decoration: underline;
 }
 
 .cart-summary__total {
