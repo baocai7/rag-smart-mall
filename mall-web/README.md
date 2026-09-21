@@ -26,6 +26,7 @@ Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE�
 - 未知路由走商店壳上的原型空态，提供回首页和问 AI
 - 申请售后页顶栏按原型收成 Logo + 返回订单详情，保留页脚
 - 商品评价与订单空态按原型使用圆形图标，评价仍标为规划中
+- 个人中心分区标题按原型带 ORDERS / SERVICES / GUIDE CONTEXT / DELIVERY 英文小标签
 - 个人中心 / 收货地址需登录；优惠券、积分、收藏仍标为规划中
 
 ## 启动

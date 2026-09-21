@@ -72,7 +72,10 @@ onUnmounted(() => {
 
   <section class="account-block account-orders">
     <div class="account-block__head">
-      <div><h1>我的订单</h1></div>
+      <div>
+        <p class="micro">ORDERS</p>
+        <h1>我的订单</h1>
+      </div>
       <RouterLink to="/orders">全部订单 <span aria-hidden="true">→</span></RouterLink>
     </div>
     <div class="order-statuses">
@@ -134,7 +137,12 @@ onUnmounted(() => {
 
   <div class="account-dashboard-grid">
     <section class="account-block account-services">
-      <div class="account-block__head"><div><h2>常用服务</h2></div></div>
+      <div class="account-block__head">
+        <div>
+          <p class="micro">SERVICES</p>
+          <h2>常用服务</h2>
+        </div>
+      </div>
       <div class="service-grid">
         <RouterLink to="/account/addresses">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2" /></svg>
@@ -157,7 +165,10 @@ onUnmounted(() => {
 
     <section class="account-block account-preference">
       <div class="account-block__head">
-        <div><h2>AI 导购偏好</h2></div>
+        <div>
+          <p class="micro">GUIDE CONTEXT</p>
+          <h2>AI 导购偏好</h2>
+        </div>
         <RouterLink to="/assistant?mode=guide">去调整</RouterLink>
       </div>
       <div class="preference-tags"><span>通勤降噪</span><span>桌面办公</span><span>轻量出行</span></div>
@@ -168,7 +179,10 @@ onUnmounted(() => {
 
   <section class="account-block account-address">
     <div class="account-block__head">
-      <div><h2>默认收货地址</h2></div>
+      <div>
+        <p class="micro">DELIVERY</p>
+        <h2>默认收货地址</h2>
+      </div>
       <RouterLink to="/account/addresses">管理地址 <span aria-hidden="true">→</span></RouterLink>
     </div>
     <div v-if="defaultAddress" class="address-summary">
