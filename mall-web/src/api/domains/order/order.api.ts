@@ -1,5 +1,12 @@
 import { httpClient } from '@/api/http/client'
-import type { CheckoutPreview, CreateOrderPayload, Order, OrderStatus } from './order.types'
+import type {
+  AfterSalePayload,
+  AfterSaleTicket,
+  CheckoutPreview,
+  CreateOrderPayload,
+  Order,
+  OrderStatus,
+} from './order.types'
 
 export { listAddresses, removeAddress, saveAddress } from '@/api/domains/account/account.api'
 
@@ -44,4 +51,11 @@ export function confirmOrder(orderId: string) {
 
 export function shipOrderDemo(orderId: string) {
   return httpClient.post<Order, Order>(`/orders/${encodeURIComponent(orderId)}/ship-demo`)
+}
+
+export function applyAfterSale(orderId: string, payload: AfterSalePayload) {
+  return httpClient.post<AfterSaleTicket, AfterSaleTicket>(
+    `/orders/${encodeURIComponent(orderId)}/after-sale`,
+    payload,
+  )
 }

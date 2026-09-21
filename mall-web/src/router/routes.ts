@@ -91,7 +91,7 @@ export const portalRoutes: RouteRecordRaw[] = [
       {
         path: 'orders/:id/after-sale',
         name: RouteName.AfterSale,
-        component: FrameworkCanvas,
+        component: () => import('@/modules/order/AfterSalePage.vue'),
         meta: { title: '申请售后 · 智购', pageId: 'C10', pageTitle: '申请售后', prototypeFile: 'after-sale.html', requiresAuth: true },
       },
       {

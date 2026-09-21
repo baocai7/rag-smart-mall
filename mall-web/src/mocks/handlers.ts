@@ -19,6 +19,7 @@ import {
   dbSaveAddress,
   dbSelectAll,
   dbShipOrder,
+  dbApplyAfterSale,
   dbUpdateCartLine,
 } from '@/mocks/commerce-db'
 import {
@@ -286,6 +287,28 @@ export const portalHandlers = [
     if (!auth.ok) return auth.response
     try {
       return ok(await dbShipOrder(auth.userId, String(params.id)))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+  http.post(`${prefix}/orders/:id/after-sale`, async ({ request, params }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    const body = (await request.json()) as {
+      type?: 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+      reason?: string
+      description?: string
+      skuIds?: string[]
+    }
+    try {
+      return ok(
+        await dbApplyAfterSale(auth.userId, String(params.id), {
+          type: body.type || 'REFUND_RETURN',
+          reason: body.reason || '',
+          description: body.description || '',
+          skuIds: body.skuIds || [],
+        }),
+      )
     } catch (caught) {
       return asCommerceError(caught)
     }

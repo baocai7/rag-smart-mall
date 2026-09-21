@@ -58,6 +58,7 @@ export default tseslint.config(
       'src/modules/order/PayResultPage.vue',
       'src/modules/order/OrderListPage.vue',
       'src/modules/order/OrderDetailPage.vue',
+      'src/modules/order/AfterSalePage.vue',
       'src/modules/common/FrameworkCanvas.vue',
       'src/utils/datetime.ts',
       'src/utils/order.ts',

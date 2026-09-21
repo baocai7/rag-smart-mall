@@ -444,6 +444,51 @@ export async function dbConfirmReceive(userId: string, orderId: string): Promise
   return order
 }
 
+export type AfterSaleInput = {
+  type: 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+  reason: string
+  description: string
+  skuIds: string[]
+}
+
+export type AfterSaleResult = {
+  ticketNo: string
+  order: Order
+}
+
+export async function dbApplyAfterSale(
+  userId: string,
+  orderId: string,
+  input: AfterSaleInput,
+): Promise<AfterSaleResult> {
+  await delay(320)
+  const orders = allOrders()
+  const order = orders.find((o) => o.id === orderId && o.userId === userId)
+  if (!order) throw new Error('订单不存在')
+  if (!['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.status)) {
+    throw new Error('当前状态不可申请售后')
+  }
+  if (!input.skuIds.length) throw new Error('请选择售后商品')
+  if (!input.reason.trim()) throw new Error('请选择申请原因')
+  if (input.description.trim().length < 10) throw new Error('问题描述至少 10 个字')
+  const now = new Date()
+  const ticketNo =
+    `AS${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}` +
+    `-${String(Math.floor(Math.random() * 9000) + 1000)}`
+  const typeLabel =
+    input.type === 'REFUND_ONLY' ? '仅退款' : input.type === 'EXCHANGE' ? '换货' : '退货退款'
+  order.status = 'AFTER_SALE'
+  order.updatedAt = now.toISOString()
+  order.timeline.push({
+    status: 'AFTER_SALE',
+    label: `售后申请 ${ticketNo}（${typeLabel} · ${input.reason}）`,
+    at: order.updatedAt,
+    actor: 'user',
+  })
+  saveOrders(orders)
+  return { ticketNo, order }
+}
+
 export type ShipOrderInput = {
   company?: string
   trackingNo?: string

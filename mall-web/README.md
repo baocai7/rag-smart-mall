@@ -2,7 +2,7 @@
 
 Vue 3 实现载体。**长什么样以 `mall-ui-prototype/` 为准**，本目录负责路由、壳、HTTP/SSE 和后续按原型填页。
 
-当前主路径已经开始按原型填业务页：A01 登录、A02 注册、C01 首页、C02 分类、C03 搜索、C04 详情、C05 购物车、C06 结算、C07 支付结果、C08 我的订单、C09 订单详情、C13 个人中心、C14 收货地址已挂真实页面。其余 C 端路由仍是 `FrameworkCanvas`。
+当前主路径已经开始按原型填业务页：A01 登录、A02 注册、C01 首页、C02 分类、C03 搜索、C04 详情、C05 购物车、C06 结算、C07 支付结果、C08 我的订单、C09 订单详情、C10 申请售后、C13 个人中心、C14 收货地址已挂真实页面。其余 C 端路由仍是 `FrameworkCanvas`。
 
 ## 技术栈
 
@@ -16,6 +16,7 @@ Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE�
 - 结算金额来自服务端预览；提交订单后不自动模拟支付，进入支付结果页再显式 mock-pay
 - 支付结果区分待支付 / 失败 / 成功 / 重复支付 / 已取消
 - 我的订单走账户侧栏；订单详情按原型全宽展示进度、物流与金额快照
+- 申请售后走领域 API（开发期 MSW），提交后订单进入售后中
 - 登录 / 注册走领域 API（开发期 MSW），access token 只留内存
 - 个人中心 / 收货地址需登录；P2 资产项明确标为规划中
 
@@ -51,4 +52,4 @@ npm run check
 
 ## 下一步
 
-按 `mall-ui-prototype` 继续填 C10 售后与 C11 AI；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。
+按 `mall-ui-prototype` 继续填 C11 AI；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。

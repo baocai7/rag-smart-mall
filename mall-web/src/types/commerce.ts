@@ -98,6 +98,20 @@ export type CreateOrderPayload = {
   idempotencyKey: string
 }
 
+export type AfterSaleType = 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+
+export type AfterSalePayload = {
+  type: AfterSaleType
+  reason: string
+  description: string
+  skuIds: string[]
+}
+
+export type AfterSaleTicket = {
+  ticketNo: string
+  order: Order
+}
+
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   PENDING_PAYMENT: '待支付',
   PAID: '已支付',

@@ -1,4 +1,7 @@
 export type {
+  AfterSalePayload,
+  AfterSaleTicket,
+  AfterSaleType,
   CheckoutPreview,
   CreateOrderPayload,
   Order,

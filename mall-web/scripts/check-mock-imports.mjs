@@ -32,6 +32,7 @@ const blocked = [
   'modules/order/PayResultPage.vue',
   'modules/order/OrderListPage.vue',
   'modules/order/OrderDetailPage.vue',
+  'modules/order/AfterSalePage.vue',
   'utils/datetime.ts',
   'utils/order.ts',
   'modules/common/FrameworkCanvas.vue',
