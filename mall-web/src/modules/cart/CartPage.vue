@@ -246,6 +246,21 @@ function goCheckout() {
       </div>
     </div>
 
+    <div v-if="cart.lines.length" class="cart-mobile-bar">
+      <div>
+        <span>合计</span>
+        <strong>{{ formatYuan(cart.estimateAmount) }}</strong>
+      </div>
+      <button
+        class="btn btn--cta"
+        type="button"
+        :disabled="!cart.selectedCount || hasInvalidSelected"
+        @click="goCheckout"
+      >
+        结算（{{ cart.selectedCount }}）
+      </button>
+    </div>
+
     <ConfirmActionDialog
       :model-value="Boolean(pendingRemove)"
       title="移出购物车"
