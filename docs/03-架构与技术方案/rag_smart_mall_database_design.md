@@ -584,6 +584,7 @@
 | avatar_file_id | BIGINT UNSIGNED | - | 是 | NULL | FK | 头像文件元数据 |
 | status | VARCHAR | 32 | 否 | 'ACTIVE' | CK | ACTIVE/LOCKED/DISABLED/PENDING_DELETE |
 | failed_login_count | SMALLINT UNSIGNED | - | 否 | 0 | CK <=10 | 连续登录失败次数，成功登录后清零 |
+| failed_login_window_started_at | DATETIME | 3 | 是 | NULL |  | 当前登录失败计数窗口起点；V4 增量迁移新增 |
 | locked_until | DATETIME | 3 | 是 | NULL |  | 临时锁定截止时间 |
 | last_login_at | DATETIME | 3 | 是 | NULL |  | 最后登录时间 |
 | version | INT UNSIGNED | - | 否 | 0 |  | 乐观锁版本 |

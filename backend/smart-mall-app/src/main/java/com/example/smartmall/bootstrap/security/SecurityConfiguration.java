@@ -1,7 +1,11 @@
 package com.example.smartmall.bootstrap.security;
 
+import com.example.smartmall.auth.domain.LoginPolicy;
 import com.example.smartmall.auth.domain.MobileProtector;
+import com.example.smartmall.auth.domain.SensitiveValueHasher;
 import com.example.smartmall.auth.infrastructure.AesGcmMobileProtector;
+import com.example.smartmall.auth.infrastructure.HmacSha256ValueHasher;
+import com.example.smartmall.auth.infrastructure.LoginSecurityProperties;
 import com.example.smartmall.shared.api.ApiHeaders;
 import com.example.smartmall.shared.trace.TraceContext;
 import java.security.SecureRandom;
@@ -54,7 +58,7 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login")
                         .permitAll()
                         .anyRequest()
                         .denyAll())
@@ -94,10 +98,27 @@ public class SecurityConfiguration {
     @Bean
     MobileProtector mobileProtector(
             SecuritySecretsProperties secrets,
+            SensitiveValueHasher sensitiveValueHasher,
             SecureRandom secureRandom) {
         return new AesGcmMobileProtector(
                 secrets.piiEncryptionKey(),
-                secrets.piiHmacKey(),
+                sensitiveValueHasher,
                 secureRandom);
+    }
+
+    @Bean
+    SensitiveValueHasher sensitiveValueHasher(SecuritySecretsProperties secrets) {
+        return new HmacSha256ValueHasher(secrets.piiHmacKey());
+    }
+
+    @Bean
+    LoginPolicy loginPolicy(LoginSecurityProperties properties) {
+        return new LoginPolicy(
+                properties.maxFailures(),
+                properties.failureWindow(),
+                properties.lockDuration(),
+                properties.ipMaxAttempts(),
+                properties.accountMaxAttempts(),
+                properties.rateWindow());
     }
 }

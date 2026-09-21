@@ -4,10 +4,12 @@ import com.example.smartmall.shared.error.ApiErrorResponse;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.error.FieldViolation;
+import com.example.smartmall.shared.error.RateLimitException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -53,6 +55,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiErrorResponse> handleApiException(ApiException exception) {
         return response(exception.errorCode(), exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(RateLimitException.class)
+    public ResponseEntity<ApiErrorResponse> handleRateLimit(RateLimitException exception) {
+        return ResponseEntity
+                .status(statusMapper.status(exception.errorCode()))
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.retryAfterSeconds()))
+                .body(ApiErrorResponse.of(exception.errorCode(), exception.getMessage(), List.of()));
     }
 
     @ExceptionHandler(Exception.class)

@@ -16,7 +16,7 @@ class AesGcmMobileProtectorTests {
     @Test
     void encryptionUsesRandomNonceWhileLookupHashRemainsStable() {
         AesGcmMobileProtector protector = new AesGcmMobileProtector(
-                ENCRYPTION_KEY, HMAC_KEY, new SecureRandom());
+                ENCRYPTION_KEY, new HmacSha256ValueHasher(HMAC_KEY), new SecureRandom());
 
         ProtectedMobile first = protector.protect("13800138000");
         ProtectedMobile second = protector.protect("13800138000");

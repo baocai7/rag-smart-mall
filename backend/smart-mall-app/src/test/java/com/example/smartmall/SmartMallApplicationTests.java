@@ -11,8 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.smartmall.bootstrap.config.FeatureProperties;
+import com.example.smartmall.auth.infrastructure.MybatisUserLoginRepository;
 import com.example.smartmall.auth.infrastructure.MybatisUserRegistrationRepository;
+import com.example.smartmall.bootstrap.config.FeatureProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -35,6 +36,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private MybatisUserRegistrationRepository userRegistrationRepository;
+
+    @MockitoBean
+    private MybatisUserLoginRepository userLoginRepository;
 
     @Test
     void contextLoads() {
@@ -67,6 +71,8 @@ class SmartMallApplicationTests {
         mockMvc.perform(get("/v3/api-docs/consumer")).andExpect(status().isOk());
         mockMvc.perform(get("/v3/api-docs/consumer"))
                 .andExpect(jsonPath("$.paths['/api/v1/auth/register'].post").exists());
+        mockMvc.perform(get("/v3/api-docs/consumer"))
+                .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post").exists());
         mockMvc.perform(get("/v3/api-docs/admin")).andExpect(status().isOk());
         mockMvc.perform(get("/v3/api-docs/internal")).andExpect(status().isOk());
     }

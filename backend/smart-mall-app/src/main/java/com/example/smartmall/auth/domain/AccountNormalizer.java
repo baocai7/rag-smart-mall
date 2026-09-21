@@ -14,4 +14,12 @@ public final class AccountNormalizer {
     public static String phone(String value) {
         return value.trim();
     }
+
+    public static String loginAccount(String value) {
+        return value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static boolean isPhone(String normalizedAccount) {
+        return normalizedAccount.matches("^1\\d{10}$");
+    }
 }

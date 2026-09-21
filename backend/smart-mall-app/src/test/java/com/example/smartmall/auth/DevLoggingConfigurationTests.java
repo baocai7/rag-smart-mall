@@ -13,18 +13,23 @@ class DevLoggingConfigurationTests {
 
     private static final String REGISTRATION_MAPPER_LEVEL =
             "logging.level.com.example.smartmall.auth.infrastructure.UserRegistrationMapper";
+    private static final String LOGIN_MAPPER_LEVEL =
+            "logging.level.com.example.smartmall.auth.infrastructure.UserLoginMapper";
 
     @Test
-    void registrationSqlParametersAreNotLoggedAtDebugLevel() throws IOException {
+    void authenticationSqlParametersAreNotLoggedAtDebugLevel() throws IOException {
         List<PropertySource<?>> sources = new YamlPropertySourceLoader()
                 .load("application-dev", new ClassPathResource("application-dev.yml"));
 
-        Object configuredLevel = sources.stream()
-                .map(source -> source.getProperty(REGISTRATION_MAPPER_LEVEL))
+        assertThat(property(sources, REGISTRATION_MAPPER_LEVEL)).isEqualTo("INFO");
+        assertThat(property(sources, LOGIN_MAPPER_LEVEL)).isEqualTo("INFO");
+    }
+
+    private Object property(List<PropertySource<?>> sources, String name) {
+        return sources.stream()
+                .map(source -> source.getProperty(name))
                 .filter(value -> value != null)
                 .findFirst()
                 .orElse(null);
-
-        assertThat(configuredLevel).isEqualTo("INFO");
     }
 }

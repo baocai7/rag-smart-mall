@@ -73,14 +73,17 @@ commands must choose one explicitly.
 Run `deploy/db-checks/preflight.sql` against a disposable MySQL 8.0.36-compatible
 database before applying a migration. `V1` is the 75-table structure baseline,
 `V2` is platform reference data, `V3` adds the nullable search result snapshot,
+and `V4` adds the nullable login-failure window timestamp required for the
+15-minute account lock policy.
 The proposed `EXCHANGE` change is kept under `db/pending/` with a `BLOCKED_P1`
 name, so Flyway cannot execute it accidentally. The DB-08 business demo data
 remains a separate seed package and must never be loaded by the production
 profile.
 
-The 2026-09-18 acceptance run applied V1-V3 successfully to a clean MySQL
-8.0.36 database and verified the aggregate Actuator health of MySQL, Redis,
-Elasticsearch, and the private MinIO bucket.
+The current acceptance gate applies V1-V4 successfully to clean MySQL 8.0.36
+Testcontainers, verifies the V2-to-V4 upgrade and repeated-run idempotency, and
+checks aggregate Actuator health for MySQL, Redis, Elasticsearch, and the
+private MinIO bucket.
 
 ## Execution records
 

@@ -211,6 +211,7 @@ erDiagram
     VARCHAR password_hash
     VARCHAR status "ACTIVE/LOCKED/DISABLED/PENDING_DELETE"
     SMALLINT failed_login_count
+    DATETIME failed_login_window_started_at
     DATETIME locked_until
     INT version
     DATETIME deleted_at
@@ -1230,11 +1231,11 @@ sequenceDiagram
     C->>S: login(cmd)
     S->>R: findByUsername
     alt 用户不存在或密码错误
-      S->>R: recordLoginFailure (failed_login_count+1)
+      S->>R: recordLoginFailure (15 分钟窗口内 +1)
       alt 失败 ≥5 次
-        S->>R: lockUntil(now+10min)
+        S->>R: lockUntil(now+15min)
         S-->>C: 账号已锁定
-        C-->>U: 423/401 + 剩余锁定时间
+        C-->>U: 401 账号或密码错误
       else
         C-->>U: 401 用户名或密码错误
       end

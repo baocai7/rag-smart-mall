@@ -16,4 +16,11 @@ class AccountNormalizerTests {
     void phoneIsTrimmedWithoutChangingDigits() {
         assertThat(AccountNormalizer.phone(" 13800138000 ")).isEqualTo("13800138000");
     }
+
+    @Test
+    void loginAccountNormalizesUsernameAndDetectsPhone() {
+        assertThat(AccountNormalizer.loginAccount(" Alice_01 ")).isEqualTo("alice_01");
+        assertThat(AccountNormalizer.isPhone("13800138000")).isTrue();
+        assertThat(AccountNormalizer.isPhone("alice_01")).isFalse();
+    }
 }

@@ -67,6 +67,13 @@ smart-mall:
   security:
     cors:
       allowed-origins: []
+    login:
+      max-failures: 5
+      failure-window: 15m
+      lock-duration: 15m
+      ip-max-attempts: 20
+      account-max-attempts: 20
+      rate-window: 5m
     secrets:
       jwt-signing-key: ${JWT_SIGNING_KEY:}
       pii-encryption-key: ${PII_ENCRYPTION_KEY:}

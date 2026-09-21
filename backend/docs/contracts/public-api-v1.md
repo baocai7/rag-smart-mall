@@ -96,7 +96,7 @@
 | `Idempotency-Key` | 建单、支付、库存、高风险任务 | 业务范围内唯一，并与请求摘要绑定 |
 | `X-CSRF-Token` | 后续 refresh/logout Cookie 端点 | 与 Origin/Referer 校验同时使用 |
 
-当前仅注册端点已实现并公开；登录、refresh、logout、me 和其他业务请求仍默认拒绝。
+当前注册和登录端点已实现并公开；refresh、logout、me 和其他业务请求仍默认拒绝。
 
 ### 5.1 注册
 
@@ -121,6 +121,27 @@
 - 成功返回 `201 Created` 和 `Location: /api/v1/users/me`；
 - 用户名或手机号重复统一返回 `409 / ERR-006`，不暴露具体冲突字段；
 - 当前响应只返回用户 ID、规范化用户名和角色，不返回手机号、密码、access token 或 refresh Cookie；自动登录将在 JWT/refresh 切片完成后接入。
+
+### 5.2 登录
+
+`POST /api/v1/auth/login` 为公开端点，请求结构：
+
+```json
+{
+  "account": "alice_01",
+  "password": "a-password-with-at-least-8-characters"
+}
+```
+
+约束：
+
+- `account` 接受用户名或 11 位手机号，用户名去除首尾空格并转为小写，手机号使用 HMAC-SHA-256 精确查询；
+- 用户不存在、密码错误、账号锁定或账号不可用统一返回 `401 / ERR-004` 和 `Account or password is incorrect.`，不泄露账号状态；
+- 同一账号在 15 分钟内失败 5 次后锁定 15 分钟；成功登录清零失败窗口并更新最后登录时间；
+- 同一直接连接 IP 或账号标识在 5 分钟内最多请求 20 次，Redis Lua 原子计数；key 使用用途隔离 HMAC 摘要，超限返回 `429 / ERR-008` 和 `Retry-After`；
+- 未配置可信反向代理时只使用连接地址，不直接读取客户端可伪造的 `X-Forwarded-For`；
+- Redis 不可用时登录快速失败为 `503 / ERR-009`，不降级为无限放行；
+- Day 12 成功响应只返回脱敏用户和角色，不签发 access token 或 refresh Cookie；凭据签发属于 Day 13。
 
 ## 6. SSE 事件契约
 

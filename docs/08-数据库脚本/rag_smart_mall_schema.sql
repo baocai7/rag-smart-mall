@@ -59,6 +59,7 @@ CREATE TABLE sys_user (
   avatar_file_id BIGINT UNSIGNED NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
   failed_login_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  failed_login_window_started_at DATETIME(3) NULL,
   locked_until DATETIME(3) NULL,
   last_login_at DATETIME(3) NULL,
   version INT UNSIGNED NOT NULL DEFAULT 0,
