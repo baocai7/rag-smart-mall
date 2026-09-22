@@ -278,6 +278,9 @@ onMounted(async () => {
           </button>
         </div>
         <div class="chat-history">
+          <p v-if="!todayHistory.length && !recentHistory.length" class="chat-history__empty">
+            暂无历史对话 · 发起后会显示在这里
+          </p>
           <template v-if="todayHistory.length">
             <p class="chat-side__label">今天</p>
             <button

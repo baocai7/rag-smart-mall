@@ -111,9 +111,18 @@ async function addCart() {
   }
 }
 
-function askProductAi() {
+function askProductAi(question?: string) {
   if (!detail.value) return
-  assistantUi.openDrawer({ productId: detail.value.id })
+  assistantUi.openDrawer({ productId: detail.value.id, question })
+}
+
+function openProductAi() {
+  askProductAi()
+}
+
+function askProductServiceAi() {
+  if (!detail.value) return
+  askProductAi(`${detail.value.title} 的售后政策是什么？`)
 }
 
 async function buyNow() {
@@ -246,7 +255,7 @@ async function buyNow() {
               </button>
             </div>
 
-            <button class="product-ai" type="button" @click="askProductAi">
+            <button class="product-ai" type="button" @click="openProductAi">
               <span class="product-ai__mark" aria-hidden="true">AI</span>
               <span>
                 <strong>对这个商品有疑问？</strong>
@@ -266,6 +275,10 @@ async function buyNow() {
           </div>
           <div v-if="activeTab === 'detail'" class="product-tabs__panel">
             <p>{{ detail.description }}</p>
+            <div v-if="detail.usageSummary" class="product-usage">
+              <h3>使用说明</h3>
+              <p>{{ detail.usageSummary }}</p>
+            </div>
             <img :src="detail.cover" :alt="`${detail.title}细节图`" width="960" height="640" />
           </div>
           <div v-else-if="activeTab === 'specs'" class="product-tabs__panel">
@@ -279,8 +292,11 @@ async function buyNow() {
             </table>
           </div>
           <div v-else-if="activeTab === 'service'" class="product-tabs__panel">
-            <p class="notice notice--info">以下内容来自入库商品资料，AI 问答引用的是同一来源。</p>
-            <p>{{ detail.usageSummary }}</p>
+            <p class="notice notice--info">具体售后条款以入库知识资料为准，AI 问答引用同一来源。本页不编造保修天数。</p>
+            <p>可售商品可通过订单申请售后。保修范围、退换货运费与时限以知识库中的商品说明为准。</p>
+            <button class="btn btn--ghost" type="button" @click="askProductServiceAi">
+              问 AI 查售后政策
+            </button>
           </div>
           <div v-else class="product-tabs__panel">
             <div class="empty product-review-empty">

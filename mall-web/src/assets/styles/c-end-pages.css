@@ -2074,6 +2074,20 @@
   border-radius: 18px;
 }
 
+.product-usage {
+  margin-top: 22px;
+}
+
+.product-usage h3 {
+  margin: 0 0 8px;
+  color: #1d1d1f;
+  font-size: 17px;
+}
+
+.product-tabs__panel .btn {
+  margin-top: 16px;
+}
+
 .spec-table {
   width: 100%;
   border-collapse: collapse;
@@ -3822,6 +3836,13 @@
 .chat-history {
   min-height: 0;
   overflow-y: auto;
+}
+
+.chat-history__empty {
+  margin: 12px 10px;
+  color: var(--assistant-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .chat-side__label {
