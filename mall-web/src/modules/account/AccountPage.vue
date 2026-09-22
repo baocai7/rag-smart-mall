@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { greetingByHour, maskPhone } from '@/utils/account'
 import { listAssistantSessions } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
+import { readPrivacyPrefs } from '@/utils/privacy'
 import { ORDER_STATUS_LABEL, type Order } from '@/types/commerce'
 
 const auth = useAuthStore()
@@ -38,6 +39,9 @@ const recentOrderAction = computed(() => (latest.value?.status === 'SHIPPED' ? '
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
 const latestGuide = computed(() => listAssistantSessions(auth.user?.id).find((item) => item.kind === 'GUIDE'))
 const sessionCount = computed(() => listAssistantSessions(auth.user?.id).length)
+const loginProtectLabel = computed(() =>
+  readPrivacyPrefs(auth.user?.id).loginProtect ? '登录保护已开启' : '登录保护已关闭',
+)
 
 onMounted(() => {
   void loadOrders()
@@ -160,7 +164,7 @@ onUnmounted(() => {
         </RouterLink>
         <RouterLink to="/account/privacy">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
-          <span><strong>账号与安全</strong><small>隐私与登录保护</small></span>
+          <span><strong>账号与安全</strong><small>{{ loginProtectLabel }}</small></span>
         </RouterLink>
       </div>
     </section>

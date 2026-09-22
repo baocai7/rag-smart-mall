@@ -147,6 +147,7 @@ export async function dbAddCart(
   const existed = lines.find((l) => l.skuId === payload.skuId)
   if (existed) {
     existed.quantity = Math.min(99, existed.quantity + payload.quantity)
+    existed.selected = true
   } else {
     lines.push({
       id: uid('cart'),

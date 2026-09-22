@@ -11,6 +11,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import type { Address, CheckoutPreview } from '@/types/commerce'
 import { maskPhone } from '@/utils/account'
+import { takeBuyNowSku } from '@/utils/buy-now'
 import { createIdempotencyKey } from '@/utils/idempotency'
 import { formatYuan } from '@/utils/money'
 import addressEmptyIllustration from '@/assets/illustrations/ill-address-empty.svg'
@@ -59,6 +60,11 @@ async function load() {
   try {
     addresses.value = await listAddresses()
     addressId.value = addresses.value.find((item) => item.isDefault)?.id || addresses.value[0]?.id || ''
+    const buyNowSku = takeBuyNowSku()
+    if (buyNowSku) {
+      await cart.load()
+      await cart.selectOnlySku(buyNowSku)
+    }
     const next = await previewCheckout()
     if (next.invalidLines.length) {
       notify.error(next.invalidLines.map((item) => item.message).join('；'))

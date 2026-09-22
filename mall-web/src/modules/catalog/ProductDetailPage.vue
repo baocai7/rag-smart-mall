@@ -7,14 +7,17 @@ import { notify } from '@/app/notify'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
+import { useCartStore } from '@/stores/cart'
 import type { CategoryNode, ProductDetail, ProductSku } from '@/types/catalog'
 import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAssistantUiStore } from '@/stores/assistantUi'
+import { clearBuyNowSku, persistBuyNowSku } from '@/utils/buy-now'
 import { displayPrice, findCategory, skuStockHintCopy, specChipLabel } from '@/utils/catalog'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const cart = useCartStore()
 const assistantUi = useAssistantUiStore()
 const { addingId, addSku } = useAddToCart()
 const activeImage = ref(0)
@@ -131,8 +134,22 @@ async function buyNow() {
     return
   }
   if (!matchedSku.value || !detail.value) return
-  const ok = await addSku(detail.value.id, matchedSku.value.id, quantity.value, detail.value.title)
-  if (!ok) return
+  const skuId = matchedSku.value.id
+  persistBuyNowSku(skuId)
+  const ok = await addSku(detail.value.id, skuId, quantity.value, {
+    title: detail.value.title,
+    silent: true,
+  })
+  if (!ok) {
+    clearBuyNowSku()
+    return
+  }
+  const prepared = await cart.selectOnlySku(skuId)
+  if (!prepared) {
+    clearBuyNowSku()
+    notify.warning('无法准备结算，请稍后再试')
+    return
+  }
   if (!auth.isLoggedIn) {
     await router.push({ path: '/login', query: { returnUrl: '/checkout' } })
     return

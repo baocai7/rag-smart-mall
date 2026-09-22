@@ -60,6 +60,19 @@ export const useCartStore = defineStore('cart', () => {
     lines.value = await cartApi.selectAll(userId(), selected)
   }
 
+  /** For buy-now: only the target SKU stays selected for checkout. */
+  async function selectOnlySku(skuId: string) {
+    const target = lines.value.find((line) => line.skuId === skuId && !line.issue)
+    if (!target) return false
+    for (const line of [...lines.value]) {
+      const want = line.id === target.id
+      if (line.selected !== want) {
+        lines.value = await cartApi.update(userId(), line.id, { selected: want })
+      }
+    }
+    return true
+  }
+
   async function remove(lineId: string) {
     lines.value = await cartApi.remove(userId(), lineId)
     syncBadge()
@@ -101,6 +114,7 @@ export const useCartStore = defineStore('cart', () => {
     updateQty,
     toggleSelect,
     selectAll,
+    selectOnlySku,
     remove,
     captureGuestMergeNote,
     readMergeNote,
