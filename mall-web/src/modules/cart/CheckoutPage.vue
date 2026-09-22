@@ -229,6 +229,7 @@ onMounted(() => {
             :aria-busy="submitting"
             @click="submit"
           >
+            <span v-if="submitting" class="spin" aria-hidden="true" />
             {{ submitting ? '正在创建订单…' : '提交订单' }}
           </button>
         </aside>

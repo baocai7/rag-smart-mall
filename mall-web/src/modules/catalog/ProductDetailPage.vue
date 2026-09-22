@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { CategoryNode, ProductDetail, ProductSku } from '@/types/catalog'
 import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAssistantUiStore } from '@/stores/assistantUi'
-import { displayPrice, findCategory, skuStockHintCopy } from '@/utils/catalog'
+import { displayPrice, findCategory, skuStockHintCopy, specChipLabel } from '@/utils/catalog'
 
 const route = useRoute()
 const router = useRouter()
@@ -211,7 +211,7 @@ async function buyNow() {
                   :class="{ active: selected[axis.name] === value }"
                   @click="selected[axis.name] = value"
                 >
-                  {{ value }}
+                  {{ specChipLabel(detail.specAxes, detail.skus, selected, axis.name, value) }}
                 </button>
               </div>
             </div>

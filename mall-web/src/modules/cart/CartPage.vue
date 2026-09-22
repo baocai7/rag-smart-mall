@@ -23,6 +23,9 @@ const invalidLines = computed(() => cart.lines.filter((line) => line.issue))
 const allSelected = computed(
   () => validLines.value.length > 0 && validLines.value.every((line) => line.selected),
 )
+const someSelected = computed(
+  () => validLines.value.some((line) => line.selected) && !allSelected.value,
+)
 const hasInvalidSelected = computed(() => cart.lines.some((line) => line.selected && line.issue))
 const meetsFreeShipping = computed(
   () => cart.selectedCount > 0 && Number(cart.estimateAmount) >= 99,
@@ -139,6 +142,7 @@ function goCheckout() {
           <input
             type="checkbox"
             :checked="allSelected"
+            :indeterminate="someSelected"
             :disabled="busy"
             @change="onSelectAll(($event.target as HTMLInputElement).checked)"
           />

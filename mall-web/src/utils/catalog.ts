@@ -63,3 +63,27 @@ export function skuStockHintCopy(stockHint: number) {
 export function productAvailabilityLabel(skus: Array<{ onSale: boolean; stockHint: number }>) {
   return skus.some((sku) => sku.onSale && sku.stockHint > STOCK_TIGHT_MAX) ? '现货' : '紧张'
 }
+
+export function specChipLabel(
+  specAxes: Array<{ name: string; values: string[] }>,
+  skus: Array<{ specs: Record<string, string>; price: string }>,
+  selected: Record<string, string>,
+  axisName: string,
+  value: string,
+) {
+  const axis = specAxes.find((item) => item.name === axisName)
+  if (!axis) return value
+  const prices: string[] = []
+  const priceByValue: Record<string, string> = {}
+  for (const option of axis.values) {
+    const next = { ...selected, [axisName]: option }
+    const sku = skus.find((item) => specAxes.every((ax) => item.specs[ax.name] === next[ax.name]))
+    if (sku) {
+      priceByValue[option] = sku.price
+      prices.push(sku.price)
+    }
+  }
+  if (new Set(prices).size <= 1) return value
+  const price = priceByValue[value]
+  return price ? `${value} · ¥${displayPrice(price)}` : value
+}
