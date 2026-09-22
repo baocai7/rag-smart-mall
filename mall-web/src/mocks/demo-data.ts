@@ -333,7 +333,7 @@ const baseProducts: ProductDetail[] = [
         code: 'AR-LAMP-W',
         specs: { 颜色: '奶油白' },
         price: '189.00',
-        stockHint: 47,
+        stockHint: 3,
         onSale: true,
       },
       {

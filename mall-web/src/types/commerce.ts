@@ -13,6 +13,7 @@ export type CartLine = {
   selected: boolean
   issue: CartLineIssue
   issueMessage?: string
+  stockHint?: number
 }
 
 export type Address = {

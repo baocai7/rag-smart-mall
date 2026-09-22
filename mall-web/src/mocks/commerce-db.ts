@@ -95,6 +95,7 @@ function revalidateLine(line: CartLine): CartLine {
     return {
       ...line,
       unitPrice: sku.price,
+      stockHint: sku.stockHint,
       issue: 'OUT_OF_STOCK',
       issueMessage: `库存不足（可售约 ${sku.stockHint}）`,
     }
@@ -105,6 +106,7 @@ function revalidateLine(line: CartLine): CartLine {
     title: product.title,
     brand: product.brand,
     cover: product.cover,
+    stockHint: sku.stockHint,
     issue: null,
     issueMessage: undefined,
   }

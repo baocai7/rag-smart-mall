@@ -27,6 +27,12 @@ const meetsFreeShipping = computed(
   () => cart.selectedCount > 0 && Number(cart.estimateAmount) >= 99,
 )
 
+function lowStockHint(line: CartLine) {
+  return typeof line.stockHint === 'number' && line.stockHint > 0 && line.stockHint <= 5
+    ? line.stockHint
+    : null
+}
+
 function showNoCoupon() {
   notify.info('暂无可用优惠券')
 }
@@ -180,7 +186,8 @@ function goCheckout() {
               <div class="cart-item__info">
                 <RouterLink :to="`/product/${line.productId}`">{{ line.title }}</RouterLink>
                 <p>{{ line.brand }} · {{ line.specsText }}</p>
-                <span class="cart-service">7 天无理由退换</span>
+                <span v-if="lowStockHint(line)" class="cart-stock">仅剩 {{ lowStockHint(line) }} 件</span>
+                <span v-else class="cart-service">7 天无理由退换</span>
               </div>
               <div class="cart-item__unit">
                 <span>单价</span>

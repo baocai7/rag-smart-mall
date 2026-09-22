@@ -2135,12 +2135,23 @@
   font-weight: 700;
 }
 
-.cart-service {
+.cart-service,
+.cart-stock {
   display: inline-block;
   margin-top: 8px;
-  color: var(--cta);
   font-size: 10px;
   font-weight: 650;
+}
+
+.cart-service {
+  color: var(--cta);
+}
+
+.cart-stock {
+  padding: 2px 6px;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: 3px;
 }
 
 .cart-table-head,
