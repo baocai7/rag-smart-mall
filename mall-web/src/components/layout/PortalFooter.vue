@@ -24,7 +24,7 @@ const brandMark = '/branding/zhigou-selection-loop-v1.svg'
         <h4>服务</h4>
         <RouterLink to="/assistant">AI 助手</RouterLink>
         <RouterLink to="/orders">订单与物流</RouterLink>
-        <RouterLink to="/orders">退款与售后</RouterLink>
+        <RouterLink to="/orders?status=AFTER_SALE">退款与售后</RouterLink>
       </div>
       <div>
         <h4>账户</h4>

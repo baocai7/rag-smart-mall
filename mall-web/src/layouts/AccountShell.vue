@@ -33,7 +33,7 @@ const crumbs = computed(() => {
     return [
       { to: '/', title: '首页' },
       { to: '/account', title: '个人中心' },
-      { title: '我的订单' },
+      { title: route.query.status === 'AFTER_SALE' ? '退款与售后' : '我的订单' },
     ]
   }
   return [
@@ -44,10 +44,10 @@ const crumbs = computed(() => {
 
 const centerNav = [
   { to: '/account', title: '账户首页', exact: true },
-  { to: '/orders', title: '我的订单', match: () => route.path === '/orders' || /^\/orders\/[^/]+$/.test(route.path) },
+  { to: '/orders', title: '我的订单', match: () => (route.path === '/orders' && route.query.status !== 'AFTER_SALE') || /^\/orders\/[^/]+$/.test(route.path) },
   { to: '/account/addresses', title: '收货地址' },
   { to: '/account/sessions', title: 'AI 会话记录' },
-  { to: '/orders', title: '退款与售后', key: 'after-sale', match: () => route.path.includes('after-sale') },
+  { to: '/orders?status=AFTER_SALE', title: '退款与售后', key: 'after-sale', match: () => route.path === '/orders' && route.query.status === 'AFTER_SALE' },
 ]
 
 const settingsNav = [

@@ -154,7 +154,7 @@ onUnmounted(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /></svg>
           <span><strong>AI 会话记录</strong><small>{{ sessionCount ? `${sessionCount} 条` : '本机记录' }}</small></span>
         </RouterLink>
-        <RouterLink to="/orders">
+        <RouterLink to="/orders?status=AFTER_SALE">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
           <span><strong>退款与售后</strong><small>{{ afterSale ? `${afterSale} 单处理中` : '暂无售后' }}</small></span>
         </RouterLink>
