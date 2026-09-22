@@ -93,6 +93,12 @@ const items = computed(() => pageResult.value?.items || [])
 const total = computed(() => pageResult.value?.total || 0)
 const suggest = computed(() => pageResult.value?.suggest || [])
 const degraded = computed(() => Boolean(pageResult.value?.degraded))
+const emptyTitle = computed(() =>
+  displayQ.value ? `没有找到“${displayQ.value}”相关商品` : '没有找到相关商品',
+)
+const emptyDescription = computed(() =>
+  displayQ.value ? '可以试试下面相近的分类，或缩短关键词。' : '换个关键词试试，或让 AI 导购帮你找。',
+)
 const listState = computed(() => {
   if (degraded.value) return 'degraded'
   if (state.value === 'success' && !items.value.length) return 'empty'
@@ -245,8 +251,8 @@ void fetchCategoryTree().then((nodes) => {
         v-else
         :status="listState === 'degraded' ? 'empty' : listState"
         :error="error"
-        empty-title="没有找到相关商品"
-        :empty-description="displayQ ? `没有找到“${displayQ}”相关商品，可以试试推荐分类，或缩短关键词。` : '换个关键词试试，或让 AI 导购帮你找。'"
+        :empty-title="emptyTitle"
+        :empty-description="emptyDescription"
         :empty-illustration="searchEmptyIllustration"
         empty-illustration-alt="搜索无结果：放大镜检查空的商品展示台"
         @retry="loadList"
