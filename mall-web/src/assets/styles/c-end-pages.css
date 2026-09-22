@@ -1575,8 +1575,7 @@
 
 .catalog-sort button,
 .search-sort button,
-.catalog-toolbar__right,
-.search-onsale {
+.catalog-toolbar__right {
   min-height: 44px;
   color: #86868b;
   background: transparent;
@@ -1584,6 +1583,23 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.search-onsale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.search-onsale input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cta);
 }
 
 .catalog-sort button.active,

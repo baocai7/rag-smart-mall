@@ -212,7 +212,10 @@ void fetchCategoryTree().then((nodes) => {
             </button>
           </div>
         </div>
-        <p class="search-onsale caption">仅展示可售商品</p>
+        <label class="search-onsale" title="公开目录仅展示可售商品，暂不提供无货筛选">
+          <input type="checkbox" checked disabled />
+          仅看有货
+        </label>
         <div class="search-sort">
           <button
             v-for="option in SORT_OPTIONS"
