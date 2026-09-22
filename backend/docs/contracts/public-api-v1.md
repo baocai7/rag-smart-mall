@@ -94,31 +94,9 @@
 | `Authorization` | 私有 API | `Bearer <access-token>` |
 | `X-Trace-Id` | 全部 API | 合法 ULID 可透传，非法值由服务端替换 |
 | `Idempotency-Key` | 建单、支付、库存、高风险任务 | 业务范围内唯一，并与请求摘要绑定 |
-| `X-CSRF-Token` | refresh/logout Cookie 端点 | 与 `smart_mall_csrf` Cookie、Origin/Referer 校验同时使用 |
+| `X-CSRF-Token` | 后续 refresh/logout Cookie 端点 | 与 Origin/Referer 校验同时使用 |
 
-注册、登录、refresh 和 logout 已实现并公开；`me` 需要 Bearer access token，其他业务请求仍默认拒绝。
-
-认证成功响应的 `data` 结构统一为：
-
-```json
-{
-  "user": {
-    "id": "2100000000000000000",
-    "username": "alice_01",
-    "roles": ["CUSTOMER"]
-  },
-  "accessToken": "<RS256 JWT>",
-  "tokenType": "Bearer",
-  "expiresIn": 900,
-  "csrfToken": "<opaque random value>"
-}
-```
-
-- access token 只进入响应体并由前端保存在内存，禁止写入 localStorage/sessionStorage；
-- access JWT 使用 RS256，默认 15 分钟；必须校验 `iss`、`aud`、`kid`、`nbf`、`exp` 和算法；
-- refresh token 为 256-bit 随机值，只通过 `smart_mall_refresh` Cookie 返回，不进入 JSON、日志或数据库明文；
-- CSRF token 通过响应体和可读 `smart_mall_csrf` Cookie 返回，用于双提交校验；
-- 两个 Cookie 均为 `SameSite=Strict; Path=/api/v1/auth`；refresh Cookie 额外为 `HttpOnly`；staging/prod 强制 `Secure`，本地 HTTP dev 关闭 `Secure`。
+当前注册和登录端点已实现并公开；refresh、logout、me 和其他业务请求仍默认拒绝。
 
 ### 5.1 注册
 
@@ -140,10 +118,9 @@
 - `password` 为 8-64 个字符，使用 BCrypt cost 12 保存；
 - `agree` 必须为 `true`；
 - 创建用户和绑定内置 `CUSTOMER` 角色在同一事务内完成；
-- 创建用户、绑定 `CUSTOMER` 角色和建立首个 refresh family 在同一事务内完成；
-- 成功返回 `201 Created`、`Location: /api/v1/auth/me`、认证成功响应和两个 Cookie；
+- 成功返回 `201 Created` 和 `Location: /api/v1/users/me`；
 - 用户名或手机号重复统一返回 `409 / ERR-006`，不暴露具体冲突字段；
-- 响应不返回手机号、密码或 refresh token 明文；注册成功即建立真实会话。
+- 当前响应只返回用户 ID、规范化用户名和角色，不返回手机号、密码、access token 或 refresh Cookie；自动登录将在 JWT/refresh 切片完成后接入。
 
 ### 5.2 登录
 
@@ -164,15 +141,7 @@
 - 同一直接连接 IP 或账号标识在 5 分钟内最多请求 20 次，Redis Lua 原子计数；key 使用用途隔离 HMAC 摘要，超限返回 `429 / ERR-008` 和 `Retry-After`；
 - 未配置可信反向代理时只使用连接地址，不直接读取客户端可伪造的 `X-Forwarded-For`；
 - Redis 不可用时登录快速失败为 `503 / ERR-009`，不降级为无限放行；
-- 登录成功更新账号状态并建立 refresh family，在同一数据库事务内签发认证响应。
-
-### 5.3 刷新、退出与当前用户
-
-- `POST /api/v1/auth/refresh`：请求体为空，浏览器必须携带 refresh/CSRF Cookie、精确受信任 `Origin`（无 Origin 时校验 Referer origin）和匹配的 `X-CSRF-Token`；成功后旧记录变为 `ROTATED`，同 family 插入新 `ACTIVE` 记录并返回新 access/refresh/CSRF；
-- 已轮换、已撤销或过期 refresh token 再次使用视为重放，整个 token family 变为 `REVOKED`，返回 `401 / ERR-004` 并清除 Cookie；
-- `POST /api/v1/auth/logout`：使用同样的 Origin/CSRF 保护；存在 refresh 时撤销整个 family，无 Cookie 时保持幂等成功，并清除两个 Cookie；
-- `GET /api/v1/auth/me`：要求 `Authorization: Bearer <access-token>`，返回认证用户 ID、用户名和角色；无效、篡改、过期或错误 issuer/audience/kid 的 token 返回 `401 / ERR-004`；
-- Cookie 端点缺少 CSRF、token 不匹配或 Origin/Referer 不可信时返回 `403 / ERR-003`，且不得轮换或撤销会话。
+- Day 12 成功响应只返回脱敏用户和角色，不签发 access token 或 refresh Cookie；凭据签发属于 Day 13。
 
 ## 6. SSE 事件契约
 

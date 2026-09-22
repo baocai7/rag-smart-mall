@@ -16,7 +16,7 @@ class DeploymentSafetyValidatorTests {
         assertThatCode(() -> DeploymentSafetyValidator.validate(
                         "staging",
                         resources("staging", "smart_mall_staging", "smart-mall-staging"),
-                        secrets("private", "public", "encryption", "hmac"),
+                        secrets("jwt", "encryption", "hmac"),
                         new CorsProperties(List.of("https://staging.example.test")),
                         minio("smart-mall-staging")))
                 .doesNotThrowAnyException();
@@ -27,12 +27,11 @@ class DeploymentSafetyValidatorTests {
         assertThatThrownBy(() -> DeploymentSafetyValidator.validate(
                         "prod",
                         resources("prod", "smart_mall", "smart-mall-dev"),
-                        secrets("", "", "", ""),
+                        secrets("", "", ""),
                         new CorsProperties(List.of()),
                         minio("smart-mall-dev")))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("JWT_PRIVATE_KEY")
-                .hasMessageContaining("JWT_PUBLIC_KEY")
+                .hasMessageContaining("JWT_SIGNING_KEY")
                 .hasMessageContaining("explicitly isolated from dev")
                 .hasMessageContaining("CORS_ALLOWED_ORIGINS");
     }
@@ -42,7 +41,7 @@ class DeploymentSafetyValidatorTests {
         assertThatThrownBy(() -> DeploymentSafetyValidator.validate(
                         "prod",
                         resources("prod", "smart_mall_prod", "smart-mall-prod"),
-                        secrets("private", "public", "encryption", "hmac"),
+                        secrets("jwt", "encryption", "hmac"),
                         new CorsProperties(List.of("http://example.test", "https://example.test/path")),
                         minio("smart-mall-prod")))
                 .isInstanceOf(IllegalStateException.class)
@@ -56,12 +55,8 @@ class DeploymentSafetyValidatorTests {
         return new DeploymentResourceProperties(environment, database, bucket, environment + "-index");
     }
 
-    private SecuritySecretsProperties secrets(
-            String privateKey,
-            String publicKey,
-            String encryption,
-            String hmac) {
-        return new SecuritySecretsProperties(privateKey, publicKey, encryption, hmac);
+    private SecuritySecretsProperties secrets(String jwt, String encryption, String hmac) {
+        return new SecuritySecretsProperties(jwt, encryption, hmac);
     }
 
     private MinioProperties minio(String bucket) {

@@ -35,8 +35,8 @@ class FlywayMigrationIT {
 
         Flyway latest = configuration().load();
         MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(3);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(2);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("4");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -67,19 +67,6 @@ class FlywayMigrationIT {
                             + "AND index_name = 'uk_sys_user_address_default' "
                             + "AND non_unique = 0"))
                     .isEqualTo(1);
-            assertThat(queryInt(statement,
-                    "SELECT COUNT(*) FROM information_schema.statistics "
-                            + "WHERE table_schema = DATABASE() "
-                            + "AND table_name = 'sys_auth_session' "
-                            + "AND index_name = 'idx_sys_auth_session_family_status_created' "
-                            + "AND non_unique = 1"))
-                    .isEqualTo(3);
-            assertThat(queryInt(statement,
-                    "SELECT COUNT(*) FROM information_schema.statistics "
-                            + "WHERE table_schema = DATABASE() "
-                            + "AND table_name = 'sys_auth_session' "
-                            + "AND index_name = 'uk_sys_auth_session_family'"))
-                    .isZero();
             assertThat(queryInt(statement,
                     "SELECT COUNT(*) FROM information_schema.columns "
                             + "WHERE table_schema = DATABASE() "

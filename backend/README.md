@@ -9,11 +9,11 @@ name is `smart-mall-backend`.
 - `mall-ops-mcp`: independent read-only MCP server shell.
 - `deploy`: environment templates and deployment notes.
 
-The current baseline contains the foundation plus the first authentication
-vertical slices: registration, account/password login, brute-force protection,
-RS256 access JWTs, rotating refresh-token families, logout, cookie-endpoint
-CSRF protection, and `/api/v1/auth/me`. Other business modules and MCP tools
-remain deny-by-default until their own slices are implemented.
+The current baseline intentionally contains no completed business controllers,
+entities, repositories, MCP tools, or domain services. It establishes the
+modular boundaries, environment profiles, deny-by-default security, error
+envelope, trace IDs, architecture tests, database migrations, and local runtime
+infrastructure needed before business work starts.
 
 ## Prerequisites
 
@@ -54,10 +54,9 @@ Default ports:
 - Smart Mall application: `8080`
 - MCP server: `8081`
 
-Shallow Actuator health/info and the documented auth entry points are public.
-`/api/v1/auth/me` requires a valid Bearer access token. Other application APIs
-and MCP transports remain deny-by-default until their authorization slices are
-implemented.
+Only shallow Actuator health/info is public. Both application shells deny all
+other requests, including MCP transports, until the corresponding authentication
+and authorization implementation is complete.
 
 ## Profiles
 
@@ -74,16 +73,15 @@ commands must choose one explicitly.
 Run `deploy/db-checks/preflight.sql` against a disposable MySQL 8.0.36-compatible
 database before applying a migration. `V1` is the 75-table structure baseline,
 `V2` is platform reference data, `V3` adds the nullable search result snapshot,
-`V4` adds the nullable login-failure window timestamp required for the
-15-minute account lock policy, and `V5` replaces the incorrect unique refresh
-family index with the non-unique rotation-history index.
+and `V4` adds the nullable login-failure window timestamp required for the
+15-minute account lock policy.
 The proposed `EXCHANGE` change is kept under `db/pending/` with a `BLOCKED_P1`
 name, so Flyway cannot execute it accidentally. The DB-08 business demo data
 remains a separate seed package and must never be loaded by the production
 profile.
 
-The current acceptance gate applies V1-V5 successfully to clean MySQL 8.0.36
-Testcontainers, verifies the V2-to-V5 upgrade and repeated-run idempotency, and
+The current acceptance gate applies V1-V4 successfully to clean MySQL 8.0.36
+Testcontainers, verifies the V2-to-V4 upgrade and repeated-run idempotency, and
 checks aggregate Actuator health for MySQL, Redis, Elasticsearch, and the
 private MinIO bucket.
 

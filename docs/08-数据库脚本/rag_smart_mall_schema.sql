@@ -152,7 +152,7 @@ CREATE TABLE sys_auth_session (
   revoked_at DATETIME(3) NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
-  KEY idx_sys_auth_session_family_status_created (token_family_id, status, created_at),
+  UNIQUE KEY uk_sys_auth_session_family (token_family_id),
   UNIQUE KEY uk_sys_auth_session_token_hash (refresh_token_hash),
   KEY idx_sys_auth_session_user_status_expiry (user_id, status, expires_at),
   CONSTRAINT ck_sys_auth_session_status CHECK
