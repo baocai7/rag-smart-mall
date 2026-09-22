@@ -107,6 +107,7 @@ async function onSave() {
       })
       addresses.value = next
       formOpen.value = false
+      notify.success('地址已保存')
     })
   } catch {
     requestAnimationFrame(() => summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus())
@@ -119,6 +120,7 @@ async function confirmDelete() {
   try {
     addresses.value = await removeAddress(pendingDelete.value.id)
     pendingDelete.value = null
+    notify.success('已删除地址')
   } finally {
     deleting.value = false
   }

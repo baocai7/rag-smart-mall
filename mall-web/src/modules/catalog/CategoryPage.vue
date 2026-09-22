@@ -18,6 +18,7 @@ import {
 } from '@/constants/catalog-media'
 import { UI } from '@/constants/ui'
 import type { CategoryNode, PageResult, ProductSummary, SortKey } from '@/types/catalog'
+import { notify } from '@/app/notify'
 import { findCategory } from '@/utils/catalog'
 
 type CategoryFilters = {
@@ -88,6 +89,7 @@ function resetFilters() {
     maxPrice: undefined,
     sort: 'relevance',
   })
+  notify.success('已重置筛选')
 }
 
 const {

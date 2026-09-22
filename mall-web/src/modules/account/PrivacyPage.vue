@@ -31,6 +31,13 @@ watch(
 )
 
 watch(
+  () => prefs.rememberGuide,
+  (on) => {
+    notify.info(on ? '已开启导购偏好记忆' : '已关闭导购偏好记忆')
+  },
+)
+
+watch(
   () => String(route.query.section || 'security'),
   async (section) => {
     const id = section === 'privacy' ? 'privacy-prefs' : 'privacy-security'
