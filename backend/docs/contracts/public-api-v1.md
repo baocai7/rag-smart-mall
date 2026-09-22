@@ -179,6 +179,25 @@
 - Spring Security 上下文通过 `CurrentPrincipalProvider` 转换为框架无关的 `CurrentPrincipal`，业务用例不得从请求体信任 `userId`；
 - Cookie 端点缺少 CSRF、token 不匹配或 Origin/Referer 不可信时返回 `403 / ERR-003`，且不得轮换或撤销会话。
 
+### 5.4 后台用户角色替换
+
+`PUT /api/v1/admin/users/{userId}/roles` 需要 `rbac:manage` 权限，请求结构为：
+
+```json
+{
+  "roleCodes": ["CUSTOMER_SERVICE"]
+}
+```
+
+约束：
+
+- 请求角色必须全部存在且为 `ACTIVE`；角色集合替换在一个数据库事务内完成；
+- 事务先锁定目标用户，再锁定 `PLATFORM_ADMIN` 角色行并锁定当前有效管理员集合；并发降权最多一个请求成功；
+- 不能移除最后一个 ACTIVE、未删除用户的 `PLATFORM_ADMIN` 角色，违反时返回 `409 / ERR-006`；
+- 角色替换成功后撤销目标用户所有 `ACTIVE`/`ROTATED` refresh session，追加 `USER_ROLES_REPLACED` 脱敏审计（before/after 仅含角色代码），并清除目标用户 RBAC 缓存；
+- 角色、会话、审计任一写入失败时整笔事务回滚，不产生部分变更；
+- 成功响应为 `200`，返回目标用户 ID、排序后的角色代码和 `changed` 标识；提交相同角色集合为幂等 no-op。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

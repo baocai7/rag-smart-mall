@@ -77,6 +77,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
+                        .authenticated()
                         .anyRequest()
                         .denyAll())
                 .build();
