@@ -4,10 +4,13 @@ import { cartApi } from '@/api/commerce'
 import type { CartLine } from '@/types/commerce'
 import { useAuthStore } from '@/stores/auth'
 import { useCartBadgeStore } from '@/stores/cartBadge'
+import { guestMergeNoteCopy, persistGuestMergeNote, readGuestMergeNote } from '@/utils/cart'
 
 export const useCartStore = defineStore('cart', () => {
   const lines = ref<CartLine[]>([])
   const loading = ref(false)
+  let pendingMergeNote = ''
+  let capturedGuestCart = false
 
   const selectedLines = computed(() => lines.value.filter((l) => l.selected && !l.issue))
   const selectedCount = computed(() =>
@@ -62,11 +65,28 @@ export const useCartStore = defineStore('cart', () => {
     syncBadge()
   }
 
+  async function captureGuestMergeNote() {
+    pendingMergeNote = ''
+    capturedGuestCart = true
+    if (useAuthStore().isLoggedIn) return
+    const guest = await cartApi.list(null)
+    pendingMergeNote = guestMergeNoteCopy(guest.filter((line) => !line.issue).map((line) => line.title))
+  }
+
+  function readMergeNote() {
+    return readGuestMergeNote()
+  }
+
   async function mergeGuestIfNeeded() {
     const auth = useAuthStore()
     if (!auth.user?.id) return
     lines.value = await cartApi.mergeGuest(auth.user.id)
     syncBadge()
+    if (capturedGuestCart) {
+      persistGuestMergeNote(pendingMergeNote)
+      pendingMergeNote = ''
+      capturedGuestCart = false
+    }
   }
 
   return {
@@ -82,6 +102,8 @@ export const useCartStore = defineStore('cart', () => {
     toggleSelect,
     selectAll,
     remove,
+    captureGuestMergeNote,
+    readMergeNote,
     mergeGuestIfNeeded,
   }
 })

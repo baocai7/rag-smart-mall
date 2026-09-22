@@ -39,6 +39,7 @@ async function onSubmit() {
   retryAfter.value = null
   try {
     await submit(async () => {
+      await cart.captureGuestMergeNote()
       await auth.login({
         account: normalizeLoginAccount(form.account),
         password: form.password,

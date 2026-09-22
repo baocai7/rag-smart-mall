@@ -16,6 +16,7 @@ const auth = useAuthStore()
 const cart = useCartStore()
 const busy = ref(false)
 const pendingRemove = ref<CartLine | null>(null)
+const mergeNote = ref('')
 
 const validLines = computed(() => cart.lines.filter((line) => !line.issue))
 const invalidLines = computed(() => cart.lines.filter((line) => line.issue))
@@ -40,6 +41,7 @@ function showNoCoupon() {
 onMounted(async () => {
   if (auth.isLoggedIn) await cart.mergeGuestIfNeeded()
   await cart.load()
+  if (auth.isLoggedIn) mergeNote.value = cart.readMergeNote() || ''
 })
 
 function lineAmount(line: CartLine) {
@@ -208,6 +210,10 @@ function goCheckout() {
           <div v-if="!auth.isLoggedIn" class="cart-merge-note">
             <span aria-hidden="true">i</span>
             <p>登录后可将临时购物车合并到账号，再进行结算。</p>
+          </div>
+          <div v-else-if="mergeNote" class="cart-merge-note">
+            <span aria-hidden="true">i</span>
+            <p>{{ mergeNote }}</p>
           </div>
 
           <section v-if="invalidLines.length" class="cart-invalid" aria-labelledby="invalidTitle">

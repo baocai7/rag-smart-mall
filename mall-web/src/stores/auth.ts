@@ -4,6 +4,7 @@ import { runtimeConfig } from '@/app/runtime-config'
 import * as authApi from '@/api/domains/auth/auth.api'
 import type { AdminRole, AppRole, AuthUser } from '@/types/auth'
 import type { LoginRequest, RegisterRequest } from '@/api/domains/auth/auth.types'
+import { persistGuestMergeNote } from '@/utils/cart'
 
 const PORTAL_USER_KEY = 'zg_portal_user'
 const LEGACY_PORTAL_KEY = 'zg_portal_auth'
@@ -119,6 +120,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     accessToken.value = null
     persistPortalUser()
+    persistGuestMergeNote('')
     void authApi.logout().catch(() => undefined)
   }
 

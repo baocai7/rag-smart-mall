@@ -67,6 +67,7 @@ async function onSubmit() {
 
   try {
     await submit(async () => {
+      await cart.captureGuestMergeNote()
       await auth.register({
         username: normalizeUsername(form.username),
         phone: normalizePhone(form.phone),
