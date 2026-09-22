@@ -1944,6 +1944,10 @@
   font-size: 16px;
 }
 
+.product-price-card__stock {
+  margin-left: auto;
+}
+
 .product-warn {
   color: var(--warning);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categoryIdFromScene, priceRangeId, sceneForCategoryId } from '@/constants/catalog-media'
-import { findCategory, highlightParts } from '@/utils/catalog'
+import { findCategory, highlightParts, skuStockHintCopy } from '@/utils/catalog'
 
 describe('scene mapping', () => {
   it('maps header scenes to category roots', () => {
@@ -27,6 +27,14 @@ describe('highlightParts', () => {
       { text: '降噪', hit: true },
       { text: '耳机', hit: false },
     ])
+  })
+})
+
+describe('skuStockHintCopy', () => {
+  it('uses stockHint without inventing counts', () => {
+    expect(skuStockHintCopy(26)).toBe('库存提示约 26 件 · 现货')
+    expect(skuStockHintCopy(3)).toBe('库存提示约 3 件 · 紧张')
+    expect(skuStockHintCopy(0)).toBe('暂无库存')
   })
 })
 

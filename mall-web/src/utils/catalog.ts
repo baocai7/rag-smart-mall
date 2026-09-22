@@ -50,3 +50,16 @@ export function displayPrice(value: string | number) {
   if (Number.isNaN(n)) return '—'
   return Math.round(n).toLocaleString('en-US')
 }
+
+/** 与购物车「仅剩」同一阈值：库存提示 >5 视为现货。 */
+export const STOCK_TIGHT_MAX = 5
+
+export function skuStockHintCopy(stockHint: number) {
+  if (stockHint <= 0) return '暂无库存'
+  const availability = stockHint > STOCK_TIGHT_MAX ? '现货' : '紧张'
+  return `库存提示约 ${stockHint} 件 · ${availability}`
+}
+
+export function productAvailabilityLabel(skus: Array<{ onSale: boolean; stockHint: number }>) {
+  return skus.some((sku) => sku.onSale && sku.stockHint > STOCK_TIGHT_MAX) ? '现货' : '紧张'
+}

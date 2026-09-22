@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { ProductDetail, ProductSku } from '@/types/catalog'
 import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAssistantUiStore } from '@/stores/assistantUi'
-import { displayPrice } from '@/utils/catalog'
+import { displayPrice, skuStockHintCopy } from '@/utils/catalog'
 
 const route = useRoute()
 const router = useRouter()
@@ -172,10 +172,8 @@ async function buyNow() {
             <div class="product-price-card">
               <strong><small>¥</small>{{ displayPrice(displayAmount) }}</strong>
               <span class="caption">展示价 · 结算以服务端重算为准</span>
-              <span class="caption">
-                <template v-if="matchedSku">
-                  {{ matchedSku.stockHint > 0 ? `库存提示约 ${matchedSku.stockHint} 件` : '暂无库存' }}
-                </template>
+              <span class="caption product-price-card__stock">
+                <template v-if="matchedSku">{{ skuStockHintCopy(matchedSku.stockHint) }}</template>
                 <template v-else>请选择规格</template>
               </span>
             </div>

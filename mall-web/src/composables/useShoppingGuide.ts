@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { fetchCategoryTree, fetchProductDetail, searchProducts } from '@/api/domains/catalog/catalog.api'
 import type { CategoryNode, ProductDetail, ProductSummary } from '@/types/catalog'
-import { findCategoryByName } from '@/utils/catalog'
+import { findCategoryByName, productAvailabilityLabel } from '@/utils/catalog'
 
 export interface GuideSlots {
   category?: string
@@ -77,7 +77,7 @@ function extractBudget(text: string): { min?: number; max?: number } {
 }
 
 function stockLabel(product: ProductDetail) {
-  return product.skus.some((sku) => sku.onSale && sku.stockHint > 5) ? '现货' : '紧张'
+  return productAvailabilityLabel(product.skus)
 }
 
 export function useShoppingGuide() {
