@@ -1111,7 +1111,8 @@
 }
 
 .address-book {
-  overflow: hidden;
+  overflow: visible;
+  padding-bottom: 12px;
   background: #fff;
   border-radius: 20px;
 }
@@ -1168,6 +1169,11 @@
   font-size: 12px;
 }
 
+.address-label--default {
+  color: var(--cta);
+  background: var(--cta-soft);
+}
+
 .address-card__location p {
   margin: 0;
   color: var(--ink-2);
@@ -1181,10 +1187,64 @@
 }
 
 .address-card__actions {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
+}
+
+.address-actions-menu {
+  position: relative;
+}
+
+.address-actions-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.address-actions-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.address-action--menu {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--muted);
+  letter-spacing: 2px;
+  font-size: 16px;
+}
+
+.address-action--menu:hover,
+.address-actions-menu[open] .address-action--menu {
+  color: var(--ink);
+  background: #f0f0f2;
+  text-decoration: none;
+}
+
+.address-actions-menu__popover {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4px);
+  right: 0;
+  display: grid;
+  min-width: 116px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.address-actions-menu__popover .address-action {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
 }
 
 .address-action {
@@ -1199,6 +1259,22 @@
 
 .address-action.danger {
   color: var(--danger);
+}
+
+.address-page .account-page-head__actions .address-add-link {
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--cta);
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.address-page .account-page-head__actions .address-add-link:hover {
+  color: var(--cta-active);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .account-note {
@@ -1230,6 +1306,15 @@
   .address-card,
   .recent-order {
     grid-template-columns: 1fr;
+  }
+
+  .address-card__actions {
+    justify-content: flex-start;
+  }
+
+  .address-actions-menu__popover {
+    right: auto;
+    left: 0;
   }
 
   .account-assets {

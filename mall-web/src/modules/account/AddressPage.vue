@@ -4,6 +4,7 @@ import AsyncState from '@/components/common/AsyncState.vue'
 import AppButton from '@/components/common/AppButton.vue'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
+import { notify } from '@/app/notify'
 import { listAddresses, removeAddress, saveAddress } from '@/api/domains/account/account.api'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useFormSubmit } from '@/composables/useFormSubmit'
@@ -123,8 +124,20 @@ async function confirmDelete() {
   }
 }
 
-async function setDefault(addr: Address) {
+function closeAddressMenu(event: Event) {
+  const details = (event.currentTarget as HTMLElement).closest('details')
+  if (details) details.open = false
+}
+
+async function setDefault(addr: Address, event: Event) {
+  closeAddressMenu(event)
   addresses.value = await saveAddress({ ...addr, isDefault: true })
+  notify.success('已设为默认地址')
+}
+
+function requestDelete(addr: Address, event: Event) {
+  closeAddressMenu(event)
+  pendingDelete.value = addr
 }
 
 onMounted(() => {
@@ -137,10 +150,11 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div class="address-page">
   <div class="address-page-head account-page-head">
     <div><h1>收货地址</h1></div>
     <div class="account-page-head__actions">
-      <button class="btn btn--text btn--sm" type="button" @click="openCreate">
+      <button class="btn btn--text btn--sm address-add-link" type="button" @click="openCreate">
         <span aria-hidden="true">＋</span> 新增地址
       </button>
     </div>
@@ -214,15 +228,20 @@ onUnmounted(() => {
           </div>
           <div class="address-card__location">
             <div class="address-card__labels">
-              <span v-if="addr.isDefault" class="address-label">默认地址</span>
+              <span v-if="addr.isDefault" class="address-label address-label--default">默认地址</span>
             </div>
             <p>{{ addr.province }} {{ addr.city }} {{ addr.district }}</p>
             <strong>{{ addr.detail }}</strong>
           </div>
           <div class="address-card__actions">
             <button class="address-action address-action--main" type="button" @click="openEdit(addr)">编辑</button>
-            <button v-if="!addr.isDefault" class="address-action" type="button" @click="setDefault(addr)">设为默认</button>
-            <button class="address-action danger" type="button" @click="pendingDelete = addr">删除</button>
+            <details v-if="!addr.isDefault" class="address-actions-menu">
+              <summary class="address-action address-action--menu" aria-label="更多地址操作">•••</summary>
+              <div class="address-actions-menu__popover">
+                <button class="address-action" type="button" @click="setDefault(addr, $event)">设为默认</button>
+                <button class="address-action danger" type="button" @click="requestDelete(addr, $event)">删除</button>
+              </div>
+            </details>
           </div>
         </article>
       </div>
@@ -243,4 +262,5 @@ onUnmounted(() => {
     @update:model-value="(open) => { if (!open) pendingDelete = null }"
     @confirm="confirmDelete"
   />
+  </div>
 </template>

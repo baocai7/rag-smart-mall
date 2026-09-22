@@ -28,6 +28,7 @@ Vue 3.5 + Vite 8 + TypeScript + Vue Router 4 + Pinia 4 + Axios + Fetch POST SSE�
 - 商品评价与订单空态按原型使用圆形图标，评价仍标为规划中
 - 个人中心分区标题按原型带 ORDERS / SERVICES / GUIDE CONTEXT / DELIVERY 英文小标签
 - 购物车按原型展示 7 天无理由退换、优惠券「暂无可用」和满 ¥99 包邮提示；成交金额仍以下单页为准
+- 收货地址非默认卡把设为默认 / 删除收到 ••• 菜单，默认地址只留编辑
 - 个人中心 / 收货地址需登录；优惠券、积分、收藏仍标为规划中
 
 ## 启动
