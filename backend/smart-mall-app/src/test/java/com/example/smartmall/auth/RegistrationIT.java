@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.smartmall.auth.domain.MobileProtector;
+import com.example.smartmall.test.JwtTestKeys;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
@@ -49,6 +50,8 @@ class RegistrationIT {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("smart-mall.security.secrets.pii-encryption-key", () -> ENCRYPTION_KEY);
         registry.add("smart-mall.security.secrets.pii-hmac-key", () -> HMAC_KEY);
+        registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
+        registry.add("smart-mall.security.secrets.jwt-public-key", JwtTestKeys::publicKey);
         registry.add("management.health.redis.enabled", () -> "false");
         registry.add("management.health.elasticsearch.enabled", () -> "false");
         registry.add("spring.data.redis.repositories.enabled", () -> "false");
@@ -73,11 +76,15 @@ class RegistrationIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registrationJson("Alice_001", PHONE, PASSWORD, true)))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/v1/users/me"))
+                .andExpect(header().string("Location", "/api/v1/auth/me"))
                 .andExpect(jsonPath("$.code").value("0"))
                 .andExpect(jsonPath("$.data.user.id").isString())
                 .andExpect(jsonPath("$.data.user.username").value("alice_001"))
                 .andExpect(jsonPath("$.data.user.roles[0]").value("CUSTOMER"))
+                .andExpect(jsonPath("$.data.accessToken").isString())
+                .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.data.expiresIn").isNumber())
+                .andExpect(jsonPath("$.data.csrfToken").isString())
                 .andExpect(jsonPath("$.data.user.phone").doesNotExist())
                 .andExpect(jsonPath("$.data.user.password").doesNotExist());
 
@@ -100,6 +107,10 @@ class RegistrationIT {
                 FROM sys_user_role ur
                 JOIN sys_role r ON r.id = ur.role_id
                 WHERE ur.user_id = ? AND r.role_code = 'CUSTOMER'
+                """, Integer.class, row.get("id"))).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM sys_auth_session
+                WHERE user_id = ? AND status = 'ACTIVE'
                 """, Integer.class, row.get("id"))).isEqualTo(1);
     }
 

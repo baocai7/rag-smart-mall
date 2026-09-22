@@ -219,7 +219,7 @@ erDiagram
   sys_auth_session {
     BIGINT id PK
     BIGINT user_id FK
-    CHAR token_family_id UK
+    CHAR token_family_id "IDX; rotation family"
     BINARY refresh_token_hash UK
     VARCHAR status "ACTIVE/ROTATED/REVOKED/EXPIRED"
     DATETIME expires_at

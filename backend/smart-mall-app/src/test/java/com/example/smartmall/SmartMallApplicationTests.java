@@ -13,13 +13,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.smartmall.auth.infrastructure.MybatisUserLoginRepository;
 import com.example.smartmall.auth.infrastructure.MybatisUserRegistrationRepository;
+import com.example.smartmall.auth.infrastructure.MybatisAuthSessionRepository;
 import com.example.smartmall.bootstrap.config.FeatureProperties;
+import com.example.smartmall.test.JwtTestKeys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -39,6 +43,15 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private MybatisUserLoginRepository userLoginRepository;
+
+    @MockitoBean
+    private MybatisAuthSessionRepository authSessionRepository;
+
+    @DynamicPropertySource
+    static void jwtProperties(DynamicPropertyRegistry registry) {
+        registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
+        registry.add("smart-mall.security.secrets.jwt-public-key", JwtTestKeys::publicKey);
+    }
 
     @Test
     void contextLoads() {

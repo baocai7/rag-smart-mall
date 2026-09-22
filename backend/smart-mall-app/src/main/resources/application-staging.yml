@@ -35,6 +35,8 @@ smart-mall:
   security:
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    tokens:
+      secure-cookies: true
   deployment:
     environment-name: staging
     database-name: ${MYSQL_DATABASE:}

@@ -4,7 +4,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "smart-mall.security.secrets")
 public record SecuritySecretsProperties(
-        String jwtSigningKey,
+        String jwtPrivateKey,
+        String jwtPublicKey,
         String piiEncryptionKey,
         String piiHmacKey) {
 }
