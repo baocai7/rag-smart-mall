@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
-import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
+import { fetchCategoryTree, fetchProductDetail } from '@/api/domains/catalog/catalog.api'
 import { notify } from '@/app/notify'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
-import type { ProductDetail, ProductSku } from '@/types/catalog'
+import type { CategoryNode, ProductDetail, ProductSku } from '@/types/catalog'
 import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAssistantUiStore } from '@/stores/assistantUi'
-import { displayPrice, skuStockHintCopy } from '@/utils/catalog'
+import { displayPrice, findCategory, skuStockHintCopy } from '@/utils/catalog'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,6 +21,7 @@ const activeImage = ref(0)
 const quantity = ref(1)
 const selected = ref<Record<string, string>>({})
 const activeTab = ref<'detail' | 'specs' | 'service' | 'reviews'>('detail')
+const tree = ref<CategoryNode[]>([])
 
 const {
   data: product,
@@ -63,10 +64,17 @@ const ctaReason = computed(() => {
 })
 
 const displayAmount = computed(() => matchedSku.value?.price || detail.value?.price || '')
-const categoryTo = computed(() => {
-  const id = detail.value?.categoryId || ''
-  return { path: '/category', query: { categoryId: id, scene: sceneForCategoryId(id) } }
-})
+const categoryHit = computed(() =>
+  detail.value ? findCategory(tree.value, detail.value.categoryId) : null,
+)
+const categoryPath = computed(() =>
+  categoryHit.value ? [...categoryHit.value.ancestors, categoryHit.value.node] : [],
+)
+
+function categoryLink(id: string) {
+  const scene = sceneForCategoryId(id)
+  return { path: '/category', query: { categoryId: id, ...(scene ? { scene } : {}) } }
+}
 
 watch(
   () => route.params.id,
@@ -75,6 +83,12 @@ watch(
   },
   { immediate: true },
 )
+
+onMounted(() => {
+  void fetchCategoryTree().then((nodes) => {
+    tree.value = nodes
+  })
+})
 
 function bump(delta: number) {
   quantity.value = Math.min(99, Math.max(1, quantity.value + delta))
@@ -131,8 +145,16 @@ async function buyNow() {
       <template v-if="detail">
         <nav class="category-breadcrumb" aria-label="面包屑">
           <RouterLink to="/">首页</RouterLink>
-          <span>/</span>
-          <RouterLink :to="categoryTo">{{ detail.categoryName }}</RouterLink>
+          <template v-if="categoryPath.length">
+            <template v-for="node in categoryPath" :key="node.id">
+              <span>/</span>
+              <RouterLink :to="categoryLink(node.id)">{{ node.name }}</RouterLink>
+            </template>
+          </template>
+          <template v-else>
+            <span>/</span>
+            <RouterLink :to="categoryLink(detail.categoryId)">{{ detail.categoryName }}</RouterLink>
+          </template>
           <span>/</span>
           <strong>{{ detail.title }}</strong>
         </nav>
