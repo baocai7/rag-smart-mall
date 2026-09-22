@@ -4,6 +4,11 @@ import { notify } from '@/app/notify'
 import { useCartStore } from '@/stores/cart'
 import type { ProductSummary } from '@/types/catalog'
 
+type AddSkuOptions = {
+  title?: string
+  silent?: boolean
+}
+
 export function useAddToCart() {
   const cart = useCartStore()
   const addingId = ref<string | null>(null)
@@ -31,11 +36,15 @@ export function useAddToCart() {
     }
   }
 
-  async function addSku(productId: string, skuId: string, quantity: number, title?: string) {
+  async function addSku(productId: string, skuId: string, quantity: number, options?: string | AddSkuOptions) {
+    const opts: AddSkuOptions =
+      typeof options === 'string' || options === undefined ? { title: options } : options
     addingId.value = productId
     try {
       await cart.add(productId, skuId, quantity)
-      notify.success(title ? `已加入购物车：${title}` : '已加入购物车')
+      if (!opts.silent) {
+        notify.success(opts.title ? `已加入购物车：${opts.title}` : '已加入购物车')
+      }
       return true
     } catch (error) {
       notify.error(error instanceof Error ? error.message : '加购失败')

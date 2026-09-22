@@ -108,9 +108,12 @@ async function shipDemo() {
 
 async function buyAgain() {
   if (!order.value) return
+  let added = 0
   for (const item of order.value.items) {
-    await addSku(item.productId, item.skuId, item.quantity, item.title)
+    const ok = await addSku(item.productId, item.skuId, item.quantity, { silent: true })
+    if (ok) added += 1
   }
+  if (added) notify.success('已再次加入购物车')
 }
 
 onMounted(() => {

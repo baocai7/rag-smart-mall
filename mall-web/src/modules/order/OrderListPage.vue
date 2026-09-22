@@ -87,9 +87,12 @@ async function confirmReceive() {
 }
 
 async function buyAgain(order: Order) {
+  let added = 0
   for (const item of order.items) {
-    await addSku(item.productId, item.skuId, item.quantity, item.title)
+    const ok = await addSku(item.productId, item.skuId, item.quantity, { silent: true })
+    if (ok) added += 1
   }
+  if (added) notify.success('已再次加入购物车')
 }
 
 onMounted(() => {
