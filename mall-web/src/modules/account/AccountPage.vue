@@ -34,7 +34,9 @@ const pendingShip = computed(() => (orders.value || []).filter((item) => item.st
 const pendingReceive = computed(() => (orders.value || []).filter((item) => item.status === 'SHIPPED').length)
 const afterSale = computed(() => (orders.value || []).filter((item) => item.status === 'AFTER_SALE').length)
 const latest = computed(() => (orders.value || [])[0] as Order | undefined)
+const recentOrderAction = computed(() => (latest.value?.status === 'SHIPPED' ? '查看物流' : '查看详情'))
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
+const latestGuide = computed(() => listAssistantSessions(auth.user?.id).find((item) => item.kind === 'GUIDE'))
 const sessionCount = computed(() => listAssistantSessions(auth.user?.id).length)
 
 onMounted(() => {
@@ -128,7 +130,7 @@ onUnmounted(() => {
         </div>
         <div class="recent-order__price">
           <strong>{{ formatYuan(latest.payAmount) }}</strong>
-          <RouterLink class="btn btn--ghost btn--sm" :to="`/orders/${latest.id}`">查看详情</RouterLink>
+          <RouterLink class="btn btn--ghost btn--sm" :to="`/orders/${latest.id}`">{{ recentOrderAction }}</RouterLink>
         </div>
       </div>
       <p v-else class="recent-order__empty">登录后可在这里看到最近一笔订单。</p>
@@ -173,7 +175,15 @@ onUnmounted(() => {
       </div>
       <div class="preference-tags"><span>通勤降噪</span><span>桌面办公</span><span>轻量出行</span></div>
       <p>以上来自你在 AI 导购对话中的显式描述，仅用于本次导购上下文，不采集浏览行为。</p>
-      <RouterLink class="preference-cta" to="/assistant?mode=guide">继续导购 <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink
+        class="preference-cta"
+        :to="latestGuide
+          ? { path: '/assistant', query: { mode: 'guide', session: latestGuide.id } }
+          : { path: '/assistant', query: { mode: 'guide' } }"
+      >
+        {{ latestGuide ? `继续上次导购：${latestGuide.title}` : '继续导购' }}
+        <span aria-hidden="true">→</span>
+      </RouterLink>
     </section>
   </div>
 
