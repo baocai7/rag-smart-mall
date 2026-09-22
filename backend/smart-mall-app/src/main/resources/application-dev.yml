@@ -17,6 +17,7 @@ logging:
     com.example.smartmall.auth.infrastructure.UserRegistrationMapper: INFO
     com.example.smartmall.auth.infrastructure.UserLoginMapper: INFO
     com.example.smartmall.auth.infrastructure.AuthSessionMapper: INFO
+    com.example.smartmall.auth.infrastructure.RbacMapper: INFO
 
 management:
   endpoints:

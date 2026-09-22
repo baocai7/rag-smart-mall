@@ -74,6 +74,8 @@ smart-mall:
       ip-max-attempts: 20
       account-max-attempts: 20
       rate-window: 5m
+    rbac:
+      cache-ttl: ${RBAC_CACHE_TTL:5m}
     secrets:
       jwt-private-key: ${JWT_PRIVATE_KEY:}
       jwt-public-key: ${JWT_PUBLIC_KEY:}

@@ -8,14 +8,18 @@ import com.example.smartmall.auth.application.LoginUserCommand;
 import com.example.smartmall.auth.application.RegisterUserCommand;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,14 +34,17 @@ public class AuthController {
     private final AuthWorkflowService workflowService;
     private final AuthSessionService sessionService;
     private final AuthCookieManager cookieManager;
+    private final CurrentPrincipalProvider currentPrincipalProvider;
 
     public AuthController(
             AuthWorkflowService workflowService,
             AuthSessionService sessionService,
-            AuthCookieManager cookieManager) {
+            AuthCookieManager cookieManager,
+            CurrentPrincipalProvider currentPrincipalProvider) {
         this.workflowService = workflowService;
         this.sessionService = sessionService;
         this.cookieManager = cookieManager;
+        this.currentPrincipalProvider = currentPrincipalProvider;
     }
 
     @PostMapping("/register")
@@ -97,10 +104,15 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @PreAuthorize("hasAuthority('catalog:read')")
     public ResponseEntity<ApiResponse<AuthUserResponse>> me(@AuthenticationPrincipal Jwt jwt) {
-        List<String> roles = jwt.getClaimAsStringList("roles");
+        CurrentPrincipal principal = currentPrincipalProvider.current()
+                .orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"));
         AuthUserResponse user = new AuthUserResponse(
-                jwt.getSubject(), jwt.getClaimAsString("username"), roles == null ? List.of() : roles);
+                Long.toUnsignedString(principal.userId()),
+                jwt.getClaimAsString("username"),
+                principal.roles().stream().sorted().toList(),
+                principal.permissions().stream().sorted(Comparator.naturalOrder()).toList());
         return ResponseEntity.ok(ApiResponse.ok(user));
     }
 }

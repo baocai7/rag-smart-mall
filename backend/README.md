@@ -12,8 +12,9 @@ name is `smart-mall-backend`.
 The current baseline contains the foundation plus the first authentication
 vertical slices: registration, account/password login, brute-force protection,
 RS256 access JWTs, rotating refresh-token families, logout, cookie-endpoint
-CSRF protection, and `/api/v1/auth/me`. Other business modules and MCP tools
-remain deny-by-default until their own slices are implemented.
+CSRF protection, database-backed RBAC authorities, a Redis permission cache,
+method authorization, and `/api/v1/auth/me`. Role mutation and other business
+modules remain deny-by-default until their own slices are implemented.
 
 ## Prerequisites
 
@@ -55,9 +56,9 @@ Default ports:
 - MCP server: `8081`
 
 Shallow Actuator health/info and the documented auth entry points are public.
-`/api/v1/auth/me` requires a valid Bearer access token. Other application APIs
-and MCP transports remain deny-by-default until their authorization slices are
-implemented.
+`/api/v1/auth/me` requires a valid Bearer access token and the database-backed
+`catalog:read` permission. Other application APIs and MCP transports remain
+deny-by-default until their authorization slices are implemented.
 
 ## Profiles
 

@@ -1,6 +1,8 @@
 package com.example.smartmall.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -8,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.smartmall.shared.api.ApiHeaders;
+import com.example.smartmall.auth.application.RbacService;
 import com.example.smartmall.test.JwtTestKeys;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -50,6 +53,8 @@ class LoginIT {
     private static final String CSRF_COOKIE = "smart_mall_csrf";
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
+    private static final long NO_ACCESS_ROLE_ID = 9_000_000_000_000_001L;
+    private static final String NO_ACCESS_ROLE = "LOGIN_TEST_NO_ACCESS";
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
@@ -93,11 +98,18 @@ class LoginIT {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private RbacService rbacService;
+
     @BeforeEach
     void resetState() throws Exception {
         Set<String> rateKeys = redisTemplate.keys("smart-mall:rate:login:*");
         if (rateKeys != null && !rateKeys.isEmpty()) {
             redisTemplate.delete(rateKeys);
+        }
+        Set<String> rbacKeys = redisTemplate.keys("smart-mall:rbac:*");
+        if (rbacKeys != null && !rbacKeys.isEmpty()) {
+            redisTemplate.delete(rbacKeys);
         }
         jdbcTemplate.update("""
                 DELETE ur FROM sys_user_role ur
@@ -105,6 +117,7 @@ class LoginIT {
                 WHERE u.username = ?
                 """, USERNAME);
         jdbcTemplate.update("DELETE FROM sys_user WHERE username = ?", USERNAME);
+        jdbcTemplate.update("DELETE FROM sys_role WHERE role_code = ?", NO_ACCESS_ROLE);
         registerUser();
         jdbcTemplate.update("""
                 DELETE FROM sys_auth_session
@@ -229,7 +242,9 @@ class LoginIT {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.username").value(USERNAME))
-                .andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"));
+                .andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"))
+                .andExpect(jsonPath("$.data.permissions", hasItem("catalog:read")))
+                .andExpect(jsonPath("$.data.permissions", hasItem("cart:manage-own")));
 
         String[] tokenParts = session.accessToken().split("\\.");
         byte[] tamperedSignature = Base64.getUrlDecoder().decode(tokenParts[2]);
@@ -240,6 +255,92 @@ class LoginIT {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tampered))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("ERR-004"));
+    }
+
+    @Test
+    void rbacCacheUsesMysqlAsSourceAndSupportsExplicitInvalidation() throws Exception {
+        BrowserSession session = loginSession();
+        Long userId = jdbcTemplate.queryForObject(
+                "SELECT id FROM sys_user WHERE username = ?", Long.class, USERNAME);
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.permissions", hasItem("cart:manage-own")));
+
+        jdbcTemplate.update("""
+                DELETE rp FROM sys_role_permission rp
+                JOIN sys_role r ON r.id = rp.role_id
+                JOIN sys_permission p ON p.id = rp.permission_id
+                WHERE r.role_code = 'CUSTOMER'
+                  AND p.permission_code = 'cart:manage-own'
+                """);
+        try {
+            mockMvc.perform(get("/api/v1/auth/me")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.permissions", hasItem("cart:manage-own")));
+
+            rbacService.invalidate(userId);
+            mockMvc.perform(get("/api/v1/auth/me")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.permissions", not(hasItem("cart:manage-own"))));
+        } finally {
+            jdbcTemplate.update("""
+                    INSERT IGNORE INTO sys_role_permission (role_id, permission_id)
+                    SELECT r.id, p.id
+                    FROM sys_role r
+                    JOIN sys_permission p ON p.permission_code = 'cart:manage-own'
+                    WHERE r.role_code = 'CUSTOMER'
+                    """);
+            rbacService.invalidate(userId);
+        }
+    }
+
+    @Test
+    void staleJwtRolesCannotBypassDatabaseBackedMethodAuthorization() throws Exception {
+        BrowserSession session = loginSession();
+        Long userId = jdbcTemplate.queryForObject(
+                "SELECT id FROM sys_user WHERE username = ?", Long.class, USERNAME);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", userId);
+        jdbcTemplate.update("""
+                INSERT INTO sys_role
+                  (id, role_code, role_name, description, built_in, status)
+                VALUES (?, ?, 'Login test no access', 'Integration-test role', 0, 'ACTIVE')
+                """, NO_ACCESS_ROLE_ID, NO_ACCESS_ROLE);
+        jdbcTemplate.update(
+                "INSERT INTO sys_user_role (user_id, role_id) VALUES (?, ?)",
+                userId,
+                NO_ACCESS_ROLE_ID);
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
+    void disabledAccountCannotUseAnUnexpiredAccessTokenAfterCacheInvalidation() throws Exception {
+        BrowserSession session = loginSession();
+        Long userId = jdbcTemplate.queryForObject(
+                "SELECT id FROM sys_user WHERE username = ?", Long.class, USERNAME);
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                .andExpect(status().isOk());
+
+        jdbcTemplate.update("UPDATE sys_user SET status = 'DISABLED' WHERE id = ?", userId);
+        rbacService.invalidate(userId);
+        try {
+            mockMvc.perform(get("/api/v1/auth/me")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("ERR-004"));
+        } finally {
+            jdbcTemplate.update("UPDATE sys_user SET status = 'ACTIVE' WHERE id = ?", userId);
+            rbacService.invalidate(userId);
+        }
     }
 
     @Test

@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.smartmall.auth.infrastructure.MybatisUserLoginRepository;
 import com.example.smartmall.auth.infrastructure.MybatisUserRegistrationRepository;
 import com.example.smartmall.auth.infrastructure.MybatisAuthSessionRepository;
+import com.example.smartmall.auth.infrastructure.MybatisRbacRepository;
+import com.example.smartmall.auth.infrastructure.RedisRbacCache;
 import com.example.smartmall.bootstrap.config.FeatureProperties;
 import com.example.smartmall.test.JwtTestKeys;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,12 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private MybatisAuthSessionRepository authSessionRepository;
+
+    @MockitoBean
+    private MybatisRbacRepository rbacRepository;
+
+    @MockitoBean
+    private RedisRbacCache rbacCache;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {

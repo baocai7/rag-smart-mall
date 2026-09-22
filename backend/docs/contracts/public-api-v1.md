@@ -105,7 +105,8 @@
   "user": {
     "id": "2100000000000000000",
     "username": "alice_01",
-    "roles": ["CUSTOMER"]
+    "roles": ["CUSTOMER"],
+    "permissions": []
   },
   "accessToken": "<RS256 JWT>",
   "tokenType": "Bearer",
@@ -119,6 +120,7 @@
 - refresh token 为 256-bit 随机值，只通过 `smart_mall_refresh` Cookie 返回，不进入 JSON、日志或数据库明文；
 - CSRF token 通过响应体和可读 `smart_mall_csrf` Cookie 返回，用于双提交校验；
 - 两个 Cookie 均为 `SameSite=Strict; Path=/api/v1/auth`；refresh Cookie 额外为 `HttpOnly`；staging/prod 强制 `Secure`，本地 HTTP dev 关闭 `Secure`。
+- 注册、登录和 refresh 响应中的 `permissions` 暂为空；前端必须在取得 access token 后调用 `/api/v1/auth/me` 获取当前权威权限集合。
 
 ### 5.1 注册
 
@@ -171,7 +173,10 @@
 - `POST /api/v1/auth/refresh`：请求体为空，浏览器必须携带 refresh/CSRF Cookie、精确受信任 `Origin`（无 Origin 时校验 Referer origin）和匹配的 `X-CSRF-Token`；成功后旧记录变为 `ROTATED`，同 family 插入新 `ACTIVE` 记录并返回新 access/refresh/CSRF；
 - 已轮换、已撤销或过期 refresh token 再次使用视为重放，整个 token family 变为 `REVOKED`，返回 `401 / ERR-004` 并清除 Cookie；
 - `POST /api/v1/auth/logout`：使用同样的 Origin/CSRF 保护；存在 refresh 时撤销整个 family，无 Cookie 时保持幂等成功，并清除两个 Cookie；
-- `GET /api/v1/auth/me`：要求 `Authorization: Bearer <access-token>`，返回认证用户 ID、用户名和角色；无效、篡改、过期或错误 issuer/audience/kid 的 token 返回 `401 / ERR-004`；
+- `GET /api/v1/auth/me`：要求 `Authorization: Bearer <access-token>` 和数据库当前有效角色所授予的 `catalog:read`；返回用户 ID、用户名、当前角色和权限点；无效、篡改、过期、账号不可用或错误 issuer/audience/kid 的 token 返回 `401 / ERR-004`，已认证但缺少权限返回 `403 / ERR-003`；
+- 私有 API 的角色和权限以 MySQL 为事实源，经 Redis `smart-mall:rbac:v1:user:<userId>` 缓存 5 分钟；Redis 读取失败时回源 MySQL，权限写操作必须显式清除对应用户缓存；
+- JWT 的 `roles` claim 只表示签发时快照，不直接转换成最终权限；每次 Bearer 认证均从 RBAC 快照生成 `ROLE_*` 和 permission-code authority，方法授权使用 `@PreAuthorize`；
+- Spring Security 上下文通过 `CurrentPrincipalProvider` 转换为框架无关的 `CurrentPrincipal`，业务用例不得从请求体信任 `userId`；
 - Cookie 端点缺少 CSRF、token 不匹配或 Origin/Referer 不可信时返回 `403 / ERR-003`，且不得轮换或撤销会话。
 
 ## 6. SSE 事件契约
