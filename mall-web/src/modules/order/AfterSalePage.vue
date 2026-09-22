@@ -9,6 +9,7 @@ import { notify } from '@/app/notify'
 import { useAuthStore } from '@/stores/auth'
 import { ORDER_STATUS_LABEL, type AfterSaleType, type Order } from '@/types/commerce'
 import { formatYuan } from '@/utils/money'
+import { afterSaleTicket } from '@/utils/order'
 
 const TYPE_OPTIONS: Array<{ value: AfterSaleType; label: string; hint: string }> = [
   { value: 'REFUND_RETURN', label: '退货退款', hint: '已收到商品并需要寄回时，请选择退货退款。' },
@@ -55,9 +56,11 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
-function ticketFromOrder(current: Order) {
-  const event = [...current.timeline].reverse().find((item) => item.status === 'AFTER_SALE')
-  return event?.label.match(/AS\d{8}-\d{4}/)?.[0] || ''
+function defaultSkuIds(current: Order) {
+  const querySku = typeof route.query.sku === 'string' ? route.query.sku : ''
+  if (querySku && current.items.some((item) => item.skuId === querySku)) return [querySku]
+  const first = current.items[0]
+  return first ? [first.skuId] : []
 }
 
 function toggleSku(skuId: string) {
@@ -91,8 +94,8 @@ async function load() {
       loadError.value = '订单不存在'
       return
     }
-    form.skuIds = current.items.map((item) => item.skuId)
-    ticketNo.value = current.status === 'AFTER_SALE' ? ticketFromOrder(current) : ''
+    form.skuIds = defaultSkuIds(current)
+    ticketNo.value = current.status === 'AFTER_SALE' ? afterSaleTicket(current) : ''
   } catch (caught) {
     order.value = null
     loadError.value = asApiError(caught)?.message || '订单不存在'

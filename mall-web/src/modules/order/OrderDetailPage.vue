@@ -13,7 +13,7 @@ import type { Order } from '@/types/commerce'
 import { maskPhone } from '@/utils/account'
 import { formatDateTime, formatShortDateTime } from '@/utils/datetime'
 import { formatYuan } from '@/utils/money'
-import { orderDiscount, orderHeroCopy, orderItemCount, progressSteps } from '@/utils/order'
+import { afterSaleTicket, orderDiscount, orderHeroCopy, orderItemCount, progressSteps } from '@/utils/order'
 
 const isDev = import.meta.env.DEV
 const route = useRoute()
@@ -36,9 +36,16 @@ const showProgress = computed(() => {
   return status !== 'CANCELLED' && status !== 'AFTER_SALE'
 })
 const latestShipment = computed(() => order.value?.shipment?.events[0])
-const assistantQuery = computed(() =>
-  order.value ? `/assistant?q=${encodeURIComponent(`我的订单 ${order.value.orderNo} 到哪了`)}` : '/assistant',
-)
+const assistantQuery = computed(() => {
+  if (!order.value) return '/assistant'
+  if (order.value.status === 'AFTER_SALE') {
+    const ticket = afterSaleTicket(order.value)
+    return ticket
+      ? `/assistant?q=${encodeURIComponent(`我的售后单 ${ticket} 进度如何`)}`
+      : '/assistant'
+  }
+  return `/assistant?q=${encodeURIComponent(`我的订单 ${order.value.orderNo} 到哪了`)}`
+})
 const canAfterSale = computed(() =>
   ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value?.status || ''),
 )
@@ -189,10 +196,21 @@ watch(orderId, () => {
             >
               模拟发货
             </button>
-            <RouterLink v-if="canAfterSale" class="btn btn--ghost btn--sm" :to="`/orders/${order.id}/after-sale`">
+            <RouterLink
+              v-if="canAfterSale && order.status !== 'AFTER_SALE'"
+              class="btn btn--ghost btn--sm"
+              :to="`/orders/${order.id}/after-sale`"
+            >
               申请售后
             </RouterLink>
-            <RouterLink class="btn btn--ghost btn--sm" :to="assistantQuery">查询物流</RouterLink>
+            <RouterLink
+              v-if="order.status === 'AFTER_SALE'"
+              class="btn btn--ghost btn--sm"
+              :to="assistantQuery"
+            >
+              查询售后进度
+            </RouterLink>
+            <RouterLink v-else class="btn btn--ghost btn--sm" :to="assistantQuery">查询物流</RouterLink>
             <button
               v-if="order.status === 'SHIPPED'"
               class="btn btn--primary btn--sm"
@@ -275,7 +293,12 @@ watch(orderId, () => {
                   </div>
                   <span>× {{ item.quantity }}</span>
                   <b>{{ formatYuan(item.amount) }}</b>
-                  <RouterLink v-if="canAfterSale" :to="`/orders/${order.id}/after-sale`">申请售后</RouterLink>
+                  <RouterLink
+                    v-if="canAfterSale && order.status !== 'AFTER_SALE'"
+                    :to="`/orders/${order.id}/after-sale?sku=${encodeURIComponent(item.skuId)}`"
+                  >
+                    申请售后
+                  </RouterLink>
                 </div>
               </div>
             </section>

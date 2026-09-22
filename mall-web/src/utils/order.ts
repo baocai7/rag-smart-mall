@@ -70,6 +70,18 @@ export function orderStateHint(order: Order) {
   return '以服务端状态为准'
 }
 
+/** 从售后时间线解析服务单号（如 AS20260901-1024），无则空串。 */
+export function afterSaleTicket(order: Order) {
+  const event = [...order.timeline].reverse().find((item) => item.status === 'AFTER_SALE')
+  return event?.label.match(/AS\d{8}-\d{4}/)?.[0] || ''
+}
+
+/** 从售后时间线解析处理方式文案（仅退款 / 换货 / 退货退款）。 */
+export function afterSaleTypeLabel(order: Order) {
+  const event = [...order.timeline].reverse().find((item) => item.status === 'AFTER_SALE')
+  return event?.label.match(/（(仅退款|换货|退货退款)/)?.[1] || ''
+}
+
 export function orderHeadExtra(order: Order) {
   if (order.status === 'PENDING_PAYMENT') {
     const minutes = remainingPayMinutes(order)
@@ -79,7 +91,10 @@ export function orderHeadExtra(order: Order) {
     return `${order.shipment.company} ${order.shipment.trackingNo}`
   }
   if (order.status === 'COMPLETED') return '交易完成'
-  if (order.status === 'AFTER_SALE') return '售后处理中'
+  if (order.status === 'AFTER_SALE') {
+    const ticket = afterSaleTicket(order)
+    return ticket ? `服务单 ${ticket}` : '售后处理中'
+  }
   if (order.status === 'CANCELLED') return '已关闭'
   return ''
 }

@@ -14,6 +14,8 @@ import { formatDateTime } from '@/utils/datetime'
 import { formatYuan } from '@/utils/money'
 import {
   ORDER_TABS,
+  afterSaleTicket,
+  afterSaleTypeLabel,
   matchesOrderTab,
   orderHeadExtra,
   orderItemCount,
@@ -178,7 +180,13 @@ onUnmounted(() => {
                 />
                 <div class="order-product__copy">
                   <strong>{{ orderTitle(order) }}</strong>
-                  <p>{{ orderSpecs(order) }}</p>
+                  <p>
+                    {{
+                      order.status === 'AFTER_SALE' && afterSaleTypeLabel(order)
+                        ? `${afterSaleTypeLabel(order)}申请`
+                        : orderSpecs(order)
+                    }}
+                  </p>
                 </div>
               </div>
               <div class="order-item__state">
@@ -187,7 +195,8 @@ onUnmounted(() => {
               </div>
               <div class="order-item__amount">
                 <strong>{{ formatYuan(order.payAmount) }}</strong>
-                <span>{{ orderItemCount(order) }} 件 · 在线支付</span>
+                <span v-if="order.status === 'AFTER_SALE'">原路退款</span>
+                <span v-else>{{ orderItemCount(order) }} 件 · 在线支付</span>
               </div>
             </div>
           </RouterLink>
@@ -243,9 +252,9 @@ onUnmounted(() => {
               申请售后
             </RouterLink>
             <RouterLink
-              v-if="order.status === 'AFTER_SALE'"
+              v-if="order.status === 'AFTER_SALE' && afterSaleTicket(order)"
               class="btn btn--ghost btn--sm"
-              :to="`/assistant?q=${encodeURIComponent(`我的售后单 ${order.orderNo} 进度如何`)}`"
+              :to="`/assistant?q=${encodeURIComponent(`我的售后单 ${afterSaleTicket(order)} 进度如何`)}`"
             >
               查询售后进度
             </RouterLink>

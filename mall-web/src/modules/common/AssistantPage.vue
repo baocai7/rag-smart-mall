@@ -59,6 +59,7 @@ const {
   messages: chatMessages,
   busy: chatBusy,
   send: sendChat,
+  stop: stopChat,
   reset: resetChat,
   hydrate,
 } = useAssistantChat({ productId, sessionId })
@@ -489,7 +490,21 @@ onMounted(async () => {
             :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '询问商品、订单、售后或购买建议'"
             aria-label="向 AI 购物助手提问"
           />
-          <button class="chat-send" type="submit" :disabled="!composer.trim()" aria-label="发送">
+          <button
+            type="button"
+            class="chat-send chat-send--ghost"
+            :disabled="mode !== 'chat' || !chatBusy"
+            aria-label="停止生成"
+            @click="stopChat"
+          >
+            停
+          </button>
+          <button
+            class="chat-send"
+            type="submit"
+            :disabled="(mode === 'chat' ? chatBusy : guideBusy) || !composer.trim()"
+            aria-label="发送"
+          >
             <span aria-hidden="true">↑</span>
           </button>
         </form>
