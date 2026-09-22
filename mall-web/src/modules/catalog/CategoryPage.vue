@@ -10,6 +10,7 @@ import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useQueryState } from '@/composables/useQueryState'
 import {
   PRICE_RANGES,
+  CATEGORY_SORT_UNAVAILABLE,
   SORT_OPTIONS,
   categoryIdFromScene,
   priceRangeId,
@@ -272,6 +273,15 @@ onUnmounted(cancel)
             type="button"
             :class="{ active: filters.sort === option.key }"
             @click="apply({ sort: option.key })"
+          >
+            {{ option.label }}
+          </button>
+          <button
+            v-for="option in CATEGORY_SORT_UNAVAILABLE"
+            :key="option.key"
+            type="button"
+            disabled
+            :title="option.title"
           >
             {{ option.label }}
           </button>

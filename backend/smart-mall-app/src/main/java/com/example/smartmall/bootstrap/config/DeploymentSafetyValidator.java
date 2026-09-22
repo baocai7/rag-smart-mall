@@ -31,7 +31,8 @@ public final class DeploymentSafetyValidator {
                 "smart-mall.deployment.minio-bucket", violations);
         requireText(resources.elasticsearchIndexPrefix(),
                 "smart-mall.deployment.elasticsearch-index-prefix", violations);
-        requireText(secrets.jwtSigningKey(), "JWT_SIGNING_KEY", violations);
+        requireText(secrets.jwtPrivateKey(), "JWT_PRIVATE_KEY", violations);
+        requireText(secrets.jwtPublicKey(), "JWT_PUBLIC_KEY", violations);
         requireText(secrets.piiEncryptionKey(), "PII_ENCRYPTION_KEY", violations);
         requireText(secrets.piiHmacKey(), "PII_HMAC_KEY", violations);
 

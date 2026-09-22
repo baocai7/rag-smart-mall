@@ -1,15 +1,22 @@
 package com.example.smartmall.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.smartmall.shared.api.ApiHeaders;
+import com.example.smartmall.test.JwtTestKeys;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +45,9 @@ class LoginIT {
     private static final String USERNAME = "login_user";
     private static final String PHONE = "13600136000";
     private static final String PASSWORD = "correct-horse-battery-staple";
+    private static final String ORIGIN = "http://localhost:5173";
+    private static final String REFRESH_COOKIE = "smart_mall_refresh";
+    private static final String CSRF_COOKIE = "smart_mall_csrf";
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
 
@@ -63,6 +73,9 @@ class LoginIT {
         registry.add("spring.data.redis.password", () -> "");
         registry.add("smart-mall.security.secrets.pii-encryption-key", () -> ENCRYPTION_KEY);
         registry.add("smart-mall.security.secrets.pii-hmac-key", () -> HMAC_KEY);
+        registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
+        registry.add("smart-mall.security.secrets.jwt-public-key", JwtTestKeys::publicKey);
+        registry.add("smart-mall.security.cors.allowed-origins[0]", () -> "http://localhost:5173");
         registry.add("management.health.elasticsearch.enabled", () -> "false");
         registry.add("spring.data.redis.repositories.enabled", () -> "false");
         registry.add("springdoc.api-docs.enabled", () -> "false");
@@ -77,6 +90,9 @@ class LoginIT {
     @Autowired
     private StringRedisTemplate redisTemplate;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @BeforeEach
     void resetState() throws Exception {
         Set<String> rateKeys = redisTemplate.keys("smart-mall:rate:login:*");
@@ -90,16 +106,24 @@ class LoginIT {
                 """, USERNAME);
         jdbcTemplate.update("DELETE FROM sys_user WHERE username = ?", USERNAME);
         registerUser();
+        jdbcTemplate.update("""
+                DELETE FROM sys_auth_session
+                WHERE user_id = (SELECT id FROM sys_user WHERE username = ?)
+                """, USERNAME);
     }
 
     @Test
-    void usernameAndPhoneLoginSucceedWithoutIssuingDay13Tokens() throws Exception {
+    void usernameAndPhoneLoginSucceedAndIssueDay13Tokens() throws Exception {
         mockMvc.perform(login(USERNAME.toUpperCase(), PASSWORD))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("0"))
                 .andExpect(jsonPath("$.data.user.username").value(USERNAME))
                 .andExpect(jsonPath("$.data.user.roles[0]").value("CUSTOMER"))
-                .andExpect(jsonPath("$.data.accessToken").doesNotExist());
+                .andExpect(jsonPath("$.data.accessToken").isString())
+                .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.data.expiresIn").isNumber())
+                .andExpect(jsonPath("$.data.csrfToken").isString())
+                .andExpect(header().exists(HttpHeaders.SET_COOKIE));
 
         mockMvc.perform(login(PHONE, PASSWORD))
                 .andExpect(status().isOk())
@@ -197,6 +221,108 @@ class LoginIT {
                 .andExpect(jsonPath("$.code").value("ERR-008"));
     }
 
+    @Test
+    void accessTokenAuthenticatesMeAndTamperingIsRejected() throws Exception {
+        BrowserSession session = loginSession();
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + session.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.username").value(USERNAME))
+                .andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"));
+
+        String[] tokenParts = session.accessToken().split("\\.");
+        byte[] tamperedSignature = Base64.getUrlDecoder().decode(tokenParts[2]);
+        tamperedSignature[0] ^= 1;
+        String tampered = tokenParts[0] + "." + tokenParts[1] + "."
+                + Base64.getUrlEncoder().withoutPadding().encodeToString(tamperedSignature);
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tampered))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+    }
+
+    @Test
+    void refreshRotatesTokenAndReplayRevokesTheWholeFamily() throws Exception {
+        BrowserSession original = loginSession();
+        String familyId = jdbcTemplate.queryForObject("""
+                SELECT s.token_family_id
+                FROM sys_auth_session s
+                JOIN sys_user u ON u.id = s.user_id
+                WHERE u.username = ? AND s.status = 'ACTIVE'
+                """, String.class, USERNAME);
+
+        MvcResult refreshedResult = mockMvc.perform(refresh(original, ORIGIN, original.csrfToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").isString())
+                .andReturn();
+        BrowserSession refreshed = browserSession(refreshedResult);
+
+        assertThat(refreshed.refreshToken()).isNotEqualTo(original.refreshToken());
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM sys_auth_session
+                WHERE token_family_id = ? AND status = 'ROTATED'
+                """, Integer.class, familyId)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM sys_auth_session
+                WHERE token_family_id = ? AND status = 'ACTIVE'
+                """, Integer.class, familyId)).isEqualTo(1);
+
+        mockMvc.perform(refresh(original, ORIGIN, original.csrfToken()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM sys_auth_session
+                WHERE token_family_id = ? AND status = 'REVOKED'
+                """, Integer.class, familyId)).isEqualTo(2);
+        mockMvc.perform(refresh(refreshed, ORIGIN, refreshed.csrfToken()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refreshRejectsMissingCsrfAndUntrustedOriginWithoutRotating() throws Exception {
+        BrowserSession session = loginSession();
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .cookie(session.cookies())
+                        .header(HttpHeaders.ORIGIN, ORIGIN))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        mockMvc.perform(refresh(session, "https://evil.example", session.csrfToken()))
+                .andExpect(status().isForbidden());
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM sys_auth_session s
+                JOIN sys_user u ON u.id = s.user_id
+                WHERE u.username = ? AND s.status = 'ACTIVE'
+                """, Integer.class, USERNAME)).isEqualTo(1);
+    }
+
+    @Test
+    void logoutRevokesFamilyAndClearsBothCookies() throws Exception {
+        BrowserSession session = loginSession();
+
+        MvcResult logout = mockMvc.perform(post("/api/v1/auth/logout")
+                        .cookie(session.cookies())
+                        .header(HttpHeaders.ORIGIN, ORIGIN)
+                        .header(ApiHeaders.CSRF_TOKEN, session.csrfToken()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        assertThat(logout.getResponse().getHeaders(HttpHeaders.SET_COOKIE))
+                .hasSize(2)
+                .allSatisfy(header -> assertThat(header).contains("Max-Age=0"));
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM sys_auth_session s
+                JOIN sys_user u ON u.id = s.user_id
+                WHERE u.username = ? AND s.status = 'REVOKED'
+                """, Integer.class, USERNAME)).isEqualTo(1);
+    }
+
     private void registerUser() throws Exception {
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -221,14 +347,65 @@ class LoginIT {
                         """.formatted(account, password));
     }
 
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder refresh(
+            BrowserSession session,
+            String origin,
+            String csrfToken) {
+        return post("/api/v1/auth/refresh")
+                .cookie(session.cookies())
+                .header(HttpHeaders.ORIGIN, origin)
+                .header(ApiHeaders.CSRF_TOKEN, csrfToken);
+    }
+
+    private BrowserSession loginSession() throws Exception {
+        MvcResult result = mockMvc.perform(login(USERNAME, PASSWORD))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<String> setCookies = result.getResponse().getHeaders(HttpHeaders.SET_COOKIE);
+        assertThat(setCookies).anySatisfy(header -> assertThat(header)
+                .startsWith(REFRESH_COOKIE + "=")
+                .contains("HttpOnly", "SameSite=Strict", "Path=/api/v1/auth"));
+        assertThat(setCookies).anySatisfy(header -> assertThat(header)
+                .startsWith(CSRF_COOKIE + "=")
+                .doesNotContain("HttpOnly")
+                .contains("SameSite=Strict", "Path=/api/v1/auth"));
+        return browserSession(result);
+    }
+
+    private BrowserSession browserSession(MvcResult result) throws Exception {
+        JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
+        return new BrowserSession(
+                json.path("data").path("accessToken").asText(),
+                cookieValue(result, REFRESH_COOKIE),
+                cookieValue(result, CSRF_COOKIE));
+    }
+
+    private String cookieValue(MvcResult result, String name) {
+        String prefix = name + "=";
+        return result.getResponse().getHeaders(HttpHeaders.SET_COOKIE).stream()
+                .filter(header -> header.startsWith(prefix))
+                .map(header -> header.substring(prefix.length(), header.indexOf(';')))
+                .findFirst()
+                .orElseThrow();
+    }
+
     private String errorSignature(MvcResult result) throws Exception {
         String body = result.getResponse().getContentAsString();
-        com.fasterxml.jackson.databind.JsonNode json = new com.fasterxml.jackson.databind.ObjectMapper()
-                .readTree(body);
+        JsonNode json = objectMapper.readTree(body);
         return json.path("code").asText() + "|" + json.path("message").asText();
     }
 
     private static String base64(String value) {
         return Base64.getEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private record BrowserSession(String accessToken, String refreshToken, String csrfToken) {
+
+        Cookie[] cookies() {
+            return new Cookie[] {
+                new Cookie(REFRESH_COOKIE, refreshToken),
+                new Cookie(CSRF_COOKIE, csrfToken)
+            };
+        }
     }
 }

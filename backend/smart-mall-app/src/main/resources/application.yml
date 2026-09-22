@@ -75,9 +75,19 @@ smart-mall:
       account-max-attempts: 20
       rate-window: 5m
     secrets:
-      jwt-signing-key: ${JWT_SIGNING_KEY:}
+      jwt-private-key: ${JWT_PRIVATE_KEY:}
+      jwt-public-key: ${JWT_PUBLIC_KEY:}
       pii-encryption-key: ${PII_ENCRYPTION_KEY:}
       pii-hmac-key: ${PII_HMAC_KEY:}
+    tokens:
+      issuer: smart-mall
+      audience: smart-mall-api
+      key-id: smart-mall-rs256-v1
+      access-ttl: 15m
+      refresh-ttl: 7d
+      refresh-cookie-name: smart_mall_refresh
+      csrf-cookie-name: smart_mall_csrf
+      secure-cookies: ${AUTH_SECURE_COOKIES:false}
   deployment:
     environment-name: dev
     database-name: ${MYSQL_DATABASE:smart_mall}

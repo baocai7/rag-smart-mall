@@ -9,7 +9,7 @@ import { fetchBrands, fetchCategoryTree, searchProducts } from '@/api/domains/ca
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useQueryState } from '@/composables/useQueryState'
-import { PRICE_RANGES, SORT_OPTIONS, priceRangeId } from '@/constants/catalog-media'
+import { PRICE_RANGES, SEARCH_SORT_UNAVAILABLE, SORT_OPTIONS, priceRangeId } from '@/constants/catalog-media'
 import { UI } from '@/constants/ui'
 import type { CategoryNode, PageResult, ProductSummary, SortKey } from '@/types/catalog'
 import { findCategoryByName } from '@/utils/catalog'
@@ -223,6 +223,15 @@ void fetchCategoryTree().then((nodes) => {
             type="button"
             :class="{ active: filters.sort === option.key }"
             @click="apply({ sort: option.key })"
+          >
+            {{ option.label }}
+          </button>
+          <button
+            v-for="option in SEARCH_SORT_UNAVAILABLE"
+            :key="option.key"
+            type="button"
+            disabled
+            :title="option.title"
           >
             {{ option.label }}
           </button>

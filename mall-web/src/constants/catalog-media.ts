@@ -43,6 +43,15 @@ export const SORT_OPTIONS = [
   { key: 'price_desc', label: '价格 ↓' },
 ] as const
 
+export const SEARCH_SORT_UNAVAILABLE = [
+  { key: 'sales', label: '销量', title: '销量排序待接口提供，当前不会假装重排' },
+] as const
+
+export const CATEGORY_SORT_UNAVAILABLE = [
+  { key: 'sales', label: '销量', title: '销量排序待接口提供，当前不会假装重排' },
+  { key: 'newest', label: '新品', title: '新品排序待接口提供，当前不会假装重排' },
+] as const
+
 export function sceneForCategoryId(categoryId: string): string | undefined {
   if (!categoryId) return undefined
   for (const [scene, id] of Object.entries(SCENE_CATEGORY)) {

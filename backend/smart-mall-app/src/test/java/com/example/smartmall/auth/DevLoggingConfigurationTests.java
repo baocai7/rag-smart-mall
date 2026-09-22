@@ -15,6 +15,8 @@ class DevLoggingConfigurationTests {
             "logging.level.com.example.smartmall.auth.infrastructure.UserRegistrationMapper";
     private static final String LOGIN_MAPPER_LEVEL =
             "logging.level.com.example.smartmall.auth.infrastructure.UserLoginMapper";
+    private static final String SESSION_MAPPER_LEVEL =
+            "logging.level.com.example.smartmall.auth.infrastructure.AuthSessionMapper";
 
     @Test
     void authenticationSqlParametersAreNotLoggedAtDebugLevel() throws IOException {
@@ -23,6 +25,7 @@ class DevLoggingConfigurationTests {
 
         assertThat(property(sources, REGISTRATION_MAPPER_LEVEL)).isEqualTo("INFO");
         assertThat(property(sources, LOGIN_MAPPER_LEVEL)).isEqualTo("INFO");
+        assertThat(property(sources, SESSION_MAPPER_LEVEL)).isEqualTo("INFO");
     }
 
     private Object property(List<PropertySource<?>> sources, String name) {

@@ -1602,6 +1602,12 @@
   accent-color: var(--cta);
 }
 
+.catalog-sort button:disabled,
+.search-sort button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 .catalog-sort button.active,
 .search-sort button.active {
   color: #1d1d1f;
