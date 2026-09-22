@@ -74,6 +74,21 @@ const introCopy = computed(() =>
   categoryHit.value ? `精选${categoryHit.value.node.name}相关商品` : '浏览全部分类下的可售商品',
 )
 
+function categoryLink(id: string) {
+  const scene = sceneForCategoryId(id)
+  return { path: '/category', query: { categoryId: id, ...(scene ? { scene } : {}) } }
+}
+
+function resetFilters() {
+  apply({
+    categoryId: categoryHit.value?.parent?.id || categoryHit.value?.node.id || '',
+    brand: '',
+    minPrice: undefined,
+    maxPrice: undefined,
+    sort: 'relevance',
+  })
+}
+
 const {
   data: result,
   state,
@@ -158,11 +173,17 @@ onUnmounted(cancel)
       <div class="wrap">
         <nav class="category-breadcrumb" aria-label="面包屑">
           <RouterLink to="/">首页</RouterLink>
-          <span>/</span>
-          <RouterLink to="/category">分类</RouterLink>
           <template v-if="categoryHit">
+            <template v-for="node in categoryHit.ancestors" :key="node.id">
+              <span>/</span>
+              <RouterLink :to="categoryLink(node.id)">{{ node.name }}</RouterLink>
+            </template>
             <span>/</span>
             <strong>{{ categoryHit.node.name }}</strong>
+          </template>
+          <template v-else>
+            <span>/</span>
+            <strong>全部商品</strong>
           </template>
         </nav>
         <div class="category-intro__row">
@@ -236,7 +257,7 @@ onUnmounted(cancel)
           <button
             class="catalog-filter-reset"
             type="button"
-            @click="apply({ brand: '', minPrice: undefined, maxPrice: undefined, sort: 'relevance' })"
+            @click="resetFilters"
           >
             重置
           </button>
@@ -286,7 +307,7 @@ onUnmounted(cancel)
         />
         <template #empty>
           <div class="catalog-empty__actions">
-            <button class="btn btn--ghost" type="button" @click="apply({ brand: '', minPrice: undefined, maxPrice: undefined, sort: 'relevance' })">
+            <button class="btn btn--ghost" type="button" @click="resetFilters">
               重置筛选
             </button>
             <RouterLink class="btn btn--primary" to="/assistant?mode=guide">问 AI 导购</RouterLink>
