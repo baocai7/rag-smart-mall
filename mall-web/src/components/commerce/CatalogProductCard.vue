@@ -38,14 +38,13 @@ const priceLabel = computed(() => displayPrice(props.product.price))
       <div class="catalog-card__foot">
         <strong><small>¥</small>{{ priceLabel }}</strong>
         <button
-          class="catalog-add"
+          class="add-cart"
           type="button"
           :disabled="adding || !product.onSale"
-          :aria-label="`将${product.title}加入购物车`"
+          :aria-label="product.onSale ? `将${product.title}加入购物车` : `${product.title}暂不可售`"
+          title="加入购物车"
           @click="emit('addCart')"
-        >
-          {{ product.onSale ? '加入购物车' : '暂不可售' }}
-        </button>
+        />
       </div>
     </div>
   </article>
