@@ -292,6 +292,33 @@
 - 同一用户并发设置默认地址可以依次成功，但事务结束后只能保留一个有效默认地址；任一写入失败时整笔切换回滚；
 - 收件人最长 50 字符、手机号为 11 位大陆手机号、地区代码仅允许 1-16 位字母/数字/下划线/连字符、详细地址最长 200 字符、标签最长 32 字符。
 
+### 5.7 展示字典
+
+`GET /api/v1/dictionaries/{typeCode}/items` 是公开只读端点，用于消费者端和管理端把稳定英文 code 映射为展示名称。一次请求只读取一个有界字典，因此不分页。
+
+响应的 `data` 示例：
+
+```json
+{
+  "typeCode": "PRODUCT_STATUS",
+  "typeName": "Product status",
+  "description": null,
+  "items": [
+    {"code": "DRAFT", "name": "Draft", "sortOrder": 10},
+    {"code": "PENDING_REVIEW", "name": "Pending review", "sortOrder": 20}
+  ]
+}
+```
+
+约束：
+
+- `typeCode` 为 1-64 位字母开头的字母、数字或下划线，服务端统一转为大写；
+- 只返回 `enabled=1` 的字典类型和字典项，按 `sort_order`、`item_code`、`id` 稳定排序；
+- 类型不存在或已停用统一返回 `404 / ERR-005`，停用项不进入响应，但不会改变历史业务记录中的 code；
+- MySQL 是事实源，Redis key 为 `smart-mall:catalog:dictionary:v1:{typeCode}`，默认 TTL 10 分钟，可通过 `DICTIONARY_CACHE_TTL` 配置；
+- Redis 缺失、内容损坏或读写异常时回源 MySQL；损坏缓存会被清理，缓存故障不改变 API 数据语义；
+- 响应不暴露数据库 ID、启停标志或 `ext_json` 内部扩展配置；字典管理写接口和提交后失效在后续 Day 16 管理切片实现。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

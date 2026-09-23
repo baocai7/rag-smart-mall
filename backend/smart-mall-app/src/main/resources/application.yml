@@ -64,6 +64,9 @@ info:
     description: Smart Mall modular monolith application
 
 smart-mall:
+  catalog:
+    dictionary:
+      cache-ttl: ${DICTIONARY_CACHE_TTL:10m}
   security:
     cors:
       allowed-origins: []
