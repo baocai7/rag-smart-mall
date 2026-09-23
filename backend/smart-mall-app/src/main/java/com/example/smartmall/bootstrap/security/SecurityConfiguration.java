@@ -2,10 +2,8 @@ package com.example.smartmall.bootstrap.security;
 
 import com.example.smartmall.auth.domain.LoginPolicy;
 import com.example.smartmall.auth.domain.MobileProtector;
-import com.example.smartmall.auth.domain.SensitiveTextProtector;
 import com.example.smartmall.auth.domain.SensitiveValueHasher;
 import com.example.smartmall.auth.infrastructure.AesGcmMobileProtector;
-import com.example.smartmall.auth.infrastructure.AesGcmSensitiveTextProtector;
 import com.example.smartmall.auth.infrastructure.HmacSha256ValueHasher;
 import com.example.smartmall.auth.infrastructure.LoginSecurityProperties;
 import com.example.smartmall.shared.api.ApiHeaders;
@@ -79,10 +77,6 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
                         .authenticated()
-                        .requestMatchers(
-                                "/api/v1/users/me/addresses",
-                                "/api/v1/users/me/addresses/**")
-                        .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
                         .authenticated()
                         .anyRequest()
@@ -129,13 +123,6 @@ public class SecurityConfiguration {
                 secrets.piiEncryptionKey(),
                 sensitiveValueHasher,
                 secureRandom);
-    }
-
-    @Bean
-    SensitiveTextProtector sensitiveTextProtector(
-            SecuritySecretsProperties secrets,
-            SecureRandom secureRandom) {
-        return new AesGcmSensitiveTextProtector(secrets.piiEncryptionKey(), secureRandom);
     }
 
     @Bean
