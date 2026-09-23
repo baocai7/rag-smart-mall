@@ -72,6 +72,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/dictionaries/*/items")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories")
+                        .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",

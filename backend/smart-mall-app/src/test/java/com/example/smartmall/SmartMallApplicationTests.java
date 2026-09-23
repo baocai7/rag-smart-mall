@@ -20,6 +20,7 @@ import com.example.smartmall.auth.infrastructure.JdbcUserAddressRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserProfileRepository;
 import com.example.smartmall.auth.infrastructure.RedisRbacCache;
 import com.example.smartmall.bootstrap.config.FeatureProperties;
+import com.example.smartmall.catalog.infrastructure.JdbcCategoryRepository;
 import com.example.smartmall.catalog.infrastructure.JdbcDictionaryRepository;
 import com.example.smartmall.catalog.infrastructure.RedisDictionaryCache;
 import com.example.smartmall.test.JwtTestKeys;
@@ -71,6 +72,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private JdbcDictionaryRepository dictionaryRepository;
+
+    @MockitoBean
+    private JdbcCategoryRepository categoryRepository;
 
     @MockitoBean
     private RedisDictionaryCache dictionaryCache;
