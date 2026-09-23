@@ -198,6 +198,60 @@
 - 角色、会话、审计任一写入失败时整笔事务回滚，不产生部分变更；
 - 成功响应为 `200`，返回目标用户 ID、排序后的角色代码和 `changed` 标识；提交相同角色集合为幂等 no-op。
 
+### 5.5 本人收货地址
+
+本人地址端点要求 Bearer JWT 和当前数据库角色 `CUSTOMER`，统一使用
+`/api/v1/users/me/addresses`，不得从路径、查询参数或请求体接收 `userId`：
+
+| 方法与路径 | 结果 | 说明 |
+|---|---:|---|
+| `GET /api/v1/users/me/addresses` | 200 | 默认地址优先，其余按最近更新时间倒序返回。 |
+| `POST /api/v1/users/me/addresses` | 201 | 新增地址；首个有效地址自动成为默认地址。 |
+| `PATCH /api/v1/users/me/addresses/{addressId}` | 200 | 完整替换地址内容，不改变默认状态。 |
+| `PATCH /api/v1/users/me/addresses/{addressId}/default` | 200 | 在事务中切换默认地址。 |
+| `DELETE /api/v1/users/me/addresses/{addressId}` | 204 | 软删除；删除默认地址时自动提升最近更新的剩余地址。 |
+
+新增请求示例：
+
+```json
+{
+  "receiver": "张三",
+  "phone": "13800138000",
+  "provinceCode": "110000",
+  "cityCode": "110100",
+  "districtCode": "110105",
+  "detail": "建国路 88 号",
+  "addressLabel": "家",
+  "isDefault": true
+}
+```
+
+`PATCH /{addressId}` 使用相同字段但不接收 `isDefault`；默认状态只能通过
+`PATCH /{addressId}/default` 改变。响应不回显完整敏感信息：
+
+```json
+{
+  "id": "2100000000000000001",
+  "receiverMasked": "张*",
+  "phoneMasked": "138****8000",
+  "provinceCode": "110000",
+  "cityCode": "110100",
+  "districtCode": "110105",
+  "detailMasked": "建国路***",
+  "addressLabel": "家",
+  "isDefault": true
+}
+```
+
+约束：
+
+- 收件人、手机号和详细地址使用带字段用途 AAD 的 AES-256-GCM 密文保存；手机号另存 HMAC-SHA-256 查询摘要；
+- 修改时必须提交完整新值，不能把脱敏响应直接作为修改请求；
+- 所有单地址 SQL 同时包含当前认证主体的 `user_id` 和 `deleted_at IS NULL`；地址不存在、已删除或属于他人均返回 `404 / ERR-005`；
+- 每次写操作先锁定当前有效用户行，默认清除与设置在同一事务完成；数据库生成列唯一键继续作为最终一致性防线；
+- 同一用户并发设置默认地址可以依次成功，但事务结束后只能保留一个有效默认地址；任一写入失败时整笔切换回滚；
+- 收件人最长 50 字符、手机号为 11 位大陆手机号、地区代码仅允许 1-16 位字母/数字/下划线/连字符、详细地址最长 200 字符、标签最长 32 字符。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
