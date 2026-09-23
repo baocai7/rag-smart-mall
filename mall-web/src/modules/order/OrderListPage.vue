@@ -18,7 +18,6 @@ import {
   afterSaleTypeLabel,
   matchesOrderTab,
   orderHeadExtra,
-  orderItemCount,
   orderSpecs,
   orderStateHint,
   orderStateLabel,
@@ -196,7 +195,7 @@ onUnmounted(() => {
               <div class="order-item__amount">
                 <strong>{{ formatYuan(order.payAmount) }}</strong>
                 <span v-if="order.status === 'AFTER_SALE'">原路退款</span>
-                <span v-else>{{ orderItemCount(order) }} 件 · 在线支付</span>
+                <span v-else>在线支付</span>
               </div>
             </div>
           </RouterLink>

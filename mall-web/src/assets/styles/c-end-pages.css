@@ -1135,6 +1135,26 @@
   box-shadow: inset 2px 0 #0071e3;
 }
 
+.address-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.address-card__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  color: #1d1d1f;
+  background: #f2f2f7;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 750;
+}
+
 .address-card__identity strong {
   display: block;
   font-size: 15px;

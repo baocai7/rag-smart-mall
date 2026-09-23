@@ -255,7 +255,7 @@ function goCheckout() {
             </div>
             <div>
               <dt>配送费</dt>
-              <dd>以下单页为准</dd>
+              <dd>{{ meetsFreeShipping ? '¥0.00' : '以下单页为准' }}</dd>
             </div>
           </dl>
           <div v-if="meetsFreeShipping" class="cart-summary__free">
@@ -263,8 +263,8 @@ function goCheckout() {
           </div>
           <div class="cart-summary__total">
             <div>
-              <span>应付预估</span>
-              <small>成交金额以下单页服务端重算为准</small>
+              <span>{{ meetsFreeShipping ? '应付合计' : '应付预估' }}</span>
+              <small>{{ meetsFreeShipping ? '含运费' : '成交金额以下单页服务端重算为准' }}</small>
             </div>
             <strong>{{ formatYuan(cart.estimateAmount) }}</strong>
           </div>

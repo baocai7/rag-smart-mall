@@ -49,6 +49,14 @@ function regionOf(label: string) {
   return { label, province, city, district }
 }
 
+function addressSceneLabel(addr: Address) {
+  const blob = `${addr.district} ${addr.detail}`
+  if (/大学|学校|公寓|宿舍|学院/.test(blob)) return '学校'
+  if (/小区|家园|花苑/.test(blob)) return '住宅'
+  if (/园区|大厦|写字楼|公司|办公/.test(blob)) return '公司'
+  return ''
+}
+
 function openCreate() {
   editingId.value = undefined
   Object.assign(form, {
@@ -223,6 +231,7 @@ onUnmounted(() => {
           :class="{ 'address-card--default': addr.isDefault }"
         >
           <div class="address-card__identity">
+            <div class="address-card__avatar" aria-hidden="true">{{ addr.receiver.slice(0, 1) || '收' }}</div>
             <div>
               <strong>{{ addr.receiver }}</strong>
               <p>{{ maskPhone(addr.phone) }}</p>
@@ -231,6 +240,7 @@ onUnmounted(() => {
           <div class="address-card__location">
             <div class="address-card__labels">
               <span v-if="addr.isDefault" class="address-label address-label--default">默认地址</span>
+              <span v-if="addressSceneLabel(addr)" class="address-label">{{ addressSceneLabel(addr) }}</span>
             </div>
             <p>{{ addr.province }} {{ addr.city }} {{ addr.district }}</p>
             <strong>{{ addr.detail }}</strong>

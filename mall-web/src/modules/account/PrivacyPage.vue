@@ -37,10 +37,22 @@ watch(
   },
 )
 
+const displayName = computed(() => auth.user?.displayName || '未设置')
+const accountLabel = computed(() => {
+  const account = auth.user?.account || ''
+  if (!account) return '未绑定'
+  return isValidPhone(account) ? maskPhone(account) : account
+})
+
 watch(
   () => String(route.query.section || 'security'),
   async (section) => {
-    const id = section === 'privacy' ? 'privacy-prefs' : 'privacy-security'
+    const id =
+      section === 'privacy'
+        ? 'privacy-prefs'
+        : section === 'profile'
+          ? 'privacy-profile'
+          : 'privacy-security'
     await nextTick()
     document.getElementById(id)?.scrollIntoView({ block: 'start' })
   },
@@ -70,6 +82,27 @@ function clearLocalGuide() {
         <p>管理登录安全、推荐偏好和个人数据。导出、改密与注销仍为规划中。</p>
       </div>
     </div>
+
+    <section id="privacy-profile" class="setting-group">
+      <div class="setting-group__head">个人资料</div>
+      <div class="setting-row">
+        <div class="setting-row__copy">
+          <strong>昵称</strong>
+          <p>{{ displayName }}</p>
+        </div>
+        <span class="caption setting-row__action">展示用</span>
+      </div>
+      <div class="setting-row">
+        <div class="setting-row__copy">
+          <strong>登录账号</strong>
+          <p>{{ accountLabel }}</p>
+        </div>
+        <span class="caption setting-row__action">不可改</span>
+      </div>
+      <p class="account-note" style="margin: 0; padding: 0 4px 4px">
+        <span>用户名 / 手机号注册后不可改（演示）。改绑与资料编辑接口规划中。</span>
+      </p>
+    </section>
 
     <section id="privacy-security" class="setting-group">
       <div class="setting-group__head">登录与安全</div>

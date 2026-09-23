@@ -162,10 +162,27 @@ function syncQuery(next: { mode?: 'chat' | 'guide'; session?: string; q?: string
   void router.replace({ query })
 }
 
+const CHAT_BOOT =
+  '我会先检索商品事实、说明书和售后政策，再给出可追溯的回答。没有依据时会明确拒答。'
+
+function seedChatBoot() {
+  hydrate(
+    [
+      {
+        id: `boot-${sessionId.value}`,
+        role: 'assistant',
+        text: CHAT_BOOT,
+      },
+    ],
+    sessionId.value,
+  )
+}
+
 function startChat() {
   mode.value = 'chat'
   resetChat()
   sessionId.value = createAssistantSessionId()
+  seedChatBoot()
   syncQuery({ mode: 'chat', session: sessionId.value, q: null })
 }
 
@@ -487,7 +504,7 @@ onMounted(async () => {
             maxlength="240"
             autocomplete="off"
             :disabled="mode === 'chat' ? chatBusy : guideBusy"
-            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '询问商品、订单、售后或购买建议'"
+            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '问商品规格、使用方法、售后或购买建议…'"
             aria-label="向 AI 购物助手提问"
           />
           <button
