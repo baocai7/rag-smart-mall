@@ -6,7 +6,7 @@ import { fetchHomeRecommendations } from '@/api/domains/recommend/recommend.api'
 import { notify } from '@/app/notify'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAssistantChat } from '@/composables/useAssistantChat'
-import { useShoppingGuide, type GuideMessage } from '@/composables/useShoppingGuide'
+import { useShoppingGuide, type GuideMessage, type GuideSlots } from '@/composables/useShoppingGuide'
 import { useAuthStore } from '@/stores/auth'
 import type { ProductSummary } from '@/types/catalog'
 import {
@@ -66,11 +66,14 @@ const {
 
 const {
   messages: guideMessages,
+  slots: guideSlots,
   busy: guideBusy,
   finished: guideFinished,
+  round: guideRound,
   send: sendGuide,
   onChip,
   reset: resetGuide,
+  hydrate: hydrateGuide,
   MAX_ROUNDS,
 } = useShoppingGuide()
 
@@ -127,6 +130,11 @@ function persistGuide() {
   const users = guideMessages.value.filter((item) => item.role === 'user')
   if (!users.length) return
   const last = [...guideMessages.value].reverse().find((item) => item.role === 'assistant')
+  const preferenceTags = [
+    guideSlots.value.scenario,
+    guideSlots.value.category,
+    guideSlots.value.preference,
+  ].filter((tag): tag is string => Boolean(tag))
   upsertAssistantSession(
     {
       id: sessionId.value,
@@ -137,6 +145,13 @@ function persistGuide() {
       updatedAt: new Date().toISOString(),
       messageCount: guideMessages.value.length,
       citationCount: 0,
+      preferenceTags,
+      guideSnapshot: {
+        messages: JSON.parse(JSON.stringify(guideMessages.value)) as unknown[],
+        slots: { ...guideSlots.value },
+        round: guideRound.value,
+        finished: guideFinished.value,
+      },
     },
     auth.user?.id,
   )
@@ -239,7 +254,17 @@ function openSession(record: AssistantSessionRecord) {
   sessionId.value = record.id
   mode.value = record.mode
   if (record.mode === 'guide') {
-    resetGuide()
+    const snap = record.guideSnapshot
+    if (snap?.messages?.length) {
+      hydrateGuide({
+        messages: snap.messages as GuideMessage[],
+        slots: snap.slots as GuideSlots,
+        round: snap.round,
+        finished: snap.finished,
+      })
+    } else {
+      resetGuide()
+    }
   } else if (record.messages?.length) {
     hydrate(record.messages, record.id)
   } else {
@@ -504,7 +529,7 @@ onMounted(async () => {
             maxlength="240"
             autocomplete="off"
             :disabled="mode === 'chat' ? chatBusy : guideBusy"
-            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '问商品规格、使用方法、售后或购买建议…'"
+            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '询问商品、订单、售后或购买建议'"
             aria-label="向 AI 购物助手提问"
           />
           <button

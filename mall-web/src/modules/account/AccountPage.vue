@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { greetingByHour, maskPhone } from '@/utils/account'
 import { listAssistantSessions } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
-import { readPrivacyPrefs } from '@/utils/privacy'
+import { isGuideMemoryEnabled, readPrivacyPrefs } from '@/utils/privacy'
 import { ORDER_STATUS_LABEL, type Order } from '@/types/commerce'
 
 const auth = useAuthStore()
@@ -38,6 +38,10 @@ const latest = computed(() => (orders.value || [])[0] as Order | undefined)
 const recentOrderAction = computed(() => (latest.value?.status === 'SHIPPED' ? '查看物流' : '查看详情'))
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
 const latestGuide = computed(() => listAssistantSessions(auth.user?.id).find((item) => item.kind === 'GUIDE'))
+const preferenceTags = computed(() => {
+  if (!isGuideMemoryEnabled(auth.user?.id)) return [] as string[]
+  return latestGuide.value?.preferenceTags?.filter(Boolean).slice(0, 5) || []
+})
 const sessionCount = computed(() => listAssistantSessions(auth.user?.id).length)
 const loginProtectLabel = computed(() =>
   readPrivacyPrefs(auth.user?.id).loginProtect ? '登录保护已开启' : '登录保护已关闭',
@@ -177,8 +181,11 @@ onUnmounted(() => {
         </div>
         <RouterLink to="/assistant?mode=guide">去调整</RouterLink>
       </div>
-      <div class="preference-tags"><span>通勤降噪</span><span>桌面办公</span><span>轻量出行</span></div>
-      <p>以上来自你在 AI 导购对话中的显式描述，仅用于本次导购上下文，不采集浏览行为。</p>
+      <div v-if="preferenceTags.length" class="preference-tags">
+        <span v-for="tag in preferenceTags" :key="tag">{{ tag }}</span>
+      </div>
+      <p v-else class="recent-order__empty">暂无显式偏好。在导购对话里说明场景或预算后，会显示在这里。</p>
+      <p v-if="preferenceTags.length">以上来自你在 AI 导购对话中的显式描述，仅用于本次导购上下文，不采集浏览行为。</p>
       <RouterLink
         class="preference-cta"
         :to="latestGuide

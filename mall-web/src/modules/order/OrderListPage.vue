@@ -18,6 +18,7 @@ import {
   afterSaleTypeLabel,
   matchesOrderTab,
   orderHeadExtra,
+  orderItemCount,
   orderSpecs,
   orderStateHint,
   orderStateLabel,
@@ -48,6 +49,19 @@ const counts = computed(() => {
 const pendingCancel = ref<Order | null>(null)
 const pendingReceive = ref<Order | null>(null)
 const acting = ref(false)
+/** 驱动待支付剩余分钟刷新 */
+const nowTick = ref(Date.now())
+let payTimer: number | undefined
+
+function headExtra(order: Order) {
+  void nowTick.value
+  return orderHeadExtra(order)
+}
+
+function stateHint(order: Order) {
+  void nowTick.value
+  return orderStateHint(order)
+}
 
 function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
@@ -102,10 +116,14 @@ onMounted(() => {
     return
   }
   void load()
+  payTimer = window.setInterval(() => {
+    nowTick.value = Date.now()
+  }, 30_000)
 })
 
 onUnmounted(() => {
   cancel()
+  if (payTimer !== undefined) window.clearInterval(payTimer)
 })
 </script>
 
@@ -154,8 +172,8 @@ onUnmounted(() => {
                 <b>{{ formatDateTime(order.createdAt) }}</b>
                 &nbsp;&nbsp;订单号 {{ order.orderNo }}
               </span>
-              <span v-if="orderHeadExtra(order)" :class="{ tag: order.status === 'PENDING_PAYMENT', 'tag--amber': order.status === 'PENDING_PAYMENT' }">
-                {{ orderHeadExtra(order) }}
+              <span v-if="headExtra(order)" :class="{ tag: order.status === 'PENDING_PAYMENT', 'tag--amber': order.status === 'PENDING_PAYMENT' }">
+                {{ headExtra(order) }}
               </span>
             </div>
             <div class="order-item__body">
@@ -190,12 +208,12 @@ onUnmounted(() => {
               </div>
               <div class="order-item__state">
                 <strong>{{ orderStateLabel(order) }}</strong>
-                <span>{{ orderStateHint(order) }}</span>
+                <span>{{ stateHint(order) }}</span>
               </div>
               <div class="order-item__amount">
                 <strong>{{ formatYuan(order.payAmount) }}</strong>
                 <span v-if="order.status === 'AFTER_SALE'">原路退款</span>
-                <span v-else>在线支付</span>
+                <span v-else>{{ orderItemCount(order) }} 件 · 在线支付</span>
               </div>
             </div>
           </RouterLink>

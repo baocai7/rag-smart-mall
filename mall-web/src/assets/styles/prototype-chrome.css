@@ -407,6 +407,11 @@
   text-align: center;
 }
 
+.site-footer--minimal .site-footer__bottom {
+  border-top: 0;
+  padding-top: 28px;
+}
+
 .auth-page {
   min-height: 100svh;
   display: grid;

@@ -14,6 +14,15 @@ export type AssistantSessionRecord = {
   messageCount: number
   citationCount: number
   messages?: ChatMessage[]
+  /** 导购会话快照（本机恢复用，不含服务端会话） */
+  guideSnapshot?: {
+    messages: unknown[]
+    slots: Record<string, string | number | undefined>
+    round: number
+    finished: boolean
+  }
+  /** 从导购槽位提炼的偏好标签，供个人中心展示 */
+  preferenceTags?: string[]
 }
 
 const STORAGE_KEY = 'zg_ai_sessions_v1'

@@ -93,6 +93,10 @@ const items = computed(() => pageResult.value?.items || [])
 const total = computed(() => pageResult.value?.total || 0)
 const suggest = computed(() => pageResult.value?.suggest || [])
 const degraded = computed(() => Boolean(pageResult.value?.degraded))
+const emptyCategoryChips = [
+  { label: '影音娱乐', to: '/category?scene=audio' },
+  { label: '办公设备', to: '/category?scene=office' },
+] as const
 const emptyTitle = computed(() =>
   displayQ.value ? `没有找到“${displayQ.value}”相关商品` : '没有找到相关商品',
 )
@@ -292,6 +296,14 @@ void fetchCategoryTree().then((nodes) => {
             <button v-for="name in suggest" :key="name" class="chip" type="button" @click="goSuggest(name)">
               {{ name }}
             </button>
+            <RouterLink
+              v-for="chip in suggest.length ? [] : emptyCategoryChips"
+              :key="chip.to"
+              class="chip"
+              :to="chip.to"
+            >
+              {{ chip.label }}
+            </RouterLink>
             <RouterLink class="chip" to="/assistant?mode=guide">让 AI 帮我找</RouterLink>
           </div>
         </template>

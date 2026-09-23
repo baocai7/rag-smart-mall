@@ -361,6 +361,19 @@ export function useShoppingGuide() {
     })
   }
 
+  function hydrate(input: {
+    messages: GuideMessage[]
+    slots?: GuideSlots
+    round?: number
+    finished?: boolean
+  }) {
+    messages.value = input.messages.map((item) => ({ ...item }))
+    slots.value = { ...(input.slots || {}) }
+    round.value = input.round ?? 0
+    finished.value = Boolean(input.finished)
+    busy.value = false
+  }
+
   reset()
-  return { messages, slots, slotSummary, round, busy, finished, send, onChip, reset, MAX_ROUNDS }
+  return { messages, slots, slotSummary, round, busy, finished, send, onChip, reset, hydrate, MAX_ROUNDS }
 }

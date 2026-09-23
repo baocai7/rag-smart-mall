@@ -36,15 +36,40 @@ const showProgress = computed(() => {
   return status !== 'CANCELLED' && status !== 'AFTER_SALE'
 })
 const latestShipment = computed(() => order.value?.shipment?.events[0])
-const assistantQuery = computed(() => {
-  if (!order.value) return '/assistant'
-  if (order.value.status === 'AFTER_SALE') {
+const assistantCta = computed(() => {
+  if (!order.value) return null
+  const { status, orderNo } = order.value
+  if (status === 'AFTER_SALE') {
     const ticket = afterSaleTicket(order.value)
     return ticket
-      ? `/assistant?q=${encodeURIComponent(`我的售后单 ${ticket} 进度如何`)}`
-      : '/assistant'
+      ? { label: '查询售后进度', to: `/assistant?q=${encodeURIComponent(`我的售后单 ${ticket} 进度如何`)}` }
+      : null
   }
-  return `/assistant?q=${encodeURIComponent(`我的订单 ${order.value.orderNo} 到哪了`)}`
+  if (status === 'SHIPPED' || status === 'PAID' || status === 'PICKING') {
+    return {
+      label: '查询物流',
+      to: `/assistant?q=${encodeURIComponent(`我的订单 ${orderNo} 到哪了`)}`,
+    }
+  }
+  if (status === 'COMPLETED') {
+    return {
+      label: '问售后政策',
+      to: `/assistant?q=${encodeURIComponent(`订单 ${orderNo} 还能申请售后吗`)}`,
+    }
+  }
+  if (status === 'PENDING_PAYMENT') {
+    return {
+      label: '问支付问题',
+      to: `/assistant?q=${encodeURIComponent(`订单 ${orderNo} 支付遇到问题怎么办`)}`,
+    }
+  }
+  if (status === 'CANCELLED') {
+    return {
+      label: '问 AI',
+      to: `/assistant?q=${encodeURIComponent(`订单 ${orderNo} 取消后还能重新下单吗`)}`,
+    }
+  }
+  return null
 })
 const canAfterSale = computed(() =>
   ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value?.status || ''),
@@ -203,14 +228,9 @@ watch(orderId, () => {
             >
               申请售后
             </RouterLink>
-            <RouterLink
-              v-if="order.status === 'AFTER_SALE'"
-              class="btn btn--ghost btn--sm"
-              :to="assistantQuery"
-            >
-              查询售后进度
+            <RouterLink v-if="assistantCta" class="btn btn--ghost btn--sm" :to="assistantCta.to">
+              {{ assistantCta.label }}
             </RouterLink>
-            <RouterLink v-else class="btn btn--ghost btn--sm" :to="assistantQuery">查询物流</RouterLink>
             <button
               v-if="order.status === 'SHIPPED'"
               class="btn btn--primary btn--sm"
@@ -264,7 +284,12 @@ watch(orderId, () => {
                     <strong>{{ latestShipment?.label || '运输中' }}</strong>
                     <p>{{ formatDateTime(latestShipment?.at) }} · {{ order.addressSnapshot.city }}</p>
                   </div>
-                  <RouterLink :to="assistantQuery">查看完整物流 <span aria-hidden="true">→</span></RouterLink>
+                  <RouterLink
+                    v-if="assistantCta"
+                    :to="assistantCta.to"
+                  >
+                    查看完整物流 <span aria-hidden="true">→</span>
+                  </RouterLink>
                 </div>
                 <div class="shipment-history">
                   <div v-for="(event, index) in order.shipment.events" :key="`${event.at}-${index}`">

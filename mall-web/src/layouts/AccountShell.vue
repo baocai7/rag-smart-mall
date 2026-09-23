@@ -127,7 +127,7 @@ function isSettingActive(item: (typeof settingsNav)[number]) {
         </main>
       </div>
     </div>
-    <PortalFooter />
+    <PortalFooter variant="minimal" />
   </div>
 </template>
 

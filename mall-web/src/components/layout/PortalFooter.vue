@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
+withDefaults(
+  defineProps<{
+    variant?: 'full' | 'minimal'
+  }>(),
+  { variant: 'full' },
+)
+
 const brandMark = '/branding/zhigou-selection-loop-v1.svg'
 </script>
 
 <template>
-  <footer class="site-footer">
-    <div class="wrap">
+  <footer class="site-footer" :class="{ 'site-footer--minimal': variant === 'minimal' }">
+    <div v-if="variant === 'full'" class="wrap">
       <div>
         <RouterLink class="logo" to="/" aria-label="智购商店首页">
           <img class="logo__icon" :src="brandMark" alt="" aria-hidden="true" />
