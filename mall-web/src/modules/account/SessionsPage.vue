@@ -6,6 +6,7 @@ import {
   listAssistantSessions,
   sessionKindClass,
   sessionKindLabel,
+  sessionPreview,
   type AssistantSessionRecord,
 } from '@/utils/assistant-sessions'
 import { formatSessionStamp } from '@/utils/datetime'
@@ -42,13 +43,6 @@ const counts = computed(() => ({
 
 function setTab(next: 'ALL' | 'GUIDE' | 'CHAT') {
   void router.replace({ query: next === 'ALL' ? {} : { kind: next } })
-}
-
-function preview(item: AssistantSessionRecord) {
-  if (item.kind === 'GUIDE') return `${item.messageCount} 条消息 · 导购筛选`
-  if (item.kind === 'REFUSED') return `${item.messageCount} 条消息 · 超出购物助手服务边界`
-  if (item.kind === 'ORDER') return `实时物流查询 · ${item.messageCount} 条消息`
-  return `${item.messageCount} 条消息${item.citationCount ? ` · ${item.citationCount} 个引用来源` : ''}`
 }
 
 onMounted(() => {
@@ -114,7 +108,7 @@ onMounted(() => {
             <strong>{{ item.title }}</strong>
             <span :class="sessionKindClass(item.kind)">{{ sessionKindLabel(item.kind) }}</span>
           </div>
-          <p>{{ preview(item) }}</p>
+          <p>{{ sessionPreview(item) }}</p>
         </div>
         <time>{{ formatSessionStamp(item.updatedAt) }}</time>
         <span class="session-row__arrow" aria-hidden="true">›</span>

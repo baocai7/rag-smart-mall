@@ -9,8 +9,9 @@ import { useAuthStore } from '@/stores/auth'
 import { greetingByHour, maskPhone } from '@/utils/account'
 import { listAssistantSessions } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
+import { orderStateHint, orderStateLabel } from '@/utils/order'
 import { isGuideMemoryEnabled, readPrivacyPrefs } from '@/utils/privacy'
-import { ORDER_STATUS_LABEL, type Order } from '@/types/commerce'
+import type { Order } from '@/types/commerce'
 
 const auth = useAuthStore()
 const greeting = greetingByHour()
@@ -133,8 +134,8 @@ onUnmounted(() => {
           <span class="caption">{{ latest.items[0]?.specsText }} · 数量 {{ latest.items[0]?.quantity }}</span>
         </div>
         <div class="recent-order__status">
-          <strong>{{ ORDER_STATUS_LABEL[latest.status] }}</strong>
-          <span>{{ latest.shipment?.events[0]?.label || '以服务端状态为准' }}</span>
+          <strong>{{ orderStateLabel(latest) }}</strong>
+          <span>{{ orderStateHint(latest) }}</span>
         </div>
         <div class="recent-order__price">
           <strong>{{ formatYuan(latest.payAmount) }}</strong>

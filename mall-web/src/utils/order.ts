@@ -55,10 +55,7 @@ export function orderStateLabel(order: Order) {
 }
 
 export function orderStateHint(order: Order) {
-  if (order.status === 'PENDING_PAYMENT') {
-    const minutes = remainingPayMinutes(order)
-    return minutes > 0 ? `剩余 ${minutes} 分钟` : '超时后自动关闭'
-  }
+  if (order.status === 'PENDING_PAYMENT') return '超时后自动关闭'
   if (order.status === 'PAID' || order.status === 'PICKING') return '仓库正在备货'
   if (order.status === 'SHIPPED') return order.shipment?.events[0]?.label || '预计即将送达'
   if (order.status === 'COMPLETED') {

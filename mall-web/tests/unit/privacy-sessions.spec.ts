@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   clearGuideSessions,
   listAssistantSessions,
+  sessionPreview,
   upsertAssistantSession,
 } from '@/utils/assistant-sessions'
 import { isGuideMemoryEnabled, readPrivacyPrefs, writePrivacyPrefs } from '@/utils/privacy'
@@ -61,6 +62,31 @@ describe('clearGuideSessions', () => {
     clearGuideSessions('u1')
     const next = listAssistantSessions('u1')
     expect(next.map((item) => item.id)).toEqual(['c1'])
+  })
+})
+
+describe('sessionPreview', () => {
+  it('summarizes guide rounds and recommendations from snapshot', () => {
+    expect(
+      sessionPreview({
+        id: 'g2',
+        title: '露营电源',
+        preview: '露营',
+        kind: 'GUIDE',
+        mode: 'guide',
+        updatedAt: '2026-09-22T00:00:00.000Z',
+        messageCount: 6,
+        citationCount: 0,
+        guideSnapshot: {
+          messages: [
+            { role: 'assistant', text: '推荐', recommendations: [{ id: '1' }, { id: '2' }, { id: '3' }] },
+          ],
+          slots: {},
+          round: 3,
+          finished: true,
+        },
+      }),
+    ).toBe('3 轮需求确认 · 推荐 3 款 · 推荐已生成')
   })
 })
 

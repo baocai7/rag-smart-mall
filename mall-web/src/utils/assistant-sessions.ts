@@ -96,6 +96,32 @@ export function sessionKindClass(kind: AssistantSessionKind) {
   return 'tag tag--gray'
 }
 
+/** 会话列表副文案：导购优先用本机快照轮次与推荐数，不编造「已下单」。 */
+export function sessionPreview(item: AssistantSessionRecord) {
+  if (item.kind === 'GUIDE') {
+    const snap = item.guideSnapshot
+    if (snap) {
+      const round = Math.max(0, Number(snap.round) || 0)
+      let recCount = 0
+      for (const raw of snap.messages) {
+        if (!raw || typeof raw !== 'object') continue
+        const recs = (raw as { recommendations?: unknown }).recommendations
+        if (Array.isArray(recs) && recs.length > recCount) recCount = recs.length
+      }
+      const parts: string[] = []
+      if (round > 0) parts.push(`${round} 轮需求确认`)
+      if (recCount > 0) parts.push(`推荐 ${recCount} 款`)
+      else if (!snap.finished) parts.push(round > 0 ? '导购筛选中' : '导购进行中')
+      if (snap.finished && recCount > 0) parts.push('推荐已生成')
+      if (parts.length) return parts.join(' · ')
+    }
+    return `${item.messageCount} 条消息 · 导购筛选`
+  }
+  if (item.kind === 'REFUSED') return `${item.messageCount} 条消息 · 超出购物助手服务边界`
+  if (item.kind === 'ORDER') return `实时物流查询 · ${item.messageCount} 条消息`
+  return `${item.messageCount} 条消息${item.citationCount ? ` · ${item.citationCount} 个引用来源` : ''}`
+}
+
 export function isToday(value: string) {
   return isSameShanghaiDay(value)
 }

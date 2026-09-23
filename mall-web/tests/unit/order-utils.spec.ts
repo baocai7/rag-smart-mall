@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Order } from '@/types/commerce'
-import { afterSaleTicket, afterSaleTypeLabel, orderHeadExtra } from '@/utils/order'
+import { afterSaleTicket, afterSaleTypeLabel, orderHeadExtra, orderStateHint } from '@/utils/order'
 
 function stubOrder(overrides: Partial<Order> = {}): Order {
   return {
@@ -42,5 +42,19 @@ describe('afterSaleTypeLabel', () => {
 describe('orderHeadExtra', () => {
   it('shows 服务单 for after-sale orders', () => {
     expect(orderHeadExtra(stubOrder())).toBe('服务单 AS20260901-1024')
+  })
+})
+
+describe('orderStateHint', () => {
+  it('keeps pending-pay countdown only in head tag', () => {
+    expect(
+      orderStateHint(
+        stubOrder({
+          status: 'PENDING_PAYMENT',
+          timeline: [],
+          createdAt: new Date().toISOString(),
+        }),
+      ),
+    ).toBe('超时后自动关闭')
   })
 })
