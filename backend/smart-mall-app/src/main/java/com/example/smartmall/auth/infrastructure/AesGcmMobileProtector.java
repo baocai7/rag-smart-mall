@@ -56,6 +56,33 @@ public final class AesGcmMobileProtector implements MobileProtector {
         }
     }
 
+    @Override
+    public String reveal(byte[] cipherText) {
+        if (cipherText == null || cipherText.length <= 1 + NONCE_LENGTH) {
+            throw new IllegalStateException("Mobile ciphertext is invalid");
+        }
+        ByteBuffer payload = ByteBuffer.wrap(cipherText);
+        byte version = payload.get();
+        if (version != KEY_VERSION) {
+            throw new IllegalStateException("Mobile ciphertext uses an unsupported key version");
+        }
+        byte[] nonce = new byte[NONCE_LENGTH];
+        payload.get(nonce);
+        byte[] encrypted = new byte[payload.remaining()];
+        payload.get(encrypted);
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(
+                    Cipher.DECRYPT_MODE,
+                    new SecretKeySpec(encryptionKey, "AES"),
+                    new GCMParameterSpec(GCM_TAG_BITS, nonce));
+            cipher.updateAAD(ASSOCIATED_DATA);
+            return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Unable to reveal mobile data", exception);
+        }
+    }
+
     private byte[] decodeKey(String encoded, String property, int minimumLength, boolean exactLength) {
         if (encoded == null || encoded.isBlank()) {
             throw new IllegalStateException(property + " must be configured");

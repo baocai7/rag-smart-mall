@@ -83,6 +83,8 @@ public class SecurityConfiguration {
                                 "/api/v1/users/me/addresses",
                                 "/api/v1/users/me/addresses/**")
                         .authenticated()
+                        .requestMatchers("/api/v1/users/me", "/api/v1/users/me/")
+                        .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
                         .authenticated()
                         .anyRequest()

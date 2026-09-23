@@ -17,6 +17,7 @@ import com.example.smartmall.auth.infrastructure.MybatisAuthSessionRepository;
 import com.example.smartmall.auth.infrastructure.MybatisRbacRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserRoleAdministrationRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserAddressRepository;
+import com.example.smartmall.auth.infrastructure.JdbcUserProfileRepository;
 import com.example.smartmall.auth.infrastructure.RedisRbacCache;
 import com.example.smartmall.bootstrap.config.FeatureProperties;
 import com.example.smartmall.test.JwtTestKeys;
@@ -62,6 +63,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private JdbcUserAddressRepository userAddressRepository;
+
+    @MockitoBean
+    private JdbcUserProfileRepository userProfileRepository;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {

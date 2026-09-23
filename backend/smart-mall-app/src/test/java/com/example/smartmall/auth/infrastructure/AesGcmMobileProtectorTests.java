@@ -26,6 +26,19 @@ class AesGcmMobileProtectorTests {
         assertThat(first.lookupHash()).hasSize(32);
         assertThat(new String(first.cipherText(), StandardCharsets.UTF_8))
                 .doesNotContain("13800138000");
+        assertThat(protector.reveal(first.cipherText())).isEqualTo("13800138000");
+    }
+
+    @Test
+    void revealRejectsTamperedCiphertext() {
+        AesGcmMobileProtector protector = new AesGcmMobileProtector(
+                ENCRYPTION_KEY, new HmacSha256ValueHasher(HMAC_KEY), new SecureRandom());
+        byte[] tampered = protector.protect("13800138000").cipherText();
+        tampered[tampered.length - 1] ^= 1;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> protector.reveal(tampered))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Unable to reveal mobile data");
     }
 
     private static String base64(String value) {
