@@ -192,7 +192,9 @@ watch(orderId, () => {
             再次发起支付
           </button>
           <RouterLink class="btn btn--primary" :to="`/orders/${order.id}`">查看订单</RouterLink>
-          <RouterLink class="btn btn--ghost" to="/">继续逛逛</RouterLink>
+          <RouterLink class="btn btn--ghost" to="/">
+            {{ kind === 'duplicate' || kind === 'failed' || kind === 'cancelled' ? '返回首页' : '继续逛逛' }}
+          </RouterLink>
           <RouterLink v-if="kind === 'success' || kind === 'duplicate'" class="btn btn--text" :to="assistantQuery">
             问 AI 查物流
           </RouterLink>

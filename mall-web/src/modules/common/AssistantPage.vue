@@ -93,6 +93,14 @@ const statusText = computed(() => {
   return statusLabel.value
 })
 
+const composerPlaceholder = computed(() => {
+  if (mode.value === 'guide') return '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内'
+  if (productId.value && featured.value?.title) {
+    return `询问${featured.value.title}的规格、售后或库存`
+  }
+  return '问商品规格、使用方法、售后或购买建议…'
+})
+
 function loadHistory() {
   history.value = listAssistantSessions(auth.user?.id)
 }
@@ -529,7 +537,7 @@ onMounted(async () => {
             maxlength="240"
             autocomplete="off"
             :disabled="mode === 'chat' ? chatBusy : guideBusy"
-            :placeholder="mode === 'guide' ? '描述你想买什么，如：想买通勤用的降噪耳机，预算一千以内' : '问商品规格、使用方法、售后或购买建议…'"
+            :placeholder="composerPlaceholder"
             aria-label="向 AI 购物助手提问"
           />
           <button

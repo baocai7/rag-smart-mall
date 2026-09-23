@@ -125,7 +125,16 @@ onUnmounted(() => {
         <span>退款 / 售后</span>
       </RouterLink>
     </div>
-    <AsyncState :status="orderState" :error="orderError" empty-title="还没有订单" empty-description="去商店看看，下单后会显示在这里。" @retry="loadOrders">
+    <AsyncState
+      :status="orderState"
+      :error="orderError"
+      empty-title="还没有订单"
+      empty-description="去首页逛逛，或者让 AI 导购帮你挑第一件商品。"
+      @retry="loadOrders"
+    >
+      <template #empty>
+        <RouterLink class="btn btn--primary" to="/">去逛逛</RouterLink>
+      </template>
       <div v-if="latest" class="recent-order">
         <img :src="latest.items[0]?.cover" :alt="latest.items[0]?.title || '最近订单'" width="74" height="74" />
         <div class="recent-order__info">
