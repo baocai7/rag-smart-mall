@@ -5,17 +5,18 @@ import AppButton from '@/components/common/AppButton.vue'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import FormErrorSummary from '@/components/common/FormErrorSummary.vue'
 import { notify } from '@/app/notify'
-import { listAddresses, removeAddress, saveAddress } from '@/api/domains/account/account.api'
+import {
+  createAddress,
+  listAddresses,
+  removeAddress,
+  setDefaultAddress,
+  updateAddress,
+} from '@/api/domains/account/account.api'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useFormSubmit } from '@/composables/useFormSubmit'
-import { isValidPhone, maskPhone, normalizePhone } from '@/utils/account'
-import type { Address } from '@/types/commerce'
-
-const REGIONS = [
-  { label: '湖北省 武汉市 洪山区', province: '湖北省', city: '武汉市', district: '洪山区' },
-  { label: '湖北省 黄石市 黄石港区', province: '湖北省', city: '黄石市', district: '黄石港区' },
-  { label: '上海市 上海市 浦东新区', province: '上海市', city: '上海市', district: '浦东新区' },
-]
+import { isValidPhone, normalizePhone } from '@/utils/account'
+import { DEMO_REGIONS, formatRegionLabel, regionKey } from '@/utils/regions'
+import type { UserAddress } from '@/types/commerce'
 
 const {
   data: addresses,
@@ -28,29 +29,28 @@ const { submitting, fieldErrors, formError, submit, resetErrors } = useFormSubmi
 
 const formOpen = ref(false)
 const editingId = ref<string | undefined>()
-const pendingDelete = ref<Address | null>(null)
+const pendingDelete = ref<UserAddress | null>(null)
 const deleting = ref(false)
 const summary = ref<HTMLElement | null>(null)
 
 const form = reactive({
   receiver: '',
   phone: '',
-  region: REGIONS[0].label,
+  regionKey: regionKey(DEMO_REGIONS[0]),
   detail: '',
+  addressLabel: '',
   isDefault: false,
 })
 
 const list = computed(() => addresses.value || [])
 
-function regionOf(label: string) {
-  const found = REGIONS.find((item) => item.label === label)
-  if (found) return found
-  const [province = '', city = '', district = ''] = label.split(/\s+/)
-  return { label, province, city, district }
+function regionOf(key: string) {
+  return DEMO_REGIONS.find((item) => regionKey(item) === key) || DEMO_REGIONS[0]
 }
 
-function addressSceneLabel(addr: Address) {
-  const blob = `${addr.district} ${addr.detail}`
+function addressSceneLabel(addr: UserAddress) {
+  if (addr.addressLabel) return addr.addressLabel
+  const blob = `${formatRegionLabel(addr)} ${addr.detailMasked}`
   if (/大学|学校|公寓|宿舍|学院/.test(blob)) return '学校'
   if (/小区|家园|花苑/.test(blob)) return '住宅'
   if (/园区|大厦|写字楼|公司|办公/.test(blob)) return '公司'
@@ -62,21 +62,24 @@ function openCreate() {
   Object.assign(form, {
     receiver: '',
     phone: '',
-    region: REGIONS[0].label,
+    regionKey: regionKey(DEMO_REGIONS[0]),
     detail: '',
+    addressLabel: '',
     isDefault: list.value.length === 0,
   })
   resetErrors()
   formOpen.value = true
 }
 
-function openEdit(addr: Address) {
+function openEdit(addr: UserAddress) {
   editingId.value = addr.id
+  // Masked list fields must not be submitted; require full re-entry.
   Object.assign(form, {
-    receiver: addr.receiver,
-    phone: addr.phone,
-    region: `${addr.province} ${addr.city} ${addr.district}`,
-    detail: addr.detail,
+    receiver: '',
+    phone: '',
+    regionKey: regionKey(addr),
+    detail: '',
+    addressLabel: addr.addressLabel || '',
     isDefault: addr.isDefault,
   })
   resetErrors()
@@ -100,20 +103,27 @@ async function onSave() {
     requestAnimationFrame(() => summary.value?.querySelector<HTMLElement>('[role="alert"]')?.focus())
     return
   }
-  const region = regionOf(form.region)
+  const region = regionOf(form.regionKey)
   try {
     await submit(async () => {
-      const next = await saveAddress({
-        id: editingId.value,
+      const payload = {
         receiver: form.receiver.trim(),
         phone: normalizePhone(form.phone),
-        province: region.province,
-        city: region.city,
-        district: region.district,
+        provinceCode: region.provinceCode,
+        cityCode: region.cityCode,
+        districtCode: region.districtCode,
         detail: form.detail.trim(),
-        isDefault: form.isDefault,
-      })
-      addresses.value = next
+        addressLabel: form.addressLabel.trim() || undefined,
+      }
+      if (editingId.value) {
+        await updateAddress(editingId.value, payload)
+        if (form.isDefault && !list.value.find((a) => a.id === editingId.value)?.isDefault) {
+          await setDefaultAddress(editingId.value)
+        }
+      } else {
+        await createAddress({ ...payload, isDefault: form.isDefault })
+      }
+      addresses.value = await listAddresses()
       formOpen.value = false
       notify.success('地址已保存')
     })
@@ -126,7 +136,8 @@ async function confirmDelete() {
   if (!pendingDelete.value) return
   deleting.value = true
   try {
-    addresses.value = await removeAddress(pendingDelete.value.id)
+    await removeAddress(pendingDelete.value.id)
+    addresses.value = await listAddresses()
     pendingDelete.value = null
     notify.success('已删除地址')
   } finally {
@@ -139,13 +150,14 @@ function closeAddressMenu(event: Event) {
   if (details) details.open = false
 }
 
-async function setDefault(addr: Address, event: Event) {
+async function setDefault(addr: UserAddress, event: Event) {
   closeAddressMenu(event)
-  addresses.value = await saveAddress({ ...addr, isDefault: true })
+  await setDefaultAddress(addr.id)
+  addresses.value = await listAddresses()
   notify.success('已设为默认地址')
 }
 
-function requestDelete(addr: Address, event: Event) {
+function requestDelete(addr: UserAddress, event: Event) {
   closeAddressMenu(event)
   pendingDelete.value = addr
 }
@@ -174,7 +186,10 @@ onUnmounted(() => {
     <div class="address-form__head">
       <div>
         <h2 id="address-form-title">{{ editingId ? '编辑收货地址' : '新增收货地址' }}</h2>
-        <p>填写配送信息。历史订单仍使用下单时的地址快照。</p>
+        <p v-if="editingId">
+          接口不返回明文收件信息，请重新填写完整收货人、手机号与详细地址。历史订单仍使用下单时的地址快照。
+        </p>
+        <p v-else>填写配送信息。历史订单仍使用下单时的地址快照。</p>
       </div>
       <button type="button" aria-label="关闭地址表单" @click="formOpen = false">×</button>
     </div>
@@ -195,17 +210,20 @@ onUnmounted(() => {
       </div>
       <div class="field">
         <label for="address-region">所在地区 <b>*</b></label>
-        <select id="address-region" v-model="form.region" autocomplete="address-level1">
-          <option v-if="!REGIONS.some((item) => item.label === form.region)" :value="form.region">{{ form.region }}</option>
-          <option v-for="item in REGIONS" :key="item.label" :value="item.label">{{ item.label }}</option>
+        <select id="address-region" v-model="form.regionKey" autocomplete="address-level1">
+          <option v-for="item in DEMO_REGIONS" :key="regionKey(item)" :value="regionKey(item)">{{ item.label }}</option>
         </select>
       </div>
       <div class="field" :class="{ 'has-error': fieldErrors.detail }">
         <label for="address-detail">详细地址 <b>*</b></label>
         <input id="address-detail" v-model="form.detail" autocomplete="street-address" placeholder="街道、楼栋、门牌号" />
       </div>
+      <div class="field">
+        <label for="address-label">地址标签</label>
+        <input id="address-label" v-model="form.addressLabel" maxlength="32" placeholder="如：家 / 公司 / 学校" />
+      </div>
     </div>
-    <label class="address-default-check">
+    <label v-if="!editingId || !list.find((a) => a.id === editingId)?.isDefault" class="address-default-check">
       <input v-model="form.isDefault" type="checkbox" />
       设为默认收货地址
     </label>
@@ -231,10 +249,10 @@ onUnmounted(() => {
           :class="{ 'address-card--default': addr.isDefault }"
         >
           <div class="address-card__identity">
-            <div class="address-card__avatar" aria-hidden="true">{{ addr.receiver.slice(0, 1) || '收' }}</div>
+            <div class="address-card__avatar" aria-hidden="true">{{ addr.receiverMasked.slice(0, 1) || '收' }}</div>
             <div>
-              <strong>{{ addr.receiver }}</strong>
-              <p>{{ maskPhone(addr.phone) }}</p>
+              <strong>{{ addr.receiverMasked }}</strong>
+              <p>{{ addr.phoneMasked }}</p>
             </div>
           </div>
           <div class="address-card__location">
@@ -242,8 +260,8 @@ onUnmounted(() => {
               <span v-if="addr.isDefault" class="address-label address-label--default">默认地址</span>
               <span v-if="addressSceneLabel(addr)" class="address-label">{{ addressSceneLabel(addr) }}</span>
             </div>
-            <p>{{ addr.province }} {{ addr.city }} {{ addr.district }}</p>
-            <strong>{{ addr.detail }}</strong>
+            <p>{{ formatRegionLabel(addr) }}</p>
+            <strong>{{ addr.detailMasked }}</strong>
           </div>
           <div class="address-card__actions">
             <button class="address-action address-action--main" type="button" @click="openEdit(addr)">编辑</button>

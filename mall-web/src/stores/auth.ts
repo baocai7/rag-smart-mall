@@ -2,8 +2,9 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { runtimeConfig } from '@/app/runtime-config'
 import * as authApi from '@/api/domains/auth/auth.api'
+import { getProfile } from '@/api/domains/account/account.api'
 import type { AdminRole, AppRole, AuthUser } from '@/types/auth'
-import type { LoginRequest, RegisterRequest } from '@/api/domains/auth/auth.types'
+import type { AuthSession, LoginRequest, RegisterRequest } from '@/api/domains/auth/auth.types'
 import { persistGuestMergeNote } from '@/utils/cart'
 
 const PORTAL_USER_KEY = 'zg_portal_user'
@@ -54,13 +55,25 @@ function mintPortalToken(account: string) {
   return `mock-portal-token-${account}`
 }
 
+function mintMockCsrf(account: string) {
+  return `mock-csrf-${account}`
+}
+
+/** Offline MSW auth (no real account API). */
+function useMockAccountApi() {
+  return runtimeConfig.VITE_ENABLE_MOCK && !runtimeConfig.VITE_USE_REAL_ACCOUNT_API
+}
+
 export const useAuthStore = defineStore('auth', () => {
-  const savedPortalUser = runtimeConfig.VITE_ENABLE_MOCK ? readPortalUser() : null
+  const savedPortalUser = useMockAccountApi() ? readPortalUser() : null
   const admin = readJson<PersistedAdmin>(ADMIN_KEY)
 
   const user = ref<AuthUser | null>(savedPortalUser)
   const accessToken = ref<string | null>(
     savedPortalUser ? mintPortalToken(savedPortalUser.account) : null,
+  )
+  const csrfToken = ref<string | null>(
+    savedPortalUser ? mintMockCsrf(savedPortalUser.account) : null,
   )
   const adminUser = ref<AuthUser | null>(admin?.user || null)
   const adminToken = ref<string | null>(admin?.accessToken || null)
@@ -69,7 +82,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdminLoggedIn = computed(() => Boolean(adminUser.value && adminToken.value))
 
   function persistPortalUser() {
-    if (!runtimeConfig.VITE_ENABLE_MOCK) {
+    if (!useMockAccountApi()) {
       writeJson(PORTAL_USER_KEY, null)
       return
     }
@@ -84,21 +97,51 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function applyPortalSession(session: { user: AuthUser; accessToken: string }) {
+  function applyPortalSession(session: AuthSession) {
     user.value = session.user
     accessToken.value = session.accessToken
+    csrfToken.value = session.csrfToken
     persistPortalUser()
+  }
+
+  function clearPortalSession() {
+    user.value = null
+    accessToken.value = null
+    csrfToken.value = null
+    persistPortalUser()
+    persistGuestMergeNote('')
+  }
+
+  function setDisplayName(displayName: string) {
+    if (!user.value) return
+    user.value = { ...user.value, displayName }
+    persistPortalUser()
+  }
+
+  async function enrichDisplayName() {
+    if (!user.value || !accessToken.value) return
+    try {
+      const profile = await getProfile()
+      if (profile.nickname && user.value) {
+        user.value = { ...user.value, displayName: profile.nickname }
+        persistPortalUser()
+      }
+    } catch {
+      // Profile is optional after login; account pages will load it explicitly.
+    }
   }
 
   async function login(payload: LoginRequest) {
     const session = await authApi.login(payload)
     applyPortalSession(session)
+    await enrichDisplayName()
     return session
   }
 
   async function register(payload: RegisterRequest) {
     const session = await authApi.register(payload)
     applyPortalSession(session)
+    await enrichDisplayName()
     return session
   }
 
@@ -113,39 +156,45 @@ export const useAuthStore = defineStore('auth', () => {
         realm: 'portal',
       },
       accessToken: mintPortalToken(normalized),
+      csrfToken: mintMockCsrf(normalized),
     })
   }
 
-  function logout() {
-    user.value = null
-    accessToken.value = null
-    persistPortalUser()
-    persistGuestMergeNote('')
-    void authApi.logout().catch(() => undefined)
+  async function logout() {
+    try {
+      await authApi.logout()
+    } catch {
+      // Best-effort revoke; always clear local session.
+    }
+    clearPortalSession()
   }
 
   async function refreshSession() {
-    if (runtimeConfig.VITE_ENABLE_MOCK) {
+    if (useMockAccountApi()) {
       if (!user.value) throw new Error('AUTH_SESSION_EXPIRED')
       accessToken.value = mintPortalToken(user.value.account)
+      csrfToken.value = mintMockCsrf(user.value.account)
       return
     }
     const session = await authApi.refreshSession()
     applyPortalSession(session)
+    await enrichDisplayName()
   }
 
   async function restoreSession() {
-    if (runtimeConfig.VITE_ENABLE_MOCK) {
-      if (user.value) accessToken.value = mintPortalToken(user.value.account)
+    if (useMockAccountApi()) {
+      if (user.value) {
+        accessToken.value = mintPortalToken(user.value.account)
+        csrfToken.value = mintMockCsrf(user.value.account)
+      }
       return
     }
     try {
       const session = await authApi.refreshSession()
       applyPortalSession(session)
+      await enrichDisplayName()
     } catch {
-      user.value = null
-      accessToken.value = null
-      persistPortalUser()
+      clearPortalSession()
     }
   }
 
@@ -186,6 +235,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     user,
     accessToken,
+    csrfToken,
     adminUser,
     adminToken,
     isLoggedIn,
@@ -196,6 +246,7 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     restoreSession,
     refreshSession,
+    setDisplayName,
     loginAdmin,
     logoutAdmin,
     hasAdminRole,

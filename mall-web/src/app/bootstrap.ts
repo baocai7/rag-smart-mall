@@ -8,7 +8,6 @@ import { installErrorHandler } from '@/app/error-handler'
 import { installAuthProvider } from '@/api/http/auth-provider'
 import { installHttpInterceptors } from '@/api/http/interceptors'
 import { useAuthStore } from '@/stores/auth'
-import { readCsrfToken } from '@/utils/csrf'
 import App from '@/App.vue'
 import router from '@/router'
 import '@/assets/styles/base.css'
@@ -26,9 +25,11 @@ export async function bootstrap() {
   const auth = useAuthStore()
   installAuthProvider({
     getAccessToken: () => auth.accessToken ?? undefined,
-    getCsrfToken: () => readCsrfToken(),
+    getCsrfToken: () => auth.csrfToken ?? undefined,
     refresh: () => auth.refreshSession(),
-    clearSession: () => auth.logout(),
+    clearSession: () => {
+      void auth.logout()
+    },
   })
   installHttpInterceptors()
 

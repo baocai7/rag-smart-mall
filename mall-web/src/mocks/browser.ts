@@ -1,4 +1,9 @@
 import { setupWorker } from 'msw/browser'
-import { portalHandlers } from './handlers'
+import { runtimeConfig } from '@/app/runtime-config'
+import { accountHandlers, catalogAndCommerceHandlers } from './handlers'
 
-export const worker = setupWorker(...portalHandlers)
+const handlers = runtimeConfig.VITE_USE_REAL_ACCOUNT_API
+  ? catalogAndCommerceHandlers
+  : [...accountHandlers, ...catalogAndCommerceHandlers]
+
+export const worker = setupWorker(...handlers)

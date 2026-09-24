@@ -1,26 +1,31 @@
 import { http, HttpResponse } from 'msw'
-import type { Address, CreateOrderPayload } from '@/types/commerce'
+import type { CreateAddressInput, CreateOrderPayload, UpdateAddressInput } from '@/types/commerce'
 import type { ProductQuery } from '@/types/catalog'
 import type { AssistantChatRequest } from '@/types/assistant'
 import {
   dbAddCart,
+  dbApplyAfterSale,
   dbCancelOrder,
   dbConfirmReceive,
+  dbCreateAddress,
   dbCreateOrder,
   dbDeleteAddress,
   dbGetCart,
   dbGetOrder,
+  dbGetProfile,
   dbListAddresses,
   dbListOrders,
   dbMergeGuestCart,
   dbMockPay,
   dbPreviewCheckout,
   dbRemoveCartLine,
-  dbSaveAddress,
   dbSelectAll,
+  dbSetDefaultAddress,
   dbShipOrder,
-  dbApplyAfterSale,
+  dbUpdateAddress,
   dbUpdateCartLine,
+  dbUpdateProfile,
+  ensureMockProfile,
 } from '@/mocks/commerce-db'
 import {
   mockBrands,
@@ -32,7 +37,6 @@ import {
 import { buildMockSseBody } from '@/mocks/assistant-stream'
 import { delay } from '@/utils/delay'
 import { fail, ok, portalAccount, portalUserId, requirePortalUser } from '@/mocks/http'
-import type { AuthUser } from '@/types/auth'
 import {
   isValidPhone,
   isValidUsername,
@@ -45,6 +49,10 @@ const prefix = '/api/v1'
 
 function asCommerceError(caught: unknown) {
   const message = caught instanceof Error ? caught.message : '操作失败'
+  const status = (caught as { status?: number }).status
+  const code = (caught as { code?: string }).code
+  if (status === 409 || code === 'CONFLICT') return fail(409, 'ERR-006', message)
+  if (status === 422 || code === 'VALIDATION') return fail(422, 'VALIDATION', message)
   if (/不存在/.test(message)) return fail(404, 'NOT_FOUND', message)
   if (/不可|仅已/.test(message)) return fail(409, 'CONFLICT', message)
   return fail(400, 'BAD_REQUEST', message)
@@ -90,23 +98,32 @@ function productQuery(url: URL): ProductQuery {
   }
 }
 
-function mockUser(account: string, displayName?: string): AuthUser {
+function sessionDto(account: string) {
   const normalized = account.trim().toLowerCase() || 'guest'
+  const userId = `u-${normalized}`
+  ensureMockProfile(userId, normalized, findRegistered(normalized)?.phone)
   return {
-    id: `u-${normalized}`,
-    account: normalized,
-    displayName: displayName || account,
-    roles: ['CONSUMER'],
-    realm: 'portal',
+    user: {
+      id: userId,
+      username: normalized,
+      roles: ['CUSTOMER'],
+      permissions: [] as string[],
+    },
+    accessToken: `mock-portal-token-${normalized}`,
+    tokenType: 'Bearer',
+    expiresIn: 900,
+    csrfToken: `mock-csrf-${normalized}`,
   }
 }
 
-function sessionOf(account: string, displayName?: string) {
-  const user = mockUser(account, displayName)
-  return { user, accessToken: `mock-portal-token-${user.account}` }
+function meDto(account: string) {
+  return {
+    ...sessionDto(account).user,
+    permissions: ['catalog:read'],
+  }
 }
 
-export const portalHandlers = [
+export const accountHandlers = [
   http.post(`${prefix}/auth/login`, async ({ request }) => {
     const body = (await request.json()) as { account?: string; password?: string }
     const account = normalizeLoginAccount(body.account || '')
@@ -119,13 +136,13 @@ export const portalHandlers = [
       return fail(422, 'VALIDATION', '密码至少 6 位', { password: '密码至少 6 位' })
     }
     if (body.password === 'wrong') {
-      return fail(401, 'AUTH_INVALID', '账号或密码错误，连续失败 5 次将锁定 10 分钟')
+      return fail(401, 'ERR-004', 'Account or password is incorrect.')
     }
     const existing = findRegistered(account)
     if (existing && existing.password !== body.password && existing.password !== 'pass1234') {
-      return fail(401, 'AUTH_INVALID', '账号或密码错误，连续失败 5 次将锁定 10 分钟')
+      return fail(401, 'ERR-004', 'Account or password is incorrect.')
     }
-    return ok(sessionOf(existing?.username || account, existing?.username || account))
+    return ok(sessionDto(existing?.username || account))
   }),
   http.post(`${prefix}/auth/register`, async ({ request }) => {
     const body = (await request.json()) as {
@@ -153,26 +170,99 @@ export const portalHandlers = [
       return fail(422, 'VALIDATION', '请修正表单后重试', fieldErrors)
     }
     if (username === 'taken' || registeredAccounts.has(username)) {
-      return fail(409, 'USERNAME_TAKEN', '用户名已被注册', { username: '用户名已被注册' })
+      return fail(409, 'ERR-006', '用户名或手机号已被注册')
     }
     if (phone === '13800000000' || [...registeredAccounts.values()].some((item) => item.phone === phone)) {
-      return fail(409, 'PHONE_TAKEN', '手机号已被注册', { phone: '手机号已被注册' })
+      return fail(409, 'ERR-006', '用户名或手机号已被注册')
     }
     registeredAccounts.set(username, { username, phone, password: body.password || '' })
-    return ok(sessionOf(username, username), 201)
+    ensureMockProfile(`u-${username}`, username, phone)
+    return ok(sessionDto(username), 201)
   }),
   http.post(`${prefix}/auth/refresh`, async ({ request }) => {
     const account = portalAccount(request)
-    if (!account) return fail(401, 'AUTH_SESSION_EXPIRED', '登录已过期，请重新登录')
-    return ok(sessionOf(account))
+    if (!account) {
+      const csrf = request.headers.get('X-CSRF-Token') || ''
+      const match = /^mock-csrf-(.+)$/.exec(csrf)
+      if (match?.[1]) return ok(sessionDto(match[1]))
+      return fail(401, 'ERR-004', '登录已过期，请重新登录')
+    }
+    return ok(sessionDto(account))
   }),
   http.get(`${prefix}/auth/me`, ({ request }) => {
     const account = portalAccount(request)
-    if (!account) return fail(401, 'AUTH_REQUIRED', '请先登录')
-    return ok(mockUser(account))
+    if (!account) return fail(401, 'ERR-004', '请先登录')
+    return ok(meDto(account))
   }),
   http.post(`${prefix}/auth/logout`, () => ok(null)),
 
+  http.get(`${prefix}/users/me`, async ({ request }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    const account = portalAccount(request) || 'guest'
+    return ok(await dbGetProfile(auth.userId, account))
+  }),
+  http.patch(`${prefix}/users/me`, async ({ request }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    const account = portalAccount(request) || 'guest'
+    const body = (await request.json()) as { nickname?: string; version?: number }
+    try {
+      return ok(
+        await dbUpdateProfile(auth.userId, account, body.nickname || '', Number(body.version)),
+      )
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+
+  http.get(`${prefix}/users/me/addresses`, async ({ request }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    return ok(await dbListAddresses(auth.userId))
+  }),
+  http.post(`${prefix}/users/me/addresses`, async ({ request }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    const input = (await request.json()) as CreateAddressInput
+    try {
+      return ok(await dbCreateAddress(auth.userId, input), 201)
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+  http.patch(`${prefix}/users/me/addresses/:id/default`, async ({ request, params }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    try {
+      return ok(await dbSetDefaultAddress(auth.userId, String(params.id)))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+  http.patch(`${prefix}/users/me/addresses/:id`, async ({ request, params }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    const input = (await request.json()) as UpdateAddressInput
+    try {
+      return ok(await dbUpdateAddress(auth.userId, String(params.id), input))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+  http.delete(`${prefix}/users/me/addresses/:id`, async ({ request, params }) => {
+    const auth = requirePortalUser(request)
+    if (!auth.ok) return auth.response
+    try {
+      await dbDeleteAddress(auth.userId, String(params.id))
+      return new HttpResponse(null, { status: 204 })
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
+  }),
+]
+
+export const catalogAndCommerceHandlers = [
   http.get(`${prefix}/categories`, async () => ok(await mockCategoryTree())),
   http.get(`${prefix}/brands`, async () => ok(await mockBrands())),
   http.get(`${prefix}/search`, async ({ request }) => {
@@ -204,29 +294,6 @@ export const portalHandlers = [
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
     return ok(await dbMergeGuestCart(auth.userId))
-  }),
-
-  http.get(`${prefix}/addresses`, async ({ request }) => {
-    const auth = requirePortalUser(request)
-    if (!auth.ok) return auth.response
-    return ok(await dbListAddresses(auth.userId))
-  }),
-  http.post(`${prefix}/addresses`, async ({ request }) => {
-    const auth = requirePortalUser(request)
-    if (!auth.ok) return auth.response
-    const input = (await request.json()) as Omit<Address, 'id'> & { id?: string }
-    return ok(await dbSaveAddress(auth.userId, input), 201)
-  }),
-  http.put(`${prefix}/addresses/:id`, async ({ request, params }) => {
-    const auth = requirePortalUser(request)
-    if (!auth.ok) return auth.response
-    const input = (await request.json()) as Omit<Address, 'id'> & { id?: string }
-    return ok(await dbSaveAddress(auth.userId, { ...input, id: String(params.id) }))
-  }),
-  http.delete(`${prefix}/addresses/:id`, async ({ request, params }) => {
-    const auth = requirePortalUser(request)
-    if (!auth.ok) return auth.response
-    return ok(await dbDeleteAddress(auth.userId, String(params.id)))
   }),
 
   http.post(`${prefix}/orders/preview`, async ({ request }) => {
@@ -343,3 +410,6 @@ export const portalHandlers = [
     })
   }),
 ]
+
+/** Full MSW handler set when account APIs also stay mocked. */
+export const portalHandlers = [...accountHandlers, ...catalogAndCommerceHandlers]

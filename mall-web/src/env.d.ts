@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_SSE_FIRST_EVENT_TIMEOUT_MS: string
   readonly VITE_SSE_HEARTBEAT_TIMEOUT_MS: string
   readonly VITE_ENABLE_MOCK: 'true' | 'false'
+  /** When true with MSW on, auth / users/me / addresses bypass MSW to the Vite proxy. */
+  readonly VITE_USE_REAL_ACCOUNT_API?: 'true' | 'false'
   readonly VITE_ENABLE_DEVTOOLS: 'true' | 'false'
   readonly VITE_RELEASE: string
 }

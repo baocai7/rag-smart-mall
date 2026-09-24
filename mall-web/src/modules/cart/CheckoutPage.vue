@@ -9,11 +9,11 @@ import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
-import type { Address, CheckoutPreview } from '@/types/commerce'
-import { maskPhone } from '@/utils/account'
+import type { CheckoutPreview, UserAddress } from '@/types/commerce'
 import { takeBuyNowSku } from '@/utils/buy-now'
 import { createIdempotencyKey } from '@/utils/idempotency'
 import { formatYuan } from '@/utils/money'
+import { formatRegionLabel } from '@/utils/regions'
 import addressEmptyIllustration from '@/assets/illustrations/ill-address-empty.svg'
 import checkoutExpiredIllustration from '@/assets/illustrations/ill-checkout-expired.svg'
 
@@ -23,7 +23,7 @@ const cart = useCartStore()
 
 const loading = ref(true)
 const submitting = ref(false)
-const addresses = ref<Address[]>([])
+const addresses = ref<UserAddress[]>([])
 const addressId = ref('')
 const remark = ref('')
 const preview = ref<CheckoutPreview | null>(null)
@@ -167,10 +167,10 @@ onMounted(() => {
               >
                 <input v-model="addressId" type="radio" name="checkout-address" :value="addr.id" />
                 <div class="checkout-addr__row">
-                  <strong>{{ addr.receiver }} {{ maskPhone(addr.phone) }}</strong>
+                  <strong>{{ addr.receiverMasked }} {{ addr.phoneMasked }}</strong>
                   <span v-if="addr.isDefault" class="tag tag--green">默认</span>
                 </div>
-                <p>{{ addr.province }} {{ addr.city }} {{ addr.district }} {{ addr.detail }}</p>
+                <p>{{ formatRegionLabel(addr) }} {{ addr.detailMasked }}</p>
               </label>
             </div>
             <RouterLink v-if="addresses.length" class="btn btn--text btn--sm checkout-new-addr" to="/account/addresses">
@@ -226,7 +226,7 @@ onMounted(() => {
             提交后请在 30 分钟内完成支付，超时订单自动取消并释放库存。本订单提交具备幂等保护，重复点击不会生成重复订单。
           </p>
           <p v-if="selectedAddress" class="checkout-summary__ship">
-            收货：{{ selectedAddress.receiver }} {{ maskPhone(selectedAddress.phone) }}
+            收货：{{ selectedAddress.receiverMasked }} {{ selectedAddress.phoneMasked }}
           </p>
           <button
             class="btn btn--cta btn--lg checkout-submit"

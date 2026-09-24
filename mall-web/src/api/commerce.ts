@@ -2,12 +2,13 @@ import * as accountDomain from '@/api/domains/account/account.api'
 import * as cartDomain from '@/api/domains/cart/cart.api'
 import * as orderDomain from '@/api/domains/order/order.api'
 import type {
-  Address,
   CartLine,
   CheckoutPreview,
+  CreateAddressInput,
   CreateOrderPayload,
   Order,
   OrderStatus,
+  UserAddress,
 } from '@/types/commerce'
 
 export function cartUserId(authUserId: string | undefined | null) {
@@ -32,8 +33,10 @@ export const cartApi = {
 
 export const addressApi = {
   list: (_userId: string) => accountDomain.listAddresses(),
-  save: (_userId: string, input: Omit<Address, 'id'> & { id?: string }) =>
-    accountDomain.saveAddress(input),
+  create: (_userId: string, input: CreateAddressInput) => accountDomain.createAddress(input),
+  update: (_userId: string, id: string, input: Omit<CreateAddressInput, 'isDefault'>) =>
+    accountDomain.updateAddress(id, input),
+  setDefault: (_userId: string, id: string) => accountDomain.setDefaultAddress(id),
   remove: (_userId: string, id: string) => accountDomain.removeAddress(id),
 }
 
@@ -49,4 +52,4 @@ export const orderApi = {
   get: (_userId: string, orderId: string) => orderDomain.getOrder(orderId),
 }
 
-export type { CartLine, Address, CheckoutPreview, Order, OrderStatus }
+export type { CartLine, CheckoutPreview, Order, OrderStatus, UserAddress }

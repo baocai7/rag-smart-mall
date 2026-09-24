@@ -70,7 +70,13 @@ npm run dev
 
 浏览器打开终端给出的地址（默认 `http://127.0.0.1:5173/`，端口占用时会递增）。
 
-开发默认 `VITE_ENABLE_MOCK=true`。后端目前只放行 Actuator，没有 C 端业务 Controller，不要为了「联调」关掉 Mock 后指望商品接口可用。
+开发默认 `VITE_ENABLE_MOCK=true`（目录/购物车/订单仍走 MSW）。认证、本人资料与收货地址已对齐真实契约；接真实账户 API 时**不要**全局关 Mock，在 `.env.local` 写：
+
+```dotenv
+VITE_ENABLE_MOCK=true
+VITE_USE_REAL_ACCOUNT_API=true
+DEV_PROXY_TARGET=http://127.0.0.1:8080
+```
 
 接到正在运行的后端：
 
@@ -78,7 +84,7 @@ npm run dev
 npm run check:backend
 ```
 
-需要 Docker Desktop + `backend` 的 Compose + `smart-mall-app`（profile `dev`）监听 `8080`。2026-09-20 本机已实测该健康检查为 `UP`，Vite 代理 `/actuator/health` 同步返回 `UP`。详情见仓库 `docs/05-评审与报告/前端操作指南.md`。
+需要 Docker Desktop + `backend` 的 Compose + `smart-mall-app`（profile `dev`）监听 `8080`。详情见仓库 `docs/05-评审与报告/前端操作指南.md` 与 `今日完成报告-2026-09-24-C端-Day15C.md`。
 
 ## 质量门禁
 
@@ -90,4 +96,4 @@ npm run check
 
 ## 下一步
 
-按 `mall-ui-prototype` 对照打磨剩余视觉/交互细节；OpenAPI 冻结后关 MSW、接真实 `/api/v1`。B 端不在本工程演进，见 `admin-web/`。
+商品/购物车/订单后端开放后逐步扩大真实旁路；B 端见 `admin-web/`。

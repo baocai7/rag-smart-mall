@@ -8,7 +8,15 @@ import type {
   OrderStatus,
 } from './order.types'
 
-export { listAddresses, removeAddress, saveAddress } from '@/api/domains/account/account.api'
+export {
+  listAddresses,
+  removeAddress,
+  createAddress,
+  updateAddress,
+  setDefaultAddress,
+  saveAddress,
+} from '@/api/domains/account/account.api'
+
 
 export function previewCheckout() {
   return httpClient.post<CheckoutPreview, CheckoutPreview>('/orders/preview')

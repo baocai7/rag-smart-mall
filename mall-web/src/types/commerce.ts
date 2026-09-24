@@ -16,15 +16,44 @@ export type CartLine = {
   stockHint?: number
 }
 
-export type Address = {
+/** List/read model from GET /users/me/addresses (masked). */
+export type UserAddress = {
   id: string
+  receiverMasked: string
+  phoneMasked: string
+  provinceCode: string
+  cityCode: string
+  districtCode: string
+  detailMasked: string
+  addressLabel: string | null
+  isDefault: boolean
+}
+
+/** @deprecated Prefer UserAddress; kept as alias during Day 15C migration. */
+export type Address = UserAddress
+
+/** Plaintext write model for create/update (never submit masked list fields). */
+export type CreateAddressInput = {
+  receiver: string
+  phone: string
+  provinceCode: string
+  cityCode: string
+  districtCode: string
+  detail: string
+  addressLabel?: string
+  isDefault?: boolean
+}
+
+export type UpdateAddressInput = Omit<CreateAddressInput, 'isDefault'>
+
+/** Order-time address snapshot (plaintext demo / historical). */
+export type AddressSnapshot = {
   receiver: string
   phone: string
   province: string
   city: string
   district: string
   detail: string
-  isDefault: boolean
 }
 
 export type OrderStatus =
@@ -73,7 +102,7 @@ export type Order = {
   goodsAmount: string
   freightAmount: string
   payAmount: string
-  addressSnapshot: Omit<Address, 'id' | 'isDefault'>
+  addressSnapshot: AddressSnapshot
   items: OrderItem[]
   timeline: TimelineEvent[]
   shipment?: ShipmentInfo

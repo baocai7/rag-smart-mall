@@ -6,11 +6,12 @@ import { listAddresses } from '@/api/domains/account/account.api'
 import { listOrders } from '@/api/domains/order/order.api'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
-import { greetingByHour, maskPhone } from '@/utils/account'
+import { greetingByHour } from '@/utils/account'
 import { listAssistantSessions } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
 import { orderStateHint, orderStateLabel } from '@/utils/order'
 import { isGuideMemoryEnabled, readPrivacyPrefs } from '@/utils/privacy'
+import { formatRegionLabel } from '@/utils/regions'
 import type { Order } from '@/types/commerce'
 
 const auth = useAuthStore()
@@ -218,8 +219,8 @@ onUnmounted(() => {
     </div>
     <div v-if="defaultAddress" class="address-summary">
       <div>
-        <strong>{{ defaultAddress.receiver }}&nbsp;&nbsp;{{ maskPhone(defaultAddress.phone) }}</strong>
-        <p>{{ defaultAddress.province }} {{ defaultAddress.city }} {{ defaultAddress.district }} {{ defaultAddress.detail }}</p>
+        <strong>{{ defaultAddress.receiverMasked }}&nbsp;&nbsp;{{ defaultAddress.phoneMasked }}</strong>
+        <p>{{ formatRegionLabel(defaultAddress) }} {{ defaultAddress.detailMasked }}</p>
       </div>
       <span class="tag tag--green">默认</span>
     </div>

@@ -11,18 +11,22 @@ function requestId(): string {
 
 function attachAuth(config: InternalAxiosRequestConfig) {
   const mode = config.authMode ?? 'optional'
-  if (mode === 'none') return
-
   const auth = getAuthProvider()
-  const token = auth.getAccessToken()
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+  const method = (config.method || 'get').toLowerCase()
+
+  if (mode !== 'none') {
+    const token = auth.getAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
   }
 
-  const csrf = auth.getCsrfToken()
-  if (csrf && config.method && config.method.toLowerCase() !== 'get') {
-    config.headers['X-CSRF-Token'] = csrf
-    config.headers['X-XSRF-TOKEN'] = csrf
+  // CSRF is independent of Bearer: logout/refresh rely on cookies + double-submit.
+  if (method !== 'get' && method !== 'head') {
+    const csrf = auth.getCsrfToken()
+    if (csrf) {
+      config.headers['X-CSRF-Token'] = csrf
+    }
   }
 }
 

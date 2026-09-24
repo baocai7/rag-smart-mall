@@ -11,6 +11,10 @@ const EnvSchema = z.object({
   VITE_ENABLE_MOCK: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true'),
+  VITE_USE_REAL_ACCOUNT_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   VITE_ENABLE_DEVTOOLS: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true'),

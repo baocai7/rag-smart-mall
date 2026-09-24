@@ -1,20 +1,46 @@
 import { demoProductDetails } from '@/mocks/demo-data'
 import type {
-  Address,
+  AddressSnapshot,
   CartLine,
   CheckoutPreview,
+  CreateAddressInput,
   CreateOrderPayload,
   Order,
   OrderItem,
   OrderStatus,
+  UpdateAddressInput,
+  UserAddress,
 } from '@/types/commerce'
+import { DEMO_REGIONS } from '@/utils/regions'
 import { delay } from '@/api/http'
 
 const CART_KEY = 'zg_cart_v1'
 const GUEST_CART_KEY = 'zg_guest_cart_v1'
-const ADDR_KEY = 'zg_addr_v1'
+const ADDR_KEY = 'zg_addr_v2'
+const PROFILE_KEY = 'zg_profile_v1'
 const ORDER_KEY = 'zg_orders_v1'
 const PREVIEW_KEY = 'zg_preview_v1'
+
+type StoredAddress = {
+  id: string
+  receiver: string
+  phone: string
+  provinceCode: string
+  cityCode: string
+  districtCode: string
+  detail: string
+  addressLabel: string | null
+  isDefault: boolean
+}
+
+type StoredProfile = {
+  id: string
+  username: string
+  nickname: string
+  mobileMasked: string
+  status: string
+  version: number
+}
 
 type PreviewRecord = CheckoutPreview & {
   userId: string
@@ -52,25 +78,126 @@ function addrKey(userId: string) {
   return `${ADDR_KEY}:${userId}`
 }
 
-function ensureSeedAddresses(userId: string): Address[] {
+function profileKey(userId: string) {
+  return `${PROFILE_KEY}:${userId}`
+}
+
+function maskReceiver(name: string) {
+  const trimmed = name.trim()
+  if (!trimmed) return '*'
+  if (trimmed.length === 1) return `${trimmed}*`
+  return `${trimmed[0]}${'*'.repeat(trimmed.length - 1)}`
+}
+
+function maskPhoneNumber(phone: string) {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length !== 11) return '***'
+  return `${digits.slice(0, 3)}****${digits.slice(7)}`
+}
+
+function maskDetail(detail: string) {
+  const trimmed = detail.trim()
+  if (trimmed.length <= 3) return '***'
+  const keep = Math.min(4, trimmed.length)
+  return `${trimmed.slice(0, keep)}***`
+}
+
+function toAddressView(addr: StoredAddress): UserAddress {
+  return {
+    id: addr.id,
+    receiverMasked: maskReceiver(addr.receiver),
+    phoneMasked: maskPhoneNumber(addr.phone),
+    provinceCode: addr.provinceCode,
+    cityCode: addr.cityCode,
+    districtCode: addr.districtCode,
+    detailMasked: maskDetail(addr.detail),
+    addressLabel: addr.addressLabel,
+    isDefault: addr.isDefault,
+  }
+}
+
+function toSnapshot(addr: StoredAddress): AddressSnapshot {
+  const region = DEMO_REGIONS.find(
+    (item) =>
+      item.provinceCode === addr.provinceCode &&
+      item.cityCode === addr.cityCode &&
+      item.districtCode === addr.districtCode,
+  )
+  const [province = addr.provinceCode, city = addr.cityCode, district = addr.districtCode] = (
+    region?.label || ''
+  ).split(/\s+/)
+  return {
+    receiver: addr.receiver,
+    phone: addr.phone,
+    province,
+    city,
+    district,
+    detail: addr.detail,
+  }
+}
+
+function ensureSeedAddresses(userId: string): StoredAddress[] {
   const key = addrKey(userId)
-  let list = read<Address[]>(key, [])
+  let list = read<StoredAddress[]>(key, [])
   if (!list.length) {
+    const seed = DEMO_REGIONS[2]
     list = [
       {
         id: uid('addr'),
         receiver: '张同学',
         phone: '13800138000',
-        province: '上海市',
-        city: '上海市',
-        district: '浦东新区',
+        provinceCode: seed.provinceCode,
+        cityCode: seed.cityCode,
+        districtCode: seed.districtCode,
         detail: '张江路 88 号 智购演示园区 A座',
+        addressLabel: '公司',
         isDefault: true,
       },
     ]
     write(key, list)
   }
   return list
+}
+
+export function ensureMockProfile(userId: string, username: string, phone?: string): StoredProfile {
+  const key = profileKey(userId)
+  const existing = read<StoredProfile | null>(key, null)
+  if (existing) return existing
+  const digits = (phone || '').replace(/\D/g, '')
+  const profile: StoredProfile = {
+    id: userId,
+    username,
+    nickname: username,
+    mobileMasked: digits.length === 11 ? maskPhoneNumber(digits) : '未绑定',
+    status: 'ACTIVE',
+    version: 1,
+  }
+  write(key, profile)
+  return profile
+}
+
+export async function dbGetProfile(userId: string, username: string) {
+  await delay(80)
+  return ensureMockProfile(userId, username)
+}
+
+export async function dbUpdateProfile(userId: string, username: string, nickname: string, version: number) {
+  await delay(120)
+  const current = ensureMockProfile(userId, username)
+  if (current.version !== version) {
+    throw Object.assign(new Error('资料版本冲突'), { code: 'CONFLICT', status: 409 })
+  }
+  const trimmed = nickname.trim()
+  if (!trimmed || trimmed.length > 64) {
+    throw Object.assign(new Error('昵称需为 1–64 个字符'), { code: 'VALIDATION', status: 422 })
+  }
+  const next: StoredProfile = {
+    ...current,
+    nickname: trimmed,
+    version: current.version + 1,
+  }
+  write(profileKey(userId), next)
+  return next
 }
 
 function revalidateLine(line: CartLine): CartLine {
@@ -217,31 +344,60 @@ export async function dbMergeGuestCart(userId: string) {
 
 export async function dbListAddresses(userId: string) {
   await delay(120)
-  return ensureSeedAddresses(userId)
+  return ensureSeedAddresses(userId).map(toAddressView)
 }
 
-export async function dbSaveAddress(userId: string, input: Omit<Address, 'id'> & { id?: string }) {
+export async function dbCreateAddress(userId: string, input: CreateAddressInput) {
   await delay(160)
   const list = ensureSeedAddresses(userId)
-  if (input.isDefault) list.forEach((a) => (a.isDefault = false))
-  if (input.id) {
-    const idx = list.findIndex((a) => a.id === input.id)
-    if (idx >= 0) list[idx] = { ...list[idx], ...input, id: input.id }
-  } else {
-    list.push({
-      id: uid('addr'),
-      receiver: input.receiver,
-      phone: input.phone,
-      province: input.province,
-      city: input.city,
-      district: input.district,
-      detail: input.detail,
-      isDefault: input.isDefault,
-    })
+  const makeDefault = input.isDefault === true || list.length === 0
+  if (makeDefault) list.forEach((a) => (a.isDefault = false))
+  const created: StoredAddress = {
+    id: uid('addr'),
+    receiver: input.receiver.trim(),
+    phone: input.phone.trim(),
+    provinceCode: input.provinceCode.trim(),
+    cityCode: input.cityCode.trim(),
+    districtCode: input.districtCode.trim(),
+    detail: input.detail.trim(),
+    addressLabel: input.addressLabel?.trim() || null,
+    isDefault: makeDefault,
   }
-  if (!list.some((a) => a.isDefault) && list[0]) list[0].isDefault = true
+  list.push(created)
   write(addrKey(userId), list)
-  return list
+  return toAddressView(created)
+}
+
+export async function dbUpdateAddress(userId: string, addressId: string, input: UpdateAddressInput) {
+  await delay(160)
+  const list = ensureSeedAddresses(userId)
+  const idx = list.findIndex((a) => a.id === addressId)
+  if (idx < 0) throw new Error('地址不存在')
+  const existing = list[idx]
+  list[idx] = {
+    ...existing,
+    receiver: input.receiver.trim(),
+    phone: input.phone.trim(),
+    provinceCode: input.provinceCode.trim(),
+    cityCode: input.cityCode.trim(),
+    districtCode: input.districtCode.trim(),
+    detail: input.detail.trim(),
+    addressLabel: input.addressLabel?.trim() || null,
+  }
+  write(addrKey(userId), list)
+  return toAddressView(list[idx])
+}
+
+export async function dbSetDefaultAddress(userId: string, addressId: string) {
+  await delay(100)
+  const list = ensureSeedAddresses(userId)
+  const target = list.find((a) => a.id === addressId)
+  if (!target) throw new Error('地址不存在')
+  list.forEach((a) => {
+    a.isDefault = a.id === addressId
+  })
+  write(addrKey(userId), list)
+  return toAddressView(target)
 }
 
 export async function dbDeleteAddress(userId: string, id: string) {
@@ -249,7 +405,16 @@ export async function dbDeleteAddress(userId: string, id: string) {
   let list = ensureSeedAddresses(userId).filter((a) => a.id !== id)
   if (list.length && !list.some((a) => a.isDefault)) list[0].isDefault = true
   write(addrKey(userId), list)
-  return list
+}
+
+/** @deprecated */
+export async function dbSaveAddress(userId: string, input: CreateAddressInput & { id?: string }) {
+  if (input.id) {
+    await dbUpdateAddress(userId, input.id, input)
+  } else {
+    await dbCreateAddress(userId, input)
+  }
+  return dbListAddresses(userId)
 }
 
 function lineToOrderItem(line: CartLine): OrderItem {
@@ -347,14 +512,7 @@ export async function dbCreateOrder(userId: string, payload: CreateOrderPayload)
     goodsAmount: preview.goodsAmount,
     freightAmount: preview.freightAmount,
     payAmount: preview.payAmount,
-    addressSnapshot: {
-      receiver: address.receiver,
-      phone: address.phone,
-      province: address.province,
-      city: address.city,
-      district: address.district,
-      detail: address.detail,
-    },
+    addressSnapshot: toSnapshot(address),
     items: preview.items,
     timeline: [
       { status: 'PENDING_PAYMENT', label: '订单已创建，待支付', at: now, actor: 'system' },

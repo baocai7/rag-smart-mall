@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { ApiError } from '@/api/http/error'
+import { getProfile, updateProfile } from '@/api/domains/account/account.api'
 import { notify } from '@/app/notify'
+import { useAsyncTask } from '@/composables/useAsyncTask'
+import { useFormSubmit } from '@/composables/useFormSubmit'
 import { useAuthStore } from '@/stores/auth'
-import { isValidPhone, maskPhone } from '@/utils/account'
 import { clearGuideSessions } from '@/utils/assistant-sessions'
 import { readPrivacyPrefs, writePrivacyPrefs } from '@/utils/privacy'
 
@@ -11,10 +14,17 @@ const auth = useAuthStore()
 const route = useRoute()
 const prefs = reactive(readPrivacyPrefs(auth.user?.id))
 
-const phoneLabel = computed(() => {
-  const account = auth.user?.account || ''
-  return isValidPhone(account) ? maskPhone(account) : account || '未绑定'
-})
+const {
+  data: profile,
+  state: profileState,
+  error: profileError,
+  execute: loadProfile,
+  cancel: cancelProfile,
+} = useAsyncTask((signal) => getProfile(signal))
+
+const editingNickname = ref(false)
+const nicknameDraft = ref('')
+const { submitting, formError, submit, resetErrors } = useFormSubmit()
 
 const consentNote = computed(() =>
   prefs.rememberGuide
@@ -37,12 +47,9 @@ watch(
   },
 )
 
-const displayName = computed(() => auth.user?.displayName || '未设置')
-const accountLabel = computed(() => {
-  const account = auth.user?.account || ''
-  if (!account) return '未绑定'
-  return isValidPhone(account) ? maskPhone(account) : account
-})
+const displayName = computed(() => profile.value?.nickname || auth.user?.displayName || '未设置')
+const accountLabel = computed(() => profile.value?.username || auth.user?.account || '未绑定')
+const phoneLabel = computed(() => profile.value?.mobileMasked || '未绑定')
 
 watch(
   () => String(route.query.section || 'security'),
@@ -71,6 +78,50 @@ function clearLocalGuide() {
   clearGuideSessions(auth.user?.id)
   notify.success('已清除本机导购会话记录，不影响订单数据')
 }
+
+function startEditNickname() {
+  nicknameDraft.value = profile.value?.nickname || ''
+  resetErrors()
+  editingNickname.value = true
+}
+
+function cancelEditNickname() {
+  editingNickname.value = false
+  resetErrors()
+}
+
+async function saveNickname() {
+  const current = profile.value
+  if (!current) return
+  const nickname = nicknameDraft.value.trim()
+  if (!nickname || nickname.length > 64) {
+    formError.value = '昵称需为 1–64 个字符'
+    return
+  }
+  try {
+    await submit(async () => {
+      const next = await updateProfile({ nickname, version: current.version })
+      profile.value = next
+      auth.setDisplayName(next.nickname)
+      editingNickname.value = false
+      notify.success('昵称已更新')
+    })
+  } catch (caught) {
+    const error = caught instanceof ApiError ? caught : null
+    if (error?.status === 409) {
+      formError.value = '资料已被其他操作更新，请刷新后重试'
+      await loadProfile()
+    }
+  }
+}
+
+onMounted(() => {
+  void loadProfile()
+})
+
+onUnmounted(() => {
+  cancelProfile()
+})
 </script>
 
 <template>
@@ -85,23 +136,51 @@ function clearLocalGuide() {
 
     <section id="privacy-profile" class="setting-group">
       <div class="setting-group__head">个人资料</div>
-      <div class="setting-row">
-        <div class="setting-row__copy">
-          <strong>昵称</strong>
-          <p>{{ displayName }}</p>
-        </div>
-        <span class="caption setting-row__action">展示用</span>
-      </div>
-      <div class="setting-row">
-        <div class="setting-row__copy">
-          <strong>登录账号</strong>
-          <p>{{ accountLabel }}</p>
-        </div>
-        <span class="caption setting-row__action">不可改</span>
-      </div>
-      <p class="account-note" style="margin: 0; padding: 0 4px 4px">
-        <span>用户名 / 手机号注册后不可改（演示）。改绑与资料编辑接口规划中。</span>
+      <p v-if="profileState === 'loading'" class="caption" style="padding: 8px 4px">正在加载资料…</p>
+      <p v-else-if="profileError" class="caption" style="padding: 8px 4px; color: var(--color-danger, #c00)">
+        {{ profileError.message || '资料加载失败' }}
+        <button class="setting-link" type="button" @click="loadProfile">重试</button>
       </p>
+      <template v-else>
+        <div class="setting-row">
+          <div class="setting-row__copy">
+            <strong>昵称</strong>
+            <p v-if="!editingNickname">{{ displayName }}</p>
+            <div v-else class="field" style="margin: 8px 0 0">
+              <input
+                v-model="nicknameDraft"
+                maxlength="64"
+                aria-label="昵称"
+                placeholder="1–64 个字符"
+              />
+              <p v-if="formError" class="error-msg">{{ formError }}</p>
+            </div>
+          </div>
+          <div class="setting-row__action" style="display: flex; gap: 8px; align-items: center">
+            <template v-if="!editingNickname">
+              <button class="setting-link" type="button" @click="startEditNickname">修改</button>
+            </template>
+            <template v-else>
+              <button class="setting-link" type="button" :disabled="submitting" @click="saveNickname">
+                {{ submitting ? '保存中…' : '保存' }}
+              </button>
+              <button class="setting-link" type="button" :disabled="submitting" @click="cancelEditNickname">
+                取消
+              </button>
+            </template>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__copy">
+            <strong>登录账号</strong>
+            <p>{{ accountLabel }}</p>
+          </div>
+          <span class="caption setting-row__action">不可改</span>
+        </div>
+        <p class="account-note" style="margin: 0; padding: 0 4px 4px">
+          <span>用户名 / 手机号注册后不可改。昵称支持本人修改（乐观锁）。</span>
+        </p>
+      </template>
     </section>
 
     <section id="privacy-security" class="setting-group">
