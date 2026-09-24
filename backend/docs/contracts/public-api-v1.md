@@ -383,7 +383,49 @@
 - `version` 是后续修改接口的乐观锁版本，前端不得自行递增；
 - 按 `sort_order`、`name`、`category_code`、`id` 稳定排序；
 - ID 使用字符串，`parentId` 对根分类为 `null`；
-- 当前切片只有读取能力，不代表新增、修改、启停用或删除接口已经完成。
+
+### 5.10 后台分类新增与修改
+
+以下写接口要求 Bearer JWT 和 catalog:manage 权限。写接口不允许客户端直接设置
+status，新分类默认 DISABLED，启停用留给后续状态切片。
+
+#### 创建
+
+POST /api/v1/admin/categories 成功返回 201，并通过 Location 返回新资源地址。
+
+    {
+      "code": "DIGITAL",
+      "name": "数码",
+      "parentId": null,
+      "sort": 10
+    }
+
+- code trim 后转大写，必须匹配 [A-Z][A-Z0-9_]{0,63} 且全局唯一；
+- name trim 后长度为 1-128；sort 缺省为 0 且必须为非负整数；
+- parentId 为字符串 ID 或 null；父分类必须存在且未软删除；
+- level 由父分类计算，根为 1，最大为 5；path 由服务端维护；
+- 创建成功的 version 为 0、enabled 为 false。
+
+#### 修改
+
+PATCH /api/v1/admin/categories/{categoryId} 成功返回 200。请求必须携带旧
+version，code 不可修改；name、sort 和 parentId 可选，至少提供一个可修改字段。
+省略 parentId 表示保持原父级，显式传 null 表示移动到根。
+
+    {
+      "name": "智能数码",
+      "parentId": "2100000000000000000",
+      "sort": 20,
+      "version": 3
+    }
+
+- 目标不存在返回 404 / ERR-005；
+- 版本不匹配或唯一编码冲突返回 409 / ERR-006；
+- 父级不存在返回 404 / ERR-005；自身或后代不能成为父级，层级超过 5 返回
+  422 / ERR-007；
+- 移动父级时在同一事务内重算所有后代的 level/path，并递增受影响后代的
+  version；失败整体回滚；
+- 业务状态、软删除和商品引用阻断不在本切片开放。
 
 ## 6. SSE 事件契约
 
