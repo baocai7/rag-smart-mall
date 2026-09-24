@@ -77,6 +77,9 @@ public class CategoryWriteService {
         if (parent != null && parent.path().startsWith(currentDescendantPrefix)) {
             throw business("Category cannot be moved below its own descendant.");
         }
+        if ("ENABLED".equals(current.status()) && parent != null) {
+            requireEnabledChain(parent);
+        }
         int level = parent == null ? 1 : parent.level() + 1;
         if (level > MAX_DEPTH) {
             throw business("Category depth cannot exceed 5.");
@@ -104,11 +107,94 @@ public class CategoryWriteService {
         return requireManaged(id);
     }
 
+    @Transactional
+    public ManagedCategory updateStatus(long id, UpdateCategoryStatusCommand command) {
+        CategoryRecord current = requireForUpdate(id);
+        long expectedVersion = requireVersion(command.expectedVersion());
+        if (current.version() != expectedVersion) {
+            throw conflict("Category was changed by another request.");
+        }
+        if (command.enabled()) {
+            requireEnabledAncestors(current);
+            if (!repository.updateStatus(id, "ENABLED", expectedVersion)) {
+                throw conflict("Category was changed by another request.");
+            }
+        } else {
+            String descendantPrefix = current.path() + Long.toUnsignedString(current.id()) + "/";
+            List<CategoryRecord> descendants = repository.findSubtreeForUpdate(descendantPrefix);
+            if (descendants.stream().anyMatch(category -> "ENABLED".equals(category.status()))) {
+                throw business("Disable enabled descendant categories first.");
+            }
+            if (!repository.updateStatus(id, "DISABLED", expectedVersion)) {
+                throw conflict("Category was changed by another request.");
+            }
+        }
+        return requireManaged(id);
+    }
+
+    @Transactional
+    public void delete(long id, long expectedVersion) {
+        CategoryRecord current = requireForUpdate(id);
+        if (current.version() != expectedVersion) {
+            throw conflict("Category was changed by another request.");
+        }
+        if ("ENABLED".equals(current.status())) {
+            throw business("Disable the category before deleting it.");
+        }
+        if (repository.hasActiveChild(id)) {
+            throw business("Category cannot be deleted while it has child categories.");
+        }
+        if (repository.hasActiveProduct(id)) {
+            throw business("Category cannot be deleted while it has product references.");
+        }
+        if (!repository.softDelete(id, expectedVersion)) {
+            throw conflict("Category was changed by another request.");
+        }
+    }
+
     private void validateSubtreeDepth(CategoryRecord current, List<CategoryRecord> subtree, int newLevel) {
         for (CategoryRecord descendant : subtree) {
             if (newLevel + descendant.level() - current.level() > MAX_DEPTH) {
                 throw business("Category depth cannot exceed 5.");
             }
+        }
+    }
+
+    private void requireEnabledAncestors(CategoryRecord category) {
+        if (category.parentId() == null) {
+            if (category.level() != 1 || !"/".equals(category.path())) {
+                throw business("Category hierarchy is inconsistent.");
+            }
+            return;
+        }
+        CategoryRecord parent = requireForUpdate(category.parentId());
+        if (category.level() != parent.level() + 1 || !category.path().equals(pathFor(parent))) {
+            throw business("Category hierarchy is inconsistent.");
+        }
+        requireEnabledChain(parent);
+    }
+
+    private void requireEnabledChain(CategoryRecord category) {
+        CategoryRecord current = category;
+        int visited = 0;
+        while (true) {
+            if (!"ENABLED".equals(current.status())) {
+                throw business("All category ancestors must be enabled first.");
+            }
+            if (current.parentId() == null) {
+                if (current.level() != 1 || !"/".equals(current.path())) {
+                    throw business("Category hierarchy is inconsistent.");
+                }
+                return;
+            }
+            if (++visited >= MAX_DEPTH) {
+                throw business("Category hierarchy is inconsistent.");
+            }
+            CategoryRecord parent = requireForUpdate(current.parentId());
+            if (current.level() != parent.level() + 1 || !current.path().equals(pathFor(parent))) {
+                throw business("Category hierarchy is inconsistent.");
+            }
+            current = parent;
         }
     }
 

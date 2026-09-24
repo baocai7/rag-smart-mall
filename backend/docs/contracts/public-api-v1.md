@@ -427,6 +427,37 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
   version；失败整体回滚；
 - 业务状态、软删除和商品引用阻断不在本切片开放。
 
+### 5.11 后台分类启停用与软删除
+
+以下写接口要求 Bearer JWT 和 `catalog:manage` 权限，均使用 `version` 做乐观锁校验。
+
+#### 启停用
+
+`PATCH /api/v1/admin/categories/{categoryId}/status`
+
+请求结构：
+
+```json
+{
+  "enabled": true,
+  "version": 3
+}
+```
+
+- `enabled=true` 时，从根到当前节点的完整祖先链必须存在、未软删除且均为 `ENABLED`；否则返回 `422 / ERR-007`；
+- 停用节点时，节点下不得存在仍为 `ENABLED` 的未软删除后代，必须先停用后代；
+- 状态变更在事务内递增当前节点 `version`；版本不匹配返回 `409 / ERR-006`；
+- 启停用不会自动级联改变子分类状态，避免未经确认的大范围目录变更。
+
+#### 软删除
+
+`DELETE /api/v1/admin/categories/{categoryId}?version=3`
+
+- 只执行软删除（写入 `deleted_at` 并置为 `DISABLED`），成功返回 `204 No Content`；
+- 目标必须已经停用；存在未软删除子分类或未软删除商品引用时返回 `422 / ERR-007`，前端应展示迁移/下架提示；
+- 版本不匹配返回 `409 / ERR-006`，不存在或已软删除返回 `404 / ERR-005`；
+- 不修改已发布 Flyway 迁移，数据库外键 `RESTRICT` 继续作为物理删除的最后防线。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

@@ -139,6 +139,44 @@ public class JdbcCategoryRepository implements CategoryRepository {
     }
 
     @Override
+    public boolean updateStatus(long id, String status, long expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_category
+                SET status = ?, version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, status, id, expectedVersion) == 1;
+    }
+
+    @Override
+    public boolean softDelete(long id, long expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_category
+                SET deleted_at = CURRENT_TIMESTAMP(3), status = 'DISABLED', version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, id, expectedVersion) == 1;
+    }
+
+    @Override
+    public boolean hasActiveChild(long parentId) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM mall_category
+                WHERE parent_id = ? AND deleted_at IS NULL
+                """, Integer.class, parentId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public boolean hasActiveProduct(long categoryId) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM mall_product
+                WHERE category_id = ? AND deleted_at IS NULL
+                """, Integer.class, categoryId);
+        return count != null && count > 0;
+    }
+
+    @Override
     public List<CategoryRecord> findSubtreeForUpdate(String pathPrefix) {
         return jdbcTemplate.query("""
                 SELECT id, parent_id, category_code, name, level, path,

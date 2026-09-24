@@ -20,6 +20,14 @@ public interface CategoryRepository {
     boolean update(long id, Long parentId, String name, int level, String path,
             int sortOrder, long expectedVersion);
 
+    boolean updateStatus(long id, String status, long expectedVersion);
+
+    boolean softDelete(long id, long expectedVersion);
+
+    boolean hasActiveChild(long parentId);
+
+    boolean hasActiveProduct(long categoryId);
+
     List<CategoryRecord> findSubtreeForUpdate(String pathPrefix);
 
     void updateHierarchy(long id, int level, String path);

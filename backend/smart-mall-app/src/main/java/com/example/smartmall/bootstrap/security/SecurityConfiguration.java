@@ -78,7 +78,9 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/categories")
                         .authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/categories/*")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/categories/**")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/categories/*")
                         .authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
