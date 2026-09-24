@@ -13,11 +13,13 @@
  * 调用方无需改动。
  */
 
-/** 常见信封形状；仅用于类型提示，不做运行时校验 */
+/** 常见信封形状；仅用于类型提示，不做运行时校验（业务码为字符串，`'0'` 表示成功） */
 export interface ApiEnvelope<T> {
-  code?: number
+  code?: string
   message?: string
   data?: T
+  traceId?: string
+  timestamp?: string
 }
 
 export function unwrapEnvelope<T>(payload: unknown): T {

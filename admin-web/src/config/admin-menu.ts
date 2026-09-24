@@ -41,6 +41,15 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
+    path: '/catalog',
+    title: '商品与目录',
+    icon: 'mdi:shape-outline',
+    roles: ['ADMIN', 'OPS'],
+    children: [
+      { path: '/catalog/categories', title: '分类管理', icon: 'mdi:shape-outline', roles: ['ADMIN', 'OPS'] },
+    ],
+  },
+  {
     path: '/system',
     title: '系统管理',
     icon: 'mdi:cog-outline',

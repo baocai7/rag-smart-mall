@@ -1,44 +1,49 @@
 import apiClient from './apiClient'
 import { AUTH_ENDPOINTS, AUTH_REQUEST_CONTENT_TYPE } from './endpoints'
 import { unwrapEnvelope } from './envelope'
-import type { AuthSession, AuthUser, LoginRequest } from '@/types/auth'
+import type { AuthSessionResponse, AuthUserResponse, LoginRequest } from '@/types/auth'
 
 /**
  * 认证接口。
  *
- * 路径全部取自 `./endpoints.ts`，请求体解包统一走 `./envelope.ts`。
- * 本文件**不含任何硬编码路径**，后端契约变化时通常无需改动这里。
+ * 路径全部取自 `./endpoints.ts`，响应解包统一走 `./envelope.ts`。
+ * 本文件**不含任何硬编码路径**。
  *
- * ⚠️ 当前后端尚未提供这些接口（`/v3/api-docs` 的 paths 为 0，`/api/v1/**` 返回 401），
- * 调用会失败并由上层降级处理，属预期行为。
+ * 后端契约（`/api/v1`）：
+ * - `POST /auth/login`  请求体 `{ account, password }` → `AuthSessionResponse`
+ * - `POST /auth/refresh` 无请求体 → `AuthSessionResponse`
+ * - `POST /auth/logout` 无请求体 → `data: null`
+ * - `GET  /auth/me` → `AuthUserResponse`
+ *
+ * 注：后端已禁用 CSRF，无需额外处理 `csrfToken` 请求头。
  */
 export const authApi = {
-  /** 登录：POST /auth/login → AuthSession */
-  async login(payload: LoginRequest): Promise<AuthSession> {
+  /** 登录：POST /auth/login → AuthSessionResponse */
+  async login(payload: LoginRequest): Promise<AuthSessionResponse> {
     if (!payload.account) throw new Error('账号不能为空')
     if (!payload.password) throw new Error('密码不能为空')
 
     const raw = await apiClient.post<unknown>(AUTH_ENDPOINTS.login, payload, {
       headers: { 'Content-Type': AUTH_REQUEST_CONTENT_TYPE },
     })
-    return unwrapEnvelope<AuthSession>(raw)
+    return unwrapEnvelope<AuthSessionResponse>(raw)
   },
 
-  /** 登出：POST /auth/logout */
+  /** 登出：POST /auth/logout（成功可能返回空体，拦截器已放过） */
   async logout(): Promise<void> {
     await apiClient.post<unknown>(AUTH_ENDPOINTS.logout)
   },
 
-  /** 刷新令牌：POST /auth/refresh → AuthSession */
-  async refresh(): Promise<AuthSession> {
+  /** 刷新令牌：POST /auth/refresh → AuthSessionResponse */
+  async refresh(): Promise<AuthSessionResponse> {
     const raw = await apiClient.post<unknown>(AUTH_ENDPOINTS.refresh)
-    return unwrapEnvelope<AuthSession>(raw)
+    return unwrapEnvelope<AuthSessionResponse>(raw)
   },
 
-  /** 获取当前登录用户：GET /auth/me → AuthUser（含 roles，用于菜单过滤） */
-  async getCurrentUser(): Promise<AuthUser> {
+  /** 获取当前登录用户：GET /auth/me → AuthUserResponse（含 roles / permissions） */
+  async getCurrentUser(): Promise<AuthUserResponse> {
     const raw = await apiClient.get<unknown>(AUTH_ENDPOINTS.me)
-    return unwrapEnvelope<AuthUser>(raw)
+    return unwrapEnvelope<AuthUserResponse>(raw)
   },
 }
 

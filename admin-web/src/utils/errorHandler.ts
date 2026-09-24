@@ -1,6 +1,8 @@
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import apiClient from '../api/apiClient';
+import { AUTH_ENDPOINTS } from '../api/endpoints';
 import type { ApiResponse } from '../api/apiClient';
+import type { AuthSessionResponse } from '@/types/auth';
 
 export interface ErrorHandlerOptions {
   showMessage?: boolean;
@@ -56,7 +58,7 @@ class ErrorHandler {
     503: '服务不可用',
     504: '网关超时'
   };
-  private refreshTokenPromise: Promise<ApiResponse<{ token: string }>> | null = null;
+  private refreshTokenPromise: Promise<ApiResponse<AuthSessionResponse>> | null = null;
   private tokenRefreshThreshold = 300; // Token过期前5分钟自动刷新
 
   // 解析JWT Token获取过期时间
@@ -101,18 +103,21 @@ class ErrorHandler {
     // 如果正在刷新，等待同一个 promise 并解出 token
     if (this.refreshTokenPromise) {
       const pending = await this.refreshTokenPromise;
-      return pending && pending.code === 200 && pending.data ? pending.data.token : null;
+      return pending && pending.code === '0' && pending.data ? pending.data.accessToken : null;
     }
 
     try {
-      this.refreshTokenPromise = apiClient.post<ApiResponse<{ token: string }>>('/auth/refresh', { token });
+      // 契约：POST /auth/refresh 无请求体，返回 AuthSessionResponse（业务码为字符串 '0'）
+      this.refreshTokenPromise = apiClient.post<ApiResponse<AuthSessionResponse>>(
+        AUTH_ENDPOINTS.refresh
+      );
       const response = await this.refreshTokenPromise;
 
-      if (response.code === 200 && response.data) {
+      if (response.code === '0' && response.data?.accessToken) {
         // 刷新成功，更新token
-        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('token', response.data.accessToken);
         ElMessage.success('登录状态已刷新');
-        return response.data.token;
+        return response.data.accessToken;
       } else {
         throw new Error('Token刷新失败');
       }

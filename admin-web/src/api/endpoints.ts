@@ -2,35 +2,61 @@
  * 后端接口路径集中定义 —— **后端契约唯一改动点**
  *
  * 约定：
- * - `apiClient` 的 baseURL 来自 `VITE_API_BASE_URL`（默认 `/api/v1`），因此本文件里的路径**不含 `/api/v1` 前缀**。
- * - 路径与 `mall-web`（C 端）保持一致，两端共用同一个后端：`/auth/login|logout|refresh|me`。
- * - 后端接口一旦确定或调整，**只改本文件**，不要在各处散写路径字符串。
- *
- * 当前状态（2026-09-20）：后端尚无任何业务 Controller，`/v3/api-docs` 的 paths 为 0，
- * `/api/v1/**` 由 Spring Security 拒绝（401）。本文件是**预留契约**，不是已联通的接口。
+ * - `apiClient` 的 baseURL 来自 `VITE_API_BASE_URL`（默认 `/api/v1`），
+ *   因此本文件里的路径**不含 `/api/v1` 前缀**。
+ * - 后端接口一旦调整，**只改本文件**，不要在各处散写路径字符串。
+ * - 携带路径参数 / 查询串的接口用工厂函数生成，保证拼接与编码只出现在这一处。
+ * - 统一信封与业务码判定见 `./apiClient.ts`，解包见 `./envelope.ts`。
  */
 
 /** 认证相关 */
 export const AUTH_ENDPOINTS = {
-  /** 登录，返回 AuthSession */
+  /** 登录：请求体 `{ account, password }`，返回 `AuthSessionResponse` */
   login: '/auth/login',
-  /** 登出 */
+  /** 登出：无请求体，成功 `data` 为 `null` */
   logout: '/auth/logout',
-  /** 刷新令牌，返回 AuthSession */
+  /** 刷新令牌：无请求体，返回 `AuthSessionResponse` */
   refresh: '/auth/refresh',
-  /** 获取当前登录用户（含角色），返回 AuthUser */
+  /** 获取当前登录用户（含 roles / permissions），返回 `AuthUserResponse` */
   me: '/auth/me',
 } as const
 
 /**
- * 登录 / 登出的请求体编码方式。
+ * 认证接口的请求体编码方式。
  *
- * 来源仓库用的是 `application/x-www-form-urlencoded`（URLSearchParams），
- * C 端 `mall-web` 用的是 JSON。后端契约确定后二选一：
- * - 用 JSON：保持不变（默认）；
- * - 用表单：把 `auth.ts` 里的 body 换成 URLSearchParams，并把此常量改为下表的值。
+ * 后端契约（`POST /auth/login`）为 JSON 请求体 `{ account, password }`，
+ * 因此固定为 `application/json`。
  */
 export const AUTH_REQUEST_CONTENT_TYPE = 'application/json' as const
 
-/** 表单编码时使用（后端若要求 form-urlencoded，把上面常量改成这个值） */
-export const FORM_URLENCODED = 'application/x-www-form-urlencoded' as const
+/**
+ * 管理端 —— 商品分类。
+ *
+ * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`，
+ * 调用方需保证当前用户 `permissions` 含 `catalog:manage`（HTTP 层为 `.authenticated()`）。
+ */
+export const ADMIN_CATEGORY_ENDPOINTS = {
+  /** 列表：GET /admin/categories → AdminCategoryResponse[] */
+  list: '/admin/categories',
+  /** 新增：POST /admin/categories，请求体 `{ code, name, parentId?, sort? }` */
+  create: '/admin/categories',
+  /** 编辑：PATCH /admin/categories/{id}，请求体 `{ name?, parentId?, sort?, version? }` */
+  update: (id: string) => `/admin/categories/${encodeURIComponent(id)}`,
+  /** 启用 / 停用：PATCH /admin/categories/{id}/status，请求体 `{ enabled, version }` */
+  updateStatus: (id: string) => `/admin/categories/${encodeURIComponent(id)}/status`,
+  /** 删除：DELETE /admin/categories/{id}?version=N，成功 **204 无响应体** */
+  remove: (id: string, version: number) =>
+    `/admin/categories/${encodeURIComponent(id)}?version=${version}`,
+} as const
+
+/** 管理端 —— 品牌 */
+export const ADMIN_BRAND_ENDPOINTS = {
+  /** 列表：GET /admin/brands → AdminBrandResponse[] */
+  list: '/admin/brands',
+} as const
+
+/** 管理端 —— 用户角色 */
+export const ADMIN_USER_ENDPOINTS = {
+  /** 覆盖用户角色：PUT /admin/users/{userId}/roles，请求体 `{ roleCodes: string[] }` */
+  replaceRoles: (userId: string) => `/admin/users/${encodeURIComponent(userId)}/roles`,
+} as const

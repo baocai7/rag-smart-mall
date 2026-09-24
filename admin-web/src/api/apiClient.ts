@@ -5,11 +5,21 @@ import { errorHandler } from '../utils/errorHandler';
 // 使用环境变量配置 API 基础 URL
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
-// 后端统一响应结构
+/**
+ * 后端统一响应信封。
+ *
+ * 真实契约：`{ code, message, data, traceId, timestamp }`。
+ * ⚠️ **成功码是字符串 `'0'`**，既不是 HTTP 状态码 200，也不是数字 0。
+ *
+ * 例外：`DELETE /admin/categories/{id}` 成功返回 **204 且无响应体**，不走本信封
+ * （由响应拦截器放过，调用方拿到空字符串）。
+ */
 export interface ApiResponse<T = unknown> {
-  code: number;
-  message?: string;
-  data?: T;
+  code: string;
+  message: string;
+  data: T;
+  traceId: string;
+  timestamp: string;
 }
 
 // 响应拦截器最终返回 response.data，因此调用方拿到的是业务数据而非 AxiosResponse
@@ -48,6 +58,35 @@ function generateTraceId(): string {
   return 'trace_' + generateUUID();
 }
 
+/**
+ * 业务码判定：HTTP 2xx 但信封 `code !== '0'` 时抛错。
+ *
+ * 仅检查**顶层**是否含 `code` 字段（即信封本身）；信封内部的 `data`
+ * 即使自带 `code` 字段（如分类编码）也不会被误判。
+ * 错误信息优先取信封 `message`，并把 `code` / `traceId` 挂在 Error 上便于排查。
+ *
+ * 这里**不弹提示**：提示由调用方（页面）按需处理，避免与 HTTP 错误提示重复。
+ */
+function assertBusinessSuccess(payload: unknown): void {
+  if (typeof payload !== 'object' || payload === null) return;
+  if (!('code' in payload)) return;
+
+  const { code, message, traceId } = payload as {
+    code?: unknown;
+    message?: unknown;
+    traceId?: unknown;
+  };
+  if (code === '0') return;
+
+  const error = new Error(
+    typeof message === 'string' && message ? message : '请求失败'
+  );
+  error.name = 'BusinessError';
+  (error as Error & { code?: unknown; traceId?: unknown }).code = code;
+  (error as Error & { code?: unknown; traceId?: unknown }).traceId = traceId;
+  throw error;
+}
+
 // 请求拦截器 - 添加token和其他必要头信息
 service.interceptors.request.use(async config => {
   const token = localStorage.getItem('token');
@@ -69,22 +108,22 @@ service.interceptors.request.use(async config => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // 添加Idempotent-Key（所有写操作都需要）
+  // 添加 Idempotency-Key（所有写操作都需要；后端据此做幂等）
   if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(config.method?.toUpperCase() ?? '')) {
-    const idempotentKey = generateUUID();
-    config.headers['Idempotent-Key'] = idempotentKey;
+    const idempotencyKey = generateUUID();
+    config.headers['Idempotency-Key'] = idempotencyKey;
     // 生产环境中应该使用专业的日志系统
     if (import.meta.env.DEV) {
-      console.log('添加Idempotent-Key:', idempotentKey, '请求URL:', config.url, '方法:', config.method);
+      console.log('添加Idempotency-Key:', idempotencyKey, '请求URL:', config.url, '方法:', config.method);
     }
   }
 
-  // 添加Trace-Id
+  // 添加链路头 X-Trace-Id
   const traceId = generateTraceId();
-  config.headers['Trace-Id'] = traceId;
+  config.headers['X-Trace-Id'] = traceId;
   // 生产环境中应该使用专业的日志系统
   if (import.meta.env.DEV) {
-    console.log('添加Trace-Id:', traceId);
+    console.log('添加X-Trace-Id:', traceId);
   }
 
   return config;
@@ -94,7 +133,20 @@ service.interceptors.request.use(async config => {
 
 // 响应拦截器 - 统一错误处理
 service.interceptors.response.use(response => {
-  // 直接返回完整的响应对象，让调用方处理
+  // 204 无响应体（如 DELETE 成功）时 axios 会把 data 置为空字符串/空值，直接放过
+  if (
+    response.status === 204 ||
+    response.data === '' ||
+    response.data === null ||
+    response.data === undefined
+  ) {
+    return response.data;
+  }
+
+  // 业务码判定（code 为字符串，'0' 才是成功）
+  assertBusinessSuccess(response.data);
+
+  // 返回**信封本身**，业务层再用 unwrapEnvelope 解一层
   return response.data;
 }, error => {
   // 使用 errorHandler 处理错误

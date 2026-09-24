@@ -48,11 +48,14 @@ const loginRules: FormRules = {
 /**
  * 登录模式开关。
  *
- * - 默认走 **Mock 登录**：后端业务接口尚未开放（`/api/v1/**` 全部 401），Mock 保证页面可用；
- * - 当 `VITE_ENABLE_MOCK` 显式设为 `'false'` 时，改走真实接口 `userStore.login()`。
+ * - 默认走 **Mock 登录**：无需后端即可使用页面；
+ * - 当 `VITE_ENABLE_MOCK` 显式设为 `'false'` 时，改走真实接口。
  *
- * 后端接口就绪后，在 `admin-web/.env.local` 写入 `VITE_ENABLE_MOCK=false` 即可切换，
- * 无需改动本文件。
+ * 真实链路：`userStore.login(username, password)` → `POST /auth/login`
+ * 请求体为后端真实契约 `{ account, password }`（表单字段 `username` 即后端 `account`），
+ * 返回 `AuthSessionResponse`，token 取 `accessToken`，随后自动装载角色 / 权限 / 菜单。
+ *
+ * 切换方式：在 `admin-web/.env.local` 写入 `VITE_ENABLE_MOCK=false`，无需改动本文件。
  */
 const USE_MOCK_LOGIN = import.meta.env.VITE_ENABLE_MOCK !== 'false';
 

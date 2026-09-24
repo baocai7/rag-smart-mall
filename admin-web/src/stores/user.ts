@@ -2,31 +2,42 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api'
 import { usePermissionStore } from './permission'
-import type { AppRole, AuthSession, AuthUser } from '@/types/auth'
+import { toAuthUser } from '@/types/auth'
+import type { AppRole, AuthUser } from '@/types/auth'
 
 export type UserRole = string | number
 
-/** 界面层使用的用户模型（由后端 AuthUser 转换而来） */
+/**
+ * 界面层使用的用户模型（由后端 `AuthUserResponse` 经 `toAuthUser()` 转换而来）。
+ *
+ * 字段名保持历史命名（`username` / `realName` / `avatar` / `isAdmin`），
+ * 以免破坏现有组件；其中 `realName` / `avatar` 在后端未提供对应字段时由
+ * `username` / 空串兜底。
+ */
 export interface UserInfo {
   id?: number | string
   username?: string
   realName?: string
   role?: UserRole
-  /** 原始角色列表，来自 `/auth/me` */
+  /** 原始角色列表，来自 `/auth/me`（或登录响应里的 user） */
   roles?: AppRole[]
   avatar?: string
+  /** 权限码列表，来自 `/auth/me` 的 `permissions` */
   permissions?: string[]
 }
 
-/** 后端契约 → 界面模型 */
+/** 界面模型 → 组件使用的 UserInfo */
 function toUserInfo(user: AuthUser): UserInfo {
   return {
     id: user.id,
-    username: user.account,
-    realName: user.displayName || user.account,
-    role: user.roles?.[0],
-    roles: user.roles ?? [],
-    permissions: []
+    username: user.username,
+    // 后端 DTO 未下发昵称，界面以 username 兜底
+    realName: user.username,
+    role: user.roles[0],
+    roles: user.roles,
+    // 后端 DTO 未下发头像
+    avatar: '',
+    permissions: user.permissions,
   }
 }
 
@@ -63,21 +74,20 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 登录：POST /auth/login → AuthSession
+   * 登录：POST /auth/login（请求体 `{ account, password }`）→ AuthSessionResponse
    *
-   * 成功后立即装载角色与菜单（`permission.loadFromServer()`），
-   * 使侧边栏按角色渲染。装载失败不阻断登录流程 —— 后端接口开放前属预期分支，
-   * 此时菜单回落到布局组件内置的 `defaultMenus`。
+   * token 取真实字段 `accessToken`；用户信息由响应里的 `user` 映射。
+   * 成功后立即装载角色、权限与菜单（`permission.loadFromServer()`），使侧边栏按角色渲染。
+   * 装载失败不阻断登录流程 —— 此时菜单回落到布局组件内置的 `defaultMenus`。
    */
   async function login(account: string, password: string): Promise<void> {
     loading.value = true
-    let session: AuthSession | null = null
 
     try {
-      session = await authApi.login({ account, password })
+      const session = await authApi.login({ account, password })
       if (!session?.accessToken) throw new Error('登录响应缺少 accessToken')
       setToken(session.accessToken)
-      setUserInfo(toUserInfo(session.user))
+      setUserInfo(toUserInfo(toAuthUser(session.user)))
     } finally {
       loading.value = false
     }
@@ -86,13 +96,13 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 用本地 token 拉取当前用户（刷新页面恢复会话时使用）。
+   * 用本地 token 拉取当前用户：GET /auth/me → AuthUserResponse。
    * 失败返回 false，由调用方决定是否跳登录页。
    */
   async function fetchCurrentUser(): Promise<boolean> {
     try {
-      const user = await authApi.getCurrentUser()
-      setUserInfo(toUserInfo(user))
+      const dto = await authApi.getCurrentUser()
+      setUserInfo(toUserInfo(toAuthUser(dto)))
       return true
     } catch (error) {
       console.warn('[user] 拉取当前用户失败：', error)

@@ -65,16 +65,30 @@ export const usePermissionStore = defineStore('permission', () => {
     menus.value = []
     routes.value = []
     loaded.value = false
+    try {
+      localStorage.removeItem(ROLES_STORAGE_KEY)
+    } catch {
+      // 忽略存储不可用
+    }
   }
+
+  /** 角色持久化键：用于后端不可达时仍能还原上次的角色与菜单 */
+  const ROLES_STORAGE_KEY = 'permission.roles'
 
   /**
    * **仅用本地角色**生成菜单，不请求后端。
    * 供 Mock 登录、离线演示与单元测试使用；真实链路见 `loadFromServer()`。
+   * 角色同时写入 localStorage，使整页刷新后仍能还原菜单（见 `loadFromServer` 的降级分支）。
    */
   function applyRoles(userRoles: AppRole[]): void {
     setRoles(userRoles)
     setMenus(toNavMenuItems(filterMenuByRoles(ADMIN_MENU, userRoles)))
     loaded.value = true
+    try {
+      localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(userRoles))
+    } catch {
+      // 隐私模式等写入失败场景：不影响内存中的状态
+    }
   }
 
   /**
@@ -82,19 +96,36 @@ export const usePermissionStore = defineStore('permission', () => {
    *
    * 链路：`GET /auth/me` → 角色 → `filterMenuByRoles(ADMIN_MENU, roles)` → `setMenus()`
    *
-   * 失败时**不抛错、不改动已有状态**，交由调用方降级：
-   * 菜单为空时 `Sidebar.vue` / `Navbar.vue` 会自动回落到各自内置的 `defaultMenus`。
+   * **失败时的降级**：先尝试用上次持久化的角色还原菜单；仍无角色则保持空菜单，
+   * `Sidebar.vue` / `Navbar.vue` 会回落到各自内置的 `defaultMenus`。两种情况都不抛错。
    *
    * 后端若改为直接下发菜单树，只把 `applyRoles(...)` 换成「请求菜单接口 → toNavMenuItems(结果)」即可。
    */
   async function loadFromServer(): Promise<boolean> {
     try {
       const user = await authApi.getCurrentUser()
+      // 后端下发的权限码（如 catalog:manage）用于 hasPermission 判定
+      setPermissions(user?.permissions ?? [])
       applyRoles((user?.roles ?? []) as AppRole[])
       return true
     } catch (error) {
-      // 后端接口尚未开放时的预期分支：保持现状，UI 会回落到 defaultMenus
-      console.warn('[permission] 装载菜单失败，回落到内置 defaultMenus：', error)
+      console.warn('[permission] 装载菜单失败，尝试用上次的角色还原：', error)
+      return restoreRolesFromStorage()
+    }
+  }
+
+  /** 用持久化的角色还原菜单；没有可用角色时返回 false 并保持空菜单 */
+  function restoreRolesFromStorage(): boolean {
+    try {
+      const raw = localStorage.getItem(ROLES_STORAGE_KEY)
+      if (!raw) return false
+      const parsed: unknown = JSON.parse(raw)
+      if (!Array.isArray(parsed) || parsed.length === 0) return false
+      setMenus(toNavMenuItems(filterMenuByRoles(ADMIN_MENU, parsed as AppRole[])))
+      setRoles(parsed as AppRole[])
+      loaded.value = true
+      return true
+    } catch {
       return false
     }
   }

@@ -56,6 +56,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '菜单管理', requiresAuth: true }
       },
       {
+        path: '/catalog/categories',
+        name: 'CatalogCategories',
+        component: () => import('@/views/catalog/CategoryList.vue'),
+        meta: { title: '分类管理', requiresAuth: true }
+      },
+      {
         path: '/demo/table',
         name: 'DemoTable',
         component: () => import('@/views/demo/TableDemo.vue'),
