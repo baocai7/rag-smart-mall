@@ -5,4 +5,6 @@ import java.util.List;
 public interface CategoryRepository {
 
     List<CategoryDefinition> findEnabled();
+
+    List<ManagedCategory> findAllManaged();
 }

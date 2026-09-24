@@ -74,6 +74,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/categories")
+                        .authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",

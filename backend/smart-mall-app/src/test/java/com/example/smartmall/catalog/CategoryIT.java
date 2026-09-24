@@ -1,5 +1,8 @@
 package com.example.smartmall.catalog;
 
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,6 +38,8 @@ class CategoryIT {
     private static final long DELETED_CHILD_ID = 9_500_006L;
     private static final long DISABLED_ROOT_ID = 9_500_007L;
     private static final long HIDDEN_DESCENDANT_ID = 9_500_008L;
+    private static final long OPERATOR_ID = 9_500_101L;
+    private static final long PRODUCT_ID = 9_500_102L;
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
 
@@ -71,6 +77,7 @@ class CategoryIT {
 
     @BeforeEach
     void resetState() {
+        deleteTestProductData();
         deleteTestCategories();
         jdbcTemplate.update("""
                 INSERT INTO mall_category
@@ -93,6 +100,16 @@ class CategoryIT {
                 DELETED_CHILD_ID, ROOT_A_ID,
                 DISABLED_ROOT_ID,
                 HIDDEN_DESCENDANT_ID, DISABLED_ROOT_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES (?, 'category_operator_test', '$2a$12$test-only-unused-hash',
+                        'Category operator', 'ACTIVE')
+                """, OPERATOR_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_product
+                  (id, product_no, category_id, title, status, created_by, updated_by)
+                VALUES (?, 'TEST-CATEGORY-PRODUCT', ?, 'Category count product', 'DRAFT', ?, ?)
+                """, PRODUCT_ID, CHILD_A_ID, OPERATOR_ID, OPERATOR_ID);
     }
 
     @Test
@@ -113,11 +130,42 @@ class CategoryIT {
 
     @Test
     void emptyCatalogReturnsEmptyArray() throws Exception {
+        deleteTestProductData();
         deleteTestCategories();
 
         mockMvc.perform(get("/api/v1/categories"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(0));
+    }
+
+    @Test
+    void adminListRequiresCatalogManageAndReturnsManagementFields() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/categories"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        mockMvc.perform(get("/api/v1/admin/categories")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        mockMvc.perform(get("/api/v1/admin/categories")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(7))
+                .andExpect(jsonPath("$.data[*].code", hasItem("TEST_DISABLED_ROOT")))
+                .andExpect(jsonPath(
+                        "$.data[?(@.code == 'TEST_DISABLED_ROOT')].enabled", hasItem(false)))
+                .andExpect(jsonPath(
+                        "$.data[?(@.code == 'TEST_CHILD_A')].productCount", hasItem(1)))
+                .andExpect(jsonPath(
+                        "$.data[?(@.code == 'TEST_CHILD_A')].version", hasItem(0)))
+                .andExpect(jsonPath("$.data[*].code", not(hasItem("TEST_DELETED_CHILD"))));
+    }
+
+    private void deleteTestProductData() {
+        jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
     }
 
     private void deleteTestCategories() {
