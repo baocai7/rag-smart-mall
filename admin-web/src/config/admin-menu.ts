@@ -47,6 +47,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     roles: ['ADMIN', 'OPS'],
     children: [
       { path: '/catalog/categories', title: '分类管理', icon: 'mdi:shape-outline', roles: ['ADMIN', 'OPS'] },
+      { path: '/catalog/brands', title: '品牌管理', icon: 'mdi:tag-outline', roles: ['ADMIN', 'OPS'] },
     ],
   },
   {
@@ -58,6 +59,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
       { path: '/system/user', title: '用户管理', icon: 'mdi:account-multiple-outline', roles: ['ADMIN'] },
       { path: '/system/role', title: '角色管理', icon: 'mdi:shield-account-outline', roles: ['ADMIN'] },
       { path: '/system/menu', title: '菜单管理', icon: 'mdi:menu-open', roles: ['ADMIN'] },
+      { path: '/system/user-roles', title: '用户角色', icon: 'mdi:account-cog-outline', roles: ['ADMIN'] },
     ],
   },
   {
