@@ -3,6 +3,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { adminCategoryApi } from '@/api/admin-category'
+import { resolveApiErrorMessage } from '@/api/error-messages'
 import type {
   AdminCategoryResponse,
   CreateCategoryPayload,
@@ -46,10 +47,9 @@ const parentOptions = computed(() =>
   categories.value.filter((item) => item.id !== editingId.value),
 )
 
-/** 统一的错误提示：后端业务错误（拦截器抛出）会带 message，其余走兜底文案 */
+/** 统一的错误提示：经 `error-messages` 映射后端错误码为中文，未命中回退后端原文 */
 function notifyError(error: unknown, fallback: string): void {
-  const message = error instanceof Error && error.message ? error.message : fallback
-  ElMessage.error(message)
+  ElMessage.error(resolveApiErrorMessage(error, fallback))
 }
 
 /**
@@ -88,7 +88,8 @@ function openEdit(row: AdminCategoryResponse): void {
   Object.assign(form, {
     code: row.code,
     name: row.name,
-    parentId: row.parentId,
+    // 后端省略 null 字段，row.parentId 可能为 undefined，统一回填为 null
+    parentId: row.parentId ?? null,
     sort: row.sort,
   })
   dialogVisible.value = true
@@ -215,7 +216,19 @@ onMounted(() => {
             <el-button link type="primary" @click="handleToggleStatus(asCategory(row))">
               {{ row.enabled ? '停用' : '启用' }}
             </el-button>
-            <el-button link type="danger" @click="handleDelete(asCategory(row))">删除</el-button>
+            <!-- 实测业务规则：启用态分类不允许删除（ERR-007），故置灰并提示先停用 -->
+            <el-tooltip
+              v-if="row.enabled"
+              content="请先停用该分类再删除"
+              placement="top"
+            >
+              <span class="delete-btn-wrapper">
+                <el-button link type="danger" disabled>删除</el-button>
+              </span>
+            </el-tooltip>
+            <el-button v-else link type="danger" @click="handleDelete(asCategory(row))">
+              删除
+            </el-button>
           </template>
         </el-table-column>
 
@@ -239,6 +252,7 @@ onMounted(() => {
             placeholder="如 FRESH-FRUIT"
             maxlength="64"
           />
+          <div v-if="!isEdit" class="form-tip">提交后自动转为大写</div>
         </el-form-item>
         <el-form-item label="分类名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入分类名称" maxlength="64" />
@@ -302,5 +316,18 @@ onMounted(() => {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--el-text-color-secondary, #909399);
+}
+
+/* 表单字段补充说明（如编码转大写） */
+.form-tip {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-color-secondary, #909399);
+}
+
+/* disabled 按钮不派发鼠标事件，包一层 span 让 tooltip 仍可触发 */
+.delete-btn-wrapper {
+  display: inline-flex;
 }
 </style>

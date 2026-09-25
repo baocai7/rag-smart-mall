@@ -12,10 +12,16 @@ import { unwrapEnvelope } from './envelope'
  * 版本不一致时后端会拒绝（调用方按失败处理即可）。
  */
 
-/** 后端分类 DTO（`GET /admin/categories` 的元素） */
+/**
+ * 后端分类 DTO（`GET /admin/categories` 的元素）。
+ *
+ * ⚠️ 实测（2026-09-24 联调）：Jackson 默认**省略值为 null 的字段**。
+ * 根分类的 `parentId` 为 null，响应里**直接没有 `parentId` 键**，故此处声明为可选。
+ * 消费方需按 `undefined` 兜底（如编辑表单回填 `row.parentId ?? null`）。
+ */
 export interface AdminCategoryResponse {
   id: string
-  parentId: string | null
+  parentId?: string | null
   code: string
   name: string
   level: number
@@ -25,7 +31,12 @@ export interface AdminCategoryResponse {
   version: number
 }
 
-/** 新增分类请求体（编码由前端提交，创建后不可修改） */
+/**
+ * 新增分类请求体（编码由前端提交，创建后不可修改）。
+ *
+ * ⚠️ 实测：后端会把 `code` **规范化为大写**（提交 `probe_cat` → 返回 `PROBE_CAT`），
+ * 表单侧已加提示，新增后以列表返回值为准。
+ */
 export interface CreateCategoryPayload {
   code: string
   name: string
@@ -81,7 +92,13 @@ export const adminCategoryApi = {
     return unwrapEnvelope<AdminCategoryResponse>(raw)
   },
 
-  /** 删除分类：DELETE /admin/categories/{id}?version=N（成功 204 无响应体） */
+  /**
+   * 删除分类：DELETE /admin/categories/{id}?version=N（成功 204 无响应体）。
+   *
+   * ⚠️ 实测业务规则：**必须先停用才能删除**。对 `enabled: true` 的分类删除会返回
+   * `ERR-007「Disable the category before deleting it.」`；仅 `enabled: false` 时才成功。
+   * 页面侧已据此禁用启用态行的删除按钮（见 `views/catalog/CategoryList.vue`）。
+   */
   async deleteCategory(id: string, version: number): Promise<void> {
     await apiClient.delete<unknown>(ADMIN_CATEGORY_ENDPOINTS.remove(id, version))
   },

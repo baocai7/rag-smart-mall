@@ -1,5 +1,6 @@
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import apiClient from '../api/apiClient';
+import { resolveApiErrorMessage } from '../api/error-messages';
 import { AUTH_ENDPOINTS } from '../api/endpoints';
 import type { ApiResponse } from '../api/apiClient';
 import type { AuthSessionResponse } from '@/types/auth';
@@ -143,8 +144,9 @@ class ErrorHandler {
     const err = error as ApiErrorShape;
 
     if (err.response) {
-      const { status, data } = err.response;
-      message = data?.message || this.errorCodes[status] || `请求失败 (${status})`;
+      const { status } = err.response;
+      // 错误码 → 中文（含 ERR-xxx 业务码与 401/403 等 HTTP 状态），未命中回退 status 文案
+      message = resolveApiErrorMessage(error, this.errorCodes[status] || `请求失败 (${status})`);
 
       if (status === 401) {
         this.handleUnauthorized();

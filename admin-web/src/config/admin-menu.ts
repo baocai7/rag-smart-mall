@@ -1,6 +1,6 @@
 import type { AdminRole, AppRole, MenuItem } from '@/types/auth'
 import type { NavMenuItem } from '@/types/menu'
-import { hasAnyAdminRole } from '@/types/auth'
+import { ADMIN_ROLES, hasAnyAdminRole } from '@/types/auth'
 
 /** 本地菜单节点：在契约 `MenuItem` 基础上附加图标（后端暂不下发图标） */
 export interface AdminMenuNode extends Omit<MenuItem, 'children'> {
@@ -8,7 +8,30 @@ export interface AdminMenuNode extends Omit<MenuItem, 'children'> {
   children?: AdminMenuNode[]
 }
 
-const ALL_ADMIN_ROLES: AdminRole[] = ['ADMIN', 'OPS', 'WAREHOUSE', 'CS']
+/**
+ * ⚠️ **角色码与权限码均取自后端实测（2026-09-24 联调）**，勿凭 PRD 代号臆造。
+ *
+ * 真实角色码（`sys_role` 表）：`CUSTOMER`（普通消费者）、`CUSTOMER_SERVICE`（客服 / 对话接管，R3）、
+ * `PRODUCT_OPERATOR`（商品内容运营，R4）、`FULFILLMENT_OPERATOR`（仓储履约，R5）、`PLATFORM_ADMIN`（平台管理员，R6）。
+ *
+ * 真实权限码（`sys_permission`，共 33 个）含：`catalog:manage`、`catalog:read`、`rbac:manage`、
+ * `user:manage`、`inventory:manage`、`fulfillment:manage`、`cs-conversation:takeover`、`faq:manage`、
+ * `knowledge:manage`、`audit:read`、`config:manage`、`ai-quality:read`、`ai-trace:read`、`health:read`、
+ * `promotion:manage` 等。权限与角色的实测映射：
+ * - `PRODUCT_OPERATOR` 与 `PLATFORM_ADMIN` 拥有 `catalog:manage`（故商品与目录、图标库、图库管理对二者可见）；
+ * - `PLATFORM_ADMIN` 另拥有 `rbac:manage` / `user:manage` 等全部管理权限（故系统管理仅其可见）。
+ *
+ * ⚠️ 管理端账号**可能同时带 `CUSTOMER`**，故一律用 `ADMIN_ROLES` 做 `some` 判定，绝不能用 `=== 'ADMIN'`。
+ */
+
+/** 4 个管理端角色（含 `CUSTOMER` 在内的 5 个真实码见 `ADMIN_ROLES`） */
+const ALL_ADMIN_ROLES: AdminRole[] = [...ADMIN_ROLES]
+
+/** `catalog:manage` 的持有者，与商品 / 目录类菜单口径一致 */
+const CATALOG_ROLES: AdminRole[] = ['PRODUCT_OPERATOR', 'PLATFORM_ADMIN']
+
+/** 仅平台管理员可见的系统管理类菜单 */
+const SYSTEM_ROLES: AdminRole[] = ['PLATFORM_ADMIN']
 
 /**
  * 管理端菜单树（本地配置 + 按角色过滤）
@@ -44,45 +67,45 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     path: '/catalog',
     title: '商品与目录',
     icon: 'mdi:shape-outline',
-    roles: ['ADMIN', 'OPS'],
+    roles: CATALOG_ROLES,
     children: [
-      { path: '/catalog/categories', title: '分类管理', icon: 'mdi:shape-outline', roles: ['ADMIN', 'OPS'] },
-      { path: '/catalog/brands', title: '品牌管理', icon: 'mdi:tag-outline', roles: ['ADMIN', 'OPS'] },
+      { path: '/catalog/categories', title: '分类管理', icon: 'mdi:shape-outline', roles: CATALOG_ROLES },
+      { path: '/catalog/brands', title: '品牌管理', icon: 'mdi:tag-outline', roles: CATALOG_ROLES },
     ],
   },
   {
     path: '/system',
     title: '系统管理',
     icon: 'mdi:cog-outline',
-    roles: ['ADMIN'],
+    roles: SYSTEM_ROLES,
     children: [
-      { path: '/system/user', title: '用户管理', icon: 'mdi:account-multiple-outline', roles: ['ADMIN'] },
-      { path: '/system/role', title: '角色管理', icon: 'mdi:shield-account-outline', roles: ['ADMIN'] },
-      { path: '/system/menu', title: '菜单管理', icon: 'mdi:menu-open', roles: ['ADMIN'] },
-      { path: '/system/user-roles', title: '用户角色', icon: 'mdi:account-cog-outline', roles: ['ADMIN'] },
+      { path: '/system/user', title: '用户管理', icon: 'mdi:account-multiple-outline', roles: SYSTEM_ROLES },
+      { path: '/system/role', title: '角色管理', icon: 'mdi:shield-account-outline', roles: SYSTEM_ROLES },
+      { path: '/system/menu', title: '菜单管理', icon: 'mdi:menu-open', roles: SYSTEM_ROLES },
+      { path: '/system/user-roles', title: '用户角色', icon: 'mdi:account-cog-outline', roles: SYSTEM_ROLES },
     ],
   },
   {
     path: '/icons',
     title: '图标库',
     icon: 'mdi:emoticon-outline',
-    roles: ['ADMIN', 'OPS'],
+    roles: CATALOG_ROLES,
   },
   {
     path: '/images',
     title: '图库管理',
     icon: 'mdi:image-multiple-outline',
-    roles: ['ADMIN', 'OPS'],
+    roles: CATALOG_ROLES,
   },
   {
     path: '/demo',
     title: '示例页',
     icon: 'mdi:flask-outline',
-    roles: ['ADMIN'],
+    roles: SYSTEM_ROLES,
     children: [
-      { path: '/demo/table', title: '表格示例', icon: 'mdi:table', roles: ['ADMIN'] },
-      { path: '/demo/form', title: '基础表单', icon: 'mdi:form-select', roles: ['ADMIN'] },
-      { path: '/demo/advanced-form', title: '高级组件示例', icon: 'mdi:form-dropdown', roles: ['ADMIN'] },
+      { path: '/demo/table', title: '表格示例', icon: 'mdi:table', roles: SYSTEM_ROLES },
+      { path: '/demo/form', title: '基础表单', icon: 'mdi:form-select', roles: SYSTEM_ROLES },
+      { path: '/demo/advanced-form', title: '高级组件示例', icon: 'mdi:form-dropdown', roles: SYSTEM_ROLES },
     ],
   },
 ]

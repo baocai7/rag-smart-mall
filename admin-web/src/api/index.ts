@@ -12,3 +12,5 @@ export * from './endpoints';
 // 响应信封解包（唯一适配点）
 export { unwrapEnvelope } from './envelope';
 export type { ApiEnvelope } from './envelope';
+// 错误码 → 中文提示（唯一映射点）
+export { resolveApiErrorMessage, API_ERROR_MESSAGES, HTTP_ERROR_MESSAGES } from './error-messages';

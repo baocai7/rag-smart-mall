@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminBrandApi } from '@/api/admin-brand'
+import { resolveApiErrorMessage } from '@/api/error-messages'
 import type { AdminBrandResponse } from '@/api/admin-brand'
 
 const loading = ref(false)
@@ -9,10 +10,9 @@ const brands = ref<AdminBrandResponse[]>([])
 /** 顶部能力说明条是否可见（用户可关闭） */
 const alertVisible = ref(true)
 
-/** 统一的错误提示：后端业务错误（拦截器抛出）会带 message，其余走兜底文案 */
+/** 统一的错误提示：经 `error-messages` 映射后端错误码为中文，未命中回退后端原文 */
 function notifyError(error: unknown, fallback: string): void {
-  const message = error instanceof Error && error.message ? error.message : fallback
-  ElMessage.error(message)
+  ElMessage.error(resolveApiErrorMessage(error, fallback))
 }
 
 /** 加载品牌列表；失败只提示，不抛给调用方，避免炸页面 */

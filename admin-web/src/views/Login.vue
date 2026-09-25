@@ -74,13 +74,13 @@ const handleLogin = async (): Promise<void> => {
         username: loginForm.value.username || 'admin',
         realName: loginForm.value.username || '管理员',
         role: 'admin',
-        roles: ['ADMIN']
+        roles: ['PLATFORM_ADMIN']
       };
 
       userStore.setToken(mockToken);
       userStore.setUserInfo(mockUser);
       // Mock 模式下同样走一遍「角色 → 菜单」链路，便于验证侧边栏按角色渲染
-      permissionStore.applyRoles(['ADMIN']);
+      permissionStore.applyRoles(['PLATFORM_ADMIN']);
     } else {
       // 真实链路：/auth/login 成功后自动装载角色与菜单（见 stores/user.ts 的 login）
       await userStore.login(loginForm.value.username, loginForm.value.password);

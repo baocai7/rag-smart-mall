@@ -9,13 +9,18 @@ import { unwrapEnvelope } from './envelope'
  * 当前仅提供列表：GET /admin/brands（品牌的新增 / 编辑后端尚未开放）。
  */
 
-/** 后端品牌 DTO（`GET /admin/brands` 的元素） */
+/**
+ * 后端品牌 DTO（`GET /admin/brands` 的元素）。
+ *
+ * ⚠️ 实测（2026-09-24 联调）：Jackson 默认**省略值为 null 的字段**，
+ * `logoFileId` / `description` 为 null 时响应里不带该键，故声明为可选。
+ */
 export interface AdminBrandResponse {
   id: string
   code: string
   name: string
-  logoFileId: string | null
-  description: string | null
+  logoFileId?: string | null
+  description?: string | null
   sort: number
   enabled: boolean
   productCount: number

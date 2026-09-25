@@ -3,20 +3,25 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { adminUserApi } from '@/api/admin-user'
+import { resolveApiErrorMessage } from '@/api/error-messages'
 import type { UserRoleResponse } from '@/api/admin-user'
-import type { AdminRole } from '@/types/auth'
+import type { AppRole } from '@/types/auth'
 
 interface RoleForm {
   userId: string
-  roleCodes: AdminRole[]
+  roleCodes: AppRole[]
 }
 
-/** 可选角色（带中文标签，顺序与产品口径一致） */
-const ROLE_OPTIONS: ReadonlyArray<{ value: AdminRole; label: string }> = [
-  { value: 'ADMIN', label: '平台管理员' },
-  { value: 'OPS', label: '商品内容运营' },
-  { value: 'WAREHOUSE', label: '仓储履约' },
-  { value: 'CS', label: '客服' },
+/**
+ * 可选角色 —— 与后端 `sys_role` 表**实测一致**（2026-09-24 联调）。
+ * 共 5 个码：普通消费者 + 4 个管理端角色（R3~R6）。
+ */
+const ROLE_OPTIONS: ReadonlyArray<{ value: AppRole; label: string }> = [
+  { value: 'CUSTOMER', label: '普通消费者' },
+  { value: 'CUSTOMER_SERVICE', label: '客服' },
+  { value: 'PRODUCT_OPERATOR', label: '商品内容运营' },
+  { value: 'FULFILLMENT_OPERATOR', label: '仓储履约' },
+  { value: 'PLATFORM_ADMIN', label: '平台管理员' },
 ]
 
 const formRef = ref<FormInstance>()
@@ -35,10 +40,9 @@ const rules: FormRules<RoleForm> = {
   ],
 }
 
-/** 统一的错误提示：后端业务错误（拦截器抛出）会带 message，其余走兜底文案 */
+/** 统一的错误提示：经 `error-messages` 映射后端错误码为中文，未命中回退后端原文 */
 function notifyError(error: unknown, fallback: string): void {
-  const message = error instanceof Error && error.message ? error.message : fallback
-  ElMessage.error(message)
+  ElMessage.error(resolveApiErrorMessage(error, fallback))
 }
 
 /** 角色编码 → 中文标签，未知编码原样展示 */

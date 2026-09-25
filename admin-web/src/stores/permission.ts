@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import type { NavMenuItem } from '@/types/menu'
 import type { AppRole } from '@/types/auth'
+import { isAdminRole } from '@/types/auth'
 import { authApi } from '@/api'
 import { ADMIN_MENU, filterMenuByRoles, toNavMenuItems } from '@/config/admin-menu'
 
@@ -20,7 +21,11 @@ export const usePermissionStore = defineStore('permission', () => {
   /** 是否已成功从后端装载过权限（用于避免守卫里重复请求） */
   const loaded = ref(false)
 
-  const isAdmin = (): boolean => roles.value.includes('ADMIN')
+  /**
+   * 是否管理端角色：命中 `ADMIN_ROLES`（4 个非 CUSTOMER 码）中任意一个即为真。
+   * 注意管理端账号可能同时带 `CUSTOMER`（实测），故不能用单一 `=== 'ADMIN'`。
+   */
+  const isAdmin = (): boolean => isAdminRole(roles.value)
 
   const hasPermission = (perm?: string): boolean => {
     if (!perm) return true
@@ -95,6 +100,9 @@ export const usePermissionStore = defineStore('permission', () => {
    * 从后端装载角色并按角色生成菜单。
    *
    * 链路：`GET /auth/me` → 角色 → `filterMenuByRoles(ADMIN_MENU, roles)` → `setMenus()`
+   *
+   * ⚠️ 必须走 `/auth/me`：实测 `POST /auth/login` 返回的 `permissions` **恒为空数组**，
+   * 完整的 33 个权限码只在 `GET /auth/me` 下发，因此角色与权限都以本接口为准。
    *
    * **失败时的降级**：先尝试用上次持久化的角色还原菜单；仍无角色则保持空菜单，
    * `Sidebar.vue` / `Navbar.vue` 会回落到各自内置的 `defaultMenus`。两种情况都不抛错。

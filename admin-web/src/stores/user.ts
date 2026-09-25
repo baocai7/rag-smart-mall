@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { authApi } from '@/api'
 import { usePermissionStore } from './permission'
 import { toAuthUser } from '@/types/auth'
+import { isAdminRole } from '@/types/auth'
 import type { AppRole, AuthUser } from '@/types/auth'
 
 export type UserRole = string | number
@@ -48,7 +49,8 @@ export const useUserStore = defineStore('user', () => {
 
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => {
-    if (userInfo.value?.roles?.includes('ADMIN')) return true
+    // 管理端账号可能同时带 CUSTOMER，故用 ADMIN_ROLES 做 some 判定，而非单一 'ADMIN'
+    if (isAdminRole(userInfo.value?.roles ?? [])) return true
     // 兼容来源仓库的历史写法
     return userInfo.value?.role === 'admin' || userInfo.value?.role === 1
   })
