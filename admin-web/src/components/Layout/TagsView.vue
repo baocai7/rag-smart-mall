@@ -107,53 +107,85 @@ function handleContextMenu(e: MouseEvent, tag: TagView) {
 
 <style scoped>
 .tags-view {
-  height: 36px;
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
   display: flex;
   align-items: center;
-  transition: background 0.3s, border-color 0.3s;
-}
-
-html.dark .tags-view {
-  background: #1f1f1f;
-  border-color: #333;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
 }
 
 .tags-scroll {
   display: flex;
   align-items: center;
-  padding: 0 8px;
-  overflow-x: auto;
-  gap: 2px;
-  height: 100%;
   flex: 1;
   min-width: 0;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tags-scroll::-webkit-scrollbar {
-  height: 2px;
+  height: 0;
 }
 
 .tag-item {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  cursor: pointer;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
   white-space: nowrap;
-  color: #6b7280;
-  border: 1px solid transparent;
-  transition: all 0.2s;
+  cursor: pointer;
   user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tag-item:hover {
-  background: #f3f4f6;
-  color: #374151;
+  color: var(--ink);
+  background: var(--primary-soft);
+}
+
+.tag-item.is-active {
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--surface);
+}
+
+.tag-dot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.tag-item.is-active .tag-dot {
+  background: var(--cta);
+  opacity: 1;
+}
+
+.tag-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: background-color 0.15s ease;
+}
+
+.tag-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+html.dark .tag-close:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .tag-item {
@@ -161,89 +193,38 @@ html.dark .tag-item {
 }
 
 html.dark .tag-item:hover {
+  color: #fff;
   background: #374151;
-  color: #e5e5e5;
 }
 
-.tag-item.is-active {
-  color: var(--el-color-primary);
-  background: rgba(var(--el-color-primary-rgb), 0.1);
-  border-color: rgba(var(--el-color-primary-rgb), 0.3);
-}
-
-.tag-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d1d5db;
-  flex-shrink: 0;
-}
-
-.tag-item.is-active .tag-dot {
-  background: var(--el-color-primary);
-}
-
-.tag-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  transition: all 0.2s;
-}
-
-.tag-close:hover {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-html.dark .tag-close:hover {
-  background: rgba(255, 255, 255, 0.1);
+html.dark .tag-item.is-active {
+  color: #fff;
+  background: #374151;
 }
 
 .tags-actions {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  padding-right: 8px;
-  border-left: 1px solid #e5e7eb;
-  padding-left: 8px;
-  height: 100%;
-}
-
-html.dark .tags-actions {
-  border-color: #333;
 }
 
 .tags-clear-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  color: #6b7280;
-  cursor: pointer;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  color: var(--muted);
   white-space: nowrap;
-  transition: all 0.2s;
-  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tags-clear-btn:hover {
-  background: #fef2f2;
-  color: #ef4444;
-  border-color: #fecaca;
-}
-
-html.dark .tags-clear-btn {
-  color: #9ca3af;
-}
-
-html.dark .tags-clear-btn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 </style>
 
@@ -251,36 +232,25 @@ html.dark .tags-clear-btn:hover {
 .context-menu {
   position: fixed;
   z-index: 3000;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
-  padding: 4px 0;
-  min-width: 120px;
-}
-
-html.dark .context-menu {
-  background: #2d2d2d;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  min-width: 132px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
 }
 
 .context-menu-item {
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
   cursor: pointer;
-  color: #374151;
-  transition: all 0.15s;
-}
-
-html.dark .context-menu-item {
-  color: #d1d5db;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .context-menu-item:hover {
-  background: #f3f4f6;
-  color: var(--el-color-primary);
-}
-
-html.dark .context-menu-item:hover {
-  background: #374151;
+  color: var(--cta-dark);
+  background: var(--primary-softer);
 }
 </style>

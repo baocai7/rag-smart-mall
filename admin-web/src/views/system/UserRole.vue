@@ -79,22 +79,26 @@ function handleReset(): void {
 </script>
 
 <template>
-  <div class="user-role-page">
-    <div class="page-card">
-      <div class="page-header">
-        <div class="page-header-text">
-          <h2 class="page-title">用户角色</h2>
-          <p class="page-desc">按用户 ID 覆盖其管理端角色集合。</p>
-        </div>
+  <div class="admin-page">
+    <div class="admin-top">
+      <div>
+        <span class="micro">平台治理</span>
+        <h1 class="h1">用户角色</h1>
+        <p class="caption">按用户 ID 覆盖其管理端角色集合。</p>
       </div>
+    </div>
 
-      <el-alert
-        class="page-alert"
-        type="info"
-        show-icon
-        title="后端暂未提供用户列表接口"
-        description="因此本页按用户 ID 直接操作：填写用户 ID 并选择角色后提交，将覆盖该用户的全部角色。"
-      />
+    <div class="notice notice--info">
+      <div class="notice__body">
+        <div class="notice__title">后端暂未提供用户列表接口</div>
+        <div class="notice__desc">因此本页按用户 ID 直接操作：填写用户 ID 并选择角色后提交，将覆盖该用户的全部角色。</div>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <div class="section__head" style="margin-bottom: 18px">
+        <h3 class="h3">覆盖用户角色</h3>
+      </div>
 
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="用户 ID" prop="userId">
@@ -118,88 +122,51 @@ function handleReset(): void {
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">提交</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <button type="button" class="btn btn--primary" :disabled="submitting" @click="handleSubmit">
+            {{ submitting ? '提交中…' : '提交' }}
+          </button>
+          <button type="button" class="btn btn--ghost" :disabled="submitting" @click="handleReset">重置</button>
         </el-form-item>
       </el-form>
+    </div>
 
-      <el-card v-if="lastResult" class="result-card" shadow="never">
-        <template #header>
-          <span class="result-title">最近一次提交结果</span>
-        </template>
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="用户 ID">{{ lastResult.userId }}</el-descriptions-item>
-          <el-descriptions-item label="角色">
-            <template v-if="lastResult.roleCodes.length > 0">
-              <el-tag
-                v-for="code in lastResult.roleCodes"
-                :key="code"
-                class="role-tag"
-                type="success"
-              >
-                {{ roleLabel(code) }}
-              </el-tag>
-            </template>
-            <span v-else>—</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="是否变更">
-            <el-tag :type="lastResult.changed ? 'success' : 'info'">
-              {{ lastResult.changed ? '角色已更新' : '角色无变化' }}
+    <div v-if="lastResult" class="card panel">
+      <div class="section__head" style="margin-bottom: 16px">
+        <h3 class="h3">最近一次提交结果</h3>
+      </div>
+
+      <el-descriptions :column="1" border>
+        <el-descriptions-item label="用户 ID">{{ lastResult.userId }}</el-descriptions-item>
+        <el-descriptions-item label="角色">
+          <template v-if="lastResult.roleCodes.length > 0">
+            <el-tag
+              v-for="code in lastResult.roleCodes"
+              :key="code"
+              class="role-tag"
+              type="success"
+            >
+              {{ roleLabel(code) }}
             </el-tag>
-          </el-descriptions-item>
-        </el-descriptions>
-      </el-card>
+          </template>
+          <span v-else>—</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="是否变更">
+          <el-tag :type="lastResult.changed ? 'success' : 'info'">
+            {{ lastResult.changed ? '角色已更新' : '角色无变化' }}
+          </el-tag>
+        </el-descriptions-item>
+      </el-descriptions>
     </div>
   </div>
 </template>
 
 <style scoped>
-.user-role-page {
-  padding: 16px;
-}
-
-.page-card {
-  background: var(--el-bg-color, #fff);
-  border-radius: 6px;
-  padding: 16px 20px 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+/* 提示条与表单面板之间的间距 */
+.notice {
   margin-bottom: 16px;
 }
 
-.page-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-}
-
-.page-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--el-text-color-secondary, #909399);
-}
-
-.page-alert {
-  margin-bottom: 16px;
-}
-
-.result-card {
-  margin-top: 8px;
-}
-
-.result-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-}
-
+/* 结果回显中的角色标签间距 */
 .role-tag {
   margin-right: 8px;
 }

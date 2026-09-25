@@ -317,7 +317,7 @@ defineExpose({ open, close })
 .settings-panel {
   width: 300px;
   height: 100%;
-  background: #fff;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.08);
@@ -332,7 +332,7 @@ html.dark .settings-panel {
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--line);
 }
 
 html.dark .settings-header {
@@ -343,7 +343,7 @@ html.dark .settings-header {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 html.dark .settings-header h3 {
@@ -354,13 +354,13 @@ html.dark .settings-header h3 {
   border: none;
   background: none;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--muted);
   padding: 4px;
   border-radius: 4px;
 }
 
 .close-btn:hover {
-  background: #f3f4f6;
+  background: var(--primary-softer);
 }
 
 .settings-body {
@@ -381,7 +381,7 @@ html.dark .settings-header h3 {
 .setting-label {
   font-size: 13px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--ink-2);
 }
 
 html.dark .setting-label {
@@ -390,7 +390,7 @@ html.dark .setting-label {
 
 .setting-divider {
   height: 1px;
-  background: #e5e7eb;
+  background: var(--line);
 }
 
 html.dark .setting-divider {
@@ -412,8 +412,8 @@ html.dark .setting-divider {
   border-radius: 6px;
   font-size: 12px;
   cursor: pointer;
-  border: 1px solid #e5e7eb;
-  color: #6b7280;
+  border: 1px solid var(--line);
+  color: var(--muted);
   transition: all 0.2s;
 }
 
@@ -467,7 +467,7 @@ html.dark .mode-item {
 
 .custom-label {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .custom-color-picker {
@@ -491,10 +491,10 @@ html.dark .mode-item {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   font-size: 11px;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--muted);
   transition: all 0.2s;
 }
 
@@ -525,7 +525,7 @@ html.dark .radius-item {
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--ink-2);
 }
 
 html.dark .switch-row {
@@ -538,7 +538,7 @@ html.dark .switch-row {
   border-radius: 11px;
   border: none;
   cursor: pointer;
-  background: #d1d5db;
+  background: var(--line-strong);
   position: relative;
   transition: background 0.25s;
   padding: 0;
@@ -555,7 +555,7 @@ html.dark .switch-row {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   transition: transform 0.25s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -569,7 +569,7 @@ html.dark .switch-row {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 html.dark .setting-sub-row {
@@ -580,11 +580,11 @@ html.dark .setting-sub-row {
   width: 140px;
   height: 28px;
   padding: 0 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 4px;
   font-size: 12px;
-  color: #374151;
-  background: #fff;
+  color: var(--ink-2);
+  background: var(--surface);
   outline: none;
   transition: border-color 0.2s;
 }
@@ -602,7 +602,7 @@ html.dark .text-input {
 .compact-color-picker {
   width: 32px;
   height: 24px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 4px;
   cursor: pointer;
   padding: 0;
@@ -619,7 +619,7 @@ html.dark .text-input {
   height: 4px;
   -webkit-appearance: none;
   appearance: none;
-  background: #e5e7eb;
+  background: var(--line);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
@@ -641,7 +641,7 @@ html.dark .compact-slider {
 
 .slider-val {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--muted);
   min-width: 36px;
 }
 

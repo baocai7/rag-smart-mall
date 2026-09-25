@@ -44,26 +44,26 @@ function handleClick(item: BreadcrumbItem) {
 .breadcrumb {
   display: flex;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--fs-small);
   white-space: nowrap;
 }
 
 .breadcrumb-item {
-  color: #9ca3af;
-  transition: color 0.2s;
+  color: var(--muted);
+  transition: color 0.15s ease;
 }
 
 .breadcrumb-item.is-link {
   cursor: pointer;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .breadcrumb-item.is-link:hover {
-  color: var(--el-color-primary);
+  color: var(--cta-dark);
 }
 
 .breadcrumb-item.is-current {
-  color: #1f2937;
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -73,6 +73,6 @@ html.dark .breadcrumb-item.is-current {
 
 .separator {
   margin: 0 6px;
-  color: #d1d5db;
+  color: var(--line-strong);
 }
 </style>

@@ -180,22 +180,23 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="category-page">
-    <div class="page-card">
-      <div class="page-header">
-        <div class="page-header-text">
-          <h2 class="page-title">分类管理</h2>
-          <p class="page-desc">维护商品分类，支持启用 / 停用，写操作均带乐观锁版本校验。</p>
-        </div>
-        <el-button type="primary" @click="openCreate">新增分类</el-button>
+  <div class="admin-page">
+    <div class="admin-top">
+      <div>
+        <span class="micro">商品与目录</span>
+        <h1 class="h1">分类管理</h1>
+        <p class="caption">维护商品分类，支持启用 / 停用，写操作均带乐观锁版本校验。</p>
       </div>
+      <div class="admin-top__actions">
+        <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增分类</button>
+      </div>
+    </div>
 
+    <div class="card table-card">
       <el-table
         v-loading="loading"
         :data="categories"
         row-key="id"
-        border
-        stripe
         style="width: 100%"
       >
         <el-table-column prop="name" label="分类名称" min-width="180" show-overflow-tooltip />
@@ -212,10 +213,10 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEdit(asCategory(row))">编辑</el-button>
-            <el-button link type="primary" @click="handleToggleStatus(asCategory(row))">
+            <button type="button" class="btn btn--text btn--sm" @click="openEdit(asCategory(row))">编辑</button>
+            <button type="button" class="btn btn--text btn--sm" @click="handleToggleStatus(asCategory(row))">
               {{ row.enabled ? '停用' : '启用' }}
-            </el-button>
+            </button>
             <!-- 实测业务规则：启用态分类不允许删除（ERR-007），故置灰并提示先停用 -->
             <el-tooltip
               v-if="row.enabled"
@@ -223,12 +224,12 @@ onMounted(() => {
               placement="top"
             >
               <span class="delete-btn-wrapper">
-                <el-button link type="danger" disabled>删除</el-button>
+                <button type="button" class="btn btn--text btn--sm btn--danger-text" disabled>删除</button>
               </span>
             </el-tooltip>
-            <el-button v-else link type="danger" @click="handleDelete(asCategory(row))">
+            <button v-else type="button" class="btn btn--text btn--sm btn--danger-text" @click="handleDelete(asCategory(row))">
               删除
-            </el-button>
+            </button>
           </template>
         </el-table-column>
 
@@ -278,56 +279,36 @@ onMounted(() => {
       </el-form>
 
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleSubmit">确定</el-button>
+        <button type="button" class="btn btn--ghost" :disabled="submitting" @click="dialogVisible = false">取消</button>
+        <button type="button" class="btn btn--primary" :disabled="submitting" @click="handleSubmit">
+          {{ submitting ? '保存中…' : '确定' }}
+        </button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.category-page {
-  padding: 16px;
-}
-
-.page-card {
-  background: var(--el-bg-color, #fff);
-  border-radius: 6px;
-  padding: 16px 20px 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-}
-
-.page-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--el-text-color-secondary, #909399);
-}
-
 /* 表单字段补充说明（如编码转大写） */
 .form-tip {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: var(--fs-small);
   line-height: 1.4;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--muted);
 }
 
 /* disabled 按钮不派发鼠标事件，包一层 span 让 tooltip 仍可触发 */
 .delete-btn-wrapper {
   display: inline-flex;
+}
+
+/* 表格行内危险操作：文字按钮的红色态 */
+.btn--danger-text {
+  color: var(--danger);
+}
+
+.btn--danger-text:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 </style>

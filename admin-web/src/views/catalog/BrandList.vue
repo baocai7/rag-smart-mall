@@ -34,36 +34,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="brand-page">
-    <div class="page-card">
-      <div class="page-header">
-        <div class="page-header-text">
-          <h2 class="page-title">品牌管理</h2>
-          <p class="page-desc">查看品牌列表及其关联商品数，当前仅支持只读查看。</p>
-        </div>
+  <div class="admin-page">
+    <div class="admin-top">
+      <div>
+        <span class="micro">商品与目录</span>
+        <h1 class="h1">品牌管理</h1>
+        <p class="caption">查看品牌列表及其关联商品数，当前仅支持只读查看。</p>
+      </div>
+      <div class="admin-top__actions">
         <el-tooltip content="后端尚未开放该接口" placement="top">
           <span class="add-brand-wrapper">
-            <el-button type="primary" disabled>新增品牌</el-button>
+            <button type="button" class="btn btn--primary" disabled>＋ 新增品牌</button>
           </span>
         </el-tooltip>
       </div>
+    </div>
 
-      <el-alert
-        v-if="alertVisible"
-        class="page-alert"
-        type="info"
-        show-icon
-        title="品牌当前仅支持查看"
-        description="新增 / 编辑 / 删除接口待后端开放，界面上暂不提供对应操作。"
-        @close="alertVisible = false"
-      />
+    <div v-if="alertVisible" class="notice notice--info">
+      <div class="notice__body">
+        <div class="notice__title">品牌当前仅支持查看</div>
+        <div class="notice__desc">新增 / 编辑 / 删除接口待后端开放，界面上暂不提供对应操作。</div>
+      </div>
+      <button class="notice__close" type="button" aria-label="关闭" @click="alertVisible = false">✕</button>
+    </div>
 
+    <div class="card table-card">
       <el-table
         v-loading="loading"
         :data="brands"
         row-key="id"
-        border
-        stripe
         style="width: 100%"
       >
         <el-table-column prop="code" label="编码" min-width="150" show-overflow-tooltip />
@@ -93,39 +92,8 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.brand-page {
-  padding: 16px;
-}
-
-.page-card {
-  background: var(--el-bg-color, #fff);
-  border-radius: 6px;
-  padding: 16px 20px 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
-}
-
-.page-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--el-text-color-secondary, #909399);
-}
-
-.page-alert {
+/* 提示条与表格之间的间距 */
+.notice {
   margin-bottom: 16px;
 }
 

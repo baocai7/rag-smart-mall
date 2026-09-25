@@ -18,7 +18,8 @@ export const useSettingsStore = defineStore('settings', () => {
 
   const themeMode = ref(localStorage.getItem('theme-mode') || 'light')
   const menuStyle = ref(localStorage.getItem('menu-style') || 'dark')
-  const themeColor = ref(localStorage.getItem('theme-color') || '#6366f1')
+  // 默认主题色 = 原型 CTA 蓝 --cta（#0071e3），使 el-button / el-tag 等默认即原型色
+  const themeColor = ref(localStorage.getItem('theme-color') || '#0071e3')
   const layoutMode = ref(localStorage.getItem('layout-mode') || 'side')
   const borderRadius = ref(Number(localStorage.getItem('border-radius') || '8'))
   const sidebarCollapsed = ref(localStorage.getItem('sidebar-collapsed') === 'true')
@@ -36,7 +37,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const enableTransition = ref(true)
 
   const presetColors = [
-    '#6366f1', '#3b82f6', '#06b6d4', '#10b981',
+    '#0071e3', '#3b82f6', '#06b6d4', '#10b981',
     '#84cc16', '#eab308', '#f97316', '#ef4444',
     '#ec4899', '#a855f7', '#8b5cf6', '#14b8a6',
     '#f43f5e', '#0ea5e9', '#22c55e', '#64748b'

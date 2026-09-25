@@ -22,7 +22,6 @@ interface SettingsPanelExposed {
 
 const settingsPanelRef = ref<SettingsPanelExposed | null>(null)
 
-const sidebarWidth = computed<string>(() => settingsStore.sidebarCollapsed ? '64px' : '220px')
 const showSidebar = computed<boolean>(() => settingsStore.layoutMode === 'side' || settingsStore.layoutMode === 'mix')
 const showTags = computed<boolean>(() => settingsStore.showTagsView)
 
@@ -45,17 +44,22 @@ function openSettings() {
 </script>
 
 <template>
-  <div class="main-layout" :class="[`layout-${settingsStore.layoutMode}`]">
-    <div v-if="showSidebar" class="layout-sidebar" :style="{ width: sidebarWidth }">
-      <Sidebar />
-    </div>
+  <!-- 原型 admin-shell：232px 侧栏 + 主区自适应 -->
+  <div
+    class="admin-shell"
+    :class="{
+      'admin-shell--collapsed': showSidebar && settingsStore.sidebarCollapsed,
+      'admin-shell--no-side': !showSidebar
+    }"
+  >
+    <Sidebar v-if="showSidebar" />
 
-    <div class="layout-main">
+    <div class="admin-main">
       <Navbar @open-settings="openSettings" />
 
       <TagsView v-if="showTags" />
 
-      <div class="layout-content">
+      <div class="admin-content">
         <router-view v-slot="{ Component }">
           <transition name="page-fade" mode="out-in">
             <keep-alive :include="tagsViewStore.cachedViews">
@@ -66,45 +70,14 @@ function openSettings() {
       </div>
 
       <Footer v-if="settingsStore.showFooter" />
-    </div>
 
-    <SettingsPanel ref="settingsPanelRef" />
-    <Watermark v-if="settingsStore.showWatermark" />
+      <SettingsPanel ref="settingsPanelRef" />
+      <Watermark v-if="settingsStore.showWatermark" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-.main-layout {
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
-}
-
-.layout-sidebar {
-  flex-shrink: 0;
-  transition: width 0.3s ease;
-  overflow: hidden;
-}
-
-.layout-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: #f5f5f5;
-  transition: background 0.3s;
-}
-
-html.dark .layout-main {
-  background: #171717;
-}
-
-.layout-content {
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto;
-}
-
 .page-fade-enter-active,
 .page-fade-leave-active {
   transition: opacity 0.2s ease, transform 0.2s ease;
