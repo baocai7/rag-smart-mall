@@ -2,8 +2,11 @@ package com.example.smartmall.catalog;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -111,6 +115,23 @@ class BrandIT {
                         .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        mockMvc.perform(post("/api/v1/admin/brands")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"code":"TEST_DENIED","name":"Denied"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Denied","version":1}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
     }
 
     @Test
@@ -130,11 +151,109 @@ class BrandIT {
                 .andExpect(jsonPath("$.data[*].code", not(hasItem("TEST_BRAND_DELETED"))));
     }
 
+    @Test
+    void createsDisabledBrandWithNormalizedFields() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/brands")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code":" test_brand_created ",
+                                  "name":" Created brand ",
+                                  "description":" Created description ",
+                                  "sort":30
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").isString())
+                .andExpect(jsonPath("$.data.code").value("TEST_BRAND_CREATED"))
+                .andExpect(jsonPath("$.data.name").value("Created brand"))
+                .andExpect(jsonPath("$.data.description").value("Created description"))
+                .andExpect(jsonPath("$.data.sort").value(30))
+                .andExpect(jsonPath("$.data.enabled").value(false))
+                .andExpect(jsonPath("$.data.productCount").value(0))
+                .andExpect(jsonPath("$.data.version").value(0));
+    }
+
+    @Test
+    void deletedBrandCodeRemainsReserved() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/brands")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"code":"test_brand_deleted","name":"Replacement"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+    }
+
+    @Test
+    void updatesMutableFieldsAndClearsDescriptionWithOptimisticLock() throws Exception {
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":" Updated brand ",
+                                  "description":null,
+                                  "sort":7,
+                                  "version":1
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.code").value("TEST_BRAND_A"))
+                .andExpect(jsonPath("$.data.name").value("Updated brand"))
+                .andExpect(jsonPath("$.data.sort").value(7))
+                .andExpect(jsonPath("$.data.version").value(2));
+
+        String description = jdbcTemplate.queryForObject(
+                "SELECT description FROM mall_brand WHERE id = ?", String.class, BRAND_A_ID);
+        assertThat(description).isNull();
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Stale update","version":1}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+    }
+
+    @Test
+    void rejectsInvalidUpdateRequests() throws Exception {
+        mockMvc.perform(patch("/api/v1/admin/brands/not-an-id")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Updated","version":1}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"version":1}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Missing version"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+    }
+
     private void deleteTestData() {
         jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
-        jdbcTemplate.update("DELETE FROM mall_brand WHERE id IN (?, ?, ?)",
-                BRAND_A_ID, BRAND_B_ID, DELETED_BRAND_ID);
+        jdbcTemplate.update("DELETE FROM mall_brand WHERE brand_code LIKE 'TEST\\_BRAND\\_%'");
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
     }
 

@@ -84,6 +84,10 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/brands")
                         .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/brands")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/brands/*")
+                        .authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",

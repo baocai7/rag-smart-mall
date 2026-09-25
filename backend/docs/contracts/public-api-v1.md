@@ -489,7 +489,52 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - `productCount` 只统计直接关联该品牌且 `deleted_at IS NULL` 的商品，不递归或按商品状态过滤；
 - 排序固定为 `sort_order ASC, name ASC, brand_code ASC, id ASC`，不接受客户端排序字段；
 - `id` 和非空 `logoFileId` 使用字符串，避免 BIGINT 在 JavaScript 中发生精度损失；
-- 本切片只提供列表读取，不开放品牌新增、修改、启停用或删除；这些写操作需在后续切片分别冻结权限、乐观锁和引用阻断规则。
+- 启停用和删除需在后续切片分别冻结权限、乐观锁和引用阻断规则。
+
+### 5.13 后台品牌新增与修改
+
+以下写接口要求 Bearer JWT 和 `catalog:manage` 权限。品牌编码是全局、永久业务标识，
+创建后不可修改；软删除记录仍占用编码，避免订单快照、审计和搜索读模型产生歧义。
+
+#### 新增品牌
+
+`POST /api/v1/admin/brands`
+
+```json
+{
+  "code": "ACME",
+  "name": "Acme",
+  "description": "Brand description",
+  "sort": 10
+}
+```
+
+- `code` 去除首尾空格并转为大写，必须匹配 `[A-Z][A-Z0-9_]{0,63}`；
+- `name` 去除首尾空格后长度为 1 到 128；
+- `description` 可省略或为 `null`，非空时去除首尾空格，最长 1000；空字符串按 `null` 保存；
+- `sort` 可省略，默认 0，必须大于或等于 0；
+- 新品牌默认 `DISABLED`、`version=0`，必须通过后续状态接口显式启用；
+- 编码与现有或已软删除品牌冲突时返回 `409 / ERR-006`；
+- 成功返回 `201 Created`，`Location` 指向 `/api/v1/admin/brands/{brandId}`。
+
+#### 修改品牌
+
+`PATCH /api/v1/admin/brands/{brandId}`
+
+```json
+{
+  "name": "Acme updated",
+  "description": null,
+  "sort": 20,
+  "version": 0
+}
+```
+
+- `name`、`description`、`sort` 至少提供一项；`code`、状态和 logo 不在本接口修改；
+- `description=null` 或空字符串用于清空简介，省略该字段则保持原值；
+- `version` 必填并使用乐观锁，成功后递增 1；旧版本返回 `409 / ERR-006`；
+- 不存在或已软删除的品牌返回 `404 / ERR-005`；非法 `brandId`、字段类型或长度返回 `400 / ERR-001`；
+- `logoFileId` 暂不接受写入；待文件状态、用途和归属校验契约冻结后再开放，避免仅凭外键绕过文件生命周期。
 
 ## 6. SSE 事件契约
 
