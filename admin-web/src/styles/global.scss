@@ -1457,3 +1457,102 @@ html.dark .dark\:opacity-40 { opacity: .4; }
     transition-duration: .01ms !important;
   }
 }
+
+/* ============================================================
+   15. 原型工作台（mall-ui-prototype/admin/index.html）
+   取值为 main.css 后段覆盖后的最终值。
+   .tag--green / --amber / --red 第 9 节已有，此处不重复。
+   ============================================================ */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  padding: 18px;
+}
+
+.stat-card .num {
+  margin: 6px 0 2px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.stat-card .trend {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+
+.trend--up { color: var(--primary); }
+.trend--down { color: var(--danger); }
+
+/* 原型 index.html 里是内联样式，此处固化为类（1.2 : .8 两栏） */
+.admin-cols {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 16px;
+}
+
+/* 列表内「缩略图 + 名称」单元格 */
+.t-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.t-product img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+
+.progress {
+  height: 8px;
+  background: #e6e3de;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--r-pill);
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+/* 面板标题右侧的「全部 →」链接 */
+.section__head .more {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--cta);
+}
+
+.section__head .more:hover {
+  color: var(--primary-dark);
+}
+
+.notice--ok {
+  color: #515154;
+  background: #f5f5f7;
+}
+
+@media (max-width: 1080px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  /* 两栏工作台在窄屏下并为一栏，避免表格被挤压 */
+  .admin-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .stat-grid { grid-template-columns: 1fr; }
+}

@@ -48,15 +48,18 @@ const SYSTEM_ROLES: AdminRole[] = ['PLATFORM_ADMIN']
  */
 export const ADMIN_MENU: AdminMenuNode[] = [
   {
+    // 原型 admin/index.html 即「工作台」，首页与工作台是同一件事，故标题统一为「工作台」
     path: '/home',
-    title: '首页',
-    icon: 'mdi:home-outline',
+    title: '工作台',
+    icon: 'mdi:view-dashboard-outline',
     roles: ALL_ADMIN_ROLES,
   },
   {
+    // 原型里没有独立的「分析/监控」页；这两条是框架自带路由，指向同一个占位组件，
+    // 故归入「经营分析」分组以免与上面的「工作台」重名。是否保留待定。
     path: '/dashboard',
-    title: '工作台',
-    icon: 'mdi:view-dashboard-outline',
+    title: '经营分析',
+    icon: 'mdi:chart-box-outline',
     roles: ALL_ADMIN_ROLES,
     children: [
       { path: '/dashboard/analysis', title: '分析页', icon: 'mdi:chart-line', roles: ALL_ADMIN_ROLES },

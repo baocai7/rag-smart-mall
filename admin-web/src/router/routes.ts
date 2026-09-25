@@ -17,7 +17,7 @@ export const routes: RouteRecordRaw[] = [
         path: '/home',
         name: 'Home',
         component: () => import('@/views/Home.vue'),
-        meta: { title: '首页', requiresAuth: true, affix: true }
+        meta: { title: '工作台', requiresAuth: true, affix: true }
       },
       {
         path: '/dashboard',
