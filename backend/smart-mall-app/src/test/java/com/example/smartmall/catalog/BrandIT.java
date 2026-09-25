@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.not;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -132,6 +133,12 @@ class BrandIT {
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_B_ID)
+                        .param("version", "2")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
     }
 
     @Test
@@ -248,6 +255,73 @@ class BrandIT {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ERR-001"));
+    }
+
+    @Test
+    void statusChangeBlocksOnSaleProductsAndUsesOptimisticLock() throws Exception {
+        jdbcTemplate.update("UPDATE mall_product SET status = 'ON_SALE' WHERE id = ?", PRODUCT_ID);
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID + "/status")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"enabled":false,"version":1}
+                                """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+
+        jdbcTemplate.update("UPDATE mall_product SET status = 'OFF_SALE' WHERE id = ?", PRODUCT_ID);
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID + "/status")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"enabled":false,"version":1}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.enabled").value(false))
+                .andExpect(jsonPath("$.data.version").value(2));
+
+        mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_B_ID + "/status")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"enabled":true,"version":2}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.enabled").value(true))
+                .andExpect(jsonPath("$.data.version").value(3));
+    }
+
+    @Test
+    void deleteRequiresDisabledUnreferencedBrandAndCurrentVersion() throws Exception {
+        mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .param("version", "1")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+
+        jdbcTemplate.update("UPDATE mall_brand SET status = 'DISABLED' WHERE id = ?", BRAND_A_ID);
+        mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_A_ID)
+                        .param("version", "1")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+
+        mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_B_ID)
+                        .param("version", "1")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_B_ID)
+                        .param("version", "2")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/admin/brands")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].code", not(hasItem("TEST_BRAND_B"))));
     }
 
     private void deleteTestData() {

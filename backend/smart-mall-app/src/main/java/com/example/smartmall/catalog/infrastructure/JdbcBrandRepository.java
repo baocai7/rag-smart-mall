@@ -103,6 +103,42 @@ public class JdbcBrandRepository implements BrandRepository {
                 """, name, description, sortOrder, id, expectedVersion) == 1;
     }
 
+    @Override
+    public boolean updateStatus(long id, String status, long expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_brand
+                SET status = ?, version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, status, id, expectedVersion) == 1;
+    }
+
+    @Override
+    public boolean softDelete(long id, long expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_brand
+                SET deleted_at = CURRENT_TIMESTAMP(3), status = 'DISABLED', version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, id, expectedVersion) == 1;
+    }
+
+    @Override
+    public boolean hasOnSaleProduct(long brandId) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_product
+                WHERE brand_id = ? AND status = 'ON_SALE' AND deleted_at IS NULL
+                """, Integer.class, brandId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public boolean hasProductReference(long brandId) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_product
+                WHERE brand_id = ? AND deleted_at IS NULL
+                """, Integer.class, brandId);
+        return count != null && count > 0;
+    }
+
     private ManagedBrand toManagedBrand(java.sql.ResultSet resultSet)
             throws java.sql.SQLException {
             long logoFileId = resultSet.getLong("logo_file_id");

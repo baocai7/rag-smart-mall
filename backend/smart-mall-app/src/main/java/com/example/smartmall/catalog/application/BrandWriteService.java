@@ -66,6 +66,44 @@ public class BrandWriteService {
         return requireManaged(id);
     }
 
+    @Transactional
+    public ManagedBrand updateStatus(long id, UpdateBrandStatusCommand command) {
+        BrandRecord current = requireForUpdate(id);
+        long expectedVersion = requireVersion(command.expectedVersion());
+        if (current.version() != expectedVersion) {
+            throw conflict("Brand was changed by another request.");
+        }
+        if (!command.enabled() && repository.hasOnSaleProduct(id)) {
+            throw business("Take all on-sale products off sale before disabling the brand.");
+        }
+        String status = command.enabled() ? "ENABLED" : "DISABLED";
+        if (!repository.updateStatus(id, status, expectedVersion)) {
+            throw conflict("Brand was changed by another request.");
+        }
+        return requireManaged(id);
+    }
+
+    @Transactional
+    public void delete(long id, long expectedVersion) {
+        BrandRecord current = requireForUpdate(id);
+        if (current.version() != expectedVersion) {
+            throw conflict("Brand was changed by another request.");
+        }
+        if ("ENABLED".equals(current.status())) {
+            throw business("Disable the brand before deleting it.");
+        }
+        if (repository.hasProductReference(id)) {
+            throw business("Brand cannot be deleted while it has product references.");
+        }
+        if (!repository.softDelete(id, expectedVersion)) {
+            throw conflict("Brand was changed by another request.");
+        }
+    }
+
+    private BrandRecord requireForUpdate(long id) {
+        return repository.findForUpdate(id).orElseThrow(this::notFound);
+    }
+
     private ManagedBrand requireManaged(long id) {
         return repository.findManagedById(id).orElseThrow(this::notFound);
     }
@@ -113,5 +151,9 @@ public class BrandWriteService {
 
     private ApiException conflict(String message) {
         return new ApiException(ErrorCode.STATE_CONFLICT, message);
+    }
+
+    private ApiException business(String message) {
+        return new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION, message);
     }
 }

@@ -16,4 +16,12 @@ public interface BrandRepository {
     void insert(long id, String code, String name, String description, int sortOrder);
 
     boolean update(long id, String name, String description, int sortOrder, long expectedVersion);
+
+    boolean updateStatus(long id, String status, long expectedVersion);
+
+    boolean softDelete(long id, long expectedVersion);
+
+    boolean hasOnSaleProduct(long brandId);
+
+    boolean hasProductReference(long brandId);
 }
