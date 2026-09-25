@@ -49,10 +49,26 @@ export const ADMIN_CATEGORY_ENDPOINTS = {
     `/admin/categories/${encodeURIComponent(id)}?version=${version}`,
 } as const
 
-/** 管理端 —— 品牌 */
+/**
+ * 管理端 —— 品牌。
+ *
+ * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`，
+ * 调用方需保证当前用户 `permissions` 含 `catalog:manage`（HTTP 层为 `.authenticated()`）。
+ *
+ * 与分类接口同构：完整提供列表 / 新增 / 编辑 / 启停 / 删除，写操作均带乐观锁版本校验。
+ */
 export const ADMIN_BRAND_ENDPOINTS = {
   /** 列表：GET /admin/brands → AdminBrandResponse[] */
   list: '/admin/brands',
+  /** 新增：POST /admin/brands，请求体 `{ code, name, description?, sort? }` */
+  create: '/admin/brands',
+  /** 编辑：PATCH /admin/brands/{id}，请求体 `{ name?, description?, sort?, version? }` */
+  update: (brandId: string) => `/admin/brands/${encodeURIComponent(brandId)}`,
+  /** 启用 / 停用：PATCH /admin/brands/{id}/status，请求体 `{ enabled, version }` */
+  updateStatus: (brandId: string) => `/admin/brands/${encodeURIComponent(brandId)}/status`,
+  /** 删除：DELETE /admin/brands/{id}?version=N，成功 **204 无响应体** */
+  remove: (brandId: string, version: number) =>
+    `/admin/brands/${encodeURIComponent(brandId)}?version=${version}`,
 } as const
 
 /** 管理端 —— 用户角色 */
