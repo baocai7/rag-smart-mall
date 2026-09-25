@@ -24,6 +24,7 @@ import com.example.smartmall.catalog.infrastructure.JdbcCategoryRepository;
 import com.example.smartmall.catalog.infrastructure.JdbcDictionaryRepository;
 import com.example.smartmall.catalog.infrastructure.RedisDictionaryCache;
 import com.example.smartmall.catalog.domain.BrandRepository;
+import com.example.smartmall.catalog.domain.AttributeRepository;
 import com.example.smartmall.test.JwtTestKeys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +80,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private BrandRepository brandRepository;
+
+    @MockitoBean
+    private AttributeRepository attributeRepository;
 
     @MockitoBean
     private RedisDictionaryCache dictionaryCache;

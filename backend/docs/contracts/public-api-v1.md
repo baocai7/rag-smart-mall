@@ -566,6 +566,38 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 版本不匹配返回 `409 / ERR-006`，不存在或已软删除返回 `404 / ERR-005`；
 - 不执行物理删除，品牌编码继续永久占用，数据库外键 `RESTRICT` 作为最后防线。
 
+### 5.15 后台属性字典列表
+
+`GET /api/v1/admin/attributes` 返回 B02 属性管理使用的属性主数据列表，要求 Bearer JWT 和
+`catalog:manage` 权限。响应使用统一成功包装：
+
+```json
+{
+  "code": "0",
+  "message": "success",
+  "data": [
+    {
+      "id": "9700001",
+      "code": "COLOR",
+      "name": "Color",
+      "valueType": "OPTION",
+      "optionJson": ["Black", "Silver"],
+      "enabled": true
+    }
+  ]
+}
+```
+
+约束：
+
+- 返回启用和停用属性，`enabled` 由 `mall_attribute.status` 映射；
+- `valueType` 只可能为 `TEXT`、`NUMBER`、`BOOLEAN` 或 `OPTION`；
+- `optionJson` 保持数据库 JSON 类型，不转换为 JSON 字符串；`unit` 或 `optionJson` 为空时按全局响应规则省略对应字段；
+- 排序固定为 `attribute_code ASC, id ASC`，不接受客户端排序字段；
+- `id` 使用字符串，避免 BIGINT 在 JavaScript 中发生精度损失；
+- 本接口只返回属性主数据，不返回分类绑定中的 `required_flag`、`sku_flag` 和 `sort_order`；分类属性模板在独立契约中定义；
+- 属性新增、修改、启停用，以及已被商品或 SKU 使用后的不可变规则尚未冻结，不属于本接口范围。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
