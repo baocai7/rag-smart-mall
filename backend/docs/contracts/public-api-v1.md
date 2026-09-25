@@ -458,6 +458,39 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 版本不匹配返回 `409 / ERR-006`，不存在或已软删除返回 `404 / ERR-005`；
 - 不修改已发布 Flyway 迁移，数据库外键 `RESTRICT` 继续作为物理删除的最后防线。
 
+### 5.12 后台品牌列表
+
+`GET /api/v1/admin/brands` 返回 B02 品牌管理页使用的扁平品牌列表，要求 Bearer JWT 和
+`catalog:manage` 权限。响应仍使用统一成功包装：
+
+```json
+{
+  "code": "0",
+  "message": "success",
+  "data": [
+    {
+      "id": "9600001",
+      "code": "TEST_BRAND_A",
+      "name": "Alpha brand",
+      "logoFileId": null,
+      "description": "Alpha description",
+      "sort": 10,
+      "enabled": true,
+      "productCount": 1,
+      "version": 1
+    }
+  ]
+}
+```
+
+约束：
+
+- 只返回 `deleted_at IS NULL` 的品牌；停用品牌仍返回，`enabled=false`；
+- `productCount` 只统计直接关联该品牌且 `deleted_at IS NULL` 的商品，不递归或按商品状态过滤；
+- 排序固定为 `sort_order ASC, name ASC, brand_code ASC, id ASC`，不接受客户端排序字段；
+- `id` 和非空 `logoFileId` 使用字符串，避免 BIGINT 在 JavaScript 中发生精度损失；
+- 本切片只提供列表读取，不开放品牌新增、修改、启停用或删除；这些写操作需在后续切片分别冻结权限、乐观锁和引用阻断规则。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
