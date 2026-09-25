@@ -68,6 +68,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '品牌管理', requiresAuth: true }
       },
       {
+        path: '/catalog/attributes',
+        name: 'CatalogAttributes',
+        component: () => import('@/views/catalog/AttributeList.vue'),
+        meta: { title: '属性管理', requiresAuth: true }
+      },
+      {
         path: '/system/user-roles',
         name: 'SystemUserRoles',
         component: () => import('@/views/system/UserRole.vue'),

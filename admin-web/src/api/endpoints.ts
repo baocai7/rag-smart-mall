@@ -71,6 +71,24 @@ export const ADMIN_BRAND_ENDPOINTS = {
     `/admin/brands/${encodeURIComponent(brandId)}?version=${version}`,
 } as const
 
+/**
+ * 管理端 —— 属性。
+ *
+ * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`，
+ * 调用方需保证当前用户 `permissions` 含 `catalog:manage`（HTTP 层为 `.authenticated()`）。
+ *
+ * ⚠️ 实测（对照后端控制器）：**只有两个 GET**，暂无新增 / 编辑 / 删除接口，
+ * 因此属性页面为**只读**。参考数据来自 `mall_attribute`（全局属性字典）
+ * 与 `mall_category_attribute`（分类维度属性模板）。
+ */
+export const ADMIN_ATTRIBUTE_ENDPOINTS = {
+  /** 全局属性字典列表：GET /admin/attributes → AdminAttributeResponse[] */
+  list: '/admin/attributes',
+  /** 指定分类的属性模板：GET /admin/categories/{categoryId}/attributes → CategoryAttributeResponse[] */
+  listByCategory: (categoryId: string) =>
+    `/admin/categories/${encodeURIComponent(categoryId)}/attributes`,
+} as const
+
 /** 管理端 —— 用户角色 */
 export const ADMIN_USER_ENDPOINTS = {
   /** 覆盖用户角色：PUT /admin/users/{userId}/roles，请求体 `{ roleCodes: string[] }` */
