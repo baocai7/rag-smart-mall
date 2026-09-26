@@ -655,7 +655,31 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 排序固定为 `sort_order ASC, attribute_code ASC, attribute_id ASC`，不接受客户端排序字段；
 - `attributeId` 使用字符串，`optionJson` 保持 JSON 数组/对象结构；空的可选字段按全局响应规则省略；
 - 分类不存在或已软删除返回 `404 / ERR-005`，非法 `categoryId` 返回 `400 / ERR-001`；
-- 本接口只读，不实现绑定新增、修改、解绑，也不改变属性主数据状态。
+- 本接口只读，不修改绑定、解绑，也不改变属性主数据状态。
+
+### 5.16.2 新增分类属性模板绑定
+
+`POST /api/v1/admin/categories/{categoryId}/attributes` 新增一个分类与属性的模板绑定，要求
+Bearer JWT 和 `catalog:manage` 权限。请求示例：
+
+```json
+{
+  "attributeId": "9710005",
+  "required": true,
+  "sku": false,
+  "sortOrder": 30
+}
+```
+
+成功返回 `201 Created`，`Location` 指向
+`/api/v1/admin/categories/{categoryId}/attributes/{attributeId}`，响应体使用 5.16.1 的单项
+属性模板结构。约束：
+
+- `categoryId` 和 `attributeId` 必须是无符号整数；分类必须存在且未软删除，属性必须存在；
+- `required`、`sku` 和 `sortOrder` 必填，`sortOrder` 必须为非负整数；
+- 同一分类与属性的绑定已存在时返回 `409 / ERR-006`；数据库唯一键作为并发重复创建的最终兜底；
+- 本接口只新增绑定，不覆盖已有绑定，不修改、不解绑、不审核，也不处理商品属性或 SKU 规格引用阻断；
+- 绑定写入在单个事务中完成，创建后返回数据库中的完整绑定字段。
 
 ## 6. SSE 事件契约
 

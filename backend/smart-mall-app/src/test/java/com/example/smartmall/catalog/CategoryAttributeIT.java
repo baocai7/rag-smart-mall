@@ -2,6 +2,8 @@ package com.example.smartmall.catalog;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,6 +35,7 @@ class CategoryAttributeIT {
     private static final long ATTRIBUTE_A_ID = 9_710_002L;
     private static final long ATTRIBUTE_B_ID = 9_710_003L;
     private static final long DELETED_CATEGORY_ID = 9_710_004L;
+    private static final long ATTRIBUTE_C_ID = 9_710_005L;
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
 
@@ -70,7 +74,8 @@ class CategoryAttributeIT {
     @BeforeEach
     void resetState() {
         jdbcTemplate.update("DELETE FROM mall_category_attribute WHERE category_id = ?", CATEGORY_ID);
-        jdbcTemplate.update("DELETE FROM mall_attribute WHERE id IN (?, ?)", ATTRIBUTE_A_ID, ATTRIBUTE_B_ID);
+        jdbcTemplate.update("DELETE FROM mall_attribute WHERE id IN (?, ?, ?)",
+                ATTRIBUTE_A_ID, ATTRIBUTE_B_ID, ATTRIBUTE_C_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id IN (?, ?)", CATEGORY_ID, DELETED_CATEGORY_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category
@@ -83,8 +88,9 @@ class CategoryAttributeIT {
                   (id, attribute_code, name, value_type, unit, option_json, status)
                 VALUES (?, 'TEST_CATEGORY_ATTRIBUTE_A', 'Color', 'OPTION', NULL,
                         JSON_ARRAY('Black', 'Silver'), 'ENABLED'),
-                       (?, 'TEST_CATEGORY_ATTRIBUTE_B', 'Weight', 'NUMBER', 'kg', NULL, 'DISABLED')
-                """, ATTRIBUTE_A_ID, ATTRIBUTE_B_ID);
+                       (?, 'TEST_CATEGORY_ATTRIBUTE_B', 'Weight', 'NUMBER', 'kg', NULL, 'DISABLED'),
+                       (?, 'TEST_CATEGORY_ATTRIBUTE_C', 'Material', 'TEXT', NULL, NULL, 'ENABLED')
+                """, ATTRIBUTE_A_ID, ATTRIBUTE_B_ID, ATTRIBUTE_C_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category_attribute
                   (category_id, attribute_id, required_flag, sku_flag, sort_order)
@@ -132,6 +138,79 @@ class CategoryAttributeIT {
                         .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ERR-005"));
+    }
+
+    @Test
+    void categoryAttributeCreateRequiresCatalogManage() throws Exception {
+        String request = """
+                {"attributeId":"9710005","required":true,"sku":false,"sortOrder":30}
+                """;
+
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
+    void categoryAttributeCreateReturnsCreatedBinding() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "attributeId":"9710005",
+                                  "required":true,
+                                  "sku":false,
+                                  "sortOrder":30
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location",
+                        org.hamcrest.Matchers.endsWith("/api/v1/admin/categories/9710001/attributes/9710005")))
+                .andExpect(jsonPath("$.data.attributeId").value(Long.toString(ATTRIBUTE_C_ID)))
+                .andExpect(jsonPath("$.data.code").value("TEST_CATEGORY_ATTRIBUTE_C"))
+                .andExpect(jsonPath("$.data.required").value(true))
+                .andExpect(jsonPath("$.data.sku").value(false))
+                .andExpect(jsonPath("$.data.sortOrder").value(30));
+    }
+
+    @Test
+    void categoryAttributeCreateRejectsInvalidMissingOrDuplicateBinding() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"attributeId":"not-an-id","required":true,"sku":false,"sortOrder":0}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"attributeId":"999999999","required":true,"sku":false,"sortOrder":0}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ERR-005"));
+
+        mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"attributeId":"9710002","required":false,"sku":false,"sortOrder":0}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
     }
 
     private static String base64(String value) {
