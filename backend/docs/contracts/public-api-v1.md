@@ -616,7 +616,7 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
       "optionJson": ["Black", "Silver"],
       "required": true,
       "sku": true,
-      "sort": 20
+      "sortOrder": 20
     }
   ]
 }
@@ -625,7 +625,7 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 约束：
 
 - 只返回指定分类的 `mall_category_attribute` 绑定；不递归读取父分类，也不返回未绑定属性；
-- `required`、`sku` 和 `sort` 分别映射 `required_flag`、`sku_flag` 和 `sort_order`；
+- `required`、`sku` 和 `sortOrder` 分别映射 `required_flag`、`sku_flag` 和 `sort_order`；
 - 排序固定为 `sort_order ASC, attribute_code ASC, attribute_id ASC`，不接受客户端排序字段；
 - `attributeId` 使用字符串，`optionJson` 保持 JSON 数组/对象结构；空的可选字段按全局响应规则省略；
 - 分类不存在或已软删除返回 `404 / ERR-005`，非法 `categoryId` 返回 `400 / ERR-001`；

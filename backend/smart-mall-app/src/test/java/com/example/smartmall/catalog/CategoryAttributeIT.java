@@ -114,7 +114,7 @@ class CategoryAttributeIT {
                 .andExpect(jsonPath("$.data[0].code").value("TEST_CATEGORY_ATTRIBUTE_B"))
                 .andExpect(jsonPath("$.data[0].required").value(false))
                 .andExpect(jsonPath("$.data[0].sku").value(false))
-                .andExpect(jsonPath("$.data[0].sort").value(10))
+                .andExpect(jsonPath("$.data[0].sortOrder").value(10))
                 .andExpect(jsonPath("$.data[1].attributeId").value(Long.toString(ATTRIBUTE_A_ID)))
                 .andExpect(jsonPath("$.data[1].optionJson[0]").value("Black"))
                 .andExpect(jsonPath("$.data[1].required").value(true))

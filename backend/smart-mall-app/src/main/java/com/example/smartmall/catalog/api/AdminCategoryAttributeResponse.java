@@ -12,7 +12,7 @@ public record AdminCategoryAttributeResponse(
         @JsonRawValue String optionJson,
         boolean required,
         boolean sku,
-        int sort) {
+        int sortOrder) {
 
     public static AdminCategoryAttributeResponse from(ManagedCategoryAttribute attribute) {
         return new AdminCategoryAttributeResponse(
