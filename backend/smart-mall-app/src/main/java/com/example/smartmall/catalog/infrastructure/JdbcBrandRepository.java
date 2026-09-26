@@ -18,6 +18,24 @@ public class JdbcBrandRepository implements BrandRepository {
     }
 
     @Override
+    public List<String> findPublicNames() {
+        return jdbcTemplate.queryForList("""
+                SELECT b.name
+                FROM mall_brand b
+                WHERE b.status = 'ENABLED'
+                  AND b.deleted_at IS NULL
+                  AND EXISTS (
+                    SELECT 1
+                    FROM mall_product p
+                    WHERE p.brand_id = b.id
+                      AND p.status = 'ON_SALE'
+                      AND p.deleted_at IS NULL
+                  )
+                ORDER BY b.sort_order, b.name, b.brand_code, b.id
+                """, String.class);
+    }
+
+    @Override
     public List<ManagedBrand> findAllManaged() {
         return jdbcTemplate.query("""
                 SELECT b.id,

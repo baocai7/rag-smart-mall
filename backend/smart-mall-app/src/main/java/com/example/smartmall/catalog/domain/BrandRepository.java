@@ -5,6 +5,8 @@ import java.util.Optional;
 
 public interface BrandRepository {
 
+    List<String> findPublicNames();
+
     List<ManagedBrand> findAllManaged();
 
     Optional<BrandRecord> findForUpdate(long id);

@@ -40,6 +40,7 @@ class BrandIT {
     private static final long DELETED_BRAND_ID = 9_600_003L;
     private static final long OPERATOR_ID = 9_600_101L;
     private static final long PRODUCT_ID = 9_600_102L;
+    private static final long PRODUCT_B_ID = 9_600_103L;
     private static final long CATEGORY_ID = 2_000_000_000_000_001L;
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
@@ -139,6 +140,36 @@ class BrandIT {
                         .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
+    void publicBrandListReturnsOnlyEnabledBrandsWithOnSaleProducts() throws Exception {
+        jdbcTemplate.update("UPDATE mall_product SET status = 'ON_SALE' WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_product
+                  (id, product_no, category_id, brand_id, title, status, created_by, updated_by)
+                VALUES (?, 'TEST-BRAND-PRODUCT-B', ?, ?, 'Second brand product',
+                        'ON_SALE', ?, ?)
+                """, PRODUCT_B_ID, CATEGORY_ID, BRAND_B_ID, OPERATOR_ID, OPERATOR_ID);
+
+        mockMvc.perform(get("/api/v1/brands"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0]").value("Alpha brand"));
+
+        jdbcTemplate.update("UPDATE mall_brand SET status = 'ENABLED' WHERE id = ?", BRAND_B_ID);
+        mockMvc.perform(get("/api/v1/brands"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0]").value("Alpha brand"))
+                .andExpect(jsonPath("$.data[1]").value("Beta brand"));
+    }
+
+    @Test
+    void publicBrandListReturnsEmptyWhenNoProductIsOnSale() throws Exception {
+        mockMvc.perform(get("/api/v1/brands"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
     }
 
     @Test
@@ -325,7 +356,7 @@ class BrandIT {
     }
 
     private void deleteTestData() {
-        jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM mall_product WHERE id IN (?, ?)", PRODUCT_ID, PRODUCT_B_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM mall_brand WHERE brand_code LIKE 'TEST\\_BRAND\\_%'");
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
