@@ -566,7 +566,9 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 版本不匹配返回 `409 / ERR-006`，不存在或已软删除返回 `404 / ERR-005`；
 - 不执行物理删除，品牌编码继续永久占用，数据库外键 `RESTRICT` 作为最后防线。
 
-### 5.15 后台属性字典列表
+### 5.15 后台属性字典
+
+#### 5.15.1 属性列表
 
 `GET /api/v1/admin/attributes` 返回 B02 属性管理使用的属性主数据列表，要求 Bearer JWT 和
 `catalog:manage` 权限。响应使用统一成功包装：
@@ -596,7 +598,31 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 排序固定为 `attribute_code ASC, id ASC`，不接受客户端排序字段；
 - `id` 使用字符串，避免 BIGINT 在 JavaScript 中发生精度损失；
 - 本接口只返回属性主数据，不返回分类绑定中的 `required_flag`、`sku_flag` 和 `sort_order`；分类属性模板在独立契约中定义；
-- 属性新增、修改、启停用，以及已被商品或 SKU 使用后的不可变规则尚未冻结，不属于本接口范围。
+- 本列表不返回分类绑定标记，也不改变属性状态。
+
+#### 5.15.2 新增属性
+
+`POST /api/v1/admin/attributes` 要求 Bearer JWT 和 `catalog:manage` 权限。请求示例：
+
+```json
+{
+  "code": "COLOR",
+  "name": "Color",
+  "valueType": "OPTION",
+  "options": ["Black", "Silver"]
+}
+```
+
+成功返回 `201 Created`，`Location` 指向 `/api/v1/admin/attributes/{attributeId}`，响应体为
+5.15.1 中的属性响应结构。约束：
+
+- `code` trim 后转大写，必须匹配 `[A-Z][A-Z0-9_]{0,63}`，且全局唯一；
+- `name` trim 后长度为 1-128；`unit` 可省略，trim 后空字符串按 `null` 存储，最长 32；
+- `valueType` 不区分大小写接收，存储为 `TEXT`、`NUMBER`、`BOOLEAN` 或 `OPTION`；
+- `OPTION` 必须提供 1-100 个 `options`，每项 trim 后长度为 1-64，且 trim 后不得重复；
+- 非 `OPTION` 不得提供非空 `options`；合法选项序列化至 `option_json`；
+- 新建属性默认为 `ENABLED`；编码重复返回 `409 / ERR-006`，其他校验失败返回 `400 / ERR-001`；
+- 本切片不实现属性修改、启停用或删除；这些操作需先解决并发版本和商品/SKU 引用阻断。
 
 ### 5.16 后台分类属性模板列表
 

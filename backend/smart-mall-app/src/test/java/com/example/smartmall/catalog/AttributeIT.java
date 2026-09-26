@@ -2,7 +2,9 @@ package com.example.smartmall.catalog;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.smartmall.test.JwtTestKeys;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -108,6 +111,105 @@ class AttributeIT {
                 .andExpect(jsonPath("$.data[1].unit").value("kg"))
                 .andExpect(jsonPath("$.data[1].optionJson").doesNotExist())
                 .andExpect(jsonPath("$.data[1].enabled").value(false));
+    }
+
+    @Test
+    void adminAttributeCreateRequiresCatalogManage() throws Exception {
+        String request = """
+                {"code":"TEST_ATTRIBUTE_NEW","name":"Material","valueType":"TEXT"}
+                """;
+
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
+    void adminAttributeCreateNormalizesAndReturnsOptionAttribute() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code":" test_attribute_new ",
+                                  "name":" Finish ",
+                                  "valueType":" option ",
+                                  "unit":" ",
+                                  "options":[" Matte ","Glossy"]
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location",
+                        org.hamcrest.Matchers.matchesPattern(".*/api/v1/admin/attributes/[0-9]+")))
+                .andExpect(jsonPath("$.data.id").isString())
+                .andExpect(jsonPath("$.data.code").value("TEST_ATTRIBUTE_NEW"))
+                .andExpect(jsonPath("$.data.name").value("Finish"))
+                .andExpect(jsonPath("$.data.valueType").value("OPTION"))
+                .andExpect(jsonPath("$.data.unit").doesNotExist())
+                .andExpect(jsonPath("$.data.optionJson[0]").value("Matte"))
+                .andExpect(jsonPath("$.data.optionJson[1]").value("Glossy"))
+                .andExpect(jsonPath("$.data.enabled").value(true));
+    }
+
+    @Test
+    void adminAttributeCreateRejectsInvalidOptionCombinations() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"code":"TEST_ATTRIBUTE_NEW","name":"Finish","valueType":"OPTION"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code":"TEST_ATTRIBUTE_NEW",
+                                  "name":"Finish",
+                                  "valueType":"TEXT",
+                                  "options":["Unexpected"]
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code":"TEST_ATTRIBUTE_NEW",
+                                  "name":"Finish",
+                                  "valueType":"OPTION",
+                                  "options":["Matte"," Matte "]
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+    }
+
+    @Test
+    void adminAttributeCreateRejectsDuplicateCode() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/attributes")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"code":"test_attribute_a","name":"Other","valueType":"TEXT"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
     }
 
     private static String base64(String value) {
