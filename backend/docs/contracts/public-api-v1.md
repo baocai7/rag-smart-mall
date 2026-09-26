@@ -598,6 +598,39 @@ version，code 不可修改；name、sort 和 parentId 可选，至少提供一�
 - 本接口只返回属性主数据，不返回分类绑定中的 `required_flag`、`sku_flag` 和 `sort_order`；分类属性模板在独立契约中定义；
 - 属性新增、修改、启停用，以及已被商品或 SKU 使用后的不可变规则尚未冻结，不属于本接口范围。
 
+### 5.16 后台分类属性模板列表
+
+`GET /api/v1/admin/categories/{categoryId}/attributes` 返回 B02 分类属性模板，要求 Bearer JWT 和
+`catalog:manage` 权限。响应使用统一成功包装：
+
+```json
+{
+  "code": "0",
+  "message": "success",
+  "data": [
+    {
+      "attributeId": "9710002",
+      "code": "COLOR",
+      "name": "Color",
+      "valueType": "OPTION",
+      "optionJson": ["Black", "Silver"],
+      "required": true,
+      "sku": true,
+      "sort": 20
+    }
+  ]
+}
+```
+
+约束：
+
+- 只返回指定分类的 `mall_category_attribute` 绑定；不递归读取父分类，也不返回未绑定属性；
+- `required`、`sku` 和 `sort` 分别映射 `required_flag`、`sku_flag` 和 `sort_order`；
+- 排序固定为 `sort_order ASC, attribute_code ASC, attribute_id ASC`，不接受客户端排序字段；
+- `attributeId` 使用字符串，`optionJson` 保持 JSON 数组/对象结构；空的可选字段按全局响应规则省略；
+- 分类不存在或已软删除返回 `404 / ERR-005`，非法 `categoryId` 返回 `400 / ERR-001`；
+- 本接口只读，不实现绑定新增、修改、解绑，也不改变属性主数据状态。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
