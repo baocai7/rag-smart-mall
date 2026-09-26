@@ -26,6 +26,8 @@ import com.example.smartmall.catalog.infrastructure.RedisDictionaryCache;
 import com.example.smartmall.catalog.domain.BrandRepository;
 import com.example.smartmall.catalog.domain.AttributeRepository;
 import com.example.smartmall.catalog.domain.CategoryAttributeRepository;
+import com.example.smartmall.file.domain.FileObjectRepository;
+import com.example.smartmall.file.domain.ObjectUrlSigner;
 import com.example.smartmall.test.JwtTestKeys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,6 +92,12 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private RedisDictionaryCache dictionaryCache;
+
+    @MockitoBean
+    private FileObjectRepository fileObjectRepository;
+
+    @MockitoBean
+    private ObjectUrlSigner objectUrlSigner;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {

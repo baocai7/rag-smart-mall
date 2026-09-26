@@ -700,6 +700,21 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - 无可用品牌时返回空数组，不返回停用、软删除或只有非在售商品的品牌；
 - 本接口仅为当前 C 端品牌名称筛选契约，不返回后台管理字段，也不替代后续 Elasticsearch 聚合筛选。
 
+### 5.18 公开商品媒体短时访问
+
+`GET /api/v1/files/{fileId}/content` 匿名可访问，但只允许读取公开在售商品当前引用的有效媒体。
+成功时返回 `307 Temporary Redirect`，`Location` 是有效期 5 分钟的 MinIO GET 预签名 URL，
+并返回 `Cache-Control: no-store`。
+
+约束：
+
+- `fileId` 必须是无符号整数；非法值返回 `400 / ERR-001`；
+- 文件必须为未软删除的 `ACTIVE / PRODUCT_MEDIA`，并由至少一个未软删除 `ON_SALE` 商品通过 `mall_product_media` 引用；
+- 不满足公开可见性时统一返回 `404 / ERR-005`，不泄露文件是否存在、状态、bucket 或 object key；
+- MinIO 未启用或签名失败时返回 `503 / ERR-009`，不返回数据库对象路径，也不降级为公开桶；
+- 客户端不能提交 bucket、object key、有效期或响应头覆盖参数；本接口不提供任意文件下载；
+- 本切片只提供公开商品媒体读取，不代表上传、知识文件、售后附件和删除生命周期已经完成。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
