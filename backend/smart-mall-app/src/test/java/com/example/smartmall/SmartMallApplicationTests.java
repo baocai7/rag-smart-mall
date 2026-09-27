@@ -26,6 +26,7 @@ import com.example.smartmall.catalog.infrastructure.RedisDictionaryCache;
 import com.example.smartmall.catalog.domain.BrandRepository;
 import com.example.smartmall.catalog.domain.AttributeRepository;
 import com.example.smartmall.catalog.domain.CategoryAttributeRepository;
+import com.example.smartmall.catalog.domain.PublicProductRepository;
 import com.example.smartmall.file.domain.FileObjectRepository;
 import com.example.smartmall.file.domain.ObjectUrlSigner;
 import com.example.smartmall.test.JwtTestKeys;
@@ -89,6 +90,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private CategoryAttributeRepository categoryAttributeRepository;
+
+    @MockitoBean
+    private PublicProductRepository publicProductRepository;
 
     @MockitoBean
     private RedisDictionaryCache dictionaryCache;

@@ -715,6 +715,22 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - 客户端不能提交 bucket、object key、有效期或响应头覆盖参数；本接口不提供任意文件下载；
 - 本切片只提供公开商品媒体读取，不代表上传、知识文件、售后附件和删除生命周期已经完成。
 
+### 5.19 公开商品详情
+
+`GET /api/v1/products/{productId}` 匿名可访问。成功时返回与 C 端 `ProductDetail` 对齐的商品、
+图片、参数、SKU、规格轴和库存提示聚合；不存在、已删除或非 `ON_SALE` 商品统一返回
+`404 / ERR-005`。
+
+关键口径：
+
+- `productId` 必须是无符号整数；非法值返回 `400 / ERR-001`；
+- 只返回未删除的 `ENABLED` SKU，详情展示价取这些 SKU 的最低 `sale_price`；
+- SKU `stockHint` 为全部 `ENABLED` 仓库 `available_qty` 的求和，停用仓库不计入；该值仅为低时效公开提示，购物车、结算和建单必须重新读取 MySQL 并按履约规则校验；
+- 图片只返回 `/api/v1/files/{fileId}/content` 受控路径，且只包含 `ACTIVE / PRODUCT_MEDIA / IMAGE`，不返回 bucket、object key 或预签名地址；
+- `description` 当前承载数据库 `detail_html` 字符串，C 端按文本转义显示；后台商品写接口完成前，不宣称已落实富文本白名单入库清洗；
+- `usageSummary` 当前返回空字符串，不从知识库或模型伪造使用说明；`servicePolicy` 只返回商品表已有字段；
+- 属性、SKU、规格轴和图片均使用服务端固定排序，不接受客户端 SQL、排序表达式或库存范围参数。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
