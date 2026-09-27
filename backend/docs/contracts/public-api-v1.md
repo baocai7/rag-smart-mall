@@ -776,6 +776,49 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - `cover` 只使用 `ACTIVE / PRODUCT_MEDIA / IMAGE` 文件并返回受控访问路径；没有有效图片时返回空字符串，不泄露对象存储元数据；
 - 本接口不返回库存数量，加入购物车、结算和建单仍须读取 MySQL 实时库存；所有排序表达式由服务端固定映射，客户端值不会拼接到 SQL。
 
+### 5.21 后台商品分页
+
+`GET /api/v1/admin/products` 需要 Bearer JWT 和 `catalog:manage` 权限，用于 B03 商品列表。
+成功响应的 `data` 结构如下：
+
+```json
+{
+  "items": [
+    {
+      "id": "9750012",
+      "productNo": "P202609270001",
+      "title": "无线耳机",
+      "brand": "Acme",
+      "cover": "/api/v1/files/9750030/content",
+      "categoryId": "9750002",
+      "categoryName": "耳机",
+      "skuCount": 2,
+      "status": "ON_SALE",
+      "mysqlVersion": 7,
+      "esVersion": 5,
+      "updatedAt": "2026-09-27T12:00:00",
+      "price": "199.00"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "size": 20
+}
+```
+
+查询参数与约束：
+
+- `q` 可选，最长 200 个字符，在后台目录事实中匹配商品标题、商品编号、品牌名称或商品 ID；所有值均使用参数绑定；
+- `categoryId` 可选，包含当前分类及后代分类；不存在或已删除分类返回空页；
+- `status` 可选，只允许 `DRAFT`、`PENDING_REVIEW`、`ON_SALE`、`OFF_SALE`；
+- `page` 从 1 开始，最大 10000，默认 1；`size` 范围 1 到 100，默认 20；
+- 固定按 `updated_at DESC, id DESC` 排序，暂不接受客户端排序表达式；
+- 后台列表可见所有未软删除商品状态，不要求分类或品牌处于启用状态；软删除商品不返回；
+- `skuCount` 统计未软删除 SKU，`price` 是这些 SKU 的最低售价；无 SKU 时数量为 0、价格为 `0.00`；
+- `mysqlVersion` 对应商品乐观锁 `version`，`esVersion` 对应 `search_version`，仅用于展示同步差异；
+- `cover` 仅返回受控文件访问路径，不返回 bucket、object key 或文件存储元数据；
+- 本接口是后台目录管理查询，不替代公开的 Elasticsearch 商品搜索接口。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
