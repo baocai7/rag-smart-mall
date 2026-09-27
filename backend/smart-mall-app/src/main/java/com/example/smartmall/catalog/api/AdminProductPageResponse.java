@@ -40,7 +40,7 @@ public record AdminProductPageResponse(
                     summary.title(),
                     summary.brand(),
                     summary.coverFileId() == null ? ""
-                            : "/api/v1/files/" + Long.toUnsignedString(summary.coverFileId())
+                            : "/api/v1/admin/files/" + Long.toUnsignedString(summary.coverFileId())
                                     + "/content",
                     Long.toUnsignedString(summary.categoryId()),
                     summary.categoryName(),

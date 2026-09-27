@@ -816,8 +816,44 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - 后台列表可见所有未软删除商品状态，不要求分类或品牌处于启用状态；软删除商品不返回；
 - `skuCount` 统计未软删除 SKU，`price` 是这些 SKU 的最低售价；无 SKU 时数量为 0、价格为 `0.00`；
 - `mysqlVersion` 对应商品乐观锁 `version`，`esVersion` 对应 `search_version`，仅用于展示同步差异；
-- `cover` 仅返回受控文件访问路径，不返回 bucket、object key 或文件存储元数据；
+- `cover` 仅返回受权限保护的 `/api/v1/admin/files/{fileId}/content`，不返回 bucket、object key 或文件存储元数据；
 - 本接口是后台目录管理查询，不替代公开的 Elasticsearch 商品搜索接口。
+
+### 5.22 后台商品详情
+
+`GET /api/v1/admin/products/{productId}` 需要 Bearer JWT 和 `catalog:manage` 权限，用于 B04
+商品编辑初始化。不存在或已软删除商品返回 `404 / ERR-005`，非法 `productId` 返回
+`400 / ERR-001`。
+
+响应与管理端 `AdminProductDetail` 对齐，并额外保留后续写入所需的版本字段：
+
+- 返回草稿、待审核、在售和下架商品，不要求关联分类或品牌处于启用状态；
+- 基础信息包含商品编号、标题、副标题、品牌、分类、卖点、详情、服务政策、状态、发布时间、
+  `mysqlVersion`、`esVersion` 和更新时间；
+- `usageSummary` 当前固定为空字符串，不从知识库或模型伪造商品使用摘要；
+- 返回全部未软删除 SKU，包括停用 SKU；每个 SKU 包含编码、条码、规格、售价、市场价、重量、
+  启用状态、SKU 版本和库存提示；
+- SKU `stockHint` 只汇总启用仓库的 `available_qty`，用于后台提示，不作为结算或建单库存事实；
+- `specAxes` 从当前未软删除 SKU 的规格值按固定顺序装配；
+- `media` 仅包含未删除的 `ACTIVE / PRODUCT_MEDIA` 关联，保留 fileId、类型、主图标记、排序和替代文本；
+- `cover`、`images` 和 `media[].url` 均使用受保护的
+  `/api/v1/admin/files/{fileId}/content`，不泄露 bucket、object key 或预签名 URL；
+- `description` 当前承载 `detail_html` 字符串，管理端按文本编辑；富文本写入白名单清洗将在商品写接口切片落实。
+
+### 5.23 后台商品媒体短时访问
+
+`GET /api/v1/admin/files/{fileId}/content` 需要 Bearer JWT 和 `catalog:manage` 权限。仅允许访问
+未软删除商品当前引用的未删除 `ACTIVE / PRODUCT_MEDIA` 文件；成功时返回
+`307 Temporary Redirect`，`Location` 为有效期 5 分钟的 MinIO GET 预签名 URL，并返回
+`Cache-Control: no-store`。
+
+约束：
+
+- 未登录返回 401，已登录但缺少 `catalog:manage` 返回 403；
+- 非法 `fileId` 返回 `400 / ERR-001`，不存在、不可用、类型不符或未被有效商品引用统一返回
+  `404 / ERR-005`；
+- 草稿、待审核、在售和下架商品的有效媒体均可由授权商品运营访问；公开文件端点仍只允许在售商品媒体；
+- MinIO 未启用或签名失败返回 `503 / ERR-009`，禁止降级为公开桶或返回数据库对象路径。
 
 ## 6. SSE 事件契约
 

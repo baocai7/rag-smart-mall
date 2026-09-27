@@ -109,7 +109,7 @@ class AdminProductListIT {
                 .andExpect(jsonPath("$.data.items[1].mysqlVersion").value(7))
                 .andExpect(jsonPath("$.data.items[1].esVersion").value(5))
                 .andExpect(jsonPath("$.data.items[2].cover").value(
-                        "/api/v1/files/" + COVER_FILE_ID + "/content"))
+                        "/api/v1/admin/files/" + COVER_FILE_ID + "/content"))
                 .andExpect(content().string(not(containsString(
                         Long.toString(DELETED_PRODUCT_ID)))))
                 .andExpect(content().string(not(containsString("private/admin-products/"))))

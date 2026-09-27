@@ -1,6 +1,7 @@
 package com.example.smartmall.catalog.application;
 
 import com.example.smartmall.catalog.domain.ManagedProductPage;
+import com.example.smartmall.catalog.domain.ManagedProductDetail;
 import com.example.smartmall.catalog.domain.ManagedProductQuery;
 import com.example.smartmall.catalog.domain.ProductAdministrationRepository;
 import com.example.smartmall.shared.error.ApiException;
@@ -32,6 +33,13 @@ public class ProductAdministrationService {
                 parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
                 parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE));
         return repository.findPage(query);
+    }
+
+    @Transactional(readOnly = true)
+    public ManagedProductDetail getDetail(long productId) {
+        return repository.findDetail(productId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Product was not found."));
     }
 
     private String normalizeKeyword(String value) {
