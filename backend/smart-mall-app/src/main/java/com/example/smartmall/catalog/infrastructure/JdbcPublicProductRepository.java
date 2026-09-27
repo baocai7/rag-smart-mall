@@ -4,7 +4,10 @@ import com.example.smartmall.catalog.domain.PublicProductDetail;
 import com.example.smartmall.catalog.domain.PublicProductDetail.PublicProductAttribute;
 import com.example.smartmall.catalog.domain.PublicProductDetail.PublicProductSku;
 import com.example.smartmall.catalog.domain.PublicProductDetail.PublicProductSpecAxis;
+import com.example.smartmall.catalog.domain.PublicProductPage;
+import com.example.smartmall.catalog.domain.PublicProductQuery;
 import com.example.smartmall.catalog.domain.PublicProductRepository;
+import com.example.smartmall.catalog.domain.PublicProductSummary;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -24,12 +27,80 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JdbcPublicProductRepository implements PublicProductRepository {
 
+    private static final String PUBLIC_LIST_FROM = """
+            FROM mall_product p
+            JOIN mall_category c
+              ON c.id = p.category_id
+             AND c.status = 'ENABLED'
+             AND c.deleted_at IS NULL
+            LEFT JOIN mall_brand b ON b.id = p.brand_id
+            JOIN (
+              SELECT product_id, MIN(sale_price) AS min_price
+              FROM mall_sku
+              WHERE status = 'ENABLED' AND deleted_at IS NULL
+              GROUP BY product_id
+            ) sku_price ON sku_price.product_id = p.id
+            WHERE p.status = 'ON_SALE'
+              AND p.deleted_at IS NULL
+            """;
+
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
 
     public JdbcPublicProductRepository(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
         this.jdbcTemplate = jdbcTemplate;
         this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public PublicProductPage findPage(PublicProductQuery query) {
+        SqlFilter filter = buildListFilter(query);
+        Long total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) " + PUBLIC_LIST_FROM + filter.sql(),
+                Long.class,
+                filter.arguments().toArray());
+
+        String listSql = """
+                SELECT p.id,
+                       p.title,
+                       COALESCE(b.name, '') AS brand_name,
+                       sku_price.min_price,
+                       p.category_id,
+                       c.name AS category_name,
+                       COALESCE(p.subtitle, '') AS subtitle,
+                       (SELECT pm.file_id
+                        FROM mall_product_media pm
+                        JOIN sys_file_object f ON f.id = pm.file_id
+                        WHERE pm.product_id = p.id
+                          AND pm.media_type = 'IMAGE'
+                          AND f.biz_type = 'PRODUCT_MEDIA'
+                          AND f.status = 'ACTIVE'
+                          AND f.deleted_at IS NULL
+                        ORDER BY pm.is_main DESC, pm.sort_order, pm.id
+                        LIMIT 1) AS cover_file_id,
+                       (SELECT s.id
+                        FROM mall_sku s
+                        WHERE s.product_id = p.id
+                          AND s.status = 'ENABLED'
+                          AND s.deleted_at IS NULL
+                          AND EXISTS (
+                            SELECT 1
+                            FROM mall_inventory i
+                            JOIN mall_warehouse w
+                              ON w.id = i.warehouse_id AND w.status = 'ENABLED'
+                            WHERE i.sku_id = s.id AND i.available_qty > 0
+                          )
+                        ORDER BY s.sort_order, s.id
+                        LIMIT 1) AS default_sku_id
+                """ + PUBLIC_LIST_FROM + filter.sql() + orderBy(query.sort()) + " LIMIT ? OFFSET ?";
+        List<Object> listArguments = new ArrayList<>(filter.arguments());
+        listArguments.add(query.size());
+        listArguments.add((long) (query.page() - 1) * query.size());
+        List<PublicProductSummary> items = jdbcTemplate.query(
+                listSql,
+                (resultSet, rowNumber) -> toSummary(resultSet),
+                listArguments.toArray());
+        return new PublicProductPage(items, total == null ? 0 : total, query.page(), query.size());
     }
 
     @Override
@@ -171,6 +242,67 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
                 valueOrEmpty(resultSet.getString("service_policy")));
     }
 
+    private SqlFilter buildListFilter(PublicProductQuery query) {
+        StringBuilder sql = new StringBuilder();
+        List<Object> arguments = new ArrayList<>();
+        if (query.categoryId() != null) {
+            sql.append("""
+                    AND EXISTS (
+                      SELECT 1
+                      FROM mall_category root
+                      WHERE root.id = ?
+                        AND root.status = 'ENABLED'
+                        AND root.deleted_at IS NULL
+                        AND (c.id = root.id OR c.path LIKE CONCAT(
+                          root.path, CAST(root.id AS CHAR), '/%'))
+                    )
+                    """);
+            arguments.add(query.categoryId());
+        }
+        if (query.brand() != null) {
+            sql.append("""
+                    AND b.name = ?
+                    AND b.status = 'ENABLED'
+                    AND b.deleted_at IS NULL
+                    """);
+            arguments.add(query.brand());
+        }
+        if (query.minPrice() != null) {
+            sql.append("AND sku_price.min_price >= ?\n");
+            arguments.add(query.minPrice());
+        }
+        if (query.maxPrice() != null) {
+            sql.append("AND sku_price.min_price <= ?\n");
+            arguments.add(query.maxPrice());
+        }
+        return new SqlFilter(sql.toString(), List.copyOf(arguments));
+    }
+
+    private String orderBy(PublicProductQuery.Sort sort) {
+        return switch (sort) {
+            case PRICE_ASC -> " ORDER BY sku_price.min_price ASC, p.id DESC";
+            case PRICE_DESC -> " ORDER BY sku_price.min_price DESC, p.id DESC";
+            case CATALOG -> " ORDER BY p.updated_at DESC, p.id DESC";
+        };
+    }
+
+    private PublicProductSummary toSummary(ResultSet resultSet) throws SQLException {
+        long coverFileId = resultSet.getLong("cover_file_id");
+        Long nullableCoverFileId = resultSet.wasNull() ? null : coverFileId;
+        long defaultSkuId = resultSet.getLong("default_sku_id");
+        Long nullableDefaultSkuId = resultSet.wasNull() ? null : defaultSkuId;
+        return new PublicProductSummary(
+                resultSet.getLong("id"),
+                resultSet.getString("title"),
+                resultSet.getString("brand_name"),
+                resultSet.getBigDecimal("min_price"),
+                nullableCoverFileId,
+                resultSet.getLong("category_id"),
+                resultSet.getString("category_name"),
+                resultSet.getString("subtitle"),
+                nullableDefaultSkuId);
+    }
+
     private List<String> parseSellingPoints(String json) {
         if (json == null || json.isBlank()) {
             return List.of();
@@ -253,5 +385,8 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
     }
 
     private record SkuRow(long id, String code, BigDecimal price, long stockHint) {
+    }
+
+    private record SqlFilter(String sql, List<Object> arguments) {
     }
 }

@@ -731,6 +731,51 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - `usageSummary` 当前返回空字符串，不从知识库或模型伪造使用说明；`servicePolicy` 只返回商品表已有字段；
 - 属性、SKU、规格轴和图片均使用服务端固定排序，不接受客户端 SQL、排序表达式或库存范围参数。
 
+### 5.20 公开商品目录分页
+
+`GET /api/v1/products` 匿名可访问，用于首页和分类浏览的 MySQL 目录事实读取，不承担关键词、
+相关性、联想或混合检索。成功响应示例：
+
+```json
+{
+  "code": "0",
+  "message": "success",
+  "data": {
+    "items": [
+      {
+        "id": "9740011",
+        "title": "无线耳机",
+        "brand": "Acme",
+        "price": "899.00",
+        "cover": "/api/v1/files/9740031/content",
+        "onSale": true,
+        "categoryId": "9740002",
+        "categoryName": "耳机",
+        "subtitle": "主动降噪",
+        "defaultSkuId": "9740021"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 20
+  }
+}
+```
+
+查询参数与约束：
+
+- `categoryId` 可选，必须是当前支持范围内的无符号整数；命中启用分类时包含该分类及其后代分类；不存在、停用或删除分类返回空页；
+- `brand` 可选，去除首尾空格后按启用品牌名称精确匹配，最长 128 个字符；
+- `minPrice`、`maxPrice` 可选，必须是非负且最多两位小数的十进制数，按商品有效 SKU 最低价筛选，且最小价不能大于最大价；
+- `sort` 可选，只允许 `relevance`、`price_asc`、`price_desc`；目录场景中的 `relevance` 只是稳定默认目录顺序，不宣称为搜索相关性；
+- `page` 从 1 开始，最大 10000，默认 1；`size` 范围 1 到 100，默认 20；
+- `onSaleOnly` 仅为 C 端兼容参数，只允许省略、`true` 或 `1`；公开目录始终只返回在售商品；
+- 非空 `q` 返回 `400 / ERR-001`，关键词检索必须使用后续 `GET /api/v1/search/products`，禁止静默降级为 MySQL 模糊搜索；
+- 只返回未删除 `ON_SALE` 商品，商品所属分类必须启用且未删除，并且至少存在一个未删除 `ENABLED` SKU；
+- `price` 为有效 SKU 最低售价；`defaultSkuId` 仅在某个有效 SKU 于启用仓库存在可用库存时返回；
+- `cover` 只使用 `ACTIVE / PRODUCT_MEDIA / IMAGE` 文件并返回受控访问路径；没有有效图片时返回空字符串，不泄露对象存储元数据；
+- 本接口不返回库存数量，加入购物车、结算和建单仍须读取 MySQL 实时库存；所有排序表达式由服务端固定映射，客户端值不会拼接到 SQL。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

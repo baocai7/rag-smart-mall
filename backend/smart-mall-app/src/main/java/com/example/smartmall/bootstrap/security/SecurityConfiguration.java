@@ -76,6 +76,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/brands")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/products")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/products/*")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/files/*/content")
