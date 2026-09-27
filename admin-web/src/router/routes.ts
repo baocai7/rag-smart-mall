@@ -94,6 +94,262 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/system/UserRole.vue'),
         meta: { title: '用户角色', requiresAuth: true }
       },
+      // ===== 原型 IA 占位页 =====
+      // 原型的这些页面在 admin-web 只有路由骨架，后端接口尚未开放，
+      // 故共用一个占位组件 ModulePlaceholder.vue；靠 meta 显示模块名与对应原型文件。
+      // meta.prototypeGroup 用于眉题（原型分组名），meta.prototypePage 用于对照原型文件。
+      {
+        // 原型 admin/index-sync.html
+        path: '/index-sync',
+        name: 'IndexSync',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '索引同步',
+          requiresAuth: true,
+          prototypeGroup: '商品与目录',
+          prototypePage: 'index-sync.html'
+        }
+      },
+      {
+        // 原型 admin/knowledge.html
+        path: '/knowledge/sources',
+        name: 'KnowledgeSources',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '知识来源',
+          requiresAuth: true,
+          prototypeGroup: '知识库',
+          prototypePage: 'knowledge.html'
+        }
+      },
+      {
+        // 原型 admin/knowledge-jobs.html
+        path: '/knowledge/jobs',
+        name: 'KnowledgeJobs',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '上传解析任务',
+          requiresAuth: true,
+          prototypeGroup: '知识库',
+          prototypePage: 'knowledge-jobs.html'
+        }
+      },
+      {
+        // 原型 admin/knowledge-versions.html
+        path: '/knowledge/versions',
+        name: 'KnowledgeVersions',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '版本与回滚',
+          requiresAuth: true,
+          prototypeGroup: '知识库',
+          prototypePage: 'knowledge-versions.html'
+        }
+      },
+      {
+        // 原型 admin/fulfillment.html
+        path: '/fulfillment/queue',
+        name: 'FulfillmentQueue',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '待履约队列',
+          requiresAuth: true,
+          prototypeGroup: '订单履约',
+          prototypePage: 'fulfillment.html'
+        }
+      },
+      {
+        // 原型 admin/shipping.html
+        path: '/fulfillment/shipping',
+        name: 'FulfillmentShipping',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '发货 / 物流',
+          requiresAuth: true,
+          prototypeGroup: '订单履约',
+          prototypePage: 'shipping.html'
+        }
+      },
+      {
+        // 原型 admin/inventory.html
+        path: '/fulfillment/inventory',
+        name: 'FulfillmentInventory',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '库存盘点调整',
+          requiresAuth: true,
+          prototypeGroup: '订单履约',
+          prototypePage: 'inventory.html'
+        }
+      },
+      {
+        // 原型 admin/exceptions.html
+        path: '/fulfillment/exceptions',
+        name: 'FulfillmentExceptions',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '异常订单',
+          requiresAuth: true,
+          prototypeGroup: '订单履约',
+          prototypePage: 'exceptions.html'
+        }
+      },
+      {
+        // 原型 admin/returns.html
+        path: '/fulfillment/returns',
+        name: 'FulfillmentReturns',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '退货入库',
+          requiresAuth: true,
+          prototypeGroup: '订单履约',
+          prototypePage: 'returns.html'
+        }
+      },
+      {
+        // 原型 admin/inbox.html
+        path: '/cs/inbox',
+        name: 'CsInbox',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '咨询队列',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'inbox.html'
+        }
+      },
+      {
+        // 原型 admin/takeover.html
+        path: '/cs/takeover',
+        name: 'CsTakeover',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '会话接管台',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'takeover.html'
+        }
+      },
+      {
+        // 原型 admin/faq.html
+        path: '/cs/faq',
+        name: 'CsFaq',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: 'FAQ 管理',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'faq.html'
+        }
+      },
+      {
+        // 原型 admin/feedback.html
+        path: '/cs/feedback',
+        name: 'CsFeedback',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '反馈标注',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'feedback.html'
+        }
+      },
+      {
+        // 原型 admin/quality.html
+        path: '/cs/quality',
+        name: 'CsQuality',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: 'RAG 质量报表',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'quality.html'
+        }
+      },
+      {
+        // 原型 admin/golden-set.html
+        path: '/cs/golden-set',
+        name: 'CsGoldenSet',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '黄金问题集',
+          requiresAuth: true,
+          prototypeGroup: '客服与质量',
+          prototypePage: 'golden-set.html'
+        }
+      },
+      {
+        // 原型 admin/settings.html
+        path: '/governance/settings',
+        name: 'GovernanceSettings',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '系统参数',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'settings.html'
+        }
+      },
+      {
+        // 原型 admin/models.html
+        path: '/governance/models',
+        name: 'GovernanceModels',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '模型 / Prompt',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'models.html'
+        }
+      },
+      {
+        // 原型 admin/mcp.html
+        path: '/governance/mcp',
+        name: 'GovernanceMcp',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: 'MCP 工具策略',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'mcp.html'
+        }
+      },
+      {
+        // 原型 admin/health.html
+        path: '/governance/health',
+        name: 'GovernanceHealth',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '健康与任务',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'health.html'
+        }
+      },
+      {
+        // 原型 admin/audit.html
+        path: '/governance/audit',
+        name: 'GovernanceAudit',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '审计日志',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'audit.html'
+        }
+      },
+      {
+        // 原型 admin/analytics.html
+        path: '/governance/analytics',
+        name: 'GovernanceAnalytics',
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: {
+          title: '搜索分析',
+          requiresAuth: true,
+          prototypeGroup: '平台治理',
+          prototypePage: 'analytics.html'
+        }
+      },
       {
         path: '/demo/table',
         name: 'DemoTable',

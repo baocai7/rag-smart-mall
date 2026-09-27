@@ -352,7 +352,7 @@ document.addEventListener('fullscreenchange', () => {
   justify-content: center;
   flex-shrink: 0;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-accent-ink);
   border-radius: 50%;
   font-size: var(--fs-micro);
   font-weight: 700;

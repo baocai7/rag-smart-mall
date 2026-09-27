@@ -52,6 +52,7 @@ export const useSettingsStore = defineStore('settings', () => {
   function setMenuStyle(style: string) {
     menuStyle.value = style
     localStorage.setItem('menu-style', style)
+    applyMenuStyle()
   }
 
   function setThemeColor(color: string) {
@@ -82,6 +83,16 @@ export const useSettingsStore = defineStore('settings', () => {
     } else {
       document.documentElement.classList.remove('dark')
     }
+  }
+
+  /**
+   * 把「菜单风格」写到 <html data-menu-style="…">。
+   * 侧栏样式只认这一个属性（见 global.scss 第 10 节）：深色 / 浅色两套 --admin-side-*
+   * 令牌由属性切换，侧栏与整体主题互相独立。写到属性上而不是组件类上，
+   * 是为了在 main.ts 的 initSettings() 里就能生效，避免首帧闪一下默认样式。
+   */
+  function applyMenuStyle() {
+    document.documentElement.dataset.menuStyle = menuStyle.value
   }
 
   function applyThemeColor() {
@@ -134,6 +145,7 @@ export const useSettingsStore = defineStore('settings', () => {
   function initSettings() {
     applyThemeMode()
     applyThemeColor()
+    applyMenuStyle()
     document.documentElement.style.setProperty('--app-radius', borderRadius.value + 'px')
   }
 
@@ -146,6 +158,6 @@ export const useSettingsStore = defineStore('settings', () => {
     enableTransition, presetColors,
     setThemeMode, setMenuStyle, setThemeColor, setLayoutMode,
     setBorderRadius, toggleSidebar, initSettings,
-    applyThemeMode, applyThemeColor, setWatermarkConfig
+    applyThemeMode, applyThemeColor, applyMenuStyle, setWatermarkConfig
   }
 })

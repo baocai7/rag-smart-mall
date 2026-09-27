@@ -133,53 +133,47 @@ watch(
 
 <style scoped>
 .rich-editor-container {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
   z-index: 100; /* 保证工具栏的层级 */
-}
-
-html.dark .rich-editor-container {
-  border-color: #374151;
 }
 
 .rich-editor-container.is-disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
+</style>
 
-/* 覆盖 wangeditor 默认样式以适应主题 */
-:deep(.w-e-toolbar) {
-  background-color: #f9fafb !important;
+<style>
+/* wangEditor 自带的工具栏 / 正文底色是浅色写死的，必须覆盖才能跟随主题。
+   注意不能用 scoped + `html.dark X`：scoped 会把 scope 属性挂到 `html.dark` 上
+   （编译成 `html.dark[data-v-x] X`），而 <html> 永远不会有组件的 scope 属性，
+   规则永不命中 —— 之前的暗色覆盖就是这样失效的。这里改用非 scoped 块 + 原型令牌，
+   一套规则同时成立明暗两种主题。 */
+.rich-editor-container .w-e-toolbar {
+  background-color: var(--primary-softer) !important;
+  border-bottom-color: var(--line) !important;
 }
 
-html.dark :deep(.w-e-toolbar) {
-  background-color: #1f2937 !important;
-  border-bottom-color: #374151 !important;
+.rich-editor-container .w-e-text-container {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
 }
 
-:deep(.w-e-text-container) {
-  background-color: #ffffff !important;
+.rich-editor-container .w-e-text-container [data-slate-editor] {
+  color: var(--ink);
 }
 
-html.dark :deep(.w-e-text-container) {
-  background-color: #111827 !important;
-  color: #e5e7eb !important;
+.rich-editor-container .w-e-menu-item {
+  color: var(--ink-2) !important;
 }
 
-html.dark :deep(.w-e-text-container [data-slate-editor]) {
-  color: #e5e7eb;
+.rich-editor-container .w-e-menu-item:hover {
+  background-color: var(--primary-soft) !important;
 }
 
-html.dark :deep(.w-e-menu-item) {
-  color: #d1d5db !important;
-}
-
-html.dark :deep(.w-e-menu-item:hover) {
-  background-color: #374151 !important;
-}
-
-html.dark :deep(.w-e-bar-divider) {
-  background-color: #4b5563 !important;
+.rich-editor-container .w-e-bar-divider {
+  background-color: var(--line) !important;
 }
 </style>

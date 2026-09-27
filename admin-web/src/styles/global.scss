@@ -17,6 +17,9 @@
   --primary-dark: #000000;
   --primary-soft: #e8e8ed;
   --primary-softer: #f5f5f7;
+  /* 铺在 --primary / --danger / --warning 等实心色块上的文字色。
+     浅色主题这些底都是深色 → 文字白；暗色主题底变浅 → 文字转深（见 html.dark）。 */
+  --on-accent-ink: #ffffff;
   --cta: #0071e3;
   --cta-dark: #0066cc;
   --cta-hover: #0077ed;
@@ -37,9 +40,16 @@
   --info-soft: #eef0f3;
 
   /* ---------- 后台外壳专属 ---------- */
+  /* 侧栏（.admin-side）自成一套令牌，**不随整体主题翻转**：
+     原型后台侧栏恒为暖深灰，主题切到暗色时侧栏仍是 #292725 那套。
+     这套令牌只由「菜单风格」（html[data-menu-style]）控制，见第 10 节。 */
   --admin-side-bg: #292725;
   --admin-side-ink: #b9b2a8;
+  --admin-side-ink-strong: #ffffff;
   --admin-side-group: #857d72;
+  --admin-side-hover-bg: rgba(255, 255, 255, .07);
+  --admin-side-active-bg: #1d1d1f;
+  --admin-side-border: transparent;
   --admin-side-w: 232px;
   --admin-side-w-collapsed: 64px;
   --admin-table-head-bg: #f1f3f7;
@@ -77,6 +87,53 @@
 
   /* ---------- 登录页专属（原型 admin/login.html 的 body 底色） ---------- */
   --auth-canvas: #0c1f17;
+}
+
+/* ============================================================
+   1b. 暗色令牌
+   原型只有浅色一套，这里按同一命名补暗色值（浅色值一个字没动）。
+   底色用中性偏暖的深灰（与原型暖灰系同调），不用纯黑；
+   文字三级实测对比度（衬 --surface #242322）：
+     --ink 13.8:1 ／ --ink-2 9.2:1 ／ --muted 6.3:1
+   ============================================================ */
+html.dark {
+  /* 底色 / 卡片 / 文字 / 描边 */
+  --bg: #1b1a19;
+  --surface: #242322;
+  --ink: #f2f0ed;
+  --ink-2: #c9c6c1;
+  --muted: #a8a39b;
+  --line: #3a3835;
+  --line-strong: #4b4844;
+
+  /* 石墨主色系：暗色下整体反相，作为「强调中性色」使用 */
+  --primary: #e9e7e3;
+  --primary-dark: #ffffff;
+  --primary-soft: #353330;
+  --primary-softer: #2b2a28;
+  --on-accent-ink: #1b1a19;
+
+  /* CTA：--cta 本体不动（#0071e3 在深浅两色下都够用，且与 settings store
+     内联的 --el-color-primary 保持一致）；只有作为文字/浅底的派生色需要提亮 */
+  --cta-soft: #12263a;
+  --cta-dark: #4d9ceb;
+
+  /* 语义色：暗色下必须提亮才够对比度（实测衬 --surface：danger 5.4:1、
+     warning 7.0:1、info 7.2:1），浅底则压暗成同色相的低饱和底 */
+  --danger: #f0716a;
+  --danger-soft: #3a2422;
+  --warning: #d9a441;
+  --warning-soft: #372b17;
+  --info: #9db2c9;
+  --info-soft: #252b33;
+
+  /* 阴影：暗色下要更实才分得出层次 */
+  --shadow-2: 0 8px 30px rgba(0, 0, 0, .45);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, .55);
+  --ring: 0 0 0 4px rgba(0, 113, 227, .35);
+
+  /* 表头底：浅色是 #f1f3f7，暗色换成比卡片略亮一档的暖灰 */
+  --admin-table-head-bg: #2b2a27;
 }
 
 /* ============================================================
@@ -168,7 +225,7 @@ h3 {
   font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: .04em;
-  color: #6e6e73;
+  color: var(--muted);
 }
 
 .caption {
@@ -231,27 +288,28 @@ h3 {
 }
 
 .btn--ghost {
-  color: #0066cc;
+  color: var(--cta-dark);
   background: transparent;
-  border-color: #0071e3;
+  border-color: var(--cta);
 }
 
 .btn--ghost:hover {
+  /* --cta 在深浅两个主题下都是 #0071e3（主题不变），故文字恒用白色 */
   color: #fff;
-  background: #0071e3;
-  border-color: #0071e3;
+  background: var(--cta);
+  border-color: var(--cta);
 }
 
 .btn--text {
   min-height: 36px;
   padding: 0 8px;
-  color: #0066cc;
+  color: var(--cta-dark);
   background: transparent;
   border-color: transparent;
 }
 
 .btn--text:hover {
-  color: #004499;
+  color: var(--cta);
   background: transparent;
 }
 
@@ -448,12 +506,12 @@ table.data tbody tr:last-child td {
 }
 
 .notice--warn {
-  color: #92400e;
+  color: var(--warning);
   background: var(--warning-soft);
 }
 
 .notice--info {
-  color: #4d6268;
+  color: var(--info);
   background: var(--info-soft);
 }
 
@@ -491,7 +549,7 @@ table.data tbody tr:last-child td {
 
 .notice__close:hover {
   opacity: 1;
-  background: rgba(0, 0, 0, .07);
+  background: var(--primary-soft);
 }
 
 /* ============================================================
@@ -513,7 +571,7 @@ table.data tbody tr:last-child td {
 .tag--red { color: var(--danger); background: var(--danger-soft); }
 .tag--amber { color: var(--warning); background: var(--warning-soft); }
 .tag--blue { color: var(--info); background: var(--info-soft); }
-.tag--gray { color: var(--muted); background: #edf0f4; }
+.tag--gray { color: var(--muted); background: var(--info-soft); }
 
 /* ============================================================
    10. 后台外壳 admin-shell（照抄原型 admin/*.html + admin-shell.js）
@@ -546,7 +604,7 @@ table.data tbody tr:last-child td {
 .admin-side .logo {
   display: block;
   padding: 4px 10px 20px;
-  color: #fff;
+  color: var(--admin-side-ink-strong);
   font-size: 17px;
   font-weight: 650;
   letter-spacing: 0;
@@ -567,13 +625,13 @@ table.data tbody tr:last-child td {
 }
 
 .admin-side nav a:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .07);
+  color: var(--admin-side-ink-strong);
+  background: var(--admin-side-hover-bg);
 }
 
 .admin-side nav a.active {
-  color: #fff;
-  background: var(--primary);
+  color: var(--admin-side-ink-strong);
+  background: var(--admin-side-active-bg);
 }
 
 .admin-side .nav-group {
@@ -598,6 +656,26 @@ table.data tbody tr:last-child td {
 .admin-side.is-collapsed nav a {
   justify-content: center;
   padding-inline: 0;
+}
+
+/* ---------- 「菜单风格」= 浅色 ----------
+   由 settings store 把 menuStyle 写到 <html data-menu-style="light"> 上。
+   这里只换 --admin-side-* 这一组令牌，侧栏的**布局/尺寸逻辑一行不用改**。
+   注意与整体主题解耦：浅色菜单在浅色 / 暗黑主题下都是浅底深字；
+   深色菜单（默认，无需 data-menu-style）在两种主题下都是原型那套暖深灰。 */
+html[data-menu-style='light'] {
+  --admin-side-bg: #f7f6f4;
+  --admin-side-ink: #515154;
+  --admin-side-ink-strong: #1d1d1f;
+  --admin-side-group: #6e6e73;
+  --admin-side-hover-bg: rgba(0, 0, 0, .05);
+  --admin-side-active-bg: #e8e8ed;
+  --admin-side-border: #d2d2d7;
+}
+
+/* 浅色底与浅色主区容易糊在一起，补一条右分隔线 */
+html[data-menu-style='light'] .admin-side {
+  border-right: 1px solid var(--admin-side-border);
 }
 
 .admin-main {
@@ -654,11 +732,25 @@ table.data tbody tr:last-child td {
 
 /* ============================================================
    11. Element Plus 主题映射
-   变量名取自 element-plus@2.14 theme-chalk（已核对），
+   变量名取自 element-plus@2.14 theme-chalk（已逐条核对），
    把 --el-* 指向原型令牌，使 el-button / el-table / el-input /
    el-dialog / el-tag 的观感与原型一致。
+
+   为什么要提权：dev 下 unplugin-vue-components 按需注入的 EP 样式
+   排在 global.scss **之后**，同特异度时后者胜 —— 不处理的话
+   --el-border-radius-base 会被 EP 的 :root 覆盖回 4px。
+
+   提权方式：把整层包在 `:root:root`（特异度 0,2,0，高于 EP 的 :root 0,1,0），
+   **不再依赖主题**。之前用 `html:not(.dark)` 提权，代价是一进暗色模式整层失效，
+   现在换成与主题无关的选择器，明暗两种模式都吃这一层。
+
+   分工（与 settings store 不打架）：
+   - --el-color-primary / --el-color-primary-rgb 由 store 的 applyThemeColor()
+     内联写到 <html>（内联优先级最高），本层只在 JS 未跑时兜底；
+   - 其余 EP 变量 + 组件级覆盖全部由本层提供；
+   - 暗色下 EP 里无法用原型令牌表达的变量，集中在 11b 的 html.dark:root 给值。
    ============================================================ */
-html:not(.dark) {
+:root:root {
   /* 字体与字号 */
   --el-font-family: var(--font);
   --el-font-size-base: 14px;
@@ -834,13 +926,13 @@ html:not(.dark) {
 }
 
 .el-button--danger {
-  --el-button-text-color: #fff;
+  --el-button-text-color: var(--on-accent-ink);
   --el-button-bg-color: var(--danger);
   --el-button-border-color: var(--danger);
-  --el-button-hover-text-color: #fff;
+  --el-button-hover-text-color: var(--on-accent-ink);
   --el-button-hover-bg-color: var(--danger);
   --el-button-hover-border-color: var(--danger);
-  --el-button-active-text-color: #fff;
+  --el-button-active-text-color: var(--on-accent-ink);
   --el-button-active-bg-color: var(--danger);
   --el-button-active-border-color: var(--danger);
   --el-button-outline-color: transparent;
@@ -854,6 +946,17 @@ html:not(.dark) {
   --el-button-active-bg-color: var(--primary-dark);
   --el-button-active-border-color: var(--primary-dark);
   --el-button-outline-color: transparent;
+}
+
+/* success / warning / info 的底在暗色下会变浅（--primary 反相、--warning/--info 提亮），
+   文字必须跟着转深色；浅色下 --on-accent-ink 就是白色，等同 EP 原值。
+   （primary 按钮不在此列：它的底是恒定的 --cta 蓝，白字始终最清楚。） */
+.el-button--success,
+.el-button--warning,
+.el-button--info {
+  --el-button-text-color: var(--on-accent-ink);
+  --el-button-hover-text-color: var(--on-accent-ink);
+  --el-button-active-text-color: var(--on-accent-ink);
 }
 
 .el-button.is-link,
@@ -1076,7 +1179,7 @@ html:not(.dark) {
 }
 
 .el-tag--info {
-  --el-tag-bg-color: #edf0f4;
+  --el-tag-bg-color: var(--info-soft);
   --el-tag-text-color: var(--muted);
 }
 
@@ -1138,6 +1241,7 @@ html:not(.dark) {
 
 .el-popper.is-dark {
   background: var(--primary);
+  color: var(--on-accent-ink);
   border: 0;
   border-radius: var(--r-sm);
   font-size: var(--fs-small);
@@ -1245,7 +1349,7 @@ html:not(.dark) {
 
 .el-pagination .el-pager li.is-active {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 
 .el-switch {
@@ -1285,7 +1389,8 @@ html:not(.dark) {
 }
 
 .el-loading-mask {
-  background-color: rgba(255, 255, 255, .72);
+  /* 用 EP 的遮罩令牌，浅色 // 暗色各自成立（EP 暗色主题会把它换成黑色半透明） */
+  background-color: var(--el-mask-color);
 }
 
 .el-loading-spinner .path {
@@ -1309,8 +1414,92 @@ html:not(.dark) {
 
 .el-tooltip__popper.is-dark {
   background: var(--primary);
+  color: var(--on-accent-ink);
 }
 
+}
+
+/* ============================================================
+   11b. 暗色下 EP 需要显式取值的变量
+   上面 :root:root 里凡是映射到原型令牌的（bg / text / border / fill …）
+   都已经跟着 html.dark 自动翻转，这里只补两类：
+     1) 遮罩色 —— 原型没有对应令牌；
+     2) 语义色与主色的 light-N / dark-2 —— 浅色那套是硬编码的浅色调，
+        暗色下必须换成深色调，否则 el-button.is-plain / el-alert /
+        el-message 之类会漏出亮块。
+   取值参照 element-plus 暗色主题同名变量（我们的主色 #0071e3 与
+   EP 的 #409eff 同族，派生色可直接沿用；其余按原型语义色的色相推）。
+
+   `html.dark:root`（0,2,1）比上面的 `:root:root`（0,2,0）高一级，
+   保证这里的取值覆盖浅色映射。
+   ============================================================ */
+html.dark:root {
+  /* 遮罩 / 浮层 */
+  --el-mask-color: rgba(0, 0, 0, .75);
+  --el-mask-color-extra-light: rgba(0, 0, 0, .35);
+
+  /* 主色派生色（--el-color-primary 本体由 store 内联，不在此覆盖） */
+  --el-color-primary-light-3: #3375b9;
+  --el-color-primary-light-5: #2a598a;
+  --el-color-primary-light-7: #213d5b;
+  --el-color-primary-light-8: #1d3043;
+  --el-color-primary-light-9: #18222b;
+  --el-color-primary-dark-2: #66b1ff;
+
+  /* success = 原型石墨黑 */
+  --el-color-success-rgb: 233, 231, 227;
+  --el-color-success-light-3: #6f6f70;
+  --el-color-success-light-5: #57575a;
+  --el-color-success-light-7: #3b3b3d;
+  --el-color-success-light-8: #313133;
+  --el-color-success-light-9: #28282a;
+  --el-color-success-dark-2: #ffffff;
+
+  --el-color-warning-rgb: 217, 164, 65;
+  --el-color-warning-light-3: #a97f37;
+  --el-color-warning-light-5: #7d5f2b;
+  --el-color-warning-light-7: #544120;
+  --el-color-warning-light-8: #3f321b;
+  --el-color-warning-light-9: #2b2418;
+  --el-color-warning-dark-2: #e8bb68;
+
+  --el-color-danger-rgb: 240, 113, 106;
+  --el-color-danger-light-3: #b9564f;
+  --el-color-danger-light-5: #8a423c;
+  --el-color-danger-light-7: #5c2f2b;
+  --el-color-danger-light-8: #442725;
+  --el-color-danger-light-9: #2e1e1c;
+  --el-color-danger-dark-2: #f5928c;
+
+  --el-color-error-rgb: 240, 113, 106;
+  --el-color-error-light-3: #b9564f;
+  --el-color-error-light-5: #8a423c;
+  --el-color-error-light-7: #5c2f2b;
+  --el-color-error-light-8: #442725;
+  --el-color-error-light-9: #2e1e1c;
+  --el-color-error-dark-2: #f5928c;
+
+  /* info = 原型 --muted 的冷灰 */
+  --el-color-info-rgb: 168, 163, 155;
+  --el-color-info-light-3: #7c8794;
+  --el-color-info-light-5: #5f6873;
+  --el-color-info-light-7: #434a53;
+  --el-color-info-light-8: #363b42;
+  --el-color-info-light-9: #292d33;
+  --el-color-info-dark-2: #cfd8e3;
+}
+
+/* EP 暗色主题在 `html.dark .el-card`（0,2,1）里把卡片底改成 --el-bg-color-overlay，
+   与我们的 --surface 虽同源，但为免与 EP 的加载顺序博弈，这里显式压回。 */
+html.dark:root .el-card {
+  --el-card-bg-color: var(--surface);
+  --el-fill-color-blank: var(--surface);
+}
+
+/* is-link 按钮的 hover / active 文字：浅色那套是深蓝 #004499，暗色下会糊在底色里 */
+html.dark:root .el-button.is-link {
+  --el-button-hover-link-text-color: #8ec3f7;
+  --el-button-active-color: #8ec3f7;
 }
 
 /* ============================================================
@@ -1511,7 +1700,7 @@ html.dark .dark\:opacity-40 { opacity: .4; }
 
 .progress {
   height: 8px;
-  background: #e6e3de;
+  background: var(--primary-soft);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
@@ -1543,8 +1732,8 @@ html.dark .dark\:opacity-40 { opacity: .4; }
 }
 
 .notice--ok {
-  color: #515154;
-  background: #f5f5f7;
+  color: var(--ink-2);
+  background: var(--bg);
 }
 
 @media (max-width: 1080px) {
