@@ -8,8 +8,11 @@ import { unwrapEnvelope } from './envelope'
  * 路径全部取自 `./endpoints.ts`，响应统一用 `unwrapEnvelope` 解一层信封。
  * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`。
  *
- * ⚠️ 后端**只提供列表接口**（两个 GET），没有新增 / 编辑 / 删除，
- * 因此本模块只有查询方法，页面为只读。
+ * 已开放能力（两个 GET + 两个 POST）：
+ * - 查询：全局属性字典 / 分类属性模板；
+ * - 写入：新增属性、把属性绑定到分类。
+ *
+ * ⚠️ 后端**没有**编辑 / 删除属性，也**没有**解绑接口，故本模块不含对应方法。
  *
  * 数据来源（`V1__baseline_schema.sql`）：
  * - `mall_attribute` —— 全局属性字典（编码唯一、名称、值类型、单位、选项、状态）；
@@ -66,6 +69,44 @@ export interface CategoryAttributeResponse {
   sortOrder: number
 }
 
+/**
+ * 新增属性请求体（`POST /admin/attributes`）。
+ *
+ * 后端业务规则（逐条对照 `AttributeWriteService`）：
+ * - `code` 必须匹配正则 `[A-Z][A-Z0-9_]{0,63}`（首字母大写字母，其余大写字母 / 数字 / 下划线），
+ *   重复时返回 `ERR-006 「Attribute code already exists.」`；
+ * - `name` 长度 1..128；
+ * - `valueType` 取值 `TEXT` / `NUMBER` / `BOOLEAN` / `OPTION`（后端 trim + 转大写）；
+ * - `unit` ≤ 32 字符；
+ * - `options` **仅 `OPTION` 允许提供**，且该类型**必须至少 1 项**，每项 1..64 字符、trim 后不得重复。
+ *   非 `OPTION` 传 `options` 会被拒绝（`Only OPTION attributes may provide options.`）。
+ *
+ * 因此非 `OPTION` 时调用方应**省略该字段**（而非传空数组 / null）。
+ */
+export interface CreateAttributePayload {
+  code: string
+  name: string
+  valueType: string
+  unit?: string | null
+  options?: string[] | null
+}
+
+/**
+ * 把属性绑定到分类的请求体（`POST /admin/categories/{categoryId}/attributes`）。
+ *
+ * `attributeId` 为**无符号十进制整数字符串**（后端 `Long.parseUnsignedLong`，非法值 `ERR-001`）。
+ */
+export interface BindCategoryAttributePayload {
+  /** 属性 ID（十进制字符串） */
+  attributeId: string
+  /** 是否必填 */
+  required: boolean
+  /** 是否影响 SKU */
+  sku: boolean
+  /** 模板内排序，≥ 0 */
+  sortOrder: number
+}
+
 export const adminAttributeApi = {
   /** 全局属性字典：GET /admin/attributes */
   async listAttributes(): Promise<AdminAttributeResponse[]> {
@@ -83,6 +124,24 @@ export const adminAttributeApi = {
     // 未配置属性模板时后端可能返回 null，兜底为空数组
     const data = unwrapEnvelope<CategoryAttributeResponse[] | null>(raw)
     return data ?? []
+  },
+
+  /** 新增属性：POST /admin/attributes（成功 201 + Location 头） */
+  async createAttribute(payload: CreateAttributePayload): Promise<AdminAttributeResponse> {
+    const raw = await apiClient.post<unknown>(ADMIN_ATTRIBUTE_ENDPOINTS.create, payload)
+    return unwrapEnvelope<AdminAttributeResponse>(raw)
+  },
+
+  /** 把属性绑定到分类：POST /admin/categories/{categoryId}/attributes（成功 201） */
+  async bindCategoryAttribute(
+    categoryId: string,
+    payload: BindCategoryAttributePayload,
+  ): Promise<CategoryAttributeResponse> {
+    const raw = await apiClient.post<unknown>(
+      ADMIN_ATTRIBUTE_ENDPOINTS.bindToCategory(categoryId),
+      payload,
+    )
+    return unwrapEnvelope<CategoryAttributeResponse>(raw)
   },
 }
 

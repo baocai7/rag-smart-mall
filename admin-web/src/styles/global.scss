@@ -1556,3 +1556,52 @@ html.dark .dark\:opacity-40 { opacity: .4; }
 @media (max-width: 640px) {
   .stat-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   16. 原型 .chips / .chip
+
+   取值来自 main.css 后段覆盖后的最终值（2366–2374 行那层：
+   中性底 #f5f5f7、无边框、胶囊形，hover 转 #e8e8ed，active 反白 + 内描边）。
+   用于商品列表分页（admin/products.html）与商品详情规格轴展示。
+   ============================================================ */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--primary-softer);
+  border: 0;
+  border-radius: var(--r-pill);
+  box-shadow: none;
+  cursor: pointer;
+  transition: all .16s var(--ease);
+}
+
+.chip:hover {
+  color: var(--ink);
+  background: var(--primary-soft);
+  border-color: transparent;
+  transform: none;
+}
+
+.chip.active {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: transparent;
+  /* 原型用内描边表达选中，而非填充色差 */
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.chip[disabled],
+.chip:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}

@@ -75,6 +75,8 @@ export const ADMIN_MENU: AdminMenuNode[] = [
       { path: '/catalog/categories', title: '分类管理', icon: 'mdi:shape-outline', roles: CATALOG_ROLES },
       { path: '/catalog/brands', title: '品牌管理', icon: 'mdi:tag-outline', roles: CATALOG_ROLES },
       { path: '/catalog/attributes', title: '属性管理', icon: 'mdi:format-list-checks', roles: CATALOG_ROLES },
+      // 原型 admin/products.html；详情页（/catalog/products/:id）从列表进入，不进菜单
+      { path: '/catalog/products', title: '商品管理', icon: 'mdi:package-variant-closed', roles: CATALOG_ROLES },
     ],
   },
   {

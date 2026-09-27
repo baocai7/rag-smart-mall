@@ -74,6 +74,21 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '属性管理', requiresAuth: true }
       },
       {
+        // 原型 admin/products.html（商品列表）
+        path: '/catalog/products',
+        name: 'CatalogProducts',
+        component: () => import('@/views/catalog/ProductList.vue'),
+        meta: { title: '商品管理', requiresAuth: true }
+      },
+      {
+        // 原型 admin/product-edit.html；后端暂无商品写接口，本页为**只读详情**，
+        // 故标题用「商品详情」而非原型的「商品编辑」，并从列表页进入（不进菜单）
+        path: '/catalog/products/:productId',
+        name: 'CatalogProductDetail',
+        component: () => import('@/views/catalog/ProductDetail.vue'),
+        meta: { title: '商品详情', requiresAuth: true, hidden: true }
+      },
+      {
         path: '/system/user-roles',
         name: 'SystemUserRoles',
         component: () => import('@/views/system/UserRole.vue'),

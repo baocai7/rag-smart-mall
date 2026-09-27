@@ -19,6 +19,11 @@
  *   `Brand code already exists.`）；
  * - `ERR-007` **通用业务规则违规**，分类与品牌共用，一条码覆盖「需先停用」「有商品引用」
  *   「有在售商品」等多条规则，因此按码只给通用文案，具体规则交由 message 层识别。
+ *
+ * 2026-09-27 追加：属性写入（`AttributeWriteService`）、分类属性绑定
+ * （`CategoryAttributeWriteService`）、商品目录（`ProductAdministrationService`）
+ * 的英文 message 已逐条取自后端源码并补入 message 层 —— 这些错误原先只能落到
+ * `ERR-006`/`ERR-001` 的通用文案（如编码重复会提示「数据状态已变化」，属误导）。
  */
 
 /** 业务错误码 → 通用中文提示（按后端 `ErrorCode` 枚举语义，不绑定具体实体 / 规则） */
@@ -70,6 +75,30 @@ export const BACKEND_MESSAGE_MESSAGES: Readonly<Record<string, string>> = {
   // —— ERR-006：唯一约束（编码重复） ——
   'Brand code already exists.': '编码已存在，请更换后重试',
   'Category code already exists.': '编码已存在，请更换后重试',
+
+  // —— 属性（ERR-006 / ERR-001）：文案取自后端 `AttributeWriteService` 源码，逐字符一致 ——
+  'Attribute code already exists.': '属性编码已存在，请更换后重试',
+  'Attribute code must match [A-Z][A-Z0-9_]{0,63}.':
+    '属性编码只允许大写字母、数字与下划线，且必须以字母开头',
+  'Attribute name must contain 1 to 128 characters.': '属性名称需为 1–128 个字符',
+  'Attribute valueType must be TEXT, NUMBER, BOOLEAN, or OPTION.':
+    '值类型只能是：文本 / 数值 / 布尔 / 枚举',
+  'Attribute unit must not exceed 32 characters.': '单位不能超过 32 个字符',
+  'Only OPTION attributes may provide options.': '只有「枚举」类型才能填写选项',
+  'OPTION attributes must provide at least one option.': '「枚举」类型至少需要填写一个选项',
+  'Each attribute option must contain 1 to 64 characters.': '每个选项需为 1–64 个字符',
+  'Attribute options must be unique after trimming.': '选项不能重复',
+
+  // —— 分类属性绑定（取自后端 `CategoryAttributeWriteService`） ——
+  'Category attribute binding already exists.': '该属性已绑定到本分类，请勿重复绑定',
+  'Category was not found.': '分类不存在，请刷新后重试',
+  'Attribute was not found.': '属性不存在，请刷新后重试',
+
+  // —— 商品目录（取自后端 `ProductAdministrationService`） ——
+  'Product was not found.': '商品不存在，请返回列表刷新后重试',
+  'q must contain at most 200 characters.': '搜索关键词最多 200 个字符',
+  'status must be DRAFT, PENDING_REVIEW, ON_SALE, or OFF_SALE.':
+    '商品状态取值不合法，请重新选择',
 }
 
 /** HTTP 状态码 → 中文提示（兜底用，优先级低于业务码与 message 精确匹配） */
