@@ -904,6 +904,60 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - 更新在一个事务内完成，`updated_by` 使用当前 JWT subject，`created_by`、商品编号和审核状态保持不变；
 - 此切片不写商品属性、SKU 规格、媒体关联、审计或事务 Outbox，后续聚合保存切片必须明确更大的事务边界。
 
+### 5.26 后台商品 SKU 写入
+
+以下接口均需要 Bearer JWT 和 `catalog:manage` 权限：
+
+```text
+POST   /api/v1/admin/products/{productId}/skus
+PUT    /api/v1/admin/products/{productId}/skus/{skuId}
+DELETE /api/v1/admin/products/{productId}/skus/{skuId}?version=2&productVersion=7
+```
+
+创建请求示例：
+
+```json
+{
+  "skuCode": "EARPHONE-BLACK",
+  "barcode": "690000000001",
+  "specs": [
+    {"attributeId": 9780002, "value": "Black"},
+    {"attributeId": 9780003, "value": "M"}
+  ],
+  "salePrice": "599.00",
+  "marketPrice": "699.00",
+  "weightGrams": 350,
+  "enabled": true,
+  "sort": 0,
+  "productVersion": 7
+}
+```
+
+`PUT` 是 SKU 全量替换，字段与创建相同，并额外要求 SKU 的 `version`；`enabled`、`sort`、
+`version` 和 `productVersion` 在替换时必填。`barcode`、`marketPrice` 可为 `null`。创建成功返回
+201 和 `Location`，替换成功返回 200；两者都返回更新后的完整后台商品详情，使客户端同时取得新的
+商品版本和 SKU 版本。删除成功返回 204。
+
+约束：
+
+- 当前只允许修改 `DRAFT` 或 `OFF_SALE` 商品；`PENDING_REVIEW`、`ON_SALE` 返回
+  `422 / ERR-007`，避免在状态机和事务 Outbox 完成前产生未同步的公开读模型；
+- 商品写入先锁定商品行并校验 `productVersion`，更新 SKU 时再校验 SKU `version`；任一版本冲突
+  返回 `409 / ERR-006`，整个事务回滚；
+- `skuCode` 去除首尾空白并转大写，格式为 `[A-Z0-9][A-Z0-9_-]{0,63}`，全局唯一；非空条码
+  同样全局唯一；软删除记录的编码和条码不复用；
+- `salePrice` 必填，`marketPrice` 可空；价格使用十进制字符串，范围为
+  `0..9999999999.99` 且最多两位小数，禁止使用浮点数计算；重量和排序必须为非负整数；
+- 每个规格属性必须来自商品所属分类中 `sku_flag=1` 的属性模板，不能重复属性；模板中
+  `required_flag=1` 的规格必须全部提交；单规格值最多 255 个字符；
+- `OPTION` 值必须属于属性选项，`NUMBER` 和 `BOOLEAN` 按类型规范化；规格按模板顺序和属性 ID
+  生成稳定 JSON，再以 SHA-256 生成 `spec_hash`；同一商品的重复规格组合返回 `409 / ERR-006`；
+- 创建、替换和删除均在一个事务中更新 SKU、`mall_sku_spec` 和商品聚合版本；操作者从 JWT
+  subject 写入商品 `updated_by`；
+- 删除前 SKU 必须已停用；被 `mall_order_item` 引用的 SKU 禁止删除并返回 `422 / ERR-007`，
+  只能保持 `DISABLED`；未交易 SKU 使用软删除，历史 SKU 编码、条码和规格组合继续保留；
+- 本切片不创建库存、不修改媒体、不推进商品状态，也不写审计或事务 Outbox。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

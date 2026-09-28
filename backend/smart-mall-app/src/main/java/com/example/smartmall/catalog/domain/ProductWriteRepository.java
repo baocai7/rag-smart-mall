@@ -36,6 +36,8 @@ public interface ProductWriteRepository {
             long expectedVersion,
             long actorUserId);
 
+    boolean bumpVersion(long id, long expectedVersion, long actorUserId);
+
     record ProductRecord(
             long id,
             String productNo,

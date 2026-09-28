@@ -94,4 +94,13 @@ public class JdbcProductWriteRepository implements ProductWriteRepository {
                 """, categoryId, brandId, title, subtitle, sellingPoints, detailHtml,
                 servicePolicy, actorUserId, id, expectedVersion) == 1;
     }
+
+    @Override
+    public boolean bumpVersion(long id, long expectedVersion, long actorUserId) {
+        return jdbcTemplate.update("""
+                UPDATE mall_product
+                SET updated_by = ?, version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, actorUserId, id, expectedVersion) == 1;
+    }
 }
