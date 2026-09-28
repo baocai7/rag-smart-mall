@@ -17,6 +17,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -51,6 +53,23 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleUnreadableRequest() {
         return response(ErrorCode.REQUEST_NOT_READABLE, "Request body is invalid.", List.of());
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingRequestPart(
+            MissingServletRequestPartException exception) {
+        return response(
+                ErrorCode.VALIDATION_FAILED,
+                "Required multipart field is missing: " + exception.getRequestPartName(),
+                List.of());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded() {
+        return response(
+                ErrorCode.BUSINESS_RULE_VIOLATION,
+                "The uploaded file must not exceed 10 MiB.",
+                List.of());
     }
 
     @ExceptionHandler(ApiException.class)

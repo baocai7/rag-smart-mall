@@ -108,6 +108,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products")
                         .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/files/product-media")
+                        .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products/*/skus")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products/*/media")

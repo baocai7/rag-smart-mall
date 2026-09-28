@@ -1003,6 +1003,44 @@ DELETE /api/v1/admin/products/{productId}/media/{fileId}?productVersion=8
 - 本切片只绑定已经 ACTIVE 的文件；MinIO 上传、扩展名/MIME/大小/内容签名/hash 校验和失败补偿
   属于紧随其后的独立上传切片。
 
+### 5.28 后台商品媒体私有上传
+
+`POST /api/v1/admin/files/product-media` 需要 Bearer JWT 和 `catalog:manage` 权限，请求类型为
+`multipart/form-data`，文件字段固定为 `file`。成功返回 201：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "fileId": "198000000000000001",
+    "originalName": "earphone-cover.png",
+    "contentType": "image/png",
+    "sizeBytes": 58231,
+    "sha256": "2b7d...64位小写十六进制",
+    "status": "ACTIVE"
+  }
+}
+```
+
+约束：
+
+- 单文件最大 10 MiB，只接受 PNG、JPEG、WebP、MP4 和 PDF；SVG、HTML、脚本及其他格式拒绝；
+- 服务端联合校验原始文件名、扩展名、请求声明 MIME、实际字节数和文件头内容签名，任一不一致返回
+  `422 / ERR-007`；缺少 `file` 字段返回 `400 / ERR-001`；
+- 原始文件名最长 255 个字符，禁止路径分隔符和控制字符；MinIO 对象键由服务端使用 UTC 年月和
+  随机 UUID 生成，客户端不能提交 bucket 或 object key；
+- 文件流先写入受控临时文件，同时按实际字节计算 SHA-256；响应和数据库只返回/保存 hash，不把
+  文件转为 Base64，也不在日志中输出内容、对象键或存储凭证；
+- 元数据先以 `UPLOADING / PRODUCT_MEDIA` 写入数据库，再上传私有 MinIO 桶；对象写入成功后状态
+  转为 `ACTIVE`，只有 ACTIVE 文件可以绑定商品；
+- MinIO 写入失败时元数据转为 `FAILED` 并返回 `503 / ERR-009`；对象写入成功但数据库激活失败时
+  尝试删除对象并保留 FAILED 元数据，补偿失败写错误日志供后续对账；
+- 数据库和对象存储无法组成原子事务，进程在两个步骤之间崩溃仍可能留下 `UPLOADING` 元数据或
+  孤儿对象；后续生命周期任务必须按超时状态和对象清单对账，不能删除已被业务引用的 ACTIVE 文件；
+- 上传成功不等于公开可访问。文件必须再通过 5.27 绑定到商品；公开内容端点仍只允许在售商品
+  当前引用的 ACTIVE 媒体。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

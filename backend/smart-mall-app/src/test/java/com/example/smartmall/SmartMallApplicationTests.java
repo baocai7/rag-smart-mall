@@ -32,6 +32,7 @@ import com.example.smartmall.catalog.domain.ProductSkuWriteRepository;
 import com.example.smartmall.catalog.domain.ProductWriteRepository;
 import com.example.smartmall.catalog.domain.PublicProductRepository;
 import com.example.smartmall.file.domain.FileObjectRepository;
+import com.example.smartmall.file.domain.FileObjectWriteRepository;
 import com.example.smartmall.file.domain.ObjectUrlSigner;
 import com.example.smartmall.test.JwtTestKeys;
 import org.junit.jupiter.api.Test;
@@ -115,6 +116,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private FileObjectRepository fileObjectRepository;
+
+    @MockitoBean
+    private FileObjectWriteRepository fileObjectWriteRepository;
 
     @MockitoBean
     private ObjectUrlSigner objectUrlSigner;
