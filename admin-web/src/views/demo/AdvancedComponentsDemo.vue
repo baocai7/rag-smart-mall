@@ -152,11 +152,6 @@ const handleReset = (): void => {
   border-radius: 8px;
 }
 
-html.dark .page-card {
-  background: #1e1e1e;
-  border-color: #333;
-}
-
 .card-header {
   display: flex;
   align-items: center;
@@ -168,12 +163,12 @@ html.dark .page-card {
 .subtitle {
   font-size: 13px;
   font-weight: normal;
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 .form-tip {
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--muted);
   margin-top: 6px;
   line-height: 1.4;
 }

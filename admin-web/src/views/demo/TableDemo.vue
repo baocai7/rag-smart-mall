@@ -179,17 +179,13 @@ function handleSubmit(): void {
 }
 
 .page-card {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--app-radius, 8px);
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-html.dark .page-card {
-  background: #1f1f1f;
 }
 
 .search-bar {
@@ -202,20 +198,14 @@ html.dark .page-card {
 .search-input {
   width: 220px;
   height: 36px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0 10px;
   font-size: 13px;
   outline: none;
   transition: border-color 0.2s;
-  background: #fff;
-  color: #1f2937;
-}
-
-html.dark .search-input {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #e5e5e5;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .search-input:focus {
@@ -226,18 +216,12 @@ html.dark .search-input {
   height: 36px;
   padding: 0 16px;
   border-radius: 6px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s;
-  background: #fff;
-  color: #374151;
-}
-
-html.dark .btn {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #d1d5db;
+  background: var(--surface);
+  color: var(--ink-2);
 }
 
 .btn:hover {
@@ -267,35 +251,20 @@ html.dark .btn {
   text-align: left;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
-  border-bottom: 1px solid #e5e7eb;
-  background: #f9fafb;
-}
-
-html.dark .data-table th {
-  color: #9ca3af;
-  border-color: #374151;
-  background: #2d2d2d;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--primary-softer);
 }
 
 .data-table td {
   padding: 10px 12px;
   font-size: 13px;
-  border-bottom: 1px solid #f3f4f6;
-  color: #374151;
-}
-
-html.dark .data-table td {
-  color: #d1d5db;
-  border-color: #2d2d2d;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
 }
 
 .data-table tr:hover td {
-  background: #f9fafb;
-}
-
-html.dark .data-table tr:hover td {
-  background: #2d2d2d;
+  background: var(--primary-softer);
 }
 
 .status-tag {
@@ -350,7 +319,7 @@ html.dark .data-table tr:hover td {
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .page-btns {
@@ -361,22 +330,16 @@ html.dark .data-table tr:hover td {
 .page-btn {
   width: 32px;
   height: 32px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #374151;
+  color: var(--ink-2);
   transition: all 0.2s;
-}
-
-html.dark .page-btn {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #d1d5db;
 }
 
 .page-btn:disabled {
@@ -407,13 +370,9 @@ html.dark .page-btn {
 
 .dialog-panel {
   width: 480px;
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--app-radius, 8px);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-}
-
-html.dark .dialog-panel {
-  background: #1f1f1f;
 }
 
 .dialog-header {
@@ -421,11 +380,7 @@ html.dark .dialog-panel {
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-html.dark .dialog-header {
-  border-color: #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .dialog-header h3 {
@@ -438,7 +393,7 @@ html.dark .dialog-header {
   border: none;
   background: none;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--muted);
   padding: 4px;
   border-radius: 4px;
 }
@@ -459,24 +414,20 @@ html.dark .dialog-header {
 .form-item label {
   width: 60px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--muted);
   flex-shrink: 0;
 }
 
 .form-input {
   flex: 1;
   height: 36px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0 10px;
   font-size: 13px;
   outline: none;
-}
-
-html.dark .form-input {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #e5e5e5;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .form-input:focus {
@@ -488,10 +439,6 @@ html.dark .form-input {
   justify-content: flex-end;
   gap: 8px;
   padding: 16px 20px;
-  border-top: 1px solid #e5e7eb;
-}
-
-html.dark .dialog-footer {
-  border-color: #333;
+  border-top: 1px solid var(--line);
 }
 </style>

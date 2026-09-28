@@ -364,21 +364,6 @@ document.addEventListener('fullscreenchange', () => {
   color: var(--ink-2);
 }
 
-html.dark .navbar-wordmark,
-html.dark .user-name {
-  color: #e5e5e5;
-}
-
-html.dark .navbar-action {
-  color: #9ca3af;
-}
-
-html.dark .navbar-action:hover,
-html.dark .navbar-user:hover {
-  background: #374151;
-  color: #fff;
-}
-
 .color-grid-popover {
   padding: 4px;
 }

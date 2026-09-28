@@ -67,10 +67,6 @@ function handleClick(item: BreadcrumbItem) {
   font-weight: 500;
 }
 
-html.dark .breadcrumb-item.is-current {
-  color: #e5e5e5;
-}
-
 .separator {
   margin: 0 6px;
   color: var(--line-strong);

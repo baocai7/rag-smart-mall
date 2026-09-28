@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminCategoryApi } from '@/api/admin-category'
 import { adminBrandApi } from '@/api/admin-brand'
+import { adminProductApi } from '@/api/admin-product'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import { useUserStore } from '@/stores/user'
 import type { AdminCategoryResponse } from '@/api/admin-category'
@@ -11,9 +12,10 @@ import type { AdminCategoryResponse } from '@/api/admin-category'
  * 运营台「工作台」（对照原型 mall-ui-prototype/admin/index.html）。
  *
  * 数据诚实性约定：
- * - 只有「分类总数 / 品牌总数 / 启用中分类」有真实接口，用实时数据；
+ * - 「分类总数 / 品牌总数 / 启用中分类 / 商品总数 / 在售商品」有真实接口，用实时数据；
+ *   商品计数只取 `size=1` 的 `total`，不拉全量列表；
  * - 其余指标后端尚未开放接口，数值一律显示 `—` 并注明「接口待开放」，**不填演示数据**；
- * - `null` 表示「没取到」而不是「0」，二者在界面上必须区分（失败显示 `—`，成功空列表才显示 0）。
+ * - `null` 表示「没取到」而不是「0」，二者在界面上必须区分（失败显示 `—`，成功才显示数字）。
  */
 
 const userStore = useUserStore()
@@ -24,6 +26,10 @@ const loading = ref(false)
 const categories = ref<AdminCategoryResponse[] | null>(null)
 /** 品牌总数；null = 未成功取到（≠ 空列表） */
 const brandTotal = ref<number | null>(null)
+/** 商品总数；null = 未成功取到（≠ 0） */
+const productTotal = ref<number | null>(null)
+/** 在售商品数；null = 未成功取到（≠ 0） */
+const onSaleTotal = ref<number | null>(null)
 /** 管理接口是否可达：null = 尚未探测 */
 const apiReachable = ref<boolean | null>(null)
 /**
@@ -44,6 +50,14 @@ const enabledRatio = computed<number | null>(() => {
   const enabled = enabledCategoryTotal.value
   if (total === null || enabled === null || total === 0) return null
   return Math.round((enabled / total) * 100)
+})
+
+/** 在售占比：同「启用中分类」口径，仅在商品总数 > 0 时可算 */
+const onSaleRatio = computed<number | null>(() => {
+  const total = productTotal.value
+  const onSale = onSaleTotal.value
+  if (total === null || onSale === null || total === 0) return null
+  return Math.round((onSale / total) * 100)
 })
 
 /**
@@ -68,9 +82,12 @@ async function loadDashboard(showFeedback = false): Promise<void> {
   const errors: unknown[] = []
 
   try {
-    const [categoryResult, brandResult] = await Promise.allSettled([
+    const [categoryResult, brandResult, productResult, onSaleResult] = await Promise.allSettled([
       adminCategoryApi.listCategories(),
       adminBrandApi.listBrands(),
+      // 只要 `total`，故 size=1，不拉全量
+      adminProductApi.listProducts({ size: 1 }),
+      adminProductApi.listProducts({ status: 'ON_SALE', size: 1 }),
     ])
 
     if (categoryResult.status === 'fulfilled') {
@@ -85,6 +102,21 @@ async function loadDashboard(showFeedback = false): Promise<void> {
     } else {
       brandTotal.value = null
       errors.push(brandResult.reason)
+    }
+
+    // 商品接口失败时只把对应指标置 null，分类 / 品牌照常展示
+    if (productResult.status === 'fulfilled') {
+      productTotal.value = productResult.value.total
+    } else {
+      productTotal.value = null
+      errors.push(productResult.reason)
+    }
+
+    if (onSaleResult.status === 'fulfilled') {
+      onSaleTotal.value = onSaleResult.value.total
+    } else {
+      onSaleTotal.value = null
+      errors.push(onSaleResult.reason)
     }
 
     apiReachable.value = errors.length === 0
@@ -131,8 +163,8 @@ onMounted(() => {
       <div class="notice__body">
         <div class="notice__title">本页数据来源说明</div>
         <div class="notice__desc">
-          仅「分类总数 / 品牌总数 / 启用中分类」为后端实时数据；「今日订单 / 今日 GMV / AI 问答次数 / 待处理售后 / 待履约订单 /
-          知识库索引健康 / AI 服务质量」对应的后端接口尚未开放，一律留空显示「—」，不做演示数据填充。
+          仅「分类总数 / 品牌总数 / 启用中分类 / 商品总数 / 在售商品」为后端实时数据；「今日订单 / 今日 GMV / AI 问答次数 /
+          待处理售后 / 待履约订单 / 知识库索引健康 / AI 服务质量」对应的后端接口尚未开放，一律留空显示「—」，不做演示数据填充。
         </div>
       </div>
     </div>
@@ -166,6 +198,20 @@ onMounted(() => {
         <p class="num">{{ display(enabledCategoryTotal) }}</p>
         <span v-if="enabledRatio !== null" class="trend trend--up">占分类总数 {{ enabledRatio }}%</span>
         <span v-else class="caption">暂无可统计的分类</span>
+      </div>
+
+      <div class="card stat-card">
+        <span class="caption">商品总数</span>
+        <p class="num">{{ display(productTotal) }}</p>
+        <span v-if="productTotal === null" class="caption">加载失败，请点刷新重试</span>
+        <span v-else class="trend trend--up">后端实时数据</span>
+      </div>
+
+      <div class="card stat-card">
+        <span class="caption">在售商品</span>
+        <p class="num">{{ display(onSaleTotal) }}</p>
+        <span v-if="onSaleRatio !== null" class="trend trend--up">占商品总数 {{ onSaleRatio }}%</span>
+        <span v-else class="caption">暂无可统计的商品</span>
       </div>
 
       <!-- 以下 4 张为原型卡片，后端尚无对应接口，数值留空 -->

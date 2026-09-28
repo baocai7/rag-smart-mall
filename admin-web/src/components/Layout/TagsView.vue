@@ -181,25 +181,7 @@ function handleContextMenu(e: MouseEvent, tag: TagView) {
 }
 
 .tag-close:hover {
-  background: rgba(0, 0, 0, 0.08);
-}
-
-html.dark .tag-close:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-html.dark .tag-item {
-  color: #9ca3af;
-}
-
-html.dark .tag-item:hover {
-  color: #fff;
-  background: #374151;
-}
-
-html.dark .tag-item.is-active {
-  color: #fff;
-  background: #374151;
+  background: var(--primary-soft);
 }
 
 .tags-actions {

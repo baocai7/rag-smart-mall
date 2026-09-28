@@ -123,7 +123,7 @@ function handleReset(): void {
           <label class="form-label">图集</label>
           <div style="flex: 1;">
             <ImagePicker v-model="form.gallery" mode="multiple" :limit="5" />
-            <div style="font-size: 12px; color: #9ca3af; margin-top: 4px;">最多选择 5 张图片</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">最多选择 5 张图片</div>
           </div>
         </div>
 
@@ -159,25 +159,17 @@ function handleReset(): void {
 }
 
 .page-card {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--app-radius, 8px);
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-
-html.dark .page-card {
-  background: #1f1f1f;
 }
 
 .card-title {
   font-size: 16px;
   font-weight: 600;
   margin: 0 0 24px;
-  color: #1f2937;
-}
-
-html.dark .card-title {
-  color: #e5e5e5;
+  color: var(--ink);
 }
 
 .form-body {
@@ -195,14 +187,10 @@ html.dark .card-title {
 .form-label {
   width: 80px;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--ink-2);
   padding-top: 8px;
   flex-shrink: 0;
   text-align: right;
-}
-
-html.dark .form-label {
-  color: #d1d5db;
 }
 
 .required {
@@ -212,20 +200,14 @@ html.dark .form-label {
 .form-input {
   flex: 1;
   height: 36px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0 10px;
   font-size: 13px;
   outline: none;
   transition: border-color 0.2s;
-  background: #fff;
-  color: #1f2937;
-}
-
-html.dark .form-input {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #e5e5e5;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .form-input:focus {
@@ -255,10 +237,10 @@ select.form-input {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border: 1px dashed #d1d5db;
+  border: 1px dashed var(--line-strong);
   border-radius: 6px;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   transition: all 0.2s;
 }
@@ -273,22 +255,17 @@ select.form-input {
   align-items: center;
   justify-content: space-between;
   padding: 6px 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 4px;
   font-size: 12px;
-  color: #374151;
-}
-
-html.dark .file-item {
-  border-color: #374151;
-  color: #d1d5db;
+  color: var(--ink-2);
 }
 
 .file-remove {
   border: none;
   background: none;
   cursor: pointer;
-  color: #9ca3af;
+  color: var(--muted);
   padding: 0;
   display: flex;
 }
@@ -300,13 +277,9 @@ html.dark .file-item {
 .form-footer {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--line);
   display: flex;
   gap: 8px;
-}
-
-html.dark .form-footer {
-  border-color: #333;
 }
 
 .btn {
@@ -315,19 +288,13 @@ html.dark .form-footer {
   border-radius: 6px;
   font-size: 13px;
   cursor: pointer;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   transition: all 0.2s;
 }
 
 .btn-default {
-  background: #fff;
-  color: #374151;
-}
-
-html.dark .btn-default {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #d1d5db;
+  background: var(--surface);
+  color: var(--ink-2);
 }
 
 .btn-default:hover {
