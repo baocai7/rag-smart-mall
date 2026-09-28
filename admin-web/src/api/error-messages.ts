@@ -24,6 +24,12 @@
  * （`CategoryAttributeWriteService`）、商品目录（`ProductAdministrationService`）
  * 的英文 message 已逐条取自后端源码并补入 message 层 —— 这些错误原先只能落到
  * `ERR-006`/`ERR-001` 的通用文案（如编码重复会提示「数据状态已变化」，属误导）。
+ *
+ * 2026-09-28 追加：商品写入（`ProductWriteService` / `ProductStatusService`）开放后，
+ * - 固定文案补入 `BACKEND_MESSAGE_MESSAGES`；
+ * - 两条**带变量**的规则（`Product cannot change from X to Y.` 与
+ *   `Product cannot be published: …`）改为按**前缀**识别并生成中文提示，
+ *   见 `BACKEND_MESSAGE_PREFIX_FORMATTERS` —— 不逐字符写死，避免变量变化后失配。
  */
 
 /** 业务错误码 → 通用中文提示（按后端 `ErrorCode` 枚举语义，不绑定具体实体 / 规则） */
@@ -99,6 +105,74 @@ export const BACKEND_MESSAGE_MESSAGES: Readonly<Record<string, string>> = {
   'q must contain at most 200 characters.': '搜索关键词最多 200 个字符',
   'status must be DRAFT, PENDING_REVIEW, ON_SALE, or OFF_SALE.':
     '商品状态取值不合法，请重新选择',
+
+  // —— 商品写入（取自后端 `ProductWriteService`，逐字符一致） ——
+  // ERR-006：唯一约束（商品编码重复）
+  'Product number already exists.': '商品编码已存在，请更换后重试',
+  // ERR-006：乐观锁版本过期（编辑 / 状态流转共用同一句）
+  'Product was changed by another request.': '该商品已被其他操作修改，请刷新后重试',
+  // ERR-005：品牌不存在
+  'Brand was not found.': '品牌不存在，请刷新后重试',
+}
+
+/**
+ * 带变量的后端 message 前缀 → 中文提示。
+ *
+ * 有两条规则内嵌变量（状态名、缺失项列表），无法逐字符精确匹配，
+ * 硬写死必然会随变量变化而失配，故按**前缀**识别：
+ * - `Product status cannot change from DRAFT to ON_SALE.`（`ERR-007`，非法流转）
+ * - `Product cannot be published: category must be enabled; an active main image is required;
+ *   at least one enabled SKU is required;`（`ERR-007`，发布前置校验，缺失项按顺序拼接）
+ *
+ * 命不中前缀时仍回退到错误码通用文案（`ERR-007`），不会让提示变空。
+ */
+const BACKEND_MESSAGE_PREFIX_FORMATTERS: ReadonlyArray<{
+  prefix: string
+  format: (raw: string) => string
+}> = [
+  {
+    prefix: 'Product status cannot change from ',
+    format: () => '该商品当前状态不允许这次流转，请刷新后重试',
+  },
+  {
+    prefix: 'Product cannot be published:',
+    format: (raw) =>
+      `商品未满足发布前置校验，暂时无法上架：${publishReasonsText(raw)}`,
+  },
+]
+
+/** 发布前置校验的缺失项（后端 `ProductStatusService.requirePublicationReadiness` 原文片段） → 中文 */
+const PUBLISH_REASON_LABELS: Readonly<Record<string, string>> = {
+  'category must be enabled;': '分类需处于启用状态；',
+  'an active main image is required;': '需要一张生效的主图；',
+  'at least one enabled SKU is required;': '至少需要一个可售 SKU；',
+}
+
+/**
+ * 把 `Product cannot be published: …` 后半段的缺失项逐个转成中文。
+ *
+ * 后端用 `;` 分隔并逐项拼接，这里按同样规则拆分；未收录的片段**原样保留**，
+ * 保证后端新增缺失项时不会丢信息。
+ */
+function publishReasonsText(raw: string): string {
+  const reasons = raw.slice('Product cannot be published:'.length).trim()
+  if (!reasons) return '请在商品详情页查看预检结果'
+  return reasons
+    .split(';')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .map((part) => PUBLISH_REASON_LABELS[`${part};`] ?? `${part};`)
+    .join('')
+}
+
+/**
+ * 按前缀匹配带变量的后端 message；命中后返回中文提示，否则返回 `undefined`。
+ */
+function matchBackendMessagePrefix(message: string): string | undefined {
+  const matched = BACKEND_MESSAGE_PREFIX_FORMATTERS.find((item) =>
+    message.startsWith(item.prefix),
+  )
+  return matched ? matched.format(message) : undefined
 }
 
 /** HTTP 状态码 → 中文提示（兜底用，优先级低于业务码与 message 精确匹配） */
@@ -133,8 +207,9 @@ function pickString(value: unknown): string | undefined {
 /**
  * 解析错误为中文提示。
  *
- * 优先级：后端 message 精确匹配 > 业务码映射 > HTTP 状态码映射 > 后端原始 message > `fallback`。
- * 命中前两层会用 `console.warn` 打印原始编码与英文原文，便于联调排查。
+ * 优先级：后端 message 精确匹配 > 带变量 message 的前缀匹配 > 业务码映射 >
+ * HTTP 状态码映射 > 后端原始 message > `fallback`。
+ * 前三层会用 `console.warn` 打印原始编码与英文原文，便于联调排查。
  */
 export function resolveApiErrorMessage(error: unknown, fallback: string): string {
   const err = (error ?? {}) as ErrorLike
@@ -154,6 +229,19 @@ export function resolveApiErrorMessage(error: unknown, fallback: string): string
         (traceId ? `；traceId: ${traceId}` : ''),
     )
     return BACKEND_MESSAGE_MESSAGES[backendMessage]
+  }
+
+  // 1.5) 带变量的 message（如「Product cannot be published: …」）按前缀识别
+  if (backendMessage) {
+    const prefixed = matchBackendMessagePrefix(backendMessage)
+    if (prefixed) {
+      console.warn(
+        `[api] 后端原文「${backendMessage}」已按前缀中文化` +
+          (code ? `；错误码：${code}` : '') +
+          (traceId ? `；traceId: ${traceId}` : ''),
+      )
+      return prefixed
+    }
   }
 
   // 2) 错误码 → 通用文案

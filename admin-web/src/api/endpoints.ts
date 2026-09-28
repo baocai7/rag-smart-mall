@@ -124,11 +124,15 @@ export interface AdminProductListQuery {
  *
  * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`。
  *
- * 已开放的能力（对照后端控制器实测，2026-09-27）：
- * - `GET /admin/products`       分页列表（q / categoryId / status / page / size）
- * - `GET /admin/products/{id}`  商品详情（含媒体、SKU、规格轴）
+ * 已开放的能力（对照后端控制器 `AdminProductController` 实测，2026-09-28）：
+ * - `GET   /admin/products`               分页列表（q / categoryId / status / page / size）
+ * - `GET   /admin/products/{id}`          商品详情（含媒体、SKU、规格轴）
+ * - `POST  /admin/products`               新建商品草稿（**无 status 字段，建出来即 `DRAFT`**）
+ * - `PATCH /admin/products/{id}`          编辑（部分更新，必带乐观锁 `version`）
+ * - `PATCH /admin/products/{id}/status`   状态流转（只有 4 条合法边，见 `admin-product.ts`）
  *
- * ⚠️ **没有**商品的增 / 改 / 删 / 上下架接口，故商品页面为「列表 + 详情」只读。
+ * ⚠️ **仍未开放**：删除商品、索引同步、批量导入、SKU 与媒体的写接口。
+ * 故页面侧「同步」「批量导入」继续置灰，SKU / 媒体区块仍为只读。
  */
 export const ADMIN_PRODUCT_ENDPOINTS = {
   /**
@@ -149,6 +153,25 @@ export const ADMIN_PRODUCT_ENDPOINTS = {
   },
   /** 详情：GET /admin/products/{productId} → AdminProductDetailResponse */
   detail: (productId: string) => `/admin/products/${encodeURIComponent(productId)}`,
+  /**
+   * 新增草稿：POST /admin/products，请求体 `CreateProductPayload`
+   * （`productNo` / `categoryId` / `title` 必填，其余可选；契约内**没有** `status`）。
+   * 成功 **201**，`data` 为 `AdminProductDetailResponse`，**`status` 恒为 `DRAFT`**。
+   */
+  create: '/admin/products',
+  /**
+   * 编辑：PATCH /admin/products/{productId}，请求体 `UpdateProductPayload`。
+   *
+   * ⚠️ 契约里业务字段都是 `JsonNode`，用于区分「键不传 = 不修改」与「传 `null` = 清空」，
+   * `categoryId` / `brandId` 还必须写成 **JSON 数字**（不是字符串），详见 `admin-product.ts`。
+   */
+  update: (productId: string) => `/admin/products/${encodeURIComponent(productId)}`,
+  /**
+   * 状态流转：PATCH /admin/products/{productId}/status
+   * 请求体 `ChangeProductStatusPayload { status, version }` → `ProductStatusChangeResponse`。
+   */
+  changeStatus: (productId: string) =>
+    `/admin/products/${encodeURIComponent(productId)}/status`,
 } as const
 
 /**
