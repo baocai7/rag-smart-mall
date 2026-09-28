@@ -113,6 +113,81 @@ export const BACKEND_MESSAGE_MESSAGES: Readonly<Record<string, string>> = {
   'Product was changed by another request.': '该商品已被其他操作修改，请刷新后重试',
   // ERR-005：品牌不存在
   'Brand was not found.': '品牌不存在，请刷新后重试',
+
+  // —— SKU 写接口（取自后端 `ProductSkuWriteService` / `AdminProductSkuController`，逐字符一致） ——
+
+  'SKU was not found.': 'SKU 不存在，请刷新后重试',
+  'SKU was changed by another request.': '该 SKU 已被其他操作修改，请刷新后重试',
+  'SKU code already exists.': 'SKU 编码已存在，请更换后重试',
+  'SKU barcode already exists.': 'SKU 条码已存在，请更换后重试',
+  'SKU specification combination already exists for this product.':
+    '该规格组合在本商品下已存在，请勿重复',
+  'SKU code, barcode, or specification combination already exists.':
+    'SKU 编码、条码或规格组合与现有数据重复',
+  'SKU changes require a DRAFT or OFF_SALE product.':
+    '只有「草稿」或「已下架」状态的商品才能增删改 SKU，请先调整商品状态',
+  'Disable the SKU before deleting it.': '请先停用该 SKU，再执行删除',
+  'A traded SKU cannot be deleted and must remain disabled.':
+    '该 SKU 已产生交易记录，不能删除，只能保持停用',
+  'skuCode must match [A-Z0-9][A-Z0-9_-]{0,63}.':
+    'SKU 编码只能包含大写字母、数字、下划线、连字符，最多 64 位',
+  'barcode must not exceed 64 characters.': '条码不能超过 64 个字符',
+  'weightGrams must be greater than or equal to 0.': '重量需为不小于 0 的整数',
+  'specs.attributeId must be a positive integer.': '规格属性 ID 非法，请重新选择',
+  'Every SKU specification must belong to the product category SKU template.':
+    '所选规格必须属于该商品分类的 SKU 模板，请重新选择',
+  'SKU specifications cannot repeat an attribute.': '同一规格属性不能重复填写',
+  'All required SKU specifications must be provided.': '还有必填的规格未填写',
+  'Each SKU specification must contain 1 to 255 characters.': '每项规格值需为 1–255 个字符',
+  'SKU option is not defined by its attribute.': '该规格值不在属性的可选范围内',
+  'Numeric SKU specification must be a decimal number.': '数值型规格必须填写合法数字',
+  'Numeric SKU specification is too long.': '数值型规格过长',
+  'Boolean SKU specification must be true or false.': '布尔型规格只能填 true 或 false',
+  'SKU specification has an unsupported attribute type.': '规格属性类型不受支持',
+  'version and productVersion must be greater than or equal to 0.':
+    '版本号参数缺失或非法，请刷新后重试',
+
+  // 价格：后端把字段名拼进 message，`salePrice` / `marketPrice` 各有一条
+  'salePrice is required.': '请填写销售价',
+  'salePrice must be a decimal with at most 2 digits after the point.':
+    '销售价需为数字，最多保留 2 位小数',
+  'salePrice must be between 0 and 9999999999.99 with at most 2 decimals.':
+    '销售价需在 0 – 9999999999.99 之间，且最多 2 位小数',
+  'marketPrice must be a decimal with at most 2 digits after the point.':
+    '市场价需为数字，最多保留 2 位小数',
+  'marketPrice must be between 0 and 9999999999.99 with at most 2 decimals.':
+    '市场价需在 0 – 9999999999.99 之间，且最多 2 位小数',
+
+  // —— 媒体写接口（取自后端 `ProductMediaWriteService` / `AdminProductMediaController`） ——
+
+  'Media changes require a DRAFT or OFF_SALE product.':
+    '只有「草稿」或「已下架」状态的商品才能增删改媒体，请先调整商品状态',
+  'Active product media file was not found.':
+    '媒体文件不存在或尚未生效（需先上传成功），请重新上传',
+  'Product media association was not found.': '该媒体未关联到本商品，请刷新后重试',
+  'The file is already associated with this product.': '该文件已关联到本商品，请勿重复添加',
+  'The product media association or main image conflicts.': '媒体关联或主图冲突，请刷新后重试',
+  'The product main image conflicts.': '主图冲突，请刷新后重试',
+  'mediaType must be IMAGE, VIDEO, or DOCUMENT.': '媒体类型只能是图片、视频或文档（PDF）',
+  'Only an image can be the product main media.': '只有图片才能设为主图',
+  'mediaType does not match the file content type.': '媒体类型与文件实际类型不匹配',
+  'altText must not exceed 255 characters.': '替代文字不能超过 255 个字符',
+  'productVersion must be greater than or equal to 0.': '版本号参数缺失或非法，请刷新后重试',
+
+  // —— 媒体上传（取自后端 `ProductMediaUploadService`） ——
+
+  'Only PNG, JPEG, WebP, MP4, and PDF files are allowed.':
+    '只允许 PNG / JPEG / WebP / MP4 / PDF 文件',
+  'The filename extension and declared MIME type do not match.':
+    '文件扩展名与实际类型不一致，请勿修改扩展名',
+  'The uploaded file must not be empty.': '上传的文件不能为空',
+  'The uploaded file must not exceed 10 MiB.': '文件不能超过 10 MiB',
+  'The file content signature does not match its MIME type.':
+    '文件内容与类型不符，可能已损坏或被改名',
+  'The original filename is invalid.': '文件名非法，请重命名后重试',
+  'The uploaded file could not be read.': '文件读取失败，请重试',
+  'File storage is temporarily unavailable.': '文件存储暂时不可用，请稍后重试',
+  'Temporary upload storage is unavailable.': '临时存储不可用，请稍后重试',
 }
 
 /**

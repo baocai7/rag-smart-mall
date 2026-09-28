@@ -3,7 +3,8 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import AuthedImage from '@/components/AuthedImage/index.vue'
+import ProductMediaPanel from '@/components/catalog/ProductMediaPanel.vue'
+import ProductSkuPanel from '@/components/catalog/ProductSkuPanel.vue'
 import { adminBrandApi } from '@/api/admin-brand'
 import type { AdminBrandResponse } from '@/api/admin-brand'
 import { adminCategoryApi } from '@/api/admin-category'
@@ -14,28 +15,30 @@ import {
   PRODUCT_STATUS_TRANSITIONS,
   productStatusLabel,
 } from '@/api/admin-product'
-import type {
-  AdminProductDetailResponse,
-  AdminProductSku,
-  UpdateProductPayload,
-} from '@/api/admin-product'
+import type { AdminProductDetailResponse, UpdateProductPayload } from '@/api/admin-product'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 编辑商品（SPU 可写，SKU / 媒体仍只读）。
+ * 编辑商品（SPU / SKU / 媒体均可写）。
  *
  * 布局参考原型 `mall-ui-prototype/admin/product-edit.html`（左栏信息 / 右栏媒体 + 版本，
- * 1fr / 380px 两栏），本轮把原型的可编辑 SPU 表单真正接上后端：
+ * 1fr / 380px 两栏）：
  * - 基本信息（SPU）由只读 `el-descriptions` 换成 `el-form`，保存走 `PATCH /admin/products/{id}`；
  * - 页头按后端状态机渲染**当前允许的下一步**，走 `PATCH …/status`；
  * - 发布前置校验做成「本地预检」面板（后端才是权威，见下方说明）。
  *
- * ⚠️ 本轮不动的部分：`规格与 SKU`、`媒体` 两个区块仍为只读展示（后端尚无 SKU / 媒体的写接口）。
+ * 两个子区块已抽成独立组件（各自带对话框与业务规则，避免本文件继续膨胀）：
+ * - `ProductSkuPanel` —— 规格轴 + SKU 表格 + 新增 / 编辑 / 启停 / 删除；
+ * - `ProductMediaPanel` —— 媒体网格 + 上传 / 关联 / 设为主图 / 编辑 / 删除。
+ * 两者写操作成功后都会回吐**整个商品详情**，由 `handleSubResourceUpdated` 接住。
  *
  * 与契约相关的几点：
  * - 乐观锁字段在响应里叫 `mysqlVersion`（**不是** `version`），提交时作为请求体的 `version`；
  * - `usageSummary` 后端目前**恒为空字符串**，为空时该区块整体不渲染（不编造内容）；
- * - `media[].url` 与 `cover` 都是**需鉴权的路径**，故统一交 `AuthedImage` 取 blob 展示。
+ * - `media[].url` 与 `cover` 都是**需鉴权的路径**，故统一交 `AuthedImage` 取 blob 展示
+ *   （该逻辑现在在 `ProductMediaPanel` 内）。
+ * - ⚠️ SKU / 媒体的**写**接口只允许 `DRAFT` / `OFF_SALE` 状态的商品，
+ *   两个子组件按 `productStatus` 自行禁用并说明原因。
  */
 
 /** 卖点编辑草稿：用对象包一层，模板里可直接 `v-model="point.text"` */
@@ -506,17 +509,17 @@ function goBack(): void {
 }
 
 /**
- * el-table 插槽的 `row` 被 Element Plus 标注为宽泛的 `DefaultRow`，
- * 这里统一收窄回具体响应类型。
+ * SKU / 媒体子组件写操作成功后的回调。
+ *
+ * 子组件拿到的是后端返回的**整个商品详情**，这里只更新只读数据（`media` / `skus` /
+ * `specAxes` / `mysqlVersion` 等），**故意不调用 `fillFormFrom`**：
+ * 用户可能正在编辑 SPU 表单且尚未保存，整表回填会把那些未保存的修改抹掉。
+ * 因此只替换 `product`，SPU 表单与差分基准（`baseline`）保持不动 ——
+ * 副作用是：此时若再保存 SPU，用的会是**子组件刚刚推进过的新版本号**（这是正确的，
+ * 否则必然撞乐观锁）。
  */
-function asSku(row: unknown): AdminProductSku {
-  return row as AdminProductSku
-}
-
-/** 规格组合 → 「值1 / 值2」；无规格时给占位符 */
-function specsText(sku: AdminProductSku): string {
-  const values = Object.values(sku.specs ?? {})
-  return values.length > 0 ? values.join(' / ') : '—'
+function handleSubResourceUpdated(detail: AdminProductDetailResponse): void {
+  product.value = detail
 }
 
 /**
@@ -591,11 +594,13 @@ onBeforeRouteLeave(async () => {
 
     <div class="notice notice--info">
       <div class="notice__body">
-        <div class="notice__title">SPU 可编辑；SKU / 媒体仍只读</div>
+        <div class="notice__title">SPU 与 SKU、媒体均可编辑</div>
         <div class="notice__desc">
           本页可修改商品编码以外的 SPU 字段（标题 / 副标题 / 分类 / 品牌 / 卖点 / 描述 / 服务承诺），
-          并按后端状态机提交审核、上架、下架。
-          『SKU 与媒体』、『索引同步』、『批量导入』后端仍未提供写接口，故保持只读。
+          并按后端状态机提交审核、上架、下架；SKU 与媒体也可在此增删改。
+          其中 <strong>SKU 与媒体的写操作只允许「草稿」或「已下架」状态的商品</strong>，
+          其它状态下对应按钮会置灰并说明原因。
+          仍<strong>未开放</strong>的是『索引同步』与『批量导入』（后端尚无接口）。
         </div>
       </div>
     </div>
@@ -798,81 +803,34 @@ onBeforeRouteLeave(async () => {
               </div>
             </section>
 
-            <!-- ⚠️ SKU 区块本轮不动：后端尚无 SKU 写接口，保持只读 -->
-            <section class="card panel">
-              <h3 class="h3 section-title">规格与 SKU</h3>
-
-              <div v-if="product.specAxes.length > 0" class="spec-axes">
-                <div
-                  v-for="axis in product.specAxes"
-                  :key="axis.name"
-                  class="chips spec-chips"
-                >
-                  <span class="caption spec-chips__label">{{ axis.name }}：</span>
-                  <span v-for="value in axis.values" :key="value" class="chip">{{ value }}</span>
-                </div>
-              </div>
-              <p v-else class="caption">该商品未定义规格轴</p>
-
-              <el-table :data="product.skus" row-key="id" style="width: 100%; margin-top: 14px">
-                <el-table-column prop="code" label="SKU 编码" min-width="150" show-overflow-tooltip />
-                <el-table-column label="规格" min-width="170">
-                  <template #default="{ row }">{{ specsText(asSku(row)) }}</template>
-                </el-table-column>
-                <el-table-column label="价格" width="110" align="right">
-                  <template #default="{ row }">{{ row.price ? `¥${row.price}` : '—' }}</template>
-                </el-table-column>
-                <el-table-column label="市场价" width="110" align="right">
-                  <template #default="{ row }">
-                    {{ row.marketPrice ? `¥${row.marketPrice}` : '—' }}
-                  </template>
-                </el-table-column>
-                <el-table-column label="重量(g)" width="100" align="right">
-                  <template #default="{ row }">{{ row.weightGrams }}</template>
-                </el-table-column>
-                <!-- 后端给的是 stockHint（提示值），如实按「库存提示」展示，不当作真实库存 -->
-                <el-table-column label="库存提示" width="110" align="right">
-                  <template #default="{ row }">{{ row.stockHint }}</template>
-                </el-table-column>
-                <el-table-column label="状态" width="100" align="center">
-                  <template #default="{ row }">
-                    <span class="tag" :class="row.onSale ? 'tag--green' : 'tag--gray'">
-                      {{ row.onSale ? '可售' : '不可售' }}
-                    </span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="条码" min-width="140" show-overflow-tooltip>
-                  <template #default="{ row }">{{ row.barcode || '—' }}</template>
-                </el-table-column>
-
-                <template #empty>
-                  <el-empty description="该商品暂无 SKU" />
-                </template>
-              </el-table>
-            </section>
+            <!--
+              SKU 区块：表格 + 增删改（含启停）已抽成独立组件。
+              写操作只允许草稿 / 已下架状态的商品，组件内部按 productStatus 自行禁用。
+            -->
+            <ProductSkuPanel
+              :product-id="product.id"
+              :product-status="product.status"
+              :category-id="product.categoryId"
+              :product-version="product.mysqlVersion"
+              :skus="product.skus"
+              :spec-axes="product.specAxes"
+              @updated="handleSubResourceUpdated"
+            />
           </div>
 
           <!-- 右栏 -->
           <div>
-            <!-- ⚠️ 媒体区块本轮不动：后端尚无媒体写接口，保持只读 -->
-            <section class="card panel media-panel">
-              <h3 class="h3 section-title">媒体（{{ product.media.length }}）</h3>
-              <div v-if="product.media.length > 0" class="media-grid">
-                <figure
-                  v-for="item in product.media"
-                  :key="item.fileId || item.url"
-                  class="media-tile"
-                >
-                  <span class="media-tile__frame" :class="{ 'media-tile__frame--main': item.main }">
-                    <AuthedImage :file-id="item.fileId" :src="item.url" :alt="item.altText" />
-                  </span>
-                  <figcaption class="caption media-tile__caption">
-                    {{ item.altText || (item.main ? '主图' : '—') }}
-                  </figcaption>
-                </figure>
-              </div>
-              <el-empty v-else description="暂无媒体" />
-            </section>
+            <!--
+              媒体区块：网格 + 上传 / 设为主图 / 编辑 / 删除已抽成独立组件。
+              图片经组件的 AuthedImage 带鉴权取 blob 展示（不能直接 <img src>）。
+            -->
+            <ProductMediaPanel
+              :product-id="product.id"
+              :product-status="product.status"
+              :product-version="product.mysqlVersion"
+              :media="product.media"
+              @updated="handleSubResourceUpdated"
+            />
 
             <section class="card panel">
               <h3 class="h3 section-title">版本与索引</h3>
@@ -1050,64 +1008,6 @@ onBeforeRouteLeave(async () => {
   white-space: pre-wrap;
 }
 
-/* 规格轴：一行一条轴，用原型的 .chips 形态 */
-.spec-chips {
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.spec-chips:last-child {
-  margin-bottom: 0;
-}
-
-.spec-chips__label {
-  flex: 0 0 auto;
-}
-
-/* 规格 chip 仅为展示，去掉 .chip 的指针与悬浮反馈，避免看起来可点 */
-.spec-chips .chip {
-  display: inline-flex;
-  align-items: center;
-  cursor: default;
-}
-
-.spec-chips .chip:hover {
-  color: var(--ink);
-  background: var(--primary-softer);
-}
-
-/* 媒体网格：原型 repeat(3, 1fr) + gap 10px */
-.media-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.media-tile {
-  margin: 0;
-}
-
-.media-tile__frame {
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: var(--r-sm);
-}
-
-/* 主图高亮：原型 border:2px solid var(--primary) */
-.media-tile__frame--main {
-  border-color: var(--primary);
-}
-
-.media-tile__caption {
-  margin-top: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* 版本卡片底部说明 */
 .version-note {
   margin: 12px 0 0;
@@ -1121,11 +1021,5 @@ onBeforeRouteLeave(async () => {
 .btn--danger-text:hover {
   color: var(--danger);
   background: var(--danger-soft);
-}
-
-@media (max-width: 640px) {
-  .media-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 </style>

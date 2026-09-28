@@ -120,19 +120,40 @@ export interface AdminProductListQuery {
 }
 
 /**
+ * 「单个 SKU」路径：`/admin/products/{productId}/skus/{skuId}`。
+ * 被 `ADMIN_PRODUCT_ENDPOINTS` 的 `sku`（PUT）与 `removeSku`（DELETE）共用。
+ */
+const adminSkuPath = (productId: string, skuId: string): string =>
+  `/admin/products/${encodeURIComponent(productId)}/skus/${encodeURIComponent(skuId)}`
+
+/**
+ * 「单个媒体关联」路径：`/admin/products/{productId}/media/{fileId}`。
+ * 被 `ADMIN_PRODUCT_ENDPOINTS` 的 `media`（PUT）与 `removeMedia`（DELETE）共用。
+ */
+const adminMediaPath = (productId: string, fileId: string): string =>
+  `/admin/products/${encodeURIComponent(productId)}/media/${encodeURIComponent(fileId)}`
+
+/**
  * 管理端 —— 商品目录。
  *
  * 后端方法标注 `@PreAuthorize("hasAuthority('catalog:manage')")`。
  *
- * 已开放的能力（对照后端控制器 `AdminProductController` 实测，2026-09-28）：
- * - `GET   /admin/products`               分页列表（q / categoryId / status / page / size）
- * - `GET   /admin/products/{id}`          商品详情（含媒体、SKU、规格轴）
- * - `POST  /admin/products`               新建商品草稿（**无 status 字段，建出来即 `DRAFT`**）
- * - `PATCH /admin/products/{id}`          编辑（部分更新，必带乐观锁 `version`）
- * - `PATCH /admin/products/{id}/status`   状态流转（只有 4 条合法边，见 `admin-product.ts`）
+ * 已开放的能力（对照后端控制器实测，2026-09-28）：
+ * - `GET    /admin/products`                分页列表（q / categoryId / status / page / size）
+ * - `GET    /admin/products/{id}`           商品详情（含媒体、SKU、规格轴）
+ * - `POST   /admin/products`                新建商品草稿（**无 status 字段，建出来即 `DRAFT`**）
+ * - `PATCH  /admin/products/{id}`           编辑（部分更新，必带乐观锁 `version`）
+ * - `PATCH  /admin/products/{id}/status`    状态流转（只有 4 条合法边，见 `admin-product.ts`）
+ * - `POST   /admin/products/{id}/skus`      SKU 新增
+ * - `PUT    /admin/products/{id}/skus/{skuId}`    SKU 整体替换
+ * - `DELETE /admin/products/{id}/skus/{skuId}`    SKU 删除（须先停用；需两个版本号参数）
+ * - `POST   /admin/products/{id}/media`     媒体关联新增
+ * - `PUT    /admin/products/{id}/media/{fileId}`  媒体关联整体替换
+ * - `DELETE /admin/products/{id}/media/{fileId}`  媒体关联删除（只需 productVersion）
  *
- * ⚠️ **仍未开放**：删除商品、索引同步、批量导入、SKU 与媒体的写接口。
- * 故页面侧「同步」「批量导入」继续置灰，SKU / 媒体区块仍为只读。
+ * ⚠️ **仍未开放**：删除商品、索引同步、批量导入。
+ * 故列表页的「同步」「批量导入」继续置灰。
+ * ⚠️ SKU 与媒体的写接口都**只允许 `DRAFT` / `OFF_SALE` 状态的商品**。
  */
 export const ADMIN_PRODUCT_ENDPOINTS = {
   /**
@@ -172,6 +193,43 @@ export const ADMIN_PRODUCT_ENDPOINTS = {
    */
   changeStatus: (productId: string) =>
     `/admin/products/${encodeURIComponent(productId)}/status`,
+
+  /**
+   * 新增 SKU：POST /admin/products/{productId}/skus
+   * 请求体 `CreateProductSkuPayload`，成功 **201**，`data` 为**整个商品详情**。
+   *
+   * ⚠️ SKU 的写操作只允许 `DRAFT` / `OFF_SALE` 状态的商品（后端 `ProductSkuWriteService`）。
+   */
+  createSku: (productId: string) =>
+    `/admin/products/${encodeURIComponent(productId)}/skus`,
+  /** 整体替换 SKU：PUT /admin/products/{productId}/skus/{skuId}，请求体 `ReplaceProductSkuPayload` */
+  sku: adminSkuPath,
+  /**
+   * 删除 SKU：DELETE /admin/products/{productId}/skus/{skuId}?version=&productVersion=
+   *
+   * 两个版本号都是**必填**查询参数（后端缺任一个即 `ERR-001`）；
+   * 成功返回 **204 无响应体**。后端要求该 SKU 已停用（`status = DISABLED`）。
+   */
+  removeSku: (productId: string, skuId: string, version: number, productVersion: number) =>
+    `${adminSkuPath(productId, skuId)}?version=${version}&productVersion=${productVersion}`,
+
+  /**
+   * 新增媒体关联：POST /admin/products/{productId}/media
+   * 请求体 `CreateProductMediaPayload`（`fileId` 必须是**已上传且 ACTIVE** 的文件），
+   * 成功 **201**，`data` 为整个商品详情。
+   */
+  createMedia: (productId: string) =>
+    `/admin/products/${encodeURIComponent(productId)}/media`,
+  /** 整体替换媒体：PUT /admin/products/{productId}/media/{fileId}，请求体 `ReplaceProductMediaPayload` */
+  media: adminMediaPath,
+  /**
+   * 删除媒体关联：DELETE /admin/products/{productId}/media/{fileId}?productVersion=N
+   *
+   * ⚠️ 这里**只传 `productVersion`**（与 SKU 的删除不同，媒体项自身没有乐观锁版本）；
+   * 成功返回 **204 无响应体**。只删关联，不删 MinIO 里的文件对象。
+   */
+  removeMedia: (productId: string, fileId: string, productVersion: number) =>
+    `${adminMediaPath(productId, fileId)}?productVersion=${productVersion}`,
 } as const
 
 /**
@@ -184,6 +242,19 @@ export const ADMIN_PRODUCT_ENDPOINTS = {
 export const ADMIN_FILE_ENDPOINTS = {
   /** 媒体内容：GET /admin/files/{fileId}/content → 二进制 */
   content: (fileId: string) => `/admin/files/${fileId}/content`,
+  /**
+   * 上传商品媒体：POST /admin/files/product-media（**multipart/form-data**，字段名 `file`）。
+   *
+   * 后端限制（`ProductMediaUploadService` 实测）：
+   * - 仅接受 `png` / `jpg` / `jpeg` / `webp` / `mp4` / `pdf`（按**扩展名**判定，
+   *   且必须与声明的 MIME 一致，还会校验**文件头魔数**）；
+   * - 单文件 ≤ **10 MiB**；
+   * - 成功 **201**，返回 `ProductMediaUploadResponse { fileId, originalName, contentType,
+   *   sizeBytes, sha256, status }`，此时 `status` 为 `ACTIVE`。
+   *
+   * ⚠️ 上传得到的 `status` 必须是 `ACTIVE`，才能被 `POST /admin/products/{id}/media` 关联。
+   */
+  upload: '/admin/files/product-media',
 } as const
 
 /** 管理端 —— 用户角色 */
