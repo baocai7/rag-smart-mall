@@ -27,6 +27,7 @@ import com.example.smartmall.catalog.domain.BrandRepository;
 import com.example.smartmall.catalog.domain.AttributeRepository;
 import com.example.smartmall.catalog.domain.CategoryAttributeRepository;
 import com.example.smartmall.catalog.domain.ProductAdministrationRepository;
+import com.example.smartmall.catalog.domain.ProductMediaWriteRepository;
 import com.example.smartmall.catalog.domain.ProductSkuWriteRepository;
 import com.example.smartmall.catalog.domain.ProductWriteRepository;
 import com.example.smartmall.catalog.domain.PublicProductRepository;
@@ -105,6 +106,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private ProductSkuWriteRepository productSkuWriteRepository;
+
+    @MockitoBean
+    private ProductMediaWriteRepository productMediaWriteRepository;
 
     @MockitoBean
     private RedisDictionaryCache dictionaryCache;

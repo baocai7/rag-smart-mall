@@ -958,6 +958,51 @@ DELETE /api/v1/admin/products/{productId}/skus/{skuId}?version=2&productVersion=
   只能保持 `DISABLED`；未交易 SKU 使用软删除，历史 SKU 编码、条码和规格组合继续保留；
 - 本切片不创建库存、不修改媒体、不推进商品状态，也不写审计或事务 Outbox。
 
+### 5.27 后台商品媒体关联写入
+
+以下接口均需要 Bearer JWT 和 `catalog:manage` 权限：
+
+```text
+POST   /api/v1/admin/products/{productId}/media
+PUT    /api/v1/admin/products/{productId}/media/{fileId}
+DELETE /api/v1/admin/products/{productId}/media/{fileId}?productVersion=8
+```
+
+创建请求示例：
+
+```json
+{
+  "fileId": "9790021",
+  "mediaType": "IMAGE",
+  "main": true,
+  "sort": 0,
+  "altText": "Black wireless earphone",
+  "productVersion": 7
+}
+```
+
+`PUT` 是当前文件关联的全量替换，请求字段与创建相同但不再提交 `fileId`。创建成功返回 201 和
+`Location`；替换成功返回 200；两者均返回更新后的完整后台商品详情，使客户端取得新的商品版本。
+解除关联成功返回 204。
+
+约束：
+
+- 当前只允许修改 `DRAFT` 或 `OFF_SALE` 商品；`PENDING_REVIEW`、`ON_SALE` 返回
+  `422 / ERR-007`，避免绕过后续发布状态机和事务 Outbox；
+- 每次写入先锁定商品聚合并校验 `productVersion`；版本冲突返回 `409 / ERR-006`，关联、主图
+  切换和商品版本更新在同一数据库事务内完成；
+- `fileId` 必须指向未软删除的 `ACTIVE / PRODUCT_MEDIA` 文件；不存在、未激活、业务类型不符或
+  已删除统一返回 `404 / ERR-005`；同一文件不能重复绑定到同一商品；
+- `mediaType` 只接受 `IMAGE`、`VIDEO`、`DOCUMENT`，并必须与文件 `content_type` 一致：图片为
+  `image/*`，视频为 `video/*`，文档当前仅接受 `application/pdf`；
+- 只有 `IMAGE` 可以成为主媒体；切换主图时在同一事务内清除旧主图并设置新主图，数据库生成列
+  唯一索引继续作为并发兜底，保证每个商品至多一张主图；
+- `sort` 必须为非负整数，`altText` 去除首尾空白后最长 255 个字符，空白值按 `null` 保存；
+- 解除关联只删除 `mall_product_media` 记录，不直接删除 `sys_file_object` 或 MinIO 对象，避免文件
+  同时被其他商品引用或数据库回滚后对象已丢失；孤儿文件回收由后续独立生命周期任务负责；
+- 本切片只绑定已经 ACTIVE 的文件；MinIO 上传、扩展名/MIME/大小/内容签名/hash 校验和失败补偿
+  属于紧随其后的独立上传切片。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
