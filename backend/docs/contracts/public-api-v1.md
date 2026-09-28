@@ -855,6 +855,55 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - 草稿、待审核、在售和下架商品的有效媒体均可由授权商品运营访问；公开文件端点仍只允许在售商品媒体；
 - MinIO 未启用或签名失败返回 `503 / ERR-009`，禁止降级为公开桶或返回数据库对象路径。
 
+### 5.24 后台商品草稿创建
+
+`POST /api/v1/admin/products` 需要 Bearer JWT 和 `catalog:manage` 权限，用于创建商品基础信息
+草稿。操作者从 JWT subject 解析并写入 `created_by`、`updated_by`，客户端不能传入审计人。
+
+请求体：
+
+```json
+{
+  "productNo": "P202609280001",
+  "categoryId": "9750002",
+  "brandId": "9750003",
+  "title": "无线耳机",
+  "subtitle": "轻量降噪",
+  "sellingPoints": ["主动降噪", "长续航"],
+  "description": "纯文本商品详情",
+  "servicePolicy": "七天无理由"
+}
+```
+
+约束：
+
+- `productNo` 去除首尾空格并转大写，格式为 `[A-Z0-9][A-Z0-9_-]{0,31}`，全局唯一；重复编号返回
+  `409 / ERR-006`，软删除商品的编号也不会复用；
+- `categoryId` 必须引用未软删除分类；`brandId` 可为空，非空时必须引用未软删除品牌；不存在或已删除
+  的引用返回 `404 / ERR-005`；
+- 标题为 1-200 个字符，副标题最多 255 个字符；卖点最多 20 个，每项去除首尾空格后必须为 1-200
+  个字符且不能重复；
+- `description` 和 `servicePolicy` 当前只接受纯文本，包含 `<` 或 `>` 返回 `400 / ERR-001`。富文本
+  白名单清洗不在本切片宣称完成；
+- 创建只产生 `DRAFT` 商品，`version=0`，不创建 SKU、媒体、审核记录或 Outbox 事件；
+- 成功返回 `201`、`Location: /api/v1/admin/products/{productId}` 和完整后台详情 DTO。
+
+### 5.25 后台商品基础信息更新
+
+`PATCH /api/v1/admin/products/{productId}` 需要 Bearer JWT 和 `catalog:manage` 权限。请求必须携带
+当前 `version`；成功后商品版本递增 1，响应返回更新后的完整后台详情 DTO。
+
+可更新字段为 `categoryId`、`brandId`、`title`、`subtitle`、`sellingPoints`、`description` 和
+`servicePolicy`。未提供的字段保持原值；`brandId`、`subtitle`、`sellingPoints`、`description`、
+`servicePolicy` 可显式传 `null` 清空。`productNo`、`status`、SKU、媒体和 `search_version` 不在此接口修改。
+
+约束：
+
+- 版本不匹配或并发更新影响行数为 0 返回 `409 / ERR-006`，不会覆盖已提交的新值；
+- 商品不存在或已软删除返回 `404 / ERR-005`；分类/品牌引用和文本字段遵循 5.24 的同一校验规则；
+- 更新在一个事务内完成，`updated_by` 使用当前 JWT subject，`created_by`、商品编号和审核状态保持不变；
+- 此切片不写商品属性、SKU 规格、媒体关联、审计或事务 Outbox，后续聚合保存切片必须明确更大的事务边界。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
