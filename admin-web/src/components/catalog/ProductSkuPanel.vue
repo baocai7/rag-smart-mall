@@ -557,8 +557,22 @@ function specsText(sku: AdminProductSku): string {
       <el-table-column label="重量(g)" width="100" align="right">
         <template #default="{ row }">{{ row.weightGrams }}</template>
       </el-table-column>
-      <!-- 后端给的是 stockHint（提示值），如实按「库存提示」展示，不当作真实库存 -->
-      <el-table-column label="库存提示" width="110" align="right">
+      <!--
+        ⚠️ 这里是 `mall_sku.stock_hint` —— SKU 自带的**提示值**，不是真实库存。
+        真实可售量是后端库存表按「已启用仓库」汇总的 `available_qty`，而管理端**没有库存接口**
+        （既读不到也改不了），所以本列不能当作库存使用。表格下方有完整说明。
+      -->
+      <el-table-column width="110" align="right">
+        <template #header>
+          <el-tooltip
+            content="SKU 字段自带的提示值（mall_sku.stock_hint），不是真实库存；真实库存不在本管理端维护。"
+            placement="top"
+          >
+            <span class="col-head">
+              库存提示<span class="col-head__mark" aria-hidden="true">ⓘ</span>
+            </span>
+          </el-tooltip>
+        </template>
         <template #default="{ row }">{{ row.stockHint }}</template>
       </el-table-column>
       <el-table-column label="状态" width="100" align="center">
@@ -571,7 +585,13 @@ function specsText(sku: AdminProductSku): string {
       <el-table-column label="条码" min-width="140" show-overflow-tooltip>
         <template #default="{ row }">{{ row.barcode || '—' }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
+      <!--
+        操作列宽按**实测**留足：3 个文字按钮各 60px（13px 字号 + 左右各 16px 内边距）
+        + 按钮间的空白间隙 + 单元格内边距 12px×2 ≈ 212px。
+        原来给 200px 会挤到第三行去（实测 spanTop = [13,13,49]，行高被撑到 98px），
+        故给到 232px 并用 nowrap 兜底。
+      -->
+      <el-table-column label="操作" width="232" fixed="right" class-name="sku-action-cell">
         <template #default="{ row }">
           <el-tooltip :disabled="editable" :content="EDIT_LOCKED_TIP" placement="top">
             <span class="action-item">
@@ -621,6 +641,21 @@ function specsText(sku: AdminProductSku): string {
         <el-empty description="该商品暂无 SKU" />
       </template>
     </el-table>
+
+    <!--
+      ⚠️ 库存不在本管理端维护 —— 这是 B 端与 C 端之间最容易误解的一处（已实测，见
+      《今日完成报告-2026-09-29-管理端》§十二）。写在这里而不是只放进 tooltip，
+      是因为「新建 SKU」这个动作就发生在本组件，用户需要当场知道。
+    -->
+    <p class="caption inventory-note">
+      ⚠️ <strong>库存不在本管理端维护</strong>：上表「库存提示」是 SKU 字段自带的提示值，
+      <strong>不是真实库存</strong>。真实可售量由后端库存表按「已启用仓库」汇总
+      <code>available_qty</code>（实测：无库存记录时按 <code>0</code> 处理），
+      而后端<strong>没有提供库存接口</strong> —— 这里既读不到、也改不了库存，
+      <strong>新建的 SKU 不会产生库存记录</strong>，C 端加购会被拒
+      （<code>ERR-006</code>「Requested quantity exceeds currently available stock.」）。
+      库存目前只能由 DB 种子 / SQL 维护。
+    </p>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="560px" destroy-on-close>
       <!-- 分类未配置影响 SKU 的属性：如实说明，并禁止提交 -->
@@ -756,6 +791,29 @@ function specsText(sku: AdminProductSku): string {
 /* 非可编辑状态下的说明行 */
 .panel__note {
   margin: 0 0 12px;
+}
+
+/* 表格下方的库存说明：位置在表格之后，故改用上边距 */
+.inventory-note {
+  margin: 12px 0 0;
+}
+
+/* 「库存提示」列表头：加 ⓘ 与帮助光标，提示"这不是真实库存" */
+.col-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: help;
+}
+
+.col-head__mark {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* 操作列：三个文字按钮必须待在同一行，不因宽度不足换行（列宽见模板注释） */
+:deep(.sku-action-cell) {
+  white-space: nowrap;
 }
 
 /* 规格轴：一行一条轴，用原型的 .chips 形态（与只读区块一致） */

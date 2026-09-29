@@ -659,6 +659,11 @@ onBeforeRouteLeave(async () => {
             仅为前端本地预检，<strong>以后端校验为准</strong>：后端在「发布上架」时还会校验媒体文件本身的
             生效状态等本页拿不到的条件；被拒时以后端返回的说明为准。
           </p>
+          <p class="caption precheck__note">
+            ⚠️ <strong>「能上架」不等于「C 端能买」</strong>：C 端加购还要求该 SKU 有库存记录，
+            而<strong>库存不在本管理端维护</strong>（后端没有库存接口）——
+            新建的 SKU 不会产生库存记录。详见下方「规格与 SKU」表格下的说明。
+          </p>
         </section>
 
         <div class="detail-grid">
