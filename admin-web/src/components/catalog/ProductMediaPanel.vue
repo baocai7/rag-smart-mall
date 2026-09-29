@@ -23,8 +23,8 @@ import { resolveApiErrorMessage } from '@/api/error-messages'
 /**
  * 媒体管理面板（可写版）。
  *
- * 与父页面 `ProductDetail.vue` 里那份**只读**的「媒体」区块是同一处界面，
- * 这里接上后端本轮开放的媒体写接口（上传 / 关联新增 / 整体替换 / 删除）。
+ * 本组件取代了 `ProductDetail.vue` 里原先那份**只读**的「媒体」区块，
+ * 接上后端的媒体写接口（上传 / 关联新增 / 整体替换 / 删除）。
  *
  * 关键契约（逐条对照后端 `ProductMediaUploadService` / `ProductMediaWriteService`）：
  * - 写操作只允许 `DRAFT` / `OFF_SALE` 状态的商品（`Media changes require a DRAFT or
@@ -665,7 +665,7 @@ async function handleDelete(item: AdminProductMedia): Promise<void> {
   display: inline-flex;
 }
 
-/* 媒体网格：沿用父页面只读区块的视觉（repeat(3, 1fr) + gap 10px） */
+/* 媒体网格：沿用原型 repeat(3, 1fr) + gap 10px */
 .media-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

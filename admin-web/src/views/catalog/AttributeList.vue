@@ -10,6 +10,7 @@ import type {
 import { adminCategoryApi } from '@/api/admin-category'
 import type { AdminCategoryResponse } from '@/api/admin-category'
 import { resolveApiErrorMessage } from '@/api/error-messages'
+import { buildCategoryOptions } from '@/utils/category-options'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -101,6 +102,9 @@ const attributes = ref<AdminAttributeResponse[]>([])
 const categoryLoading = ref(false)
 const categories = ref<AdminCategoryResponse[]>([])
 const selectedCategoryId = ref<string | null>(null)
+
+/** 分类下拉选项：按「父 → 子」重排并缩进（见 `utils/category-options.ts`） */
+const categoryOptions = computed(() => buildCategoryOptions(categories.value))
 const templateLoading = ref(false)
 const categoryAttributes = ref<CategoryAttributeResponse[]>([])
 
@@ -491,10 +495,10 @@ onMounted(() => {
             @change="handleCategoryChange"
           >
             <el-option
-              v-for="category in categories"
-              :key="category.id"
-              :label="category.name"
-              :value="category.id"
+              v-for="option in categoryOptions"
+              :key="option.category.id"
+              :label="option.label"
+              :value="option.category.id"
             />
           </el-select>
           <button

@@ -17,6 +17,7 @@ import {
 } from '@/api/admin-product'
 import type { AdminProductDetailResponse, UpdateProductPayload } from '@/api/admin-product'
 import { resolveApiErrorMessage } from '@/api/error-messages'
+import { buildCategoryOptions } from '@/utils/category-options'
 
 /**
  * 编辑商品（SPU / SKU / 媒体均可写）。
@@ -99,6 +100,9 @@ const product = ref<AdminProductDetailResponse | null>(null)
 
 const categories = ref<AdminCategoryResponse[]>([])
 const brands = ref<AdminBrandResponse[]>([])
+
+/** 分类下拉选项：按「父 → 子」重排并缩进（见 `utils/category-options.ts`） */
+const categoryOptions = computed(() => buildCategoryOptions(categories.value))
 
 const saving = ref(false)
 const statusChanging = ref(false)
@@ -288,11 +292,12 @@ function statusTagClass(status: string): string {
   }
 }
 
-/** 停用项在选项里带上标注；分类的当前值即使停用也必须可表示，故不做禁用 */
-function categoryOptionLabel(category: AdminCategoryResponse): string {
-  return category.enabled ? category.name : `${category.name}（已停用）`
-}
-
+/**
+ * 停用项在选项里带上标注；品牌的当前值即使停用也必须可表示，故不做禁用。
+ *
+ * 分类的同类文案已统一到 `utils/category-options.ts`（那边还要处理层级缩进），
+ * 这里只留品牌。
+ */
 function brandOptionLabel(brand: AdminBrandResponse): string {
   return brand.enabled ? brand.name : `${brand.name}（已停用）`
 }
@@ -703,10 +708,10 @@ onBeforeRouteLeave(async () => {
                 <el-form-item label="分类" prop="categoryId">
                   <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%">
                     <el-option
-                      v-for="category in categories"
-                      :key="category.id"
-                      :label="categoryOptionLabel(category)"
-                      :value="category.id"
+                      v-for="option in categoryOptions"
+                      :key="option.category.id"
+                      :label="option.label"
+                      :value="option.category.id"
                     />
                   </el-select>
                   <div class="form-tip">含停用分类（会标注），因为当前商品可能正挂在停用分类下。</div>

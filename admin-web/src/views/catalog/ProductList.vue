@@ -17,6 +17,7 @@ import {
 } from '@/api/admin-product'
 import type { AdminProductItem, CreateProductPayload } from '@/api/admin-product'
 import { resolveApiErrorMessage } from '@/api/error-messages'
+import { buildCategoryOptions } from '@/utils/category-options'
 
 /**
  * 商品管理（列表）。
@@ -89,6 +90,12 @@ const size = ref(PAGE_SIZE)
 
 const categories = ref<AdminCategoryResponse[]>([])
 const brands = ref<AdminBrandResponse[]>([])
+
+/**
+ * 分类下拉选项：按「父 → 子」重排并缩进（见 `utils/category-options.ts`）。
+ * 后端返回的是扁平数组，直接渲染会把二级分类夹在根分类之间。
+ */
+const categoryOptions = computed(() => buildCategoryOptions(categories.value))
 
 /** 正在流转状态的行 id（用于禁用该行按钮，避免重复提交） */
 const statusChangingId = ref<string | null>(null)
@@ -212,10 +219,6 @@ async function loadBrands(): Promise<void> {
 }
 
 /** 停用项在选项里带上标注，避免「为什么找不到我的分类」这类困惑 */
-function categoryOptionLabel(category: AdminCategoryResponse): string {
-  return category.enabled ? category.name : `${category.name}（已停用）`
-}
-
 function brandOptionLabel(brand: AdminBrandResponse): string {
   return brand.enabled ? brand.name : `${brand.name}（已停用）`
 }
@@ -386,7 +389,7 @@ onMounted(() => {
       <div>
         <span class="micro">商品与目录</span>
         <h1 class="h1">商品管理</h1>
-        <p class="caption">维护商品（SPU）信息与上下架状态；SKU / 媒体仍为只读展示。</p>
+        <p class="caption">维护商品（SPU）信息与上下架状态；SKU 与媒体在「商品详情」页维护。</p>
       </div>
       <div class="admin-top__actions">
         <!-- 后端无批量导入接口，按钮置灰并说明原因（disabled 按钮不派发事件，故包一层 span 让 tooltip 生效） -->
@@ -401,11 +404,12 @@ onMounted(() => {
 
     <div class="notice notice--info">
       <div class="notice__body">
-        <div class="notice__title">SPU 的新建 / 编辑 / 上下架已开放</div>
+        <div class="notice__title">SPU / SKU / 媒体均可维护（索引同步与批量导入仍未开放）</div>
         <div class="notice__desc">
           新建商品固定生成<strong>草稿</strong>，状态流转只允许「草稿 → 待审核 → 在售 → 已下架 → 待审核」，
           转「在售」时后端会做发布前置校验（分类启用、有生效主图、至少一个可售 SKU）；
-          『索引同步』与『批量导入』仍未开放，SKU 与媒体仍为只读。
+          <strong>SKU 与媒体在「商品详情」页增删改</strong>，且只允许「草稿」或「已下架」状态的商品。
+          『索引同步』与『批量导入』后端仍未开放，故按钮置灰。
           原型中的「价格区间」「库存」因接口未提供仍按单一价格与 SKU 数展示。
         </div>
       </div>
@@ -424,10 +428,10 @@ onMounted(() => {
       <el-select v-model="filters.categoryId" class="filter-select" placeholder="全部分类">
         <el-option label="全部分类" value="" />
         <el-option
-          v-for="category in categories"
-          :key="category.id"
-          :label="category.name"
-          :value="category.id"
+          v-for="option in categoryOptions"
+          :key="option.category.id"
+          :label="option.label"
+          :value="option.category.id"
         />
       </el-select>
       <el-select v-model="filters.status" class="filter-select" placeholder="全部状态">
@@ -614,11 +618,11 @@ onMounted(() => {
         <el-form-item label="分类" prop="categoryId">
           <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%">
             <el-option
-              v-for="category in categories"
-              :key="category.id"
-              :label="categoryOptionLabel(category)"
-              :value="category.id"
-              :disabled="!category.enabled"
+              v-for="option in categoryOptions"
+              :key="option.category.id"
+              :label="option.label"
+              :value="option.category.id"
+              :disabled="!option.category.enabled"
             />
           </el-select>
           <div class="form-tip">

@@ -18,8 +18,8 @@ import { resolveApiErrorMessage } from '@/api/error-messages'
 /**
  * SKU 管理面板（可写版）。
  *
- * 与父页面 `ProductDetail.vue` 里那份**只读**的「规格与 SKU」区块是同一处界面，
- * 这里接上后端本轮开放的 SKU 写接口（新增 / 整体替换 / 删除）。
+ * 本组件取代了 `ProductDetail.vue` 里原先那份**只读**的「规格与 SKU」区块，
+ * 接上后端的 SKU 写接口（新增 / 整体替换 / 删除）。
  *
  * 关键契约（逐条对照后端 `ProductSkuWriteService` / `AdminProductSkuController`）：
  * - 写操作只允许 `DRAFT` / `OFF_SALE` 状态的商品（`SKU changes require a DRAFT or
