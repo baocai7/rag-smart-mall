@@ -228,16 +228,22 @@ const PUBLISH_REASON_LABELS: Readonly<Record<string, string>> = {
  *
  * 后端用 `;` 分隔并逐项拼接，这里按同样规则拆分；未收录的片段**原样保留**，
  * 保证后端新增缺失项时不会丢信息。
+ *
+ * ⚠️ 空判据必须放在**拆分之后**：只看「冒号后是否为空串」是不够的，
+ * `Product cannot be published: ;` 这类（只剩分隔符）能通过前者，
+ * 但拆分后一个可用片段都没有，会拼出「…暂时无法上架：」这样一个
+ * **带悬空冒号、没有任何解释**的提示。故改为对拆分后的片段数判定。
  */
 function publishReasonsText(raw: string): string {
-  const reasons = raw.slice('Product cannot be published:'.length).trim()
-  if (!reasons) return '请在商品详情页查看预检结果'
-  return reasons
+  const parts = raw
+    .slice('Product cannot be published:'.length)
     .split(';')
     .map((part) => part.trim())
     .filter((part) => part.length > 0)
-    .map((part) => PUBLISH_REASON_LABELS[`${part};`] ?? `${part};`)
-    .join('')
+
+  if (parts.length === 0) return '请在商品详情页查看预检结果'
+
+  return parts.map((part) => PUBLISH_REASON_LABELS[`${part};`] ?? `${part};`).join('')
 }
 
 /**
