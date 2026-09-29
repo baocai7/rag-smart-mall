@@ -1098,13 +1098,15 @@ DELETE /api/v1/admin/products/{productId}/media/{fileId}?productVersion=8
   不保证 Elasticsearch 已同步；Outbox worker、乱序防旧写、重试和死信可见性属于 Day33
   搜索索引切片，不在本接口内同步调用 Elasticsearch。
 
-### 5.31 当前用户购物车查询与加购
+### 5.31 当前用户购物车
 
 以下接口需要 Bearer JWT、`CUSTOMER` 角色和 `cart:manage-own` 权限：
 
 ```text
 GET  /api/v1/cart
 POST /api/v1/cart/items
+PATCH /api/v1/cart/items/{skuId}
+DELETE /api/v1/cart/items/{skuId}
 ```
 
 `POST` 请求体：
@@ -1119,7 +1121,22 @@ POST /api/v1/cart/items
 `skuId` 和 `quantity` 必填，`skuId` 必须为正整数，单次加购数量只接受 `1..99`。
 首次生成该 SKU 购物车行时返回 `201` 并携带
 `Location: /api/v1/cart/items/{skuId}`；同 SKU 已存在时按增量合并并返回 `200`。
-查询和加购成功均返回当前完整购物车：
+
+`PATCH` 请求体：
+
+```json
+{
+  "quantity": 3,
+  "selected": false
+}
+```
+
+`quantity` 和 `selected` 至少提供一个；`quantity` 是替换后的绝对数量，只接受
+`1..99`，`selected` 只接受布尔值。请求体不接受价格、行金额、汇总金额或用户 ID 等
+额外字段，出现未知字段返回 `400 / ERR-002`。
+
+查询和所有写操作成功均返回服务端重新查询 MySQL 后的当前完整购物车，`PATCH` 和
+`DELETE` 返回 `200`：
 
 ```json
 {
@@ -1160,8 +1177,12 @@ POST /api/v1/cart/items
   不因 GET 创建数据库行；
 - 每个用户只允许一个 `ACTIVE` 购物车；加购事务先锁定当前活跃用户，再获取或创建购物车并锁定
   同 SKU 购物车行，并发请求仍由数据库唯一约束兜底；
+- 改量、选择和删除同样按“当前活跃用户 -> ACTIVE 购物车 -> 同 SKU 购物车行”顺序加锁；
+  目标行不存在、购物车为空或目标行属于其他用户时统一返回 `404 / ERR-005`，不泄露归属信息；
 - 加购前必须重新查询 MySQL：分类未删除且已启用、商品未删除且为 `ON_SALE`、
   SKU 未删除且为 `ENABLED`，所有启用仓库 `available_qty` 合计不小于合并后数量；
+- 改量以及从未选中改为选中时执行同样的实时可售和库存校验；失效行允许取消选择和删除，
+  但不得重新选中或改量，失败返回 `409 / ERR-006` 且原行不被静默删除；
 - SKU 不存在返回 `404 / ERR-005`；下架、停用、缺货或库存不足返回
   `409 / ERR-006`；合并后数量超过 99 返回 `422 / ERR-007`，所有失败均回滚本次事务；
 - 购物车读取不信任历史展示事实，每次都重新计算当前价格、库存和有效性。稳定有效性为
@@ -1169,7 +1190,7 @@ POST /api/v1/cart/items
   `INSUFFICIENT_STOCK`；失效行仍返回，但不计入 `selectedAmount`；
 - 价格和金额以两位小数字符串返回，不使用浮点数；封面只返回受控文件内容路径，不暴露
   MinIO bucket、object key 或预签名 URL；
-- Day21 只提供登录用户查询和加购。改量、选择、删除属于 Day22；结算预览、
+- Day21-Day22 提供登录用户购物车查询、加购、改量、选择和删除。结算预览、
   `previewToken`、建单和库存预占属于 Day23-Day24；游客购物车合并仍为 P1。
 
 ## 6. SSE 事件契约

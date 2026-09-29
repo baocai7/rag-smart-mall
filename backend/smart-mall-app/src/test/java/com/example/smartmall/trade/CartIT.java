@@ -2,7 +2,9 @@ package com.example.smartmall.trade;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -136,6 +138,17 @@ class CartIT {
                 .andExpect(jsonPath("$.code").value("ERR-004"));
 
         mockMvc.perform(get("/api/v1/cart")
+                        .with(operator()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        mockMvc.perform(patch("/api/v1/cart/items/{skuId}", SKU_VALID_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantity\":2}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+
+        mockMvc.perform(delete("/api/v1/cart/items/{skuId}", SKU_VALID_ID)
                         .with(operator()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ERR-003"));
@@ -279,6 +292,115 @@ class CartIT {
                 .doesNotContain("smart-mall-cart-it", "private/cart/");
     }
 
+    @Test
+    void updatesQuantityAndSelectionWithServerRecalculatedSummary() throws Exception {
+        mockMvc.perform(postItem(OWNER_ID, SKU_VALID_ID, 2))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID,
+                        "{\"quantity\":3,\"selected\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].quantity").value(3))
+                .andExpect(jsonPath("$.data.items[0].selected").value(false))
+                .andExpect(jsonPath("$.data.summary.totalQuantity").value(3))
+                .andExpect(jsonPath("$.data.summary.selectedQuantity").value(0))
+                .andExpect(jsonPath("$.data.summary.selectedAmount").value("0.00"));
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID,
+                        "{\"selected\":true,\"selectedAmount\":\"0.01\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-002"));
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID, "{\"selected\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].selected").value(true))
+                .andExpect(jsonPath("$.data.summary.selectedQuantity").value(3))
+                .andExpect(jsonPath("$.data.summary.selectedAmount").value("269.70"));
+    }
+
+    @Test
+    void updateRejectsInvalidPayloadUnavailableStateAndForeignOwnership() throws Exception {
+        mockMvc.perform(postItem(OWNER_ID, SKU_VALID_ID, 2))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID, "{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID, "{\"quantity\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(patchItem(OTHER_OWNER_ID, SKU_VALID_ID, "{\"quantity\":1}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ERR-005"));
+
+        jdbcTemplate.update("""
+                UPDATE mall_inventory
+                SET reserved_qty = 119
+                WHERE warehouse_id = ? AND sku_id = ?
+                """, WAREHOUSE_ID, SKU_VALID_ID);
+        mockMvc.perform(patchItem(OWNER_ID, SKU_VALID_ID, "{\"quantity\":2}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT ci.quantity FROM mall_cart_item ci
+                JOIN mall_cart c ON c.id = ci.cart_id
+                WHERE c.user_id = ? AND ci.sku_id = ?
+                """, Integer.class, OWNER_ID, SKU_VALID_ID)).isEqualTo(2);
+    }
+
+    @Test
+    void invalidLinesRemainUntilExplicitlyDeletedAndCannotBeSelected() throws Exception {
+        insertCartWithAllStates();
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_DISABLED_ID, "{\"selected\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.summary.lineCount").value(5))
+                .andExpect(jsonPath("$.data.summary.hasInvalidSelectedItems").value(true));
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_DISABLED_ID, "{\"selected\":true}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        mockMvc.perform(patchItem(OWNER_ID, SKU_DISABLED_ID, "{\"quantity\":2}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        assertThat(count("""
+                SELECT COUNT(*) FROM mall_cart_item ci
+                JOIN mall_cart c ON c.id = ci.cart_id
+                WHERE c.user_id = ? AND ci.sku_id = ? AND ci.selected = 0
+                """, OWNER_ID, SKU_DISABLED_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void deletesOnlyCurrentUsersLineAndReturnsRecalculatedCart() throws Exception {
+        mockMvc.perform(postItem(OWNER_ID, SKU_VALID_ID, 2))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(deleteItem(OTHER_OWNER_ID, SKU_VALID_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ERR-005"));
+
+        mockMvc.perform(deleteItem(OWNER_ID, SKU_VALID_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items.length()").value(0))
+                .andExpect(jsonPath("$.data.summary.lineCount").value(0))
+                .andExpect(jsonPath("$.data.summary.selectedAmount").value("0.00"));
+
+        mockMvc.perform(deleteItem(OWNER_ID, SKU_VALID_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ERR-005"));
+
+        assertThat(count("""
+                SELECT COUNT(*) FROM mall_cart_item ci
+                JOIN mall_cart c ON c.id = ci.cart_id
+                WHERE c.user_id = ? AND ci.sku_id = ?
+                """, OWNER_ID, SKU_VALID_ID)).isZero();
+    }
+
     private void insertCatalogFixtures() {
         jdbcTemplate.update("""
                 INSERT INTO mall_category
@@ -416,6 +538,23 @@ class CartIT {
                 .with(customer(userId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(addRequest(skuId, quantity));
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder patchItem(
+            long userId,
+            long skuId,
+            String requestBody) {
+        return patch("/api/v1/cart/items/{skuId}", skuId)
+                .with(customer(userId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody);
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder deleteItem(
+            long userId,
+            long skuId) {
+        return delete("/api/v1/cart/items/{skuId}", skuId)
+                .with(customer(userId));
     }
 
     private String addRequest(long skuId, int quantity) {

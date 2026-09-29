@@ -70,6 +70,62 @@ public class CartService {
         return new CartAddResult(repository.findActiveCart(userId), existingQuantity.isEmpty());
     }
 
+    @Transactional
+    public CartSnapshot update(
+            long userId,
+            long skuId,
+            Integer quantity,
+            Boolean selected) {
+        long cartId = lockOwnedCart(userId);
+        int currentQuantity = repository.lockItemQuantity(cartId, skuId)
+                .orElseThrow(this::cartItemNotFound);
+
+        if (quantity != null || Boolean.TRUE.equals(selected)) {
+            validateAvailableQuantity(skuId, quantity == null ? currentQuantity : quantity);
+        }
+        if (quantity != null) {
+            if (quantity != currentQuantity) {
+                repository.updateItemQuantity(cartId, skuId, quantity);
+            }
+        }
+        if (selected != null) {
+            repository.updateItemSelection(cartId, skuId, selected);
+        }
+        return repository.findActiveCart(userId);
+    }
+
+    @Transactional
+    public CartSnapshot delete(long userId, long skuId) {
+        long cartId = lockOwnedCart(userId);
+        repository.lockItemQuantity(cartId, skuId)
+                .orElseThrow(this::cartItemNotFound);
+        repository.deleteItem(cartId, skuId);
+        return repository.findActiveCart(userId);
+    }
+
+    private long lockOwnedCart(long userId) {
+        if (!repository.lockActiveUser(userId)) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "User account was not found.");
+        }
+        return repository.findActiveCartId(userId)
+                .orElseThrow(this::cartItemNotFound);
+    }
+
+    private void validateAvailableQuantity(long skuId, int quantity) {
+        CartSkuAvailability availability = repository.findSkuAvailability(skuId)
+                .orElseThrow(this::cartItemNotFound);
+        if (!availability.sellable()) {
+            throw conflict("SKU is not currently sellable.");
+        }
+        if (availability.availableQuantity() < quantity) {
+            throw conflict("Requested quantity exceeds currently available stock.");
+        }
+    }
+
+    private ApiException cartItemNotFound() {
+        return new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Cart item was not found.");
+    }
+
     private ApiException conflict(String message) {
         return new ApiException(ErrorCode.STATE_CONFLICT, message);
     }

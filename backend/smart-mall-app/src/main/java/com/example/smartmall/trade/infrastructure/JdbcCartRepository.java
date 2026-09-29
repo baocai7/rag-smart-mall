@@ -115,6 +115,23 @@ public class JdbcCartRepository implements CartRepository {
     }
 
     @Override
+    public void updateItemSelection(long cartId, long skuId, boolean selected) {
+        requireSingleRow(jdbcTemplate.update("""
+                UPDATE mall_cart_item
+                SET selected = ?, version = version + 1
+                WHERE cart_id = ? AND sku_id = ?
+                """, selected, cartId, skuId), "cart item selection");
+    }
+
+    @Override
+    public void deleteItem(long cartId, long skuId) {
+        requireSingleRow(jdbcTemplate.update("""
+                DELETE FROM mall_cart_item
+                WHERE cart_id = ? AND sku_id = ?
+                """, cartId, skuId), "cart item deletion");
+    }
+
+    @Override
     public CartSnapshot findActiveCart(long userId) {
         OptionalLong cartId = findActiveCartId(userId);
         if (cartId.isEmpty()) {

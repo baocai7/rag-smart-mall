@@ -20,5 +20,9 @@ public interface CartRepository {
 
     void updateItemQuantity(long cartId, long skuId, int quantity);
 
+    void updateItemSelection(long cartId, long skuId, boolean selected);
+
+    void deleteItem(long cartId, long skuId);
+
     CartSnapshot findActiveCart(long userId);
 }
