@@ -114,6 +114,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products/*/media")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/products/*/status")
+                        .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/products/*/skus/*")
                         .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/products/*/media/*")

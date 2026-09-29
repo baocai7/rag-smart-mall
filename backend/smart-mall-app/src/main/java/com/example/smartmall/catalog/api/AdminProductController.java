@@ -3,6 +3,8 @@ package com.example.smartmall.catalog.api;
 import com.example.smartmall.catalog.application.AdminProductListCriteria;
 import com.example.smartmall.catalog.application.CreateProductCommand;
 import com.example.smartmall.catalog.application.ProductAdministrationService;
+import com.example.smartmall.catalog.application.ChangeProductStatusCommand;
+import com.example.smartmall.catalog.application.ProductStatusService;
 import com.example.smartmall.catalog.application.ProductWriteService;
 import com.example.smartmall.catalog.application.UpdateProductCommand;
 import com.example.smartmall.shared.api.ApiPaths;
@@ -32,14 +34,17 @@ public class AdminProductController {
 
     private final ProductAdministrationService service;
     private final ProductWriteService writeService;
+    private final ProductStatusService statusService;
     private final CurrentPrincipalProvider currentPrincipalProvider;
 
     public AdminProductController(
             ProductAdministrationService service,
             ProductWriteService writeService,
+            ProductStatusService statusService,
             CurrentPrincipalProvider currentPrincipalProvider) {
         this.service = service;
         this.writeService = writeService;
+        this.statusService = statusService;
         this.currentPrincipalProvider = currentPrincipalProvider;
     }
 
@@ -87,6 +92,19 @@ public class AdminProductController {
         AdminProductDetailResponse response = AdminProductDetailResponse.from(writeService.update(
                 parseId(productId), toUpdateCommand(request)));
         return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    @PatchMapping("/{productId}/status")
+    @PreAuthorize("hasAuthority('catalog:manage')")
+    public ResponseEntity<ApiResponse<ProductStatusChangeResponse>> changeStatus(
+            @PathVariable String productId,
+            @Valid @RequestBody ChangeProductStatusRequest request) {
+        CurrentPrincipal principal = currentPrincipal();
+        var result = statusService.change(
+                parseId(productId),
+                new ChangeProductStatusCommand(
+                        request.status(), request.version(), principal.userId(), principal.roles()));
+        return ResponseEntity.ok(ApiResponse.ok(ProductStatusChangeResponse.from(result)));
     }
 
     private UpdateProductCommand toUpdateCommand(UpdateProductRequest request) {
@@ -153,9 +171,12 @@ public class AdminProductController {
     }
 
     private long currentUserId() {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
+        return currentPrincipal().userId();
+    }
+
+    private CurrentPrincipal currentPrincipal() {
+        return currentPrincipalProvider.current()
                 .orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"));
-        return principal.userId();
     }
 
     private ApiException validation(String message) {

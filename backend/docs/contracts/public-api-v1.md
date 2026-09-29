@@ -1041,6 +1041,63 @@ DELETE /api/v1/admin/products/{productId}/media/{fileId}?productVersion=8
 - 上传成功不等于公开可访问。文件必须再通过 5.27 绑定到商品；公开内容端点仍只允许在售商品
   当前引用的 ACTIVE 媒体。
 
+### 5.30 后台商品状态流转与发布门禁
+
+`PATCH /api/v1/admin/products/{productId}/status` 需要 Bearer JWT 和 `catalog:manage` 权限。
+请求必须携带目标状态和当前商品版本：
+
+```json
+{
+  "status": "PENDING_REVIEW",
+  "version": 8
+}
+```
+
+成功返回 `200`，`data.product` 为状态变更后的完整后台商品详情，`data.outboxEventId` 为本次
+事务写入的 ULID 事件标识：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "product": {
+      "id": "198000000000000001",
+      "status": "PENDING_REVIEW",
+      "mysqlVersion": 9
+    },
+    "outboxEventId": "01K6B2J7AJ7FQBRF8QKH8R0PNT"
+  }
+}
+```
+
+只允许以下单向迁移：
+
+| 当前状态 | 唯一允许的目标状态 | 业务动作 |
+|---|---|---|
+| `DRAFT` | `PENDING_REVIEW` | 提交审核 |
+| `PENDING_REVIEW` | `ON_SALE` | 发布上架 |
+| `ON_SALE` | `OFF_SALE` | 下架 |
+| `OFF_SALE` | `PENDING_REVIEW` | 重新提交审核 |
+
+约束：
+
+- `status` 不区分大小写并去除首尾空白，但只接受上述四个状态；非法值返回
+  `400 / ERR-001`；非法状态迁移返回 `422 / ERR-007`；
+- 商品不存在或已软删除返回 `404 / ERR-005`；`version` 与当前版本不一致返回
+  `409 / ERR-006`，不会覆盖并发请求已经提交的结果；
+- 发布为 `ON_SALE` 前，商品分类必须未删除且为 `ENABLED`，必须存在一个未删除的
+  `ENABLED` SKU，并且必须存在关联的 ACTIVE / PRODUCT_MEDIA / IMAGE 主图；任一门禁不满足
+  返回 `422 / ERR-007`，商品状态、版本、Outbox 和审计均不改变；
+- 状态变更使用数据库行锁和乐观版本条件，成功后商品 `version` 递增 1，`updated_by` 使用当前
+  JWT subject；首次发布写入 `published_at`，后续重新发布保留首次发布时间；
+- 每次成功迁移都在同一 MySQL 事务写入一条 `ops_outbox_event` 和一条
+  `PRODUCT_STATUS_CHANGED` 审计。上架事件类型为 `PRODUCT_UPSERT`，其他目标状态为
+  `PRODUCT_DELETE`；`aggregate_version` 和 payload 的 `targetVersion` 均为变更后的商品版本；
+- Outbox 或审计写入失败时，商品状态和版本必须一起回滚。接口只保证事件已持久化为 `NEW`，
+  不保证 Elasticsearch 已同步；Outbox worker、乱序防旧写、重试和死信可见性属于 Day33
+  搜索索引切片，不在本接口内同步调用 Elasticsearch。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
