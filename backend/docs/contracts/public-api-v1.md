@@ -1098,6 +1098,80 @@ DELETE /api/v1/admin/products/{productId}/media/{fileId}?productVersion=8
   不保证 Elasticsearch 已同步；Outbox worker、乱序防旧写、重试和死信可见性属于 Day33
   搜索索引切片，不在本接口内同步调用 Elasticsearch。
 
+### 5.31 当前用户购物车查询与加购
+
+以下接口需要 Bearer JWT、`CUSTOMER` 角色和 `cart:manage-own` 权限：
+
+```text
+GET  /api/v1/cart
+POST /api/v1/cart/items
+```
+
+`POST` 请求体：
+
+```json
+{
+  "skuId": 88020001,
+  "quantity": 2
+}
+```
+
+`skuId` 和 `quantity` 必填，`skuId` 必须为正整数，单次加购数量只接受 `1..99`。
+首次生成该 SKU 购物车行时返回 `201` 并携带
+`Location: /api/v1/cart/items/{skuId}`；同 SKU 已存在时按增量合并并返回 `200`。
+查询和加购成功均返回当前完整购物车：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "items": [
+      {
+        "productId": "88010001",
+        "skuId": "88020001",
+        "title": "Wireless Headphones",
+        "skuCode": "DEMO-HEADPHONE-BLACK",
+        "specs": {"Color": "Black"},
+        "cover": "/api/v1/files/88030001/content",
+        "quantity": 2,
+        "selected": true,
+        "currentPrice": "89.90",
+        "availableQuantity": 120,
+        "lineAmount": "179.80",
+        "valid": true,
+        "validity": "VALID"
+      }
+    ],
+    "summary": {
+      "lineCount": 1,
+      "totalQuantity": 2,
+      "selectedQuantity": 2,
+      "selectedAmount": "179.80",
+      "hasInvalidSelectedItems": false
+    }
+  }
+}
+```
+
+约束：
+
+- 用户 ID 只取自 JWT subject，不接受客户端 `userId`；读取空购物车返回空列表，
+  不因 GET 创建数据库行；
+- 每个用户只允许一个 `ACTIVE` 购物车；加购事务先锁定当前活跃用户，再获取或创建购物车并锁定
+  同 SKU 购物车行，并发请求仍由数据库唯一约束兜底；
+- 加购前必须重新查询 MySQL：分类未删除且已启用、商品未删除且为 `ON_SALE`、
+  SKU 未删除且为 `ENABLED`，所有启用仓库 `available_qty` 合计不小于合并后数量；
+- SKU 不存在返回 `404 / ERR-005`；下架、停用、缺货或库存不足返回
+  `409 / ERR-006`；合并后数量超过 99 返回 `422 / ERR-007`，所有失败均回滚本次事务；
+- 购物车读取不信任历史展示事实，每次都重新计算当前价格、库存和有效性。稳定有效性为
+  `VALID`、`PRODUCT_OFF_SALE`、`SKU_DISABLED`、`OUT_OF_STOCK`、
+  `INSUFFICIENT_STOCK`；失效行仍返回，但不计入 `selectedAmount`；
+- 价格和金额以两位小数字符串返回，不使用浮点数；封面只返回受控文件内容路径，不暴露
+  MinIO bucket、object key 或预签名 URL；
+- Day21 只提供登录用户查询和加购。改量、选择、删除属于 Day22；结算预览、
+  `previewToken`、建单和库存预占属于 Day23-Day24；游客购物车合并仍为 P1。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

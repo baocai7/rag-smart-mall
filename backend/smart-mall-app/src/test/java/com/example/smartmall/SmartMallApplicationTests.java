@@ -36,6 +36,7 @@ import com.example.smartmall.file.domain.FileObjectRepository;
 import com.example.smartmall.file.domain.FileObjectWriteRepository;
 import com.example.smartmall.file.domain.ObjectUrlSigner;
 import com.example.smartmall.test.JwtTestKeys;
+import com.example.smartmall.trade.domain.CartRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -126,6 +127,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private ObjectUrlSigner objectUrlSigner;
+
+    @MockitoBean
+    private CartRepository cartRepository;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {

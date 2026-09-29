@@ -141,6 +141,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
                         .authenticated()
+                        .requestMatchers("/api/v1/cart", "/api/v1/cart/**")
+                        .authenticated()
                         .requestMatchers(
                                 "/api/v1/users/me/addresses",
                                 "/api/v1/users/me/addresses/**")
