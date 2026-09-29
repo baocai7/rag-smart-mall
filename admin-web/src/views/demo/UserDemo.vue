@@ -77,6 +77,16 @@ const hasPermission = (perm: string): boolean => permissionStore.hasPermission(p
 
 <template>
   <div class="user-demo">
+    <div class="notice notice--warn">
+      <div class="notice__body">
+        <div class="notice__title">示例页 · 非真实数据</div>
+        <div class="notice__desc">
+          下表为框架内置的<strong>静态示例数据</strong>，<strong>与系统真实账号无关</strong>，仅供组件参考。
+          后端尚未提供「用户列表」接口；真实的角色维护请到「平台治理 → 用户与角色」
+          （按用户 ID 操作）。
+        </div>
+      </div>
+    </div>
     <div class="page-card">
       <div class="search-bar">
         <input v-model="searchForm.keyword" class="search-input" placeholder="搜索用户..." />

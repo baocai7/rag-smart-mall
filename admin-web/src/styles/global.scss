@@ -611,6 +611,16 @@ table.data tbody tr:last-child td {
   white-space: nowrap;
 }
 
+/* 侧栏空态：账号没有任何可显示的管理菜单（无管理权限，或角色尚未加载到）。
+   如实说明，避免回落到与当前 IA 不符的框架菜单。 */
+.admin-side nav .nav-empty {
+  margin: 18px 10px 0;
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  letter-spacing: .02em;
+  color: var(--admin-side-group);
+}
+
 .admin-side nav a {
   display: flex;
   align-items: center;

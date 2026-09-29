@@ -13,56 +13,21 @@ const permissionStore = usePermissionStore()
 
 const isCollapsed = computed<boolean>(() => settingsStore.sidebarCollapsed)
 
-const defaultMenus: NavMenuItem[] = [
-  {
-    path: '/home',
-    title: '首页',
-    icon: 'mdi:home',
-    meta: { affix: true }
-  },
-  {
-    path: '/dashboard',
-    title: '工作台',
-    icon: 'mdi:view-dashboard',
-    children: [
-      { path: '/dashboard/analysis', title: '分析页', icon: 'mdi:chart-box' },
-      { path: '/dashboard/monitor', title: '监控页', icon: 'mdi:monitor-dashboard' }
-    ]
-  },
-  {
-    path: '/system',
-    title: '系统管理',
-    icon: 'mdi:cog',
-    children: [
-      { path: '/system/user', title: '用户管理', icon: 'mdi:account-group', permission: 'system:user' },
-      { path: '/system/role', title: '角色管理', icon: 'mdi:shield-account', permission: 'system:role' },
-      { path: '/system/menu', title: '菜单管理', icon: 'mdi:menu', permission: 'system:menu' }
-    ]
-  },
-  {
-    path: '/demo',
-    title: '示例页面',
-    icon: 'mdi:application',
-    children: [
-      { path: '/demo/table', title: '表格示例', icon: 'mdi:table' },
-      { path: '/demo/form', title: '基础表单', icon: 'mdi:form-select' },
-      { path: '/demo/advanced-form', title: '高级表单', icon: 'mdi:form-dropdown' }
-    ]
-  },
-  {
-    path: '/icons',
-    title: '图标库',
-    icon: 'mdi:emoticon-cool-outline'
-  },
-  {
-    path: '/profile',
-    title: '个人中心',
-    icon: 'mdi:account',
-    meta: { hidden: true }
-  }
-]
+/**
+ * 侧栏菜单**只来自权限 store** —— 即 `ADMIN_MENU` 按当前角色过滤后的结果。
+ *
+ * ⚠️ 原实现在 `menus` 为空时回落到一份**硬编码的框架菜单**（首页 / 工作台 / 示例页面 /
+ * 个人中心 / 图标库）。那会产生两个问题：
+ * 1. 把「菜单尚未加载」与「该角色没有任何管理菜单」混为一谈；
+ * 2. 只有 `CUSTOMER` 之类**无管理权限**的账号登录时，会显示一份与当前 IA 完全不符、
+ *    点进去也只是框架示例页的菜单 —— 属于"看起来能用"的假菜单。
+ *
+ * 现在如实处理：没有可显示的菜单就渲染空态说明（见模板 `.nav-empty`）。
+ */
+const menuList = computed<NavMenuItem[]>(() => permissionStore.menus)
 
-const menuList = computed<NavMenuItem[]>(() => permissionStore.menus.length > 0 ? permissionStore.menus : defaultMenus)
+/** 侧栏没有任何可显示的菜单项（账号无管理权限，或角色尚未加载到） */
+const hasNoMenu = computed<boolean>(() => menuList.value.length === 0)
 
 const activeMenu = computed<string>(() => route.path)
 
@@ -127,6 +92,11 @@ function handleMenuClick(item: NavMenuItem) {
     </a>
 
     <nav>
+      <!-- 无任何可显示菜单时的空态：如实说明，而不是回落一份与当前 IA 不符的框架菜单 -->
+      <p v-if="hasNoMenu && !isCollapsed" class="nav-empty">
+        当前账号没有可用的管理菜单
+      </p>
+
       <template v-for="item in menuList" :key="item.path">
         <!-- 有子节点的顶级项 = 原型的 .nav-group 分组标题 + 扁平子链接 -->
         <template v-if="item.children && visibleChildren(item).length > 0">

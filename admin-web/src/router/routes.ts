@@ -23,19 +23,19 @@ export const routes: RouteRecordRaw[] = [
         path: '/dashboard',
         name: 'Dashboard',
         component: () => import('@/views/Dashboard.vue'),
-        meta: { title: '工作台', requiresAuth: true }
+        meta: { title: '经营分析', requiresAuth: true }
       },
       {
         path: '/dashboard/analysis',
         name: 'DashboardAnalysis',
-        component: () => import('@/views/Dashboard.vue'),
-        meta: { title: '分析页', requiresAuth: true }
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: { title: '分析页', prototypeGroup: '经营分析', requiresAuth: true }
       },
       {
         path: '/dashboard/monitor',
         name: 'DashboardMonitor',
-        component: () => import('@/views/Dashboard.vue'),
-        meta: { title: '监控页', requiresAuth: true }
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: { title: '监控页', prototypeGroup: '经营分析', requiresAuth: true }
       },
       {
         path: '/system/user',
@@ -46,14 +46,14 @@ export const routes: RouteRecordRaw[] = [
       {
         path: '/system/role',
         name: 'SystemRole',
-        component: () => import('@/views/Dashboard.vue'),
-        meta: { title: '角色管理', requiresAuth: true }
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: { title: '角色管理', prototypeGroup: '系统管理', requiresAuth: true }
       },
       {
         path: '/system/menu',
         name: 'SystemMenu',
-        component: () => import('@/views/Dashboard.vue'),
-        meta: { title: '菜单管理', requiresAuth: true }
+        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        meta: { title: '菜单管理', prototypeGroup: '系统管理', requiresAuth: true }
       },
       {
         path: '/catalog/categories',

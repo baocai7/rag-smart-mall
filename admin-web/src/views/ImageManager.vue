@@ -132,6 +132,21 @@ const isSelected = (id: number): boolean => {
 
 <template>
   <div class="image-manager" :class="{ 'is-component': isComponent }">
+    <!--
+      ⚠️ 本页是**框架自带的示例图库**：列表来自组件内置的静态数据，图片是 unsplash 外链，
+      既不是本系统的商品图片，离线环境也加载不出来。仅在独立页面显示提示；
+      作为图片选择器被内嵌（isComponent）时不显示，避免干扰表单。
+    -->
+    <div v-if="!isComponent" class="notice notice--warn">
+      <div class="notice__body">
+        <div class="notice__title">示例图库 · 非真实数据</div>
+        <div class="notice__desc">
+          列表为框架内置的<strong>静态示例数据</strong>，图片来自外部 CDN
+          （<strong>离线环境无法加载</strong>），与商城商品图片无关。
+          商品媒体请在「商品管理 → 商品详情」中上传与维护（走后端对象存储）。
+        </div>
+      </div>
+    </div>
     <!-- 头部操作区 -->
     <div class="im-header">
       <div class="im-actions">
