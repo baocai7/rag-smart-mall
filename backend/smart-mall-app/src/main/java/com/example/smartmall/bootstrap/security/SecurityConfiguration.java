@@ -143,6 +143,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers("/api/v1/cart", "/api/v1/cart/**")
                         .authenticated()
+                        .requestMatchers("/api/v1/checkout-previews")
+                        .authenticated()
                         .requestMatchers(
                                 "/api/v1/users/me/addresses",
                                 "/api/v1/users/me/addresses/**")

@@ -1193,6 +1193,62 @@ DELETE /api/v1/cart/items/{skuId}
 - Day21-Day22 提供登录用户购物车查询、加购、改量、选择和删除。结算预览、
   `previewToken`、建单和库存预占属于 Day23-Day24；游客购物车合并仍为 P1。
 
+### 5.32 结算预览
+
+`POST /api/v1/checkout-previews` 需要 Bearer JWT、`CUSTOMER` 角色和 `order:create` 权限。
+请求体只接受本人收货地址 ID：
+
+```json
+{
+  "addressId": "88100001"
+}
+```
+
+成功时按选中购物车行重新校验地址归属、SKU/价格/库存，并返回：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "ready": true,
+    "previewToken": "url-safe-random-token",
+    "expiresAt": "2026-09-29T06:10:00Z",
+    "addressId": "88100001",
+    "goodsAmount": "179.80",
+    "freightAmount": "0.00",
+    "payAmount": "179.80",
+    "items": [
+      {
+        "productId": "88010001",
+        "skuId": "88020001",
+        "title": "Wireless Headphones",
+        "cover": "/api/v1/files/88030001/content",
+        "specsText": "Color: Black",
+        "unitPrice": "89.90",
+        "quantity": 2,
+        "amount": "179.80",
+        "availableQuantity": 120,
+        "validity": "VALID"
+      }
+    ],
+    "invalidLines": []
+  }
+}
+```
+
+约束：
+
+- `addressId` 必填且必须为正整数字符串；未知字段返回 `400 / ERR-002`；
+- 地址必须属于当前 JWT subject 且未删除，否则统一 `404 / ERR-005`；
+- 无选中购物车行返回 `409 / ERR-006`；
+- 选中行存在失效项时仍返回 `200`，但 `ready=false`、不签发 `previewToken`，并在
+  `invalidLines` 中说明原因；
+- 全部可结算时签发短期 `previewToken`（默认 TTL 10 分钟，上限 15 分钟），快照写入 Redis，
+  键为 token 的 SHA-256，不落明文 token；运费本切片固定 `0.00`；
+- `requireValid(userId, token)` 供后续建单切片校验归属与过期；游客合并、建单落库与库存
+  预占不属于本切片。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
