@@ -1293,6 +1293,64 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 `PICKING → SHIPPED`、`SHIPPED → COMPLETED/AFTER_SALE`、
 `AFTER_SALE → COMPLETED/CANCELLED`；查询切片不执行状态变更。
 
+### 5.35 本人订单模拟支付
+
+`POST /api/v1/payments/mock-pay` 需要 Bearer JWT、`CUSTOMER` 角色、
+`order:pay-own` 权限和 `Idempotency-Key` 请求头。请求体只接受本人订单 ID
+和模拟结果：
+
+```json
+{
+  "orderId": "9820000000000101",
+  "result": "SUCCESS"
+}
+```
+
+`result` 只接受 `SUCCESS`、`FAILED`、`CANCELLED`。首次创建支付尝试返回
+`201`、`Idempotent-Replayed: false` 和
+`Location: /api/v1/orders/{orderId}/payment`；相同幂等键与相同请求摘要
+重放返回 `200` 和 `Idempotent-Replayed: true`。
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "id": "9820000000000201",
+    "paymentNo": "P9820000000000201",
+    "orderId": "9820000000000101",
+    "method": "MOCK",
+    "status": "SUCCESS",
+    "amount": "99.90",
+    "externalTxnNo": "MOCK-P9820000000000201",
+    "responseCode": "MOCK_SUCCESS",
+    "paidAt": "2026-10-01T10:00:00Z",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  }
+}
+```
+
+`GET /api/v1/orders/{orderId}/payment` 需要 `CUSTOMER` 角色和 `order:read-own`
+权限，返回本人订单最新一次支付尝试。订单不存在、不属于当前用户或尚无
+支付记录时统一返回 `404 / ERR-005`。
+
+约束：
+
+- 用户 ID 只取自 JWT subject，客户端不得传入 ownerId；支付金额只从订单
+  `payable_amount` 读取，不接受客户端金额、支付单号或外部流水号；
+- `Idempotency-Key` 去除首尾空白后长度必须为 `1..64`；同键不同 request hash
+  或被其他用户使用时返回 `409 / ERR-006`，不泄露原请求内容；
+- 创建尝试时先锁定本人订单。只有 `PENDING_PAYMENT` 可支付；非法状态
+  返回 `409 / ERR-006`；
+- `SUCCESS` 在同一 MySQL 事务中写入支付记录，执行
+  `PENDING_PAYMENT → PAID`，以订单版本作并发条件，更新 `paid_amount`、
+  `paid_at`、`version` 并写入已接受状态日志；任一写入失败整体回滚；
+- `FAILED` 和 `CANCELLED` 只写可审计的支付尝试，不改变订单状态且
+  `paidAt` 为 `null`；
+- 数据库唯一键保证每个幂等键只有一条记录，并保证同一订单至多一条
+  `SUCCESS` 支付；支付和后续取消/超时竞态的完整验收属于 Day27。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
@@ -1319,7 +1377,7 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 - CORS 只允许配置中的精确 origin，不支持通配符；
 - 携带凭据时禁止 `Access-Control-Allow-Origin: *`；
 - 当前允许方法为 `GET/POST/PUT/PATCH/DELETE/OPTIONS`；
-- 对外暴露响应头仅包含 `X-Trace-Id`；
+- 对外暴露响应头仅包含 `X-Trace-Id` 和 `Idempotent-Replayed`；
 - 响应启用 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY` 和 `Referrer-Policy: no-referrer`；
 - staging/prod 的 CORS origin 必须使用 HTTPS 且不能包含 path、query 或 fragment。
 

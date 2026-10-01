@@ -35,8 +35,8 @@ class FlywayMigrationIT {
 
         Flyway latest = configuration().load();
         MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(4);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(5);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("7");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -96,6 +96,17 @@ class FlywayMigrationIT {
                     .isEqualTo(1);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_type")).isEqualTo(67);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_item")).isEqualTo(279);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM sys_permission "
+                            + "WHERE permission_code = 'order:pay-own'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM sys_role_permission rp "
+                            + "JOIN sys_role r ON r.id = rp.role_id "
+                            + "JOIN sys_permission p ON p.id = rp.permission_id "
+                            + "WHERE p.permission_code = 'order:pay-own' "
+                            + "AND r.role_code IN ('CUSTOMER', 'PLATFORM_ADMIN')"))
+                    .isEqualTo(2);
         }
     }
 

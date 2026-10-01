@@ -147,6 +147,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers("/api/v1/orders", "/api/v1/orders/**")
                         .authenticated()
+                        .requestMatchers("/api/v1/payments", "/api/v1/payments/**")
+                        .authenticated()
                         .requestMatchers(
                                 "/api/v1/users/me/addresses",
                                 "/api/v1/users/me/addresses/**")
