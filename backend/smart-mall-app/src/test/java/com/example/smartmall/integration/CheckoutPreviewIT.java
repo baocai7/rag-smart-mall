@@ -1,8 +1,9 @@
-package com.example.smartmall.trade;
+package com.example.smartmall.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -414,6 +415,65 @@ class CheckoutPreviewIT {
     }
 
     @Test
+    @Order(10)
+    void listsAndReadsOnlyOwnedOrdersWithStatusFiltering() throws Exception {
+        mockMvc.perform(get("/api/v1/orders"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ERR-004"));
+        mockMvc.perform(get("/api/v1/orders").with(customerCreateOnly(OWNER_ID)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        String previewToken = createPreviewToken();
+        MvcResult created = mockMvc.perform(post("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .header("Idempotency-Key", "checkout-order-query-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(orderRequest(previewToken, ADDRESS_ID, "query order")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String orderId = objectMapper.readTree(created.getResponse().getContentAsByteArray())
+                .path("data").path("id").asText();
+
+        mockMvc.perform(get("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .param("page", "0")
+                        .param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(orderId))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.totalPages").value(1));
+
+        mockMvc.perform(get("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .param("status", "PAID"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items.length()").value(0))
+                .andExpect(jsonPath("$.data.totalElements").value(0))
+                .andExpect(jsonPath("$.data.totalPages").value(0));
+
+        mockMvc.perform(get("/api/v1/orders/{orderId}", orderId)
+                        .with(customer(OWNER_ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(orderId))
+                .andExpect(jsonPath("$.data.addressSnapshot.detail").value("No. 1 Checkout Road"))
+                .andExpect(jsonPath("$.data.timeline[0].status").value("PENDING_PAYMENT"));
+
+        mockMvc.perform(get("/api/v1/orders/{orderId}", orderId)
+                        .with(customer(OTHER_OWNER_ID)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ERR-005"));
+
+        mockMvc.perform(get("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .param("status", "NOT_A_STATUS"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+    }
+
+    @Test
     @Order(99)
     void returnsServiceUnavailableWhenRedisCannotStorePreview() throws Exception {
         insertSelectedCartLine(SKU_VALID_ID, 1, true);
@@ -575,7 +635,8 @@ class CheckoutPreviewIT {
                 .jwt(token -> token.subject(Long.toUnsignedString(userId)))
                 .authorities(
                         new SimpleGrantedAuthority("ROLE_CUSTOMER"),
-                        new SimpleGrantedAuthority("order:create"));
+                        new SimpleGrantedAuthority("order:create"),
+                        new SimpleGrantedAuthority("order:read-own"));
     }
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor operator() {
@@ -584,6 +645,15 @@ class CheckoutPreviewIT {
                 .authorities(
                         new SimpleGrantedAuthority("ROLE_PRODUCT_OPERATOR"),
                         new SimpleGrantedAuthority("catalog:manage"));
+    }
+
+    private org.springframework.test.web.servlet.request.RequestPostProcessor customerCreateOnly(
+            long userId) {
+        return jwt()
+                .jwt(token -> token.subject(Long.toUnsignedString(userId)))
+                .authorities(
+                        new SimpleGrantedAuthority("ROLE_CUSTOMER"),
+                        new SimpleGrantedAuthority("order:create"));
     }
 
     private void createUser(long userId, String username, long roleId) {

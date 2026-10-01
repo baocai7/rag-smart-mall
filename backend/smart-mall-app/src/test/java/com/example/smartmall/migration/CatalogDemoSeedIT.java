@@ -48,7 +48,7 @@ class CatalogDemoSeedIT {
 
         assertThat(second).isEqualTo(first);
         assertThat(second).isEqualTo(new SeedSnapshot(12, 9, 4, 25, 24, 1, 12, 9, 25, 1, 10));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
 
         verifyFileMetadata(locateFromRepository("mall-ui-prototype/assets/products"));

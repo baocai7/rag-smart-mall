@@ -1276,6 +1276,23 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 - V6 新迁移扩展 ops_outbox_event 的合法聚合类型和事件类型，V1-V5 保持不变；
 - Redis 60 秒锁只用于削峰，MySQL 唯一键和 request hash 才是幂等事实源。
 
+### 5.34 本人订单列表与详情
+
+`GET /api/v1/orders` 和 `GET /api/v1/orders/{orderId}` 需要 Bearer JWT、`CUSTOMER`
+角色和 `order:read-own` 权限。查询始终以 JWT subject 作为 `user_id`，不接受客户端
+传入 ownerId；订单不存在或不属于当前用户统一返回 `404 / ERR-005`。
+
+列表支持 `status`、`page`、`size` 查询参数：页码从 0 开始，默认 `page=0,size=20`，
+`size` 最大 200；`status` 省略或 `ALL` 表示全部，否则只能使用订单状态枚举。排序固定为
+`created_at DESC, id DESC`，响应使用标准 `PageResponse`，列表项只包含订单金额、状态和
+商品快照摘要，不暴露地址或幂等请求摘要。
+
+详情返回订单金额、商品快照、地址快照和已接受状态时间线；地址、商品名称、规格、单价和
+金额均来自订单创建时的不可变快照，不随主数据后续修改。订单状态只允许状态机定义的边：
+`PENDING_PAYMENT → PAID/CANCELLED`、`PAID → PICKING/SHIPPED/AFTER_SALE`、
+`PICKING → SHIPPED`、`SHIPPED → COMPLETED/AFTER_SALE`、
+`AFTER_SALE → COMPLETED/CANCELLED`；查询切片不执行状态变更。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

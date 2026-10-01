@@ -10,36 +10,44 @@ import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.application.OrderCreateResult;
 import com.example.smartmall.trade.application.OrderCreateService;
+import com.example.smartmall.trade.application.OrderReadService;
 import com.example.smartmall.trade.domain.OrderAddressCiphers;
+import com.example.smartmall.trade.domain.PlacedOrder;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(ApiPaths.BASE + "/orders")
-@PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:create')")
 public class OrderController {
 
     private final OrderCreateService orderCreateService;
+    private final OrderReadService orderReadService;
     private final UserAddressService userAddressService;
     private final CurrentPrincipalProvider currentPrincipalProvider;
 
     public OrderController(
             OrderCreateService orderCreateService,
+            OrderReadService orderReadService,
             UserAddressService userAddressService,
             CurrentPrincipalProvider currentPrincipalProvider) {
         this.orderCreateService = orderCreateService;
+        this.orderReadService = orderReadService;
         this.userAddressService = userAddressService;
         this.currentPrincipalProvider = currentPrincipalProvider;
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:create')")
     public ResponseEntity<ApiResponse<OrderResponse>> create(
             @RequestHeader(value = ApiHeaders.IDEMPOTENCY_KEY, required = false) String idempotencyKey,
             @Valid @RequestBody CreateOrderRequest request) {
@@ -72,6 +80,36 @@ public class OrderController {
         return builder.body(ApiResponse.ok(body));
     }
 
+    @GetMapping
+    @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:read-own')")
+    public ResponseEntity<ApiResponse<OrderPageResponse>> list(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String page,
+            @RequestParam(required = false) String size) {
+        return ResponseEntity.ok(ApiResponse.ok(OrderPageResponse.from(
+                orderReadService.listOwned(currentUserId(), status, page, size))));
+    }
+
+    @GetMapping("/{orderId}")
+    @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:read-own')")
+    public ResponseEntity<ApiResponse<OrderResponse>> detail(
+            @PathVariable String orderId) {
+        PlacedOrder order = orderReadService.getOwned(currentUserId(), parseOrderId(orderId));
+        return ResponseEntity.ok(ApiResponse.ok(OrderResponse.from(order, addressSnapshot(order))));
+    }
+
+    private UserAddressService.OwnedAddressPlaintext addressSnapshot(
+            PlacedOrder order) {
+        OrderAddressCiphers ciphers = order.addressCiphers();
+        return userAddressService.revealAddressSnapshot(
+                ciphers.receiverCipher(),
+                ciphers.phoneCipher(),
+                ciphers.detailCipher(),
+                ciphers.provinceCode(),
+                ciphers.cityCode(),
+                ciphers.districtCode());
+    }
+
     private long parseAddressId(String value) {
         try {
             long id = Long.parseUnsignedLong(value);
@@ -83,6 +121,20 @@ public class OrderController {
             throw new ApiException(
                     ErrorCode.VALIDATION_FAILED,
                     "addressId must be a positive unsigned integer.");
+        }
+    }
+
+    private long parseOrderId(String value) {
+        try {
+            long id = Long.parseUnsignedLong(value);
+            if (id == 0) {
+                throw new NumberFormatException("zero");
+            }
+            return id;
+        } catch (NumberFormatException exception) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "orderId must be a positive unsigned integer.");
         }
     }
 

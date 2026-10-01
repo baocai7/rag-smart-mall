@@ -3,7 +3,10 @@ package com.example.smartmall.trade.infrastructure;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.trade.domain.CheckoutAddressRevision;
 import com.example.smartmall.trade.domain.OrderAddressCiphers;
+import com.example.smartmall.trade.domain.OrderPage;
 import com.example.smartmall.trade.domain.OrderRepository;
+import com.example.smartmall.trade.domain.OrderStatus;
+import com.example.smartmall.trade.domain.OrderSummary;
 import com.example.smartmall.trade.domain.PlacedOrder;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,6 +14,7 @@ import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +43,66 @@ public class JdbcOrderRepository implements OrderRepository {
                 SELECT id FROM mall_order
                 WHERE user_id = ? AND idempotency_key = ?
                 """, Long.class, userId, idempotencyKey);
+        if (orderIds.isEmpty()) {
+            return Optional.empty();
+        }
+        return loadOrder(orderIds.getFirst());
+    }
+
+    @Override
+    public OrderPage findOwnedPage(long userId, OrderStatus status, int page, int size) {
+        String statusClause = status == null ? "" : " AND status = ?";
+        List<Object> filterArguments = new ArrayList<>();
+        filterArguments.add(userId);
+        if (status != null) {
+            filterArguments.add(status.name());
+        }
+        Long total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_order WHERE user_id = ?" + statusClause,
+                Long.class,
+                filterArguments.toArray());
+
+        List<Object> pageArguments = new ArrayList<>(filterArguments);
+        pageArguments.add(size);
+        pageArguments.add((long) page * size);
+        List<OrderSummaryRow> rows = jdbcTemplate.query("""
+                SELECT id, order_no, status, created_at, updated_at,
+                       subtotal, shipping_fee, payable_amount
+                FROM mall_order
+                WHERE user_id = ?%s
+                ORDER BY created_at DESC, id DESC
+                LIMIT ? OFFSET ?
+                """.formatted(statusClause),
+                (resultSet, rowNumber) -> new OrderSummaryRow(
+                        resultSet.getLong("id"),
+                        resultSet.getString("order_no"),
+                        resultSet.getString("status"),
+                        resultSet.getTimestamp("created_at").toInstant(),
+                        resultSet.getTimestamp("updated_at").toInstant(),
+                        resultSet.getBigDecimal("subtotal"),
+                        resultSet.getBigDecimal("shipping_fee"),
+                        resultSet.getBigDecimal("payable_amount")),
+                pageArguments.toArray());
+
+        Map<Long, List<PlacedOrder.Item>> itemsByOrder = loadItemsForOrders(
+                rows.stream().map(OrderSummaryRow::id).toList());
+        List<OrderSummary> items = rows.stream()
+                .map(row -> new OrderSummary(
+                        row.id(), row.orderNo(), row.status(), row.createdAt(), row.updatedAt(),
+                        row.goodsAmount(), row.freightAmount(), row.payAmount(),
+                        itemsByOrder.getOrDefault(row.id(), List.of())))
+                .toList();
+        long totalElements = total == null ? 0 : total;
+        int totalPages = totalElements == 0 ? 0 : (int) ((totalElements + size - 1) / size);
+        return new OrderPage(items, page, size, totalElements, totalPages);
+    }
+
+    @Override
+    public Optional<PlacedOrder> findOwnedById(long userId, long orderId) {
+        List<Long> orderIds = jdbcTemplate.queryForList("""
+                SELECT id FROM mall_order
+                WHERE id = ? AND user_id = ?
+                """, Long.class, orderId, userId);
         if (orderIds.isEmpty()) {
             return Optional.empty();
         }
@@ -361,8 +425,17 @@ public class JdbcOrderRepository implements OrderRepository {
     }
 
     private List<PlacedOrder.Item> loadItems(long orderId) {
-        return jdbcTemplate.query("""
-                SELECT product_id, sku_id, title_snapshot, image_object_key_snapshot,
+        return loadItemsForOrders(List.of(orderId)).getOrDefault(orderId, List.of());
+    }
+
+    private Map<Long, List<PlacedOrder.Item>> loadItemsForOrders(List<Long> orderIds) {
+        if (orderIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = orderIds.stream().map(ignored -> "?").collect(Collectors.joining(", "));
+        Map<Long, List<PlacedOrder.Item>> itemsByOrder = new HashMap<>();
+        jdbcTemplate.query("""
+                SELECT order_id, product_id, sku_id, title_snapshot, image_object_key_snapshot,
                        CAST(spec_snapshot AS CHAR) AS spec_snapshot, unit_price, quantity, line_amount,
                        (
                          SELECT f.id
@@ -373,14 +446,15 @@ public class JdbcOrderRepository implements OrderRepository {
                          LIMIT 1
                        ) AS cover_file_id
                 FROM mall_order_item oi
-                WHERE order_id = ?
-                ORDER BY id
-                """, (resultSet, rowNumber) -> {
+                WHERE order_id IN (%s)
+                ORDER BY order_id, id
+                """.formatted(placeholders),
+                resultSet -> {
             long coverFileId = resultSet.getLong("cover_file_id");
             String cover = resultSet.wasNull()
                     ? ""
                     : ApiPaths.BASE + "/files/" + Long.toUnsignedString(coverFileId) + "/content";
-            return new PlacedOrder.Item(
+            PlacedOrder.Item item = new PlacedOrder.Item(
                     resultSet.getLong("product_id"),
                     resultSet.getLong("sku_id"),
                     resultSet.getString("title_snapshot"),
@@ -389,7 +463,21 @@ public class JdbcOrderRepository implements OrderRepository {
                     resultSet.getBigDecimal("unit_price"),
                     resultSet.getInt("quantity"),
                     resultSet.getBigDecimal("line_amount"));
-        }, orderId);
+            itemsByOrder.computeIfAbsent(resultSet.getLong("order_id"), ignored -> new ArrayList<>())
+                    .add(item);
+        }, orderIds.toArray());
+        return itemsByOrder;
+    }
+
+    private record OrderSummaryRow(
+            long id,
+            String orderNo,
+            String status,
+            java.time.Instant createdAt,
+            java.time.Instant updatedAt,
+            BigDecimal goodsAmount,
+            BigDecimal freightAmount,
+            BigDecimal payAmount) {
     }
 
     private List<PlacedOrder.StatusEvent> loadTimeline(long orderId) {

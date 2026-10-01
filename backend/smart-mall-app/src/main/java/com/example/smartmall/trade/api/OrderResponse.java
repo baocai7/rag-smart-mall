@@ -63,7 +63,7 @@ public record OrderResponse(
             int quantity,
             String amount) {
 
-        private static Item from(PlacedOrder.Item item) {
+        static Item from(PlacedOrder.Item item) {
             return new Item(
                     Long.toUnsignedString(item.productId()),
                     Long.toUnsignedString(item.skuId()),

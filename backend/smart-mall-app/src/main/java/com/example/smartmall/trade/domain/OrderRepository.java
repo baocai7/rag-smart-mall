@@ -8,6 +8,10 @@ public interface OrderRepository {
 
     Optional<PlacedOrder> findByUserAndIdempotencyKey(long userId, String idempotencyKey);
 
+    OrderPage findOwnedPage(long userId, OrderStatus status, int page, int size);
+
+    Optional<PlacedOrder> findOwnedById(long userId, long orderId);
+
     boolean lockActiveUser(long userId);
 
     Optional<CheckoutAddressRevision> lockOwnedAddress(long userId, long addressId);
