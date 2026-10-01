@@ -145,6 +145,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers("/api/v1/checkout-previews")
                         .authenticated()
+                        .requestMatchers("/api/v1/orders", "/api/v1/orders/**")
+                        .authenticated()
                         .requestMatchers(
                                 "/api/v1/users/me/addresses",
                                 "/api/v1/users/me/addresses/**")
@@ -169,7 +171,9 @@ public class SecurityConfiguration {
                 TraceContext.HEADER_NAME,
                 ApiHeaders.IDEMPOTENCY_KEY,
                 ApiHeaders.CSRF_TOKEN));
-        configuration.setExposedHeaders(List.of(TraceContext.HEADER_NAME));
+        configuration.setExposedHeaders(List.of(
+                TraceContext.HEADER_NAME,
+                ApiHeaders.IDEMPOTENT_REPLAYED));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

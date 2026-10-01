@@ -94,6 +94,34 @@ public class UserAddressService {
         }
     }
 
+    /**
+     * Reveals immutable order-address cipher columns for API responses.
+     */
+    public OwnedAddressPlaintext revealAddressSnapshot(
+            byte[] receiverCipher,
+            byte[] phoneCipher,
+            byte[] detailCipher,
+            String provinceCode,
+            String cityCode,
+            String districtCode) {
+        return new OwnedAddressPlaintext(
+                textProtector.reveal(SensitiveTextPurpose.ADDRESS_RECEIVER, receiverCipher),
+                textProtector.reveal(SensitiveTextPurpose.ADDRESS_PHONE, phoneCipher),
+                provinceCode,
+                cityCode,
+                districtCode,
+                textProtector.reveal(SensitiveTextPurpose.ADDRESS_DETAIL, detailCipher));
+    }
+
+    public record OwnedAddressPlaintext(
+            String receiver,
+            String phone,
+            String province,
+            String city,
+            String district,
+            String detail) {
+    }
+
     private StoredUserAddress protectedAddress(
             long addressId,
             long userId,

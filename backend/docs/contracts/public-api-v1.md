@@ -1249,6 +1249,33 @@ DELETE /api/v1/cart/items/{skuId}
 - `requireValid(userId, token)` 供后续建单切片校验归属与过期；游客合并、建单落库与库存
   预占不属于本切片。
 
+### 5.33 幂等建单
+
+POST /api/v1/orders 需要 Bearer JWT、CUSTOMER 角色、order:create 权限和
+Idempotency-Key 请求头。请求体只携带结算预览令牌、本人地址 ID 和可选备注。
+
+服务端处理顺序固定为：先按当前用户和 Idempotency-Key 查找已存在订单，再校验
+previewToken；这样同键同请求重试即使预览已在首次成功后删除，也能返回原订单。
+新订单在同一 MySQL 事务中完成地址、SKU、价格、库存二次校验、订单项和地址快照、状态日志、
+按 warehouse_id、sku_id 排序锁定库存行、库存预占、库存流水、ORDER_CREATED Outbox
+事件和已选购物车行删除。
+
+约束：
+
+- Idempotency-Key 必填，去除首尾空白后长度为 1..64；请求字段未知时返回 400 / ERR-002；
+- 地址必须属于当前用户且仍为活动地址；预览地址或地址更新时间变化返回
+  409 / ERR-006，地址资源本身不存在仍返回 404 / ERR-005；
+- 建单重新读取 MySQL 当前商品、SKU、价格和可售库存，不信任 preview 快照金额；
+- 任一 SKU 库存不足时整个事务回滚，不产生订单、订单项、库存预占、库存流水或 Outbox；
+- 同一用户同一幂等键且 request hash 相同返回 200，并带
+  Idempotent-Replayed: true；同键不同 hash 返回 409 / ERR-006；
+- 首次成功返回 201，订单初始状态为 PENDING_PAYMENT，并删除已结算的购物车行；
+- previewToken 只持久化 SHA-256 摘要；订单快照包含地址密文、SKU/商品展示事实和金额，
+  不依赖后续地址或商品修改；
+- 建单响应中的 `addressSnapshot` 始终解密订单地址快照；本人地址后续编辑或软删除不得改变历史订单；
+- V6 新迁移扩展 ops_outbox_event 的合法聚合类型和事件类型，V1-V5 保持不变；
+- Redis 60 秒锁只用于削峰，MySQL 唯一键和 request hash 才是幂等事实源。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
