@@ -29,6 +29,9 @@ management:
       show-details: always
 
 smart-mall:
+  trade:
+    order-timeout:
+      enabled: ${ORDER_TIMEOUT_ENABLED:true}
   security:
     cors:
       allowed-origins:

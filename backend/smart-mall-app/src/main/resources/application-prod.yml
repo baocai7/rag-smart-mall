@@ -32,6 +32,9 @@ management:
       show-details: never
 
 smart-mall:
+  trade:
+    order-timeout:
+      enabled: ${ORDER_TIMEOUT_ENABLED:true}
   security:
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS:}

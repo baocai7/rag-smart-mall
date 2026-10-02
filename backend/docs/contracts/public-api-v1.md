@@ -1402,8 +1402,23 @@ POST /api/v1/orders/{orderId}/confirm
   版本和已接受状态日志；其他状态返回 `409 / ERR-006`；
 - 支付和用户取消使用同一订单行锁与状态条件，先提交的合法转换获胜：
   取消先成功则后续支付 409，支付先成功则后续取消 409；
-- 30 分钟超时扫描、系统 actor 和超时任务与支付的并发实测属于后续
-  Day27B 切片，本节已冻结可复用的锁序和原子释放语义。
+- 30 分钟超时扫描使用同一订单锁序和 `SYSTEM` actor；开发、预发布和生产配置默认
+  开启，基础配置与测试默认关闭，均可通过 `ORDER_TIMEOUT_ENABLED` 显式控制。超时任务
+  按创建时间升序分批扫描，单笔失败记录日志并继续处理下一单。
+
+### 5.37 待支付订单超时取消
+
+超时任务按 `created_at <= now - pendingPaymentTimeout` 选择
+`PENDING_PAYMENT` 订单，默认超时时间为 30 分钟。任务逐单锁定订单后再次校验状态和
+创建时间，随后复用 5.36 的库存释放事务。系统取消写入：
+
+- `mall_order.status = CANCELLED`、`cancel_reason = Payment timeout`；
+- `mall_order_status_log.actor_type = SYSTEM`、`actor_user_id = NULL`；
+- 每个订单/仓库/SKU 一条 `RELEASE` 库存流水，幂等键与用户取消共用。
+
+任务与支付并发时，订单行锁决定唯一胜者：超时取消先提交则支付返回
+`409 / ERR-006`，支付先提交则超时任务跳过该订单。任务不会把已支付或已取消订单
+重复释放库存。
 
 ## 6. SSE 事件契约
 

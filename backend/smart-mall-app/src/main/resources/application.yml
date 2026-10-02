@@ -71,6 +71,12 @@ smart-mall:
   trade:
     checkout-preview:
       ttl: ${CHECKOUT_PREVIEW_TTL:10m}
+    order-timeout:
+      enabled: ${ORDER_TIMEOUT_ENABLED:false}
+      pending-payment-timeout: ${ORDER_TIMEOUT_PENDING_PAYMENT_TIMEOUT:30m}
+      batch-size: ${ORDER_TIMEOUT_BATCH_SIZE:100}
+      initial-delay-ms: ${ORDER_TIMEOUT_INITIAL_DELAY_MS:60000}
+      scan-interval-ms: ${ORDER_TIMEOUT_SCAN_INTERVAL_MS:60000}
   catalog:
     dictionary:
       cache-ttl: ${DICTIONARY_CACHE_TTL:10m}

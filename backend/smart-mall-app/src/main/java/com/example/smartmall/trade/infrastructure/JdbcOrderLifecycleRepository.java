@@ -20,18 +20,35 @@ public class JdbcOrderLifecycleRepository implements OrderLifecycleRepository {
     @Override
     public Optional<LockedOrder> lockOwnedOrder(long userId, long orderId) {
         List<LockedOrder> rows = jdbcTemplate.query("""
-                SELECT id, order_no, status, version, cancel_reason, completed_at
+                SELECT id, order_no, status, version, cancel_reason, completed_at, created_at
                 FROM mall_order
                 WHERE id = ? AND user_id = ?
                 FOR UPDATE
-                """, (resultSet, rowNumber) -> new LockedOrder(
-                resultSet.getLong("id"),
-                resultSet.getString("order_no"),
-                resultSet.getString("status"),
-                resultSet.getInt("version"),
-                resultSet.getString("cancel_reason"),
-                instant(resultSet.getTimestamp("completed_at"))), orderId, userId);
+                """, this::mapLockedOrder, orderId, userId);
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
+    }
+
+    @Override
+    public Optional<LockedOrder> lockOrder(long orderId) {
+        List<LockedOrder> rows = jdbcTemplate.query("""
+                SELECT id, order_no, status, version, cancel_reason, completed_at, created_at
+                FROM mall_order
+                WHERE id = ?
+                FOR UPDATE
+                """, this::mapLockedOrder, orderId);
+        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
+    }
+
+    @Override
+    public List<Long> findExpiredPendingOrderIds(Instant cutoff, int batchSize) {
+        return jdbcTemplate.query("""
+                SELECT id
+                FROM mall_order
+                WHERE status = 'PENDING_PAYMENT' AND created_at <= ?
+                ORDER BY created_at, id
+                LIMIT ?
+                """, (resultSet, rowNumber) -> resultSet.getLong("id"),
+                Timestamp.from(cutoff), batchSize);
     }
 
     @Override
@@ -122,6 +139,18 @@ public class JdbcOrderLifecycleRepository implements OrderLifecycleRepository {
 
     private static Instant instant(Timestamp value) {
         return value == null ? null : value.toInstant();
+    }
+
+    private LockedOrder mapLockedOrder(java.sql.ResultSet resultSet, int rowNumber)
+            throws java.sql.SQLException {
+        return new LockedOrder(
+                resultSet.getLong("id"),
+                resultSet.getString("order_no"),
+                resultSet.getString("status"),
+                resultSet.getInt("version"),
+                resultSet.getString("cancel_reason"),
+                instant(resultSet.getTimestamp("completed_at")),
+                resultSet.getTimestamp("created_at").toInstant());
     }
 
     private static void requireSingleRow(int affectedRows, String operation) {

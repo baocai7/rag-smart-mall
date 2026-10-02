@@ -8,10 +8,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.smartmall.test.JwtTestKeys;
+import com.example.smartmall.trade.application.OrderLifecycleService;
+import com.example.smartmall.trade.application.OrderTimeoutJob;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +56,8 @@ class OrderLifecycleIT {
     private static final long ORDER_ILLEGAL_ID = 9_821_000_000_000_203L;
     private static final long ORDER_CANCEL_WINS_ID = 9_821_000_000_000_204L;
     private static final long ORDER_PAYMENT_WINS_ID = 9_821_000_000_000_205L;
+    private static final long ORDER_TIMEOUT_ID = 9_821_000_000_000_206L;
+    private static final long ORDER_RACE_ID = 9_821_000_000_000_207L;
     private static final String TRACE_ID = "01J00000000000000000000000";
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
@@ -72,6 +82,8 @@ class OrderLifecycleIT {
         registry.add("management.health.elasticsearch.enabled", () -> "false");
         registry.add("spring.data.redis.repositories.enabled", () -> "false");
         registry.add("springdoc.api-docs.enabled", () -> "false");
+        registry.add("smart-mall.trade.order-timeout.enabled", () -> "true");
+        registry.add("smart-mall.trade.order-timeout.initial-delay-ms", () -> "3600000");
     }
 
     @Autowired
@@ -80,16 +92,22 @@ class OrderLifecycleIT {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private OrderLifecycleService lifecycleService;
+
+    @Autowired
+    private OrderTimeoutJob orderTimeoutJob;
+
     @BeforeEach
     void resetState() {
         jdbcTemplate.update("DELETE FROM mall_order_status_log WHERE order_id BETWEEN ? AND ?",
-                ORDER_CANCEL_ID, ORDER_PAYMENT_WINS_ID);
+                ORDER_CANCEL_ID, ORDER_RACE_ID);
         jdbcTemplate.update("DELETE FROM mall_payment WHERE order_id BETWEEN ? AND ?",
-                ORDER_CANCEL_ID, ORDER_PAYMENT_WINS_ID);
+                ORDER_CANCEL_ID, ORDER_RACE_ID);
         jdbcTemplate.update("DELETE FROM mall_inventory_log WHERE order_id BETWEEN ? AND ?",
-                ORDER_CANCEL_ID, ORDER_PAYMENT_WINS_ID);
+                ORDER_CANCEL_ID, ORDER_RACE_ID);
         jdbcTemplate.update("DELETE FROM mall_order WHERE id BETWEEN ? AND ?",
-                ORDER_CANCEL_ID, ORDER_PAYMENT_WINS_ID);
+                ORDER_CANCEL_ID, ORDER_RACE_ID);
         jdbcTemplate.update("DELETE FROM mall_inventory WHERE id IN (?, ?)",
                 INVENTORY_ONE_ID, INVENTORY_TWO_ID);
         jdbcTemplate.update("DELETE FROM mall_warehouse WHERE id IN (?, ?)",
@@ -266,6 +284,83 @@ class OrderLifecycleIT {
         assertThat(countSuccessfulPayments(ORDER_PAYMENT_WINS_ID)).isEqualTo(1);
         assertThat(inventoryReserved(INVENTORY_ONE_ID)).isEqualTo(2);
         assertThat(countReleaseLogs(ORDER_PAYMENT_WINS_ID)).isZero();
+    }
+
+    @Test
+    void cancelsExpiredPendingOrderAsSystemActor() {
+        insertOrder(ORDER_TIMEOUT_ID, OWNER_ID, "PENDING_PAYMENT", 0);
+        insertReservation(ORDER_TIMEOUT_ID, WAREHOUSE_ONE_ID, INVENTORY_ONE_ID, 2, 2, 403);
+        jdbcTemplate.update("""
+                UPDATE mall_order
+                SET created_at = DATE_SUB(CURRENT_TIMESTAMP(3), INTERVAL 31 MINUTE)
+                WHERE id = ?
+                """, ORDER_TIMEOUT_ID);
+
+        orderTimeoutJob.cancelExpiredOrders();
+
+        assertThat(orderStatus(ORDER_TIMEOUT_ID)).isEqualTo("CANCELLED");
+        assertThat(inventoryReserved(INVENTORY_ONE_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT actor_type FROM mall_order_status_log
+                WHERE order_id = ? AND to_status = 'CANCELLED'
+                """, String.class, ORDER_TIMEOUT_ID)).isEqualTo("SYSTEM");
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT actor_user_id IS NULL FROM mall_order_status_log
+                WHERE order_id = ? AND to_status = 'CANCELLED'
+                """, Boolean.class, ORDER_TIMEOUT_ID)).isTrue();
+        assertThat(countReleaseLogs(ORDER_TIMEOUT_ID)).isEqualTo(1);
+
+        assertThat(lifecycleService.expirePending(
+                ORDER_TIMEOUT_ID, Instant.now().minus(Duration.ofMinutes(30)))).isFalse();
+        assertThat(countReleaseLogs(ORDER_TIMEOUT_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void realConcurrentPaymentAndTimeoutHaveOneCommittedWinner() throws Exception {
+        insertOrder(ORDER_RACE_ID, OWNER_ID, "PENDING_PAYMENT", 0);
+        insertReservation(ORDER_RACE_ID, WAREHOUSE_ONE_ID, INVENTORY_ONE_ID, 2, 2, 404);
+        jdbcTemplate.update("""
+                UPDATE mall_order
+                SET created_at = DATE_SUB(CURRENT_TIMESTAMP(3), INTERVAL 31 MINUTE)
+                WHERE id = ?
+                """, ORDER_RACE_ID);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            var timeout = executor.submit(() -> {
+                start.await();
+                return lifecycleService.expirePending(
+                        ORDER_RACE_ID, Instant.now().minus(Duration.ofMinutes(30)));
+            });
+            var payment = executor.submit(() -> {
+                start.await();
+                return mockMvc.perform(post("/api/v1/payments/mock-pay")
+                                .with(customer(OWNER_ID, "order:pay-own"))
+                                .header("Idempotency-Key", "lifecycle-timeout-race")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(paymentRequest(ORDER_RACE_ID)))
+                        .andReturn().getResponse().getStatus();
+            });
+            start.countDown();
+
+            boolean timeoutWon = timeout.get(10, TimeUnit.SECONDS);
+            int paymentStatus = payment.get(10, TimeUnit.SECONDS);
+            if (timeoutWon) {
+                assertThat(paymentStatus).isEqualTo(409);
+                assertThat(orderStatus(ORDER_RACE_ID)).isEqualTo("CANCELLED");
+                assertThat(countSuccessfulPayments(ORDER_RACE_ID)).isZero();
+                assertThat(inventoryReserved(INVENTORY_ONE_ID)).isZero();
+            } else {
+                assertThat(paymentStatus).isEqualTo(201);
+                assertThat(orderStatus(ORDER_RACE_ID)).isEqualTo("PAID");
+                assertThat(countSuccessfulPayments(ORDER_RACE_ID)).isEqualTo(1);
+                assertThat(inventoryReserved(INVENTORY_ONE_ID)).isEqualTo(2);
+                assertThat(countReleaseLogs(ORDER_RACE_ID)).isZero();
+            }
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     private void createUser(long userId, String username) {

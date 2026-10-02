@@ -8,6 +8,10 @@ public interface OrderLifecycleRepository {
 
     Optional<LockedOrder> lockOwnedOrder(long userId, long orderId);
 
+    Optional<LockedOrder> lockOrder(long orderId);
+
+    List<Long> findExpiredPendingOrderIds(Instant cutoff, int batchSize);
+
     List<ReservationAllocation> findOutstandingReservations(long orderId);
 
     Optional<InventoryBalance> lockInventory(long warehouseId, long skuId);
@@ -28,7 +32,8 @@ public interface OrderLifecycleRepository {
             String status,
             int version,
             String cancelReason,
-            Instant completedAt) {
+            Instant completedAt,
+            Instant createdAt) {
     }
 
     record ReservationAllocation(

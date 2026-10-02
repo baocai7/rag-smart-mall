@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderLifecycleService {
 
     private static final String DEFAULT_CANCEL_REASON = "Cancelled by customer";
+    private static final String TIMEOUT_CANCEL_REASON = "Payment timeout";
 
     private final OrderLifecycleRepository repository;
     private final TradeIdGenerator idGenerator;
@@ -107,9 +108,35 @@ public class OrderLifecycleService {
                 false);
     }
 
+    @Transactional
+    public boolean expirePending(long orderId, Instant cutoff) {
+        LockedOrder order = repository.lockOrder(orderId).orElse(null);
+        if (order == null
+                || !OrderStatus.PENDING_PAYMENT.name().equals(order.status())
+                || order.createdAt().isAfter(cutoff)) {
+            return false;
+        }
+
+        String traceId = currentTraceId();
+        releaseReservations(order, null, TIMEOUT_CANCEL_REASON, traceId);
+        if (!repository.cancelOrder(order.id(), order.version(), TIMEOUT_CANCEL_REASON)) {
+            throw new IllegalStateException("Expired order state changed while locked.");
+        }
+        repository.insertStatusTransition(new StatusTransition(
+                idGenerator.nextId(),
+                order.id(),
+                OrderStatus.PENDING_PAYMENT.name(),
+                OrderStatus.CANCELLED.name(),
+                null,
+                "SYSTEM",
+                TIMEOUT_CANCEL_REASON,
+                traceId));
+        return true;
+    }
+
     private void releaseReservations(
             LockedOrder order,
-            long userId,
+            Long actorUserId,
             String reason,
             String traceId) {
         List<ReservationAllocation> allocations = repository.findOutstandingReservations(order.id());
@@ -134,7 +161,7 @@ public class OrderLifecycleService {
                     inventory.onHandQuantity(),
                     inventory.reservedQuantity(),
                     "Release reservation for cancelled order " + order.orderNo() + ": " + reason,
-                    userId,
+                    actorUserId,
                     traceId));
         }
     }
