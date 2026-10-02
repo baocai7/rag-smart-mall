@@ -10,6 +10,8 @@ import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.application.OrderCreateResult;
 import com.example.smartmall.trade.application.OrderCreateService;
+import com.example.smartmall.trade.application.OrderActionResult;
+import com.example.smartmall.trade.application.OrderLifecycleService;
 import com.example.smartmall.trade.application.OrderReadService;
 import com.example.smartmall.trade.domain.OrderAddressCiphers;
 import com.example.smartmall.trade.domain.PlacedOrder;
@@ -31,16 +33,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private final OrderCreateService orderCreateService;
+    private final OrderLifecycleService orderLifecycleService;
     private final OrderReadService orderReadService;
     private final UserAddressService userAddressService;
     private final CurrentPrincipalProvider currentPrincipalProvider;
 
     public OrderController(
             OrderCreateService orderCreateService,
+            OrderLifecycleService orderLifecycleService,
             OrderReadService orderReadService,
             UserAddressService userAddressService,
             CurrentPrincipalProvider currentPrincipalProvider) {
         this.orderCreateService = orderCreateService;
+        this.orderLifecycleService = orderLifecycleService;
         this.orderReadService = orderReadService;
         this.userAddressService = userAddressService;
         this.currentPrincipalProvider = currentPrincipalProvider;
@@ -96,6 +101,33 @@ public class OrderController {
             @PathVariable String orderId) {
         PlacedOrder order = orderReadService.getOwned(currentUserId(), parseOrderId(orderId));
         return ResponseEntity.ok(ApiResponse.ok(OrderResponse.from(order, addressSnapshot(order))));
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:cancel-own')")
+    public ResponseEntity<ApiResponse<OrderActionResponse>> cancel(
+            @PathVariable String orderId,
+            @Valid @RequestBody(required = false) CancelOrderRequest request) {
+        OrderActionResult result = orderLifecycleService.cancelOwned(
+                currentUserId(),
+                parseOrderId(orderId),
+                request == null ? null : request.reason());
+        return actionResponse(result);
+    }
+
+    @PostMapping("/{orderId}/confirm")
+    @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:confirm-own')")
+    public ResponseEntity<ApiResponse<OrderActionResponse>> confirm(
+            @PathVariable String orderId) {
+        return actionResponse(orderLifecycleService.confirmOwned(
+                currentUserId(), parseOrderId(orderId)));
+    }
+
+    private ResponseEntity<ApiResponse<OrderActionResponse>> actionResponse(
+            OrderActionResult result) {
+        return ResponseEntity.ok()
+                .header(ApiHeaders.IDEMPOTENT_REPLAYED, Boolean.toString(result.replayed()))
+                .body(ApiResponse.ok(OrderActionResponse.from(result)));
     }
 
     private UserAddressService.OwnedAddressPlaintext addressSnapshot(

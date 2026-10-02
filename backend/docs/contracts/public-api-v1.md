@@ -1351,6 +1351,60 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 - 数据库唯一键保证每个幂等键只有一条记录，并保证同一订单至多一条
   `SUCCESS` 支付；支付和后续取消/超时竞态的完整验收属于 Day27。
 
+### 5.36 本人订单取消与确认收货
+
+```text
+POST /api/v1/orders/{orderId}/cancel
+POST /api/v1/orders/{orderId}/confirm
+```
+
+取消接口需要 Bearer JWT、`CUSTOMER` 角色和 `order:cancel-own` 权限；
+确认收货接口需要 `CUSTOMER` 角色和 `order:confirm-own` 权限。两个接口都只允许
+操作 JWT subject 所属订单，订单不存在或不属于当前用户统一返回
+`404 / ERR-005`。
+
+取消请求体可省略，或提供最长 255 字符的原因：
+
+```json
+{
+  "reason": "Changed my mind"
+}
+```
+
+两个操作成功都返回 `200` 和最新状态摘要。首次合法转换带
+`Idempotent-Replayed: false`；目标状态已达成时按幂等重放处理，返回
+`Idempotent-Replayed: true`，不重复释放库存或追加状态日志。
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "orderId": "9821000000000201",
+    "status": "CANCELLED",
+    "version": 1,
+    "cancelReason": "Changed my mind",
+    "completedAt": null
+  }
+}
+```
+
+约束：
+
+- 用户取消只允许 `PENDING_PAYMENT → CANCELLED`；已支付、拣货、已发货或其他
+  状态返回 `409 / ERR-006`；
+- 取消事务先锁定订单聚合行，再按 `warehouse_id, sku_id` 顺序锁定本订单
+  的库存预占，将 `reserved_qty` 按原预占数量释放，追加 `RELEASE` 库存流水，
+  然后推进订单状态和日志；任一步失败整体回滚；
+- 库存释放流水使用每订单/仓库/SKU 唯一幂等键，重复取消不会二次减少
+  `reserved_qty`；
+- 确认收货只允许 `SHIPPED → COMPLETED`，在同一事务写入 `completed_at`、
+  版本和已接受状态日志；其他状态返回 `409 / ERR-006`；
+- 支付和用户取消使用同一订单行锁与状态条件，先提交的合法转换获胜：
+  取消先成功则后续支付 409，支付先成功则后续取消 409；
+- 30 分钟超时扫描、系统 actor 和超时任务与支付的并发实测属于后续
+  Day27B 切片，本节已冻结可复用的锁序和原子释放语义。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
