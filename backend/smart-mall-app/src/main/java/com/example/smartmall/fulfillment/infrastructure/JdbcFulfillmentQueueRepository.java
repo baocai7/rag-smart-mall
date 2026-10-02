@@ -33,7 +33,12 @@ public class JdbcFulfillmentQueueRepository implements FulfillmentQueueRepositor
             JOIN mall_order o ON o.id = queue_group.order_id
             JOIN mall_warehouse w ON w.id = queue_group.warehouse_id
             JOIN mall_order_address a ON a.order_id = o.id
-            WHERE 1 = 1
+            WHERE NOT EXISTS (
+              SELECT 1
+              FROM mall_shipment claimed
+              WHERE claimed.order_id = queue_group.order_id
+                AND claimed.warehouse_id = queue_group.warehouse_id
+            )
             """;
 
     private final JdbcTemplate jdbcTemplate;

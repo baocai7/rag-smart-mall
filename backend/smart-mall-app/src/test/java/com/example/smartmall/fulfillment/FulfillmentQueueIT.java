@@ -3,6 +3,7 @@ package com.example.smartmall.fulfillment;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,12 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,6 +103,11 @@ class FulfillmentQueueIT {
 
         mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
                         .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                        .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))
+                                .authorities(new SimpleGrantedAuthority("fulfillment:manage"))))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
@@ -194,6 +206,147 @@ class FulfillmentQueueIT {
                         org.hamcrest.Matchers.containsString("not-a-date"))));
     }
 
+    @Test
+    void claimsAuthorizedGroupAndMovesItOutOfTheUnclaimedQueue() throws Exception {
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isCreated())
+                .andExpect(result -> assertThat(result.getResponse().getHeader("Location"))
+                        .startsWith("/api/v1/admin/fulfillment/shipments/"))
+                .andExpect(jsonPath("$.data.shipmentStatus").value("PICKING"))
+                .andExpect(jsonPath("$.data.orderId").value(Long.toString(ORDER_ONE_ID)))
+                .andExpect(jsonPath("$.data.orderStatus").value("PICKING"))
+                .andExpect(jsonPath("$.data.orderVersion").value(3))
+                .andExpect(jsonPath("$.data.warehouseId")
+                        .value(Long.toString(WAREHOUSE_ONE_ID)))
+                .andExpect(jsonPath("$.data.lines[0].quantity").value(2));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_ONE_ID))
+                .isEqualTo("PICKING");
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM mall_order_status_log
+                WHERE order_id = ? AND from_status = 'PAID' AND to_status = 'PICKING'
+                  AND actor_user_id = ? AND actor_type = 'STAFF' AND accepted = 1
+                """, Integer.class, ORDER_ONE_ID, OPERATOR_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM mall_shipment s
+                JOIN mall_shipment_item si ON si.shipment_id = s.id
+                WHERE s.order_id = ? AND s.warehouse_id = ? AND s.status = 'PICKING'
+                  AND si.quantity = 2
+                """, Integer.class, ORDER_ONE_ID, WAREHOUSE_ONE_ID)).isEqualTo(1);
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].orderId")
+                        .value(Long.toString(ORDER_TWO_ID)));
+    }
+
+    @Test
+    void rejectsWarehouseOutsideCurrentScopeWithoutChangingOrder() throws Exception {
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_TWO_ID))
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_ONE_ID))
+                .isEqualTo("PAID");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_shipment WHERE order_id = ?",
+                Integer.class, ORDER_ONE_ID)).isZero();
+    }
+
+    @Test
+    void rejectsOrderOutsidePaidOrPickingState() throws Exception {
+        jdbcTemplate.update(
+                "UPDATE mall_order SET status = 'CANCELLED' WHERE id = ?", ORDER_THREE_ID);
+
+        mockMvc.perform(post(claimUrl(ORDER_THREE_ID, WAREHOUSE_TWO_ID))
+                        .with(platformAdministrator()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_shipment WHERE order_id = ?",
+                Integer.class, ORDER_THREE_ID)).isZero();
+    }
+
+    @Test
+    void rejectsDuplicateClaimForTheSameOrderAndWarehouse() throws Exception {
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_shipment
+                WHERE order_id = ? AND warehouse_id = ?
+                """, Integer.class, ORDER_ONE_ID, WAREHOUSE_ONE_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void administratorCanClaimDifferentWarehousesWithOneOrderTransition() throws Exception {
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                        .with(platformAdministrator()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.orderStatus").value("PICKING"));
+
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_TWO_ID))
+                        .with(platformAdministrator()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.orderStatus").value("PICKING"))
+                .andExpect(jsonPath("$.data.warehouseId")
+                        .value(Long.toString(WAREHOUSE_TWO_ID)));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_shipment WHERE order_id = ?",
+                Integer.class, ORDER_ONE_ID)).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_order_status_log
+                WHERE order_id = ? AND from_status = 'PAID' AND to_status = 'PICKING'
+                """, Integer.class, ORDER_ONE_ID)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentClaimsHaveExactlyOneWinner() throws Exception {
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Callable<Integer> claim = () -> {
+                ready.countDown();
+                start.await();
+                return mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID))
+                                .with(fulfillmentOperator()))
+                        .andReturn().getResponse().getStatus();
+            };
+            Future<Integer> first = executor.submit(claim);
+            Future<Integer> second = executor.submit(claim);
+            ready.await();
+            start.countDown();
+
+            assertThat(List.of(first.get(), second.get()))
+                    .containsExactlyInAnyOrder(201, 409);
+        }
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_shipment
+                WHERE order_id = ? AND warehouse_id = ?
+                """, Integer.class, ORDER_ONE_ID, WAREHOUSE_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_order_status_log
+                WHERE order_id = ? AND from_status = 'PAID' AND to_status = 'PICKING'
+                """, Integer.class, ORDER_ONE_ID)).isEqualTo(1);
+    }
+
     private org.springframework.security.test.web.servlet.request
             .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor fulfillmentOperator() {
         return jwt()
@@ -202,6 +355,11 @@ class FulfillmentQueueIT {
                         new SimpleGrantedAuthority("ROLE_FULFILLMENT_OPERATOR"),
                         new SimpleGrantedAuthority("fulfillment:manage"),
                         new SimpleGrantedAuthority("order:read-authorized"));
+    }
+
+    private String claimUrl(long orderId, long warehouseId) {
+        return "/api/v1/admin/fulfillment/orders/" + orderId
+                + "/warehouses/" + warehouseId + "/claim";
     }
 
     private org.springframework.security.test.web.servlet.request
@@ -358,7 +516,16 @@ class FulfillmentQueueIT {
     }
 
     private void deleteFixtures() {
+        jdbcTemplate.update("""
+                DELETE si FROM mall_shipment_item si
+                JOIN mall_shipment s ON s.id = si.shipment_id
+                WHERE s.order_id IN (?, ?, ?)
+                """, ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM mall_shipment WHERE order_id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
         jdbcTemplate.update("DELETE FROM mall_inventory_log WHERE order_id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM mall_order_status_log WHERE order_id IN (?, ?, ?)",
                 ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
         jdbcTemplate.update("DELETE FROM mall_order_item WHERE order_id IN (?, ?, ?)",
                 ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);

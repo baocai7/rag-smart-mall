@@ -109,6 +109,42 @@ public class OrderLifecycleService {
     }
 
     @Transactional
+    public OrderActionResult startPickingByStaff(long actorUserId, long orderId) {
+        LockedOrder order = repository.lockOrder(orderId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Order was not found."));
+        OrderStatus current = orderStatus(order.status());
+        if (current == OrderStatus.PICKING) {
+            return result(order, true);
+        }
+        if (current != OrderStatus.PAID
+                || !OrderStateMachine.canTransition(current, OrderStatus.PICKING)) {
+            throw conflict("Only PAID orders can enter picking.");
+        }
+
+        String traceId = currentTraceId();
+        if (!repository.startPicking(order.id(), order.version())) {
+            throw conflict("Order state changed before picking started.");
+        }
+        repository.insertStatusTransition(new StatusTransition(
+                idGenerator.nextId(),
+                order.id(),
+                current.name(),
+                OrderStatus.PICKING.name(),
+                actorUserId,
+                "STAFF",
+                "Fulfillment group claimed for picking",
+                traceId));
+        return new OrderActionResult(
+                order.id(),
+                OrderStatus.PICKING.name(),
+                order.version() + 1,
+                order.cancelReason(),
+                order.completedAt(),
+                false);
+    }
+
+    @Transactional
     public boolean expirePending(long orderId, Instant cutoff) {
         LockedOrder order = repository.lockOrder(orderId).orElse(null);
         if (order == null

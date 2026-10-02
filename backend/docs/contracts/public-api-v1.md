@@ -1583,6 +1583,8 @@ GET /api/v1/admin/fulfillment/orders
 约束：
 
 - 只返回订单状态为 `PAID/PICKING`、`paid_at` 非空且当前库存流水预占净额大于 0 的仓库组；
+- 已生成 `mall_shipment` 拣货任务的“订单 + 仓库”组不再出现在未领取队列；跨仓订单中尚未
+  领取的其他仓库组仍可继续显示；
 - 仓库范围直接写入 SQL，客户端不能提交 userId、角色或 warehouseIds 扩大可见范围；
 - 收件人、手机号和详细地址由服务端解密后立即脱敏，响应和日志不出现完整 PII；
 - 当前预占数量按追加式库存流水 `SUM(delta_reserved)` 计算，不能仅使用初始订单数量；
@@ -1591,6 +1593,56 @@ GET /api/v1/admin/fulfillment/orders
   虚构 `priority`。规则冻结后再以兼容字段或前向迁移加入；
 - 原子领取和 `PAID -> PICKING` 状态转换属于 Day29B，不在本只读切片中执行；本切片不新增
   或修改 Flyway 迁移。
+
+### 5.41 后台领取履约组
+
+```text
+POST /api/v1/admin/fulfillment/orders/{orderId}/warehouses/{warehouseId}/claim
+```
+
+接口需要 Bearer JWT，同时具备 `fulfillment:manage` 和 `order:read-authorized`。请求体为空；
+`orderId`、`warehouseId` 必须为正整数。普通履约人员只能领取 `sys_user_warehouse` 授权仓库，
+平台管理员可领取任意启用仓库。
+
+首次领取成功返回 `201 Created`，并在 `Location` 返回后续发货单资源地址：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "shipmentId": "9829200000000050",
+    "shipmentNo": "SHP-2AOBR7K3TME",
+    "shipmentStatus": "PICKING",
+    "orderId": "9829100000000030",
+    "orderStatus": "PICKING",
+    "orderVersion": 3,
+    "warehouseId": "9829100000000020",
+    "claimedAt": "2026-10-02T13:00:00Z",
+    "lines": [
+      {
+        "orderItemId": "9829100000000040",
+        "quantity": 2
+      }
+    ]
+  }
+}
+```
+
+事务约束：
+
+- 领取单位是“订单 + 仓库”，跨仓订单允许各授权仓库分别生成一个 `PICKING` 发货单；
+- 事务先校验仓库范围，再锁定订单行；只有 `PAID/PICKING` 可领取；
+- 第一个成功领取者将订单从 `PAID` 原子推进为 `PICKING`、版本加一，并追加一条
+  `actor_type=STAFF` 的订单状态流水；后续其他仓库领取不重复写全局状态流水；
+- 发货单明细数量来自该订单、仓库、SKU 的库存流水 `SUM(delta_reserved)` 正净额，不能信任
+  客户端提交数量；
+- 同一订单与仓库的并发领取由订单行锁串行化，只有一个请求创建发货单，后到请求返回
+  `409 / ERR-006`；
+- 未授权或停用仓库返回 `403 / ERR-003`；订单不存在返回 `404 / ERR-005`；订单状态冲突或
+  重复领取返回 `409 / ERR-006`；没有待履约预占返回 `422 / ERR-007`；
+- 领取成功后该仓库组从 5.40 的未领取队列移除；本切片复用 V1 已存在的 shipment 与状态
+  流水表，不新增或修改 Flyway 迁移。
 
 ## 6. SSE 事件契约
 

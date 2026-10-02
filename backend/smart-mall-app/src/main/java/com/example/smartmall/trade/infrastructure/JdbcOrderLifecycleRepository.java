@@ -126,6 +126,15 @@ public class JdbcOrderLifecycleRepository implements OrderLifecycleRepository {
     }
 
     @Override
+    public boolean startPicking(long orderId, int expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_order
+                SET status = 'PICKING', version = version + 1
+                WHERE id = ? AND status = 'PAID' AND version = ?
+                """, orderId, expectedVersion) == 1;
+    }
+
+    @Override
     public void insertStatusTransition(StatusTransition transition) {
         requireSingleRow(jdbcTemplate.update("""
                 INSERT INTO mall_order_status_log

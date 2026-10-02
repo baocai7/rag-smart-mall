@@ -24,6 +24,8 @@ public interface OrderLifecycleRepository {
 
     boolean completeOrder(long orderId, int expectedVersion, Instant completedAt);
 
+    boolean startPicking(long orderId, int expectedVersion);
+
     void insertStatusTransition(StatusTransition transition);
 
     record LockedOrder(
