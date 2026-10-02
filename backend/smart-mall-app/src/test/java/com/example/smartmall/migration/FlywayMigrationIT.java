@@ -35,8 +35,8 @@ class FlywayMigrationIT {
 
         Flyway latest = configuration().load();
         MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(5);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(6);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("8");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -93,6 +93,21 @@ class FlywayMigrationIT {
                             + "AND column_name = 'failed_login_window_started_at' "
                             + "AND is_nullable = 'YES' "
                             + "AND datetime_precision = 3"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'mall_inventory_log' "
+                            + "AND column_name IN "
+                            + "('request_hash', 'before_version', 'after_version')"))
+                    .isEqualTo(3);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.table_constraints "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'mall_inventory_log' "
+                            + "AND constraint_name = "
+                            + "'ck_mall_inventory_log_adjustment_replay' "
+                            + "AND constraint_type = 'CHECK'"))
                     .isEqualTo(1);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_type")).isEqualTo(67);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_item")).isEqualTo(279);

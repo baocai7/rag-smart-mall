@@ -1455,6 +1455,65 @@ GET /api/v1/admin/inventory/{inventoryId}/logs
   Day28B 单独实现；
 - 不修改已发布 Flyway V1-V7，直接复用现有仓库授权、库存余额和追加式库存流水表。
 
+### 5.39 后台库存调整
+
+```text
+POST /api/v1/admin/inventory/{inventoryId}/adjustments
+Idempotency-Key: inventory-adjustment-20261002-001
+```
+
+接口需要 Bearer JWT 和 `inventory:manage` 权限。`PLATFORM_ADMIN` 可调整任意仓库的库存；
+其他具备该权限的账号只能调整 `sys_user_warehouse` 当前仍授权的仓库。目标库存不存在或不在
+当前仓库范围内统一返回 `404 / ERR-005`，包括对历史成功请求的幂等重放。
+
+请求体：
+
+```json
+{
+  "deltaOnHand": -3,
+  "version": 4,
+  "reason": "Damaged units"
+}
+```
+
+成功响应为 `200`，首次执行返回 `Idempotent-Replayed: false`；相同账号使用相同幂等键和
+相同规范化请求重试时返回原流水，并设置 `Idempotent-Replayed: true`。
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "ledgerId": "9829000000000040",
+    "inventoryId": "9829000000000030",
+    "deltaOnHand": -3,
+    "beforeOnHand": 20,
+    "afterOnHand": 17,
+    "reservedQuantity": 5,
+    "version": 5,
+    "reason": "Damaged units",
+    "actorUserId": "9829000000000001",
+    "traceId": "01K6HT00000000000000000000",
+    "createdAt": "2026-10-02T13:00:00"
+  }
+}
+```
+
+约束：
+
+- `Idempotency-Key` 必填，去除首尾空白后长度为 `1..64`；同键不同规范化请求、不同账号
+  复用或并发冲突返回 `409 / ERR-006`；
+- `deltaOnHand` 必填且不能为 0；本接口只调整现存量，不直接修改预占量；
+- `version` 必须为 `0..2147483646`，服务端锁定库存行并校验当前版本；旧版本或并发更新返回
+  `409 / ERR-006`；
+- `reason` 去除首尾空白后必填且最长 500 字符，原样写入追加式库存流水；
+- 调整后的 `on_hand_qty` 必须大于等于 `reserved_qty`，也不能超过有符号整型上限；违反时返回
+  `422 / ERR-007`，库存和流水均不写入；
+- 库存更新和 `ADJUST` 流水插入处于同一 MySQL 事务。流水保存 request hash、调整前后数量、
+  调整前后版本、操作者和 traceId；任一步失败整体回滚；
+- V8 仅向 `mall_inventory_log` 添加重放证据列和检查约束；V1-V7 校验和保持不变，不删除或
+  重写既有库存流水。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
