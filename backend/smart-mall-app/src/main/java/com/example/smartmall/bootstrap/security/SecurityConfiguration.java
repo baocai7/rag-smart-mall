@@ -138,6 +138,8 @@ public class SecurityConfiguration {
                                 HttpMethod.POST,
                                 "/api/v1/admin/inventory/*/adjustments")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/fulfillment/orders")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/categories/*/attributes")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/categories/*/attributes")

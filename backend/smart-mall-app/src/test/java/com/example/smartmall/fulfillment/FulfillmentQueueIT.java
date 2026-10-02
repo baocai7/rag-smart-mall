@@ -1,0 +1,384 @@
+package com.example.smartmall.fulfillment;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.smartmall.auth.application.UserAddressService;
+import com.example.smartmall.test.JwtTestKeys;
+import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Base64;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Testcontainers
+class FulfillmentQueueIT {
+
+    private static final long OPERATOR_ID = 9_829_100_000_000_001L;
+    private static final long VIEWER_ID = 9_829_100_000_000_002L;
+    private static final long ADMIN_ID = 9_829_100_000_000_003L;
+    private static final long CUSTOMER_ID = 9_829_100_000_000_004L;
+    private static final long CATEGORY_ID = 9_829_100_000_000_010L;
+    private static final long PRODUCT_ID = 9_829_100_000_000_011L;
+    private static final long SKU_ONE_ID = 9_829_100_000_000_012L;
+    private static final long SKU_TWO_ID = 9_829_100_000_000_013L;
+    private static final long WAREHOUSE_ONE_ID = 9_829_100_000_000_020L;
+    private static final long WAREHOUSE_TWO_ID = 9_829_100_000_000_021L;
+    private static final long ORDER_ONE_ID = 9_829_100_000_000_030L;
+    private static final long ORDER_TWO_ID = 9_829_100_000_000_031L;
+    private static final long ORDER_THREE_ID = 9_829_100_000_000_032L;
+    private static final String ENCRYPTION_KEY = base64(
+            "0123456789abcdef0123456789abcdef");
+    private static final String HMAC_KEY = base64(
+            "abcdef0123456789abcdef0123456789");
+
+    @Container
+    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
+            DockerImageName.parse("mysql:8.0.36"))
+            .withDatabaseName("smart_mall_fulfillment_queue_it")
+            .withUsername("smart_mall_test")
+            .withPassword("smart_mall_test_password");
+
+    @DynamicPropertySource
+    static void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.username", MYSQL::getUsername);
+        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("smart-mall.security.secrets.pii-encryption-key", () -> ENCRYPTION_KEY);
+        registry.add("smart-mall.security.secrets.pii-hmac-key", () -> HMAC_KEY);
+        registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
+        registry.add("smart-mall.security.secrets.jwt-public-key", JwtTestKeys::publicKey);
+        registry.add("smart-mall.security.cors.allowed-origins[0]", () -> "http://localhost:5173");
+        registry.add("management.health.redis.enabled", () -> "false");
+        registry.add("management.health.elasticsearch.enabled", () -> "false");
+        registry.add("spring.data.redis.repositories.enabled", () -> "false");
+        registry.add("springdoc.api-docs.enabled", () -> "false");
+    }
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private UserAddressService userAddressService;
+
+    @BeforeEach
+    void resetState() {
+        deleteFixtures();
+        insertFixtures();
+    }
+
+    @Test
+    void requiresAuthenticationAndBothFulfillmentPermissions() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))
+                                .authorities(new SimpleGrantedAuthority("fulfillment:manage"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void returnsOnlyAuthorizedWarehouseGroupsWithMaskedRecipientData() throws Exception {
+        String response = mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].orderId")
+                        .value(Long.toString(ORDER_ONE_ID)))
+                .andExpect(jsonPath("$.data.items[0].warehouse.id")
+                        .value(Long.toString(WAREHOUSE_ONE_ID)))
+                .andExpect(jsonPath("$.data.items[0].recipient.receiver").value("李**"))
+                .andExpect(jsonPath("$.data.items[0].recipient.phone").value("138****8000"))
+                .andExpect(jsonPath("$.data.items[0].recipient.detail").value("科技园***"))
+                .andExpect(jsonPath("$.data.items[0].lines[0].remainingQuantity").value(2))
+                .andExpect(jsonPath("$.data.items[1].orderId")
+                        .value(Long.toString(ORDER_TWO_ID)))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(response)
+                .doesNotContain("李小明")
+                .doesNotContain("13800138000")
+                .doesNotContain("科技园88号8栋");
+    }
+
+    @Test
+    void administratorCanReadAllWarehouseGroups() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .with(platformAdministrator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(4))
+                .andExpect(jsonPath("$.data.items[1].orderId")
+                        .value(Long.toString(ORDER_ONE_ID)))
+                .andExpect(jsonPath("$.data.items[1].warehouse.id")
+                        .value(Long.toString(WAREHOUSE_TWO_ID)))
+                .andExpect(jsonPath("$.data.items[3].orderId")
+                        .value(Long.toString(ORDER_THREE_ID)));
+    }
+
+    @Test
+    void filtersByWarehouseStatusPaidRangeAndPaginatesInFixedOrder() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("warehouseId", Long.toString(WAREHOUSE_TWO_ID))
+                        .queryParam("status", "PAID")
+                        .queryParam("paidFrom", "2026-10-02T10:30:00Z")
+                        .queryParam("paidTo", "2026-10-02T12:00:00Z")
+                        .with(platformAdministrator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].orderId")
+                        .value(Long.toString(ORDER_THREE_ID)));
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("page", "2")
+                        .queryParam("size", "1")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].orderId")
+                        .value(Long.toString(ORDER_TWO_ID)));
+    }
+
+    @Test
+    void validatesFiltersWithoutExpandingWarehouseScope() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("warehouseId", Long.toString(WAREHOUSE_TWO_ID))
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(0));
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("status", "SHIPPED")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("paidFrom", "2026-10-03T00:00:00Z")
+                        .queryParam("paidTo", "2026-10-02T00:00:00Z")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        mockMvc.perform(get("/api/v1/admin/fulfillment/orders")
+                        .queryParam("paidFrom", "not-a-date")
+                        .with(fulfillmentOperator()))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("not-a-date"))));
+    }
+
+    private org.springframework.security.test.web.servlet.request
+            .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor fulfillmentOperator() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(
+                        new SimpleGrantedAuthority("ROLE_FULFILLMENT_OPERATOR"),
+                        new SimpleGrantedAuthority("fulfillment:manage"),
+                        new SimpleGrantedAuthority("order:read-authorized"));
+    }
+
+    private org.springframework.security.test.web.servlet.request
+            .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor platformAdministrator() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(ADMIN_ID)))
+                .authorities(
+                        new SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"),
+                        new SimpleGrantedAuthority("fulfillment:manage"),
+                        new SimpleGrantedAuthority("order:read-authorized"));
+    }
+
+    private void insertFixtures() {
+        insertUsersAndCatalog();
+        insertWarehouses();
+        insertOrder(
+                ORDER_ONE_ID, "FQ-ORDER-1", "PAID", "2026-10-02T10:00:00Z", 100);
+        insertOrder(
+                ORDER_TWO_ID, "FQ-ORDER-2", "PICKING", "2026-10-02T11:00:00Z", 20);
+        insertOrder(
+                ORDER_THREE_ID, "FQ-ORDER-3", "PAID", "2026-10-02T12:00:00Z", 60);
+
+        insertAddress(ORDER_ONE_ID, 50, "李小明", "13800138000", "科技园88号8栋");
+        insertAddress(ORDER_TWO_ID, 51, "王小红", "13900139000", "创新路66号");
+        insertAddress(ORDER_THREE_ID, 52, "赵小刚", "13700137000", "软件园99号");
+
+        insertItem(40, ORDER_ONE_ID, SKU_ONE_ID, "FQ-SKU-1", "Queue item one", 20, 2);
+        insertItem(41, ORDER_ONE_ID, SKU_TWO_ID, "FQ-SKU-2", "Queue item two", 60, 1);
+        insertItem(42, ORDER_TWO_ID, SKU_ONE_ID, "FQ-SKU-1", "Queue item one", 20, 1);
+        insertItem(43, ORDER_THREE_ID, SKU_TWO_ID, "FQ-SKU-2", "Queue item two", 60, 1);
+
+        insertReserveLog(60, ORDER_ONE_ID, WAREHOUSE_ONE_ID, SKU_ONE_ID, 2, "fq-reserve-1");
+        insertReserveLog(61, ORDER_ONE_ID, WAREHOUSE_TWO_ID, SKU_TWO_ID, 1, "fq-reserve-2");
+        insertReserveLog(62, ORDER_TWO_ID, WAREHOUSE_ONE_ID, SKU_ONE_ID, 1, "fq-reserve-3");
+        insertReserveLog(63, ORDER_THREE_ID, WAREHOUSE_TWO_ID, SKU_TWO_ID, 1, "fq-reserve-4");
+    }
+
+    private void insertUsersAndCatalog() {
+        jdbcTemplate.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES
+                  (?, 'fulfillment_queue_operator', '$2a$12$test-only-unused-hash', 'Operator', 'ACTIVE'),
+                  (?, 'fulfillment_queue_viewer', '$2a$12$test-only-unused-hash', 'Viewer', 'ACTIVE'),
+                  (?, 'fulfillment_queue_admin', '$2a$12$test-only-unused-hash', 'Admin', 'ACTIVE'),
+                  (?, 'fulfillment_queue_customer', '$2a$12$test-only-unused-hash', 'Customer', 'ACTIVE')
+                """, OPERATOR_ID, VIEWER_ID, ADMIN_ID, CUSTOMER_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_category
+                  (id, parent_id, category_code, name, level, path, status)
+                VALUES (?, NULL, 'TEST_FULFILLMENT_QUEUE', 'Queue root', 1, '/', 'ENABLED')
+                """, CATEGORY_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_product
+                  (id, product_no, category_id, title, status, created_by, updated_by)
+                VALUES (?, 'TEST-FQ-PRODUCT', ?, 'Queue product', 'ON_SALE', ?, ?)
+                """, PRODUCT_ID, CATEGORY_ID, ADMIN_ID, ADMIN_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_sku
+                  (id, product_id, sku_code, spec_json, spec_hash, sale_price, status)
+                VALUES
+                  (?, ?, 'FQ-SKU-1', JSON_OBJECT('color', 'black'),
+                   UNHEX(SHA2('fq-sku-1', 256)), 20.00, 'ENABLED'),
+                  (?, ?, 'FQ-SKU-2', JSON_OBJECT('color', 'white'),
+                   UNHEX(SHA2('fq-sku-2', 256)), 60.00, 'ENABLED')
+                """, SKU_ONE_ID, PRODUCT_ID, SKU_TWO_ID, PRODUCT_ID);
+    }
+
+    private void insertWarehouses() {
+        jdbcTemplate.update("""
+                INSERT INTO mall_warehouse (id, warehouse_code, name, status)
+                VALUES
+                  (?, 'FQ-WH-A', 'Queue warehouse A', 'ENABLED'),
+                  (?, 'FQ-WH-B', 'Queue warehouse B', 'ENABLED')
+                """, WAREHOUSE_ONE_ID, WAREHOUSE_TWO_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_warehouse (user_id, warehouse_id, assigned_by)
+                VALUES (?, ?, ?)
+                """, OPERATOR_ID, WAREHOUSE_ONE_ID, ADMIN_ID);
+    }
+
+    private void insertOrder(
+            long orderId, String orderNo, String status, String paidAt, int amount) {
+        jdbcTemplate.update("""
+                INSERT INTO mall_order
+                  (id, order_no, user_id, status, subtotal, discount_amount,
+                   shipping_fee, payable_amount, paid_amount, idempotency_key,
+                   request_hash, preview_token_hash, source, paid_at, version)
+                VALUES (?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?,
+                        UNHEX(SHA2(?, 256)), UNHEX(SHA2(CONCAT(?, '-preview'), 256)),
+                        'WEB', ?, 2)
+                """,
+                orderId, orderNo, CUSTOMER_ID, status, amount, amount, amount,
+                "fq-key-" + orderId, orderNo, orderNo, Timestamp.from(Instant.parse(paidAt)));
+    }
+
+    private void insertAddress(
+            long orderId, long suffix, String receiver, String phone, String detail) {
+        var protectedAddress = userAddressService.protectAddressSnapshot(
+                receiver, phone, detail);
+        jdbcTemplate.update("""
+                INSERT INTO mall_order_address
+                  (id, order_id, receiver_cipher, phone_cipher, phone_hash,
+                   province_code, city_code, district_code, detail_cipher, snapshot_hash)
+                VALUES (?, ?, ?, ?, UNHEX(SHA2(?, 256)),
+                        '440000', '440300', '440305', ?, UNHEX(SHA2(?, 256)))
+                """,
+                9_829_100_000_000_000L + suffix,
+                orderId,
+                protectedAddress.receiverCipher(),
+                protectedAddress.phoneCipher(),
+                phone,
+                protectedAddress.detailCipher(),
+                "snapshot-" + orderId);
+    }
+
+    private void insertItem(
+            long suffix,
+            long orderId,
+            long skuId,
+            String skuCode,
+            String title,
+            int unitPrice,
+            int quantity) {
+        jdbcTemplate.update("""
+                INSERT INTO mall_order_item
+                  (id, order_id, product_id, sku_id, product_no_snapshot,
+                   sku_code_snapshot, title_snapshot, spec_snapshot, unit_price,
+                   quantity, discount_amount, line_amount)
+                VALUES (?, ?, ?, ?, 'TEST-FQ-PRODUCT', ?, ?,
+                        JSON_OBJECT('color', 'test'), ?, ?, 0.00, ?)
+                """,
+                9_829_100_000_000_000L + suffix,
+                orderId, PRODUCT_ID, skuId, skuCode, title,
+                unitPrice, quantity, unitPrice * quantity);
+    }
+
+    private void insertReserveLog(
+            long suffix,
+            long orderId,
+            long warehouseId,
+            long skuId,
+            int quantity,
+            String key) {
+        jdbcTemplate.update("""
+                INSERT INTO mall_inventory_log
+                  (id, warehouse_id, sku_id, order_id, biz_type, idempotency_key,
+                   delta_on_hand, delta_reserved, before_on_hand, after_on_hand,
+                   before_reserved, after_reserved, reason, actor_user_id, trace_id)
+                VALUES (?, ?, ?, ?, 'RESERVE', ?, 0, ?, 10, 10, 0, ?,
+                        'Queue fixture reservation', ?, '01K6HT00000000000000000000')
+                """,
+                9_829_100_000_000_000L + suffix,
+                warehouseId, skuId, orderId, key, quantity, quantity, CUSTOMER_ID);
+    }
+
+    private void deleteFixtures() {
+        jdbcTemplate.update("DELETE FROM mall_inventory_log WHERE order_id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM mall_order_item WHERE order_id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM mall_order_address WHERE order_id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM mall_order WHERE id IN (?, ?, ?)",
+                ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_warehouse WHERE user_id = ?", OPERATOR_ID);
+        jdbcTemplate.update("DELETE FROM mall_warehouse WHERE id IN (?, ?)",
+                WAREHOUSE_ONE_ID, WAREHOUSE_TWO_ID);
+        jdbcTemplate.update("DELETE FROM mall_sku WHERE id IN (?, ?)", SKU_ONE_ID, SKU_TWO_ID);
+        jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id IN (?, ?, ?, ?)",
+                OPERATOR_ID, VIEWER_ID, ADMIN_ID, CUSTOMER_ID);
+        jdbcTemplate.update("DELETE FROM sys_user WHERE id IN (?, ?, ?, ?)",
+                OPERATOR_ID, VIEWER_ID, ADMIN_ID, CUSTOMER_ID);
+    }
+
+    private static String base64(String value) {
+        return Base64.getEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
+    }
+}

@@ -113,6 +113,43 @@ public class UserAddressService {
                 textProtector.reveal(SensitiveTextPurpose.ADDRESS_DETAIL, detailCipher));
     }
 
+    /**
+     * Reveals only the masked subset required by fulfillment queue screens.
+     */
+    public OwnedAddressPlaintext revealMaskedAddressSnapshot(
+            byte[] receiverCipher,
+            byte[] phoneCipher,
+            byte[] detailCipher,
+            String provinceCode,
+            String cityCode,
+            String districtCode) {
+        OwnedAddressPlaintext plaintext = revealAddressSnapshot(
+                receiverCipher, phoneCipher, detailCipher,
+                provinceCode, cityCode, districtCode);
+        return new OwnedAddressPlaintext(
+                maskReceiver(plaintext.receiver()),
+                maskPhone(plaintext.phone()),
+                plaintext.province(),
+                plaintext.city(),
+                plaintext.district(),
+                maskDetail(plaintext.detail()));
+    }
+
+    /**
+     * Protects immutable order-address values for application-layer fixtures and order creation.
+     */
+    public ProtectedAddressSnapshot protectAddressSnapshot(
+            String receiver, String phone, String detail) {
+        String normalizedPhone = AccountNormalizer.phone(phone);
+        return new ProtectedAddressSnapshot(
+                textProtector.protect(
+                        SensitiveTextPurpose.ADDRESS_RECEIVER, receiver.trim()),
+                textProtector.protect(
+                        SensitiveTextPurpose.ADDRESS_PHONE, normalizedPhone),
+                textProtector.protect(
+                        SensitiveTextPurpose.ADDRESS_DETAIL, detail.trim()));
+    }
+
     public record OwnedAddressPlaintext(
             String receiver,
             String phone,
@@ -120,6 +157,33 @@ public class UserAddressService {
             String city,
             String district,
             String detail) {
+    }
+
+    public record ProtectedAddressSnapshot(
+            byte[] receiverCipher,
+            byte[] phoneCipher,
+            byte[] detailCipher) {
+
+        public ProtectedAddressSnapshot {
+            receiverCipher = receiverCipher.clone();
+            phoneCipher = phoneCipher.clone();
+            detailCipher = detailCipher.clone();
+        }
+
+        @Override
+        public byte[] receiverCipher() {
+            return receiverCipher.clone();
+        }
+
+        @Override
+        public byte[] phoneCipher() {
+            return phoneCipher.clone();
+        }
+
+        @Override
+        public byte[] detailCipher() {
+            return detailCipher.clone();
+        }
     }
 
     private StoredUserAddress protectedAddress(

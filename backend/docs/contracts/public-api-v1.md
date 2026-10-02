@@ -1514,6 +1514,84 @@ Idempotency-Key: inventory-adjustment-20261002-001
 - V8 仅向 `mall_inventory_log` 添加重放证据列和检查约束；V1-V7 校验和保持不变，不删除或
   重写既有库存流水。
 
+### 5.40 后台待履约队列
+
+```text
+GET /api/v1/admin/fulfillment/orders
+```
+
+接口需要 Bearer JWT，同时具备 `fulfillment:manage` 和 `order:read-authorized`。
+`PLATFORM_ADMIN` 可查看全部仓库；其他账号只能查看 `sys_user_warehouse` 当前授权仓库。
+队列单位为“订单 + 仓库”，同一订单由两个仓库履约时返回两行，各行只包含该仓库尚未释放或
+扣减的预占商品。
+
+查询参数：
+
+- `warehouseId`：可选正整数；指定未授权仓库时返回空页，不扩大权限；
+- `status`：可选 `ALL`、`PAID` 或 `PICKING`，默认 `ALL`；
+- `paidFrom`、`paidTo`：可选 ISO-8601 UTC instant，均为闭区间；
+- `page`、`size`：从 1 开始，默认 `1/20`，`size` 最大 100。
+
+响应按 `paid_at ASC, order_id ASC, warehouse_id ASC` 固定排序：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "items": [
+      {
+        "orderId": "9829100000000030",
+        "orderNo": "FQ-ORDER-1",
+        "status": "PAID",
+        "paidAt": "2026-10-02T10:00:00Z",
+        "createdAt": "2026-10-02T09:55:00Z",
+        "version": 2,
+        "warehouse": {
+          "id": "9829100000000020",
+          "code": "FQ-WH-A",
+          "name": "Queue warehouse A"
+        },
+        "recipient": {
+          "receiver": "李**",
+          "phone": "138****8000",
+          "provinceCode": "440000",
+          "cityCode": "440300",
+          "districtCode": "440305",
+          "detail": "科技园***"
+        },
+        "lines": [
+          {
+            "orderItemId": "9829100000000040",
+            "skuId": "9829100000000012",
+            "skuCode": "FQ-SKU-1",
+            "title": "Queue item one",
+            "specJson": "{\"color\": \"test\"}",
+            "orderedQuantity": 2,
+            "remainingQuantity": 2
+          }
+        ]
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 20
+  }
+}
+```
+
+约束：
+
+- 只返回订单状态为 `PAID/PICKING`、`paid_at` 非空且当前库存流水预占净额大于 0 的仓库组；
+- 仓库范围直接写入 SQL，客户端不能提交 userId、角色或 warehouseIds 扩大可见范围；
+- 收件人、手机号和详细地址由服务端解密后立即脱敏，响应和日志不出现完整 PII；
+- 当前预占数量按追加式库存流水 `SUM(delta_reserved)` 计算，不能仅使用初始订单数量；
+- 支付时间、订单和仓库构成固定 FIFO 排序，不接受客户端排序表达式；
+- 文档虽提出“优先级筛选”，但当前需求未定义优先级枚举、计算规则或数据库事实源；本版本不
+  虚构 `priority`。规则冻结后再以兼容字段或前向迁移加入；
+- 原子领取和 `PAID -> PICKING` 状态转换属于 Day29B，不在本只读切片中执行；本切片不新增
+  或修改 Flyway 迁移。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
