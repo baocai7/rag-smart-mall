@@ -1420,6 +1420,41 @@ POST /api/v1/orders/{orderId}/confirm
 `409 / ERR-006`，支付先提交则超时任务跳过该订单。任务不会把已支付或已取消订单
 重复释放库存。
 
+### 5.38 后台仓库、库存余额与库存流水查询
+
+```text
+GET /api/v1/admin/warehouses
+GET /api/v1/admin/inventory
+GET /api/v1/admin/inventory/{inventoryId}/logs
+```
+
+三个接口都需要 Bearer JWT 和 `inventory:manage` 权限。`PLATFORM_ADMIN` 可读取全部
+仓库；其他具备该权限的账号只能读取 `sys_user_warehouse` 中授予当前 JWT subject 的仓库。
+仓库范围在 SQL 查询中强制生效，不能由前端传入角色、userId 或 warehouseIds 扩大。
+
+仓库列表返回仓库 ID、编码、名称、区域和状态，固定按名称、ID 升序。库存余额列表支持
+`warehouseId`、`skuId`、`q`、`page`、`size`：页码从 1 开始，默认
+`page=1,size=20`，`size` 最大 100；`q` 最长 200 字符，可匹配仓库、SKU、商品编号、
+商品标题及相关 ID。排序固定为仓库名称、仓库 ID、SKU 编码、SKU ID 升序，不接受客户端
+排序字段。
+
+库存余额响应必须直接返回数据库事实：`onHandQuantity`、`reservedQuantity`、
+`availableQuantity` 和 `version`。`availableQuantity` 来自 MySQL 生成列，前端不得自行推导
+或覆盖。
+
+库存流水按 `created_at DESC, id DESC` 固定排序，支持相同的 1 起始分页规则，返回业务类型、
+现存/预占增量、变更前后值、原因、操作者、traceId 和创建时间。无权读取的库存 ID 与不存在
+的库存 ID 统一返回 `404 / ERR-005`，不泄露其他仓库是否存在该库存。
+
+约束：
+
+- 未认证返回 `401 / ERR-004`，缺少 `inventory:manage` 返回 `403 / ERR-003`；
+- 仓储人员指定未授权 `warehouseId` 时返回空列表，不扩大仓库范围；
+- 所有筛选值均使用参数绑定，客户端关键字不进入 SQL 结构；
+- 本切片为只读查询，不包含库存调整；调整原因、幂等键、负库存阻断和 `version` 乐观锁在
+  Day28B 单独实现；
+- 不修改已发布 Flyway V1-V7，直接复用现有仓库授权、库存余额和追加式库存流水表。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
