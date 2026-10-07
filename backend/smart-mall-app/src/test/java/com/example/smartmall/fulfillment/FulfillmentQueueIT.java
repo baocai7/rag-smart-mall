@@ -527,6 +527,34 @@ class FulfillmentQueueIT {
     }
 
     @Test
+    void acceptsMockLogisticsEventOnlyFromPlatformAdministrator() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, platformAdministrator());
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(platformAdministrator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-MOCK", 0)))
+                .andExpect(status().isOk());
+
+        String eventBody = eventBody(
+                "TRANSIT", latestEventTime(shipmentId).plusSeconds(60),
+                "Mock hub", "Mock transit event", true);
+        mockMvc.perform(post(mockEventUrl(shipmentId))
+                        .with(platformAdministrator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.source").value("MOCK_LOGISTICS"));
+
+        mockMvc.perform(post(mockEventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventBody))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
     void rejectsDuplicateShippingWithoutDoubleDeduction() throws Exception {
         long shipmentId = claim(
                 ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
@@ -642,6 +670,10 @@ class FulfillmentQueueIT {
 
     private String eventUrl(long shipmentId) {
         return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/events";
+    }
+
+    private String mockEventUrl(long shipmentId) {
+        return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/mock-events";
     }
 
     private String eventBody(

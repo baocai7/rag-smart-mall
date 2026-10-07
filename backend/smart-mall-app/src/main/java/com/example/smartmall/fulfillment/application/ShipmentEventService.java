@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ShipmentEventService {
 
-    private static final String SOURCE = "MALL";
     private final FulfillmentShipmentRepository repository;
     private final FulfillmentClaimRepository accessRepository;
     private final FulfillmentIdGenerator idGenerator;
@@ -37,6 +36,16 @@ public class ShipmentEventService {
 
     @Transactional
     public ShipmentEventResult append(AppendShipmentEventCommand command) {
+        return append(command, "MALL");
+    }
+
+    @Transactional
+    public ShipmentEventResult appendFromMockLogistics(AppendShipmentEventCommand command) {
+        return append(command, "MOCK_LOGISTICS");
+    }
+
+    private ShipmentEventResult append(
+            AppendShipmentEventCommand command, String source) {
         long shipmentId = positiveId(command.shipmentId(), "shipmentId");
         String eventType = normalizedEventType(command.eventType());
         Instant eventTime = requireEventTime(command.eventTime());
@@ -65,7 +74,7 @@ public class ShipmentEventService {
 
         var duplicate = repository.findDuplicateShipmentEvent(
                 shipmentId, eventType, eventTime, location, description, command.visibleToUser(),
-                SOURCE);
+                source);
         if (duplicate.isPresent()) {
             return new ShipmentEventResult(duplicate.get(), true);
         }
@@ -77,13 +86,13 @@ public class ShipmentEventService {
 
         ShipmentEvent event = new ShipmentEvent(
                 idGenerator.nextId(), shipmentId, eventType, eventTime, location, description,
-                command.visibleToUser(), SOURCE);
+                command.visibleToUser(), source);
         try {
             repository.insertShipmentEvent(event);
         } catch (DuplicateKeyException exception) {
             return repository.findDuplicateShipmentEvent(
                             shipmentId, eventType, eventTime, location, description,
-                            command.visibleToUser(), SOURCE)
+                            command.visibleToUser(), source)
                     .map(existing -> new ShipmentEventResult(existing, true))
                     .orElseThrow(() -> exception);
         }

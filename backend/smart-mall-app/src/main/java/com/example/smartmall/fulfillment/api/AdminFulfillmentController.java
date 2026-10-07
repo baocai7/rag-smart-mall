@@ -108,4 +108,26 @@ public class AdminFulfillmentController {
                         + response.shipmentId() + "/events/" + response.eventId()))
                 .body(ApiResponse.ok(response));
     }
+
+    @PostMapping("/shipments/{shipmentId}/mock-events")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN') and hasAuthority('fulfillment:manage')")
+    public ResponseEntity<ApiResponse<ShipmentEventResponse>> appendMockEvent(
+            @PathVariable String shipmentId,
+            @Valid @RequestBody AppendShipmentEventRequest request) {
+        var result = eventService.appendFromMockLogistics(new AppendShipmentEventCommand(
+                shipmentId,
+                request.eventType(),
+                request.eventTime(),
+                request.location(),
+                request.description(),
+                request.visibleToUser()));
+        var response = ShipmentEventResponse.from(result);
+        if (result.replayed()) {
+            return ResponseEntity.ok(ApiResponse.ok(response));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .location(URI.create(ApiPaths.BASE + "/admin/fulfillment/shipments/"
+                        + response.shipmentId() + "/mock-events/" + response.eventId()))
+                .body(ApiResponse.ok(response));
+    }
 }

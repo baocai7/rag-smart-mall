@@ -1345,6 +1345,14 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 本切片不修改 Flyway 迁移，也不推进发货单或订单状态；状态推进由发货事务和后续物流
 Mock 切片负责。
 
+### 5.34.2 演示用 Mock 物流事件
+
+`POST /api/v1/admin/fulfillment/shipments/{shipmentId}/mock-events` 仅用于开发/验收演示，
+要求 `PLATFORM_ADMIN` 角色和 `fulfillment:manage` 权限。请求体与 5.34.1 相同，服务端将
+`source` 固定为 `MOCK_LOGISTICS`，仍执行发货单仓库范围、事件 Schema、时间顺序和自然键
+去重校验。普通履约人员、消费者和任意外部 URL 均不能调用该路径；该路径不代表真实物流
+供应商接入，也不推进发货单或订单状态。
+
 ### 5.35 本人订单模拟支付
 
 `POST /api/v1/payments/mock-pay` 需要 Bearer JWT、`CUSTOMER` 角色、

@@ -152,6 +152,10 @@ public class SecurityConfiguration {
                                 HttpMethod.POST,
                                 "/api/v1/admin/fulfillment/shipments/*/events")
                                 .authenticated()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/admin/fulfillment/shipments/*/mock-events")
+                                .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/categories/*/attributes")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/categories/*/attributes")
