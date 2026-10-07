@@ -1318,6 +1318,33 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 备注和不可见事件不直接暴露。该字段只在当前用户通过 `order:read-own` 的 owner 校验后返回；
 客服或后台查询使用各自的脱敏管理端契约，不能通过本接口读取他人订单。
 
+### 5.34.1 后台追加物流事件
+
+`POST /api/v1/admin/fulfillment/shipments/{shipmentId}/events` 需要后台 Bearer JWT、
+`fulfillment:manage` 和 `order:read-authorized` 权限，并且当前账号必须被授权访问该
+发货单所属仓库。发货单必须已经领取（状态不能为 `CREATED`）。请求体如下：
+
+```json
+{
+  "eventType": "TRANSIT",
+  "eventTime": "2026-10-07T04:00:00Z",
+  "location": "深圳转运中心",
+  "description": "已到达转运中心",
+  "visibleToUser": true
+}
+```
+
+`eventType` 只接受 `PICKED`、`SHIPPED`、`TRANSIT`、`DELIVERED`、`EXCEPTION`；
+`eventTime` 不得早于该发货单最新事件，服务端按 `event_time DESC, id DESC` 保持稳定顺序。
+`visibleToUser=false` 用于后台内部备注，消费者订单详情不会返回该事件。后台写入的
+`source` 固定为 `MALL`，客户端不能伪造物流来源。
+
+首次追加返回 `201 Created`，同一发货单、事件类型、时间、位置、描述、可见性组成的
+自然键重复提交返回 `200 OK` 且 `data.replayed=true`，不会产生第二条事件。越权返回
+`403 / ERR-003`，时间倒退或未领取发货单返回 `422 / ERR-007`。事件表继续只追加，
+本切片不修改 Flyway 迁移，也不推进发货单或订单状态；状态推进由发货事务和后续物流
+Mock 切片负责。
+
 ### 5.35 本人订单模拟支付
 
 `POST /api/v1/payments/mock-pay` 需要 Bearer JWT、`CUSTOMER` 角色、

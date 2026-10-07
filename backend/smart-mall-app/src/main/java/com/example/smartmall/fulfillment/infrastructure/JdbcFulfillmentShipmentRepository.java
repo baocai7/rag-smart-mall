@@ -140,10 +140,48 @@ public class JdbcFulfillmentShipmentRepository implements FulfillmentShipmentRep
         requireSingleRow(jdbcTemplate.update("""
                 INSERT INTO mall_shipment_event
                   (id, shipment_id, event_type, event_time, description,
-                   visible_to_user, source)
-                VALUES (?, ?, 'SHIPPED', ?, ?, 1, 'MALL')
-                """, event.id(), event.shipmentId(), Timestamp.from(event.eventTime()),
-                event.description()), "shipment event");
+                   location, visible_to_user, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, event.id(), event.shipmentId(), event.eventType(),
+                Timestamp.from(event.eventTime()), event.description(), event.location(),
+                event.visibleToUser(), event.source()), "shipment event");
+    }
+
+    @Override
+    public Optional<ShipmentEvent> findDuplicateShipmentEvent(
+            long shipmentId,
+            String eventType,
+            Instant eventTime,
+            String location,
+            String description,
+            boolean visibleToUser,
+            String source) {
+        List<ShipmentEvent> rows = jdbcTemplate.query("""
+                SELECT id, shipment_id, event_type, event_time, location, description,
+                       visible_to_user, source
+                FROM mall_shipment_event
+                WHERE shipment_id = ? AND event_type = ? AND event_time = ?
+                  AND description = ? AND visible_to_user = ? AND source = ?
+                  AND (location = ? OR (location IS NULL AND ? IS NULL))
+                ORDER BY id
+                LIMIT 1
+                """, (resultSet, rowNumber) -> shipmentEvent(resultSet), shipmentId,
+                eventType, Timestamp.from(eventTime), description, visibleToUser, source,
+                location, location);
+        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
+    }
+
+    @Override
+    public Optional<ShipmentEvent> findLatestShipmentEvent(long shipmentId) {
+        List<ShipmentEvent> rows = jdbcTemplate.query("""
+                SELECT id, shipment_id, event_type, event_time, location, description,
+                       visible_to_user, source
+                FROM mall_shipment_event
+                WHERE shipment_id = ?
+                ORDER BY event_time DESC, id DESC
+                LIMIT 1
+                """, (resultSet, rowNumber) -> shipmentEvent(resultSet), shipmentId);
+        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
     }
 
     @Override
@@ -167,5 +205,18 @@ public class JdbcFulfillmentShipmentRepository implements FulfillmentShipmentRep
                     "Expected one row while writing " + operation + ", affected="
                             + affectedRows);
         }
+    }
+
+    private static ShipmentEvent shipmentEvent(
+            java.sql.ResultSet resultSet) throws java.sql.SQLException {
+        return new ShipmentEvent(
+                resultSet.getLong("id"),
+                resultSet.getLong("shipment_id"),
+                resultSet.getString("event_type"),
+                resultSet.getTimestamp("event_time").toInstant(),
+                resultSet.getString("location"),
+                resultSet.getString("description"),
+                resultSet.getBoolean("visible_to_user"),
+                resultSet.getString("source"));
     }
 }

@@ -30,6 +30,17 @@ public interface FulfillmentShipmentRepository {
 
     void insertShipmentEvent(ShipmentEvent event);
 
+    Optional<ShipmentEvent> findDuplicateShipmentEvent(
+            long shipmentId,
+            String eventType,
+            Instant eventTime,
+            String location,
+            String description,
+            boolean visibleToUser,
+            String source);
+
+    Optional<ShipmentEvent> findLatestShipmentEvent(long shipmentId);
+
     boolean hasOutstandingReservations(long orderId);
 
     record ShipmentReference(long id, long orderId, long warehouseId) {
@@ -72,7 +83,11 @@ public interface FulfillmentShipmentRepository {
     record ShipmentEvent(
             long id,
             long shipmentId,
+            String eventType,
             Instant eventTime,
-            String description) {
+            String location,
+            String description,
+            boolean visibleToUser,
+            String source) {
     }
 }

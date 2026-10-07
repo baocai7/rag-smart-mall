@@ -5,6 +5,8 @@ import com.example.smartmall.fulfillment.application.FulfillmentClaimService;
 import com.example.smartmall.fulfillment.application.FulfillmentShipmentService;
 import com.example.smartmall.fulfillment.application.FulfillmentQueueService;
 import com.example.smartmall.fulfillment.application.ShipFulfillmentCommand;
+import com.example.smartmall.fulfillment.application.AppendShipmentEventCommand;
+import com.example.smartmall.fulfillment.application.ShipmentEventService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import jakarta.validation.Valid;
@@ -27,14 +29,17 @@ public class AdminFulfillmentController {
     private final FulfillmentQueueService queueService;
     private final FulfillmentClaimService claimService;
     private final FulfillmentShipmentService shipmentService;
+    private final ShipmentEventService eventService;
 
     public AdminFulfillmentController(
             FulfillmentQueueService queueService,
             FulfillmentClaimService claimService,
-            FulfillmentShipmentService shipmentService) {
+            FulfillmentShipmentService shipmentService,
+            ShipmentEventService eventService) {
         this.queueService = queueService;
         this.claimService = claimService;
         this.shipmentService = shipmentService;
+        this.eventService = eventService;
     }
 
     @GetMapping("/orders")
@@ -79,5 +84,28 @@ public class AdminFulfillmentController {
                         request.carrierName(),
                         request.trackingNo(),
                         request.version())))));
+    }
+
+    @PostMapping("/shipments/{shipmentId}/events")
+    @PreAuthorize("hasAuthority('fulfillment:manage') and "
+            + "hasAuthority('order:read-authorized')")
+    public ResponseEntity<ApiResponse<ShipmentEventResponse>> appendEvent(
+            @PathVariable String shipmentId,
+            @Valid @RequestBody AppendShipmentEventRequest request) {
+        var result = eventService.append(new AppendShipmentEventCommand(
+                shipmentId,
+                request.eventType(),
+                request.eventTime(),
+                request.location(),
+                request.description(),
+                request.visibleToUser()));
+        var response = ShipmentEventResponse.from(result);
+        if (result.replayed()) {
+            return ResponseEntity.ok(ApiResponse.ok(response));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .location(URI.create(ApiPaths.BASE + "/admin/fulfillment/shipments/"
+                        + response.shipmentId() + "/events/" + response.eventId()))
+                .body(ApiResponse.ok(response));
     }
 }

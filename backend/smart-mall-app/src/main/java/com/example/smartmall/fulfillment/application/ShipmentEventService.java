@@ -1,0 +1,147 @@
+package com.example.smartmall.fulfillment.application;
+
+import com.example.smartmall.fulfillment.domain.FulfillmentClaimRepository;
+import com.example.smartmall.fulfillment.domain.FulfillmentIdGenerator;
+import com.example.smartmall.fulfillment.domain.FulfillmentShipmentRepository;
+import com.example.smartmall.fulfillment.domain.FulfillmentShipmentRepository.ShipmentEvent;
+import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
+import java.time.Instant;
+import java.util.Locale;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ShipmentEventService {
+
+    private static final String SOURCE = "MALL";
+    private final FulfillmentShipmentRepository repository;
+    private final FulfillmentClaimRepository accessRepository;
+    private final FulfillmentIdGenerator idGenerator;
+    private final CurrentPrincipalProvider principalProvider;
+
+    public ShipmentEventService(
+            FulfillmentShipmentRepository repository,
+            FulfillmentClaimRepository accessRepository,
+            FulfillmentIdGenerator idGenerator,
+            CurrentPrincipalProvider principalProvider) {
+        this.repository = repository;
+        this.accessRepository = accessRepository;
+        this.idGenerator = idGenerator;
+        this.principalProvider = principalProvider;
+    }
+
+    @Transactional
+    public ShipmentEventResult append(AppendShipmentEventCommand command) {
+        long shipmentId = positiveId(command.shipmentId(), "shipmentId");
+        String eventType = normalizedEventType(command.eventType());
+        Instant eventTime = requireEventTime(command.eventTime());
+        String location = normalizeOptional(command.location(), "location", 255);
+        String description = requireText(command.description(), "description", 500);
+        CurrentPrincipal principal = principalProvider.current().orElseThrow(() ->
+                new IllegalStateException("Authenticated principal is unavailable"));
+
+        var reference = repository.findShipment(shipmentId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found."));
+        WarehouseAccessScope scope = new WarehouseAccessScope(
+                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
+        if (!accessRepository.canAccessWarehouse(scope, reference.warehouseId())) {
+            throw new ApiException(
+                    ErrorCode.ACCESS_DENIED,
+                    "Shipment warehouse is outside the current account scope.");
+        }
+
+        var locked = repository.lockShipment(shipmentId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found."));
+        if ("CREATED".equals(locked.status())) {
+            throw businessRule("Shipment must be claimed before adding logistics events.");
+        }
+
+        var duplicate = repository.findDuplicateShipmentEvent(
+                shipmentId, eventType, eventTime, location, description, command.visibleToUser(),
+                SOURCE);
+        if (duplicate.isPresent()) {
+            return new ShipmentEventResult(duplicate.get(), true);
+        }
+        repository.findLatestShipmentEvent(shipmentId).ifPresent(latest -> {
+            if (eventTime.isBefore(latest.eventTime())) {
+                throw businessRule("eventTime must not be earlier than the latest shipment event.");
+            }
+        });
+
+        ShipmentEvent event = new ShipmentEvent(
+                idGenerator.nextId(), shipmentId, eventType, eventTime, location, description,
+                command.visibleToUser(), SOURCE);
+        try {
+            repository.insertShipmentEvent(event);
+        } catch (DuplicateKeyException exception) {
+            return repository.findDuplicateShipmentEvent(
+                            shipmentId, eventType, eventTime, location, description,
+                            command.visibleToUser(), SOURCE)
+                    .map(existing -> new ShipmentEventResult(existing, true))
+                    .orElseThrow(() -> exception);
+        }
+        return new ShipmentEventResult(event, false);
+    }
+
+    private static String normalizedEventType(String value) {
+        if (value == null || value.isBlank()) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "eventType is required.");
+        }
+        String normalized = value.trim().toUpperCase(Locale.ROOT);
+        if (!normalized.matches("PICKED|SHIPPED|TRANSIT|DELIVERED|EXCEPTION")) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "eventType is not supported.");
+        }
+        return normalized;
+    }
+
+    private static Instant requireEventTime(Instant value) {
+        if (value == null) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "eventTime is required.");
+        }
+        return value;
+    }
+
+    private static String normalizeOptional(String value, String field, int maximum) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return requireText(value, field, maximum);
+    }
+
+    private static String requireText(String value, String field, int maximum) {
+        if (value == null || value.isBlank()) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, field + " is required.");
+        }
+        String normalized = value.trim();
+        if (normalized.length() > maximum) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    field + " must contain at most " + maximum + " characters.");
+        }
+        return normalized;
+    }
+
+    private static long positiveId(String value, String field) {
+        try {
+            long id = Long.parseLong(value.trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+            return id;
+        } catch (RuntimeException exception) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    field + " must be a positive integer.");
+        }
+    }
+
+    private static ApiException businessRule(String message) {
+        return new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION, message);
+    }
+}

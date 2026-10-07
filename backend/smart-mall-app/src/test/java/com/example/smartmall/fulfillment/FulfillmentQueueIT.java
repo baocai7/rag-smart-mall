@@ -454,6 +454,79 @@ class FulfillmentQueueIT {
     }
 
     @Test
+    void appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-EVENTS", 0)))
+                .andExpect(status().isOk());
+
+        Instant shippedAt = latestEventTime(shipmentId);
+        String transitBody = eventBody(
+                "TRANSIT", shippedAt.plusSeconds(60), "深圳转运中心", "已到达转运中心", true);
+        mockMvc.perform(post(eventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(transitBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.eventType").value("TRANSIT"))
+                .andExpect(jsonPath("$.data.source").value("MALL"))
+                .andExpect(jsonPath("$.data.replayed").value(false));
+
+        mockMvc.perform(post(eventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(transitBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.replayed").value(true));
+
+        Instant transitAt = latestEventTime(shipmentId);
+        mockMvc.perform(post(eventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventBody(
+                                "EXCEPTION", transitAt.plusSeconds(60), null,
+                                "内部物流备注", false)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/orders/{orderId}", ORDER_ONE_ID)
+                        .with(customer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.shipment.events.length()").value(2))
+                .andExpect(jsonPath("$.data.shipment.events[0].status").value("TRANSIT"));
+
+        mockMvc.perform(post(eventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventBody(
+                                "PICKED", transitAt.minusSeconds(1), null,
+                                "过期事件", true)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_shipment_event
+                WHERE shipment_id = ? AND event_type = 'TRANSIT'
+                """, Integer.class, shipmentId)).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsShipmentEventOutsideWarehouseScope() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_TWO_ID, platformAdministrator());
+
+        mockMvc.perform(post(eventUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventBody(
+                                "PICKED", Instant.now(), null, "已拣货", true)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    @Test
     void rejectsDuplicateShippingWithoutDoubleDeduction() throws Exception {
         long shipmentId = claim(
                 ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
@@ -565,6 +638,30 @@ class FulfillmentQueueIT {
 
     private String shipUrl(long shipmentId) {
         return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/ship";
+    }
+
+    private String eventUrl(long shipmentId) {
+        return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/events";
+    }
+
+    private String eventBody(
+            String eventType,
+            Instant eventTime,
+            String location,
+            String description,
+            boolean visibleToUser) throws Exception {
+        return objectMapper.writeValueAsString(Map.of(
+                "eventType", eventType,
+                "eventTime", eventTime.toString(),
+                "location", location == null ? "" : location,
+                "description", description,
+                "visibleToUser", visibleToUser));
+    }
+
+    private Instant latestEventTime(long shipmentId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT MAX(event_time) FROM mall_shipment_event WHERE shipment_id = ?",
+                Timestamp.class, shipmentId).toInstant();
     }
 
     private String shippingBody(String trackingNo, int version) throws Exception {

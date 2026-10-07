@@ -132,8 +132,12 @@ public class FulfillmentShipmentService {
             repository.insertShipmentEvent(new ShipmentEvent(
                     idGenerator.nextId(),
                     shipment.id(),
+                    "SHIPPED",
                     shippedAt,
-                    "Shipment handed to " + carrierName));
+                    null,
+                    "Shipment handed to " + carrierName,
+                    true,
+                    "MALL"));
 
             OrderActionResult order = lockedOrder;
             if (!repository.hasOutstandingReservations(shipment.orderId())) {
