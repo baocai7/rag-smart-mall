@@ -1644,6 +1644,79 @@ POST /api/v1/admin/fulfillment/orders/{orderId}/warehouses/{warehouseId}/claim
 - 领取成功后该仓库组从 5.40 的未领取队列移除；本切片复用 V1 已存在的 shipment 与状态
   流水表，不新增或修改 Flyway 迁移。
 
+### 5.42 后台发货
+
+```text
+POST /api/v1/admin/fulfillment/shipments/{shipmentId}/ship
+```
+
+接口需要 Bearer JWT，同时具备 `fulfillment:manage` 和 `order:read-authorized`。普通履约人员
+只能发出 `sys_user_warehouse` 当前授权且启用仓库的发货单，平台管理员可操作任意启用仓库。
+发货必须基于 5.41 已创建的 `PICKING` 发货单，客户端不能提交商品或数量。
+
+请求体：
+
+```json
+{
+  "carrierCode": "SF",
+  "carrierName": "顺丰速运",
+  "trackingNo": "TRACK-001",
+  "version": 0
+}
+```
+
+成功返回 `200 OK`：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "shipmentId": "9829200000000050",
+    "shipmentStatus": "SHIPPED",
+    "shipmentVersion": 1,
+    "orderId": "9829100000000030",
+    "orderStatus": "PICKING",
+    "orderVersion": 3,
+    "warehouseId": "9829100000000020",
+    "carrierCode": "SF",
+    "carrierName": "顺丰速运",
+    "trackingNo": "TRACK-001",
+    "shippedAt": "2026-10-02T13:00:00Z",
+    "inventoryChanges": [
+      {
+        "skuId": "9829100000000012",
+        "quantity": 2,
+        "beforeOnHand": 10,
+        "afterOnHand": 8,
+        "beforeReserved": 3,
+        "afterReserved": 1,
+        "version": 1
+      }
+    ]
+  }
+}
+```
+
+事务约束：
+
+- `shipmentId` 必须为正整数；`version` 必须为 `0..2147483646`，并与当前发货单版本一致；
+- `carrierCode` 和 `trackingNo` 只接受字母、数字、下划线与连字符，最长分别为 32、64；
+  `carrierName` 去除首尾空白后必填且最长 64；承运商编码统一保存为大写；
+- 事务按“订单 → 发货单 → 按 SKU 排序的库存”顺序加锁，降低同订单和多 SKU 并发死锁风险；
+- 每个发货明细必须同时具备足够的现存量与预占量；服务端原子扣减 `on_hand_qty` 和
+  `reserved_qty`，库存版本加一，并追加 `SHIP_DEDUCT` 流水；
+- 服务端按发货单明细增加 `mall_order_item.shipped_qty`，任何明细超过订购数量时整个事务
+  回滚；
+- 发货单原子进入 `SHIPPED`，保存承运商、唯一运单号和发货时间，并追加一条用户可见的
+  `mall_shipment_event(event_type=SHIPPED, source=MALL)`；
+- 跨仓订单发出部分仓库时保持 `PICKING`；仅当该订单所有仓库和 SKU 的库存流水预占净额均
+  不再大于 0 时，才原子执行全局 `PICKING → SHIPPED`、订单版本加一并追加 STAFF 状态流水；
+- 重复发货、旧版本、并发失败或运单号冲突返回 `409 / ERR-006`，不能重复扣减库存；库存不足、
+  发货单无明细或已发数量越界返回 `422 / ERR-007`；越权仓库返回 `403 / ERR-003`；
+- 库存、订单明细、发货单、物流事件和订单状态变更处于同一 MySQL 事务，任一步失败全部回滚；
+  本切片复用 V1-V8 既有表和约束，不新增或修改已发布 Flyway 迁移。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

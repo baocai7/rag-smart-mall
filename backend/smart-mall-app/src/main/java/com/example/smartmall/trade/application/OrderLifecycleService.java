@@ -145,6 +145,50 @@ public class OrderLifecycleService {
     }
 
     @Transactional
+    public OrderActionResult lockForShippingByStaff(long orderId) {
+        LockedOrder order = repository.lockOrder(orderId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Order was not found."));
+        if (orderStatus(order.status()) != OrderStatus.PICKING) {
+            throw conflict("Only PICKING orders can be shipped.");
+        }
+        return result(order, false);
+    }
+
+    @Transactional
+    public OrderActionResult markShippedByStaff(
+            long actorUserId, long orderId, int expectedVersion) {
+        LockedOrder order = repository.lockOrder(orderId)
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Order was not found."));
+        OrderStatus current = orderStatus(order.status());
+        if (current != OrderStatus.PICKING || order.version() != expectedVersion
+                || !OrderStateMachine.canTransition(current, OrderStatus.SHIPPED)) {
+            throw conflict("Order state changed before shipment completed.");
+        }
+        String traceId = currentTraceId();
+        if (!repository.shipOrder(order.id(), expectedVersion)) {
+            throw conflict("Order state changed before shipment completed.");
+        }
+        repository.insertStatusTransition(new StatusTransition(
+                idGenerator.nextId(),
+                order.id(),
+                current.name(),
+                OrderStatus.SHIPPED.name(),
+                actorUserId,
+                "STAFF",
+                "All fulfillment groups shipped",
+                traceId));
+        return new OrderActionResult(
+                order.id(),
+                OrderStatus.SHIPPED.name(),
+                expectedVersion + 1,
+                order.cancelReason(),
+                order.completedAt(),
+                false);
+    }
+
+    @Transactional
     public boolean expirePending(long orderId, Instant cutoff) {
         LockedOrder order = repository.lockOrder(orderId).orElse(null);
         if (order == null

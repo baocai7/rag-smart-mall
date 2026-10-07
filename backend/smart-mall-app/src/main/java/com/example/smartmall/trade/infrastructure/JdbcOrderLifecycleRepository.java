@@ -135,6 +135,15 @@ public class JdbcOrderLifecycleRepository implements OrderLifecycleRepository {
     }
 
     @Override
+    public boolean shipOrder(long orderId, int expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE mall_order
+                SET status = 'SHIPPED', version = version + 1
+                WHERE id = ? AND status = 'PICKING' AND version = ?
+                """, orderId, expectedVersion) == 1;
+    }
+
+    @Override
     public void insertStatusTransition(StatusTransition transition) {
         requireSingleRow(jdbcTemplate.update("""
                 INSERT INTO mall_order_status_log

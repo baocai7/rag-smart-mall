@@ -10,11 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.smartmall.auth.application.UserAddressService;
 import com.example.smartmall.test.JwtTestKeys;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -26,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -50,6 +53,8 @@ class FulfillmentQueueIT {
     private static final long SKU_TWO_ID = 9_829_100_000_000_013L;
     private static final long WAREHOUSE_ONE_ID = 9_829_100_000_000_020L;
     private static final long WAREHOUSE_TWO_ID = 9_829_100_000_000_021L;
+    private static final long INVENTORY_ONE_ID = 9_829_100_000_000_022L;
+    private static final long INVENTORY_TWO_ID = 9_829_100_000_000_023L;
     private static final long ORDER_ONE_ID = 9_829_100_000_000_030L;
     private static final long ORDER_TWO_ID = 9_829_100_000_000_031L;
     private static final long ORDER_THREE_ID = 9_829_100_000_000_032L;
@@ -90,6 +95,9 @@ class FulfillmentQueueIT {
     @Autowired
     private UserAddressService userAddressService;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @BeforeEach
     void resetState() {
         deleteFixtures();
@@ -114,6 +122,24 @@ class FulfillmentQueueIT {
                         .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))
                                 .authorities(new SimpleGrantedAuthority("fulfillment:manage"))))
                 .andExpect(status().isForbidden());
+
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, platformAdministrator());
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-UNAUTHENTICATED", 0)))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(jwt().jwt(token -> token.subject(Long.toString(VIEWER_ID)))
+                                .authorities(new SimpleGrantedAuthority("fulfillment:manage")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-MISSING-PERMISSION", 0)))
+                .andExpect(status().isForbidden());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_shipment WHERE id = ?", String.class, shipmentId))
+                .isEqualTo("PICKING");
     }
 
     @Test
@@ -347,6 +373,151 @@ class FulfillmentQueueIT {
                 """, Integer.class, ORDER_ONE_ID)).isEqualTo(1);
     }
 
+    @Test
+    void shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup() throws Exception {
+        long firstShipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, platformAdministrator());
+        mockMvc.perform(post(shipUrl(firstShipmentId))
+                        .with(platformAdministrator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-FQ-A", 0)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.shipmentStatus").value("SHIPPED"))
+                .andExpect(jsonPath("$.data.shipmentVersion").value(1))
+                .andExpect(jsonPath("$.data.orderStatus").value("PICKING"))
+                .andExpect(jsonPath("$.data.inventoryChanges[0].beforeOnHand").value(10))
+                .andExpect(jsonPath("$.data.inventoryChanges[0].afterOnHand").value(8))
+                .andExpect(jsonPath("$.data.inventoryChanges[0].beforeReserved").value(3))
+                .andExpect(jsonPath("$.data.inventoryChanges[0].afterReserved").value(1));
+
+        long secondShipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_TWO_ID, platformAdministrator());
+        mockMvc.perform(post(shipUrl(secondShipmentId))
+                        .with(platformAdministrator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-FQ-B", 0)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.orderStatus").value("SHIPPED"))
+                .andExpect(jsonPath("$.data.orderVersion").value(4));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_ONE_ID))
+                .isEqualTo("SHIPPED");
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_order_status_log
+                WHERE order_id = ? AND from_status = 'PICKING' AND to_status = 'SHIPPED'
+                  AND actor_type = 'STAFF' AND accepted = 1
+                """, Integer.class, ORDER_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_shipment_event e
+                JOIN mall_shipment s ON s.id = e.shipment_id
+                WHERE s.order_id = ? AND e.event_type = 'SHIPPED'
+                """, Integer.class, ORDER_ONE_ID)).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_inventory_log
+                WHERE order_id = ? AND biz_type = 'SHIP_DEDUCT'
+                """, Integer.class, ORDER_ONE_ID)).isEqualTo(2);
+    }
+
+    @Test
+    void rejectsShippingOutsideWarehouseScope() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_TWO_ID, platformAdministrator());
+
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-FORBIDDEN", 0)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ERR-003"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_shipment WHERE id = ?", String.class, shipmentId))
+                .isEqualTo("PICKING");
+    }
+
+    @Test
+    void rejectsDuplicateShippingWithoutDoubleDeduction() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-ONCE", 0)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("TRACK-TWICE", 1)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_inventory_log
+                WHERE order_id = ? AND warehouse_id = ? AND biz_type = 'SHIP_DEDUCT'
+                """, Integer.class, ORDER_ONE_ID, WAREHOUSE_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT on_hand_qty FROM mall_inventory WHERE id = ?",
+                Integer.class, INVENTORY_ONE_ID)).isEqualTo(8);
+    }
+
+    @Test
+    void validatesShippingRequestBeforeChangingFacts() throws Exception {
+        long shipmentId = claim(
+                ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
+
+        mockMvc.perform(post(shipUrl(shipmentId))
+                        .with(fulfillmentOperator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("bad tracking", 0)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ERR-001"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_shipment WHERE id = ?", String.class, shipmentId))
+                .isEqualTo("PICKING");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT on_hand_qty FROM mall_inventory WHERE id = ?",
+                Integer.class, INVENTORY_ONE_ID)).isEqualTo(10);
+    }
+
+    @Test
+    void concurrentShippingHasExactlyOneWinner() throws Exception {
+        long shipmentId = claim(
+                ORDER_TWO_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Callable<Integer> ship = () -> {
+                ready.countDown();
+                start.await();
+                return mockMvc.perform(post(shipUrl(shipmentId))
+                                .with(fulfillmentOperator())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(shippingBody(
+                                        "TRACK-CONCURRENT-" + Thread.currentThread().threadId(),
+                                        0)))
+                        .andReturn().getResponse().getStatus();
+            };
+            Future<Integer> first = executor.submit(ship);
+            Future<Integer> second = executor.submit(ship);
+            ready.await();
+            start.countDown();
+
+            assertThat(List.of(first.get(), second.get()))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM mall_inventory_log
+                WHERE order_id = ? AND warehouse_id = ? AND biz_type = 'SHIP_DEDUCT'
+                """, Integer.class, ORDER_TWO_ID, WAREHOUSE_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_TWO_ID))
+                .isEqualTo("SHIPPED");
+    }
+
     private org.springframework.security.test.web.servlet.request
             .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor fulfillmentOperator() {
         return jwt()
@@ -362,6 +533,31 @@ class FulfillmentQueueIT {
                 + "/warehouses/" + warehouseId + "/claim";
     }
 
+    private long claim(
+            long orderId,
+            long warehouseId,
+            org.springframework.security.test.web.servlet.request
+                    .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor principal)
+            throws Exception {
+        String response = mockMvc.perform(post(claimUrl(orderId, warehouseId)).with(principal))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return Long.parseLong(objectMapper.readTree(response)
+                .path("data").path("shipmentId").asText());
+    }
+
+    private String shipUrl(long shipmentId) {
+        return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/ship";
+    }
+
+    private String shippingBody(String trackingNo, int version) throws Exception {
+        return objectMapper.writeValueAsString(Map.of(
+                "carrierCode", "SF",
+                "carrierName", "顺丰速运",
+                "trackingNo", trackingNo,
+                "version", version));
+    }
+
     private org.springframework.security.test.web.servlet.request
             .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor platformAdministrator() {
         return jwt()
@@ -375,6 +571,7 @@ class FulfillmentQueueIT {
     private void insertFixtures() {
         insertUsersAndCatalog();
         insertWarehouses();
+        insertInventories();
         insertOrder(
                 ORDER_ONE_ID, "FQ-ORDER-1", "PAID", "2026-10-02T10:00:00Z", 100);
         insertOrder(
@@ -438,6 +635,17 @@ class FulfillmentQueueIT {
                 INSERT INTO sys_user_warehouse (user_id, warehouse_id, assigned_by)
                 VALUES (?, ?, ?)
                 """, OPERATOR_ID, WAREHOUSE_ONE_ID, ADMIN_ID);
+    }
+
+    private void insertInventories() {
+        jdbcTemplate.update("""
+                INSERT INTO mall_inventory
+                  (id, warehouse_id, sku_id, on_hand_qty, reserved_qty, version)
+                VALUES
+                  (?, ?, ?, 10, 3, 0),
+                  (?, ?, ?, 10, 2, 0)
+                """, INVENTORY_ONE_ID, WAREHOUSE_ONE_ID, SKU_ONE_ID,
+                INVENTORY_TWO_ID, WAREHOUSE_TWO_ID, SKU_TWO_ID);
     }
 
     private void insertOrder(
@@ -517,6 +725,11 @@ class FulfillmentQueueIT {
 
     private void deleteFixtures() {
         jdbcTemplate.update("""
+                DELETE e FROM mall_shipment_event e
+                JOIN mall_shipment s ON s.id = e.shipment_id
+                WHERE s.order_id IN (?, ?, ?)
+                """, ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
+        jdbcTemplate.update("""
                 DELETE si FROM mall_shipment_item si
                 JOIN mall_shipment s ON s.id = si.shipment_id
                 WHERE s.order_id IN (?, ?, ?)
@@ -534,6 +747,8 @@ class FulfillmentQueueIT {
         jdbcTemplate.update("DELETE FROM mall_order WHERE id IN (?, ?, ?)",
                 ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
         jdbcTemplate.update("DELETE FROM sys_user_warehouse WHERE user_id = ?", OPERATOR_ID);
+        jdbcTemplate.update("DELETE FROM mall_inventory WHERE id IN (?, ?)",
+                INVENTORY_ONE_ID, INVENTORY_TWO_ID);
         jdbcTemplate.update("DELETE FROM mall_warehouse WHERE id IN (?, ?)",
                 WAREHOUSE_ONE_ID, WAREHOUSE_TWO_ID);
         jdbcTemplate.update("DELETE FROM mall_sku WHERE id IN (?, ?)", SKU_ONE_ID, SKU_TWO_ID);
