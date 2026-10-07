@@ -400,6 +400,23 @@ class FulfillmentQueueIT {
                 .andExpect(jsonPath("$.data.orderStatus").value("SHIPPED"))
                 .andExpect(jsonPath("$.data.orderVersion").value(4));
 
+        jdbcTemplate.update("""
+                INSERT INTO mall_shipment_event (
+                    id, shipment_id, event_type, event_time, location,
+                    description, visible_to_user, source
+                ) VALUES (?, ?, 'TRANSIT', ?, NULL, 'internal routing note', 0, 'MALL')
+                """, 9_829_100_000_000_090L, secondShipmentId,
+                Timestamp.from(Instant.now().plusSeconds(60)));
+
+        mockMvc.perform(get("/api/v1/orders/{orderId}", ORDER_ONE_ID)
+                        .with(customer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.shipment.company").value("顺丰速运"))
+                .andExpect(jsonPath("$.data.shipment.trackingNo").value("TRACK-FQ-B"))
+                .andExpect(jsonPath("$.data.shipment.events.length()").value(1))
+                .andExpect(jsonPath("$.data.shipment.events[0].status").value("SHIPPED"))
+                .andExpect(jsonPath("$.data.shipment.events[0].actor").value("MALL"));
+
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_ONE_ID))
                 .isEqualTo("SHIPPED");
@@ -566,6 +583,15 @@ class FulfillmentQueueIT {
                         new SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"),
                         new SimpleGrantedAuthority("fulfillment:manage"),
                         new SimpleGrantedAuthority("order:read-authorized"));
+    }
+
+    private org.springframework.security.test.web.servlet.request
+            .SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor customer() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(CUSTOMER_ID)))
+                .authorities(
+                        new SimpleGrantedAuthority("ROLE_CUSTOMER"),
+                        new SimpleGrantedAuthority("order:read-own"));
     }
 
     private void insertFixtures() {

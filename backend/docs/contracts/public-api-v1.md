@@ -1293,6 +1293,31 @@ previewToken；这样同键同请求重试即使预览已在首次成功后删�
 `PICKING → SHIPPED`、`SHIPPED → COMPLETED/AFTER_SALE`、
 `AFTER_SALE → COMPLETED/CANCELLED`；查询切片不执行状态变更。
 
+当订单存在已发货的非 `CREATED` 发货单时，详情额外返回消费者可见的 `shipment`；尚未发货
+或没有消费者可见物流事件时为 `null`。当前版本只返回订单最新的非 `CREATED` 发货单，事件按
+`event_time DESC, id DESC` 排序，并且只包含 `visible_to_user = 1` 的记录：
+
+```json
+{
+  "shipment": {
+    "company": "顺丰速运",
+    "trackingNo": "TRACK-FQ-B",
+    "events": [
+      {
+        "status": "SHIPPED",
+        "label": "Shipment handed to 顺丰速运",
+        "at": "2026-10-07T03:00:54.515Z",
+        "actor": "MALL"
+      }
+    ]
+  }
+}
+```
+
+`actor` 是公开来源标识（例如 `MALL`、`MOCK_LOGISTICS`、`MCP`），数据库内部的物流来源、
+备注和不可见事件不直接暴露。该字段只在当前用户通过 `order:read-own` 的 owner 校验后返回；
+客服或后台查询使用各自的脱敏管理端契约，不能通过本接口读取他人订单。
+
 ### 5.35 本人订单模拟支付
 
 `POST /api/v1/payments/mock-pay` 需要 Bearer JWT、`CUSTOMER` 角色、

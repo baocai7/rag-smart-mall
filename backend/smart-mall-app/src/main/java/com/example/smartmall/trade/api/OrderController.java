@@ -1,6 +1,7 @@
 package com.example.smartmall.trade.api;
 
 import com.example.smartmall.auth.application.UserAddressService;
+import com.example.smartmall.fulfillment.application.ShipmentTimelineService;
 import com.example.smartmall.shared.api.ApiHeaders;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
@@ -37,18 +38,21 @@ public class OrderController {
     private final OrderReadService orderReadService;
     private final UserAddressService userAddressService;
     private final CurrentPrincipalProvider currentPrincipalProvider;
+    private final ShipmentTimelineService shipmentTimelineService;
 
     public OrderController(
             OrderCreateService orderCreateService,
             OrderLifecycleService orderLifecycleService,
             OrderReadService orderReadService,
             UserAddressService userAddressService,
-            CurrentPrincipalProvider currentPrincipalProvider) {
+            CurrentPrincipalProvider currentPrincipalProvider,
+            ShipmentTimelineService shipmentTimelineService) {
         this.orderCreateService = orderCreateService;
         this.orderLifecycleService = orderLifecycleService;
         this.orderReadService = orderReadService;
         this.userAddressService = userAddressService;
         this.currentPrincipalProvider = currentPrincipalProvider;
+        this.shipmentTimelineService = shipmentTimelineService;
     }
 
     @PostMapping
@@ -75,7 +79,7 @@ public class OrderController {
                         ciphers.cityCode(),
                         ciphers.districtCode());
 
-        OrderResponse body = OrderResponse.from(result.order(), addressPlaintext);
+        OrderResponse body = OrderResponse.from(result.order(), addressPlaintext, null);
         ResponseEntity.BodyBuilder builder = result.replayed()
                 ? ResponseEntity.ok()
                 : ResponseEntity.status(HttpStatus.CREATED);
@@ -100,7 +104,10 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> detail(
             @PathVariable String orderId) {
         PlacedOrder order = orderReadService.getOwned(currentUserId(), parseOrderId(orderId));
-        return ResponseEntity.ok(ApiResponse.ok(OrderResponse.from(order, addressSnapshot(order))));
+        return ResponseEntity.ok(ApiResponse.ok(OrderResponse.from(
+                order,
+                addressSnapshot(order),
+                shipmentTimelineService.findLatestForOrder(order.id()))));
     }
 
     @PostMapping("/{orderId}/cancel")

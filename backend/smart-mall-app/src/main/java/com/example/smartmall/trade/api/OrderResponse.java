@@ -1,6 +1,7 @@
 package com.example.smartmall.trade.api;
 
 import com.example.smartmall.auth.application.UserAddressService.OwnedAddressPlaintext;
+import com.example.smartmall.fulfillment.application.ShipmentTimelineView;
 import com.example.smartmall.trade.domain.PlacedOrder;
 import java.util.List;
 
@@ -18,9 +19,13 @@ public record OrderResponse(
         AddressSnapshot addressSnapshot,
         List<Item> items,
         List<TimelineEvent> timeline,
+        Shipment shipment,
         String idempotencyKey) {
 
-    static OrderResponse from(PlacedOrder order, OwnedAddressPlaintext address) {
+    static OrderResponse from(
+            PlacedOrder order,
+            OwnedAddressPlaintext address,
+            ShipmentTimelineView shipmentTimeline) {
         return new OrderResponse(
                 Long.toUnsignedString(order.id()),
                 order.orderNo(),
@@ -38,9 +43,10 @@ public record OrderResponse(
                         address.province(),
                         address.city(),
                         address.district(),
-                        address.detail()),
+                address.detail()),
                 order.items().stream().map(Item::from).toList(),
                 order.timeline().stream().map(TimelineEvent::from).toList(),
+                Shipment.from(shipmentTimeline),
                 order.idempotencyKey());
     }
 
@@ -88,6 +94,28 @@ public record OrderResponse(
                     event.label(),
                     event.at().toString(),
                     event.actor());
+        }
+    }
+
+    public record Shipment(
+            String company,
+            String trackingNo,
+            List<TimelineEvent> events) {
+
+        private static Shipment from(ShipmentTimelineView view) {
+            if (view == null) {
+                return null;
+            }
+            return new Shipment(
+                    view.company(),
+                    view.trackingNo(),
+                    view.events().stream()
+                            .map(event -> new TimelineEvent(
+                                    event.status(),
+                                    event.label(),
+                                    event.at().toString(),
+                                    event.source()))
+                            .toList());
         }
     }
 }
