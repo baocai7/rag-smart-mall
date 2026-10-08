@@ -28,6 +28,8 @@ class AdminKnowledgeSourceIT {
 
     private static final long USER_ID = 99500001L;
     private static final long SOURCE_ID = 99500002L;
+    private static final long FILE_ID = 99500003L;
+    private static final long VERSION_ID = 99500004L;
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
@@ -63,6 +65,8 @@ class AdminKnowledgeSourceIT {
 
     @BeforeEach
     void insertFixture() {
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
         jdbcTemplate.update("DELETE FROM ai_knowledge_source WHERE id = ?", SOURCE_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", USER_ID);
         jdbcTemplate.update("""
@@ -75,6 +79,20 @@ class AdminKnowledgeSourceIT {
                      status, created_by, version)
                 VALUES (?, ?, NULL, 'MANUAL', ?, ?, 'ENABLED', ?, 0)
                 """, SOURCE_ID, "KNOWLEDGE-IT-SOURCE", "Test source", "Test source", USER_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_file_object
+                    (id, bucket, object_key, original_name, content_type, size_bytes,
+                     sha256, biz_type, status, created_by)
+                VALUES (?, 'smart-mall-test', ?, 'knowledge.pdf', 'application/pdf', 32,
+                        UNHEX(SHA2('knowledge-version-it', 256)), 'KNOWLEDGE', 'ACTIVE', ?)
+                """, FILE_ID, "knowledge/" + FILE_ID + ".pdf", USER_ID);
+        jdbcTemplate.update("""
+                INSERT INTO ai_knowledge_version
+                    (id, source_id, version_no, file_id, content_hash, status,
+                     parser_version, page_count, char_count, chunk_count)
+                VALUES (?, ?, 1, ?, UNHEX(SHA2('knowledge-version-content', 256)),
+                        'ACTIVE', 'parser-it-1', 3, 486, 2)
+                """, VERSION_ID, SOURCE_ID, FILE_ID);
     }
 
     @Test
@@ -99,5 +117,22 @@ class AdminKnowledgeSourceIT {
                         .param("status", "ACTIVE")
                         .with(jwt().authorities(new SimpleGrantedAuthority("knowledge:manage"))))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void versionListRequiresPermissionAndReturnsActiveVersionFacts() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/knowledge/versions").param("sourceId", Long.toString(SOURCE_ID)))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/admin/knowledge/versions")
+                        .param("sourceId", Long.toString(SOURCE_ID))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("knowledge:manage"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(VERSION_ID)))
+                .andExpect(jsonPath("$.data.items[0].status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.items[0].chunkCount").value(2))
+                .andExpect(jsonPath("$.data.items[0].contentHash").value(
+                        "bed99f96c4861586cf80e8cdc40486fef5c83302763b445d7b0b3dcf3857c64a"));
     }
 }
