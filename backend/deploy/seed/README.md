@@ -61,3 +61,42 @@ Fixed ranges:
 `CatalogDemoSeedIT` applies Flyway V1-V5 to a clean MySQL 8.0.36 container, executes this SQL twice,
 asserts stable counts and state coverage, and verifies that stored file sizes and SHA-256 values still
 match the repository assets.
+
+## Transaction and fulfillment slice
+
+`transaction-demo.sql` extends the local DB-08 fixture with one synthetic customer, an encrypted demo
+address, an active cart, six core order states (`PENDING_PAYMENT`, `PAID`, `PICKING`, `SHIPPED`,
+`COMPLETED`, `CANCELLED`), `INIT`/`SUCCESS`/`CANCELLED` mock payment attempts, one reservation
+ledger row, two shipments, and visible plus internal shipment events. It uses fixed `DEMO-` numbers
+and is idempotent. The address ciphertext contains only synthetic demo values and is compatible with
+the repository's test fixture key; environments that use another PII key should treat this seed as
+database-level evidence and create real addresses through the address API.
+
+Run it after the catalog slice, only against a local development database:
+
+```bash
+cd backend
+SMART_MALL_ENVIRONMENT=dev \
+DEMO_SEED_CONFIRM=smart_mall \
+./deploy/seed/load-transaction-demo.sh
+```
+
+The loader has the same explicit database confirmation and production-like name refusal as the catalog
+loader. It never deletes rows, objects, containers, volumes, or databases.
+
+Fixed transaction ranges:
+
+| Data | Range / key |
+|---|---|
+| Demo customer | `88000001`, username `demo_customer` |
+| Address | `880010001` |
+| Cart/items | `880020001` / `880020011`-`880020012` |
+| Orders/items | `880030001`-`880030006` / `880050001`-`880050006` |
+| Status logs | `880060001`-`880060006` |
+| Payments | `880070001`-`880070006` |
+| Inventory reservation | `880080001` |
+| Shipments/events | `880090001`-`880090002` / `880100001`-`880100006` |
+
+`TransactionDemoSeedIT` applies all Flyway migrations to a clean MySQL 8.0.36 container, loads the
+catalog and transaction slices twice, and asserts stable counts, six-state coverage, payment outcomes,
+shipment coverage, and that no migration runs on the second pass.
