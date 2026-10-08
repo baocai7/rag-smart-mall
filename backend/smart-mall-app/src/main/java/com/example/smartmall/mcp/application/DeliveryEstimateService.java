@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,6 +22,7 @@ public class DeliveryEstimateService {
     private final DeliveryEstimateRepository repository;
     private final Clock clock;
 
+    @Autowired
     public DeliveryEstimateService(DeliveryEstimateRepository repository) {
         this(repository, Clock.systemUTC());
     }
