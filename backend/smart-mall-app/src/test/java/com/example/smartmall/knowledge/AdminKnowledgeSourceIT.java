@@ -2,6 +2,7 @@ package com.example.smartmall.knowledge;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -134,5 +136,15 @@ class AdminKnowledgeSourceIT {
                 .andExpect(jsonPath("$.data.items[0].chunkCount").value(2))
                 .andExpect(jsonPath("$.data.items[0].contentHash").value(
                         "bed99f96c4861586cf80e8cdc40486fef5c83302763b445d7b0b3dcf3857c64a"));
+    }
+
+    @Test
+    void knowledgeFileReceptionRequiresAuthentication() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "guide.pdf", "application/pdf", "%PDF-1.7".getBytes());
+
+        mockMvc.perform(multipart("/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/versions")
+                        .file(file))
+                .andExpect(status().isUnauthorized());
     }
 }

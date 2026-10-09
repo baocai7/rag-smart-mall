@@ -31,6 +31,22 @@ public class FileObjectLifecycleService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void createUploading(
+            long id,
+            String bucket,
+            String objectKey,
+            String originalName,
+            String contentType,
+            long sizeBytes,
+            byte[] sha256,
+            String bizType,
+            long actorUserId) {
+        repository.insertUploading(
+                id, bucket, objectKey, originalName, contentType, sizeBytes, sha256, bizType,
+                actorUserId);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void activate(long id) {
         if (!repository.markActive(id)) {
             throw new ApiException(ErrorCode.STATE_CONFLICT,

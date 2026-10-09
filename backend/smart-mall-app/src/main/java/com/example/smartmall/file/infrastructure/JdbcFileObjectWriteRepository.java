@@ -16,13 +16,20 @@ public class JdbcFileObjectWriteRepository implements FileObjectWriteRepository 
     @Override
     public void insertUploading(long id, String bucket, String objectKey, String originalName,
             String contentType, long sizeBytes, byte[] sha256, long actorUserId) {
+        insertUploading(id, bucket, objectKey, originalName, contentType, sizeBytes, sha256,
+                "PRODUCT_MEDIA", actorUserId);
+    }
+
+    @Override
+    public void insertUploading(long id, String bucket, String objectKey, String originalName,
+            String contentType, long sizeBytes, byte[] sha256, String bizType, long actorUserId) {
         jdbcTemplate.update("""
                 INSERT INTO sys_file_object
                   (id, bucket, object_key, original_name, content_type, size_bytes,
                    sha256, biz_type, status, created_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'PRODUCT_MEDIA', 'UPLOADING', ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'UPLOADING', ?)
                 """, id, bucket, objectKey, originalName, contentType, sizeBytes, sha256,
-                actorUserId);
+                bizType, actorUserId);
     }
 
     @Override

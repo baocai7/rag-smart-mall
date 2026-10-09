@@ -164,6 +164,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/versions")
                         .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/sources/*/versions")
+                        .authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
