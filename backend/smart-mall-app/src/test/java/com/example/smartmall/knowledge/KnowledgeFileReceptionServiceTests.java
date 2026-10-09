@@ -12,10 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.example.smartmall.file.application.FileObjectLifecycleService;
-import com.example.smartmall.file.domain.FileObjectIdGenerator;
-import com.example.smartmall.file.domain.ObjectStorage;
-import com.example.smartmall.file.infrastructure.storage.MinioProperties;
+import com.example.smartmall.file.application.FileObjectStorageService;
 import com.example.smartmall.knowledge.application.KnowledgeFileReceptionResult;
 import com.example.smartmall.knowledge.application.KnowledgeFileReceptionService;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobWriteRepository;
@@ -32,22 +29,19 @@ class KnowledgeFileReceptionServiceTests {
     private static final long SOURCE_ID = 9_810_001L;
     private static final long FILE_ID = 9_810_002L;
     private static final long ACTOR_ID = 9_810_003L;
-    private final FileObjectIdGenerator fileIdGenerator = mock(FileObjectIdGenerator.class);
-    private final FileObjectLifecycleService lifecycle = mock(FileObjectLifecycleService.class);
-    private final ObjectStorage storage = mock(ObjectStorage.class);
+    private final FileObjectStorageService fileStorage = mock(FileObjectStorageService.class);
     private final KnowledgeVersionWriteRepository versions = mock(KnowledgeVersionWriteRepository.class);
     private final KnowledgeIndexJobWriteRepository jobs = mock(KnowledgeIndexJobWriteRepository.class);
     private KnowledgeFileReceptionService service;
 
     @BeforeEach
     void setUp() {
-        when(fileIdGenerator.nextId()).thenReturn(FILE_ID);
+        when(fileStorage.nextId()).thenReturn(FILE_ID);
         when(versions.sourceAvailable(SOURCE_ID)).thenReturn(true);
         when(versions.contentHashExists(eq(SOURCE_ID), any(byte[].class))).thenReturn(false);
         when(versions.nextVersionNo(SOURCE_ID)).thenReturn(3);
         service = new KnowledgeFileReceptionService(
-                fileIdGenerator, lifecycle, storage,
-                new MinioProperties(true, "http://127.0.0.1:9000", "access", "secret", "kb-test"),
+                fileStorage,
                 versions, jobs);
     }
 
@@ -59,10 +53,10 @@ class KnowledgeFileReceptionServiceTests {
         assertThat(result.versionNo()).isEqualTo(3);
         assertThat(result.fileId()).isEqualTo(FILE_ID);
         assertThat(result.status()).isEqualTo("PENDING");
-        verify(lifecycle).createUploading(
-                eq(FILE_ID), eq("kb-test"), anyString(), eq("guide.pdf"), eq("application/pdf"),
+        verify(fileStorage).createUploading(
+                eq(FILE_ID), anyString(), eq("guide.pdf"), eq("application/pdf"),
                 eq((long) pdfBytes().length), any(byte[].class), eq("KNOWLEDGE"), eq(ACTOR_ID));
-        verify(lifecycle).activate(FILE_ID);
+        verify(fileStorage).activate(FILE_ID);
         verify(versions).insert(eq(result.versionId()), eq(SOURCE_ID), eq(3), eq(FILE_ID), any(byte[].class));
         verify(jobs).insert(eq(result.jobId()), eq(result.jobNo()), any(byte[].class),
                 eq(result.versionId()), eq(ACTOR_ID));
@@ -71,13 +65,13 @@ class KnowledgeFileReceptionServiceTests {
     @Test
     void storageFailureMarksFileFailedAndDoesNotCreateVersion() {
         doThrow(new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "storage unavailable"))
-                .when(storage).put(eq("kb-test"), anyString(), any(Path.class), eq("application/pdf"));
+                .when(fileStorage).put(anyString(), any(Path.class), eq("application/pdf"));
 
         assertThatThrownBy(() -> service.receive(SOURCE_ID, pdf(), ACTOR_ID))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())
                         .isEqualTo(ErrorCode.DEPENDENCY_UNAVAILABLE));
-        verify(lifecycle).fail(FILE_ID);
+        verify(fileStorage).fail(FILE_ID);
         verify(versions).sourceAvailable(SOURCE_ID);
         verifyNoInteractions(jobs);
     }
@@ -92,7 +86,7 @@ class KnowledgeFileReceptionServiceTests {
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())
                         .isEqualTo(ErrorCode.BUSINESS_RULE_VIOLATION));
         verify(versions).sourceAvailable(SOURCE_ID);
-        verifyNoInteractions(lifecycle, storage, jobs);
+        verifyNoInteractions(fileStorage, jobs);
     }
 
     @Test
@@ -103,7 +97,7 @@ class KnowledgeFileReceptionServiceTests {
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())
                         .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND));
-        verifyNoInteractions(lifecycle, storage, jobs);
+        verifyNoInteractions(fileStorage, jobs);
     }
 
     @Test
@@ -114,7 +108,7 @@ class KnowledgeFileReceptionServiceTests {
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())
                         .isEqualTo(ErrorCode.STATE_CONFLICT));
-        verifyNoInteractions(lifecycle, storage, jobs);
+        verifyNoInteractions(fileStorage, jobs);
     }
 
     private MockMultipartFile pdf() {

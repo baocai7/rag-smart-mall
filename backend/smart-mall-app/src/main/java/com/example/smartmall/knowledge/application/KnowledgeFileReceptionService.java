@@ -1,10 +1,7 @@
 package com.example.smartmall.knowledge.application;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.example.smartmall.file.application.FileObjectLifecycleService;
-import com.example.smartmall.file.domain.FileObjectIdGenerator;
-import com.example.smartmall.file.domain.ObjectStorage;
-import com.example.smartmall.file.infrastructure.storage.MinioProperties;
+import com.example.smartmall.file.application.FileObjectStorageService;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobWriteRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeVersionWriteRepository;
 import com.example.smartmall.shared.error.ApiException;
@@ -41,24 +38,15 @@ public class KnowledgeFileReceptionService {
             "htm", "text/html",
             "txt", "text/plain");
 
-    private final FileObjectIdGenerator fileIdGenerator;
-    private final FileObjectLifecycleService fileLifecycle;
-    private final ObjectStorage objectStorage;
-    private final MinioProperties minioProperties;
+    private final FileObjectStorageService fileStorage;
     private final KnowledgeVersionWriteRepository versionRepository;
     private final KnowledgeIndexJobWriteRepository jobRepository;
 
     public KnowledgeFileReceptionService(
-            FileObjectIdGenerator fileIdGenerator,
-            FileObjectLifecycleService fileLifecycle,
-            ObjectStorage objectStorage,
-            MinioProperties minioProperties,
+            FileObjectStorageService fileStorage,
             KnowledgeVersionWriteRepository versionRepository,
             KnowledgeIndexJobWriteRepository jobRepository) {
-        this.fileIdGenerator = fileIdGenerator;
-        this.fileLifecycle = fileLifecycle;
-        this.objectStorage = objectStorage;
-        this.minioProperties = minioProperties;
+        this.fileStorage = fileStorage;
         this.versionRepository = versionRepository;
         this.jobRepository = jobRepository;
     }
@@ -75,16 +63,15 @@ public class KnowledgeFileReceptionService {
             throw new ApiException(ErrorCode.STATE_CONFLICT,
                     "This knowledge file content has already been received for the source.");
         }
-        long fileId = fileIdGenerator.nextId();
+        long fileId = fileStorage.nextId();
         String objectKey = objectKey(sourceId, upload.extension());
         try {
-            fileLifecycle.createUploading(
-                    fileId, minioProperties.bucket(), objectKey, upload.originalName(),
+            fileStorage.createUploading(
+                    fileId, objectKey, upload.originalName(),
                     upload.contentType(), upload.sizeBytes(), upload.contentHash(), "KNOWLEDGE",
                     actorUserId);
-            objectStorage.put(minioProperties.bucket(), objectKey, upload.temporaryFile(),
-                    upload.contentType());
-            fileLifecycle.activate(fileId);
+            fileStorage.put(objectKey, upload.temporaryFile(), upload.contentType());
+            fileStorage.activate(fileId);
 
             int versionNo = versionRepository.nextVersionNo(sourceId);
             long versionId = IdWorker.getId();
@@ -175,8 +162,8 @@ public class KnowledgeFileReceptionService {
             return;
         }
         try {
-            fileLifecycle.fail(fileId);
-            objectStorage.delete(minioProperties.bucket(), objectKey);
+            fileStorage.fail(fileId);
+            fileStorage.delete(objectKey);
         } catch (RuntimeException compensationFailure) {
             LOG.error("knowledge_file_reception_compensation_failed fileId={}",
                     Long.toUnsignedString(fileId), compensationFailure);
