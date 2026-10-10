@@ -8,7 +8,7 @@
 > 需求基线：`/Users/ahs/Documents/毕设/docs/01-任务与开题/毕业设计任务说明书.md`  
 > 后端/数据库基线：`/Users/ahs/Documents/毕设/docs/04-实施计划/最新UI驱动的后端数据库审查与每日实施计划.md`  
 > 计划周期：16 周、80 个工作日；不启动旧项目服务  
-> 实现状态（2026-09-20）：Day 06–10 工程底座已落地。A01/A02/C01–C06/C13/C14 已按原型填页并走领域 API（开发期 MSW）。C07–C11、C15 仍是框架画布。业务联调仍受后端 `/api/v1` 未放行阻断。操作见 `docs/05-评审与报告/前端操作指南.md`。
+> 实现状态（2026-10-09）：C 端 **P0 已冻结**（见 `docs/05-评审与报告/今日完成报告-2026-10-09-C端-P0完成冻结.md`）。A01/A02、C01–C09、C11–C14 可按六开关接真实 `/api/v1`（MSW 仍开）；C03 搜索 / C11 RAG 仍 MSW；C10 售后与游客车合并为 P1；C15 本机会话、C16 隐私规划中。操作见 `docs/05-评审与报告/前端操作指南.md`。
 
 ## 1. 文档目的与执行口径
 
@@ -203,28 +203,28 @@ mall-web/src/
 | B02 | `admin/catalog.html` | `/admin/catalog/categories` | category/brand/attribute | P0 | 已落地 | Day 16、57 |
 | B03 | `admin/products.html` | `/admin/catalog/products` | product query/publish | P0 | 已落地 | Day 17、57 |
 | B04 | `admin/product-edit.html` | `/admin/catalog/products/:id/edit` | product/SKU/media | P0 | 已落地 | Day 17–20 |
-| B05 | `admin/index-sync.html` | `/admin/catalog/sync` | index job/outbox | P0 | 已落地 | Day 33、35 |
-| B06 | `admin/knowledge.html` | `/admin/knowledge/sources` | knowledge source/version | P0 | 已落地 | Day 36–42 |
-| B07 | `admin/knowledge-jobs.html` | `/admin/knowledge/jobs`、`:jobId` | parse/index task | P0 | 已落地 | Day 37–40 |
-| B08 | `admin/knowledge-versions.html` | 待建 `/admin/knowledge/versions` | publish/rollback | P1 | 缺少独立路由 | Day 41–42、65 后 |
-| B09 | `admin/fulfillment.html` | `/admin/fulfillment/queue` | fulfillment queue | P0 | 已落地 | Day 29–30、58 |
-| B10 | `admin/shipping.html` | 待建 `/admin/fulfillment/shipping` | shipment/carrier | P0 | 缺少独立 Vue 页面 | Day 30 |
-| B11 | `admin/inventory.html` | `/admin/fulfillment/inventory` | inventory/ledger | P0 | 已落地 | Day 28、58 |
-| B12 | `admin/exceptions.html` | `/admin/fulfillment/exceptions` | exception/transfer | P1 | 占位页 | Day 61 后 |
-| B13 | `admin/returns.html` | 待建 `/admin/fulfillment/returns` | return receipt | P1 | 缺少页面 | Day 61 后 |
-| B14 | `admin/inbox.html` | `/admin/support/inbox` | support queue | P0 | 已落地 | Day 59 |
-| B15 | `admin/takeover.html` | 待建 `/admin/support/takeover` | takeover/messages | P1 | 缺少页面 | Day 60 后 |
-| B16 | `admin/faq.html` | `/admin/support/faq` | FAQ CRUD/publish | P0 | 已落地 | Day 59 |
-| B17 | `admin/feedback.html` | 待建 `/admin/support/feedback` | feedback/issue | P1 | 缺少页面 | Day 60 后 |
-| B18 | `admin/quality.html` | `/admin/support/eval` | trace/retrieval/eval | P1 | 占位页 | Day 60 后 |
-| B19 | `admin/golden-set.html` | 待建 `/admin/support/golden-set` | eval case/run | P1 | 缺少页面 | Day 66–70 |
-| B20 | `admin/users.html` | `/admin/platform/users` | users/roles | P0 | 已落地 | Day 14、60 |
-| B21 | `admin/settings.html` | `/admin/platform/config` | config/version | P0 | 已落地 | Day 60 |
-| B22 | `admin/models.html` | 待建 `/admin/platform/models` | model/prompt profile | P1 | 缺少页面 | Day 60 后 |
-| B23 | `admin/mcp.html` | 待建 `/admin/platform/mcp` | MCP allowlist/policy | P1 | 缺少页面 | Day 60 后 |
-| B24 | `admin/health.html` | `/admin/platform/health` | health/tasks/cache | P0 | 已落地 | Day 60 |
-| B25 | `admin/audit.html` | `/admin/platform/audit` | audit/trace | P0 | 已落地 | Day 60 |
-| B26 | `admin/analytics.html` | 待建 `/admin/platform/analytics` | search log aggregate | P2 | 缺少页面 | P2，可不做 |
+| B05 | `admin/index-sync.html` | `/index-sync` | product index job/outbox | P0 | 占位（无商品索引 Admin API） | Day 33、35 |
+| B06 | `admin/knowledge.html` | `/knowledge/sources` | knowledge source list | P0 | 真实联调（只读列表；创建源未开放） | Day 36–42 |
+| B07 | `admin/knowledge-jobs.html` | `/knowledge/jobs` | parse/index task | P0 | 真实联调（列表/详情/重试；worker 未宣称） | Day 37–40 |
+| B08 | `admin/knowledge-versions.html` | `/knowledge/versions` | version list + upload | P1 | 真实联调（列表+上传；发布/回滚未开放） | Day 41–42、65 后 |
+| B09 | `admin/fulfillment.html` | `/fulfillment/queue` | fulfillment queue | P0 | 真实联调 | Day 29–30、58 |
+| B10 | `admin/shipping.html` | `/fulfillment/shipping` | shipment/carrier | P0 | 真实联调 | Day 30 |
+| B11 | `admin/inventory.html` | `/fulfillment/inventory` | inventory/ledger | P0 | 真实联调 | Day 28、58 |
+| B12 | `admin/exceptions.html` | `/fulfillment/exceptions` | exception/transfer | P1 | 占位页 | Day 61 后 |
+| B13 | `admin/returns.html` | `/fulfillment/returns` | return receipt | P1 | 占位页 | Day 61 后 |
+| B14 | `admin/inbox.html` | `/cs/inbox` | support queue | P0 | 占位（无 API） | Day 59 |
+| B15 | `admin/takeover.html` | `/cs/takeover` | takeover/messages | P1 | 占位页 | Day 60 后 |
+| B16 | `admin/faq.html` | `/cs/faq` | FAQ CRUD/publish | P0 | 占位（无 API） | Day 59 |
+| B17 | `admin/feedback.html` | `/cs/feedback` | feedback/issue | P1 | 占位页 | Day 60 后 |
+| B18 | `admin/quality.html` | `/cs/quality` | trace/retrieval/eval | P1 | 占位页 | Day 60 后 |
+| B19 | `admin/golden-set.html` | `/cs/golden-set` | eval case/run | P1 | 占位页 | Day 66–70 |
+| B20 | `admin/users.html` | `/system/user-roles` | users/roles | P0 | 真实联调（按 userId 指派；无用户列表） | Day 14、60 |
+| B21 | `admin/settings.html` | `/governance/settings` | config/version | P0 | 占位（无 API） | Day 60 |
+| B22 | `admin/models.html` | `/governance/models` | model/prompt profile | P1 | 占位页 | Day 60 后 |
+| B23 | `admin/mcp.html` | `/governance/mcp` | MCP allowlist/policy | P1 | 占位页 | Day 60 后 |
+| B24 | `admin/health.html` | `/governance/health` | health/tasks/cache | P0 | 占位（无 API） | Day 60 |
+| B25 | `admin/audit.html` | `/governance/audit` | audit/trace | P0 | 占位（无 API） | Day 60 |
+| B26 | `admin/analytics.html` | `/governance/analytics` | search log aggregate | P2 | 占位页 | P2，可不做 |
 
 ## 6. API、SSE 与后端数据联调契约
 
