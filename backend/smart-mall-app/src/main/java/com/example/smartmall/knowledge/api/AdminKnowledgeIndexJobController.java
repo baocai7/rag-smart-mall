@@ -3,9 +3,12 @@ package com.example.smartmall.knowledge.api;
 import com.example.smartmall.knowledge.application.KnowledgeIndexJobQueryService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,5 +33,13 @@ public class AdminKnowledgeIndexJobController {
             @RequestParam(required = false) String size) {
         return ResponseEntity.ok(ApiResponse.ok(KnowledgeIndexJobPageResponse.from(
                 service.list(versionId, status, stage, page, size))));
+    }
+
+    @PostMapping("/{jobId}/retry")
+    @PreAuthorize("hasAuthority('knowledge:manage')")
+    public ResponseEntity<ApiResponse<KnowledgeIndexJobRetryResponse>> retry(
+            @PathVariable String jobId) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok(
+                KnowledgeIndexJobRetryResponse.from(service.retry(jobId))));
     }
 }

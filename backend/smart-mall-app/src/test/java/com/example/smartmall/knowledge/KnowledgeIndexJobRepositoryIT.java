@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.FileSystemResource;
@@ -69,6 +70,17 @@ class KnowledgeIndexJobRepositoryIT {
         }
     }
 
+    @AfterEach
+    void resetFailedJob() {
+        jdbc.update("""
+                UPDATE ops_index_job
+                   SET stage = 'PARSE', status = 'FAILED', progress_percent = 20,
+                       retry_count = 1, next_retry_at = NULL,
+                       error_code = 'DOCUMENT_PARSE_FAILED', finished_at = NULL
+                 WHERE id = ?
+                """, JOB_ID);
+    }
+
     @Test
     void findsKnowledgeIndexJobWithVersionAndStatusFilters() {
         KnowledgeIndexJobPage page = repository.findPage(new KnowledgeIndexJobQuery(
@@ -101,6 +113,18 @@ class KnowledgeIndexJobRepositoryIT {
         } finally {
             jdbc.update("DELETE FROM ops_index_job WHERE id = ?", JOB_ID + 1);
         }
+    }
+
+    @Test
+    void schedulesRetryWithCompareAndSetAndRejectsSecondAttempt() {
+        var nextRetryAt = java.time.LocalDateTime.of(2026, 10, 9, 12, 0);
+
+        assertThat(repository.scheduleRetry(JOB_ID, 1, nextRetryAt)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT status FROM ops_index_job WHERE id = ?",
+                String.class, JOB_ID)).isEqualTo("RETRY_WAIT");
+        assertThat(jdbc.queryForObject("SELECT retry_count FROM ops_index_job WHERE id = ?",
+                Integer.class, JOB_ID)).isEqualTo(2);
+        assertThat(repository.scheduleRetry(JOB_ID, 1, nextRetryAt)).isFalse();
     }
 
     private static void load(Path seed) throws Exception {

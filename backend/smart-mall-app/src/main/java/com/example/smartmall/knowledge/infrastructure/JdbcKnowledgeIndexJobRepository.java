@@ -4,7 +4,9 @@ import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -72,6 +74,39 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                         toLocalDateTime(resultSet.getTimestamp("updated_at"))),
                 arguments.toArray());
         return new KnowledgeIndexJobPage(items, total == null ? 0 : total, query.page(), query.size());
+    }
+
+    @Override
+    public KnowledgeIndexJobRetryState findRetryState(long jobId) {
+        return jdbcTemplate.query("""
+                SELECT j.status, j.retry_count, j.max_retry
+                  FROM ops_index_job j
+                  INNER JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                  INNER JOIN ai_knowledge_source s ON s.id = v.source_id
+                 WHERE j.id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
+                   AND s.deleted_at IS NULL
+                """, resultSet -> resultSet.next()
+                ? new KnowledgeIndexJobRetryState(
+                        resultSet.getString("status"),
+                        resultSet.getInt("retry_count"),
+                        resultSet.getInt("max_retry"))
+                : null, jobId);
+    }
+
+    @Override
+    public boolean scheduleRetry(long jobId, int expectedRetryCount, LocalDateTime nextRetryAt) {
+        return jdbcTemplate.update("""
+                UPDATE ops_index_job
+                   SET status = 'RETRY_WAIT',
+                       retry_count = retry_count + 1,
+                       next_retry_at = ?,
+                       updated_at = CURRENT_TIMESTAMP(3)
+                 WHERE id = ?
+                   AND job_type = 'KNOWLEDGE_INDEX'
+                   AND status = 'FAILED'
+                   AND retry_count = ?
+                   AND retry_count < max_retry
+                """, nextRetryAt, jobId, expectedRetryCount) == 1;
     }
 
     private static java.time.LocalDateTime toLocalDateTime(Timestamp value) {

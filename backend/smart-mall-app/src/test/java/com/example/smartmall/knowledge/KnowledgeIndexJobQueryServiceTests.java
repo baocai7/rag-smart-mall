@@ -10,6 +10,7 @@ import com.example.smartmall.knowledge.application.KnowledgeIndexJobQueryService
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.List;
@@ -48,5 +49,34 @@ class KnowledgeIndexJobQueryServiceTests {
                 .isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.list(null, null, null, null, "101"))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void acceptsRetryAndReturnsRetryWait() {
+        when(repository.findRetryState(88146004L)).thenReturn(
+                new KnowledgeIndexJobRetryState("FAILED", 1, 3));
+        when(repository.scheduleRetry(org.mockito.ArgumentMatchers.eq(88146004L),
+                org.mockito.ArgumentMatchers.eq(1),
+                org.mockito.ArgumentMatchers.any())).thenReturn(true);
+
+        var result = service.retry("88146004");
+
+        assertThat(result.jobId()).isEqualTo(88146004L);
+        assertThat(result.status()).isEqualTo("RETRY_WAIT");
+        assertThat(result.nextRetryAt()).isNotNull();
+    }
+
+    @Test
+    void rejectsRetryWhenDatabaseCasDoesNotMatch() {
+        when(repository.findRetryState(88146004L)).thenReturn(
+                new KnowledgeIndexJobRetryState("FAILED", 1, 3));
+        when(repository.scheduleRetry(org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(false);
+
+        assertThatThrownBy(() -> service.retry("88146004"))
+                .isInstanceOf(ApiException.class)
+                .satisfies(error -> assertThat(((ApiException) error).errorCode())
+                        .isEqualTo(ErrorCode.STATE_CONFLICT));
     }
 }

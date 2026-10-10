@@ -3,10 +3,15 @@ package com.example.smartmall.knowledge.application;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryResult;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexRetryPolicy;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
 import java.util.Set;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +44,25 @@ public class KnowledgeIndexJobQueryService {
                 parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
     }
 
+    @Transactional
+    public KnowledgeIndexJobRetryResult retry(String jobId) {
+        long id = parseRequiredId(jobId, "jobId");
+        KnowledgeIndexJobRetryState state = repository.findRetryState(id);
+        if (state == null || !KnowledgeIndexRetryPolicy.canRetry(
+                state.status(), state.retryCount(), state.maxRetry())) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "The index job is not failed or has exhausted its retry budget.");
+        }
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime nextRetryAt = now.plus(
+                KnowledgeIndexRetryPolicy.delayBeforeRetry(state.retryCount()));
+        if (!repository.scheduleRetry(id, state.retryCount(), nextRetryAt)) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "The index job is not failed or has exhausted its retry budget.");
+        }
+        return new KnowledgeIndexJobRetryResult(id, "RETRY_WAIT", nextRetryAt);
+    }
+
     private Long parseOptionalId(String value, String field) {
         if (value == null || value.isBlank()) {
             return null;
@@ -48,6 +72,14 @@ public class KnowledgeIndexJobQueryService {
         } catch (NumberFormatException exception) {
             throw validation(field + " must be an unsigned integer within the supported ID range.");
         }
+    }
+
+    private long parseRequiredId(String value, String field) {
+        Long parsed = parseOptionalId(value, field);
+        if (parsed == null) {
+            throw validation(field + " is required.");
+        }
+        return parsed;
     }
 
     private String parseEnum(String value, Set<String> allowed, String field) {
