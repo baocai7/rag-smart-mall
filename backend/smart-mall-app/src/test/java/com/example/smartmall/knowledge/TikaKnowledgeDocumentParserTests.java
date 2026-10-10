@@ -44,6 +44,23 @@ class TikaKnowledgeDocumentParserTests {
         assertThat(result.pages()).extracting(ParsedKnowledgeDocument.ParsedPage::text)
                 .containsExactly("First page", "Second page");
         assertThat(result.charCount()).isEqualTo("First pageSecond page".length());
+        assertThat(result.requiresReview()).isFalse();
+    }
+
+    @Test
+    void textlessPdfRequiresReviewAndRetainsPageNumber() throws IOException {
+        Path file = temporaryDirectory.resolve("scanned.pdf");
+        try (PDDocument document = new PDDocument()) {
+            document.addPage(new PDPage());
+            document.save(file.toFile());
+        }
+
+        ParsedKnowledgeDocument result = parser.parse(file, "pdf");
+
+        assertThat(result.requiresReview()).isTrue();
+        assertThat(result.charCount()).isZero();
+        assertThat(result.pages()).extracting(ParsedKnowledgeDocument.ParsedPage::pageNumber)
+                .containsExactly(1);
     }
 
     @Test

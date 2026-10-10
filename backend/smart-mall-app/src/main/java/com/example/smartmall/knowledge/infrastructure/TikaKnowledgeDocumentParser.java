@@ -89,7 +89,8 @@ public class TikaKnowledgeDocumentParser implements KnowledgeDocumentParser {
                 pages.add(new ParsedPage(page, text));
             }
             String title = document.getDocumentInformation().getTitle();
-            return new ParsedKnowledgeDocument(title == null ? "" : title.strip(), pages, characters);
+            return new ParsedKnowledgeDocument(title == null ? "" : title.strip(),
+                    pages, characters, pageCount > 0 && characters == 0);
         }
     }
 

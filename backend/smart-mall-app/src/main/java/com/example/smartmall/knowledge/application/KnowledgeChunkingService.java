@@ -1,6 +1,7 @@
 package com.example.smartmall.knowledge.application;
 
 import com.example.smartmall.knowledge.domain.KnowledgeChunk;
+import com.example.smartmall.knowledge.domain.KnowledgeDocumentParseException;
 import com.example.smartmall.knowledge.domain.ParsedKnowledgeDocument;
 import com.example.smartmall.knowledge.domain.ParsedKnowledgeDocument.ParsedPage;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,10 @@ public class KnowledgeChunkingService {
     private static final int OVERLAP_CHARS = OVERLAP_TOKENS * CHARS_PER_TOKEN;
 
     public List<KnowledgeChunk> chunk(ParsedKnowledgeDocument document) {
+        if (document.requiresReview()) {
+            throw new KnowledgeDocumentParseException("DOCUMENT_NEEDS_REVIEW",
+                    "Knowledge document requires manual review before chunking.");
+        }
         List<KnowledgeChunk> chunks = new ArrayList<>();
         int chunkNo = 1;
         for (ParsedPage page : document.pages()) {
