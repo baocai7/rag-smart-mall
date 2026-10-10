@@ -111,10 +111,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/knowledge.html
+        // 原型 admin/knowledge.html · Day36A 真实旁路
         path: '/knowledge/sources',
         name: 'KnowledgeSources',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/knowledge/KnowledgeSources.vue'),
         meta: {
           title: '知识来源',
           requiresAuth: true,
@@ -123,10 +123,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/knowledge-jobs.html
+        // 原型 admin/knowledge-jobs.html · 列表/详情/重试（worker 未宣称完成）
         path: '/knowledge/jobs',
         name: 'KnowledgeJobs',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/knowledge/KnowledgeJobs.vue'),
         meta: {
           title: '上传解析任务',
           requiresAuth: true,
@@ -135,10 +135,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/knowledge-versions.html
+        // 原型 admin/knowledge-versions.html · Day36B 列表 + Day37 上传
         path: '/knowledge/versions',
         name: 'KnowledgeVersions',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/knowledge/KnowledgeVersions.vue'),
         meta: {
           title: '版本与回滚',
           requiresAuth: true,
@@ -147,10 +147,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/fulfillment.html
+        // 原型 admin/fulfillment.html · Day29–30 真实旁路
         path: '/fulfillment/queue',
         name: 'FulfillmentQueue',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/fulfillment/FulfillmentQueue.vue'),
         meta: {
           title: '待履约队列',
           requiresAuth: true,
@@ -159,10 +159,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/shipping.html
+        // 原型 admin/shipping.html · Day29–30 真实旁路
         path: '/fulfillment/shipping',
         name: 'FulfillmentShipping',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/fulfillment/Shipping.vue'),
         meta: {
           title: '发货 / 物流',
           requiresAuth: true,
@@ -171,10 +171,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/inventory.html
+        // 原型 admin/inventory.html · Day28 真实旁路
         path: '/fulfillment/inventory',
         name: 'FulfillmentInventory',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/fulfillment/Inventory.vue'),
         meta: {
           title: '库存盘点调整',
           requiresAuth: true,

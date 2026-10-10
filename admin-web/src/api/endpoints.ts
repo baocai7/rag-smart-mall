@@ -262,3 +262,140 @@ export const ADMIN_USER_ENDPOINTS = {
   /** 覆盖用户角色：PUT /admin/users/{userId}/roles，请求体 `{ roleCodes: string[] }` */
   replaceRoles: (userId: string) => `/admin/users/${encodeURIComponent(userId)}/roles`,
 } as const
+
+/** `GET /admin/fulfillment/orders` 查询参数（Day29A / §5.40） */
+export interface AdminFulfillmentQueueQuery {
+  warehouseId?: string
+  /** `ALL` | `PAID` | `PICKING`，缺省后端按 ALL */
+  status?: string
+  paidFrom?: string
+  paidTo?: string
+  /** 页码从 1 开始 */
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理端 —— 订单履约（B09/B10）。
+ *
+ * 需同时具备 `fulfillment:manage` 与 `order:read-authorized`；
+ * mock-events 额外要求 `PLATFORM_ADMIN`。
+ *
+ * 已开放：队列、领取、发货、追加物流事件 / mock-events。
+ * ⚠️ 无「已领取发货单列表」接口；发货页靠领取后跳转携带的 shipmentId + version。
+ */
+export const ADMIN_FULFILLMENT_ENDPOINTS = {
+  listOrders: (query: AdminFulfillmentQueueQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.warehouseId) params.set('warehouseId', query.warehouseId)
+    if (query.status) params.set('status', query.status)
+    if (query.paidFrom) params.set('paidFrom', query.paidFrom)
+    if (query.paidTo) params.set('paidTo', query.paidTo)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/fulfillment/orders?${qs}` : '/admin/fulfillment/orders'
+  },
+  claim: (orderId: string, warehouseId: string) =>
+    `/admin/fulfillment/orders/${encodeURIComponent(orderId)}/warehouses/${encodeURIComponent(warehouseId)}/claim`,
+  ship: (shipmentId: string) =>
+    `/admin/fulfillment/shipments/${encodeURIComponent(shipmentId)}/ship`,
+  appendEvent: (shipmentId: string) =>
+    `/admin/fulfillment/shipments/${encodeURIComponent(shipmentId)}/events`,
+  appendMockEvent: (shipmentId: string) =>
+    `/admin/fulfillment/shipments/${encodeURIComponent(shipmentId)}/mock-events`,
+} as const
+
+/** `GET /admin/inventory` 查询参数（Day28A / §5.38） */
+export interface AdminInventoryListQuery {
+  warehouseId?: string
+  skuId?: string
+  q?: string
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理端 —— 库存盘点（B11 / Day28）。
+ * 需 `inventory:manage`；仓库列表 + 库存余额 + 流水 + 现存量调整（Idempotency-Key）。
+ */
+export const ADMIN_INVENTORY_ENDPOINTS = {
+  warehouses: '/admin/warehouses',
+  list: (query: AdminInventoryListQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.warehouseId) params.set('warehouseId', query.warehouseId)
+    if (query.skuId) params.set('skuId', query.skuId)
+    if (query.q) params.set('q', query.q)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/inventory?${qs}` : '/admin/inventory'
+  },
+  logs: (inventoryId: string, page = 1, size = 20) =>
+    `/admin/inventory/${encodeURIComponent(inventoryId)}/logs?page=${page}&size=${size}`,
+  adjust: (inventoryId: string) =>
+    `/admin/inventory/${encodeURIComponent(inventoryId)}/adjustments`,
+} as const
+
+/** `GET /admin/knowledge/sources`（Day36A） */
+export interface AdminKnowledgeSourceQuery {
+  productId?: string
+  status?: string
+  page?: number
+  size?: number
+}
+
+/** `GET /admin/knowledge/versions`（Day36B） */
+export interface AdminKnowledgeVersionQuery {
+  sourceId: string
+  status?: string
+  page?: number
+  size?: number
+}
+
+/** `GET /admin/knowledge/jobs`（列表 / 详情 / 重试） */
+export interface AdminKnowledgeJobQuery {
+  versionId?: string
+  status?: string
+  stage?: string
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理端 —— 知识库（B05/B06/B07 子集）。
+ * 需 `knowledge:manage`。创建知识源 / 发布回滚仍未开放；任务 worker/Embedding/ES 未宣称完成。
+ */
+export const ADMIN_KNOWLEDGE_ENDPOINTS = {
+  sources: (query: AdminKnowledgeSourceQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.productId) params.set('productId', query.productId)
+    if (query.status) params.set('status', query.status)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/knowledge/sources?${qs}` : '/admin/knowledge/sources'
+  },
+  versions: (query: AdminKnowledgeVersionQuery) => {
+    const params = new URLSearchParams()
+    params.set('sourceId', query.sourceId)
+    if (query.status) params.set('status', query.status)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    return `/admin/knowledge/versions?${params.toString()}`
+  },
+  uploadVersion: (sourceId: string) =>
+    `/admin/knowledge/sources/${encodeURIComponent(sourceId)}/versions`,
+  jobs: (query: AdminKnowledgeJobQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.versionId) params.set('versionId', query.versionId)
+    if (query.status) params.set('status', query.status)
+    if (query.stage) params.set('stage', query.stage)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/knowledge/jobs?${qs}` : '/admin/knowledge/jobs'
+  },
+  jobDetail: (jobId: string) => `/admin/knowledge/jobs/${encodeURIComponent(jobId)}`,
+  retryJob: (jobId: string) => `/admin/knowledge/jobs/${encodeURIComponent(jobId)}/retry`,
+} as const

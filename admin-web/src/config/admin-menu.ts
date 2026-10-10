@@ -93,7 +93,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
-    // 原型分组「知识库」；后端暂无知识库接口 → 三项均为占位页
+    // 原型分组「知识库」；来源/版本/任务已接；创建源与发布回滚仍未开放
     path: '/knowledge',
     title: '知识库',
     icon: 'mdi:book-open-variant',
@@ -105,7 +105,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
-    // 原型分组「订单履约」；后端暂无履约接口 → 五项均为占位页
+    // 原型分组「订单履约」；队列/发货/库存已接 Day28–30；异常/退货仍占位
     path: '/fulfillment',
     title: '订单履约',
     icon: 'mdi:truck-delivery-outline',

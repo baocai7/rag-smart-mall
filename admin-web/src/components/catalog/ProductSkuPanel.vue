@@ -559,13 +559,12 @@ function specsText(sku: AdminProductSku): string {
       </el-table-column>
       <!--
         ⚠️ 这里是 `mall_sku.stock_hint` —— SKU 自带的**提示值**，不是真实库存。
-        真实可售量是后端库存表按「已启用仓库」汇总的 `available_qty`，而管理端**没有库存接口**
-        （既读不到也改不了），所以本列不能当作库存使用。表格下方有完整说明。
+        真实可售量见「订单履约 → 库存盘点调整」；本列不能当作库存使用。
       -->
       <el-table-column width="110" align="right">
         <template #header>
           <el-tooltip
-            content="SKU 字段自带的提示值（mall_sku.stock_hint），不是真实库存；真实库存不在本管理端维护。"
+            content="SKU 字段自带的提示值（mall_sku.stock_hint），不是真实库存；请到「库存盘点调整」查看/调整。"
             placement="top"
           >
             <span class="col-head">
@@ -643,18 +642,15 @@ function specsText(sku: AdminProductSku): string {
     </el-table>
 
     <!--
-      ⚠️ 库存不在本管理端维护 —— 这是 B 端与 C 端之间最容易误解的一处（已实测，见
-      《今日完成报告-2026-09-29-管理端》§十二）。写在这里而不是只放进 tooltip，
-      是因为「新建 SKU」这个动作就发生在本组件，用户需要当场知道。
+      ⚠️ stock_hint ≠ 真实库存；新建 SKU 不会自动建库存行。
+      见《今日完成报告-2026-09-29-管理端》§十二与库存盘点页 B11。
     -->
     <p class="caption inventory-note">
-      ⚠️ <strong>库存不在本管理端维护</strong>：上表「库存提示」是 SKU 字段自带的提示值，
-      <strong>不是真实库存</strong>。真实可售量由后端库存表按「已启用仓库」汇总
-      <code>available_qty</code>（实测：无库存记录时按 <code>0</code> 处理），
-      而后端<strong>没有提供库存接口</strong> —— 这里既读不到、也改不了库存，
-      <strong>新建的 SKU 不会产生库存记录</strong>，C 端加购会被拒
-      （<code>ERR-006</code>「Requested quantity exceeds currently available stock.」）。
-      库存目前只能由 DB 种子 / SQL 维护。
+      ⚠️ <strong>「库存提示」≠ 真实库存</strong>：上表是 SKU 字段
+      <code>stock_hint</code>，真实可售量在「订单履约 → 库存盘点调整」
+      （Day28 / <code>inventory:manage</code>）。
+      <strong>新建 SKU 不会自动产生库存行</strong>，无库存时 C 端加购会
+      <code>409 / ERR-006</code>；请用种子数据或到库存页做现存调整。
     </p>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="560px" destroy-on-close>

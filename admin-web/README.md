@@ -57,6 +57,8 @@ src/
 - **`auto-imports.d.ts` 与 `components.d.ts` 必须提交**。它们由 Vite 插件生成，`vue-tsc` 依赖它们识别 `<el-xxx>` 组件。首次拉取代码后先跑一次 `npm run dev` 或 `npx vite build` 生成。
 - **菜单由前端配置 + 角色过滤**：菜单树在 `src/config/admin-menu.ts`，由 `/auth/me` 返回的角色过滤后写入 permission store，后端**不需要下发菜单**。调用点已接入登录、守卫恢复与登出。菜单为空时自动回落 `Sidebar.vue` / `Navbar.vue` 内置的 `defaultMenus`。
 - **后端契约收敛在两处**：`src/api/endpoints.ts`（路径）与 `src/api/envelope.ts`（响应信封）。后端接口就绪后通常只改这两个文件；把 `VITE_ENABLE_MOCK` 设为 `false` 即切换到真实登录。
+- **履约 B09/B10/B11 已接真实 API**：`/fulfillment/queue`、`/fulfillment/shipping`（`admin-fulfillment.ts`）、`/fulfillment/inventory`（`admin-inventory.ts`，Day28）。C 端支付后可在队列领取并发货；库存页可查余额/流水并做现存调整。
+- **知识库 B05/B06/B07 已接真实 API**：`/knowledge/sources`、`/knowledge/versions`（上传）、`/knowledge/jobs`（列表/详情/重试）。创建知识源、发布回滚、worker/Embedding/ES 未开放，页面不伪造这些能力。
 - **`src/types/auth.ts` 需与 `mall-web` 同步**：两端共用同一后端，角色码与用户结构必须一致。
 - **视觉尚未对齐 UI 基线**：当前沿用来源仓库的旧视觉。管理端页面应以 `mall-ui-prototype/admin/*.html`（27 页原型）为准重做。
 - 新增样式请勿在模板里写 `e.target.value` 这类隐式 `any` 访问，`tsconfig` 已开启 `noUnusedLocals` / `noUnusedParameters`，未使用的 import 会导致构建失败。

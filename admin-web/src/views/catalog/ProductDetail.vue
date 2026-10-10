@@ -660,9 +660,8 @@ onBeforeRouteLeave(async () => {
             生效状态等本页拿不到的条件；被拒时以后端返回的说明为准。
           </p>
           <p class="caption precheck__note">
-            ⚠️ <strong>「能上架」不等于「C 端能买」</strong>：C 端加购还要求该 SKU 有库存记录，
-            而<strong>库存不在本管理端维护</strong>（后端没有库存接口）——
-            新建的 SKU 不会产生库存记录。详见下方「规格与 SKU」表格下的说明。
+            ⚠️ <strong>「能上架」不等于「C 端能买」</strong>：C 端加购还要求该 SKU 有库存行；
+            新建 SKU 不会自动产生库存，请到「订单履约 → 库存盘点调整」补现存，或使用种子数据。
           </p>
         </section>
 
