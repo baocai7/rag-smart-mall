@@ -13,17 +13,25 @@ import {
 import { adminKnowledgeApi } from '@/api/admin-knowledge'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import { useUserStore } from '@/stores/user'
+import { ADMIN_ROLES, type AdminRole } from '@/types/auth'
 import type { AdminCategoryResponse } from '@/api/admin-category'
 
 /**
- * 运营台「工作台」（对照原型 mall-ui-prototype/admin/index.html）。
+ * 运营台「工作台」（计划 Day56：按角色/权限差异化待办入口）。
  *
  * 数据诚实性约定：
- * - 分类 / 品牌 / 商品计数有真实接口；
- * - 待履约队列、知识索引任务计数在具备权限时拉取（Day28–30 / jobs API）；
+ * - 仅请求当前账号具备权限的接口（无 catalog:manage 不拉目录计数）；
+ * - 待履约 / 知识任务计数同理；
  * - 今日订单 / GMV / AI 问答 / 售后 / AI 质量仍无接口，显示「—」；
  * - null = 未取到（≠ 0）；无权限与接口失败都显示说明，不填演示数据。
  */
+
+const ROLE_LABELS: Readonly<Record<AdminRole, string>> = {
+  PRODUCT_OPERATOR: '商品运营',
+  FULFILLMENT_OPERATOR: '仓储履约',
+  CUSTOMER_SERVICE: '客服',
+  PLATFORM_ADMIN: '平台管理员',
+}
 
 const userStore = useUserStore()
 const router = useRouter()
@@ -76,6 +84,42 @@ const healthTag = computed<{ text: string; cls: string }>(() => {
   return { text: '健康检查待接入', cls: 'tag--gray' }
 })
 
+const adminRoleLabels = computed(() => {
+  const roles = (userStore.userInfo?.roles ?? []).filter((role): role is AdminRole =>
+    (ADMIN_ROLES as readonly string[]).includes(role),
+  )
+  return roles.map((role) => ROLE_LABELS[role]).join(' · ') || '未识别管理角色'
+})
+
+const quickLinks = computed(() => {
+  const links: Array<{ path: string; title: string }> = []
+  if (hasPermission('catalog:manage')) {
+    links.push(
+      { path: '/catalog/products', title: '商品管理' },
+      { path: '/catalog/categories', title: '分类管理' },
+    )
+  }
+  if (hasPermission('fulfillment:manage')) {
+    links.push(
+      { path: '/fulfillment/queue', title: '待履约队列' },
+      { path: '/fulfillment/shipping', title: '发货 / 物流' },
+    )
+  }
+  if (hasPermission('inventory:manage')) {
+    links.push({ path: '/fulfillment/inventory', title: '库存盘点' })
+  }
+  if (hasPermission('knowledge:manage')) {
+    links.push(
+      { path: '/knowledge/sources', title: '知识来源' },
+      { path: '/knowledge/jobs', title: '解析任务' },
+    )
+  }
+  if ((userStore.userInfo?.roles ?? []).includes('PLATFORM_ADMIN')) {
+    links.push({ path: '/system/user-roles', title: '用户角色' })
+  }
+  return links
+})
+
 function hasPermission(code: string): boolean {
   return Boolean(userStore.userInfo?.permissions?.includes(code))
 }
@@ -96,16 +140,23 @@ async function loadDashboard(showFeedback = false): Promise<void> {
   const errors: unknown[] = []
 
   try {
+    const canCatalog = hasPermission('catalog:manage')
     const canFulfillment = hasPermission('fulfillment:manage')
     const canKnowledge = hasPermission('knowledge:manage')
     fulfillmentDenied.value = !canFulfillment
     knowledgeDenied.value = !canKnowledge
 
     const tasks: Array<PromiseSettledResult<unknown>> = await Promise.allSettled([
-      adminCategoryApi.listCategories(),
-      adminBrandApi.listBrands(),
-      adminProductApi.listProducts({ size: 1 }),
-      adminProductApi.listProducts({ status: 'ON_SALE', size: 1 }),
+      canCatalog
+        ? adminCategoryApi.listCategories()
+        : Promise.reject(new Error('NO_PERM_CATALOG')),
+      canCatalog ? adminBrandApi.listBrands() : Promise.reject(new Error('NO_PERM_CATALOG')),
+      canCatalog
+        ? adminProductApi.listProducts({ size: 1 })
+        : Promise.reject(new Error('NO_PERM_CATALOG')),
+      canCatalog
+        ? adminProductApi.listProducts({ status: 'ON_SALE', size: 1 })
+        : Promise.reject(new Error('NO_PERM_CATALOG')),
       canFulfillment
         ? adminFulfillmentApi.listOrders({ page: 1, size: 5 })
         : Promise.reject(new Error('NO_PERM_FULFILLMENT')),
@@ -139,32 +190,39 @@ async function loadDashboard(showFeedback = false): Promise<void> {
       knowledgeRunningResult,
     ] = tasks
 
-    if (categoryResult.status === 'fulfilled') {
-      categories.value = categoryResult.value as AdminCategoryResponse[]
-    } else {
+    if (!canCatalog) {
       categories.value = null
-      errors.push(categoryResult.reason)
-    }
-
-    if (brandResult.status === 'fulfilled') {
-      brandTotal.value = (brandResult.value as unknown[]).length
-    } else {
       brandTotal.value = null
-      errors.push(brandResult.reason)
-    }
-
-    if (productResult.status === 'fulfilled') {
-      productTotal.value = (productResult.value as { total: number }).total
-    } else {
       productTotal.value = null
-      errors.push(productResult.reason)
-    }
-
-    if (onSaleResult.status === 'fulfilled') {
-      onSaleTotal.value = (onSaleResult.value as { total: number }).total
-    } else {
       onSaleTotal.value = null
-      errors.push(onSaleResult.reason)
+    } else {
+      if (categoryResult.status === 'fulfilled') {
+        categories.value = categoryResult.value as AdminCategoryResponse[]
+      } else {
+        categories.value = null
+        errors.push(categoryResult.reason)
+      }
+
+      if (brandResult.status === 'fulfilled') {
+        brandTotal.value = (brandResult.value as unknown[]).length
+      } else {
+        brandTotal.value = null
+        errors.push(brandResult.reason)
+      }
+
+      if (productResult.status === 'fulfilled') {
+        productTotal.value = (productResult.value as { total: number }).total
+      } else {
+        productTotal.value = null
+        errors.push(productResult.reason)
+      }
+
+      if (onSaleResult.status === 'fulfilled') {
+        onSaleTotal.value = (onSaleResult.value as { total: number }).total
+      } else {
+        onSaleTotal.value = null
+        errors.push(onSaleResult.reason)
+      }
     }
 
     fulfillmentError.value = null
@@ -216,7 +274,7 @@ async function loadDashboard(showFeedback = false): Promise<void> {
       }
     }
 
-    // 可达性以目录域为准（履约/知识可能因角色无权限，不视为整站不可达）
+    // 仅统计「有权限却失败」的请求；无权限跳过不算不可达
     apiReachable.value = errors.length === 0
     loadError.value =
       errors.length > 0 ? resolveApiErrorMessage(errors[0], '加载工作台数据失败') : null
@@ -258,7 +316,7 @@ onMounted(() => {
       <div>
         <span class="micro">运营台</span>
         <h1 class="h1">工作台</h1>
-        <p class="caption">当前登录：{{ userStore.realName }}</p>
+        <p class="caption">当前登录：{{ userStore.realName }} · {{ adminRoleLabels }}</p>
       </div>
       <div class="admin-top__actions">
         <span class="tag" :class="healthTag.cls">{{ healthTag.text }}</span>
@@ -272,10 +330,25 @@ onMounted(() => {
       <div class="notice__body">
         <div class="notice__title">本页数据来源说明</div>
         <div class="notice__desc">
-          分类 / 品牌 / 商品计数为目录接口；待履约队列与知识索引任务计数在具备
-          <code>fulfillment:manage</code> /
-          <code>knowledge:manage</code> 时实时拉取。今日订单 / GMV / AI 问答 / 售后 / AI 服务质量仍无接口，显示「—」。
+          按权限拉取：目录需 <code>catalog:manage</code>，履约需
+          <code>fulfillment:manage</code>，知识需 <code>knowledge:manage</code>。无权限指标显示「—」并说明原因。今日订单
+          / GMV / AI / 售后仍无接口；仓库范围由后端在履约接口内过滤，本页不伪造跨仓数据。
         </div>
+      </div>
+    </div>
+
+    <div v-if="quickLinks.length" class="quick-links" style="margin-bottom: 16px">
+      <span class="caption">角色待办入口</span>
+      <div class="quick-links__row">
+        <button
+          v-for="link in quickLinks"
+          :key="link.path"
+          type="button"
+          class="btn btn--ghost btn--sm"
+          @click="router.push(link.path)"
+        >
+          {{ link.title }}
+        </button>
       </div>
     </div>
 
@@ -292,35 +365,40 @@ onMounted(() => {
       <div class="card stat-card">
         <span class="caption">分类总数</span>
         <p class="num">{{ display(categoryTotal) }}</p>
-        <span v-if="categoryTotal === null" class="caption">加载失败，请点刷新重试</span>
+        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
+        <span v-else-if="categoryTotal === null" class="caption">加载失败，请点刷新重试</span>
         <span v-else class="trend trend--up">后端实时数据</span>
       </div>
 
       <div class="card stat-card">
         <span class="caption">品牌总数</span>
         <p class="num">{{ display(brandTotal) }}</p>
-        <span v-if="brandTotal === null" class="caption">加载失败，请点刷新重试</span>
+        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
+        <span v-else-if="brandTotal === null" class="caption">加载失败，请点刷新重试</span>
         <span v-else class="trend trend--up">后端实时数据</span>
       </div>
 
       <div class="card stat-card">
         <span class="caption">启用中分类</span>
         <p class="num">{{ display(enabledCategoryTotal) }}</p>
-        <span v-if="enabledRatio !== null" class="trend trend--up">占分类总数 {{ enabledRatio }}%</span>
+        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
+        <span v-else-if="enabledRatio !== null" class="trend trend--up">占分类总数 {{ enabledRatio }}%</span>
         <span v-else class="caption">暂无可统计的分类</span>
       </div>
 
       <div class="card stat-card">
         <span class="caption">商品总数</span>
         <p class="num">{{ display(productTotal) }}</p>
-        <span v-if="productTotal === null" class="caption">加载失败，请点刷新重试</span>
+        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
+        <span v-else-if="productTotal === null" class="caption">加载失败，请点刷新重试</span>
         <span v-else class="trend trend--up">后端实时数据</span>
       </div>
 
       <div class="card stat-card">
         <span class="caption">在售商品</span>
         <p class="num">{{ display(onSaleTotal) }}</p>
-        <span v-if="onSaleRatio !== null" class="trend trend--up">占商品总数 {{ onSaleRatio }}%</span>
+        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
+        <span v-else-if="onSaleRatio !== null" class="trend trend--up">占商品总数 {{ onSaleRatio }}%</span>
         <span v-else class="caption">暂无可统计的商品</span>
       </div>
 
@@ -486,5 +564,11 @@ onMounted(() => {
 }
 .more.linkish {
   color: var(--el-color-primary, #409eff);
+}
+.quick-links__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 </style>

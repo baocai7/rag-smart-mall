@@ -3,6 +3,7 @@ import {
   API_ERROR_MESSAGES,
   BACKEND_MESSAGE_MESSAGES,
   HTTP_ERROR_MESSAGES,
+  isStateConflictError,
   resolveApiErrorMessage,
 } from '@/api/error-messages'
 
@@ -173,6 +174,29 @@ describe('resolveApiErrorMessage', () => {
         '兜底',
       )
       expect(text).not.toBe(API_ERROR_MESSAGES['ERR-007'])
+    })
+  })
+
+  describe('履约 / 库存冲突文案与 isStateConflictError', () => {
+    it('命中发货 / 库存 version 冲突的中文提示', () => {
+      expect(
+        resolveApiErrorMessage(
+          businessError('ERR-006', 'Shipment state or version changed before shipping.'),
+          '发货失败',
+        ),
+      ).toContain('version')
+      expect(
+        resolveApiErrorMessage(
+          businessError('ERR-006', 'Inventory version changed before adjustment.'),
+          '调整失败',
+        ),
+      ).toContain('version')
+    })
+
+    it('识别 ERR-006 与 HTTP 409', () => {
+      expect(isStateConflictError(businessError('ERR-006', 'x'))).toBe(true)
+      expect(isStateConflictError(httpError(409, 'ERR-006', 'x'))).toBe(true)
+      expect(isStateConflictError(businessError('ERR-007', 'x'))).toBe(false)
     })
   })
 

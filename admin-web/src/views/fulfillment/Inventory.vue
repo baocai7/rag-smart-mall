@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminInventoryApi,
   type InventoryBalanceItem,
   type InventoryLedgerItem,
   type WarehouseItem,
 } from '@/api/admin-inventory'
-import { resolveApiErrorMessage } from '@/api/error-messages'
+import { isStateConflictError, resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 库存盘点调整 B11。
+ * 库存盘点调整 B11（计划 Day58：409 / version 恢复）。
  * 对接 Day28：GET /admin/warehouses、/admin/inventory、.../logs、POST .../adjustments。
  * 需 inventory:manage；调整带 Idempotency-Key 与 version 乐观锁。
  */
@@ -130,6 +130,15 @@ function openAdjust(row: InventoryBalanceItem) {
   adjustOpen.value = true
 }
 
+async function refreshAdjustFormFromList() {
+  const row = items.value.find((item) => item.id === adjustForm.inventoryId)
+  if (!row) return
+  adjustForm.onHand = row.onHandQuantity
+  adjustForm.reserved = row.reservedQuantity
+  adjustForm.available = row.availableQuantity
+  adjustForm.version = row.version
+}
+
 async function submitAdjust() {
   if (!adjustForm.inventoryId) return
   if (!Number.isInteger(adjustForm.deltaOnHand) || adjustForm.deltaOnHand === 0) {
@@ -139,6 +148,16 @@ async function submitAdjust() {
   const reason = adjustForm.reason.trim()
   if (!reason || reason.length > 500) {
     ElMessage.warning('调整原因必填，最多 500 字')
+    return
+  }
+  const nextOnHand = adjustForm.onHand + adjustForm.deltaOnHand
+  try {
+    await ElMessageBox.confirm(
+      `将 ${adjustForm.skuCode} 现存 ${adjustForm.onHand} 调整 ${adjustForm.deltaOnHand >= 0 ? '+' : ''}${adjustForm.deltaOnHand} → ${nextOnHand}（version ${adjustForm.version}）。确认提交？`,
+      '确认库存调整',
+      { type: 'warning', confirmButtonText: '确认调整', cancelButtonText: '取消' },
+    )
+  } catch {
     return
   }
   adjusting.value = true
@@ -156,6 +175,10 @@ async function submitAdjust() {
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '库存调整失败（可能 version 冲突或库存不足）'))
     await load()
+    if (isStateConflictError(error) && adjustOpen.value) {
+      await refreshAdjustFormFromList()
+      ElMessage.info('已刷新该行现存与 version，请核对增减量后再次提交')
+    }
   } finally {
     adjusting.value = false
   }

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminFulfillmentApi,
   queueStatusLabel,
   savePendingShipment,
   type FulfillmentQueueItem,
 } from '@/api/admin-fulfillment'
-import { resolveApiErrorMessage } from '@/api/error-messages'
+import { isStateConflictError, resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 待履约队列 B09。
+ * 待履约队列 B09（计划 Day58：重复领取 / 冲突后刷新）。
  * 对接 GET /admin/fulfillment/orders + POST .../claim。
  * 领取成功后跳转 B10，携带 shipmentId（新建发货单 version=0）。
  */
@@ -67,6 +67,15 @@ function formatPaidAt(value: string) {
 async function claim(row: FulfillmentQueueItem) {
   const key = `${row.orderId}:${row.warehouse.id}`
   if (claimingKey.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确认领取订单 ${row.orderNo}（仓库 ${row.warehouse.name}）？领取后进入发货页填写运单。`,
+      '确认领取',
+      { type: 'warning', confirmButtonText: '领取并发货', cancelButtonText: '取消' },
+    )
+  } catch {
+    return
+  }
   claimingKey.value = key
   try {
     const result = await adminFulfillmentApi.claim(row.orderId, row.warehouse.id)
@@ -94,6 +103,9 @@ async function claim(row: FulfillmentQueueItem) {
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '领取失败'))
     await load()
+    if (isStateConflictError(error)) {
+      ElMessage.info('队列已刷新；若已被他人领取，该行应已消失')
+    }
   } finally {
     claimingKey.value = ''
   }

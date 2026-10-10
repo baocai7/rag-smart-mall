@@ -188,6 +188,39 @@ export const BACKEND_MESSAGE_MESSAGES: Readonly<Record<string, string>> = {
   'The uploaded file could not be read.': '文件读取失败，请重试',
   'File storage is temporarily unavailable.': '文件存储暂时不可用，请稍后重试',
   'Temporary upload storage is unavailable.': '临时存储不可用，请稍后重试',
+
+  // —— 履约 / 库存 / 知识（Day58 并发与 409；文案取自 fulfillment / knowledge 服务） ——
+  'This order and warehouse group is already claimed.':
+    '该订单在本仓库已被领取，请刷新队列后重试',
+  'No outstanding reserved inventory exists for this fulfillment group.':
+    '该履约组已无待发预占，请刷新队列',
+  'Warehouse is outside the current account scope.': '当前账号无权操作该仓库',
+  'Shipment warehouse is outside the current account scope.': '当前账号无权操作该发货单所属仓库',
+  'Shipment was not found.': '发货单不存在，请从队列重新领取或核对 ID',
+  'Shipment state or version changed before shipping.':
+    '发货单状态或版本已变化，请核对 version 后重试（可能已被他人发货）',
+  'Inventory version changed before shipping.': '发货扣库存时 version 冲突，请刷新后重试',
+  'Inventory version changed before adjustment.':
+    '库存 version 已变化，请刷新行数据后重试调整',
+  'Inventory balance was not found.': '库存行不存在，请刷新后重试',
+  'Adjusted on-hand quantity must cover reserved quantity.':
+    '调整后现存不能低于预占量，请减小减量或先释放预占',
+  'On-hand and reserved inventory must cover the shipment quantity.':
+    '现存/预占不足以完成本次发货，请检查库存',
+  'Tracking number or shipment deduction was already used.':
+    '运单号或扣减已被使用（可能重复提交），请刷新确认状态',
+  'Idempotency-Key was reused with a different adjustment request.':
+    '幂等键已被不同调整请求使用，请勿改内容后重放同一键',
+  'Shipment must be claimed before adding logistics events.':
+    '发货单需先领取（非 CREATED）才能追加物流事件',
+  'eventTime must not be earlier than the latest shipment event.':
+    '事件时间不能早于该发货单已有的最新事件',
+  'Knowledge source was not found.': '知识来源不存在，请刷新后重试',
+  'This knowledge file content has already been received for the source.':
+    '该文件内容已在此来源上传过（内容哈希冲突），请勿重复上传',
+  'Knowledge index job was not found.': '索引任务不存在，请刷新列表',
+  'The index job is not failed or has exhausted its retry budget.':
+    '仅 FAILED 且未耗尽重试预算的任务可受理重试',
 }
 
 /**
@@ -292,6 +325,14 @@ function pickString(value: unknown): string | undefined {
  * HTTP 状态码映射 > 后端原始 message > `fallback`。
  * 前三层会用 `console.warn` 打印原始编码与英文原文，便于联调排查。
  */
+/** 是否状态冲突（乐观锁 / 重复领取等），供页面做「刷新后重试」恢复 */
+export function isStateConflictError(error: unknown): boolean {
+  const err = (error ?? {}) as ErrorLike
+  const code = pickString(err.response?.data?.code) ?? pickString(err.code)
+  if (code === 'ERR-006') return true
+  return err.response?.status === 409
+}
+
 export function resolveApiErrorMessage(error: unknown, fallback: string): string {
   const err = (error ?? {}) as ErrorLike
   const responseData = err.response?.data

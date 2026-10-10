@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminFulfillmentApi,
   CARRIERS,
@@ -13,7 +13,7 @@ import {
   type PendingShipmentContext,
   type ShipmentEventResult,
 } from '@/api/admin-fulfillment'
-import { resolveApiErrorMessage } from '@/api/error-messages'
+import { isStateConflictError, resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
  * 发货 / 物流 B10（计划 Day30）。
@@ -112,6 +112,15 @@ function hydrateFromRoute() {
 
 async function ship() {
   if (!canShip.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确认以 ${carrierName.value} / ${form.trackingNo.trim()} 发货？（发货单 version ${form.shipmentVersion}，将扣减预占库存）`,
+      '确认发货',
+      { type: 'warning', confirmButtonText: '确认发货', cancelButtonText: '取消' },
+    )
+  } catch {
+    return
+  }
   shipping.value = true
   lastShip.value = null
   try {
@@ -132,6 +141,9 @@ async function ship() {
     )
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '发货失败'))
+    if (isStateConflictError(error)) {
+      ElMessage.info('请从队列确认是否已被他人发货，或将 version +1 后谨慎重试')
+    }
   } finally {
     shipping.value = false
   }
