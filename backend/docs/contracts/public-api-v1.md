@@ -83,6 +83,9 @@
 `PUT /api/v1/admin/knowledge/sources/{sourceId}/product` 用请求体 `{"productId":"..."|null,"version":0}`
 绑定或解绑商品；商品必须存在且未软删，`version` 必须匹配当前版本，成功后版本递增，冲突返回 409。
 来源收到首个知识版本后不可改绑，返回 422，以免已生成的版本和索引改变商品归属。
+`PATCH /api/v1/admin/knowledge/sources/{sourceId}` 修改 `sourceType`、`title`、`description` 和 `version`；
+这四个字段均须显式提交，`description:null` 表示清空；仅允许尚未接收知识版本的来源，
+成功后版本递增，版本冲突返回 409，已有版本返回 422。
 
 ## 4. 分页契约
 

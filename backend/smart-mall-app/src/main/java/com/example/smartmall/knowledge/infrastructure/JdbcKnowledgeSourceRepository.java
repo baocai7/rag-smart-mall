@@ -102,6 +102,18 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
         return count != null && count > 0;
     }
 
+    @Override
+    public boolean updateMetadata(long id, String sourceType, String title, String description,
+            int expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE ai_knowledge_source
+                SET source_type = ?, title = ?, description = ?, version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                  AND NOT EXISTS (
+                    SELECT 1 FROM ai_knowledge_version WHERE source_id = ?)
+                """, sourceType, title, description, id, expectedVersion, id) == 1;
+    }
+
     private KnowledgeSourceSummary mapSource(java.sql.ResultSet resultSet) throws java.sql.SQLException {
         long productId = resultSet.getLong("product_id");
         boolean productIdWasNull = resultSet.wasNull();

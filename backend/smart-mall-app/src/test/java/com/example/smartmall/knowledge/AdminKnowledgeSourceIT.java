@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -299,6 +300,55 @@ class AdminKnowledgeSourceIT {
                 .andExpect(status().isForbidden());
         mockMvc.perform(put(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"version\":0}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void metadataUpdateUsesVersionAndNormalizesValuesBeforeFirstVersion() throws Exception {
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID;
+        mockMvc.perform(patch(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceType\":\"faq\",\"title\":\"  Updated title  \","
+                                + "\"description\":\"  Updated description \",\"version\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sourceType").value("FAQ"))
+                .andExpect(jsonPath("$.data.title").value("Updated title"))
+                .andExpect(jsonPath("$.data.version").value(1));
+        mockMvc.perform(patch(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceType\":\"MANUAL\",\"title\":\"Again\","
+                                + "\"description\":null,\"version\":0}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void metadataUpdateIsBlockedAfterVersionAndRejectsInvalidPayload() throws Exception {
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID;
+        mockMvc.perform(patch(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceType\":\"FAQ\",\"title\":\"Updated\","
+                                + "\"description\":null,\"version\":0}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        mockMvc.perform(patch(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceType\":\"UNSUPPORTED\",\"title\":\"Updated\","
+                                + "\"description\":null,\"version\":0}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void metadataUpdateRequiresPermissionAndExplicitDescription() throws Exception {
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID;
+        String body = "{\"sourceType\":\"MANUAL\",\"title\":\"Updated\","
+                + "\"description\":null,\"version\":0}";
+        mockMvc.perform(patch(url).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(patch(url)
+                        .with(jwt().jwt(token -> token.subject(Long.toString(USER_ID))))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        mockMvc.perform(patch(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceType\":\"MANUAL\",\"title\":\"Updated\",\"version\":0}"))
                 .andExpect(status().isBadRequest());
     }
 
