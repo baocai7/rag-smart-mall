@@ -6,6 +6,8 @@ public interface KnowledgeIndexJobRepository {
 
     KnowledgeIndexJobPage findPage(KnowledgeIndexJobQuery query);
 
+    KnowledgeIndexJobSummary findDetail(long jobId);
+
     KnowledgeIndexJobRetryState findRetryState(long jobId);
 
     boolean scheduleRetry(long jobId, int expectedRetryCount, LocalDateTime nextRetryAt);

@@ -44,8 +44,8 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
             where += " AND j.stage = ?";
             filters.add(query.stage());
         }
-        Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) " + where, Long.class,
-                filters.toArray());
+        Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) " + where,
+                filters.toArray(), Long.class);
 
         List<Object> arguments = new ArrayList<>(filters);
         arguments.add(query.size());
@@ -57,23 +57,24 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                        j.created_at, j.updated_at
                 """ + where + " ORDER BY j.created_at DESC, j.id DESC LIMIT ? OFFSET ?";
         List<KnowledgeIndexJobSummary> items = jdbcTemplate.query(sql,
-                (resultSet, rowNumber) -> new KnowledgeIndexJobSummary(
-                        resultSet.getLong("id"),
-                        resultSet.getString("job_no"),
-                        resultSet.getLong("knowledge_version_id"),
-                        resultSet.getString("stage"),
-                        resultSet.getString("status"),
-                        resultSet.getInt("progress_percent"),
-                        resultSet.getInt("retry_count"),
-                        resultSet.getInt("max_retry"),
-                        resultSet.getString("error_code"),
-                        resultSet.getString("error_message"),
-                        toLocalDateTime(resultSet.getTimestamp("started_at")),
-                        toLocalDateTime(resultSet.getTimestamp("finished_at")),
-                        toLocalDateTime(resultSet.getTimestamp("created_at")),
-                        toLocalDateTime(resultSet.getTimestamp("updated_at"))),
-                arguments.toArray());
+                arguments.toArray(), (resultSet, rowNumber) -> mapSummary(resultSet));
         return new KnowledgeIndexJobPage(items, total == null ? 0 : total, query.page(), query.size());
+    }
+
+    @Override
+    public KnowledgeIndexJobSummary findDetail(long jobId) {
+        return jdbcTemplate.query("""
+                SELECT j.id, j.job_no, j.knowledge_version_id, j.stage, j.status,
+                       j.progress_percent, j.retry_count, j.max_retry,
+                       j.error_code, j.error_message, j.started_at, j.finished_at,
+                       j.created_at, j.updated_at
+                  FROM ops_index_job j
+                  INNER JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                  INNER JOIN ai_knowledge_source s ON s.id = v.source_id
+                 WHERE j.id = ?
+                   AND j.job_type = 'KNOWLEDGE_INDEX'
+                   AND s.deleted_at IS NULL
+                """, resultSet -> resultSet.next() ? mapSummary(resultSet) : null, jobId);
     }
 
     @Override
@@ -107,6 +108,25 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                    AND retry_count = ?
                    AND retry_count < max_retry
                 """, nextRetryAt, jobId, expectedRetryCount) == 1;
+    }
+
+    private static KnowledgeIndexJobSummary mapSummary(java.sql.ResultSet resultSet)
+            throws java.sql.SQLException {
+        return new KnowledgeIndexJobSummary(
+                resultSet.getLong("id"),
+                resultSet.getString("job_no"),
+                resultSet.getLong("knowledge_version_id"),
+                resultSet.getString("stage"),
+                resultSet.getString("status"),
+                resultSet.getInt("progress_percent"),
+                resultSet.getInt("retry_count"),
+                resultSet.getInt("max_retry"),
+                resultSet.getString("error_code"),
+                resultSet.getString("error_message"),
+                toLocalDateTime(resultSet.getTimestamp("started_at")),
+                toLocalDateTime(resultSet.getTimestamp("finished_at")),
+                toLocalDateTime(resultSet.getTimestamp("created_at")),
+                toLocalDateTime(resultSet.getTimestamp("updated_at")));
     }
 
     private static java.time.LocalDateTime toLocalDateTime(Timestamp value) {

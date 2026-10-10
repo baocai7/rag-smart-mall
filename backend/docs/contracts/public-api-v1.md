@@ -1777,6 +1777,36 @@ POST /api/v1/admin/fulfillment/shipments/{shipmentId}/ship
 - 库存、订单明细、发货单、物流事件和订单状态变更处于同一 MySQL 事务，任一步失败全部回滚；
   本切片复用 V1-V8 既有表和约束，不新增或修改已发布 Flyway 迁移。
 
+### 5.42 后台知识索引任务详情
+
+`GET /api/v1/admin/knowledge/jobs/{jobId}` 需要 Bearer JWT 和 `knowledge:manage` 权限，
+用于 B07 任务进度轮询和失败摘要展示。服务端只返回 `job_type=KNOWLEDGE_INDEX` 且所属知识源未删除的任务，
+不会把商品索引任务或已删除知识源暴露给管理端。
+
+成功响应的 `data` 结构与 5.41 列表项一致：
+
+```json
+{
+  "id": "88146004",
+  "jobNo": "KB-QUERY-IT-004",
+  "versionId": "88042002",
+  "stage": "PARSE",
+  "status": "FAILED",
+  "progressPercent": 20,
+  "retryCount": 1,
+  "maxRetry": 3,
+  "errorCode": "DOCUMENT_PARSE_FAILED",
+  "errorMessage": "Unable to parse document",
+  "startedAt": null,
+  "finishedAt": null,
+  "createdAt": "2026-10-10T02:00:00",
+  "updatedAt": "2026-10-10T02:01:00"
+}
+```
+
+不存在、类型不匹配或所属知识源已删除时返回 `404 / ERR-005`；非法 `jobId` 返回
+`400 / ERR-001`。该查询只读 `ops_index_job`，不触发解析、Embedding、Elasticsearch 写入或重试。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：

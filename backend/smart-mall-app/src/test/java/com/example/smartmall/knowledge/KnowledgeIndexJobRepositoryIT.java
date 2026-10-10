@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
 import com.example.smartmall.knowledge.infrastructure.JdbcKnowledgeIndexJobRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -113,6 +114,16 @@ class KnowledgeIndexJobRepositoryIT {
         } finally {
             jdbc.update("DELETE FROM ops_index_job WHERE id = ?", JOB_ID + 1);
         }
+    }
+
+    @Test
+    void findsDetailOnlyForVisibleKnowledgeIndexJob() {
+        KnowledgeIndexJobSummary detail = repository.findDetail(JOB_ID);
+
+        assertThat(detail).isNotNull();
+        assertThat(detail.id()).isEqualTo(JOB_ID);
+        assertThat(detail.status()).isEqualTo("FAILED");
+        assertThat(repository.findDetail(JOB_ID + 999_999L)).isNull();
     }
 
     @Test

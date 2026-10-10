@@ -35,6 +35,14 @@ public class AdminKnowledgeIndexJobController {
                 service.list(versionId, status, stage, page, size))));
     }
 
+    @GetMapping("/{jobId}")
+    @PreAuthorize("hasAuthority('knowledge:manage')")
+    public ResponseEntity<ApiResponse<KnowledgeIndexJobResponse>> detail(
+            @PathVariable String jobId) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                KnowledgeIndexJobResponse.from(service.detail(jobId))));
+    }
+
     @PostMapping("/{jobId}/retry")
     @PreAuthorize("hasAuthority('knowledge:manage')")
     public ResponseEntity<ApiResponse<KnowledgeIndexJobRetryResponse>> retry(

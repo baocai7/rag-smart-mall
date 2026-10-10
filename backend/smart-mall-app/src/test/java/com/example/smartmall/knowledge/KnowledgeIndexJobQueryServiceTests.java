@@ -11,6 +11,7 @@ import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.List;
@@ -64,6 +65,27 @@ class KnowledgeIndexJobQueryServiceTests {
         assertThat(result.jobId()).isEqualTo(88146004L);
         assertThat(result.status()).isEqualTo("RETRY_WAIT");
         assertThat(result.nextRetryAt()).isNotNull();
+    }
+
+    @Test
+    void returnsDetailForAnExistingJob() {
+        var expected = new KnowledgeIndexJobSummary(
+                88146004L, "KB-QUERY-IT-004", 88042002L, "PARSE", "FAILED",
+                20, 1, 3, "DOCUMENT_PARSE_FAILED", "Unable to parse document",
+                null, null, null, null);
+        when(repository.findDetail(88146004L)).thenReturn(expected);
+
+        assertThat(service.detail("88146004")).isEqualTo(expected);
+    }
+
+    @Test
+    void rejectsDetailWhenJobDoesNotExist() {
+        when(repository.findDetail(88146004L)).thenReturn(null);
+
+        assertThatThrownBy(() -> service.detail("88146004"))
+                .isInstanceOf(ApiException.class)
+                .satisfies(error -> assertThat(((ApiException) error).errorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND));
     }
 
     @Test

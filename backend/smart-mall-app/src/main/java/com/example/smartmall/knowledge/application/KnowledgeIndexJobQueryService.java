@@ -6,6 +6,7 @@ import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryResult;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexRetryPolicy;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
@@ -42,6 +43,17 @@ public class KnowledgeIndexJobQueryService {
                 parseEnum(stage, STAGES, "stage"),
                 parseBoundedInteger(page, "page", DEFAULT_PAGE, MAX_PAGE),
                 parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
+    }
+
+    @Transactional(readOnly = true)
+    public KnowledgeIndexJobSummary detail(String jobId) {
+        long id = parseRequiredId(jobId, "jobId");
+        var detail = repository.findDetail(id);
+        if (detail == null) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
+                    "Knowledge index job was not found.");
+        }
+        return detail;
     }
 
     @Transactional
