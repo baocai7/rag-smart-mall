@@ -142,7 +142,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     children: [
       // 原型 admin/users.html；接 admin-web 已有真实页 `/system/user-roles`（与「系统管理 → 用户角色」重叠，待确认合并）
       { path: '/system/user-roles', title: '用户与角色', icon: 'mdi:account-cog-outline', roles: SYSTEM_ROLES },
-      // 以下六项后端接口尚未开放 → 占位页
+      // settings/health/audit/analytics：ModulePlaceholder；models/mcp：Day60 设计骨架（无假数据）
       { path: '/governance/settings', title: '系统参数', icon: 'mdi:tune-variant', roles: SYSTEM_ROLES },
       { path: '/governance/models', title: '模型 / Prompt', icon: 'mdi:robot-outline', roles: SYSTEM_ROLES },
       { path: '/governance/mcp', title: 'MCP 工具策略', icon: 'mdi:connection', roles: SYSTEM_ROLES },

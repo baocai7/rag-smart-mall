@@ -291,10 +291,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/models.html
+        // 原型 admin/models.html · Day60 设计骨架（无模型/Prompt Admin API）
         path: '/governance/models',
         name: 'GovernanceModels',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/ModelsSkeleton.vue'),
         meta: {
           title: '模型 / Prompt',
           requiresAuth: true,
@@ -303,10 +303,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/mcp.html
+        // 原型 admin/mcp.html · Day60 设计骨架（无 MCP Admin API）
         path: '/governance/mcp',
         name: 'GovernanceMcp',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/McpSkeleton.vue'),
         meta: {
           title: 'MCP 工具策略',
           requiresAuth: true,

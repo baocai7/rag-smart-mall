@@ -220,8 +220,8 @@ mall-web/src/
 | B19 | `admin/golden-set.html` | `/cs/golden-set` | eval case/run | P1 | 占位页 | Day 66–70 |
 | B20 | `admin/users.html` | `/system/user-roles` | users/roles | P0 | 真实联调（按 userId 指派；无用户列表） | Day 14、60 |
 | B21 | `admin/settings.html` | `/governance/settings` | config/version | P0 | 占位（无 API） | Day 60 |
-| B22 | `admin/models.html` | `/governance/models` | model/prompt profile | P1 | 占位页 | Day 60 后 |
-| B23 | `admin/mcp.html` | `/governance/mcp` | MCP allowlist/policy | P1 | 占位页 | Day 60 后 |
+| B22 | `admin/models.html` | `/governance/models` | model/prompt profile | P1 | 设计骨架（无 API、无演示数据） | Day 60 |
+| B23 | `admin/mcp.html` | `/governance/mcp` | MCP allowlist/policy | P1 | 设计骨架（计划工具清单，状态未接入） | Day 60 |
 | B24 | `admin/health.html` | `/governance/health` | health/tasks/cache | P0 | 占位（无 API） | Day 60 |
 | B25 | `admin/audit.html` | `/governance/audit` | audit/trace | P0 | 占位（无 API） | Day 60 |
 | B26 | `admin/analytics.html` | `/governance/analytics` | search log aggregate | P2 | 占位页 | P2，可不做 |
