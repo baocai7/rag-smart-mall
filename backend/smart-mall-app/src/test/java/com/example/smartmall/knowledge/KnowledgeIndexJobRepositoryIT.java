@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexStage;
 import com.example.smartmall.knowledge.infrastructure.JdbcKnowledgeIndexJobRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -124,6 +125,25 @@ class KnowledgeIndexJobRepositoryIT {
         assertThat(detail.id()).isEqualTo(JOB_ID);
         assertThat(detail.status()).isEqualTo("FAILED");
         assertThat(repository.findDetail(JOB_ID + 999_999L)).isNull();
+    }
+
+    @Test
+    void advancesStageWithCompareAndSetAndRejectsStaleStage() {
+        jdbc.update("""
+                UPDATE ops_index_job
+                   SET stage = 'PENDING', status = 'RUNNING', progress_percent = 0,
+                       finished_at = NULL
+                 WHERE id = ?
+                """, JOB_ID);
+
+        assertThat(repository.advanceStage(JOB_ID, KnowledgeIndexStage.PENDING,
+                KnowledgeIndexStage.PARSE, 15)).isTrue();
+        assertThat(repository.advanceStage(JOB_ID, KnowledgeIndexStage.PENDING,
+                KnowledgeIndexStage.SPLIT, 35)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT stage FROM ops_index_job WHERE id = ?",
+                String.class, JOB_ID)).isEqualTo("PARSE");
+        assertThat(jdbc.queryForObject("SELECT progress_percent FROM ops_index_job WHERE id = ?",
+                Integer.class, JOB_ID)).isEqualTo(15);
     }
 
     @Test

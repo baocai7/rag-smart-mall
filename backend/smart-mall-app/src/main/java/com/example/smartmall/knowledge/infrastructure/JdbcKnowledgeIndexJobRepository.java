@@ -78,6 +78,20 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
     }
 
     @Override
+    public boolean advanceStage(long jobId, com.example.smartmall.knowledge.domain.KnowledgeIndexStage expectedStage,
+            com.example.smartmall.knowledge.domain.KnowledgeIndexStage nextStage, int progressPercent) {
+        return jdbcTemplate.update("""
+                UPDATE ops_index_job
+                   SET stage = ?, progress_percent = ?, updated_at = CURRENT_TIMESTAMP(3)
+                 WHERE id = ?
+                   AND job_type = 'KNOWLEDGE_INDEX'
+                   AND status = 'RUNNING'
+                   AND stage = ?
+                   AND finished_at IS NULL
+                """, nextStage.name(), progressPercent, jobId, expectedStage.name()) == 1;
+    }
+
+    @Override
     public KnowledgeIndexJobRetryState findRetryState(long jobId) {
         return jdbcTemplate.query("""
                 SELECT j.status, j.retry_count, j.max_retry
