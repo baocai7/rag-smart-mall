@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,6 +41,12 @@ public class AdminKnowledgeSourceController {
             @RequestParam(required = false) String size) {
         return ResponseEntity.ok(ApiResponse.ok(KnowledgeSourcePageResponse.from(
                 service.list(productId, status, page, size))));
+    }
+
+    @GetMapping("/{sourceId}")
+    @PreAuthorize("hasAuthority('knowledge:manage')")
+    public ResponseEntity<ApiResponse<KnowledgeSourceResponse>> detail(@PathVariable String sourceId) {
+        return ResponseEntity.ok(ApiResponse.ok(KnowledgeSourceResponse.from(service.detail(sourceId))));
     }
 
     @PostMapping

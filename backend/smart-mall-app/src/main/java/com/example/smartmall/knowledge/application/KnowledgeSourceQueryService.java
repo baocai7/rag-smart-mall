@@ -1,8 +1,10 @@
 package com.example.smartmall.knowledge.application;
 
 import com.example.smartmall.knowledge.domain.KnowledgeSourcePage;
+import com.example.smartmall.knowledge.domain.KnowledgeSourceDetailRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceRepository;
+import com.example.smartmall.knowledge.domain.KnowledgeSourceSummary;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
@@ -18,9 +20,25 @@ public class KnowledgeSourceQueryService {
     private static final int MAX_SIZE = 100;
 
     private final KnowledgeSourceRepository repository;
+    private final KnowledgeSourceDetailRepository detailRepository;
 
-    public KnowledgeSourceQueryService(KnowledgeSourceRepository repository) {
+    public KnowledgeSourceQueryService(KnowledgeSourceRepository repository,
+            KnowledgeSourceDetailRepository detailRepository) {
         this.repository = repository;
+        this.detailRepository = detailRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public KnowledgeSourceSummary detail(String sourceId) {
+        Long id = parseNullableId(sourceId);
+        if (id == null || id <= 0) {
+            throw validation("sourceId must be a positive integer within the supported ID range.");
+        }
+        KnowledgeSourceSummary source = detailRepository.findById(id);
+        if (source == null) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
+        }
+        return source;
     }
 
     @Transactional(readOnly = true)

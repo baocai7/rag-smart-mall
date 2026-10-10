@@ -224,6 +224,30 @@ class AdminKnowledgeSourceIT {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void detailRequiresPermissionAndReturnsVersionFacts() throws Exception {
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID;
+        mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(url)
+                        .with(jwt().jwt(token -> token.subject(Long.toString(USER_ID)))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(url).with(manager()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sourceCode").value("KNOWLEDGE-IT-SOURCE"))
+                .andExpect(jsonPath("$.data.versionCount").value(1))
+                .andExpect(jsonPath("$.data.activeVersionNo").value(1));
+    }
+
+    @Test
+    void detailHidesSoftDeletedSourceAndRejectsInvalidId() throws Exception {
+        jdbcTemplate.update("UPDATE ai_knowledge_source SET deleted_at = CURRENT_TIMESTAMP(3) WHERE id = ?",
+                SOURCE_ID);
+        mockMvc.perform(get("/api/v1/admin/knowledge/sources/" + SOURCE_ID).with(manager()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/admin/knowledge/sources/not-an-id").with(manager()))
+                .andExpect(status().isBadRequest());
+    }
+
     private org.springframework.test.web.servlet.request.RequestPostProcessor manager() {
         return jwt().jwt(token -> token.subject(Long.toString(USER_ID)))
                 .authorities(new SimpleGrantedAuthority("knowledge:manage"));

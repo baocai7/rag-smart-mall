@@ -19,7 +19,7 @@ class KnowledgeSourceQueryServiceTests {
         KnowledgeSourceQueryService service = new KnowledgeSourceQueryService(query -> {
             captured.set(query);
             return new KnowledgeSourcePage(java.util.List.of(), 0, query.page(), query.size());
-        });
+        }, id -> null);
 
         service.list("88010001", " enabled ", null, null);
 
@@ -28,7 +28,7 @@ class KnowledgeSourceQueryServiceTests {
 
     @Test
     void rejectsInvalidFilterAndPagingValues() {
-        KnowledgeSourceQueryService service = new KnowledgeSourceQueryService(emptyRepository());
+        KnowledgeSourceQueryService service = new KnowledgeSourceQueryService(emptyRepository(), id -> null);
 
         assertThatThrownBy(() -> service.list("not-a-number", null, null, null))
                 .isInstanceOf(ApiException.class)

@@ -1,8 +1,6 @@
 package com.example.smartmall.knowledge.domain;
 
-public interface KnowledgeSourceWriteRepository {
-
-    KnowledgeSourceSummary findById(long id);
+public interface KnowledgeSourceWriteRepository extends KnowledgeSourceDetailRepository {
 
     boolean productAvailable(long productId);
 

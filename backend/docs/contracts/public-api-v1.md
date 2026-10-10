@@ -78,7 +78,8 @@
 `title`（1-255 字符）、可选 `description`（至多 1000 字符）和可选 `productId`（十进制正整数字符串，须指向未软删商品）。
 成功返回 HTTP 201、`Location: /api/v1/admin/knowledge/sources/{sourceId}` 和统一 `data`，字段同知识源列表项；
 默认状态 `ENABLED`，版本数为 0，创建者由令牌确定。重复编码（包括软删记录）返回 409，商品不存在返回 404，参数非法返回 400。
-当前 `Location` 仅标识新资源，单源详情 GET 尚未开放；列表可按状态或商品筛选查询。
+`GET /api/v1/admin/knowledge/sources/{sourceId}` 要求相同权限，返回单源及版本统计；
+软删或不存在的来源返回 404，非法 ID 返回 400。列表可按状态或商品筛选查询。
 
 ## 4. 分页契约
 
