@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -12,16 +12,20 @@ import {
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 上传解析任务 B07。
+ * 上传解析任务 B07（计划 Day37：进度轮询，离开页不取消后台任务）。
  * 对接 GET /admin/knowledge/jobs、详情、POST .../retry（202）。
  * 不宣称 worker / Embedding / ES 已跑通；重试仅登记 RETRY_WAIT。
  */
 
 const PAGE_SIZE = 20
+const POLL_MS = 5000
+const TERMINAL = new Set(['SUCCEEDED', 'FAILED', 'CANCELLED'])
+
 const route = useRoute()
 const router = useRouter()
 
 const loading = ref(false)
+const polling = ref(false)
 const retryingId = ref('')
 const items = ref<KnowledgeIndexJobItem[]>([])
 const total = ref(0)
@@ -33,6 +37,12 @@ const stage = ref('')
 const detailOpen = ref(false)
 const detailLoading = ref(false)
 const detail = ref<KnowledgeIndexJobItem | null>(null)
+
+let pollTimer: ReturnType<typeof setInterval> | null = null
+
+const hasInFlight = computed(() =>
+  items.value.some((job) => !TERMINAL.has(job.status)),
+)
 
 function asJob(row: unknown): KnowledgeIndexJobItem {
   return row as KnowledgeIndexJobItem
@@ -53,8 +63,8 @@ function hydrateFromRoute() {
   stage.value = typeof route.query.stage === 'string' ? route.query.stage : ''
 }
 
-async function load() {
-  loading.value = true
+async function load(options: { silent?: boolean } = {}) {
+  if (!options.silent) loading.value = true
   try {
     const data = await adminKnowledgeApi.listJobs({
       versionId: versionId.value.trim() || undefined,
@@ -65,13 +75,47 @@ async function load() {
     })
     items.value = data.items || []
     total.value = data.total || 0
+    syncPolling()
+    if (detailOpen.value && detail.value) {
+      try {
+        detail.value = await adminKnowledgeApi.getJob(detail.value.id)
+      } catch {
+        /* 详情刷新失败不打断列表 */
+      }
+    }
   } catch (error) {
-    items.value = []
-    total.value = 0
-    ElMessage.error(resolveApiErrorMessage(error, '加载索引任务失败'))
+    if (!options.silent) {
+      items.value = []
+      total.value = 0
+      ElMessage.error(resolveApiErrorMessage(error, '加载索引任务失败'))
+    }
+    stopPolling()
   } finally {
-    loading.value = false
+    if (!options.silent) loading.value = false
   }
+}
+
+function stopPolling() {
+  if (pollTimer != null) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
+  polling.value = false
+}
+
+function syncPolling() {
+  if (!hasInFlight.value) {
+    stopPolling()
+    return
+  }
+  if (pollTimer != null) {
+    polling.value = true
+    return
+  }
+  polling.value = true
+  pollTimer = setInterval(() => {
+    void load({ silent: true })
+  }, POLL_MS)
 }
 
 function search() {
@@ -125,6 +169,10 @@ onMounted(() => {
   void load()
 })
 
+onUnmounted(() => {
+  stopPolling()
+})
+
 watch(
   () => [route.query.versionId, route.query.status, route.query.stage],
   () => {
@@ -142,11 +190,12 @@ watch(
         <p class="micro">知识库 · B07</p>
         <h1>上传解析任务</h1>
         <p class="caption">
-          列表 / 详情 / 失败重试（202 → RETRY_WAIT）。创建知识源与发布回滚仍未开放；解析 worker、Embedding、ES
-          写入未宣称完成。
+          列表 / 详情 / 失败重试（202 → RETRY_WAIT）。非终态任务每 {{ POLL_MS / 1000 }}s
+          静默刷新；离开页面只停轮询，不取消后台任务。创建知识源与发布回滚仍未开放。
         </p>
       </div>
       <div class="page-head__actions">
+        <el-tag v-if="polling" type="warning" size="small">轮询中</el-tag>
         <el-button @click="router.push('/knowledge/sources')">知识来源</el-button>
         <el-button @click="router.push('/knowledge/versions')">版本与上传</el-button>
       </div>
@@ -174,7 +223,7 @@ watch(
       </el-form-item>
       <el-form-item>
         <el-button type="primary" :loading="loading" @click="search">查询</el-button>
-        <el-button :loading="loading" @click="load">刷新</el-button>
+        <el-button :loading="loading" @click="() => load()">刷新</el-button>
       </el-form-item>
     </el-form>
 
@@ -245,7 +294,7 @@ watch(
         :page-size="PAGE_SIZE"
         :total="total"
         layout="prev, pager, next"
-        @current-change="load"
+        @current-change="() => load()"
       />
     </div>
 

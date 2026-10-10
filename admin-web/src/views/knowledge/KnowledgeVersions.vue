@@ -11,8 +11,9 @@ import {
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 知识版本 B06（Day36B 列表 + Day37 文件受理）。
- * 发布/回滚、解析 worker、ES 索引未开放 —— 上传成功仅表示 UPLOADED + 任务已登记。
+ * 知识版本 B08（计划 Day41 骨架）+ Day36B 列表 + Day37 上传。
+ * 发布/停用/回滚 API 未开放：仅按状态显示禁用按钮（非法状态不渲染）。
+ * ACTIVE 只能由服务端确认；上传成功仅表示 UPLOADED + 任务已登记。
  */
 
 const PAGE_SIZE = 20
@@ -96,9 +97,15 @@ async function onFileChange(file: File | undefined) {
   try {
     const result = await adminKnowledgeApi.uploadVersion(sourceId.value.trim(), file)
     ElMessage.success(
-      `已受理 v${result.versionNo}（${result.status}），任务 ${result.jobNo}；解析/索引仍由后续 worker 执行`,
+      `已受理 v${result.versionNo}（${result.status}），任务 ${result.jobNo}；可在解析任务页轮询进度`,
     )
     await load()
+    if (result.versionId) {
+      void router.push({
+        path: '/knowledge/jobs',
+        query: { versionId: result.versionId },
+      })
+    }
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '上传失败'))
   } finally {
@@ -109,6 +116,24 @@ async function onFileChange(file: File | undefined) {
 function beforeUpload(file: File) {
   void onFileChange(file)
   return false
+}
+
+/** 待审 / 索引中等可进入发布流的状态才显示「发布」入口（仍禁用，等 API） */
+function showPublish(status: string) {
+  return status === 'NEEDS_REVIEW' || status === 'INDEXING' || status === 'UPLOADED'
+}
+
+/** 仅 ACTIVE 显示停用 / 回滚骨架 */
+function showActiveActions(status: string) {
+  return status === 'ACTIVE'
+}
+
+function openJobs(versionId: string) {
+  void router.push({ path: '/knowledge/jobs', query: { versionId } })
+}
+
+function blockedAction(label: string) {
+  ElMessage.info(`${label}接口尚未开放；ACTIVE 只能由服务端确认，前端不做乐观成功`)
 }
 
 onMounted(() => {
@@ -133,7 +158,7 @@ watch(
         <p class="micro">知识库 · B06</p>
         <h1>版本与上传</h1>
         <p class="caption">
-          列表 Day36B；上传 Day37（202 Accepted）。不宣称已解析、已 Embedding 或已发布。上传后可在「上传解析任务」查看/重试登记任务。
+          列表 + 上传已联调；发布/停用/回滚为 Day41 交互骨架（按钮按状态出现但禁用）。不宣称已 Embedding 或已发布。
         </p>
       </div>
       <div class="page-head__actions">
@@ -201,8 +226,38 @@ watch(
       <el-table-column label="创建时间" min-width="160">
         <template #default="{ row }">{{ formatTime(asVersion(row).createdAt) }}</template>
       </el-table-column>
-      <el-table-column label="发布" min-width="160">
+      <el-table-column label="发布时间" min-width="160">
         <template #default="{ row }">{{ formatTime(asVersion(row).publishedAt) }}</template>
+      </el-table-column>
+      <el-table-column label="操作" width="220" fixed="right">
+        <template #default="{ row }">
+          <el-button link type="primary" @click="openJobs(asVersion(row).id)">任务</el-button>
+          <el-tooltip
+            v-if="showPublish(asVersion(row).status)"
+            content="发布接口未开放"
+            placement="top"
+          >
+            <span>
+              <el-button link type="success" disabled @click="blockedAction('发布')">
+                发布
+              </el-button>
+            </span>
+          </el-tooltip>
+          <el-tooltip
+            v-if="showActiveActions(asVersion(row).status)"
+            content="停用/回滚接口未开放"
+            placement="top"
+          >
+            <span class="op-group">
+              <el-button link type="warning" disabled @click="blockedAction('停用')">
+                停用
+              </el-button>
+              <el-button link type="danger" disabled @click="blockedAction('回滚')">
+                回滚
+              </el-button>
+            </span>
+          </el-tooltip>
+        </template>
       </el-table-column>
     </el-table>
 
@@ -238,6 +293,10 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.op-group {
+  display: inline-flex;
+  gap: 0;
 }
 .micro {
   margin: 0;

@@ -8,23 +8,35 @@ import {
   clearPendingShipment,
   readPendingShipment,
   savePendingShipment,
+  type AppendShipmentEventPayload,
   type FulfillmentShipResult,
   type PendingShipmentContext,
+  type ShipmentEventResult,
 } from '@/api/admin-fulfillment'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 发货 / 物流 B10。
- * 对接 POST /admin/fulfillment/shipments/{id}/ship 与可选 mock-events。
- * 无发货单列表接口：优先使用队列领取跳转 / session 上下文，也可手动填写 shipmentId。
+ * 发货 / 物流 B10（计划 Day30）。
+ * ship + 真实 POST .../events；mock-events 仅 PLATFORM_ADMIN 演示用。
+ * 无发货单列表接口：优先队列领取跳转 / session，也可手填 shipmentId。
  */
+
+const EVENT_TYPES: AppendShipmentEventPayload['eventType'][] = [
+  'PICKED',
+  'SHIPPED',
+  'TRANSIT',
+  'DELIVERED',
+  'EXCEPTION',
+]
 
 const route = useRoute()
 const router = useRouter()
 
 const shipping = ref(false)
 const appending = ref(false)
+const appendingMock = ref(false)
 const lastShip = ref<FulfillmentShipResult | null>(null)
+const lastEvent = ref<ShipmentEventResult | null>(null)
 
 const form = reactive({
   shipmentId: '',
@@ -37,6 +49,13 @@ const form = reactive({
   trackingNo: '',
 })
 
+const eventForm = reactive({
+  eventType: 'TRANSIT' as AppendShipmentEventPayload['eventType'],
+  location: '',
+  description: '',
+  visibleToUser: true,
+})
+
 const carrierName = computed(
   () => CARRIERS.find((item) => item.code === form.carrierCode)?.name || form.carrierCode,
 )
@@ -47,6 +66,13 @@ const canShip = computed(
     Boolean(form.trackingNo.trim()) &&
     form.shipmentVersion >= 0 &&
     !shipping.value,
+)
+
+const canAppendEvent = computed(
+  () =>
+    Boolean(form.shipmentId.trim()) &&
+    Boolean(eventForm.description.trim()) &&
+    !appending.value,
 )
 
 function applyContext(ctx: PendingShipmentContext) {
@@ -98,6 +124,9 @@ async function ship() {
     lastShip.value = result
     form.shipmentVersion = result.shipmentVersion
     clearPendingShipment()
+    if (!eventForm.description.trim()) {
+      eventForm.description = `已交运 ${result.carrierName} ${result.trackingNo}`
+    }
     ElMessage.success(
       `已发货 ${result.trackingNo}；订单状态 ${result.orderStatus}（跨仓未完结时可能仍为 PICKING）`,
     )
@@ -108,27 +137,53 @@ async function ship() {
   }
 }
 
-async function appendTransitEvent() {
-  if (!form.shipmentId.trim() || !lastShip.value) {
-    ElMessage.warning('请先成功发货后再追加演示物流事件')
+async function appendRealEvent() {
+  if (!canAppendEvent.value) return
+  appending.value = true
+  lastEvent.value = null
+  try {
+    const result = await adminFulfillmentApi.appendEvent(form.shipmentId.trim(), {
+      eventType: eventForm.eventType,
+      eventTime: new Date().toISOString(),
+      location: eventForm.location.trim() || undefined,
+      description: eventForm.description.trim(),
+      visibleToUser: eventForm.visibleToUser,
+    })
+    lastEvent.value = result
+    ElMessage.success(
+      result.replayed
+        ? `事件已幂等回放（${result.eventType}）`
+        : `已写入 ${result.eventType} 事件；C 端可见=${result.visibleToUser}`,
+    )
+  } catch (error) {
+    ElMessage.error(resolveApiErrorMessage(error, '追加物流事件失败'))
+  } finally {
+    appending.value = false
+  }
+}
+
+async function appendMockTransit() {
+  if (!form.shipmentId.trim()) {
+    ElMessage.warning('请先填写发货单 ID')
     return
   }
-  appending.value = true
+  appendingMock.value = true
   try {
-    await adminFulfillmentApi.appendMockEvent(form.shipmentId.trim(), {
+    const result = await adminFulfillmentApi.appendMockEvent(form.shipmentId.trim(), {
       eventType: 'TRANSIT',
       eventTime: new Date().toISOString(),
       location: '转运中心',
       description: '运输中（演示 Mock 物流）',
       visibleToUser: true,
     })
-    ElMessage.success('已写入可见 TRANSIT 事件；C 端订单详情刷新后可见')
+    lastEvent.value = result
+    ElMessage.success('已写入可见 TRANSIT（mock-events）；需 PLATFORM_ADMIN')
   } catch (error) {
     ElMessage.error(
-      resolveApiErrorMessage(error, '追加事件失败（需 PLATFORM_ADMIN + fulfillment:manage）'),
+      resolveApiErrorMessage(error, '追加 Mock 事件失败（需 PLATFORM_ADMIN + fulfillment:manage）'),
     )
   } finally {
-    appending.value = false
+    appendingMock.value = false
   }
 }
 
@@ -150,7 +205,8 @@ onMounted(() => {
         <p class="micro">订单履约 · B10</p>
         <h1>发货 / 物流</h1>
         <p class="caption">
-          基于已领取的拣货发货单填写承运商与运单号；服务端扣减库存并写 SHIPPED 事件。无发货单列表接口时请从队列领取进入。
+          确认发货后可追加真实物流事件（`POST .../events`，需 fulfillment:manage）。mock-events
+          仅平台管理员演示。无发货单列表时请从队列领取进入。
         </p>
       </div>
       <el-button @click="router.push('/fulfillment/queue')">返回队列</el-button>
@@ -204,9 +260,9 @@ onMounted(() => {
         </el-form>
       </el-card>
 
-      <el-card shadow="never">
-        <template #header><strong>发货结果 / 演示物流</strong></template>
-        <template v-if="lastShip">
+      <div class="stack">
+        <el-card v-if="lastShip" shadow="never">
+          <template #header><strong>发货结果</strong></template>
           <el-descriptions :column="1" border size="small">
             <el-descriptions-item label="运单号">{{ lastShip.trackingNo }}</el-descriptions-item>
             <el-descriptions-item label="承运商">
@@ -219,19 +275,76 @@ onMounted(() => {
               {{ lastShip.inventoryChanges.length }} 条 SKU 扣减
             </el-descriptions-item>
           </el-descriptions>
-          <el-button
+        </el-card>
+
+        <el-card shadow="never">
+          <template #header><strong>追加物流事件</strong></template>
+          <el-alert
+            type="info"
+            :closable="false"
+            class="mb-16"
+            title="真实旁路：POST /admin/fulfillment/shipments/{id}/events"
+            description="发货员可写 TRANSIT / DELIVERED 等；需已有发货单 ID。异常订单 / 承运商回调仍未开放。"
+          />
+          <el-form label-position="top" @submit.prevent>
+            <el-form-item label="事件类型">
+              <el-select v-model="eventForm.eventType" style="width: 100%">
+                <el-option v-for="item in EVENT_TYPES" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="地点（可选）">
+              <el-input v-model="eventForm.location" maxlength="255" placeholder="如 上海转运中心" />
+            </el-form-item>
+            <el-form-item label="描述" required>
+              <el-input
+                v-model="eventForm.description"
+                type="textarea"
+                :rows="2"
+                maxlength="500"
+                show-word-limit
+                placeholder="对消费者可见的节点说明"
+              />
+            </el-form-item>
+            <el-form-item>
+              <el-switch v-model="eventForm.visibleToUser" active-text="对用户可见" inactive-text="仅内部" />
+            </el-form-item>
+            <el-button
+              type="primary"
+              style="width: 100%"
+              :loading="appending"
+              :disabled="!canAppendEvent"
+              @click="appendRealEvent"
+            >
+              写入真实事件
+            </el-button>
+            <el-button
+              class="mt-8"
+              style="width: 100%"
+              :loading="appendingMock"
+              :disabled="!form.shipmentId.trim()"
+              @click="appendMockTransit"
+            >
+              追加演示 TRANSIT（mock-events）
+            </el-button>
+            <p class="hint">mock-events 仅 PLATFORM_ADMIN；日常联调请用上方真实 events。</p>
+          </el-form>
+
+          <el-descriptions
+            v-if="lastEvent"
             class="mt-16"
-            :loading="appending"
-            @click="appendTransitEvent"
+            :column="1"
+            border
+            size="small"
+            title="最近写入"
           >
-            追加演示 TRANSIT 事件（mock-events）
-          </el-button>
-          <p class="hint">
-            mock-events 仅 PLATFORM_ADMIN 可用；成功后 C 端订单详情（真实订单旁路）刷新可见物流时间线。
-          </p>
-        </template>
-        <el-empty v-else description="发货成功后在此展示结果；异常订单 / 真实物流回调仍为后续切片" />
-      </el-card>
+            <el-descriptions-item label="事件 ID">{{ lastEvent.eventId }}</el-descriptions-item>
+            <el-descriptions-item label="类型">{{ lastEvent.eventType }}</el-descriptions-item>
+            <el-descriptions-item label="可见">{{ lastEvent.visibleToUser ? '是' : '否' }}</el-descriptions-item>
+            <el-descriptions-item label="幂等回放">{{ lastEvent.replayed ? '是' : '否' }}</el-descriptions-item>
+            <el-descriptions-item label="说明">{{ lastEvent.description }}</el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+      </div>
     </div>
   </div>
 </template>
@@ -267,6 +380,11 @@ onMounted(() => {
   grid-template-columns: minmax(320px, 420px) 1fr;
   gap: 16px;
 }
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -274,6 +392,9 @@ onMounted(() => {
 }
 .mb-16 {
   margin-bottom: 16px;
+}
+.mt-8 {
+  margin-top: 8px;
 }
 .mt-16 {
   margin-top: 16px;
