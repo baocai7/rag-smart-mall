@@ -4,8 +4,10 @@ import com.example.smartmall.file.domain.ObjectStorage;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import io.minio.MinioClient;
+import io.minio.GetObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.UploadObjectArgs;
+import java.io.InputStream;
 import java.nio.file.Path;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -28,6 +30,18 @@ public class MinioObjectStorage implements ObjectStorage {
                     .object(objectKey)
                     .filename(source.toString())
                     .contentType(contentType)
+                    .build());
+        } catch (Exception exception) {
+            throw unavailable();
+        }
+    }
+
+    @Override
+    public InputStream get(String bucket, String objectKey) {
+        try {
+            return client.getObject(GetObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(objectKey)
                     .build());
         } catch (Exception exception) {
             throw unavailable();

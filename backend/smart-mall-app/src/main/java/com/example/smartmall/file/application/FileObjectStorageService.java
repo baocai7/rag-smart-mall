@@ -3,6 +3,7 @@ package com.example.smartmall.file.application;
 import com.example.smartmall.file.domain.FileObjectIdGenerator;
 import com.example.smartmall.file.domain.ObjectStorage;
 import com.example.smartmall.file.infrastructure.storage.MinioProperties;
+import java.io.InputStream;
 import java.nio.file.Path;
 import org.springframework.stereotype.Service;
 
@@ -41,6 +42,10 @@ public class FileObjectStorageService {
 
     public void put(String objectKey, Path source, String contentType) {
         storage.put(properties.bucket(), objectKey, source, contentType);
+    }
+
+    public InputStream get(String objectKey) {
+        return storage.get(properties.bucket(), objectKey);
     }
 
     public void activate(long id) {
