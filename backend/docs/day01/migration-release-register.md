@@ -1,6 +1,6 @@
 # Flyway 迁移发布台账
 
-> 校验日期：2026-09-22
+> 校验日期：2026-10-10
 > 规则：进入共享环境的迁移只允许新增前向版本，不原地改写。
 
 | 迁移 | 当前路径 | SHA-256 | 状态 | 发布边界 |
@@ -10,14 +10,18 @@
 | V3 search result snapshot | `smart-mall-app/src/main/resources/db/migration/V3__search_result_snapshot.sql` | `965d4b7b5233aae28bc1e42a40d2b1f69f89093f9926e45b1483969451951f04` | VERIFIED_LOCAL | `result_snapshot_json` 已验证存在 |
 | V4 login failure window | `smart-mall-app/src/main/resources/db/migration/V4__login_failure_window.sql` | `80e45fc935ca8f5e90b13d033684ebb0589535e5a6a6f12b3ded8bf911b077f4` | VERIFIED_LOCAL | 可空 `DATETIME(3)` 扩展；支持 15 分钟失败窗口，旧代码兼容 |
 | V5 auth session family rotation | `smart-mall-app/src/main/resources/db/migration/V5__auth_session_family_rotation.sql` | `d4857dfbac9b85131348961bb51f6b6793dc1491d834cacc9e5f416460a698e5` | VERIFIED_LOCAL | 删除错误的 family 唯一索引，新增 `(token_family_id,status,created_at)` 普通索引，允许保留轮换历史 |
+| V6 order outbox contract | `smart-mall-app/src/main/resources/db/migration/V6__order_outbox_contract.sql` | `bd22f867bece85cad151aca130c4cd865505cfd82d2e5452b37a3a653bf4c3f8` | VERIFIED_TESTCONTAINERS | 订单 Outbox 字典约束；与 V1-V5 一起回放验证 |
+| V7 order payment permission | `smart-mall-app/src/main/resources/db/migration/V7__order_payment_permission.sql` | `1902569b0fd07e9c305ccc1c5b0b37b572fae3f4608f9333d2d37af7fb0b05ad` | VERIFIED_TESTCONTAINERS | 支付权限与订单状态约束；与 V1-V6 一起回放验证 |
+| V8 inventory adjustment replay | `smart-mall-app/src/main/resources/db/migration/V8__inventory_adjustment_replay.sql` | `9e6007a81865038d52b15a45c927050471b82e1d6934cd9c8d6985588338afff` | VERIFIED_TESTCONTAINERS | 盘点幂等 hash/version 字段与约束 |
+| V9 knowledge index job lease | `smart-mall-app/src/main/resources/db/migration/V9__knowledge_index_job_lease.sql` | `552493be33c180adacaa1490d9fef6ff85418aadba55c2b0caa70b9d57004e35` | VERIFIED_TESTCONTAINERS | worker 租约、心跳、过期回收和领取索引；不修改 V1-V8 |
 | P1 exchange draft | `smart-mall-app/src/main/resources/db/pending/BLOCKED_P1__allow_after_sale_exchange.sql` | `4e087693ace3b07da7e44a487603764ef2e954a1ece80e9635d647f82ab5c59a` | BLOCKED_P1 | 不在 Flyway 默认扫描路径；P1 获批后以新版本号发布 |
 
 ## 环境状态
 
 | 环境 | 状态 | 说明 |
 |---|---|---|
-| local/dev | V1-V5 已验证 | 项目专用 MySQL 8.0.36；V5 前已备份，Flyway history 为 success |
-| test | 已自动化 | Testcontainers 覆盖空库、V2→V5 升级、重复运行、列属性和索引断言 |
+| local/dev | V1-V5 已验证；V6-V9 待应用 | 项目专用 MySQL 8.0.36；共享环境应用 V6-V9 前先备份并核对 Flyway history |
+| test | 已自动化 | Testcontainers 覆盖空库、V2→V9 升级、重复运行、列属性和索引断言 |
 | staging | 未发布 | 必须先备份、预检并使用独立凭据 |
 | prod | 未发布 | 毕设本地阶段不执行生产迁移 |
 

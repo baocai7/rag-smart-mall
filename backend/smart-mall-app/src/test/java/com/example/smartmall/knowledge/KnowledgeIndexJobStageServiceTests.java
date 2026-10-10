@@ -22,28 +22,31 @@ class KnowledgeIndexJobStageServiceTests {
 
     @Test
     void advancesOneStageWithCompareAndSet() {
-        when(repository.advanceStage(88146004L, KnowledgeIndexStage.PENDING,
-                KnowledgeIndexStage.PARSE, 15)).thenReturn(true);
+        when(repository.advanceStage(eq(88146004L), eq("worker-a"),
+                eq(KnowledgeIndexStage.PENDING), eq(KnowledgeIndexStage.PARSE), eq(15),
+                org.mockito.ArgumentMatchers.any())).thenReturn(true);
 
-        assertThat(service.advance(88146004L, KnowledgeIndexStage.PENDING,
+        assertThat(service.advance(88146004L, "worker-a", KnowledgeIndexStage.PENDING,
                 KnowledgeIndexStage.PARSE, 15)).isEqualTo(KnowledgeIndexStage.PARSE);
-        verify(repository).advanceStage(88146004L, KnowledgeIndexStage.PENDING,
-                KnowledgeIndexStage.PARSE, 15);
+        verify(repository).advanceStage(eq(88146004L), eq("worker-a"),
+                eq(KnowledgeIndexStage.PENDING), eq(KnowledgeIndexStage.PARSE), eq(15),
+                org.mockito.ArgumentMatchers.any());
     }
 
     @Test
     void rejectsSkippedStageBeforeWriting() {
-        assertThatThrownBy(() -> service.advance(88146004L, KnowledgeIndexStage.PARSE,
+        assertThatThrownBy(() -> service.advance(88146004L, "worker-a", KnowledgeIndexStage.PARSE,
                 KnowledgeIndexStage.EMBED, 35))
                 .isInstanceOf(KnowledgeIndexStageException.class);
     }
 
     @Test
     void reportsCompareAndSetConflict() {
-        when(repository.advanceStage(eq(88146004L), eq(KnowledgeIndexStage.PENDING),
-                eq(KnowledgeIndexStage.PARSE), eq(15))).thenReturn(false);
+        when(repository.advanceStage(eq(88146004L), eq("worker-a"),
+                eq(KnowledgeIndexStage.PENDING), eq(KnowledgeIndexStage.PARSE), eq(15),
+                org.mockito.ArgumentMatchers.any())).thenReturn(false);
 
-        assertThatThrownBy(() -> service.advance(88146004L, KnowledgeIndexStage.PENDING,
+        assertThatThrownBy(() -> service.advance(88146004L, "worker-a", KnowledgeIndexStage.PENDING,
                 KnowledgeIndexStage.PARSE, 15))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())
@@ -52,7 +55,7 @@ class KnowledgeIndexJobStageServiceTests {
 
     @Test
     void rejectsInvalidProgressBeforeWriting() {
-        assertThatThrownBy(() -> service.advance(88146004L, KnowledgeIndexStage.PENDING,
+        assertThatThrownBy(() -> service.advance(88146004L, "worker-a", KnowledgeIndexStage.PENDING,
                 KnowledgeIndexStage.PARSE, 101))
                 .isInstanceOf(ApiException.class)
                 .satisfies(error -> assertThat(((ApiException) error).errorCode())

@@ -19,14 +19,20 @@ public class KnowledgeIndexJobStageService {
     }
 
     @Transactional
-    public KnowledgeIndexStage advance(long jobId, KnowledgeIndexStage current,
+    public KnowledgeIndexStage advance(long jobId, String workerId, KnowledgeIndexStage current,
             KnowledgeIndexStage next, int progressPercent) {
+        String normalizedWorkerId = workerId == null ? "" : workerId.trim();
+        if (normalizedWorkerId.isEmpty() || normalizedWorkerId.length() > 128) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    "workerId must contain 1 to 128 characters.");
+        }
         KnowledgeIndexStagePolicy.advance(current, next);
         if (progressPercent < 0 || progressPercent > 100) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     "progressPercent must be between 0 and 100.");
         }
-        if (!repository.advanceStage(jobId, current, next, progressPercent)) {
+        if (!repository.advanceStage(jobId, normalizedWorkerId, current, next,
+                progressPercent, java.time.LocalDateTime.now(java.time.ZoneOffset.UTC))) {
             throw new ApiException(ErrorCode.STATE_CONFLICT,
                     "The knowledge index job stage changed before this transition was committed.");
         }

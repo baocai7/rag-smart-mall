@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.time.LocalDateTime;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -78,7 +79,8 @@ class KnowledgeIndexJobRepositoryIT {
                 UPDATE ops_index_job
                    SET stage = 'PARSE', status = 'FAILED', progress_percent = 20,
                        retry_count = 1, next_retry_at = NULL,
-                       error_code = 'DOCUMENT_PARSE_FAILED', finished_at = NULL
+                       error_code = 'DOCUMENT_PARSE_FAILED', finished_at = NULL,
+                       lease_owner = NULL, lease_until = NULL, heartbeat_at = NULL
                  WHERE id = ?
                 """, JOB_ID);
     }
@@ -129,17 +131,19 @@ class KnowledgeIndexJobRepositoryIT {
 
     @Test
     void advancesStageWithCompareAndSetAndRejectsStaleStage() {
+        LocalDateTime now = LocalDateTime.of(2026, 10, 10, 12, 0);
         jdbc.update("""
                 UPDATE ops_index_job
                    SET stage = 'PENDING', status = 'RUNNING', progress_percent = 0,
+                       lease_owner = 'worker-a', lease_until = ?, heartbeat_at = ?,
                        finished_at = NULL
                  WHERE id = ?
-                """, JOB_ID);
+                """, now.plusSeconds(60), now, JOB_ID);
 
-        assertThat(repository.advanceStage(JOB_ID, KnowledgeIndexStage.PENDING,
-                KnowledgeIndexStage.PARSE, 15)).isTrue();
-        assertThat(repository.advanceStage(JOB_ID, KnowledgeIndexStage.PENDING,
-                KnowledgeIndexStage.SPLIT, 35)).isFalse();
+        assertThat(repository.advanceStage(JOB_ID, "worker-a", KnowledgeIndexStage.PENDING,
+                KnowledgeIndexStage.PARSE, 15, now)).isTrue();
+        assertThat(repository.advanceStage(JOB_ID, "worker-b", KnowledgeIndexStage.PENDING,
+                KnowledgeIndexStage.SPLIT, 35, now)).isFalse();
         assertThat(jdbc.queryForObject("SELECT stage FROM ops_index_job WHERE id = ?",
                 String.class, JOB_ID)).isEqualTo("PARSE");
         assertThat(jdbc.queryForObject("SELECT progress_percent FROM ops_index_job WHERE id = ?",
@@ -156,6 +160,51 @@ class KnowledgeIndexJobRepositoryIT {
         assertThat(jdbc.queryForObject("SELECT retry_count FROM ops_index_job WHERE id = ?",
                 Integer.class, JOB_ID)).isEqualTo(2);
         assertThat(repository.scheduleRetry(JOB_ID, 1, nextRetryAt)).isFalse();
+    }
+
+    @Test
+    void claimsPendingJobAndRenewsOnlyForCurrentWorker() {
+        LocalDateTime now = LocalDateTime.of(2026, 10, 10, 12, 0);
+        jdbc.update("""
+                UPDATE ops_index_job
+                   SET stage = 'PARSE', status = 'PENDING', next_retry_at = NULL,
+                       finished_at = NULL, lease_owner = NULL, lease_until = NULL,
+                       heartbeat_at = NULL
+                 WHERE id = ?
+                """, JOB_ID);
+
+        var claims = repository.claimBatch("worker-a", 10, now, now.plusSeconds(60));
+
+        assertThat(claims).singleElement().satisfies(claim -> {
+            assertThat(claim.id()).isEqualTo(JOB_ID);
+            assertThat(claim.stage()).isEqualTo(KnowledgeIndexStage.PARSE);
+            assertThat(claim.leaseUntil()).isEqualTo(now.plusSeconds(60));
+        });
+        assertThat(jdbc.queryForObject("SELECT status FROM ops_index_job WHERE id = ?",
+                String.class, JOB_ID)).isEqualTo("RUNNING");
+        assertThat(repository.heartbeat(JOB_ID, "worker-a", now.plusSeconds(10),
+                now.plusSeconds(70))).isTrue();
+        assertThat(repository.heartbeat(JOB_ID, "worker-b", now.plusSeconds(11),
+                now.plusSeconds(71))).isFalse();
+    }
+
+    @Test
+    void reclaimsExpiredRunningLease() {
+        LocalDateTime now = LocalDateTime.of(2026, 10, 10, 12, 0);
+        jdbc.update("""
+                UPDATE ops_index_job
+                   SET stage = 'SPLIT', status = 'RUNNING', next_retry_at = NULL,
+                       lease_owner = 'dead-worker', lease_until = ?, heartbeat_at = ?,
+                       finished_at = NULL
+                 WHERE id = ?
+                """, now.minusSeconds(1), now.minusSeconds(30), JOB_ID);
+
+        var claims = repository.claimBatch("worker-b", 1, now, now.plusSeconds(60));
+
+        assertThat(claims).singleElement().satisfies(claim ->
+                assertThat(claim.stage()).isEqualTo(KnowledgeIndexStage.SPLIT));
+        assertThat(jdbc.queryForObject("SELECT lease_owner FROM ops_index_job WHERE id = ?",
+                String.class, JOB_ID)).isEqualTo("worker-b");
     }
 
     private static void load(Path seed) throws Exception {
