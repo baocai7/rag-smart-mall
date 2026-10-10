@@ -4,6 +4,7 @@ import com.example.smartmall.knowledge.domain.KnowledgeSourcePage;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceQuery;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceSummary;
+import com.example.smartmall.knowledge.domain.KnowledgeSourceWriteRepository;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +12,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository {
+public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository, KnowledgeSourceWriteRepository {
 
+    private static final String SELECT = """
+            SELECT s.id, s.source_code, s.product_id, s.source_type, s.title,
+                   s.description, s.status, s.version,
+                   COUNT(v.id) AS version_count,
+                   MAX(CASE WHEN v.status = 'ACTIVE' THEN v.version_no END) AS active_version_no,
+                   s.updated_at
+            """;
     private static final String FROM = """
             FROM ai_knowledge_source s
             LEFT JOIN ai_knowledge_version v ON v.source_id = s.id
@@ -34,19 +42,7 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository 
                 Long.class,
                 filter.arguments().toArray());
 
-        String sql = """
-                SELECT s.id,
-                       s.source_code,
-                       s.product_id,
-                       s.source_type,
-                       s.title,
-                       s.description,
-                       s.status,
-                       s.version,
-                       COUNT(v.id) AS version_count,
-                       MAX(CASE WHEN v.status = 'ACTIVE' THEN v.version_no END) AS active_version_no,
-                       s.updated_at
-                """ + FROM + filter.where() + " " + """
+        String sql = SELECT + FROM + filter.where() + " " + """
                 GROUP BY s.id, s.source_code, s.product_id, s.source_type, s.title,
                          s.description, s.status, s.version, s.updated_at
                 ORDER BY s.updated_at DESC, s.id DESC
@@ -57,26 +53,50 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository 
         arguments.add((long) (query.page() - 1) * query.size());
         List<KnowledgeSourceSummary> items = jdbcTemplate.query(
                 sql,
-                (resultSet, rowNumber) -> {
-                    long productId = resultSet.getLong("product_id");
-                    boolean productIdWasNull = resultSet.wasNull();
-                    Timestamp updatedAt = resultSet.getTimestamp("updated_at");
-                    Number activeVersionValue = (Number) resultSet.getObject("active_version_no");
-                    return new KnowledgeSourceSummary(
-                            resultSet.getLong("id"),
-                            resultSet.getString("source_code"),
-                            productIdWasNull ? null : productId,
-                            resultSet.getString("source_type"),
-                            resultSet.getString("title"),
-                            resultSet.getString("description"),
-                            resultSet.getString("status"),
-                            resultSet.getInt("version"),
-                            resultSet.getLong("version_count"),
-                            activeVersionValue == null ? null : activeVersionValue.intValue(),
-                            updatedAt == null ? null : updatedAt.toLocalDateTime());
-                },
+                (resultSet, rowNumber) -> mapSource(resultSet),
                 arguments.toArray());
         return new KnowledgeSourcePage(items, total == null ? 0 : total, query.page(), query.size());
+    }
+
+    @Override
+    public KnowledgeSourceSummary findById(long id) {
+        List<KnowledgeSourceSummary> results = jdbcTemplate.query(
+                SELECT + FROM + " AND s.id = ? GROUP BY s.id",
+                (resultSet, rowNumber) -> mapSource(resultSet), id);
+        return results.isEmpty() ? null : results.getFirst();
+    }
+
+    @Override
+    public boolean productAvailable(long productId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_product WHERE id = ? AND deleted_at IS NULL",
+                Integer.class, productId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public void insert(long id, String sourceCode, Long productId, String sourceType,
+            String title, String description, long createdBy) {
+        jdbcTemplate.update("""
+                INSERT INTO ai_knowledge_source
+                    (id, source_code, product_id, source_type, title, description, created_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, id, sourceCode, productId, sourceType, title, description, createdBy);
+    }
+
+    private KnowledgeSourceSummary mapSource(java.sql.ResultSet resultSet) throws java.sql.SQLException {
+        long productId = resultSet.getLong("product_id");
+        boolean productIdWasNull = resultSet.wasNull();
+        Timestamp updatedAt = resultSet.getTimestamp("updated_at");
+        Number activeVersionValue = (Number) resultSet.getObject("active_version_no");
+        return new KnowledgeSourceSummary(
+                resultSet.getLong("id"), resultSet.getString("source_code"),
+                productIdWasNull ? null : productId, resultSet.getString("source_type"),
+                resultSet.getString("title"), resultSet.getString("description"),
+                resultSet.getString("status"), resultSet.getInt("version"),
+                resultSet.getLong("version_count"),
+                activeVersionValue == null ? null : activeVersionValue.intValue(),
+                updatedAt == null ? null : updatedAt.toLocalDateTime());
     }
 
     private Filter filter(KnowledgeSourceQuery query) {

@@ -3,6 +3,7 @@ package com.example.smartmall.knowledge;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,6 +34,8 @@ class AdminKnowledgeSourceIT {
     private static final long SOURCE_ID = 99500002L;
     private static final long FILE_ID = 99500003L;
     private static final long VERSION_ID = 99500004L;
+    private static final long CATEGORY_ID = 99500005L;
+    private static final long PRODUCT_ID = 99500006L;
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
@@ -67,14 +71,26 @@ class AdminKnowledgeSourceIT {
 
     @BeforeEach
     void insertFixture() {
+        jdbcTemplate.update("DELETE FROM ai_knowledge_source WHERE source_code LIKE 'IT-CREATE-%'");
         jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
         jdbcTemplate.update("DELETE FROM ai_knowledge_source WHERE id = ?", SOURCE_ID);
+        jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", USER_ID);
         jdbcTemplate.update("""
                 INSERT INTO sys_user (id, username, password_hash, nickname, status)
                 VALUES (?, ?, ?, ?, 'ACTIVE')
                 """, USER_ID, "knowledge_it_user", "not-a-login-secret", "Knowledge IT");
+        jdbcTemplate.update("""
+                INSERT INTO mall_category (id, category_code, name)
+                VALUES (?, 'IT-KNOWLEDGE-CATEGORY', 'Test category')
+                """, CATEGORY_ID);
+        jdbcTemplate.update("""
+                INSERT INTO mall_product
+                    (id, product_no, category_id, title, created_by, updated_by)
+                VALUES (?, 'IT-KNOWLEDGE-PRODUCT', ?, 'Test product', ?, ?)
+                """, PRODUCT_ID, CATEGORY_ID, USER_ID, USER_ID);
         jdbcTemplate.update("""
                 INSERT INTO ai_knowledge_source
                     (id, source_code, product_id, source_type, title, description,
@@ -146,5 +162,77 @@ class AdminKnowledgeSourceIT {
         mockMvc.perform(multipart("/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/versions")
                         .file(file))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createRequiresAuthenticationAndPermission() throws Exception {
+        String body = createBody("IT-CREATE-AUTH", null);
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(jwt().jwt(token -> token.subject(Long.toString(USER_ID))))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createsSourceBoundToExistingProductAndRecordsActor() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(manager())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("it-create-product", Long.toString(PRODUCT_ID))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.sourceCode").value("IT-CREATE-PRODUCT"))
+                .andExpect(jsonPath("$.data.productId").value(Long.toString(PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.status").value("ENABLED"))
+                .andExpect(jsonPath("$.data.versionCount").value(0));
+        Long actor = jdbcTemplate.queryForObject(
+                "SELECT created_by FROM ai_knowledge_source WHERE source_code = ?",
+                Long.class, "IT-CREATE-PRODUCT");
+        org.assertj.core.api.Assertions.assertThat(actor).isEqualTo(USER_ID);
+    }
+
+    @Test
+    void duplicateCodeIsConflictEvenAfterSoftDelete() throws Exception {
+        jdbcTemplate.update("UPDATE ai_knowledge_source SET deleted_at = CURRENT_TIMESTAMP(3) WHERE id = ?",
+                SOURCE_ID);
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(manager())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("KNOWLEDGE-IT-SOURCE", null)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+    }
+
+    @Test
+    void rejectsMissingProductAndInvalidFields() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(manager())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("IT-CREATE-MISSING", "999999999")))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(manager())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("IT-CREATE-INVALID", "not-an-id")))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/admin/knowledge/sources")
+                        .with(manager())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceCode\":\"IT-CREATE-BAD\",\"sourceType\":\"UNSUPPORTED\",\"title\":\"Test\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    private org.springframework.test.web.servlet.request.RequestPostProcessor manager() {
+        return jwt().jwt(token -> token.subject(Long.toString(USER_ID)))
+                .authorities(new SimpleGrantedAuthority("knowledge:manage"));
+    }
+
+    private String createBody(String code, String productId) {
+        String binding = productId == null ? "null" : "\"" + productId + "\"";
+        return """
+                {"sourceCode":"%s","productId":%s,"sourceType":"MANUAL","title":"Test source"}
+                """.formatted(code, binding);
     }
 }

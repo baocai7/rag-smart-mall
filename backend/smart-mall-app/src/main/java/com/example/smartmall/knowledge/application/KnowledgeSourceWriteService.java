@@ -1,0 +1,81 @@
+package com.example.smartmall.knowledge.application;
+
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.example.smartmall.knowledge.domain.KnowledgeSourceSummary;
+import com.example.smartmall.knowledge.domain.KnowledgeSourceWriteRepository;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class KnowledgeSourceWriteService {
+
+    private static final Pattern CODE = Pattern.compile("[A-Z][A-Z0-9_-]{0,63}");
+    private static final Set<String> TYPES = Set.of(
+            "MANUAL", "FAQ", "PRODUCT_SPEC", "AFTER_SALE_POLICY", "OTHER");
+
+    private final KnowledgeSourceWriteRepository repository;
+
+    public KnowledgeSourceWriteService(KnowledgeSourceWriteRepository repository) {
+        this.repository = repository;
+    }
+
+    @Transactional
+    public KnowledgeSourceSummary create(String codeValue, String productIdValue,
+            String typeValue, String titleValue, String descriptionValue, long actorUserId) {
+        String code = codeValue == null ? "" : codeValue.trim().toUpperCase(Locale.ROOT);
+        if (!CODE.matcher(code).matches()) {
+            throw invalid("sourceCode must match [A-Z][A-Z0-9_-]{0,63}.");
+        }
+        String type = typeValue == null ? "" : typeValue.trim().toUpperCase(Locale.ROOT);
+        if (!TYPES.contains(type)) {
+            throw invalid("sourceType is not supported.");
+        }
+        String title = titleValue == null ? "" : titleValue.trim();
+        if (title.isEmpty() || title.length() > 255) {
+            throw invalid("title must contain 1 to 255 characters.");
+        }
+        String description = descriptionValue == null ? null : descriptionValue.trim();
+        if (description != null && description.length() > 1000) {
+            throw invalid("description must not exceed 1000 characters.");
+        }
+        if (description != null && description.isEmpty()) {
+            description = null;
+        }
+        Long productId = parseProductId(productIdValue);
+        if (productId != null && !repository.productAvailable(productId)) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Product was not found.");
+        }
+        long id = IdWorker.getId();
+        try {
+            repository.insert(id, code, productId, type, title, description, actorUserId);
+        } catch (DuplicateKeyException exception) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT, "Knowledge source code already exists.");
+        }
+        return repository.findById(id);
+    }
+
+    private Long parseProductId(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            long id = Long.parseUnsignedLong(value.trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+            return id;
+        } catch (NumberFormatException exception) {
+            throw invalid("productId must be a positive integer within the supported ID range.");
+        }
+    }
+
+    private ApiException invalid(String message) {
+        return new ApiException(ErrorCode.VALIDATION_FAILED, message);
+    }
+}

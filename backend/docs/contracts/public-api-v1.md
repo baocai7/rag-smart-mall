@@ -70,6 +70,16 @@
 
 商品、库存、订单、RAG 和 MCP 的细分错误在实现相应垂直切片时追加，但不得改变以上含义或复用已有 code 表达另一种语义。
 
+### 知识源创建
+
+`POST /api/v1/admin/knowledge/sources` 要求 Bearer token 具有 `knowledge:manage` 权限。
+请求体为 `sourceCode`（1-64 字符，字母开头，仅大写字母、数字、`_`、`-`；服务端会去空格并转大写）、
+`sourceType`（`MANUAL`/`FAQ`/`PRODUCT_SPEC`/`AFTER_SALE_POLICY`/`OTHER`）、
+`title`（1-255 字符）、可选 `description`（至多 1000 字符）和可选 `productId`（十进制正整数字符串，须指向未软删商品）。
+成功返回 HTTP 201、`Location: /api/v1/admin/knowledge/sources/{sourceId}` 和统一 `data`，字段同知识源列表项；
+默认状态 `ENABLED`，版本数为 0，创建者由令牌确定。重复编码（包括软删记录）返回 409，商品不存在返回 404，参数非法返回 400。
+当前 `Location` 仅标识新资源，单源详情 GET 尚未开放；列表可按状态或商品筛选查询。
+
 ## 4. 分页契约
 
 ```json
