@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -245,6 +246,59 @@ class AdminKnowledgeSourceIT {
         mockMvc.perform(get("/api/v1/admin/knowledge/sources/" + SOURCE_ID).with(manager()))
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/admin/knowledge/sources/not-an-id").with(manager()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void productBindingUsesOptimisticVersionAndSupportsUnbinding() throws Exception {
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/product";
+        mockMvc.perform(put(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":\"" + PRODUCT_ID + "\",\"version\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.productId").value(Long.toString(PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.version").value(1));
+        mockMvc.perform(put(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":null,\"version\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.productId").doesNotExist())
+                .andExpect(jsonPath("$.data.version").value(2));
+        mockMvc.perform(put(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":\"" + PRODUCT_ID + "\",\"version\":1}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void productBindingRejectsMissingProduct() throws Exception {
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
+        mockMvc.perform(put("/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/product")
+                        .with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":\"999999999\",\"version\":0}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void productBindingRejectsSourceWithReceivedVersion() throws Exception {
+        mockMvc.perform(put("/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/product")
+                        .with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":\"" + PRODUCT_ID + "\",\"version\":0}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("ERR-007"));
+    }
+
+    @Test
+    void productBindingRequiresPermissionAndExplicitProductField() throws Exception {
+        String url = "/api/v1/admin/knowledge/sources/" + SOURCE_ID + "/product";
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":null,\"version\":0}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put(url)
+                        .with(jwt().jwt(token -> token.subject(Long.toString(USER_ID))))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":null,\"version\":0}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(url).with(manager()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"version\":0}"))
                 .andExpect(status().isBadRequest());
     }
 

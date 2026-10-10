@@ -68,10 +68,9 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
 
     @Override
     public boolean productAvailable(long productId) {
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM mall_product WHERE id = ? AND deleted_at IS NULL",
-                Integer.class, productId);
-        return count != null && count > 0;
+        return !jdbcTemplate.query(
+                "SELECT id FROM mall_product WHERE id = ? AND deleted_at IS NULL FOR SHARE",
+                (resultSet, rowNumber) -> resultSet.getLong("id"), productId).isEmpty();
     }
 
     @Override
@@ -82,6 +81,25 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
                     (id, source_code, product_id, source_type, title, description, created_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, id, sourceCode, productId, sourceType, title, description, createdBy);
+    }
+
+    @Override
+    public boolean updateProduct(long id, Long productId, int expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE ai_knowledge_source
+                SET product_id = ?, version = version + 1
+                WHERE id = ? AND deleted_at IS NULL AND version = ?
+                  AND NOT EXISTS (
+                    SELECT 1 FROM ai_knowledge_version WHERE source_id = ?)
+                """, productId, id, expectedVersion, id) == 1;
+    }
+
+    @Override
+    public boolean hasVersion(long id) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM ai_knowledge_version WHERE source_id = ?",
+                Integer.class, id);
+        return count != null && count > 0;
     }
 
     private KnowledgeSourceSummary mapSource(java.sql.ResultSet resultSet) throws java.sql.SQLException {

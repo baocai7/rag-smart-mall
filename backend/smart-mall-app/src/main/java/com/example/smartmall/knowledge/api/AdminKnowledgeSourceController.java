@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -62,5 +63,22 @@ public class AdminKnowledgeSourceController {
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{sourceId}").buildAndExpand(response.id()).toUri();
         return ResponseEntity.created(location).body(ApiResponse.ok(response));
+    }
+
+    @PutMapping("/{sourceId}/product")
+    @PreAuthorize("hasAuthority('knowledge:manage')")
+    public ResponseEntity<ApiResponse<KnowledgeSourceResponse>> updateProduct(
+            @PathVariable String sourceId,
+            @Valid @RequestBody UpdateKnowledgeSourceProductRequest request) {
+        long id;
+        try {
+            id = Long.parseUnsignedLong(sourceId);
+        } catch (NumberFormatException exception) {
+            throw new com.example.smartmall.shared.error.ApiException(
+                    com.example.smartmall.shared.error.ErrorCode.VALIDATION_FAILED,
+                    "sourceId must be an unsigned integer within the supported ID range.");
+        }
+        return ResponseEntity.ok(ApiResponse.ok(KnowledgeSourceResponse.from(
+                writeService.updateProduct(id, request.productIdValue(), request.version()))));
     }
 }

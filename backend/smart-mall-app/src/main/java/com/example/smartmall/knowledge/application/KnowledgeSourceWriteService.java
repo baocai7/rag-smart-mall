@@ -60,6 +60,35 @@ public class KnowledgeSourceWriteService {
         return repository.findById(id);
     }
 
+    @Transactional
+    public KnowledgeSourceSummary updateProduct(long sourceId, String productIdValue,
+            int expectedVersion) {
+        if (sourceId <= 0 || expectedVersion < 0) {
+            throw invalid("sourceId and version must be valid non-negative values.");
+        }
+        KnowledgeSourceSummary current = repository.findById(sourceId);
+        if (current == null) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
+        }
+        if (current.version() != expectedVersion) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Knowledge source was changed by another request.");
+        }
+        if (repository.hasVersion(sourceId)) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION,
+                    "Knowledge source product cannot change after a version is received.");
+        }
+        Long productId = parseProductId(productIdValue);
+        if (productId != null && !repository.productAvailable(productId)) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Product was not found.");
+        }
+        if (!repository.updateProduct(sourceId, productId, expectedVersion)) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Knowledge source was changed by another request.");
+        }
+        return repository.findById(sourceId);
+    }
+
     private Long parseProductId(String value) {
         if (value == null) {
             return null;

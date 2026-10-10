@@ -166,6 +166,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/sources")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/admin/knowledge/sources/*/product")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/versions")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/sources/*/versions")

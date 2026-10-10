@@ -6,4 +6,8 @@ public interface KnowledgeSourceWriteRepository extends KnowledgeSourceDetailRep
 
     void insert(long id, String sourceCode, Long productId, String sourceType,
             String title, String description, long createdBy);
+
+    boolean updateProduct(long id, Long productId, int expectedVersion);
+
+    boolean hasVersion(long id);
 }
