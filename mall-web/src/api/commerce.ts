@@ -23,10 +23,10 @@ export const cartApi = {
   ) => cartDomain.addCartItem(payload),
   update: (
     _userId: string | null,
-    lineId: string,
+    skuId: string,
     patch: { quantity?: number; selected?: boolean },
-  ) => cartDomain.updateCartLine(lineId, patch),
-  remove: (_userId: string | null, lineId: string) => cartDomain.removeCartLine(lineId),
+  ) => cartDomain.updateCartLine(skuId, patch),
+  remove: (_userId: string | null, skuId: string) => cartDomain.removeCartLine(skuId),
   selectAll: (_userId: string | null, selected: boolean) => cartDomain.selectAllCart(selected),
   mergeGuest: (_userId: string) => cartDomain.mergeGuestCart(),
 }
@@ -41,7 +41,7 @@ export const addressApi = {
 }
 
 export const orderApi = {
-  preview: (_userId: string) => orderDomain.previewCheckout(),
+  preview: (_userId: string, addressId: string) => orderDomain.previewCheckout(addressId),
   create: (_userId: string, payload: CreateOrderPayload) => orderDomain.createOrder(payload),
   mockPay: (_userId: string, orderId: string, succeed?: boolean) =>
     orderDomain.mockPayOrder(orderId, succeed),

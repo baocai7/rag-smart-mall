@@ -3,31 +3,37 @@ import type { CategoryNode, ProductDetail, ProductSummary } from '@/types/catalo
 export const demoCategoryTree: CategoryNode[] = [
   {
     id: 'c-audio',
+    code: 'AUDIO',
     name: '影音娱乐',
+    level: 1,
     children: [
-      { id: 'c-audio-headphone', name: '耳机' },
-      { id: 'c-audio-speaker', name: '音箱' },
+      { id: 'c-audio-headphone', code: 'AUDIO_HEADPHONE', name: '耳机', level: 2 },
+      { id: 'c-audio-speaker', code: 'AUDIO_SPEAKER', name: '音箱', level: 2 },
     ],
   },
   {
     id: 'c-office',
+    code: 'OFFICE',
     name: '办公设备',
+    level: 1,
     children: [
-      { id: 'c-office-kb', name: '键盘鼠标' },
-      { id: 'c-office-stand', name: '支架配件' },
+      { id: 'c-office-kb', code: 'OFFICE_KB', name: '键盘鼠标', level: 2 },
+      { id: 'c-office-stand', code: 'OFFICE_STAND', name: '支架配件', level: 2 },
     ],
   },
   {
     id: 'c-home',
+    code: 'HOME',
     name: '智能家居',
+    level: 1,
     children: [
-      { id: 'c-home-climate', name: '温控传感' },
-      { id: 'c-home-light', name: '灯饰香氛' },
+      { id: 'c-home-climate', code: 'HOME_CLIMATE', name: '温控传感', level: 2 },
+      { id: 'c-home-light', code: 'HOME_LIGHT', name: '灯饰香氛', level: 2 },
     ],
   },
-  { id: 'c-wear', name: '可穿戴' },
-  { id: 'c-kitchen', name: '厨房电器' },
-  { id: 'c-outdoor', name: '出行户外' },
+  { id: 'c-wear', code: 'WEAR', name: '可穿戴', level: 1 },
+  { id: 'c-kitchen', code: 'KITCHEN', name: '厨房电器', level: 1 },
+  { id: 'c-outdoor', code: 'OUTDOOR', name: '出行户外', level: 1 },
 ]
 
 /** Flat chips for home / quick nav */

@@ -32,6 +32,7 @@ import {
   mockCategoryTree,
   mockHomeRecommendations,
   mockProductDetail,
+  isSearchEsDownQuery,
   mockSearchProducts,
 } from '@/mocks/catalog-db'
 import { buildMockSseBody } from '@/mocks/assistant-stream'
@@ -262,29 +263,33 @@ export const accountHandlers = [
   }),
 ]
 
-export const catalogAndCommerceHandlers = [
+export const categoryHandlers = [
   http.get(`${prefix}/categories`, async () => ok(await mockCategoryTree())),
+]
+
+export const productHandlers = [
   http.get(`${prefix}/brands`, async () => ok(await mockBrands())),
-  http.get(`${prefix}/search`, async ({ request }) => {
+  http.get(`${prefix}/products`, async ({ request }) => {
     const result = await mockSearchProducts(productQuery(new URL(request.url)))
     return ok(result)
   }),
   http.get(`${prefix}/products/:id`, async ({ params }) => {
     return ok(await mockProductDetail(String(params.id)))
   }),
-  http.get(`${prefix}/recommendations/home`, async () => ok(await mockHomeRecommendations())),
+]
 
+export const cartHandlers = [
   http.get(`${prefix}/cart`, async ({ request }) => ok(await dbGetCart(portalUserId(request)))),
   http.post(`${prefix}/cart/items`, async ({ request }) => {
-    const payload = (await request.json()) as { productId: string; skuId: string; quantity: number }
+    const payload = (await request.json()) as { productId?: string; skuId: string; quantity: number }
     return ok(await dbAddCart(portalUserId(request), payload))
   }),
-  http.patch(`${prefix}/cart/items/:lineId`, async ({ request, params }) => {
+  http.patch(`${prefix}/cart/items/:skuId`, async ({ request, params }) => {
     const patch = (await request.json()) as { quantity?: number; selected?: boolean }
-    return ok(await dbUpdateCartLine(portalUserId(request), String(params.lineId), patch))
+    return ok(await dbUpdateCartLine(portalUserId(request), String(params.skuId), patch))
   }),
-  http.delete(`${prefix}/cart/items/:lineId`, async ({ request, params }) => {
-    return ok(await dbRemoveCartLine(portalUserId(request), String(params.lineId)))
+  http.delete(`${prefix}/cart/items/:skuId`, async ({ request, params }) => {
+    return ok(await dbRemoveCartLine(portalUserId(request), String(params.skuId)))
   }),
   http.post(`${prefix}/cart/select-all`, async ({ request }) => {
     const body = (await request.json()) as { selected: boolean }
@@ -295,18 +300,33 @@ export const catalogAndCommerceHandlers = [
     if (!auth.ok) return auth.response
     return ok(await dbMergeGuestCart(auth.userId))
   }),
+]
 
-  http.post(`${prefix}/orders/preview`, async ({ request }) => {
+export const checkoutPreviewHandlers = [
+  http.post(`${prefix}/checkout-previews`, async ({ request }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
-    return ok(await dbPreviewCheckout(auth.userId))
+    const body = (await request.json()) as { addressId?: string }
+    try {
+      return ok(await dbPreviewCheckout(auth.userId, String(body.addressId || '')))
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
   http.post(`${prefix}/orders`, async ({ request }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
     const payload = (await request.json()) as CreateOrderPayload
-    return ok(await dbCreateOrder(auth.userId, payload), 201)
+    try {
+      return ok(await dbCreateOrder(auth.userId, payload), 201)
+    } catch (caught) {
+      return asCommerceError(caught)
+    }
   }),
+]
+
+/** Day25–27 order read/pay/lifecycle. Bypass with `VITE_USE_REAL_ORDER_API`. */
+export const orderHandlers = [
   http.get(`${prefix}/orders`, async ({ request }) => {
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
@@ -380,6 +400,32 @@ export const catalogAndCommerceHandlers = [
       return asCommerceError(caught)
     }
   }),
+]
+
+/** Keyword hybrid search contract. Still MSW until backend Day34–35. */
+export const searchHandlers = [
+  http.get(`${prefix}/search/products`, async ({ request }) => {
+    const query = productQuery(new URL(request.url))
+    // Plan §6.4：ES 故障返回 503，不得 200 空列表或静默改扫 MySQL `/products`。
+    if (isSearchEsDownQuery(query)) {
+      return HttpResponse.json(
+        {
+          code: 'ERR-SEARCH-UNAVAILABLE',
+          message: '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。',
+          traceId: `tr-es-${Date.now().toString(36)}`,
+        },
+        {
+          status: 503,
+          headers: { 'Retry-After': '5' },
+        },
+      )
+    }
+    return ok(await mockSearchProducts(query))
+  }),
+]
+
+export const catalogAndCommerceHandlers = [
+  http.get(`${prefix}/recommendations/home`, async () => ok(await mockHomeRecommendations())),
 
   http.post(`${prefix}/assistant/chat/stream`, async ({ request }) => {
     const req = (await request.json()) as AssistantChatRequest
@@ -411,5 +457,14 @@ export const catalogAndCommerceHandlers = [
   }),
 ]
 
-/** Full MSW handler set when account APIs also stay mocked. */
-export const portalHandlers = [...accountHandlers, ...catalogAndCommerceHandlers]
+/** Full MSW handler set when account / category / product / cart / checkout / order APIs also stay mocked. */
+export const portalHandlers = [
+  ...accountHandlers,
+  ...categoryHandlers,
+  ...productHandlers,
+  ...cartHandlers,
+  ...checkoutPreviewHandlers,
+  ...orderHandlers,
+  ...searchHandlers,
+  ...catalogAndCommerceHandlers,
+]

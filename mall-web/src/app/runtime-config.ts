@@ -15,6 +15,26 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  VITE_USE_REAL_CATEGORY_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  VITE_USE_REAL_PRODUCT_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  VITE_USE_REAL_CART_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  VITE_USE_REAL_CHECKOUT_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  VITE_USE_REAL_ORDER_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   VITE_ENABLE_DEVTOOLS: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true'),

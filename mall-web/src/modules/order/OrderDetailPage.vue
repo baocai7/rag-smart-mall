@@ -7,6 +7,7 @@ import PageLoading from '@/components/common/PageLoading.vue'
 import { cancelOrder, confirmOrder, getOrder, shipOrderDemo } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAuthStore } from '@/stores/auth'
 import type { Order } from '@/types/commerce'
@@ -71,8 +72,11 @@ const assistantCta = computed(() => {
   }
   return null
 })
-const canAfterSale = computed(() =>
-  ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value?.status || ''),
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
+const canAfterSale = computed(
+  () =>
+    !realOrder.value &&
+    ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value?.status || ''),
 )
 
 function asApiError(caught: unknown) {
@@ -213,7 +217,7 @@ watch(orderId, () => {
               取消订单
             </button>
             <button
-              v-if="isDev && (order.status === 'PAID' || order.status === 'PICKING')"
+              v-if="isDev && !realOrder && (order.status === 'PAID' || order.status === 'PICKING')"
               class="btn btn--ghost btn--sm"
               type="button"
               :disabled="acting"
@@ -269,7 +273,17 @@ watch(orderId, () => {
                   <span class="micro">DELIVERY</span>
                   <h2>物流动态</h2>
                 </div>
-                <span v-if="order.shipment">{{ order.shipment.company }} · {{ order.shipment.trackingNo }}</span>
+                <div class="shipment-panel__meta">
+                  <span v-if="order.shipment">{{ order.shipment.company }} · {{ order.shipment.trackingNo }}</span>
+                  <button
+                    class="btn btn--text btn--sm"
+                    type="button"
+                    :disabled="loading || acting"
+                    @click="load"
+                  >
+                    刷新
+                  </button>
+                </div>
               </div>
               <template v-if="order.shipment">
                 <div class="shipment-latest">
@@ -284,21 +298,25 @@ watch(orderId, () => {
                     <strong>{{ latestShipment?.label || '运输中' }}</strong>
                     <p>{{ formatDateTime(latestShipment?.at) }} · {{ order.addressSnapshot.city }}</p>
                   </div>
-                  <RouterLink
-                    v-if="assistantCta"
-                    :to="assistantCta.to"
-                  >
-                    查看完整物流 <span aria-hidden="true">→</span>
+                  <RouterLink v-if="assistantCta" :to="assistantCta.to">
+                    问 AI 查物流 <span aria-hidden="true">→</span>
                   </RouterLink>
                 </div>
-                <div class="shipment-history">
+                <div v-if="order.shipment.events.length" class="shipment-history">
                   <div v-for="(event, index) in order.shipment.events" :key="`${event.at}-${index}`">
                     <time>{{ formatShortDateTime(event.at) }}</time>
                     <p>{{ event.label }}</p>
                   </div>
                 </div>
+                <p v-else class="order-empty-copy">运单已生成，物流节点写入后会出现在这里。可点刷新。</p>
               </template>
-              <p v-else class="order-empty-copy">包裹发出后，物流轨迹会显示在这里。</p>
+              <p v-else class="order-empty-copy">
+                {{
+                  order.status === 'PAID' || order.status === 'PICKING'
+                    ? '仓库拣货发货后，承运商与运单、可见物流节点会显示在这里。'
+                    : '包裹发出后，物流轨迹会显示在这里。'
+                }}
+              </p>
             </section>
 
             <section class="order-panel">

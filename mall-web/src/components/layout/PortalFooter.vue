@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { runtimeConfig } from '@/app/runtime-config'
 
 withDefaults(
   defineProps<{
@@ -9,6 +11,21 @@ withDefaults(
 )
 
 const brandMark = '/branding/zhigou-selection-loop-v1.svg'
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
+const anyRealBypass = computed(
+  () =>
+    runtimeConfig.VITE_USE_REAL_ACCOUNT_API ||
+    runtimeConfig.VITE_USE_REAL_CATEGORY_API ||
+    runtimeConfig.VITE_USE_REAL_PRODUCT_API ||
+    runtimeConfig.VITE_USE_REAL_CART_API ||
+    runtimeConfig.VITE_USE_REAL_CHECKOUT_API ||
+    runtimeConfig.VITE_USE_REAL_ORDER_API,
+)
+const footerDataNote = computed(() =>
+  anyRealBypass.value
+    ? '部分域已接真实 /api/v1；关键词搜索与 AI 知识库仍为演示'
+    : '数据为本地 Mock',
+)
 </script>
 
 <template>
@@ -31,7 +48,8 @@ const brandMark = '/branding/zhigou-selection-loop-v1.svg'
         <h4>服务</h4>
         <RouterLink to="/assistant">AI 助手</RouterLink>
         <RouterLink to="/orders">订单与物流</RouterLink>
-        <RouterLink to="/orders?status=AFTER_SALE">退款与售后</RouterLink>
+        <RouterLink v-if="!realOrder" to="/orders?status=AFTER_SALE">退款与售后</RouterLink>
+        <span v-else class="site-footer__muted" title="售后为 P1，真实订单旁路下未开放">退款与售后（P1）</span>
       </div>
       <div>
         <h4>账户</h4>
@@ -40,6 +58,6 @@ const brandMark = '/branding/zhigou-selection-loop-v1.svg'
         <RouterLink to="/account/privacy">隐私设置</RouterLink>
       </div>
     </div>
-    <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · 数据为本地 Mock</div>
+    <div class="site-footer__bottom">© 2026 智购商城 · 本科毕业设计演示项目 · {{ footerDataNote }}</div>
   </footer>
 </template>

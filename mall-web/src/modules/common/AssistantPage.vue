@@ -2,8 +2,10 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
+import { listOrders } from '@/api/domains/order/order.api'
 import { fetchHomeRecommendations } from '@/api/domains/recommend/recommend.api'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAssistantChat } from '@/composables/useAssistantChat'
 import { useShoppingGuide, type GuideMessage, type GuideSlots } from '@/composables/useShoppingGuide'
@@ -25,18 +27,6 @@ function sessionStamp(value: string) {
   return formatSessionStamp(value)
 }
 
-const STARTERS = [
-  { title: '选购建议', text: '通勤降噪耳机怎么选？', prompt: '通勤降噪耳机怎么选？' },
-  { title: '售后政策', text: '智听 Pro 保修多久？', prompt: '智听 Pro 的保修政策是什么？' },
-  { title: '订单查询', text: '我的包裹到哪里了？', prompt: '我的订单 ZG2026090100001 到哪了？' },
-]
-
-const QUICK_ASKS = [
-  { label: '查询订单物流', prompt: '我的订单 ZG2026090100001 到哪了？' },
-  { label: '查看售后政策', prompt: '智听 Pro 的保修政策是什么？' },
-  { label: '测试回答边界', prompt: '推荐一下治脱发的神药' },
-]
-
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -48,6 +38,31 @@ const composer = ref('')
 const flowEl = ref<HTMLElement | null>(null)
 const featured = ref<ProductSummary | null>(null)
 const history = ref<AssistantSessionRecord[]>([])
+const latestOrderNo = ref('')
+
+const orderPrompt = computed(() =>
+  latestOrderNo.value
+    ? `我的订单 ${latestOrderNo.value} 到哪了？`
+    : runtimeConfig.VITE_USE_REAL_ORDER_API
+      ? '我的订单到哪了？请先告诉我订单号，或去「我的订单」查看。'
+      : '我的订单 ZG2026090100001 到哪了？',
+)
+
+const STARTERS = computed(() => [
+  { title: '选购建议', text: '通勤降噪耳机怎么选？', prompt: '通勤降噪耳机怎么选？' },
+  { title: '售后政策', text: '智听 Pro 保修多久？', prompt: '智听 Pro 的保修政策是什么？' },
+  {
+    title: '订单查询',
+    text: latestOrderNo.value ? `订单 ${latestOrderNo.value} 物流` : '我的包裹到哪里了？',
+    prompt: orderPrompt.value,
+  },
+])
+
+const QUICK_ASKS = computed(() => [
+  { label: '查询订单物流', prompt: orderPrompt.value },
+  { label: '查看售后政策', prompt: '智听 Pro 的保修政策是什么？' },
+  { label: '测试回答边界', prompt: '推荐一下治脱发的神药' },
+])
 
 const productId = computed(() =>
   typeof route.query.productId === 'string' ? route.query.productId : undefined,
@@ -87,7 +102,12 @@ const statusText = computed(() => {
     if (guideFinished.value) return '推荐完成 · Top-3（含理由与对比）'
     return `就绪 · 对话式引导推荐（最多 ${MAX_ROUNDS} 轮追问）`
   }
-  if (chatStatus.value === 'IDLE') return '就绪 · 基于商品知识库检索回答'
+  if (chatStatus.value === 'IDLE') {
+    if (runtimeConfig.VITE_USE_REAL_ORDER_API || runtimeConfig.VITE_USE_REAL_PRODUCT_API) {
+      return '就绪 · 知识库仍演示；物流/库存问句走订单或商品详情'
+    }
+    return '就绪 · 基于商品知识库检索回答'
+  }
   if (chatStatus.value === 'COMPLETED') return '就绪'
   if (chatStatus.value === 'CANCELLED') return '已停止'
   return statusLabel.value
@@ -306,9 +326,22 @@ watch(
   () => scrollFlow(),
 )
 
+async function loadLatestOrderNo() {
+  if (!auth.isLoggedIn) {
+    latestOrderNo.value = ''
+    return
+  }
+  try {
+    const orders = await listOrders('ALL')
+    latestOrderNo.value = orders[0]?.orderNo || ''
+  } catch {
+    latestOrderNo.value = ''
+  }
+}
+
 onMounted(async () => {
   loadHistory()
-  await loadFeatured()
+  await Promise.all([loadFeatured(), loadLatestOrderNo()])
   const savedId = typeof route.query.session === 'string' ? route.query.session : ''
   const saved = savedId ? getAssistantSession(savedId, auth.user?.id) : null
   if (saved) openSession(saved)
@@ -367,7 +400,14 @@ onMounted(async () => {
             {{ item.label }}
           </button>
         </div>
-        <p class="chat-side__foot"><span></span>商品知识库与订单数据已连接</p>
+        <p class="chat-side__foot">
+          <span></span>
+          {{
+            runtimeConfig.VITE_USE_REAL_ORDER_API || runtimeConfig.VITE_USE_REAL_PRODUCT_API
+              ? '物流/库存读订单或商品详情；知识库/RAG 仍为演示'
+              : '商品知识库与订单数据已连接（演示）'
+          }}
+        </p>
       </aside>
 
       <section class="chat-main">

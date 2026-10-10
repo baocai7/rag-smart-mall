@@ -62,8 +62,10 @@ describe('findCategory', () => {
     const tree = [
       {
         id: 'c-audio',
+        code: 'AUDIO',
         name: '影音娱乐',
-        children: [{ id: 'c-audio-headphone', name: '耳机' }],
+        level: 1,
+        children: [{ id: 'c-audio-headphone', code: 'AUDIO_HEADPHONE', name: '耳机', level: 2 }],
       },
     ]
     const hit = findCategory(tree, 'c-audio-headphone')

@@ -1,6 +1,10 @@
 export type CategoryNode = {
   id: string
+  /** Stable business code from GET /categories. */
+  code: string
   name: string
+  /** 1-based depth from backend (max 5). */
+  level: number
   children?: CategoryNode[]
 }
 

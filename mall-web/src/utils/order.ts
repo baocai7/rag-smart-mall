@@ -148,10 +148,15 @@ export function timelineAt(order: Order, status: string) {
   return event?.at
 }
 
+/** 出库/运输时间：优先订单状态时间线 SHIPPED，否则取物流事件首条（Day30B 倒序最新）。 */
+export function shippedAt(order: Order) {
+  return timelineAt(order, 'SHIPPED') || order.shipment?.events[0]?.at
+}
+
 export function progressSteps(order: Order) {
   const created = formatShortDateTime(order.createdAt)
   const paid = formatShortDateTime(order.paidAt || timelineAt(order, 'PAID'))
-  const shipped = formatShortDateTime(timelineAt(order, 'SHIPPED'))
+  const shipped = formatShortDateTime(shippedAt(order))
   const completed = formatShortDateTime(timelineAt(order, 'COMPLETED'))
   const status: OrderStatus = order.status
   const rank: Record<OrderStatus, number> = {

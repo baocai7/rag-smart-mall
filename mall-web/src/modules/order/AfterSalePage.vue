@@ -6,6 +6,7 @@ import PageLoading from '@/components/common/PageLoading.vue'
 import { applyAfterSale, getOrder } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAuthStore } from '@/stores/auth'
 import { ORDER_STATUS_LABEL, type AfterSaleType, type Order } from '@/types/commerce'
 import { formatYuan } from '@/utils/money'
@@ -39,6 +40,7 @@ const form = reactive({
 })
 
 const orderId = computed(() => String(route.params.id || ''))
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 const eligible = computed(
   () => order.value && ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value.status),
 )
@@ -152,6 +154,13 @@ onUnmounted(() => {
       </nav>
 
       <PageLoading v-if="loading && !order" text="加载订单…" />
+      <ErrorState
+        v-else-if="realOrder"
+        title="售后尚未开放"
+        description="真实订单旁路下售后属于 P1，请从订单详情返回。开发期 Mock 路径仍可演示申请售后。"
+        retry-text="返回订单"
+        @retry="router.push(order ? `/orders/${order.id}` : '/orders')"
+      />
       <ErrorState
         v-else-if="!order"
         title="订单不存在"

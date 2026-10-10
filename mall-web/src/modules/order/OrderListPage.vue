@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import { cancelOrder, confirmOrder, listOrders } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
@@ -39,6 +40,7 @@ const {
   cancel,
 } = useAsyncTask((signal) => listOrders('ALL', signal))
 
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 const tab = computed(() => parseOrderTab(route.query.status))
 const visible = computed(() => (orders.value || []).filter((item) => matchesOrderTab(item, tab.value)))
 const counts = computed(() => {
@@ -110,6 +112,16 @@ async function buyAgain(order: Order) {
   if (added) notify.success('已再次加入购物车')
 }
 
+watch(
+  [realOrder, tab],
+  ([isReal, currentTab]) => {
+    if (isReal && currentTab === 'AFTER_SALE') {
+      void router.replace({ query: {} })
+    }
+  },
+  { immediate: true },
+)
+
 onMounted(() => {
   if (!auth.isLoggedIn) {
     void router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -148,9 +160,13 @@ onUnmounted(() => {
         role="tab"
         :aria-selected="tab === item.key"
         :class="{ active: tab === item.key }"
-        @click="setTab(item.key)"
+        :disabled="realOrder && item.key === 'AFTER_SALE'"
+        :title="realOrder && item.key === 'AFTER_SALE' ? '售后为 P1，真实订单旁路下未开放' : undefined"
+        @click="!(realOrder && item.key === 'AFTER_SALE') && setTab(item.key)"
       >
-        {{ item.label }}<span class="count">{{ counts[item.key] || 0 }}</span>
+        {{ item.label }}
+        <span v-if="!(realOrder && item.key === 'AFTER_SALE')" class="count">{{ counts[item.key] || 0 }}</span>
+        <span v-else class="count">P1</span>
       </button>
     </div>
 
@@ -234,7 +250,7 @@ onUnmounted(() => {
               立即付款
             </RouterLink>
             <button
-              v-if="order.status === 'SHIPPED'"
+              v-if="!realOrder && order.status === 'SHIPPED'"
               class="btn btn--ghost btn--sm"
               type="button"
               @click="notify.success('已提醒物流更新（演示）')"
@@ -262,7 +278,7 @@ onUnmounted(() => {
               再次购买
             </button>
             <RouterLink
-              v-if="order.status === 'COMPLETED' || order.status === 'PAID' || order.status === 'PICKING' || order.status === 'SHIPPED'"
+              v-if="!realOrder && (order.status === 'COMPLETED' || order.status === 'PAID' || order.status === 'PICKING' || order.status === 'SHIPPED')"
               class="btn btn--ghost btn--sm"
               :to="`/orders/${order.id}/after-sale`"
             >

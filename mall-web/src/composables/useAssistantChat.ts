@@ -1,5 +1,15 @@
 import { computed, ref, type Ref } from 'vue'
 import { streamAssistantChat } from '@/api/domains/assistant/assistant.api'
+import {
+  isProductStockQuestion,
+  resolveProductStockFact,
+} from '@/api/domains/catalog/product-stock-fact'
+import {
+  isOrderLogisticsQuestion,
+  resolveOrderLogisticsFact,
+} from '@/api/domains/order/order-logistics-fact'
+import { runtimeConfig } from '@/app/runtime-config'
+import { useAuthStore } from '@/stores/auth'
 import type {
   AssistantStatus,
   ChatMessage,
@@ -14,6 +24,7 @@ export function useAssistantChat(opts?: {
   productId?: Ref<string | undefined>
   sessionId?: Ref<string | undefined>
 }) {
+  const auth = useAuthStore()
   const status = ref<AssistantStatus>('IDLE')
   const messages = ref<ChatMessage[]>([])
   const sessionId = opts?.sessionId ?? ref<string>()
@@ -34,7 +45,7 @@ export function useAssistantChat(opts?: {
       case 'RETRIEVING':
         return '正在检索资料'
       case 'TOOL_CALLING':
-        return `工具调用 · ${toolName.value || 'MCP'}`
+        return `工具调用 · ${toolName.value || '查询中'}`
       case 'GENERATING':
         return '正在生成回答'
       case 'DEGRADED':
@@ -116,6 +127,91 @@ export function useAssistantChat(opts?: {
     const citations: Citation[] = []
     const toolCalls: ToolCall[] = []
     let toolResult: ToolResult | undefined
+
+    // 真实旁路事实问答：物流 → 订单详情；库存 → 商品详情 stockHint。均不宣称 MCP/RAG。
+    const factKind =
+      runtimeConfig.VITE_USE_REAL_ORDER_API && isOrderLogisticsQuestion(q)
+        ? 'order'
+        : runtimeConfig.VITE_USE_REAL_PRODUCT_API && isProductStockQuestion(q)
+          ? 'stock'
+          : null
+
+    if (factKind) {
+      const msg = messages.value.find((m) => m.id === assistantId)
+      try {
+        if (factKind === 'order' && !auth.isLoggedIn) {
+          if (msg) {
+            msg.text =
+              '查询本人订单物流需要先登录。登录后可在助手或订单详情查看承运商、运单与可见节点。'
+            msg.streaming = false
+          }
+          status.value = 'COMPLETED'
+          return
+        }
+        status.value = 'TOOL_CALLING'
+        toolName.value = factKind === 'order' ? 'get_order_detail' : 'get_product_stock_hint'
+        const fact =
+          factKind === 'order'
+            ? await resolveOrderLogisticsFact(q, abort.signal)
+            : await resolveProductStockFact(opts?.productId?.value, abort.signal)
+        if (!msg) return
+        if ('error' in fact) {
+          msg.text = fact.error
+          msg.streaming = false
+          status.value = 'COMPLETED'
+          return
+        }
+        msg.text = fact.text
+        msg.toolResult = fact.toolResult
+        msg.citations =
+          factKind === 'order' && 'orderId' in fact
+            ? [
+                {
+                  sourceFile: '订单详情 API',
+                  page: `/orders/${fact.orderId}`,
+                  score: 1,
+                  snippet: `订单 ${fact.orderNo} 状态与 shipment 时间线`,
+                },
+              ]
+            : 'productId' in fact
+              ? [
+                  {
+                    sourceFile: '商品详情 API',
+                    page: `/product/${fact.productId}`,
+                    score: 1,
+                    snippet: 'stockHint 展示库存提示',
+                  },
+                ]
+              : []
+        msg.streaming = false
+        status.value = 'COMPLETED'
+        return
+      } catch (e) {
+        if (abort.signal.aborted) {
+          status.value = 'CANCELLED'
+          if (msg) {
+            msg.streaming = false
+            if (!msg.text) msg.text = '（已停止生成）'
+          }
+          return
+        }
+        if (msg) {
+          msg.streaming = false
+          msg.text =
+            e instanceof Error
+              ? e.message
+              : factKind === 'order'
+                ? '查询订单物流失败'
+                : '查询库存提示失败'
+        }
+        status.value = 'FAILED'
+        errorMessage.value = msg?.text
+        return
+      } finally {
+        abort = null
+        activeAssistantId = null
+      }
+    }
 
     try {
       await streamAssistantChat(

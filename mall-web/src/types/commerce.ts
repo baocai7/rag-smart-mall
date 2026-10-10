@@ -113,12 +113,15 @@ export type Order = {
 }
 
 export type CheckoutPreview = {
+  ready?: boolean
   previewToken: string
+  expiresAt?: string
+  addressId?: string
   goodsAmount: string
   freightAmount: string
   payAmount: string
   items: OrderItem[]
-  invalidLines: Array<{ cartLineId: string; message: string }>
+  invalidLines: Array<{ cartLineId: string; skuId?: string; code?: string; message: string }>
 }
 
 export type CreateOrderPayload = {

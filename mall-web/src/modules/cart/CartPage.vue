@@ -5,6 +5,7 @@ import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageLoading from '@/components/common/PageLoading.vue'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import type { CartLine } from '@/types/commerce'
@@ -17,6 +18,8 @@ const cart = useCartStore()
 const busy = ref(false)
 const pendingRemove = ref<CartLine | null>(null)
 const mergeNote = ref('')
+const realCart = computed(() => runtimeConfig.VITE_USE_REAL_CART_API)
+const needsLoginForCart = computed(() => realCart.value && !auth.isLoggedIn)
 
 const validLines = computed(() => cart.lines.filter((line) => !line.issue))
 const invalidLines = computed(() => cart.lines.filter((line) => line.issue))
@@ -51,11 +54,11 @@ function lineAmount(line: CartLine) {
   return (Number(line.unitPrice) * line.quantity).toFixed(2)
 }
 
-async function onQty(lineId: string, quantity: number) {
+async function onQty(skuId: string, quantity: number) {
   const next = Math.min(99, Math.max(1, Math.round(quantity)))
   busy.value = true
   try {
-    await cart.updateQty(lineId, next)
+    await cart.updateQty(skuId, next)
   } finally {
     busy.value = false
   }
@@ -64,11 +67,11 @@ async function onQty(lineId: string, quantity: number) {
 function onQtyInput(line: CartLine, event: Event) {
   const value = Number((event.target as HTMLInputElement).value)
   if (!Number.isFinite(value)) return
-  void onQty(line.id, value)
+  void onQty(line.skuId, value)
 }
 
-async function onToggle(lineId: string, selected: boolean) {
-  await cart.toggleSelect(lineId, selected)
+async function onToggle(skuId: string, selected: boolean) {
+  await cart.toggleSelect(skuId, selected)
 }
 
 async function onSelectAll(selected: boolean) {
@@ -77,7 +80,7 @@ async function onSelectAll(selected: boolean) {
     await cart.selectAll(selected)
     if (selected) {
       for (const line of cart.lines.filter((item) => item.issue && item.selected)) {
-        await cart.toggleSelect(line.id, false)
+        await cart.toggleSelect(line.skuId, false)
       }
     }
   } finally {
@@ -90,7 +93,7 @@ async function confirmRemove() {
   if (!line) return
   busy.value = true
   try {
-    await cart.remove(line.id)
+    await cart.remove(line.skuId)
     pendingRemove.value = null
     notify.success('已移出购物车')
   } finally {
@@ -102,7 +105,7 @@ async function clearInvalid() {
   busy.value = true
   try {
     for (const line of invalidLines.value) {
-      await cart.remove(line.id)
+      await cart.remove(line.skuId)
     }
     notify.success('已清除失效商品')
   } finally {
@@ -135,7 +138,8 @@ function goCheckout() {
           <h1>购物车</h1>
           <p>
             已选择 <strong>{{ cart.selectedCount }}</strong> 件商品
-            <template v-if="!auth.isLoggedIn"> · 当前为游客临时车，结算前需登录合并</template>
+            <template v-if="needsLoginForCart"> · 服务端购物车需登录后使用</template>
+            <template v-else-if="!auth.isLoggedIn"> · 当前为游客临时车，结算前需登录合并</template>
           </p>
         </div>
         <label v-if="validLines.length" class="cart-check-all">
@@ -154,12 +158,20 @@ function goCheckout() {
 
       <EmptyState
         v-else-if="!cart.lines.length"
-        title="购物车是空的"
-        description="去首页挑几件可售商品吧。"
-        action-text="去逛逛"
+        :title="needsLoginForCart ? '请先登录查看购物车' : '购物车是空的'"
+        :description="
+          needsLoginForCart
+            ? '真实购物车旁路下不使用游客临时车；游客合并仍为 P1。'
+            : '去首页挑几件可售商品吧。'
+        "
+        :action-text="needsLoginForCart ? '去登录' : '去逛逛'"
         :illustration="cartEmptyIllustration"
         illustration-alt="购物车为空，商品卡正靠近购物车"
-        @action="router.push('/')"
+        @action="
+          needsLoginForCart
+            ? router.push({ path: '/login', query: { returnUrl: '/cart' } })
+            : router.push('/')
+        "
       />
 
       <div v-else class="cart-layout">
@@ -183,7 +195,7 @@ function goCheckout() {
                   type="checkbox"
                   :checked="line.selected"
                   :aria-label="`选择 ${line.title}`"
-                  @change="onToggle(line.id, ($event.target as HTMLInputElement).checked)"
+                  @change="onToggle(line.skuId, ($event.target as HTMLInputElement).checked)"
                 />
               </label>
               <RouterLink class="cart-item__image" :to="`/product/${line.productId}`">
@@ -201,9 +213,9 @@ function goCheckout() {
               </div>
               <div class="cart-item__purchase">
                 <div class="qty">
-                  <button type="button" :aria-label="`减少${line.title}数量`" :disabled="line.quantity <= 1 || busy" @click="onQty(line.id, line.quantity - 1)">−</button>
+                  <button type="button" :aria-label="`减少${line.title}数量`" :disabled="line.quantity <= 1 || busy" @click="onQty(line.skuId, line.quantity - 1)">−</button>
                   <input :value="line.quantity" inputmode="numeric" :aria-label="`${line.title} 数量`" :disabled="busy" @change="onQtyInput(line, $event)" />
-                  <button type="button" :aria-label="`增加${line.title}数量`" :disabled="line.quantity >= 99 || busy" @click="onQty(line.id, line.quantity + 1)">＋</button>
+                  <button type="button" :aria-label="`增加${line.title}数量`" :disabled="line.quantity >= 99 || busy" @click="onQty(line.skuId, line.quantity + 1)">＋</button>
                 </div>
                 <strong class="cart-item__subtotal">{{ formatYuan(lineAmount(line)) }}</strong>
                 <button type="button" class="cart-item__remove" @click="pendingRemove = line">删除</button>
@@ -211,7 +223,14 @@ function goCheckout() {
             </article>
           </section>
 
-          <div v-if="!auth.isLoggedIn" class="cart-merge-note">
+          <div v-if="needsLoginForCart" class="cart-merge-note">
+            <span aria-hidden="true">i</span>
+            <p>
+              服务端购物车需登录；游客临时车合并尚未开放（P1）。
+              <RouterLink :to="{ path: '/login', query: { returnUrl: '/cart' } }">去登录</RouterLink>
+            </p>
+          </div>
+          <div v-else-if="!auth.isLoggedIn" class="cart-merge-note">
             <span aria-hidden="true">i</span>
             <p>登录后可将临时购物车合并到账号，再进行结算。</p>
           </div>

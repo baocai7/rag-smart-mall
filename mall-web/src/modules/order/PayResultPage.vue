@@ -6,6 +6,7 @@ import PageLoading from '@/components/common/PageLoading.vue'
 import { getOrder, mockPayOrder } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAuthStore } from '@/stores/auth'
 import type { Order } from '@/types/commerce'
 import { formatYuan } from '@/utils/money'
@@ -25,6 +26,8 @@ const payError = ref('')
 
 const orderId = computed(() => String(route.params.id || ''))
 const fromCheckout = computed(() => route.query.from === 'checkout')
+const realCheckout = computed(() => runtimeConfig.VITE_USE_REAL_CHECKOUT_API)
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 const assistantQuery = computed(() =>
   order.value ? `/assistant?q=${encodeURIComponent(`我的订单 ${order.value.orderNo} 到哪了`)}` : '/assistant',
 )
@@ -51,6 +54,10 @@ const copy = computed(() => {
   }
   return '提交订单后不会自动扣款。确认无误后再发起模拟支付，订单保留 30 分钟。'
 })
+const realCheckoutNotice = computed(() => {
+  if (!realCheckout.value || realOrder.value) return ''
+  return '真实建单已完成；请开启 VITE_USE_REAL_ORDER_API 以拉取订单详情并模拟支付，否则刷新本页可能无法再次恢复订单。'
+})
 const canPay = computed(() => kind.value === 'pending' || kind.value === 'failed')
 
 function kindFromOrder(current: Order, replay = false): ResultKind {
@@ -63,6 +70,13 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
+function readCheckoutStateOrder(): Order | null {
+  const state = window.history.state as { order?: Order } | null
+  const candidate = state?.order
+  if (!candidate || String(candidate.id) !== orderId.value) return null
+  return candidate
+}
+
 async function load() {
   if (!auth.isLoggedIn) {
     await router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -71,6 +85,20 @@ async function load() {
   loading.value = true
   payError.value = ''
   try {
+    // Real checkout without order bypass: MSW cannot see server-created orders.
+    if (realCheckout.value && !realOrder.value) {
+      const fromState = fromCheckout.value ? readCheckoutStateOrder() : null
+      if (fromState) {
+        order.value = fromState
+        kind.value = kindFromOrder(fromState)
+        return
+      }
+      order.value = null
+      kind.value = 'missing'
+      payError.value = '订单详情需开启 VITE_USE_REAL_ORDER_API，或从结算页重新提交后查看。'
+      return
+    }
+
     const current = await getOrder(orderId.value)
     order.value = current
     if (!current) {
@@ -80,6 +108,12 @@ async function load() {
     kind.value = kindFromOrder(current)
   } catch (caught) {
     const error = asApiError(caught)
+    const fromState = fromCheckout.value ? readCheckoutStateOrder() : null
+    if (fromState) {
+      order.value = fromState
+      kind.value = kindFromOrder(fromState)
+      return
+    }
     order.value = null
     kind.value = 'missing'
     payError.value = error?.message || '订单不存在'
@@ -103,6 +137,24 @@ async function pay(succeed: boolean) {
     kind.value = kindFromOrder(next, replay)
   } catch (caught) {
     const error = asApiError(caught)
+    // Already paid / illegal state: refresh and surface as duplicate when possible.
+    if (error?.status === 409 && order.value) {
+      try {
+        const latest = await getOrder(order.value.id)
+        if (latest && latest.status !== 'PENDING_PAYMENT' && latest.status !== 'CANCELLED') {
+          order.value = latest
+          kind.value = 'duplicate'
+          return
+        }
+        if (latest) {
+          order.value = latest
+          kind.value = kindFromOrder(latest)
+          return
+        }
+      } catch {
+        // fall through to failed
+      }
+    }
     payError.value = error?.message || (caught instanceof Error ? caught.message : '支付失败')
     kind.value = 'failed'
     notify.error(payError.value)
@@ -161,6 +213,7 @@ watch(orderId, () => {
           订单号 {{ order.orderNo }} · 实付 {{ formatYuan(order.payAmount) }}
         </p>
         <p class="pay-result-copy">{{ copy }}</p>
+        <p v-if="realCheckoutNotice" class="pay-result-copy">{{ realCheckoutNotice }}</p>
         <p v-if="paying" class="pay-result-copy">正在模拟支付…</p>
 
         <div class="pay-result-actions">

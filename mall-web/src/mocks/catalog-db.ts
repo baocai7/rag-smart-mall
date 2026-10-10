@@ -64,39 +64,39 @@ export async function mockBrands() {
   return demoBrands
 }
 
+/** Dev-only flag appended by SearchPage when simulating ES down (`es=down`). */
+export function isSearchEsDownQuery(query: ProductQuery = {}) {
+  return Boolean(query.q?.includes('__es_down__'))
+}
+
+export function stripSearchEsDownFlag(query: ProductQuery = {}): ProductQuery {
+  if (!query.q?.includes('__es_down__')) return query
+  return { ...query, q: query.q.replace(/\s*__es_down__/g, '').trim() || undefined }
+}
+
 export async function mockSearchProducts(query: ProductQuery = {}): Promise<PageResult<ProductSummary>> {
   await delay()
 
-  if (query.q?.includes('__es_down__')) {
-    return {
-      items: [],
-      total: 0,
-      page: query.page || 1,
-      size: query.size || 20,
-      degraded: true,
-      message: '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。',
-      traceId: `tr-es-${Date.now().toString(36)}`,
-    }
-  }
-
-  const page = Math.max(1, query.page || 1)
-  const size = Math.min(100, Math.max(1, query.size || 20))
+  // ES 故障由 searchHandlers 返回 HTTP 503；此处只做关键词检索，不静默扫库冒充降级成功。
+  const normalized = stripSearchEsDownFlag(query)
+  const page = Math.max(1, normalized.page || 1)
+  const size = Math.min(100, Math.max(1, normalized.size || 20))
   let list = demoProducts.filter((p) => p.onSale)
 
-  if (query.categoryId) {
-    list = list.filter((p) => matchesCategory(p.categoryId, query.categoryId!))
+  if (normalized.categoryId) {
+    list = list.filter((p) => matchesCategory(p.categoryId, normalized.categoryId!))
   }
-  if (query.brand) {
-    list = list.filter((p) => p.brand === query.brand)
+  if (normalized.brand) {
+    list = list.filter((p) => p.brand === normalized.brand)
   }
-  if (query.minPrice != null) {
-    list = list.filter((p) => toNumber(p.price) >= query.minPrice!)
+  if (normalized.minPrice != null) {
+    list = list.filter((p) => toNumber(p.price) >= normalized.minPrice!)
   }
-  if (query.maxPrice != null) {
-    list = list.filter((p) => toNumber(p.price) <= query.maxPrice!)
+  if (normalized.maxPrice != null) {
+    list = list.filter((p) => toNumber(p.price) <= normalized.maxPrice!)
   }
 
-  const q = query.q?.trim().toLowerCase()
+  const q = normalized.q?.trim().toLowerCase()
   let suggest: string[] | undefined
   if (q) {
     list = list.filter(
@@ -110,7 +110,7 @@ export async function mockSearchProducts(query: ProductQuery = {}): Promise<Page
     }
   }
 
-  list = sortItems(list, query.sort)
+  list = sortItems(list, normalized.sort)
   const total = list.length
   const start = (page - 1) * size
   const items = list.slice(start, start + size)

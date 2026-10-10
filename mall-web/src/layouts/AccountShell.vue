@@ -3,9 +3,19 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import PortalHeader from '@/components/layout/PortalHeader.vue'
 import PortalFooter from '@/components/layout/PortalFooter.vue'
+import { runtimeConfig } from '@/app/runtime-config'
 import { RouteName } from '@/constants/route-names'
 
+type CenterNavItem = {
+  to: string
+  title: string
+  exact?: boolean
+  key?: string
+  match?: () => boolean
+}
+
 const route = useRoute()
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 
 const crumbs = computed(() => {
   if (route.name === RouteName.Addresses) {
@@ -42,13 +52,29 @@ const crumbs = computed(() => {
   ]
 })
 
-const centerNav = [
-  { to: '/account', title: '账户首页', exact: true },
-  { to: '/orders', title: '我的订单', match: () => (route.path === '/orders' && route.query.status !== 'AFTER_SALE') || /^\/orders\/[^/]+$/.test(route.path) },
-  { to: '/account/addresses', title: '收货地址' },
-  { to: '/account/sessions', title: 'AI 会话记录' },
-  { to: '/orders?status=AFTER_SALE', title: '退款与售后', key: 'after-sale', match: () => route.path === '/orders' && route.query.status === 'AFTER_SALE' },
-]
+const centerNav = computed((): CenterNavItem[] => {
+  const items: CenterNavItem[] = [
+    { to: '/account', title: '账户首页', exact: true },
+    {
+      to: '/orders',
+      title: '我的订单',
+      match: () =>
+        (route.path === '/orders' && route.query.status !== 'AFTER_SALE') ||
+        /^\/orders\/[^/]+$/.test(route.path),
+    },
+    { to: '/account/addresses', title: '收货地址' },
+    { to: '/account/sessions', title: 'AI 会话记录' },
+  ]
+  if (!realOrder.value) {
+    items.push({
+      to: '/orders?status=AFTER_SALE',
+      title: '退款与售后',
+      key: 'after-sale',
+      match: () => route.path === '/orders' && route.query.status === 'AFTER_SALE',
+    })
+  }
+  return items
+})
 
 const settingsNav = [
   { to: '/account/privacy?section=profile', title: '个人资料', section: 'profile' },
@@ -56,7 +82,7 @@ const settingsNav = [
   { to: '/account/privacy?section=privacy', title: '隐私设置', section: 'privacy' },
 ]
 
-function isActive(item: (typeof centerNav)[number]) {
+function isActive(item: CenterNavItem) {
   if (item.match) return item.match()
   if (item.exact) return route.path === item.to
   return route.path.startsWith(item.to)

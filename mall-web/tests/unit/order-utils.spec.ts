@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Order } from '@/types/commerce'
-import { afterSaleTicket, afterSaleTypeLabel, orderHeadExtra, orderStateHint } from '@/utils/order'
+import {
+  afterSaleTicket,
+  afterSaleTypeLabel,
+  orderHeadExtra,
+  orderStateHint,
+  progressSteps,
+  shippedAt,
+} from '@/utils/order'
 
 function stubOrder(overrides: Partial<Order> = {}): Order {
   return {
@@ -56,5 +63,24 @@ describe('orderStateHint', () => {
         }),
       ),
     ).toBe('超时后自动关闭')
+  })
+})
+
+describe('shippedAt / progressSteps', () => {
+  it('falls back to latest shipment event when timeline lacks SHIPPED', () => {
+    const order = stubOrder({
+      status: 'SHIPPED',
+      timeline: [{ status: 'PAID', label: '已支付', at: '2026-10-01T10:05:00Z' }],
+      shipment: {
+        company: '顺丰速运',
+        trackingNo: 'SF1',
+        events: [{ status: 'TRANSIT', label: '转运中', at: '2026-10-01T18:40:00Z' }],
+      },
+    })
+    expect(shippedAt(order)).toBe('2026-10-01T18:40:00Z')
+    const steps = progressSteps(order)
+    expect(steps[2]?.state).toBe('done')
+    expect(steps[3]?.state).toBe('current')
+    expect(steps[3]?.time).not.toBe('配送中')
   })
 })

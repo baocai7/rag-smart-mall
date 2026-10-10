@@ -56,7 +56,9 @@ onMounted(() => {
       <div>
         <span class="micro">CONVERSATIONS</span>
         <h1>AI 会话记录</h1>
-        <p>继续导购任务，或回看商品比较与引用来源。</p>
+        <p>
+          继续导购任务，或回看商品问答。会话保存在本机浏览器，非服务端历史（C15 服务端会话待 Day51+）。
+        </p>
       </div>
       <div class="account-page-head__actions">
         <RouterLink class="btn btn--primary btn--sm" to="/assistant">发起新会话</RouterLink>
@@ -115,8 +117,8 @@ onMounted(() => {
       </RouterLink>
     </div>
     <div v-else class="session-empty">
-      <h2>还没有会话</h2>
-      <p>问商品、查订单，或让导购按预算帮你挑。</p>
+      <h2>还没有本机会话</h2>
+      <p>问商品、查订单，或让导购按预算帮你挑。记录只保存在当前浏览器。</p>
       <RouterLink class="btn btn--primary" to="/assistant">发起新会话</RouterLink>
     </div>
   </div>

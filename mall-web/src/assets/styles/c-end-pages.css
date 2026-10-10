@@ -3288,6 +3288,16 @@
   font-size: 13px;
 }
 
+.shipment-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: #6e6e73;
+  font-size: 13px;
+}
+
 .shipment-latest {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) auto;

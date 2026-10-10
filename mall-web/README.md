@@ -70,13 +70,22 @@ npm run dev
 
 浏览器打开终端给出的地址（默认 `http://127.0.0.1:5173/`，端口占用时会递增）。
 
-开发默认 `VITE_ENABLE_MOCK=true`（目录/购物车/订单仍走 MSW）。认证、本人资料与收货地址已对齐真实契约；接真实账户 API 时**不要**全局关 Mock，在 `.env.local` 写：
+开发默认 `VITE_ENABLE_MOCK=true`（关键词搜索等仍可走 MSW）。以下可分别旁路到真实后端（`.env.local`，不提交）：
 
 ```dotenv
 VITE_ENABLE_MOCK=true
 VITE_USE_REAL_ACCOUNT_API=true
+VITE_USE_REAL_CATEGORY_API=true
+VITE_USE_REAL_PRODUCT_API=true
+VITE_USE_REAL_CART_API=true
+VITE_USE_REAL_CHECKOUT_API=true
+VITE_USE_REAL_ORDER_API=true
 DEV_PROXY_TARGET=http://127.0.0.1:8080
 ```
+
+公开商品、分类、购物车、结算预览/建单、本人订单查询与模拟支付可一并切真实（建议六开关同开）。关键词走契约路径 `GET /search/products`，开发期仍由 MSW 提供（后端 Day34–35 未开放）。首页推荐在真实商品旁路下由 `GET /products` 拼装，不走假推荐 ID。真实购物车/结算/订单需登录；未登录加购会跳登录。真实订单旁路下不展示模拟发货、催物流与申请售后（P1）。结算金额来自服务端预览；提交后到支付结果页显式 mock-pay（`POST /payments/mock-pay`）。C09 物流时间线只读 `GET /orders/{id}.shipment`，由管理端 B09/B10 发货后刷新可见。真实旁路下助手物流问句读订单详情、库存问句读商品 `stockHint`（均非 MCP/RAG）。
+
+**P0 状态（2026-10-09）**：C 端交易闭环与事实旁路已冻结可验收；关键词搜索真实旁路、RAG SSE、售后与游客车合并仍待后端 / P1，见 `docs/05-评审与报告/今日完成报告-2026-10-09-C端-P0完成冻结.md`。
 
 接到正在运行的后端：
 
@@ -84,7 +93,7 @@ DEV_PROXY_TARGET=http://127.0.0.1:8080
 npm run check:backend
 ```
 
-需要 Docker Desktop + `backend` 的 Compose + `smart-mall-app`（profile `dev`）监听 `8080`。详情见仓库 `docs/05-评审与报告/前端操作指南.md` 与 `今日完成报告-2026-09-24-C端-Day15C.md`。
+需要 Docker Desktop + `backend` 的 Compose + `smart-mall-app`（profile `dev`）监听 `8080`。详情见 `docs/05-评审与报告/前端操作指南.md`。
 
 ## 质量门禁
 
@@ -96,4 +105,4 @@ npm run check
 
 ## 下一步
 
-商品/购物车/订单后端开放后逐步扩大真实旁路；B 端见 `admin-web/`。
+C 端 P0 交易旁路已收口。关键词混合检索（Day34–35）与真实 RAG SSE（Day48–50）仍待后端；B 端见 `admin-web/`。

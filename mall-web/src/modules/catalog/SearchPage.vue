@@ -89,10 +89,20 @@ const {
 })
 
 const pageResult = computed(() => result.value as PageResult<ProductSummary> | null)
-const items = computed(() => pageResult.value?.items || [])
-const total = computed(() => pageResult.value?.total || 0)
-const suggest = computed(() => pageResult.value?.suggest || [])
-const degraded = computed(() => Boolean(pageResult.value?.degraded))
+/** HTTP 503 / 旧版 body.degraded：一律视为搜索不可用，不展示残留列表。 */
+const searchUnavailable = computed(
+  () => state.value === 'degraded' || Boolean(pageResult.value?.degraded),
+)
+const items = computed(() => (searchUnavailable.value ? [] : pageResult.value?.items || []))
+const total = computed(() => (searchUnavailable.value ? 0 : pageResult.value?.total || 0))
+const suggest = computed(() => (searchUnavailable.value ? [] : pageResult.value?.suggest || []))
+const unavailableMessage = computed(
+  () =>
+    pageResult.value?.message ||
+    error.value?.message ||
+    '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。',
+)
+const unavailableTraceId = computed(() => pageResult.value?.traceId || error.value?.traceId)
 const emptyCategoryChips = [
   { label: '影音娱乐', to: '/category?scene=audio' },
   { label: '办公设备', to: '/category?scene=office' },
@@ -104,11 +114,16 @@ const emptyDescription = computed(() =>
   displayQ.value ? '可以试试下面相近的分类，或缩短关键词。' : '换个关键词试试，或让 AI 导购帮你找。',
 )
 const listState = computed(() => {
-  if (degraded.value) return 'degraded'
+  if (searchUnavailable.value) return 'degraded'
   if (state.value === 'success' && !items.value.length) return 'empty'
   if (state.value === 'empty') return 'empty'
   return state.value
 })
+
+function retrySearch() {
+  if (filters.value.es === 'down') clearEsDown()
+  else void loadList()
+}
 
 function syncAndLoad() {
   filters.value = read()
@@ -175,7 +190,7 @@ void fetchCategoryTree().then((nodes) => {
           <h1>
             <template v-if="displayQ">“{{ displayQ }}”</template>
             <template v-else>全部结果</template>
-            <span class="caption"> · {{ degraded ? '搜索暂不可用' : `找到 ${total} 件相关商品` }}</span>
+            <span class="caption"> · {{ searchUnavailable ? '搜索暂不可用' : `找到 ${total} 件相关商品` }}</span>
           </h1>
         </div>
         <RouterLink class="more" :to="assistantQuery">问 AI 怎么选 →</RouterLink>
@@ -248,14 +263,14 @@ void fetchCategoryTree().then((nodes) => {
       </p>
 
       <ErrorState
-        v-if="degraded"
+        v-if="searchUnavailable"
         title="搜索暂不可用"
-        :description="pageResult?.message || '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。'"
-        :trace-id="pageResult?.traceId"
+        :description="unavailableMessage"
+        :trace-id="unavailableTraceId"
         :illustration="searchDegradedIllustration"
         illustration-alt="搜索索引连接暂时中断"
-        retry-text="恢复搜索"
-        @retry="clearEsDown"
+        :retry-text="filters.es === 'down' ? '恢复搜索' : '重试'"
+        @retry="retrySearch"
       >
         <div class="catalog-empty__actions">
           <RouterLink class="btn btn--ghost" to="/category">去分类浏览</RouterLink>
@@ -265,7 +280,7 @@ void fetchCategoryTree().then((nodes) => {
 
       <AsyncState
         v-else
-        :status="listState === 'degraded' ? 'empty' : listState"
+        :status="listState"
         :error="error"
         :empty-title="emptyTitle"
         :empty-description="emptyDescription"

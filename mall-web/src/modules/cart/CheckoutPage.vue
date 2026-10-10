@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ErrorState from '@/components/common/ErrorState.vue'
 import PageLoading from '@/components/common/PageLoading.vue'
@@ -7,6 +7,7 @@ import { listAddresses } from '@/api/domains/account/account.api'
 import { createOrder, previewCheckout } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import type { CheckoutPreview, UserAddress } from '@/types/commerce'
@@ -31,6 +32,7 @@ const previewExpired = ref(false)
 const loadError = ref('')
 const traceId = ref<string | undefined>()
 const idempotencyKey = ref('')
+const skipAddressWatch = ref(true)
 
 const selectedAddress = computed(() => addresses.value.find((item) => item.id === addressId.value))
 const discountAmount = computed(() => {
@@ -41,9 +43,37 @@ const discountAmount = computed(() => {
   const discount = goods + freight - pay
   return Number.isFinite(discount) && discount > 0 ? discount.toFixed(2) : '0.00'
 })
+const canSubmitOrder = computed(
+  () =>
+    Boolean(preview.value?.ready !== false && preview.value?.previewToken) &&
+    Boolean(addressId.value),
+)
 
 function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
+}
+
+async function refreshPreview() {
+  if (!addressId.value) {
+    preview.value = null
+    return
+  }
+  const next = await previewCheckout(addressId.value)
+  if (next.invalidLines.length || next.ready === false) {
+    notify.error(
+      next.invalidLines.map((item) => item.message).join('；') || '存在不可结算商品',
+    )
+    await router.replace('/cart')
+    return
+  }
+  if (!next.items.length) {
+    notify.warning('没有可结算商品')
+    await router.replace('/cart')
+    return
+  }
+  preview.value = next
+  previewExpired.value = false
+  loadError.value = ''
 }
 
 async function load() {
@@ -57,6 +87,7 @@ async function load() {
   traceId.value = undefined
   preview.value = null
   idempotencyKey.value = createIdempotencyKey()
+  skipAddressWatch.value = true
   try {
     addresses.value = await listAddresses()
     addressId.value = addresses.value.find((item) => item.isDefault)?.id || addresses.value[0]?.id || ''
@@ -65,18 +96,10 @@ async function load() {
       await cart.load()
       await cart.selectOnlySku(buyNowSku)
     }
-    const next = await previewCheckout()
-    if (next.invalidLines.length) {
-      notify.error(next.invalidLines.map((item) => item.message).join('；'))
-      await router.replace('/cart')
+    if (!addressId.value) {
       return
     }
-    if (!next.items.length) {
-      notify.warning('没有可结算商品')
-      await router.replace('/cart')
-      return
-    }
-    preview.value = next
+    await refreshPreview()
   } catch (caught) {
     const error = asApiError(caught)
     previewExpired.value = true
@@ -84,13 +107,34 @@ async function load() {
     traceId.value = error?.traceId
   } finally {
     loading.value = false
+    skipAddressWatch.value = false
   }
 }
+
+watch(addressId, async (next, prev) => {
+  if (skipAddressWatch.value || !next || next === prev || loading.value) return
+  loading.value = true
+  try {
+    await refreshPreview()
+  } catch (caught) {
+    const error = asApiError(caught)
+    previewExpired.value = true
+    loadError.value = error?.message || (caught instanceof Error ? caught.message : '结算预览失败')
+    traceId.value = error?.traceId
+    preview.value = null
+  } finally {
+    loading.value = false
+  }
+})
 
 async function submit() {
   if (!preview.value || submitting.value) return
   if (!addressId.value) {
     notify.warning('请选择收货地址')
+    return
+  }
+  if (!preview.value.previewToken) {
+    notify.warning('结算预览不可用，请重新获取')
     return
   }
   submitting.value = true
@@ -102,7 +146,11 @@ async function submit() {
       idempotencyKey: idempotencyKey.value,
     })
     await cart.load()
-    await router.replace({ path: `/pay-result/${order.id}`, query: { from: 'checkout' } })
+    await router.replace({
+      path: `/pay-result/${order.id}`,
+      query: { from: 'checkout' },
+      state: { order },
+    })
   } catch (caught) {
     const error = asApiError(caught)
     const message = error?.message || (caught instanceof Error ? caught.message : '下单失败')
@@ -146,19 +194,22 @@ onMounted(() => {
         <RouterLink class="btn btn--ghost" to="/cart">返回购物车</RouterLink>
       </ErrorState>
 
+      <div v-else-if="!addresses.length" class="checkout-layout">
+        <section class="checkout-panel checkout-address-empty">
+          <img :src="addressEmptyIllustration" alt="" width="160" height="107" />
+          <div>
+            <strong>还没有收货地址</strong>
+            <p>新增地址后才能获取结算预览。</p>
+            <RouterLink class="btn btn--text btn--sm" to="/account/addresses">＋ 使用新地址</RouterLink>
+          </div>
+        </section>
+      </div>
+
       <div v-else-if="preview" class="checkout-layout">
         <div class="checkout-main">
           <section class="checkout-panel" aria-labelledby="checkoutAddressTitle">
             <h2 id="checkoutAddressTitle">收货地址</h2>
-            <div v-if="!addresses.length" class="checkout-address-empty">
-              <img :src="addressEmptyIllustration" alt="" width="160" height="107" />
-              <div>
-                <strong>还没有收货地址</strong>
-                <p>新增地址后才能提交订单。</p>
-                <RouterLink class="btn btn--text btn--sm" to="/account/addresses">＋ 使用新地址</RouterLink>
-              </div>
-            </div>
-            <div v-else class="checkout-addr-grid" role="radiogroup" aria-labelledby="checkoutAddressTitle">
+            <div class="checkout-addr-grid" role="radiogroup" aria-labelledby="checkoutAddressTitle">
               <label
                 v-for="addr in addresses"
                 :key="addr.id"
@@ -173,7 +224,7 @@ onMounted(() => {
                 <p>{{ formatRegionLabel(addr) }} {{ addr.detailMasked }}</p>
               </label>
             </div>
-            <RouterLink v-if="addresses.length" class="btn btn--text btn--sm checkout-new-addr" to="/account/addresses">
+            <RouterLink class="btn btn--text btn--sm checkout-new-addr" to="/account/addresses">
               ＋ 使用新地址
             </RouterLink>
           </section>
@@ -224,6 +275,13 @@ onMounted(() => {
           </div>
           <p class="notice notice--info">
             提交后请在 30 分钟内完成支付，超时订单自动取消并释放库存。本订单提交具备幂等保护，重复点击不会生成重复订单。
+            <template v-if="runtimeConfig.VITE_USE_REAL_CHECKOUT_API">
+              当前走真实建单与库存预占；提交后请到支付结果页完成模拟支付
+              <template v-if="!runtimeConfig.VITE_USE_REAL_ORDER_API">
+                （需同时开启 VITE_USE_REAL_ORDER_API，否则刷新后可能无法再次拉取订单）
+              </template>
+              。
+            </template>
           </p>
           <p v-if="selectedAddress" class="checkout-summary__ship">
             收货：{{ selectedAddress.receiverMasked }} {{ selectedAddress.phoneMasked }}
@@ -231,7 +289,7 @@ onMounted(() => {
           <button
             class="btn btn--cta btn--lg checkout-submit"
             type="button"
-            :disabled="submitting || !addressId"
+            :disabled="submitting || !canSubmitOrder"
             :aria-busy="submitting"
             @click="submit"
           >

@@ -2,7 +2,6 @@ import { demoProductDetails } from '@/mocks/demo-data'
 import type {
   AddressSnapshot,
   CartLine,
-  CheckoutPreview,
   CreateAddressInput,
   CreateOrderPayload,
   Order,
@@ -42,9 +41,16 @@ type StoredProfile = {
   version: number
 }
 
-type PreviewRecord = CheckoutPreview & {
+type PreviewRecord = {
+  previewToken: string
   userId: string
   addressId?: string
+  goodsAmount: string
+  freightAmount: string
+  payAmount: string
+  items: OrderItem[]
+  invalidLines: Array<{ cartLineId: string; message: string }>
+  /** Epoch millis for mock expiry checks. */
   expiresAt: number
 }
 
@@ -261,10 +267,12 @@ export async function dbGetCart(userId: string | null) {
 
 export async function dbAddCart(
   userId: string | null,
-  payload: { productId: string; skuId: string; quantity: number },
+  payload: { productId?: string; skuId: string; quantity: number },
 ) {
   await delay(200)
-  const product = demoProductDetails.find((p) => p.id === payload.productId && p.onSale)
+  const product = payload.productId
+    ? demoProductDetails.find((p) => p.id === payload.productId && p.onSale)
+    : demoProductDetails.find((p) => p.onSale && p.skus.some((s) => s.id === payload.skuId && s.onSale))
   if (!product) throw new Error('商品不存在或已下架')
   const sku = product.skus.find((s) => s.id === payload.skuId && s.onSale)
   if (!sku) throw new Error('规格不可售')
@@ -277,7 +285,7 @@ export async function dbAddCart(
     existed.selected = true
   } else {
     lines.push({
-      id: uid('cart'),
+      id: sku.id,
       productId: product.id,
       skuId: sku.id,
       title: product.title,
@@ -297,12 +305,12 @@ export async function dbAddCart(
 
 export async function dbUpdateCartLine(
   userId: string | null,
-  lineId: string,
+  skuId: string,
   patch: { quantity?: number; selected?: boolean },
 ) {
   await delay(120)
   const lines = getCart(userId)
-  const line = lines.find((l) => l.id === lineId)
+  const line = lines.find((l) => l.skuId === skuId || l.id === skuId)
   if (!line) throw new Error('购物车行不存在')
   if (patch.quantity != null) line.quantity = Math.max(1, Math.min(99, patch.quantity))
   if (patch.selected != null) line.selected = patch.selected
@@ -314,7 +322,7 @@ export async function dbUpdateCartLine(
 export async function dbRemoveCartLine(userId: string | null, lineId: string) {
   await delay(120)
   const next = getCart(userId)
-    .filter((l) => l.id !== lineId)
+    .filter((l) => l.skuId !== lineId && l.id !== lineId)
     .map(revalidateLine)
   saveCart(userId, next)
   return next
@@ -335,7 +343,7 @@ export async function dbMergeGuestCart(userId: string) {
   for (const g of guest) {
     const hit = userLines.find((u) => u.skuId === g.skuId)
     if (hit) hit.quantity = Math.min(99, hit.quantity + g.quantity)
-    else userLines.push({ ...g, id: uid('cart') })
+    else userLines.push({ ...g, id: g.skuId })
   }
   saveCart(userId, userLines.map(revalidateLine))
   saveCart(null, [])
@@ -431,38 +439,84 @@ function lineToOrderItem(line: CartLine): OrderItem {
   }
 }
 
-export async function dbPreviewCheckout(userId: string): Promise<CheckoutPreview> {
+export async function dbPreviewCheckout(
+  userId: string,
+  addressId: string,
+): Promise<{
+  ready: boolean
+  previewToken: string | null
+  expiresAt: string
+  addressId: string
+  goodsAmount: string
+  freightAmount: string
+  payAmount: string
+  items: OrderItem[]
+  invalidLines: Array<{ cartLineId: string; skuId: string; code?: string; message: string }>
+}> {
   await delay(220)
+  if (!addressId) throw Object.assign(new Error('请选择收货地址'), { status: 422, code: 'VALIDATION' })
+  const addresses = ensureSeedAddresses(userId)
+  if (!addresses.some((item) => item.id === addressId)) {
+    throw Object.assign(new Error('收货地址不存在'), { status: 404, code: 'NOT_FOUND' })
+  }
+
   const selected = getCart(userId).filter((l) => l.selected)
-  if (!selected.length) throw new Error('请先勾选要结算的商品')
+  if (!selected.length) {
+    throw Object.assign(new Error('请先勾选要结算的商品'), { status: 409, code: 'CONFLICT' })
+  }
 
   const invalidLines = selected
     .filter((l) => l.issue)
-    .map((l) => ({ cartLineId: l.id, message: l.issueMessage || '不可结算' }))
+    .map((l) => ({
+      cartLineId: l.id,
+      skuId: l.skuId,
+      code: l.issue === 'OFF_SALE' ? 'PRODUCT_OFF_SALE' : 'OUT_OF_STOCK',
+      message: l.issueMessage || '不可结算',
+    }))
 
   const valid = selected.filter((l) => !l.issue).map(revalidateLine)
   const stillInvalid = valid.filter((l) => l.issue)
   for (const l of stillInvalid) {
-    invalidLines.push({ cartLineId: l.id, message: l.issueMessage || '不可结算' })
+    invalidLines.push({
+      cartLineId: l.id,
+      skuId: l.skuId,
+      code: l.issue === 'OFF_SALE' ? 'PRODUCT_OFF_SALE' : 'OUT_OF_STOCK',
+      message: l.issueMessage || '不可结算',
+    })
   }
 
   const okItems = valid.filter((l) => !l.issue).map(lineToOrderItem)
   const goodsAmount = money(okItems.reduce((s, i) => s + Number(i.amount), 0))
   const freightAmount = '0.00'
-  const preview: PreviewRecord = {
-    previewToken: uid('prev'),
-    userId,
+  const ready = invalidLines.length === 0 && okItems.length > 0
+  const previewToken = ready ? uid('prev') : null
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
+  if (previewToken) {
+    const preview: PreviewRecord = {
+      previewToken,
+      userId,
+      goodsAmount,
+      freightAmount,
+      payAmount: goodsAmount,
+      items: okItems,
+      invalidLines: [],
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    }
+    const map = read<Record<string, PreviewRecord>>(PREVIEW_KEY, {})
+    map[previewToken] = preview
+    write(PREVIEW_KEY, map)
+  }
+  return {
+    ready,
+    previewToken,
+    expiresAt,
+    addressId,
     goodsAmount,
     freightAmount,
     payAmount: goodsAmount,
     items: okItems,
     invalidLines,
-    expiresAt: Date.now() + 10 * 60 * 1000,
   }
-  const map = read<Record<string, PreviewRecord>>(PREVIEW_KEY, {})
-  map[preview.previewToken] = preview
-  write(PREVIEW_KEY, map)
-  return preview
 }
 
 function allOrders(): Order[] {

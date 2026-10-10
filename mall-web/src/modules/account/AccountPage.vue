@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
 import { listAddresses } from '@/api/domains/account/account.api'
 import { listOrders } from '@/api/domains/order/order.api'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
 import { greetingByHour } from '@/utils/account'
@@ -16,6 +17,7 @@ import type { Order } from '@/types/commerce'
 
 const auth = useAuthStore()
 const greeting = greetingByHour()
+const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 
 const {
   data: orders,
@@ -118,13 +120,19 @@ onUnmounted(() => {
         </span>
         <span>待评价</span>
       </RouterLink>
-      <RouterLink to="/orders?status=AFTER_SALE">
+      <RouterLink v-if="!realOrder" to="/orders?status=AFTER_SALE">
         <span class="order-statuses__icon">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
           <b v-if="afterSale">{{ afterSale }}</b>
         </span>
         <span>退款 / 售后</span>
       </RouterLink>
+      <span v-else class="is-planned" title="售后为 P1，真实订单旁路下未开放">
+        <span class="order-statuses__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
+        </span>
+        <span>售后 P1</span>
+      </span>
     </div>
     <AsyncState
       :status="orderState"
@@ -173,10 +181,14 @@ onUnmounted(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /></svg>
           <span><strong>AI 会话记录</strong><small>{{ sessionCount ? `${sessionCount} 条` : '本机记录' }}</small></span>
         </RouterLink>
-        <RouterLink to="/orders?status=AFTER_SALE">
+        <RouterLink v-if="!realOrder" to="/orders?status=AFTER_SALE">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
           <span><strong>退款与售后</strong><small>{{ afterSale ? `${afterSale} 单处理中` : '暂无售后' }}</small></span>
         </RouterLink>
+        <span v-else class="is-planned" title="售后为 P1，真实订单旁路下未开放">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+          <span><strong>退款与售后</strong><small>P1 · 尚未开放</small></span>
+        </span>
         <RouterLink to="/account/privacy">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
           <span><strong>账号与安全</strong><small>{{ loginProtectLabel }}</small></span>

@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
 import { fetchCategoryTree, fetchProductDetail } from '@/api/domains/catalog/catalog.api'
 import { notify } from '@/app/notify'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
@@ -109,7 +110,7 @@ async function addCart() {
   }
   if (!matchedSku.value || !detail.value) return
   const ok = await addSku(detail.value.id, matchedSku.value.id, quantity.value, detail.value.title)
-  if (ok && !auth.isLoggedIn) {
+  if (ok && !auth.isLoggedIn && !runtimeConfig.VITE_USE_REAL_CART_API) {
     notify.info('已加入临时购物车，登录后可合并结算')
   }
 }

@@ -399,6 +399,14 @@
   text-decoration: underline;
 }
 
+.site-footer__muted {
+  display: block;
+  padding: 3px 0;
+  color: #86868b;
+  font-size: 12px;
+  cursor: default;
+}
+
 .site-footer__bottom {
   padding: 16px 22px 22px;
   color: #86868b;

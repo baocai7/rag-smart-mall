@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { runtimeConfig } from '@/app/runtime-config'
 import { cartApi } from '@/api/commerce'
 import type { CartLine } from '@/types/commerce'
 import { useAuthStore } from '@/stores/auth'
@@ -28,6 +29,10 @@ export const useCartStore = defineStore('cart', () => {
     return auth.user?.id || null
   }
 
+  function requiresLogin() {
+    return runtimeConfig.VITE_USE_REAL_CART_API && !useAuthStore().isLoggedIn
+  }
+
   function syncBadge() {
     useCartBadgeStore().setCount(totalQty.value)
   }
@@ -35,6 +40,11 @@ export const useCartStore = defineStore('cart', () => {
   async function load() {
     loading.value = true
     try {
+      if (requiresLogin()) {
+        lines.value = []
+        syncBadge()
+        return
+      }
       lines.value = await cartApi.list(userId())
       syncBadge()
     } finally {
@@ -43,17 +53,20 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   async function add(productId: string, skuId: string, quantity: number) {
+    if (requiresLogin()) {
+      throw new Error('请先登录后再加入购物车')
+    }
     lines.value = await cartApi.add(userId(), { productId, skuId, quantity })
     syncBadge()
   }
 
-  async function updateQty(lineId: string, quantity: number) {
-    lines.value = await cartApi.update(userId(), lineId, { quantity })
+  async function updateQty(skuId: string, quantity: number) {
+    lines.value = await cartApi.update(userId(), skuId, { quantity })
     syncBadge()
   }
 
-  async function toggleSelect(lineId: string, selected: boolean) {
-    lines.value = await cartApi.update(userId(), lineId, { selected })
+  async function toggleSelect(skuId: string, selected: boolean) {
+    lines.value = await cartApi.update(userId(), skuId, { selected })
   }
 
   async function selectAll(selected: boolean) {
@@ -65,23 +78,23 @@ export const useCartStore = defineStore('cart', () => {
     const target = lines.value.find((line) => line.skuId === skuId && !line.issue)
     if (!target) return false
     for (const line of [...lines.value]) {
-      const want = line.id === target.id
+      const want = line.skuId === target.skuId
       if (line.selected !== want) {
-        lines.value = await cartApi.update(userId(), line.id, { selected: want })
+        lines.value = await cartApi.update(userId(), line.skuId, { selected: want })
       }
     }
     return true
   }
 
-  async function remove(lineId: string) {
-    lines.value = await cartApi.remove(userId(), lineId)
+  async function remove(skuId: string) {
+    lines.value = await cartApi.remove(userId(), skuId)
     syncBadge()
   }
 
   async function captureGuestMergeNote() {
     pendingMergeNote = ''
     capturedGuestCart = true
-    if (useAuthStore().isLoggedIn) return
+    if (useAuthStore().isLoggedIn || runtimeConfig.VITE_USE_REAL_CART_API) return
     const guest = await cartApi.list(null)
     pendingMergeNote = guestMergeNoteCopy(guest.filter((line) => !line.issue).map((line) => line.title))
   }
@@ -93,6 +106,10 @@ export const useCartStore = defineStore('cart', () => {
   async function mergeGuestIfNeeded() {
     const auth = useAuthStore()
     if (!auth.user?.id) return
+    if (runtimeConfig.VITE_USE_REAL_CART_API) {
+      // Backend guest merge is P1; skip without clearing a logged-in cart.
+      return
+    }
     lines.value = await cartApi.mergeGuest(auth.user.id)
     syncBadge()
     if (capturedGuestCart) {

@@ -1,15 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ToolResult } from '@/types/assistant'
 
-defineProps<{
+const props = defineProps<{
   result: ToolResult
 }>()
+
+/** 标题跟 source 走：订单/商品详情事实旁路不得写死「MCP」。 */
+const heading = computed(() => {
+  const source = props.result.source || ''
+  if (/订单详情|商品详情|GET \/orders|GET \/products/i.test(source)) return '业务事实查询'
+  if (/MCP/i.test(source)) return 'MCP 工具结果'
+  return '查询结果'
+})
 </script>
 
 <template>
   <div class="tool" :class="{ 'is-degraded': result.degraded }">
     <header>
-      <p class="typo-micro">MCP 工具结果</p>
+      <p class="typo-micro">{{ heading }}</p>
       <strong>{{ result.toolName }}</strong>
       <span class="typo-micro mono">{{ result.timestamp }}</span>
     </header>

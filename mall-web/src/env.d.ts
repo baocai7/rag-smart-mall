@@ -11,6 +11,16 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_MOCK: 'true' | 'false'
   /** When true with MSW on, auth / users/me / addresses bypass MSW to the Vite proxy. */
   readonly VITE_USE_REAL_ACCOUNT_API?: 'true' | 'false'
+  /** When true with MSW on, GET /categories bypasses MSW to the Vite proxy. */
+  readonly VITE_USE_REAL_CATEGORY_API?: 'true' | 'false'
+  /** When true with MSW on, brands / products list+detail bypass MSW to the Vite proxy. */
+  readonly VITE_USE_REAL_PRODUCT_API?: 'true' | 'false'
+  /** When true with MSW on, cart CRUD bypasses MSW to the Vite proxy (login required). */
+  readonly VITE_USE_REAL_CART_API?: 'true' | 'false'
+  /** When true with MSW on, checkout-previews + POST /orders bypass MSW. */
+  readonly VITE_USE_REAL_CHECKOUT_API?: 'true' | 'false'
+  /** When true with MSW on, order list/detail + mock-pay + cancel/confirm bypass MSW (Day25–27). */
+  readonly VITE_USE_REAL_ORDER_API?: 'true' | 'false'
   readonly VITE_ENABLE_DEVTOOLS: 'true' | 'false'
   readonly VITE_RELEASE: string
 }
