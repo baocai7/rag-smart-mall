@@ -34,7 +34,38 @@ public class KnowledgeSearchIndexProvisioner {
                 throw new IllegalStateException("Knowledge index could not be created.");
             }
         }
+        String mismatch = contractMismatch(indexOperations.getMapping(), mapping(contract), "mapping");
+        if (mismatch != null) {
+            throw new IllegalStateException(
+                    "Knowledge index contract mismatch at " + mismatch + "; use a new index version.");
+        }
         return contract;
+    }
+
+    private String contractMismatch(Map<?, ?> actual, Map<?, ?> expected, String path) {
+        if (actual == null) {
+            return path;
+        }
+        for (var entry : expected.entrySet()) {
+            Object actualValue = actual.get(entry.getKey());
+            Object expectedValue = entry.getValue();
+            // ES omits search_analyzer when it inherits analyzer.
+            if ("search_analyzer".equals(entry.getKey()) && actualValue == null) {
+                actualValue = actual.get("analyzer");
+            }
+            if (expectedValue instanceof Map<?, ?> expectedMap) {
+                if (!(actualValue instanceof Map<?, ?> actualMap)) {
+                    return path + "." + entry.getKey();
+                }
+                String mismatch = contractMismatch(actualMap, expectedMap, path + "." + entry.getKey());
+                if (mismatch != null) {
+                    return mismatch;
+                }
+            } else if (!expectedValue.equals(actualValue)) {
+                return path + "." + entry.getKey();
+            }
+        }
+        return null;
     }
 
     public KnowledgeSearchIndexContract switchReadAlias(String previousPhysicalIndex) {
