@@ -40,4 +40,11 @@ public record EmbeddingProperties(
     public boolean configured() {
         return !baseUrl.isBlank() && !apiKey.isBlank() && dimensions != null;
     }
+
+    @Override
+    public String toString() {
+        return "EmbeddingProperties[configured=" + configured() + ", dimensions=" + dimensions
+                + ", requestTimeout=" + requestTimeout + ", maxBatchSize=" + maxBatchSize
+                + ", maxRetries=" + maxRetries + ", apiKey=<redacted>]";
+    }
 }

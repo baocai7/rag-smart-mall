@@ -10,7 +10,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -45,24 +44,15 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
             throw new IllegalStateException(
                     "Embedding provider is not configured; set base URL, API key and dimensions.");
         }
-        List<EmbeddingVector> result = requestWithRetry(texts);
-        if (result.size() != texts.size()) {
-            throw new IllegalStateException("Embedding provider returned an unexpected item count.");
-        }
-        result.forEach(vector -> {
-            if (vector.values().size() != properties.dimensions()) {
-                throw new EmbeddingDimensionMismatchException(
-                        "Embedding provider returned a vector with an unexpected dimension.");
-            }
-        });
-        return result;
+        return requestWithRetry(List.copyOf(texts));
     }
 
     private List<EmbeddingVector> requestWithRetry(List<String> texts) {
+        URI endpoint = endpoint();
         RuntimeException lastFailure = null;
         for (int attempt = 0; attempt <= properties.maxRetries(); attempt++) {
             try {
-                return request(texts);
+                return request(texts, endpoint);
             } catch (RetryableEmbeddingException exception) {
                 lastFailure = exception;
                 if (attempt < properties.maxRetries()) {
@@ -74,50 +64,71 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
                 ? new IllegalStateException("Embedding request failed.") : lastFailure;
     }
 
-    private List<EmbeddingVector> request(List<String> texts) {
+    private List<EmbeddingVector> request(List<String> texts, URI endpoint) {
+        String payload = objectMapper.createObjectNode()
+                .put("model", properties.modelName())
+                .put("dimensions", properties.dimensions())
+                .set("input", objectMapper.valueToTree(texts)).toString();
+        HttpRequest request = HttpRequest.newBuilder(endpoint)
+                .timeout(properties.requestTimeout())
+                .header("Authorization", "Bearer " + properties.apiKey())
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+        HttpResponse<String> response;
         try {
-            String payload = objectMapper.createObjectNode()
-                    .put("model", properties.modelName())
-                    .set("input", objectMapper.valueToTree(texts)).toString();
-            HttpRequest request = HttpRequest.newBuilder(endpoint())
-                    .timeout(properties.requestTimeout())
-                    .header("Authorization", "Bearer " + properties.apiKey())
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(payload))
-                    .build();
-            HttpResponse<String> response = httpClient.send(request,
+            response = httpClient.send(request,
                     HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() == 429 || response.statusCode() >= 500) {
-                throw new RetryableEmbeddingException("Embedding provider is temporarily unavailable.");
-            }
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Embedding provider rejected the request.");
-            }
-            return parseResponse(response.body());
         } catch (IOException exception) {
-            throw new RetryableEmbeddingException("Embedding provider request failed.", exception);
+            // Transport diagnostics may contain credentials or provider content.
+            throw new RetryableEmbeddingException("Embedding provider request failed.");
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Embedding request was interrupted.", exception);
+            throw new IllegalStateException("Embedding request was interrupted.");
         }
+        if (response.statusCode() == 429
+                || (response.statusCode() >= 500 && response.statusCode() <= 599)) {
+            throw new RetryableEmbeddingException("Embedding provider is temporarily unavailable.");
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException("Embedding provider rejected the request.");
+        }
+        return parseResponse(response.body(), texts.size());
     }
 
-    private List<EmbeddingVector> parseResponse(String body) throws IOException {
-        JsonNode data = objectMapper.readTree(body).path("data");
-        if (!data.isArray()) {
-            throw new IllegalStateException("Embedding provider response has no data array.");
+    private List<EmbeddingVector> parseResponse(String body, int expectedCount) {
+        JsonNode root;
+        try {
+            root = body == null ? null : objectMapper.readTree(body);
+        } catch (IOException exception) {
+            // Invalid JSON is a protocol failure, not a retryable network failure.
+            throw new IllegalStateException("Embedding provider response is invalid JSON.");
+        }
+        JsonNode data = root == null ? null : root.get("data");
+        if (data == null || !data.isArray() || data.size() != expectedCount) {
+            throw new IllegalStateException("Embedding provider returned an unexpected data array.");
         }
         List<EmbeddingVector> vectors = new ArrayList<>();
+        boolean[] seen = new boolean[expectedCount];
         for (JsonNode item : data) {
-            int index = item.path("index").asInt(-1);
+            JsonNode indexNode = item.path("index");
+            if (!indexNode.isIntegralNumber() || !indexNode.canConvertToInt()) {
+                throw new IllegalStateException("Embedding provider response index is invalid.");
+            }
+            int index = indexNode.intValue();
             JsonNode values = item.path("embedding");
-            if (index < 0 || !values.isArray()) {
+            if (index < 0 || index >= expectedCount || seen[index] || !values.isArray()) {
                 throw new IllegalStateException("Embedding provider response item is invalid.");
+            }
+            seen[index] = true;
+            if (values.size() != properties.dimensions()) {
+                throw new EmbeddingDimensionMismatchException(
+                        "Embedding provider returned a vector with an unexpected dimension.");
             }
             List<Double> numbers = new ArrayList<>(values.size());
             for (JsonNode value : values) {
-                if (!value.isNumber()) {
-                    throw new IllegalStateException("Embedding provider returned a non-numeric value.");
+                if (!value.isNumber() || !Double.isFinite(value.doubleValue())) {
+                    throw new IllegalStateException("Embedding provider returned an invalid numeric value.");
                 }
                 numbers.add(value.doubleValue());
             }
@@ -129,6 +140,22 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
 
     private URI endpoint() {
         String base = properties.baseUrl().replaceAll("/+$", "");
+        URI uri;
+        try {
+            uri = URI.create(base);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalStateException("Embedding provider base URL is invalid.");
+        }
+        String host = uri.getHost();
+        boolean localHttp = "http".equalsIgnoreCase(uri.getScheme())
+                && ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)
+                    || "[::1]".equals(host));
+        if (host == null || uri.getUserInfo() != null || uri.getQuery() != null
+                || uri.getFragment() != null
+                || !("https".equalsIgnoreCase(uri.getScheme()) || localHttp)) {
+            throw new IllegalStateException(
+                    "Embedding provider requires HTTPS or loopback HTTP without URL credentials.");
+        }
         return URI.create(base.endsWith("/v1") ? base + "/embeddings" : base + "/v1/embeddings");
     }
 
@@ -150,6 +177,5 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
 
     private static final class RetryableEmbeddingException extends RuntimeException {
         private RetryableEmbeddingException(String message) { super(message); }
-        private RetryableEmbeddingException(String message, Throwable cause) { super(message, cause); }
     }
 }
