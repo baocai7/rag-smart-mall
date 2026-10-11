@@ -1,0 +1,7 @@
+# Apply after docker-compose.yml. Reuses the existing named ES data volume.
+services:
+  elasticsearch:
+    image: smart-mall-elasticsearch:8.15.3-ik
+    build:
+      context: elasticsearch
+      dockerfile: Dockerfile
