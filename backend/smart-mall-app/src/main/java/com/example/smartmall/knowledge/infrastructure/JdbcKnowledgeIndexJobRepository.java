@@ -89,6 +89,7 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                   INNER JOIN ai_knowledge_source s ON s.id = v.source_id
                  WHERE j.job_type = 'KNOWLEDGE_INDEX'
                    AND s.deleted_at IS NULL
+                   AND s.status = 'ENABLED'
                    AND (
                          j.status = 'PENDING'
                          OR (j.status = 'RETRY_WAIT'

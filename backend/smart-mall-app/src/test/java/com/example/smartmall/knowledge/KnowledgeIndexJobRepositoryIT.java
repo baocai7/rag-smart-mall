@@ -207,6 +207,28 @@ class KnowledgeIndexJobRepositoryIT {
                 String.class, JOB_ID)).isEqualTo("worker-b");
     }
 
+    @Test
+    void doesNotClaimPendingJobForDisabledKnowledgeSource() {
+        LocalDateTime now = LocalDateTime.of(2026, 10, 11, 12, 0);
+        jdbc.update("UPDATE ai_knowledge_source SET status = 'DISABLED' WHERE id = ?", 88041001L);
+        try {
+            jdbc.update("""
+                    UPDATE ops_index_job
+                       SET stage = 'PARSE', status = 'PENDING', next_retry_at = NULL,
+                           finished_at = NULL, lease_owner = NULL, lease_until = NULL,
+                           heartbeat_at = NULL
+                     WHERE id = ?
+                    """, JOB_ID);
+
+            assertThat(repository.claimBatch("worker-disabled", 10, now, now.plusSeconds(60)))
+                    .isEmpty();
+            assertThat(jdbc.queryForObject("SELECT status FROM ops_index_job WHERE id = ?",
+                    String.class, JOB_ID)).isEqualTo("PENDING");
+        } finally {
+            jdbc.update("UPDATE ai_knowledge_source SET status = 'ENABLED' WHERE id = ?", 88041001L);
+        }
+    }
+
     private static void load(Path seed) throws Exception {
         try (Connection connection = DriverManager.getConnection(
                 MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
