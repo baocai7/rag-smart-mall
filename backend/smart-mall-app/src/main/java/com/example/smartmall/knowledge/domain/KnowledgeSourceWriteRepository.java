@@ -13,4 +13,6 @@ public interface KnowledgeSourceWriteRepository extends KnowledgeSourceDetailRep
 
     boolean updateMetadata(long id, String sourceType, String title, String description,
             int expectedVersion);
+
+    boolean updateStatus(long id, String status, int expectedVersion);
 }

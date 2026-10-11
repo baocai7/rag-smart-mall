@@ -114,6 +114,15 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
                 """, sourceType, title, description, id, expectedVersion, id) == 1;
     }
 
+    @Override
+    public boolean updateStatus(long id, String status, int expectedVersion) {
+        return jdbcTemplate.update("""
+                UPDATE ai_knowledge_source
+                   SET status = ?, version = version + 1
+                 WHERE id = ? AND deleted_at IS NULL AND version = ?
+                """, status, id, expectedVersion) == 1;
+    }
+
     private KnowledgeSourceSummary mapSource(java.sql.ResultSet resultSet) throws java.sql.SQLException {
         long productId = resultSet.getLong("product_id");
         boolean productIdWasNull = resultSet.wasNull();

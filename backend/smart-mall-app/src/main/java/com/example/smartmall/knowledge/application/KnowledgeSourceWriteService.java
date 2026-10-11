@@ -129,6 +129,35 @@ public class KnowledgeSourceWriteService {
         return repository.findById(sourceId);
     }
 
+    @Transactional
+    public KnowledgeSourceSummary updateStatus(long sourceId, String statusValue,
+            int expectedVersion) {
+        if (sourceId <= 0 || expectedVersion < 0) {
+            throw invalid("sourceId and version must be valid non-negative values.");
+        }
+        KnowledgeSourceSummary current = repository.findById(sourceId);
+        if (current == null) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
+        }
+        if (current.version() != expectedVersion) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Knowledge source was changed by another request.");
+        }
+        String status = statusValue == null ? "" : statusValue.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of("ENABLED", "DISABLED").contains(status)) {
+            throw invalid("status must be ENABLED or DISABLED.");
+        }
+        if (status.equals(current.status())) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Knowledge source already has this status.");
+        }
+        if (!repository.updateStatus(sourceId, status, expectedVersion)) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Knowledge source was changed by another request.");
+        }
+        return repository.findById(sourceId);
+    }
+
     private Long parseProductId(String value) {
         if (value == null) {
             return null;

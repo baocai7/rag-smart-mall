@@ -100,4 +100,21 @@ public class AdminKnowledgeSourceController {
                 writeService.updateMetadata(id, request.sourceType(), request.title(),
                         request.descriptionValue(), request.version()))));
     }
+
+    @PatchMapping("/{sourceId}/status")
+    @PreAuthorize("hasAuthority('knowledge:manage')")
+    public ResponseEntity<ApiResponse<KnowledgeSourceResponse>> updateStatus(
+            @PathVariable String sourceId,
+            @Valid @RequestBody UpdateKnowledgeSourceStatusRequest request) {
+        long id;
+        try {
+            id = Long.parseUnsignedLong(sourceId);
+        } catch (NumberFormatException exception) {
+            throw new com.example.smartmall.shared.error.ApiException(
+                    com.example.smartmall.shared.error.ErrorCode.VALIDATION_FAILED,
+                    "sourceId must be an unsigned integer within the supported ID range.");
+        }
+        return ResponseEntity.ok(ApiResponse.ok(KnowledgeSourceResponse.from(
+                writeService.updateStatus(id, request.status(), request.version()))));
+    }
 }
