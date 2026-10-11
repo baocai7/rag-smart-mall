@@ -1,0 +1,90 @@
+package com.example.smartmall.search.infrastructure;
+
+import com.example.smartmall.bootstrap.config.DeploymentResourceProperties;
+import com.example.smartmall.search.domain.KnowledgeSearchIndexContract;
+import java.util.Map;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.document.Document;
+import org.springframework.data.elasticsearch.core.index.AliasAction;
+import org.springframework.data.elasticsearch.core.index.AliasActionParameters;
+import org.springframework.data.elasticsearch.core.index.AliasActions;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+import org.springframework.stereotype.Service;
+
+/** Creates a versioned knowledge index and switches its read alias atomically. */
+@Service
+public class KnowledgeSearchIndexProvisioner {
+
+    private final ElasticsearchOperations operations;
+    private final DeploymentResourceProperties deployment;
+    private final KnowledgeSearchIndexProperties properties;
+
+    public KnowledgeSearchIndexProvisioner(ElasticsearchOperations operations,
+            DeploymentResourceProperties deployment, KnowledgeSearchIndexProperties properties) {
+        this.operations = operations;
+        this.deployment = deployment;
+        this.properties = properties;
+    }
+
+    public KnowledgeSearchIndexContract provision() {
+        KnowledgeSearchIndexContract contract = properties.contract(deployment);
+        var indexOperations = operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
+        if (!indexOperations.exists()) {
+            if (!indexOperations.create(settings(contract), mapping(contract))) {
+                throw new IllegalStateException("Knowledge index could not be created.");
+            }
+        }
+        return contract;
+    }
+
+    public KnowledgeSearchIndexContract switchReadAlias(String previousPhysicalIndex) {
+        KnowledgeSearchIndexContract contract = provision();
+        AliasActionParameters.Builder addParameters = AliasActionParameters.builder()
+                .withIndices(contract.physicalIndexName()).withAliases(contract.readAlias())
+                .withIsWriteIndex(false);
+        AliasActions actions = new AliasActions(new AliasAction.Add(addParameters.build()));
+        if (previousPhysicalIndex != null && !previousPhysicalIndex.isBlank()
+                && !previousPhysicalIndex.equals(contract.physicalIndexName())) {
+            actions.add(new AliasAction.Remove(AliasActionParameters.builder()
+                    .withIndices(previousPhysicalIndex).withAliases(contract.readAlias()).build()));
+        }
+        if (!operations.indexOps(IndexCoordinates.of(contract.physicalIndexName())).alias(actions)) {
+            throw new IllegalStateException("Knowledge read alias could not be switched.");
+        }
+        return contract;
+    }
+
+    private Map<String, Object> settings(KnowledgeSearchIndexContract contract) {
+        return Map.of(
+                "number_of_shards", 1,
+                "number_of_replicas", 0);
+    }
+
+    private Document mapping(KnowledgeSearchIndexContract contract) {
+        Document properties = Document.create();
+        properties.put("chunkId", keyword());
+        properties.put("sourceId", keyword());
+        properties.put("versionId", keyword());
+        properties.put("productId", keyword());
+        properties.put("contentHash", keyword());
+        properties.put("pageFrom", integer());
+        properties.put("pageTo", integer());
+        properties.put("content", Map.of("type", "text", "analyzer", contract.analyzer(),
+                "search_analyzer", contract.analyzer()));
+        properties.put("embedding", Map.of("type", "dense_vector", "dims",
+                contract.embeddingDimensions(), "index", true, "similarity", "cosine",
+                "index_options", Map.of("type", "hnsw", "m", 16, "ef_construction", 100)));
+        Document mapping = Document.create();
+        mapping.put("dynamic", "strict");
+        mapping.put("properties", properties);
+        return mapping;
+    }
+
+    private Map<String, Object> keyword() {
+        return Map.of("type", "keyword");
+    }
+
+    private Map<String, Object> integer() {
+        return Map.of("type", "integer");
+    }
+}

@@ -68,6 +68,19 @@ info:
     description: Smart Mall modular monolith application
 
 smart-mall:
+  embedding:
+    base-url: ${MODEL_EMBEDDING_BASE_URL:}
+    api-key: ${MODEL_EMBEDDING_API_KEY:}
+    model-name: ${MODEL_EMBEDDING_NAME:text-embedding-v4}
+    dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
+    request-timeout: ${MODEL_EMBEDDING_TIMEOUT:5s}
+    max-batch-size: ${MODEL_EMBEDDING_MAX_BATCH_SIZE:32}
+    max-retries: ${MODEL_EMBEDDING_MAX_RETRIES:2}
+  search:
+    knowledge:
+      version: ${KNOWLEDGE_INDEX_VERSION:1}
+      embedding-dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
+      analyzer: ${KNOWLEDGE_INDEX_ANALYZER:standard}
   trade:
     checkout-preview:
       ttl: ${CHECKOUT_PREVIEW_TTL:10m}
