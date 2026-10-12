@@ -77,10 +77,14 @@ smart-mall:
     max-batch-size: ${MODEL_EMBEDDING_MAX_BATCH_SIZE:32}
     max-retries: ${MODEL_EMBEDDING_MAX_RETRIES:2}
   search:
+    product:
+      version: ${PRODUCT_INDEX_VERSION:1}
+      embedding-dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
+      analyzer: ${PRODUCT_INDEX_ANALYZER:${KNOWLEDGE_INDEX_ANALYZER:ik_smart}}
     knowledge:
       version: ${KNOWLEDGE_INDEX_VERSION:1}
       embedding-dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
-      analyzer: ${KNOWLEDGE_INDEX_ANALYZER:standard}
+      analyzer: ${KNOWLEDGE_INDEX_ANALYZER:ik_smart}
   trade:
     checkout-preview:
       ttl: ${CHECKOUT_PREVIEW_TTL:10m}
