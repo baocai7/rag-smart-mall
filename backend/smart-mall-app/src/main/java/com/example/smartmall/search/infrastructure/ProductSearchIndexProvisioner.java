@@ -10,6 +10,7 @@ import org.springframework.data.elasticsearch.core.index.AliasActionParameters;
 import org.springframework.data.elasticsearch.core.index.AliasActions;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.stereotype.Service;
+import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 
 /** Creates a versioned product index and switches its read alias only inside its namespace. */
 @Service
@@ -53,6 +54,8 @@ public class ProductSearchIndexProvisioner {
         validatePreviousIndex(contract, previousPhysicalIndex);
         AliasActions actions = new AliasActions(new AliasAction.Add(AliasActionParameters.builder()
                 .withIndices(contract.physicalIndexName()).withAliases(contract.readAlias())
+                .withFilterQuery(NativeQuery.builder().withQuery(query -> query
+                        .term(term -> term.field("status").value("ON_SALE"))).build())
                 .withIsWriteIndex(false).build()));
         if (previousPhysicalIndex != null && !previousPhysicalIndex.isBlank()
                 && !previousPhysicalIndex.equals(contract.physicalIndexName())) {

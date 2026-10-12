@@ -18,15 +18,25 @@
 随后补齐 `BE-SEARCH-002` 的文档装配边界：
 
 - 新增 `ProductIndexDocument`，只允许 `ON_SALE` 商品、非空 SKU、合法价格区间和有限向量进入商品索引读模型。
-- 新增 `ProductIndexAssembler`，从 catalog 的稳定 `ManagedProductDetail` DTO 生成公开索引字段，按 SKU ID 稳定排序并重新计算价格区间/有货提示；Embedding 返回数量、序号和维度必须与契约一致。
+- 新增 `ProductIndexAssembler`，从 catalog 应用层的 `CatalogProductIndexView` 生成公开索引字段，按 SKU ID 稳定排序并重新计算价格区间/有货提示；Embedding 返回数量、序号和维度必须与契约一致。
 - 草稿、下架商品在调用 Embedding provider 前拒绝；索引文档不包含管理端字段或客户端金额。
+
+### 后续复核修正
+
+本地提交 `7ce5455` 仅通过装配器专项测试；随后完整回归发现它直接依赖 catalog 领域 DTO，违反 ArchUnit 模块边界。本记录以修正后的结果为准，不能把原提交视为完整验收通过。
+
+- 增加 `CatalogProductIndexQueryService`：短只读事务读取商品快照后导出应用层 DTO，外部 Embedding 调用发生在该事务结束后。
+- 仅输出未软删、启用的 SKU；分类必须包含有效的祖先链；导出真实商品属性和分类路径；停用品类使商品不可索引，停用品牌/属性不进入索引副本。
+- 补充 SKU 去重、价格区间、两位小数、分类路径和向量可表示性校验，避免将不完整快照视为合法索引文档。
+- 这些组件已可注入主应用，但商品 Outbox 消费、全量重建发布、公开搜索 API 尚未接通。当前 alias 方法属于基础设施能力，不代表完整发布工作流已验收。
 
 ## 验证
 
 - `ProductSearchIndexContractTests`、`ProductSearchIndexProvisionerTests` 通过。
 - `ProductIndexAssemblerTests` 通过，覆盖公开字段装配、下架拒绝和向量批次/维度错误。
 - `ProductSearchIndexProvisionerIT` 通过：在一次性 `smart-mall-elasticsearch:8.15.3-ik` 容器中创建 mapping，读取 `ik_smart` 中文分词结果，验证 2 维测试向量 mapping 和 `product_read` alias。
-- `git diff --check` 和敏感信息扫描通过；测试容器由 Testcontainers 自动清理，未触碰现有 ES 数据卷。
+- `CatalogProductIndexQueryIT`：4 项通过，覆盖 SKU 启停/软删、分类祖先、品牌及属性隔离和未发布商品。
+- 修正后的主应用完整单元测试（含 ArchUnit）和上述专项集成测试通过；`git diff --check` 和提交范围敏感信息复核通过。测试容器由 Testcontainers 自动清理，未触碰现有 ES 数据卷。
 
 ## 当前剩余工作
 

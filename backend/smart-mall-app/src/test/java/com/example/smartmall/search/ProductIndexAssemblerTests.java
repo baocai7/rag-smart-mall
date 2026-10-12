@@ -5,8 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.example.smartmall.catalog.domain.ManagedProductDetail;
+import com.example.smartmall.catalog.application.CatalogProductIndexView;
 import com.example.smartmall.embedding.domain.EmbeddingClient;
 import com.example.smartmall.embedding.domain.EmbeddingVector;
 import com.example.smartmall.search.application.ProductIndexAssembler;
@@ -34,6 +35,7 @@ class ProductIndexAssemblerTests {
         assertThat(document.priceMax()).isEqualByComparingTo("199.00");
         assertThat(document.stockAvailable()).isTrue();
         assertThat(document.skuSummaries()).extracting("skuId").containsExactly("2", "3");
+        assertThat(document.attributes()).extracting("code").containsExactly("material");
         verify(embeddingClient).embed(List.of("耳机\n降噪\n主动降噪 长续航\n纯文本说明"));
     }
 
@@ -42,6 +44,7 @@ class ProductIndexAssemblerTests {
         assertThatThrownBy(() -> assembler.assemble(product("DRAFT"), 2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("ON_SALE");
+        verifyNoInteractions(embeddingClient);
     }
 
     @Test
@@ -55,14 +58,14 @@ class ProductIndexAssemblerTests {
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("embedding batch");
     }
 
-    private static ManagedProductDetail product(String status) {
-        return new ManagedProductDetail(100, "P-100", "耳机", "降噪", 9L, "声场", 7,
-                "音频", List.of("主动降噪", "长续航"), "纯文本说明", "售后政策", status, 4, 0,
-                LocalDateTime.of(2026, 10, 12, 11, 0), LocalDateTime.of(2026, 10, 12, 12, 0),
-                List.of(), List.of(
-                new ManagedProductDetail.ManagedProductSku(3, "SKU-B", "", Map.of("颜色", "黑"),
-                        new BigDecimal("199.00"), null, 0, 0, true, 1),
-                new ManagedProductDetail.ManagedProductSku(2, "SKU-A", "", Map.of("颜色", "白"),
-                        new BigDecimal("99.00"), null, 0, 4, true, 1)), List.of());
+    private static CatalogProductIndexView product(String status) {
+        return new CatalogProductIndexView(100, "P-100", "耳机", "降噪", 9L, "声场", 7,
+                List.of("7"), List.of("主动降噪", "长续航"), "纯文本说明", List.of(
+                new CatalogProductIndexView.Attribute("material", "材质", "铝")), List.of(
+                new CatalogProductIndexView.Sku(3, "SKU-B", new BigDecimal("199.00"),
+                        Map.of("颜色", "黑"), 0),
+                new CatalogProductIndexView.Sku(2, "SKU-A", new BigDecimal("99.00"),
+                        Map.of("颜色", "白"), 4)), status, 4,
+                LocalDateTime.of(2026, 10, 12, 12, 0));
     }
 }

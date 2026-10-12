@@ -2,6 +2,8 @@ package com.example.smartmall.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
@@ -79,5 +81,23 @@ class ProductSearchIndexProvisionerIT {
         return new ProductSearchIndexProvisioner(operations,
                 new DeploymentResourceProperties("test", "test", "test", prefix),
                 new ProductSearchIndexProperties(1, 2, "ik_smart"));
+    }
+
+    @Test
+    void immutableMappingRequiresNewVersionAndAliasSwitchRetainsOldIndex() throws Exception {
+        var first = provisioner("product-rebuild");
+        var old = first.switchReadAlias(null);
+        assertThrows(IllegalStateException.class, () -> new ProductSearchIndexProvisioner(operations,
+                new DeploymentResourceProperties("test", "test", "test", "product-rebuild"),
+                new ProductSearchIndexProperties(1, 3, "ik_smart")).provision());
+        var second = new ProductSearchIndexProvisioner(operations,
+                new DeploymentResourceProperties("test", "test", "test", "product-rebuild"),
+                new ProductSearchIndexProperties(2, 3, "ik_smart"));
+        var next = second.switchReadAlias(old.physicalIndexName());
+        assertTrue(client.indices().exists(request -> request.index(old.physicalIndexName())).value());
+        assertFalse(client.indices().existsAlias(request -> request.index(old.physicalIndexName())
+                .name(old.readAlias())).value());
+        assertTrue(client.indices().existsAlias(request -> request.index(next.physicalIndexName())
+                .name(next.readAlias())).value());
     }
 }

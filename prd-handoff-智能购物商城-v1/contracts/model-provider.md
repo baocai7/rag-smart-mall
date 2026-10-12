@@ -19,6 +19,12 @@
 
 ## 3. 运行规则
 
+### 2026-10-12 供应商选择补记
+
+用户已选择百炼 `text-embedding-v4`；当前兼容地址为 `https://dashscope.aliyuncs.com/compatible-mode/v1`，候选维度为 1024。
+Key 只从本机 `backend/deploy/.env` 的 `MODEL_EMBEDDING_API_KEY` 读取。当前 Key 尚为空，真实调用、维度实测、模型档案激活和 OQ-02 关闭均未完成。
+本文不登记密钥；不得把候选维度或隔离容器中的合成测试向量当作 provider 验收证据。Chat 供应商/模型不由 Embedding 选择自动确定。
+
 1. Chat API 超时或限流时，P0 RAG 进入 `DEGRADED`/`REFUSED`，不能编造事实；AI 导购可降级为筛选表单。
 2. Embedding 返回维度与 `dimension` 不一致时，任务立即 `FAILED`，不得写入当前索引。
 3. 更换 Embedding 模型或维度必须创建新索引版本，完成数量/hash 校验后再切换 alias。
