@@ -15,15 +15,22 @@
   - alias 切换只允许同一商品索引命名空间，并保持 provisioning 与发布分离。
 - 默认知识索引 analyzer 改为 `ik_smart`，与已验证的 ES IK 镜像保持一致。
 
+随后补齐 `BE-SEARCH-002` 的文档装配边界：
+
+- 新增 `ProductIndexDocument`，只允许 `ON_SALE` 商品、非空 SKU、合法价格区间和有限向量进入商品索引读模型。
+- 新增 `ProductIndexAssembler`，从 catalog 的稳定 `ManagedProductDetail` DTO 生成公开索引字段，按 SKU ID 稳定排序并重新计算价格区间/有货提示；Embedding 返回数量、序号和维度必须与契约一致。
+- 草稿、下架商品在调用 Embedding provider 前拒绝；索引文档不包含管理端字段或客户端金额。
+
 ## 验证
 
 - `ProductSearchIndexContractTests`、`ProductSearchIndexProvisionerTests` 通过。
+- `ProductIndexAssemblerTests` 通过，覆盖公开字段装配、下架拒绝和向量批次/维度错误。
 - `ProductSearchIndexProvisionerIT` 通过：在一次性 `smart-mall-elasticsearch:8.15.3-ik` 容器中创建 mapping，读取 `ik_smart` 中文分词结果，验证 2 维测试向量 mapping 和 `product_read` alias。
 - `git diff --check` 和敏感信息扫描通过；测试容器由 Testcontainers 自动清理，未触碰现有 ES 数据卷。
 
 ## 当前剩余工作
 
-- [ ] 商品 ProductIndexAssembler、Outbox worker 和版本防旧事件 upsert。
+- [ ] 商品 Outbox worker 和版本防旧事件 upsert。
 - [ ] BM25/kNN、结构化过滤和 RRF 接入 `/api/v1/search`；ES 故障返回 503，不回退 MySQL 全表扫描。
 - [ ] `ai_retrieval_hit`、citation 快照、Chat/SSE 和 C 端联调。
 - [ ] 用户在本机 `backend/deploy/.env` 配置百炼 Key 后，执行真实 `text-embedding-v4` smoke/100 次探针并冻结实测维度；当前 1024 仍来自文档候选配置。
