@@ -27,7 +27,7 @@ public class KnowledgeSearchIndexProvisioner {
     }
 
     public KnowledgeSearchIndexContract provision() {
-        KnowledgeSearchIndexContract contract = properties.contract(deployment);
+        KnowledgeSearchIndexContract contract = configuredContract();
         var indexOperations = operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
         if (!indexOperations.exists()) {
             if (!indexOperations.create(settings(contract), mapping(contract))) {
@@ -40,6 +40,10 @@ public class KnowledgeSearchIndexProvisioner {
                     "Knowledge index contract mismatch at " + mismatch + "; use a new index version.");
         }
         return contract;
+    }
+
+    public KnowledgeSearchIndexContract configuredContract() {
+        return properties.contract(deployment);
     }
 
     private String contractMismatch(Map<?, ?> actual, Map<?, ?> expected, String path) {
