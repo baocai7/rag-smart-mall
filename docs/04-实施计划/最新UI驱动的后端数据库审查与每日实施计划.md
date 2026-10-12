@@ -15,7 +15,7 @@
 
 | 工作项 | 当前状态 | 下一退出条件 |
 |---|---|---|
-| OQ-02 / 百炼 Embedding | 已选择 `text-embedding-v4`，1024 为候选配置；本机 Key 为空 | 真实 smoke、维度校验和模型档案冻结，不能标记 OQ-02 已关闭 |
+| OQ-02 / 百炼 Embedding | 已选择 `text-embedding-v4`，Key 已本机配置；真实单条/批量 smoke 均收到 `400 AllocationQuota.FreeTierOnly`，未取得向量 | 用户处理百炼额度/调用策略后重试、实测维度并冻结模型档案；1024 仍为候选，OQ-02 未关闭 |
 | ES 8.15.3 + IK | 匹配镜像安装与中文分词实测通过 | 保持 Compose IK override，不删除现有卷 |
 | Day31 商品 mapping/alias | 实现与隔离 ES 测试通过，未发布正式业务索引 | 实测 provider、启动校验及完整重建验收 |
 | Day32 商品文档 | 应用层稳定 DTO、属性/分类祖先/有效 SKU 装配及批次/维度门禁通过 | 接入真实 Embedding，不能把合成测试向量作为商品数据 |
@@ -24,7 +24,8 @@
 | Day40–45 知识/RAG | 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF 与证据门禁已完成 | 真实 provider、完整版本发布、检索命中/citation/Chat/SSE 仍待完成 |
 
 证据见 `今日完成报告-2026-10-12-后端-Day44A-商品索引mapping与alias.md` 和
-`今日完成报告-2026-10-12-后端-Day33C-商品版本写入与下架隔离.md`。
+`今日完成报告-2026-10-12-后端-Day33C-商品版本写入与下架隔离.md`、
+`今日完成报告-2026-10-12-后端-Day40D-百炼额度错误与独立探针.md`。
 
 本文把最新 UI 中可见的页面、按钮、状态和角色操作转换为可实现、可测试的后端任务，并验证当前 `rag_smart_mall_schema.sql` 是否能够承载这些功能。本文同时给出 16 周、每周 5 个工作日、共 80 个工作日的后端、Vue 联调、实验、论文和答辩综合安排。
 

@@ -30,6 +30,22 @@ docker run --rm \
 
 ## 使用 Docker 运行
 
+仅确认 Embedding 时可使用独立 smoke，不依赖 Chat 配置，不保存响应正文、向量或 Key。
+最多执行单条和四条批量两个请求，每次超时 10 秒；遇到额度错误即停止，不自动付费或重试：
+
+```bash
+cd /Users/ahs/Documents/毕设/backend
+PATH=/Applications/Docker.app/Contents/Resources/bin:$PATH \
+  /Applications/Docker.app/Contents/Resources/bin/docker run --rm \
+  --env-file deploy/.env -v "$PWD:/work:ro" -w /work \
+  node:22.20.0-alpine node tools/model-probe/embedding-smoke.mjs
+```
+
+退出码：0 表示两次协议/维度校验通过；1 表示 provider/协议/网络失败；2 表示缺少或非法配置。
+`MODEL_QUOTA_EXHAUSTED` 包括百炼的 `AllocationQuota.FreeTierOnly`。需在供应商控制台确认
+同区域 Key、免费额度及调用策略；不自动关闭“仅使用免费额度”，也不自动充值。
+smoke 通过只能证明两次请求的联通与维度，不能替代以下完整 100 次探针和模型档案验收。
+
 不需要在电脑上安装新的 Node.js。首次执行会拉取固定 Node 镜像：
 
 ```bash

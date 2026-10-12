@@ -14,6 +14,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.example.smartmall.embedding.domain.EmbeddingDimensionMismatchException;
+import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
 import com.example.smartmall.embedding.infrastructure.EmbeddingProperties;
 import com.example.smartmall.embedding.infrastructure.OpenAiCompatibleEmbeddingClient;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -141,6 +142,27 @@ class OpenAiCompatibleEmbeddingClientTests {
                 .when(transport).send(any(), any());
         assertEquals(1, client("https://provider.example/v1", 2).embed(List.of("甲")).size());
         verify(transport, times(2)).send(any(), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 429})
+    void quotaExhaustionIsTypedAndNeverRetriedOrLeaked(int status) throws Exception {
+        respond(status, "{\"error\":{\"code\":\"AllocationQuota.FreeTierOnly\","
+                + "\"message\":\"sensitive provider content\"}}");
+        var failure = assertThrows(EmbeddingQuotaExhaustedException.class,
+                () -> client("https://provider.example/v1", 2).embed(List.of("甲")));
+        assertEquals("MODEL_QUOTA_EXHAUSTED", failure.errorCode());
+        assertNull(failure.getCause());
+        assertFalse(failure.toString().contains("sensitive"));
+        verify(transport, times(1)).send(any(), any());
+    }
+
+    @Test
+    void recognizesTopLevelQuotaCodeWithoutRetainingProviderBody() throws Exception {
+        respond(400, "{\"code\":\"insufficient_quota\",\"message\":\"sensitive\"}");
+        assertThrows(EmbeddingQuotaExhaustedException.class,
+                () -> client("https://provider.example/v1", 2).embed(List.of("甲")));
+        verify(transport, times(1)).send(any(), any());
     }
 
     @Test

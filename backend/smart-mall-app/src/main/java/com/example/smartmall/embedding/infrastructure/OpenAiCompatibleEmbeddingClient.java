@@ -2,6 +2,7 @@ package com.example.smartmall.embedding.infrastructure;
 
 import com.example.smartmall.embedding.domain.EmbeddingClient;
 import com.example.smartmall.embedding.domain.EmbeddingDimensionMismatchException;
+import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
 import com.example.smartmall.embedding.domain.EmbeddingVector;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -86,6 +87,10 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Embedding request was interrupted.");
         }
+        if (response.statusCode() >= 400 && response.statusCode() < 500
+                && isQuotaExhausted(response.body())) {
+            throw new EmbeddingQuotaExhaustedException();
+        }
         if (response.statusCode() == 429
                 || (response.statusCode() >= 500 && response.statusCode() <= 599)) {
             throw new RetryableEmbeddingException("Embedding provider is temporarily unavailable.");
@@ -94,6 +99,21 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
             throw new IllegalStateException("Embedding provider rejected the request.");
         }
         return parseResponse(response.body(), texts.size());
+    }
+
+    private boolean isQuotaExhausted(String body) {
+        try {
+            JsonNode root = body == null ? null : objectMapper.readTree(body);
+            if (root == null) { return false; }
+            return quotaCode(root.path("error").path("code")) || quotaCode(root.path("code"));
+        } catch (IOException exception) {
+            return false;
+        }
+    }
+
+    private boolean quotaCode(JsonNode code) {
+        return code.isTextual() && ("AllocationQuota.FreeTierOnly".equals(code.textValue())
+                || "insufficient_quota".equals(code.textValue()));
     }
 
     private List<EmbeddingVector> parseResponse(String body, int expectedCount) {
