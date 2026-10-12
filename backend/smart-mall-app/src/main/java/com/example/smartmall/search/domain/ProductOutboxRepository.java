@@ -12,4 +12,8 @@ public interface ProductOutboxRepository {
 
     boolean fail(ProductOutboxClaim claim, String workerId, ProductIndexFailure failure,
             LocalDateTime now, LocalDateTime nextAttemptAt);
+
+    boolean lockOwnedClaim(ProductOutboxClaim claim, String workerId, LocalDateTime now);
+
+    boolean complete(ProductOutboxClaim claim, String workerId, LocalDateTime now);
 }

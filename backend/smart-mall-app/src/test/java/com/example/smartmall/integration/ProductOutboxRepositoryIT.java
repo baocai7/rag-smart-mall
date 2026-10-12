@@ -1,14 +1,19 @@
-package com.example.smartmall.search;
+package com.example.smartmall.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.smartmall.search.domain.ProductIndexFailure;
+import com.example.smartmall.search.domain.ProductIndexStore.WriteOutcome;
 import com.example.smartmall.search.domain.ProductOutboxClaim;
+import com.example.smartmall.search.application.ProductOutboxCompletionService;
+import com.example.smartmall.catalog.application.ProductSearchVersionService;
+import com.example.smartmall.catalog.infrastructure.JdbcProductSearchVersionRepository;
 import com.example.smartmall.search.infrastructure.JdbcProductOutboxRepository;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -42,6 +47,7 @@ class ProductOutboxRepositoryIT {
     private static JdbcTemplate jdbc;
     private static TransactionTemplate tx;
     private static JdbcProductOutboxRepository repository;
+    private static ProductOutboxCompletionService completion;
 
     @BeforeAll
     static void setup() throws Exception {
@@ -62,6 +68,8 @@ class ProductOutboxRepositoryIT {
         tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         repository = new JdbcProductOutboxRepository(jdbc);
+        completion = new ProductOutboxCompletionService(repository,
+                new ProductSearchVersionService(new JdbcProductSearchVersionRepository(jdbc)));
     }
 
     @BeforeEach
@@ -76,6 +84,7 @@ class ProductOutboxRepositoryIT {
                   processed_at = NULL, last_error = NULL
                 """);
         jdbc.update("UPDATE ops_outbox_event SET status = 'NEW', next_attempt_at = ? WHERE id = ?", NOW, FIRST);
+        jdbc.update("UPDATE mall_product SET version = 2, search_version = 0 WHERE id = 88010001");
     }
 
     @Test
@@ -234,6 +243,81 @@ class ProductOutboxRepositoryIT {
         assertThat(claim("worker", NOW)).singleElement().satisfies(value -> assertThat(value.outboxId()).isEqualTo(FIRST));
         assertThat(status(88970001)).isEqualTo("NEW");
         assertThat(status(88970002)).isEqualTo("NEW");
+    }
+
+    @Test
+    void confirmedWriteAtomicallyCompletesJobAndProjectionWithoutChangingBusinessTimestamp() {
+        var claim = claim("worker", LocalDateTime.now(ZoneOffset.UTC)).getFirst();
+        var original = jdbc.queryForObject("SELECT updated_at FROM mall_product WHERE id = 88010001", LocalDateTime.class);
+        confirm(claim, 2, WriteOutcome.APPLIED);
+        assertThat(status(FIRST)).isEqualTo("PUBLISHED");
+        assertThat(jobStatus(claim)).isEqualTo("SUCCEEDED");
+        assertThat(jdbc.queryForObject("SELECT stage FROM ops_index_job WHERE id = ?", String.class, claim.jobId()))
+                .isEqualTo("DONE");
+        assertThat(jdbc.queryForObject("SELECT progress_percent FROM ops_index_job WHERE id = ?",
+                Integer.class, claim.jobId())).isEqualTo(100);
+        assertThat(searchVersion()).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT version FROM mall_product WHERE id = 88010001", Long.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT updated_at FROM mall_product WHERE id = 88010001", LocalDateTime.class))
+                .isEqualTo(original);
+        assertThatThrownBy(() -> confirm(claim, 2, WriteOutcome.REPLAYED)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void delayedReplayCannotDecreaseConfirmedVersion() {
+        jdbc.update("UPDATE mall_product SET version = 5, search_version = 5 WHERE id = 88010001");
+        var claim = claim("worker", LocalDateTime.now(ZoneOffset.UTC)).getFirst();
+        confirm(claim, 2, WriteOutcome.REPLAYED);
+        assertThat(searchVersion()).isEqualTo(5);
+        assertThat(status(FIRST)).isEqualTo("PUBLISHED");
+    }
+
+    @Test
+    void newerEsDocumentDoesNotInventItsCatalogConfirmationVersion() {
+        var claim = claim("worker", LocalDateTime.now(ZoneOffset.UTC)).getFirst();
+        confirm(claim, 2, WriteOutcome.STALE);
+        assertThat(searchVersion()).isZero();
+        assertThat(status(FIRST)).isEqualTo("PUBLISHED");
+        assertThat(jobStatus(claim)).isEqualTo("SUCCEEDED");
+    }
+
+    @Test
+    void impossibleVersionAndReclaimedLeaseCannotConfirm() {
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        var old = claim("worker", now).getFirst();
+        assertThatThrownBy(() -> confirm(old, 9, WriteOutcome.APPLIED)).isInstanceOf(IllegalStateException.class);
+        assertThat(status(FIRST)).isEqualTo("PROCESSING");
+        assertThat(searchVersion()).isZero();
+        jdbc.update("UPDATE ops_outbox_event SET lease_until = ? WHERE id = ?", now.minusSeconds(1), FIRST);
+        jdbc.update("UPDATE ops_index_job SET lease_until = ? WHERE id = ?", now.minusSeconds(1), old.jobId());
+        var current = claim("worker", now).getFirst();
+        assertThatThrownBy(() -> confirm(old, 2, WriteOutcome.APPLIED)).isInstanceOf(IllegalStateException.class);
+        assertThat(searchVersion()).isZero();
+        confirm(current, 2, WriteOutcome.APPLIED);
+        assertThat(searchVersion()).isEqualTo(2);
+    }
+
+    @Test
+    void jobCompletionFailureRollsBackProjectionAndEventTogether() {
+        var claim = claim("worker", LocalDateTime.now(ZoneOffset.UTC)).getFirst();
+        jdbc.execute("""
+                CREATE TRIGGER fail_product_index_job_update BEFORE UPDATE ON ops_index_job
+                FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'test failure'
+                """);
+        try {
+            assertThatThrownBy(() -> confirm(claim, 2, WriteOutcome.APPLIED)).isInstanceOf(RuntimeException.class);
+            assertThat(searchVersion()).isZero();
+            assertThat(status(FIRST)).isEqualTo("PROCESSING");
+            assertThat(jobStatus(claim)).isEqualTo("RUNNING");
+        } finally { jdbc.execute("DROP TRIGGER fail_product_index_job_update"); }
+    }
+
+    private void confirm(ProductOutboxClaim claim, long version, WriteOutcome outcome) {
+        tx.executeWithoutResult(status -> completion.confirm(claim, "worker", version, outcome));
+    }
+
+    private long searchVersion() {
+        return jdbc.queryForObject("SELECT search_version FROM mall_product WHERE id = 88010001", Long.class);
     }
 
     private List<ProductOutboxClaim> claim(String worker, LocalDateTime now) {

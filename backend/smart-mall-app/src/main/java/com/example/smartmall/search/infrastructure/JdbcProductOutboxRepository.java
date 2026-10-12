@@ -123,6 +123,27 @@ public class JdbcProductOutboxRepository implements ProductOutboxRepository {
                 claim.productId(), claim.aggregateVersion(), claim.eventType()).isEmpty();
     }
 
+    @Override
+    public boolean lockOwnedClaim(ProductOutboxClaim claim, String workerId, LocalDateTime now) {
+        return owns(claim, workerId, now);
+    }
+
+    @Override
+    public boolean complete(ProductOutboxClaim claim, String workerId, LocalDateTime now) {
+        if (!owns(claim, workerId, now)) { return false; }
+        requireOne(jdbc.update("""
+                UPDATE ops_outbox_event SET status = 'PUBLISHED', processed_at = ?, last_error = NULL,
+                  lease_owner = NULL, lease_token = NULL, lease_until = NULL, heartbeat_at = NULL,
+                  updated_at = ? WHERE id = ?
+                """, now, now, claim.outboxId()));
+        requireOne(jdbc.update("""
+                UPDATE ops_index_job SET status = 'SUCCEEDED', stage = 'DONE', progress_percent = 100,
+                  finished_at = ?, next_retry_at = NULL, error_code = NULL, error_message = NULL,
+                  lease_owner = NULL, lease_until = NULL, heartbeat_at = NULL, updated_at = ? WHERE id = ?
+                """, now, now, claim.jobId()));
+        return true;
+    }
+
     private Job findOrCreateJob(Candidate candidate, int maxRetries, LocalDateTime now) {
         List<Job> jobs = jdbc.query("""
                 SELECT id, max_retry FROM ops_index_job
