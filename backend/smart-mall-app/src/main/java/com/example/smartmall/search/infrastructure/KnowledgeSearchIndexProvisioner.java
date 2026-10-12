@@ -74,6 +74,7 @@ public class KnowledgeSearchIndexProvisioner {
 
     public KnowledgeSearchIndexContract switchReadAlias(String previousPhysicalIndex) {
         KnowledgeSearchIndexContract contract = provision();
+        validatePreviousIndex(contract, previousPhysicalIndex);
         AliasActionParameters.Builder addParameters = AliasActionParameters.builder()
                 .withIndices(contract.physicalIndexName()).withAliases(contract.readAlias())
                 .withIsWriteIndex(false);
@@ -87,6 +88,18 @@ public class KnowledgeSearchIndexProvisioner {
             throw new IllegalStateException("Knowledge read alias could not be switched.");
         }
         return contract;
+    }
+
+    private void validatePreviousIndex(KnowledgeSearchIndexContract contract, String previousPhysicalIndex) {
+        if (previousPhysicalIndex == null || previousPhysicalIndex.isBlank()
+                || previousPhysicalIndex.equals(contract.physicalIndexName())) {
+            return;
+        }
+        String prefix = contract.indexPrefix() + "_knowledge_chunk_v";
+        if (!previousPhysicalIndex.startsWith(prefix)
+                || !previousPhysicalIndex.substring(prefix.length()).matches("[1-9][0-9]*")) {
+            throw new IllegalArgumentException("Previous knowledge index is outside the configured index namespace.");
+        }
     }
 
     private Map<String, Object> settings(KnowledgeSearchIndexContract contract) {

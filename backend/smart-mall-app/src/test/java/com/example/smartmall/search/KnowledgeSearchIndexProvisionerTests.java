@@ -74,4 +74,21 @@ class KnowledgeSearchIndexProvisionerTests {
         verify(indices, never()).putMapping(any(Document.class));
         verify(indices, never()).alias(any());
     }
+
+    @Test
+    void refusesToRemoveAnIndexOutsideItsNamespace() {
+        when(operations.indexOps(any(IndexCoordinates.class))).thenReturn(indices);
+        when(indices.exists()).thenReturn(true);
+        when(indices.getMapping()).thenReturn(Map.of("dynamic", "strict", "properties", Map.of(
+                "chunkId", Map.of("type", "keyword"), "sourceId", Map.of("type", "keyword"),
+                "versionId", Map.of("type", "keyword"), "productId", Map.of("type", "keyword"),
+                "contentHash", Map.of("type", "keyword"), "pageFrom", Map.of("type", "integer"),
+                "pageTo", Map.of("type", "integer"), "content", Map.of("type", "text", "analyzer", "standard"),
+                "embedding", Map.of("type", "dense_vector", "dims", 2, "index", true,
+                        "similarity", "cosine", "index_options", Map.of("type", "hnsw", "m", 16,
+                                "ef_construction", 100)))));
+        assertThrows(IllegalArgumentException.class,
+                () -> provisioner.switchReadAlias("unrelated_index"));
+        verify(indices, never()).alias(any());
+    }
 }
