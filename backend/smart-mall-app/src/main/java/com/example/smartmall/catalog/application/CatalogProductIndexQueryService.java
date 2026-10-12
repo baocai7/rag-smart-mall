@@ -5,6 +5,7 @@ import com.example.smartmall.catalog.domain.CategoryDefinition;
 import com.example.smartmall.catalog.domain.CategoryRepository;
 import com.example.smartmall.catalog.domain.ProductAdministrationRepository;
 import com.example.smartmall.catalog.domain.ProductIndexAttributeRepository;
+import com.example.smartmall.catalog.domain.ProductProjectionStateRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -23,13 +24,22 @@ public class CatalogProductIndexQueryService {
     private final CategoryRepository categories;
     private final BrandRepository brands;
     private final ProductIndexAttributeRepository attributes;
+    private final ProductProjectionStateRepository states;
 
     public CatalogProductIndexQueryService(ProductAdministrationRepository products, CategoryRepository categories,
-            BrandRepository brands, ProductIndexAttributeRepository attributes) {
+            BrandRepository brands, ProductIndexAttributeRepository attributes, ProductProjectionStateRepository states) {
         this.products = products;
         this.categories = categories;
         this.brands = brands;
         this.attributes = attributes;
+        this.states = states;
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Optional<CatalogProductProjectionSnapshot> snapshot(long productId) {
+        if (productId <= 0) { throw new IllegalArgumentException("productId must be positive."); }
+        return states.find(productId).map(state -> new CatalogProductProjectionSnapshot(state.id(), state.version(),
+                "ON_SALE".equals(state.status()) && !state.deleted() ? findIndexable(productId) : Optional.empty()));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

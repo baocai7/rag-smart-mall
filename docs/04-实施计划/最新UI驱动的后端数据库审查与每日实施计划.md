@@ -19,7 +19,7 @@
 | ES 8.15.3 + IK | 匹配镜像安装与中文分词实测通过 | 保持 Compose IK override，不删除现有卷 |
 | Day31 商品 mapping/alias | 实现与隔离 ES 测试通过，未发布正式业务索引 | 实测 provider、启动校验及完整重建验收 |
 | Day32 商品文档 | 应用层稳定 DTO、属性/分类祖先/有效 SKU 装配及批次/维度门禁通过 | 接入真实 Embedding，不能把合成测试向量作为商品数据 |
-| Day33 商品同步 | 版本化 upsert、重放、下架隔离、商品 Outbox 领取/租约 token/回收/有界重试、任务登记、成功确认和单调 `search_version` 回写测试通过 | 接入实际执行 worker、Embedding/ES 远程调用和 60 秒端到端同步验收 |
+| Day33 商品同步 | 版本化 upsert、重放、下架隔离、商品 Outbox 领取/租约 token/回收/有界重试、任务登记、成功确认和单调 `search_version` 回写、真实 worker 隔离测试通过 | 百炼真实额度和正式向量维度仍未关闭；商品全量重建与公开搜索 API 后续完成 |
 | Day34–35 搜索 | RRF 纯规则已完成 | BM25/kNN 查询、过滤、公开 API、真实数据及 C 端联调仍未完成 |
 | Day40–45 知识/RAG | 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF 与证据门禁已完成 | 真实 provider、完整版本发布、检索命中/citation/Chat/SSE 仍待完成 |
 

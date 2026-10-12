@@ -7,6 +7,7 @@ import com.example.smartmall.catalog.infrastructure.JdbcBrandRepository;
 import com.example.smartmall.catalog.infrastructure.JdbcCategoryRepository;
 import com.example.smartmall.catalog.infrastructure.JdbcProductAdministrationRepository;
 import com.example.smartmall.catalog.infrastructure.JdbcProductIndexAttributeRepository;
+import com.example.smartmall.catalog.infrastructure.JdbcProductProjectionStateRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Path;
 import java.sql.DriverManager;
@@ -43,7 +44,7 @@ class CatalogProductIndexQueryIT {
         jdbc = new JdbcTemplate(new DriverManagerDataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
         service = new CatalogProductIndexQueryService(new JdbcProductAdministrationRepository(jdbc, new ObjectMapper()),
                 new JdbcCategoryRepository(jdbc), new JdbcBrandRepository(jdbc),
-                new JdbcProductIndexAttributeRepository(jdbc));
+                new JdbcProductIndexAttributeRepository(jdbc), new JdbcProductProjectionStateRepository(jdbc));
     }
 
     @BeforeEach
@@ -88,5 +89,21 @@ class CatalogProductIndexQueryIT {
         assertThat(view.brandId()).isNull();
         assertThat(view.brandName()).isEmpty();
         assertThat(view.attributes()).isEmpty();
+    }
+
+    @Test
+    void projectionSnapshotPreservesCurrentVersionForUnsearchableAndDeletedProducts() {
+        var visible = service.snapshot(88010001).orElseThrow();
+        assertThat(visible.product()).isPresent();
+        assertThat(visible.version()).isEqualTo(2);
+        var unpublished = service.snapshot(88010009).orElseThrow();
+        assertThat(unpublished.product()).isEmpty();
+        jdbc.update("UPDATE mall_product SET deleted_at = CURRENT_TIMESTAMP(3) WHERE id = 88010001");
+        try {
+            var deleted = service.snapshot(88010001).orElseThrow();
+            assertThat(deleted.product()).isEmpty();
+            assertThat(deleted.version()).isEqualTo(2);
+        } finally { jdbc.update("UPDATE mall_product SET deleted_at = NULL WHERE id = 88010001"); }
+        assertThat(service.snapshot(999999)).isEmpty();
     }
 }

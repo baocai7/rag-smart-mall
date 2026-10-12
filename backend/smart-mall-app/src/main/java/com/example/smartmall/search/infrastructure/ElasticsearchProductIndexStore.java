@@ -50,12 +50,13 @@ public class ElasticsearchProductIndexStore implements ProductIndexStore {
 
     private WriteOutcome write(ProductSearchIndexContract contract, String productId,
             long targetVersion, Map<String, Object> payload) {
+        boolean applied = false;
         try {
             // MySQL's initial version is zero; ES external version must be >= 1.
             client.index(request -> request.index(contract.physicalIndexName()).id(productId)
                     .version(targetVersion + 1).versionType(VersionType.External).refresh(Refresh.WaitFor)
                     .document(payload));
-            return WriteOutcome.APPLIED;
+            applied = true;
         } catch (ElasticsearchException exception) {
             if (exception.status() != 409) {
                 throw failure();
@@ -75,7 +76,7 @@ public class ElasticsearchProductIndexStore implements ProductIndexStore {
                 return WriteOutcome.STALE;
             }
             if (current.version() == targetVersion + 1 && equivalent(mapper.valueToTree(payload), current.source(), false)) {
-                return WriteOutcome.REPLAYED;
+                return applied ? WriteOutcome.APPLIED : WriteOutcome.REPLAYED;
             }
             throw new IllegalStateException("Product index has different content at the same version.");
         } catch (IOException | ElasticsearchException exception) {
