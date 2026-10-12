@@ -35,8 +35,8 @@ class FlywayMigrationIT {
 
         Flyway latest = configuration().load();
         MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(7);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("9");
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(8);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("10");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -98,6 +98,17 @@ class FlywayMigrationIT {
                             + "AND table_name = 'ops_index_job' "
                             + "AND index_name = 'idx_ops_index_job_claim'"))
                     .isEqualTo(4);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() AND table_name = 'ops_outbox_event' "
+                            + "AND column_name IN ('lease_owner', 'lease_token', 'lease_until', 'heartbeat_at') "
+                            + "AND is_nullable = 'YES'"))
+                    .isEqualTo(4);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.statistics "
+                            + "WHERE table_schema = DATABASE() AND table_name = 'ops_outbox_event' "
+                            + "AND index_name = 'idx_ops_outbox_product_claim'"))
+                    .isEqualTo(5);
             assertThat(queryInt(statement,
                     "SELECT COUNT(*) FROM information_schema.columns "
                             + "WHERE table_schema = DATABASE() "
