@@ -106,4 +106,4 @@ npm run check
 
 ## 下一步
 
-C 端 P0 交易旁路已收口。关键词混合检索（Day34–35）与真实 RAG SSE（Day48–50）仍待后端；B 端见 `admin-web/`。
+C 端交易旁路 + 搜索真实旁路（含可选 `mode=bm25|hybrid`）已可联调。真实 RAG SSE（Day48–50）、售后与游客车合并仍待后端 / P1；B 端见 `admin-web/`。

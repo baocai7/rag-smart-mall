@@ -178,8 +178,8 @@ mall-web/src/
 | A01 | `login.html` | `/login` → `LoginPage` | auth login/refresh | P0 | 已按原型填页，开发期 MSW | Day 12–15 替换真实认证 |
 | A02 | `register.html` | `/register` → `RegisterPage` | auth register | P0 | 已按原型填页，开发期 MSW | Day 11–15 |
 | C01 | `index.html` | `/` → `HomePage` | home recommendations/catalog | P0 | 已按原型填页，推荐走领域 API | Day 20 |
-| C02 | `category.html` | `/category` → `CategoryPage` | categories/products/search | P0 | 已按原型填页，URL 筛选 + MSW | Day 34–35 |
-| C03 | `search.html` | `/search` → `SearchPage` | hybrid search | P0 | 真实旁路可开（Day34D）；MSW 仍可演示 503 | Day 34–35 |
+| C02 | `category.html` | `/category` → `CategoryPage` | categories/products/search | P0 | 已按原型填页；浏览走 `GET /products`（可真实旁路） | Day 34–35 |
+| C03 | `search.html` | `/search` → `SearchPage` | hybrid search | P0 | 真实旁路可开（Day34D；可选 mode）；MSW 仍可演示 503 | Day 34–35 |
 | C04 | `product.html` | `/product/:id` → `ProductDetailPage` | product/SKU/media/stock | P0 | 已按原型填页，下架 404，加购走购物车 API | Day 20 |
 | C05 | `cart.html` | `/cart` → `CartPage` | cart lines/selection | P0 | 已按原型填页，失效项隔离，金额为展示估算 | Day 21–25 |
 | C06 | `checkout.html` | `/checkout` → `CheckoutPage` | preview/create order | P0 | 已按原型填页，金额来自服务端预览，提交后不自动支付 | Day 23–25 |
