@@ -87,6 +87,10 @@ class PublicProductListIT {
             .withEnv("ES_JAVA_OPTS", "-Xms256m -Xmx256m").withExposedPorts(9200)
             .waitingFor(Wait.forHttp("/").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(2)));
 
+    @Container
+    private static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.2-alpine")
+            .withExposedPorts(6379);
+
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
@@ -96,8 +100,8 @@ class PublicProductListIT {
         registry.add("smart-mall.deployment.elasticsearch-index-prefix", () -> "public-product-api-it");
         registry.add("smart-mall.search.product.embedding-dimensions", () -> "2");
         registry.add("smart-mall.search.public-api.hybrid-enabled", () -> "false");
-        registry.add("spring.data.redis.host", () -> "127.0.0.1");
-        registry.add("spring.data.redis.port", () -> 1);
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
         registry.add("smart-mall.security.secrets.pii-encryption-key", () -> ENCRYPTION_KEY);
         registry.add("smart-mall.security.secrets.pii-hmac-key", () -> HMAC_KEY);
         registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);

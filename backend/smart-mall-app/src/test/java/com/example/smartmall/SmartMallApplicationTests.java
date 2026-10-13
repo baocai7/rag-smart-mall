@@ -157,12 +157,12 @@ class SmartMallApplicationTests {
 
     @Test
     void searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails() throws Exception {
-        when(publicProductSearchService.search(any())).thenReturn(new PublicProductSearchResult(List.of(),
+        when(publicProductSearchService.search(any(), any())).thenReturn(new PublicProductSearchResult(List.of(),
                 0, true, 1, 20, false, "BM25", false, null, false));
         mockMvc.perform(get("/api/v1/search/products").param("q", "耳机"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.mode").value("BM25"))
                 .andExpect(jsonPath("$.data.totalIsExact").value(true));
-        when(publicProductSearchService.search(any())).thenThrow(new ProductSearchUnavailableException());
+        when(publicProductSearchService.search(any(), any())).thenThrow(new ProductSearchUnavailableException());
         mockMvc.perform(get("/api/v1/search/products").param("q", "耳机"))
                 .andExpect(status().isServiceUnavailable()).andExpect(header().string("Retry-After", "5"))
                 .andExpect(jsonPath("$.code").value("ERR-009"))

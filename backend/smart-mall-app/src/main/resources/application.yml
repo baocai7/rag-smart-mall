@@ -79,6 +79,8 @@ smart-mall:
   search:
     public-api:
       hybrid-enabled: ${PRODUCT_HYBRID_SEARCH_ENABLED:false}
+      rate-max-requests: ${PUBLIC_SEARCH_RATE_MAX_REQUESTS:60}
+      rate-window: ${PUBLIC_SEARCH_RATE_WINDOW:1m}
     execution:
       timeout: ${PRODUCT_SEARCH_TIMEOUT:4s}
       workers: ${PRODUCT_SEARCH_WORKERS:8}

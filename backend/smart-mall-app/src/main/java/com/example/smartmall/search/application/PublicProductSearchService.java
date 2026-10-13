@@ -7,6 +7,7 @@ import com.example.smartmall.search.domain.ProductSearchHit;
 import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchSort;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
+import com.example.smartmall.search.domain.PublicSearchRateLimiter;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
 import com.example.smartmall.search.infrastructure.PublicProductSearchProperties;
 import com.example.smartmall.shared.error.ApiException;
@@ -31,18 +32,22 @@ public class PublicProductSearchService {
     private final ProductSearchIndexProvisioner contracts;
     private final PublicProductCardQueryService cards;
     private final PublicProductSearchProperties properties;
+    private final PublicSearchRateLimiter rateLimiter;
 
     public PublicProductSearchService(HybridProductSearchService retrieval, ProductSearchIndexProvisioner contracts,
-            PublicProductCardQueryService cards, PublicProductSearchProperties properties) {
+            PublicProductCardQueryService cards, PublicProductSearchProperties properties,
+            PublicSearchRateLimiter rateLimiter) {
         this.retrieval = retrieval;
         this.contracts = contracts;
         this.cards = cards;
         this.properties = properties;
+        this.rateLimiter = rateLimiter;
     }
 
     @Transactional(propagation = Propagation.NEVER)
-    public PublicProductSearchResult search(PublicProductSearchCriteria criteria) {
+    public PublicProductSearchResult search(PublicProductSearchCriteria criteria, String clientAddress) {
         Validated validated = validate(criteria);
+        rateLimiter.checkAllowed(clientAddress);
         long start = System.nanoTime();
         try {
             var contract = contracts.configuredContract(); // No provisioning/publishing on a public read.
