@@ -8,6 +8,7 @@ import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchSort;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.example.smartmall.search.domain.PublicSearchRateLimiter;
+import com.example.smartmall.search.domain.PublicProductSearchTelemetry;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
 import com.example.smartmall.search.infrastructure.PublicProductSearchProperties;
 import com.example.smartmall.shared.error.ApiException;
@@ -33,15 +34,17 @@ public class PublicProductSearchService {
     private final PublicProductCardQueryService cards;
     private final PublicProductSearchProperties properties;
     private final PublicSearchRateLimiter rateLimiter;
+    private final PublicProductSearchTelemetryRecorder telemetry;
 
     public PublicProductSearchService(HybridProductSearchService retrieval, ProductSearchIndexProvisioner contracts,
             PublicProductCardQueryService cards, PublicProductSearchProperties properties,
-            PublicSearchRateLimiter rateLimiter) {
+            PublicSearchRateLimiter rateLimiter, PublicProductSearchTelemetryRecorder telemetry) {
         this.retrieval = retrieval;
         this.contracts = contracts;
         this.cards = cards;
         this.properties = properties;
         this.rateLimiter = rateLimiter;
+        this.telemetry = telemetry;
     }
 
     @Transactional(propagation = Propagation.NEVER)
@@ -49,9 +52,12 @@ public class PublicProductSearchService {
         Validated validated = validate(criteria);
         rateLimiter.checkAllowed(clientAddress);
         long start = System.nanoTime();
+        String readAlias = null;
         try {
             var contract = contracts.configuredContract(); // No provisioning/publishing on a public read.
+            readAlias = contract.readAlias();
             List<ProductSearchHit> hits;
+            List<PublicProductSearchTelemetry.SnapshotItem> snapshot = new ArrayList<>();
             long total;
             boolean exact;
             boolean hasNext;
@@ -70,6 +76,12 @@ public class PublicProductSearchService {
                 hasNext = result.hasNext();
                 mode = result.mode().name();
                 reason = result.degradation() == null ? null : result.degradation().name();
+                for (int i = 0; i < result.items().size(); i++) {
+                    var hit = result.items().get(i);
+                    snapshot.add(new PublicProductSearchTelemetry.SnapshotItem(hit.product().productId(),
+                            (query.page() - 1) * query.pageSize() + i + 1, hit.rrfScore(),
+                            PublicProductSearchTelemetry.ScoreType.RRF, mode, hit.product().version()));
+                }
             } else {
                 var result = retrieval.searchKeywords(contract, validated.query());
                 hits = result.items();
@@ -77,6 +89,12 @@ public class PublicProductSearchService {
                 exact = result.totalIsExact();
                 hasNext = result.hasNext();
                 mode = "BM25";
+                for (int i = 0; i < hits.size(); i++) {
+                    var hit = hits.get(i);
+                    snapshot.add(new PublicProductSearchTelemetry.SnapshotItem(hit.productId(),
+                            validated.query().offset() + i + 1, hit.score(),
+                            PublicProductSearchTelemetry.ScoreType.BM25, mode, hit.version()));
+                }
             }
             Map<String, PublicProductCard> indexedCards = cards.findByIds(hits.stream()
                     .map(hit -> Long.parseLong(hit.productId())).toList()).stream()
@@ -91,17 +109,21 @@ public class PublicProductSearchService {
             boolean stale = items.size() != hits.size();
             var result = new PublicProductSearchResult(items, total, exact && !stale, validated.query().page(),
                     validated.query().pageSize(), hasNext, mode, reason != null, reason, stale);
+            telemetry.record(validated.query(), validated.hybrid(), readAlias, result, snapshot, elapsed(start));
             log.info("event=product_search mode={} outcome={} total={} returned={} elapsedMs={}", mode,
                     stale ? "INDEX_STALE" : reason == null ? "SUCCESS" : reason,
                     total, items.size(), (System.nanoTime() - start) / 1_000_000);
             return result;
         } catch (RuntimeException exception) {
+            telemetry.record(validated.query(), validated.hybrid(), readAlias, null, List.of(), elapsed(start));
             // Do not log raw query, PII, credentials, upstream exception/cause, vector or storage details.
             log.warn("event=product_search outcome=SEARCH_UNAVAILABLE elapsedMs={}",
                     (System.nanoTime() - start) / 1_000_000);
             throw new ProductSearchUnavailableException();
         }
     }
+
+    private long elapsed(long start) { return (System.nanoTime() - start) / 1_000_000; }
 
     private Validated validate(PublicProductSearchCriteria criteria) {
         try {

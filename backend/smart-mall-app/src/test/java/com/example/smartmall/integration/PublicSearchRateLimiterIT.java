@@ -18,6 +18,7 @@ import com.example.smartmall.search.application.HybridProductSearchService;
 import com.example.smartmall.search.application.PublicProductSearchService;
 import com.example.smartmall.search.domain.ProductSearchIndexContract;
 import com.example.smartmall.search.domain.ProductSearchPage;
+import com.example.smartmall.search.application.PublicProductSearchTelemetryRecorder;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
 import com.example.smartmall.search.infrastructure.PublicProductSearchProperties;
 import com.example.smartmall.search.infrastructure.RedisPublicSearchRateLimiter;
@@ -109,7 +110,7 @@ class PublicSearchRateLimiterIT {
         when(contracts.configuredContract()).thenReturn(new ProductSearchIndexContract("rate-it", 1, 2));
         when(retrieval.searchKeywords(any(), any())).thenReturn(new ProductSearchPage(List.of(), 0, true, 1, 20));
         var service = new PublicProductSearchService(retrieval, contracts, cards,
-                new PublicProductSearchProperties(false), limiter(2));
+                new PublicProductSearchProperties(false), limiter(2), mock(PublicProductSearchTelemetryRecorder.class));
         var mvc = MockMvcBuilders.standaloneSetup(new PublicProductSearchController(service)).build();
         for (int attempt = 0; attempt < 2; attempt++) {
             mvc.perform(get("/api/v1/search/products").param("q", "耳机")

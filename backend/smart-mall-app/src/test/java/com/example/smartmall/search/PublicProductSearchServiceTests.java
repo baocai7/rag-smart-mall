@@ -21,6 +21,7 @@ import com.example.smartmall.search.domain.ProductSearchPage;
 import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.example.smartmall.search.domain.PublicSearchRateLimiter;
+import com.example.smartmall.search.application.PublicProductSearchTelemetryRecorder;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
 import com.example.smartmall.search.infrastructure.PublicProductSearchProperties;
 import com.example.smartmall.shared.error.ApiException;
@@ -37,15 +38,16 @@ class PublicProductSearchServiceTests {
     private final ProductSearchIndexProvisioner contracts = mock(ProductSearchIndexProvisioner.class);
     private final PublicProductCardQueryService cards = mock(PublicProductCardQueryService.class);
     private final PublicSearchRateLimiter rateLimiter = mock(PublicSearchRateLimiter.class);
+    private final PublicProductSearchTelemetryRecorder telemetry = mock(PublicProductSearchTelemetryRecorder.class);
     private final PublicProductSearchService service = new PublicProductSearchService(retrieval, contracts, cards,
-            new PublicProductSearchProperties(false), rateLimiter);
+            new PublicProductSearchProperties(false), rateLimiter, telemetry);
     private final ProductSearchIndexContract contract = new ProductSearchIndexContract("test", 1, 2);
 
     @Test
     void validatesBeforeRateLimitAndPassesRemoteAddressToLimiter() {
         var limiter = mock(PublicSearchRateLimiter.class);
         var guarded = new PublicProductSearchService(retrieval, contracts, cards,
-                new PublicProductSearchProperties(false), limiter);
+                new PublicProductSearchProperties(false), limiter, telemetry);
         when(contracts.configuredContract()).thenReturn(contract);
         when(retrieval.searchKeywords(any(), any())).thenReturn(new ProductSearchPage(
                 List.of(hit("1")), 1, true, 1, 20));
@@ -58,7 +60,7 @@ class PublicProductSearchServiceTests {
     void invalidRequestDoesNotConsumeSearchRateLimit() {
         var limiter = mock(PublicSearchRateLimiter.class);
         var guarded = new PublicProductSearchService(retrieval, contracts, cards,
-                new PublicProductSearchProperties(false), limiter);
+                new PublicProductSearchProperties(false), limiter, telemetry);
         assertThatThrownBy(() -> guarded.search(criteria(" ", null, null, null, null), "203.0.113.4"))
                 .isInstanceOf(ApiException.class);
         verifyNoInteractions(limiter);
@@ -99,7 +101,7 @@ class PublicProductSearchServiceTests {
     @Test
     void enabledHybridSelectsSemanticOrchestrationAndPreservesDegradationReason() {
         var enabled = new PublicProductSearchService(retrieval, contracts, cards,
-                new PublicProductSearchProperties(true), rateLimiter);
+                new PublicProductSearchProperties(true), rateLimiter, telemetry);
         when(contracts.configuredContract()).thenReturn(contract);
         when(retrieval.search(any(), any())).thenReturn(new HybridProductSearchResult(List.of(),
                 0, 0, 1, 20, HybridProductSearchResult.Mode.BM25_FALLBACK,

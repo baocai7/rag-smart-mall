@@ -214,6 +214,18 @@ class PublicProductListIT {
                 .andExpect(jsonPath("$.data.items[2].defaultSkuId").value(Long.toString(CHILD_SKU_ID)))
                 .andExpect(content().string(not(containsString("embedding"))))
                 .andExpect(content().string(not(containsString("private/catalog/"))));
+        var telemetry = jdbcTemplate.queryForMap("""
+                SELECT query_text, normalized_query, filters_json, result_snapshot_json, hit_count, latency_ms, trace_id
+                FROM mall_search_log ORDER BY id DESC LIMIT 1
+                """);
+        assertThat(telemetry.get("query_text").toString()).matches("hmac:v1:[0-9a-f]{64}");
+        assertThat(telemetry.get("normalized_query")).isEqualTo(telemetry.get("query_text"));
+        assertThat(telemetry.get("filters_json").toString()).contains("PRICE_ASC", "SUCCESS");
+        assertThat(telemetry.get("result_snapshot_json").toString()).contains(Long.toString(ROOT_PRODUCT_ID))
+                .doesNotContain("embedding");
+        assertThat(((Number) telemetry.get("hit_count")).intValue()).isEqualTo(3);
+        assertThat(((Number) telemetry.get("latency_ms")).longValue()).isGreaterThanOrEqualTo(0);
+        assertThat(telemetry.get("trace_id").toString()).hasSize(26);
 
         mockMvc.perform(get("/api/v1/search/products").param("q", "product")
                         .param("mode", "hybrid").param("brand", "Alpha brand")
@@ -223,6 +235,16 @@ class PublicProductListIT {
                 .andExpect(jsonPath("$.data.mode").value("BM25_FALLBACK"))
                 .andExpect(jsonPath("$.data.degraded").value(true))
                 .andExpect(jsonPath("$.data.degradationReason").value("EMBEDDING_UNAVAILABLE"));
+
+        mockMvc.perform(get("/api/v1/search/products").param("q", "联系 me@example.com 13800138000 某小区")
+                        .param("brand", "秘密品牌-me@example.com"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(0));
+        var privateTelemetry = jdbcTemplate.queryForMap("""
+                SELECT query_text, normalized_query, filters_json, result_snapshot_json
+                FROM mall_search_log ORDER BY id DESC LIMIT 1
+                """);
+        assertThat(privateTelemetry.toString()).doesNotContain("me@example.com", "13800138000", "某小区", "秘密品牌");
+        assertThat(privateTelemetry.get("filters_json").toString()).contains("NO_RESULTS", "hmac:v1:");
 
         jdbcTemplate.update("UPDATE mall_product SET status = 'OFF_SALE' WHERE id = ?", OTHER_PRODUCT_ID);
         mockMvc.perform(get("/api/v1/search/products").param("q", "product"))
@@ -236,6 +258,10 @@ class PublicProductListIT {
         searchClient.update(update -> update.index(contract.physicalIndexName()).id(Long.toString(ROOT_PRODUCT_ID))
                 .doc(Map.of("priceMin", new BigDecimal("199.001"))).refresh(Refresh.WaitFor), Map.class);
         assertSearchUnavailable();
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT JSON_UNQUOTE(JSON_EXTRACT(filters_json, '$.outcome'))
+                FROM mall_search_log ORDER BY id DESC LIMIT 1
+                """, String.class)).isEqualTo("SEARCH_UNAVAILABLE");
         verifyNoInteractions(embedding);
     }
 
