@@ -35,6 +35,10 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  VITE_USE_REAL_SEARCH_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   VITE_ENABLE_DEVTOOLS: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true'),

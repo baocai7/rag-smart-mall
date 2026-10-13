@@ -18,7 +18,7 @@ const handlers = [
   ...(runtimeConfig.VITE_USE_REAL_CART_API ? [] : cartHandlers),
   ...(runtimeConfig.VITE_USE_REAL_CHECKOUT_API ? [] : checkoutPreviewHandlers),
   ...(runtimeConfig.VITE_USE_REAL_ORDER_API ? [] : orderHandlers),
-  ...searchHandlers,
+  ...(runtimeConfig.VITE_USE_REAL_SEARCH_API ? [] : searchHandlers),
   ...catalogAndCommerceHandlers,
 ]
 

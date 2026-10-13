@@ -21,6 +21,8 @@ interface ImportMetaEnv {
   readonly VITE_USE_REAL_CHECKOUT_API?: 'true' | 'false'
   /** When true with MSW on, order list/detail + mock-pay + cancel/confirm bypass MSW (Day25–27). */
   readonly VITE_USE_REAL_ORDER_API?: 'true' | 'false'
+  /** When true with MSW on, GET /search/products bypasses MSW to the Vite proxy (Day34D). */
+  readonly VITE_USE_REAL_SEARCH_API?: 'true' | 'false'
   readonly VITE_ENABLE_DEVTOOLS: 'true' | 'false'
   readonly VITE_RELEASE: string
 }

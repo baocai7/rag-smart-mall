@@ -402,7 +402,7 @@ export const orderHandlers = [
   }),
 ]
 
-/** Keyword hybrid search contract. Still MSW until backend Day34–35. */
+/** Keyword search. Skipped when VITE_USE_REAL_SEARCH_API=true (Day34D public API). */
 export const searchHandlers = [
   http.get(`${prefix}/search/products`, async ({ request }) => {
     const query = productQuery(new URL(request.url))

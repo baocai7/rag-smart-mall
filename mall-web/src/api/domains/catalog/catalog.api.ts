@@ -1,8 +1,27 @@
 import { httpClient } from '@/api/http/client'
+import { runtimeConfig } from '@/app/runtime-config'
 import type { CategoryNode, PageResult, ProductDetail, ProductQuery, ProductSummary } from './catalog.types'
+import { mapPublicProductSearch, type PublicProductSearchDto } from './product-search.mapper'
 
 function catalogParams(query: ProductQuery = {}) {
-  const { q: _keyword, ...params } = query
+  const { q: _keyword, mode: _mode, onlyInStock: _stock, ...params } = query
+  return params
+}
+
+function searchParams(query: ProductQuery) {
+  const params: Record<string, string | number | boolean | undefined> = {
+    q: query.q,
+    categoryId: query.categoryId,
+    brand: query.brand,
+    minPrice: query.minPrice,
+    maxPrice: query.maxPrice,
+    sort: query.sort,
+    page: query.page,
+    size: query.size,
+    mode: query.mode,
+  }
+  if (query.onSaleOnly != null) params.onSaleOnly = query.onSaleOnly
+  if (query.onlyInStock != null) params.onlyInStock = query.onlyInStock
   return params
 }
 
@@ -40,18 +59,25 @@ export function listProducts(query: ProductQuery = {}, signal?: AbortSignal) {
 export function searchProducts(query: ProductQuery = {}, signal?: AbortSignal) {
   const keyword = query.q?.trim()
   if (keyword) {
-    // Day34–35 hybrid search contract; MSW until backend GET /search/products is open.
-    // ES 503 不重试扫库：retry=0，由页面展示降级态。
-    return httpClient.get<PageResult<ProductSummary>, PageResult<ProductSummary>>('/search/products', {
-      params: query,
-      signal,
-      cancelPrevious: true,
-      requestKey: 'catalog:search',
-      authMode: 'none',
-      retry: 0,
-    })
+    // Day34D：GET /search/products。ES 503 / 限流 429 不重试扫 MySQL（retry=0）。
+    // 未开 VITE_USE_REAL_SEARCH_API 时由 MSW 承接；开启后走 Vite 代理真实后端。
+    return httpClient
+      .get<PublicProductSearchDto, PublicProductSearchDto>('/search/products', {
+        params: searchParams(query),
+        signal,
+        cancelPrevious: true,
+        requestKey: 'catalog:search',
+        authMode: 'none',
+        retry: 0,
+      })
+      .then((dto) => mapPublicProductSearch(dto))
   }
   return listProducts(query, signal)
+}
+
+/** Dev-only MSW ES-down simulation; disabled when real search bypass is on. */
+export function canSimulateSearchEsDown() {
+  return runtimeConfig.VITE_ENABLE_MOCK && !runtimeConfig.VITE_USE_REAL_SEARCH_API
 }
 
 export function fetchProductDetail(id: string, signal?: AbortSignal) {

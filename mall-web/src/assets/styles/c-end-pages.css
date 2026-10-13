@@ -1862,6 +1862,10 @@
   gap: 8px;
 }
 
+.search-honesty {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
 .search-dev {
   display: flex;
   gap: 12px;

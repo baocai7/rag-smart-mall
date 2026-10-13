@@ -5,7 +5,13 @@ import AppPagination from '@/components/common/AppPagination.vue'
 import AsyncState from '@/components/common/AsyncState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import CatalogProductCard from '@/components/commerce/CatalogProductCard.vue'
-import { fetchBrands, fetchCategoryTree, searchProducts } from '@/api/domains/catalog/catalog.api'
+import {
+  canSimulateSearchEsDown,
+  fetchBrands,
+  fetchCategoryTree,
+  searchProducts,
+} from '@/api/domains/catalog/catalog.api'
+import { runtimeConfig } from '@/app/runtime-config'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useQueryState } from '@/composables/useQueryState'
@@ -27,6 +33,7 @@ type SearchFilters = {
 }
 
 const isDev = import.meta.env.DEV
+const realSearch = computed(() => runtimeConfig.VITE_USE_REAL_SEARCH_API)
 const { addingId, addProduct } = useAddToCart()
 const tree = ref<CategoryNode[]>([])
 const brands = ref<string[]>([])
@@ -70,7 +77,10 @@ const {
 } = useAsyncTask((signal) => {
   const keyword = displayQ.value
   const q =
-    filters.value.es === 'down' && keyword && !keyword.includes('__es_down__')
+    canSimulateSearchEsDown() &&
+    filters.value.es === 'down' &&
+    keyword &&
+    !keyword.includes('__es_down__')
       ? `${keyword} __es_down__`
       : keyword || undefined
   return searchProducts(
@@ -89,19 +99,33 @@ const {
 })
 
 const pageResult = computed(() => result.value as PageResult<ProductSummary> | null)
-/** HTTP 503 / 旧版 body.degraded：一律视为搜索不可用，不展示残留列表。 */
+/**
+ * ES/依赖不可用（503）或限流（429）：不展示残留列表。
+ * body.degraded（如 BM25_FALLBACK）仍展示关键词结果，另用横幅说明。
+ */
 const searchUnavailable = computed(
-  () => state.value === 'degraded' || Boolean(pageResult.value?.degraded),
+  () => state.value === 'degraded' || state.value === 'rateLimited',
+)
+const semanticFallback = computed(
+  () => Boolean(pageResult.value?.degraded) && !searchUnavailable.value,
 )
 const items = computed(() => (searchUnavailable.value ? [] : pageResult.value?.items || []))
 const total = computed(() => (searchUnavailable.value ? 0 : pageResult.value?.total || 0))
 const suggest = computed(() => (searchUnavailable.value ? [] : pageResult.value?.suggest || []))
 const unavailableMessage = computed(
   () =>
-    pageResult.value?.message ||
     error.value?.message ||
-    '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。',
+    pageResult.value?.message ||
+    (state.value === 'rateLimited'
+      ? '搜索请求过于频繁，请稍后重试。'
+      : '搜索服务暂时不可用，请稍后重试。不会静默降级为数据库全表扫描结果。'),
 )
+const statusCaption = computed(() => {
+  if (searchUnavailable.value) return '搜索暂不可用'
+  if (semanticFallback.value) return `关键词结果 ${total.value} 件（语义检索暂不可用）`
+  if (pageResult.value?.indexStale) return `找到 ${total.value} 件（索引同步中，已过滤失效）`
+  return `找到 ${total.value} 件相关商品`
+})
 const unavailableTraceId = computed(() => pageResult.value?.traceId || error.value?.traceId)
 const emptyCategoryChips = [
   { label: '影音娱乐', to: '/category?scene=audio' },
@@ -151,6 +175,7 @@ function goSuggest(name: string) {
 }
 
 function simulateEsDown() {
+  if (!canSimulateSearchEsDown()) return
   apply({ q: displayQ.value || '耳机', es: 'down' })
 }
 
@@ -190,11 +215,22 @@ void fetchCategoryTree().then((nodes) => {
           <h1>
             <template v-if="displayQ">“{{ displayQ }}”</template>
             <template v-else>全部结果</template>
-            <span class="caption"> · {{ searchUnavailable ? '搜索暂不可用' : `找到 ${total} 件相关商品` }}</span>
+            <span class="caption"> · {{ statusCaption }}</span>
           </h1>
         </div>
         <RouterLink class="more" :to="assistantQuery">问 AI 怎么选 →</RouterLink>
       </div>
+
+      <p v-if="realSearch" class="search-honesty caption">
+        真实搜索旁路：`GET /search/products`（Day34）。默认 BM25；混合检索由服务端开关控制，未宣称 Embedding
+        全量可用。价格/库存为投影提示，下单仍读交易库存。
+      </p>
+      <p v-if="semanticFallback" class="search-honesty caption" role="status">
+        {{ pageResult?.message || '语义检索暂不可用，已展示关键词结果。' }}
+      </p>
+      <p v-else-if="pageResult?.indexStale && !searchUnavailable" class="search-honesty caption" role="status">
+        {{ pageResult?.message || '商品索引正在同步，已过滤失效商品。' }}
+      </p>
 
       <div class="search-toolbar" aria-label="搜索筛选">
         <div>
@@ -257,7 +293,7 @@ void fetchCategoryTree().then((nodes) => {
         </div>
       </div>
 
-      <p v-if="isDev" class="search-dev">
+      <p v-if="isDev && canSimulateSearchEsDown()" class="search-dev">
         <button type="button" @click="simulateEsDown">模拟搜索不可用</button>
         <button v-if="route.query.es === 'down'" type="button" @click="clearEsDown">恢复搜索</button>
       </p>

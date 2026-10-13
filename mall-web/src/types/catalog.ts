@@ -28,6 +28,8 @@ export type ProductSummary = {
   categoryName: string
   subtitle?: string
   defaultSkuId?: string
+  /** Search projection hint only; checkout still uses MySQL inventory. */
+  stockAvailable?: boolean
 }
 
 export type ProductDetail = ProductSummary & {
@@ -49,6 +51,10 @@ export type ProductQuery = {
   minPrice?: number
   maxPrice?: number
   onSaleOnly?: boolean
+  /** Public search filter (Day34); stringified for GET /search/products. */
+  onlyInStock?: boolean
+  /** Optional BM25 | HYBRID; omit to use server default (BM25 while hybrid gated). */
+  mode?: string
   sort?: SortKey
   page?: number
   size?: number
@@ -63,4 +69,10 @@ export type PageResult<T> = {
   degraded?: boolean
   message?: string
   traceId?: string
+  /** Search mode from Day34D: BM25 / HYBRID / BM25_FALLBACK */
+  mode?: string
+  degradationReason?: string
+  indexStale?: boolean
+  totalIsExact?: boolean
+  hasNext?: boolean
 }

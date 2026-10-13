@@ -80,12 +80,13 @@ VITE_USE_REAL_PRODUCT_API=true
 VITE_USE_REAL_CART_API=true
 VITE_USE_REAL_CHECKOUT_API=true
 VITE_USE_REAL_ORDER_API=true
+VITE_USE_REAL_SEARCH_API=true
 DEV_PROXY_TARGET=http://127.0.0.1:8080
 ```
 
-公开商品、分类、购物车、结算预览/建单、本人订单查询与模拟支付可一并切真实（建议六开关同开）。关键词走契约路径 `GET /search/products`，开发期仍由 MSW 提供（后端 Day34–35 未开放）。首页推荐在真实商品旁路下由 `GET /products` 拼装，不走假推荐 ID。真实购物车/结算/订单需登录；未登录加购会跳登录。真实订单旁路下不展示模拟发货、催物流与申请售后（P1）。结算金额来自服务端预览；提交后到支付结果页显式 mock-pay（`POST /payments/mock-pay`）。C09 物流时间线只读 `GET /orders/{id}.shipment`，由管理端 B09/B10 发货后刷新可见。真实旁路下助手物流问句读订单详情、库存问句读商品 `stockHint`（均非 MCP/RAG）。
+公开商品、分类、购物车、结算、订单与关键词搜索可一并切真实（建议交易六开关 + `VITE_USE_REAL_SEARCH_API`）。搜索走 `GET /search/products`（Day34D）；未开旁路时仍由 MSW 演示（含 `es=down`→503）。真实搜索默认 BM25，混合检索由服务端开关决定；ES/alias 未就绪会 503，过频会 429。首页推荐在真实商品旁路下由 `GET /products` 拼装。真实购物车/结算/订单需登录。真实订单旁路下不展示模拟发货、催物流与申请售后（P1）。C09 物流只读订单 `shipment`。助手物流/库存为业务事实旁路（非 MCP/RAG）。
 
-**P0 状态（2026-10-09）**：C 端交易闭环与事实旁路已冻结可验收；关键词搜索真实旁路、RAG SSE、售后与游客车合并仍待后端 / P1，见 `docs/05-评审与报告/今日完成报告-2026-10-09-C端-P0完成冻结.md`。
+**P0 状态（2026-10-13）**：交易闭环 + 搜索真实旁路可联调；RAG SSE、售后与游客车合并仍待后端 / P1。见 `今日完成报告-2026-10-13-C端-C03搜索真实旁路.md`。
 
 接到正在运行的后端：
 
