@@ -364,7 +364,8 @@ export interface AdminKnowledgeJobQuery {
 
 /**
  * 管理端 —— 知识库（B05/B06/B07 子集）。
- * 需 `knowledge:manage`。创建知识源 / 发布回滚仍未开放；任务 worker/Embedding/ES 未宣称完成。
+ * 需 `knowledge:manage`。Day36B–F 已开放创建/详情/元数据/商品绑定/启停；
+ * 版本发布回滚与任务 worker/Embedding/ES 未宣称完成。
  */
 export const ADMIN_KNOWLEDGE_ENDPOINTS = {
   sources: (query: AdminKnowledgeSourceQuery = {}) => {
@@ -376,6 +377,20 @@ export const ADMIN_KNOWLEDGE_ENDPOINTS = {
     const qs = params.toString()
     return qs ? `/admin/knowledge/sources?${qs}` : '/admin/knowledge/sources'
   },
+  /** GET /admin/knowledge/sources/{sourceId} */
+  sourceDetail: (sourceId: string) =>
+    `/admin/knowledge/sources/${encodeURIComponent(sourceId)}`,
+  /** POST /admin/knowledge/sources → 201 */
+  createSource: '/admin/knowledge/sources',
+  /** PATCH /admin/knowledge/sources/{sourceId}（仅无知识版本时可改） */
+  updateSource: (sourceId: string) =>
+    `/admin/knowledge/sources/${encodeURIComponent(sourceId)}`,
+  /** PUT /admin/knowledge/sources/{sourceId}/product（仅无知识版本时可改绑） */
+  updateSourceProduct: (sourceId: string) =>
+    `/admin/knowledge/sources/${encodeURIComponent(sourceId)}/product`,
+  /** PATCH /admin/knowledge/sources/{sourceId}/status */
+  updateSourceStatus: (sourceId: string) =>
+    `/admin/knowledge/sources/${encodeURIComponent(sourceId)}/status`,
   versions: (query: AdminKnowledgeVersionQuery) => {
     const params = new URLSearchParams()
     params.set('sourceId', query.sourceId)

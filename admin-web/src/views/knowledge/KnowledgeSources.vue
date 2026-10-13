@@ -1,28 +1,83 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import {
   adminKnowledgeApi,
+  canEditKnowledgeSourceMeta,
   KNOWLEDGE_SOURCE_STATUSES,
+  KNOWLEDGE_SOURCE_TYPES,
   type KnowledgeSourceItem,
 } from '@/api/admin-knowledge'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 知识来源 B05（只读列表 · Day36A）。
- * 创建知识源接口尚未开放；可跳转版本页查看/上传文件（Day36B/37）。
+ * 知识来源 B06（Day36A–F）。
+ * 列表 + 创建 + 无版本时改元数据/改绑商品 + 启停；发布/回滚仍未开放。
  */
 
 const PAGE_SIZE = 20
 const router = useRouter()
 
 const loading = ref(false)
+const submitting = ref(false)
 const items = ref<KnowledgeSourceItem[]>([])
 const total = ref(0)
 const page = ref(1)
 const status = ref('')
 const productId = ref('')
+
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const editing = ref<KnowledgeSourceItem | null>(null)
+
+const bindVisible = ref(false)
+const bindTarget = ref<KnowledgeSourceItem | null>(null)
+const bindProductId = ref('')
+
+const formRef = ref<FormInstance>()
+const form = reactive({
+  sourceCode: '',
+  sourceType: 'MANUAL' as string,
+  title: '',
+  description: '',
+  productId: '',
+})
+
+const sourceCodePattern = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
+
+const rules = computed<FormRules>(() => ({
+  sourceCode: [
+    { required: !isEdit.value, message: '请输入来源编码', trigger: 'blur' },
+    {
+      validator: (_rule, value: string, callback) => {
+        if (isEdit.value) {
+          callback()
+          return
+        }
+        if (!value?.trim()) {
+          callback(new Error('请输入来源编码'))
+          return
+        }
+        if (!sourceCodePattern.test(value.trim())) {
+          callback(new Error('字母开头，仅大写字母/数字/_/-，最长 64'))
+          return
+        }
+        callback()
+      },
+      trigger: 'blur',
+    },
+  ],
+  sourceType: [{ required: true, message: '请选择类型', trigger: 'change' }],
+  title: [
+    { required: true, message: '请输入标题', trigger: 'blur' },
+    { max: 255, message: '标题至多 255 字', trigger: 'blur' },
+  ],
+  description: [{ max: 1000, message: '描述至多 1000 字', trigger: 'blur' }],
+}))
+
+const dialogTitle = computed(() => (isEdit.value ? '编辑知识来源' : '新建知识来源'))
 
 function asSource(row: unknown): KnowledgeSourceItem {
   return row as KnowledgeSourceItem
@@ -35,6 +90,10 @@ function formatTime(value: string | null | undefined) {
   } catch {
     return value
   }
+}
+
+function notifyError(error: unknown, fallback: string) {
+  ElMessage.error(resolveApiErrorMessage(error, fallback))
 }
 
 async function load() {
@@ -51,7 +110,7 @@ async function load() {
   } catch (error) {
     items.value = []
     total.value = 0
-    ElMessage.error(resolveApiErrorMessage(error, '加载知识来源失败'))
+    notifyError(error, '加载知识来源失败')
   } finally {
     loading.value = false
   }
@@ -69,6 +128,129 @@ function openVersions(row: KnowledgeSourceItem) {
   })
 }
 
+function openCreate() {
+  isEdit.value = false
+  editing.value = null
+  Object.assign(form, {
+    sourceCode: '',
+    sourceType: 'MANUAL',
+    title: '',
+    description: '',
+    productId: '',
+  })
+  dialogVisible.value = true
+}
+
+function openEdit(row: KnowledgeSourceItem) {
+  if (!canEditKnowledgeSourceMeta(row)) {
+    ElMessage.warning('已有知识版本，元数据不可再改（422）')
+    return
+  }
+  isEdit.value = true
+  editing.value = row
+  Object.assign(form, {
+    sourceCode: row.sourceCode,
+    sourceType: row.sourceType,
+    title: row.title,
+    description: row.description ?? '',
+    productId: row.productId ?? '',
+  })
+  dialogVisible.value = true
+}
+
+async function handleSubmit() {
+  if (!formRef.value) return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  submitting.value = true
+  try {
+    const description = form.description.trim()
+    if (isEdit.value) {
+      const current = editing.value
+      if (!current) return
+      await adminKnowledgeApi.updateSource(current.id, {
+        sourceType: form.sourceType,
+        title: form.title.trim(),
+        description: description ? description : null,
+        version: current.version,
+      })
+      ElMessage.success('已保存')
+    } else {
+      const body: Parameters<typeof adminKnowledgeApi.createSource>[0] = {
+        sourceCode: form.sourceCode.trim().toUpperCase(),
+        sourceType: form.sourceType,
+        title: form.title.trim(),
+      }
+      if (description) body.description = description
+      const pid = form.productId.trim()
+      if (pid) body.productId = pid
+      await adminKnowledgeApi.createSource(body)
+      ElMessage.success('已创建')
+    }
+    dialogVisible.value = false
+    await load()
+  } catch (error) {
+    notifyError(error, isEdit.value ? '保存失败' : '创建失败')
+  } finally {
+    submitting.value = false
+  }
+}
+
+function openBind(row: KnowledgeSourceItem) {
+  if (!canEditKnowledgeSourceMeta(row)) {
+    ElMessage.warning('已有知识版本，不可改绑商品（422）')
+    return
+  }
+  bindTarget.value = row
+  bindProductId.value = row.productId ?? ''
+  bindVisible.value = true
+}
+
+async function handleBind() {
+  const row = bindTarget.value
+  if (!row) return
+  submitting.value = true
+  try {
+    const trimmed = bindProductId.value.trim()
+    await adminKnowledgeApi.updateSourceProduct(row.id, {
+      productId: trimmed ? trimmed : null,
+      version: row.version,
+    })
+    ElMessage.success(trimmed ? '已绑定商品' : '已解绑商品')
+    bindVisible.value = false
+    await load()
+  } catch (error) {
+    notifyError(error, '改绑失败')
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function handleToggleStatus(row: KnowledgeSourceItem) {
+  const next = row.status === 'ENABLED' ? 'DISABLED' : 'ENABLED'
+  const label = next === 'ENABLED' ? '启用' : '停用'
+  try {
+    await ElMessageBox.confirm(`确定${label}「${row.title}」吗？`, `${label}确认`, {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return
+  }
+  try {
+    await adminKnowledgeApi.updateSourceStatus(row.id, {
+      status: next,
+      version: row.version,
+    })
+    ElMessage.success(`已${label}`)
+    await load()
+  } catch (error) {
+    notifyError(error, '状态更新失败')
+  }
+}
+
 onMounted(() => {
   void load()
 })
@@ -78,11 +260,11 @@ onMounted(() => {
   <div class="knowledge-sources">
     <header class="page-head">
       <div>
-        <p class="micro">知识库 · B05</p>
+        <p class="micro">知识库 · B06</p>
         <h1>知识来源</h1>
         <p class="caption">
-          对接 Day36A：`GET /admin/knowledge/sources`（需 `knowledge:manage`）。创建知识源、发布/回滚尚未开放；上传后可在
-          「上传解析任务」查看登记任务（worker / Embedding / ES 未宣称完成）。
+          Day36A–F：列表 / 创建 / 详情字段 / 无版本时改元数据与商品绑定 / 启停（需 `knowledge:manage`）。
+          版本发布与回滚仍未开放；上传后在「上传解析任务」查看登记状态。
         </p>
       </div>
       <div class="page-head__actions">
@@ -98,6 +280,7 @@ onMounted(() => {
         </el-select>
         <el-button type="primary" :loading="loading" @click="search">查询</el-button>
         <el-button :loading="loading" @click="load">刷新</el-button>
+        <el-button type="success" @click="openCreate">新建来源</el-button>
       </div>
     </header>
 
@@ -106,7 +289,7 @@ onMounted(() => {
       :closable="false"
       show-icon
       class="mb-16"
-      title="列表只读。演示数据来自 DB seed；新建知识源待后端开放后再接表单。"
+      title="已有知识版本的来源不可改元数据或改绑商品（服务端 422）。启停不代替版本发布。"
     />
 
     <el-table v-loading="loading" :data="items" stripe empty-text="没有知识来源">
@@ -126,6 +309,9 @@ onMounted(() => {
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="乐观锁" width="80" align="right">
+        <template #default="{ row }">{{ asSource(row).version }}</template>
+      </el-table-column>
       <el-table-column label="版本数" width="90" align="right">
         <template #default="{ row }">{{ asSource(row).versionCount }}</template>
       </el-table-column>
@@ -137,9 +323,30 @@ onMounted(() => {
       <el-table-column label="更新时间" min-width="160">
         <template #default="{ row }">{{ formatTime(asSource(row).updatedAt) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="120" fixed="right">
+      <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
-          <el-button type="primary" size="small" @click="openVersions(asSource(row))">版本</el-button>
+          <el-button
+            type="primary"
+            link
+            size="small"
+            :disabled="!canEditKnowledgeSourceMeta(asSource(row))"
+            @click="openEdit(asSource(row))"
+          >
+            编辑
+          </el-button>
+          <el-button
+            type="primary"
+            link
+            size="small"
+            :disabled="!canEditKnowledgeSourceMeta(asSource(row))"
+            @click="openBind(asSource(row))"
+          >
+            绑商品
+          </el-button>
+          <el-button type="primary" link size="small" @click="handleToggleStatus(asSource(row))">
+            {{ asSource(row).status === 'ENABLED' ? '停用' : '启用' }}
+          </el-button>
+          <el-button type="primary" link size="small" @click="openVersions(asSource(row))">版本</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -154,6 +361,56 @@ onMounted(() => {
         @current-change="load"
       />
     </div>
+
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="560px" destroy-on-close>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
+        <el-form-item label="编码" prop="sourceCode">
+          <el-input
+            v-model="form.sourceCode"
+            :disabled="isEdit"
+            maxlength="64"
+            placeholder="如 PRODUCT_SPEC_IPHONE"
+            show-word-limit
+          />
+        </el-form-item>
+        <el-form-item label="类型" prop="sourceType">
+          <el-select v-model="form.sourceType" style="width: 100%">
+            <el-option v-for="item in KNOWLEDGE_SOURCE_TYPES" :key="item" :label="item" :value="item" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="标题" prop="title">
+          <el-input v-model="form.title" maxlength="255" show-word-limit />
+        </el-form-item>
+        <el-form-item label="描述" prop="description">
+          <el-input
+            v-model="form.description"
+            type="textarea"
+            :rows="3"
+            maxlength="1000"
+            show-word-limit
+            placeholder="可选；编辑时空串将清空描述"
+          />
+        </el-form-item>
+        <el-form-item v-if="!isEdit" label="商品 ID">
+          <el-input v-model="form.productId" clearable placeholder="可选，十进制商品 ID" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleSubmit">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="bindVisible" title="绑定商品" width="420px" destroy-on-close>
+      <p class="caption mb-16">
+        来源「{{ bindTarget?.title }}」· 乐观锁 v{{ bindTarget?.version }}。留空表示解绑。
+      </p>
+      <el-input v-model="bindProductId" clearable placeholder="商品 ID（十进制）" />
+      <template #footer>
+        <el-button @click="bindVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleBind">确认</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 

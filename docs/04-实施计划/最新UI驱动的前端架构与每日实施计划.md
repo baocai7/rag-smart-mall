@@ -8,7 +8,7 @@
 > 需求基线：`/Users/ahs/Documents/毕设/docs/01-任务与开题/毕业设计任务说明书.md`  
 > 后端/数据库基线：`/Users/ahs/Documents/毕设/docs/04-实施计划/最新UI驱动的后端数据库审查与每日实施计划.md`  
 > 计划周期：16 周、80 个工作日；不启动旧项目服务  
-> 实现状态（2026-10-09）：C 端 **P0 已冻结**（见 `docs/05-评审与报告/今日完成报告-2026-10-09-C端-P0完成冻结.md`）。A01/A02、C01–C09、C11–C14 可按六开关接真实 `/api/v1`（MSW 仍开）；C03 搜索 / C11 RAG 仍 MSW；C10 售后与游客车合并为 P1；C15 本机会话、C16 隐私规划中。操作见 `docs/05-评审与报告/前端操作指南.md`。
+> 实现状态（2026-10-13）：C 端 **P0 已冻结**；交易六开关 + `VITE_USE_REAL_SEARCH_API` 可旁路真实 `/api/v1`（MSW 仍可开）。C11 RAG SSE / C10 售后与游客车合并仍待后端或 P1。B06 知识源写操作已联调（发布回滚未开放）。操作见前后端操作指南。
 
 ## 1. 文档目的与执行口径
 
@@ -204,7 +204,7 @@ mall-web/src/
 | B03 | `admin/products.html` | `/admin/catalog/products` | product query/publish | P0 | 已落地 | Day 17、57 |
 | B04 | `admin/product-edit.html` | `/admin/catalog/products/:id/edit` | product/SKU/media | P0 | 已落地 | Day 17–20 |
 | B05 | `admin/index-sync.html` | `/index-sync` | product index job/outbox | P0 | 占位（无商品索引 Admin API） | Day 33、35 |
-| B06 | `admin/knowledge.html` | `/knowledge/sources` | knowledge source list | P0 | 真实联调（只读列表；创建源未开放） | Day 36–42 |
+| B06 | `admin/knowledge.html` | `/knowledge/sources` | knowledge source list | P0 | 真实联调（创建/元数据/绑商品/启停；发布回滚未开放） | Day 36–42 |
 | B07 | `admin/knowledge-jobs.html` | `/knowledge/jobs` | parse/index task | P0 | 真实联调（列表/详情/重试；worker 未宣称） | Day 37–40 |
 | B08 | `admin/knowledge-versions.html` | `/knowledge/versions` | version list + upload | P1 | 真实联调（列表+上传）；发布/停用/回滚为状态门禁骨架（API 未开放） | Day 41–42、65 后 |
 | B09 | `admin/fulfillment.html` | `/fulfillment/queue` | fulfillment queue | P0 | 真实联调 | Day 29–30、58 |

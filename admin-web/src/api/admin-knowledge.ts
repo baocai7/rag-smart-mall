@@ -94,6 +94,49 @@ export interface KnowledgeIndexJobRetryResult {
 
 export const KNOWLEDGE_SOURCE_STATUSES = ['ENABLED', 'DISABLED'] as const
 
+/** 与后端 KnowledgeSourceWriteService 白名单一致 */
+export const KNOWLEDGE_SOURCE_TYPES = [
+  'MANUAL',
+  'FAQ',
+  'PRODUCT_SPEC',
+  'AFTER_SALE_POLICY',
+  'OTHER',
+] as const
+
+export type KnowledgeSourceType = (typeof KNOWLEDGE_SOURCE_TYPES)[number]
+
+export interface CreateKnowledgeSourcePayload {
+  sourceCode: string
+  sourceType: KnowledgeSourceType | string
+  title: string
+  description?: string
+  productId?: string
+}
+
+export interface UpdateKnowledgeSourcePayload {
+  sourceType: KnowledgeSourceType | string
+  title: string
+  /** 显式 null 清空；不可省略 */
+  description: string | null
+  version: number
+}
+
+export interface UpdateKnowledgeSourceProductPayload {
+  /** 显式 null 解绑；不可省略字段 */
+  productId: string | null
+  version: number
+}
+
+export interface UpdateKnowledgeSourceStatusPayload {
+  status: 'ENABLED' | 'DISABLED' | string
+  version: number
+}
+
+/** 尚无知识版本时可改元数据 / 改绑商品 */
+export function canEditKnowledgeSourceMeta(source: Pick<KnowledgeSourceItem, 'versionCount'>) {
+  return source.versionCount === 0
+}
+
 export const KNOWLEDGE_VERSION_STATUSES = [
   'UPLOADED',
   'PARSING',
@@ -137,6 +180,36 @@ export const adminKnowledgeApi = {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.sources(query))
       .then((payload) => unwrapEnvelope<KnowledgeSourcePage>(payload))
+  },
+
+  getSource(sourceId: string) {
+    return apiClient
+      .get(ADMIN_KNOWLEDGE_ENDPOINTS.sourceDetail(sourceId))
+      .then((payload) => unwrapEnvelope<KnowledgeSourceItem>(payload))
+  },
+
+  createSource(body: CreateKnowledgeSourcePayload) {
+    return apiClient
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.createSource, body)
+      .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
+  },
+
+  updateSource(sourceId: string, body: UpdateKnowledgeSourcePayload) {
+    return apiClient
+      .patch(ADMIN_KNOWLEDGE_ENDPOINTS.updateSource(sourceId), body)
+      .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
+  },
+
+  updateSourceProduct(sourceId: string, body: UpdateKnowledgeSourceProductPayload) {
+    return apiClient
+      .put(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceProduct(sourceId), body)
+      .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
+  },
+
+  updateSourceStatus(sourceId: string, body: UpdateKnowledgeSourceStatusPayload) {
+    return apiClient
+      .patch(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceStatus(sourceId), body)
+      .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
   },
 
   listVersions(query: AdminKnowledgeVersionQuery) {

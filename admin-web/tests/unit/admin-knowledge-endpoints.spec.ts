@@ -17,6 +17,18 @@ describe('ADMIN_KNOWLEDGE_ENDPOINTS', () => {
     ).toBe('/admin/knowledge/sources?productId=10&status=ENABLED&page=2&size=20')
   })
 
+  it('source write paths encode sourceId', () => {
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.createSource).toBe('/admin/knowledge/sources')
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.sourceDetail('a/b')).toBe('/admin/knowledge/sources/a%2Fb')
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.updateSource('9')).toBe('/admin/knowledge/sources/9')
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceProduct('9')).toBe(
+      '/admin/knowledge/sources/9/product',
+    )
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceStatus('9')).toBe(
+      '/admin/knowledge/sources/9/status',
+    )
+  })
+
   it('versions requires sourceId and upload encodes path', () => {
     expect(ADMIN_KNOWLEDGE_ENDPOINTS.versions({ sourceId: '9', status: 'UPLOADED' })).toBe(
       '/admin/knowledge/versions?sourceId=9&status=UPLOADED',
@@ -42,11 +54,17 @@ describe('ADMIN_KNOWLEDGE_ENDPOINTS', () => {
   })
 })
 
-describe('canRetryKnowledgeJob', () => {
-  it('allows only FAILED under retry budget', async () => {
+describe('knowledge source helpers', () => {
+  it('canRetryKnowledgeJob allows only FAILED under retry budget', async () => {
     const { canRetryKnowledgeJob } = await import('@/api/admin-knowledge')
     expect(canRetryKnowledgeJob({ status: 'FAILED', retryCount: 0, maxRetry: 3 })).toBe(true)
     expect(canRetryKnowledgeJob({ status: 'FAILED', retryCount: 3, maxRetry: 3 })).toBe(false)
     expect(canRetryKnowledgeJob({ status: 'RETRY_WAIT', retryCount: 1, maxRetry: 3 })).toBe(false)
+  })
+
+  it('canEditKnowledgeSourceMeta only when no versions', async () => {
+    const { canEditKnowledgeSourceMeta } = await import('@/api/admin-knowledge')
+    expect(canEditKnowledgeSourceMeta({ versionCount: 0 })).toBe(true)
+    expect(canEditKnowledgeSourceMeta({ versionCount: 1 })).toBe(false)
   })
 })
