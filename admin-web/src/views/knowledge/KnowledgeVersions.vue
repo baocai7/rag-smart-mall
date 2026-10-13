@@ -6,17 +6,19 @@ import {
   adminKnowledgeApi,
   KNOWLEDGE_UPLOAD_ACCEPT,
   KNOWLEDGE_VERSION_STATUSES,
+  type KnowledgeChunkPreview,
   type KnowledgeVersionItem,
 } from '@/api/admin-knowledge'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 知识版本 B08（计划 Day41 骨架）+ Day36B 列表 + Day37 上传。
- * 发布/停用/回滚 API 未开放：仅按状态显示禁用按钮（非法状态不渲染）。
- * ACTIVE 只能由服务端确认；上传成功仅表示 UPLOADED + 任务已登记。
+ * 知识版本 B08：Day36B 列表 + Day37 上传 + Day39B 分块预览。
+ * 发布/停用/回滚 API 未开放：仅按状态显示禁用按钮。
+ * 预览为只读即时分块，不落库、不宣称 INDEXED/Embedding。
  */
 
 const PAGE_SIZE = 20
+const PREVIEW_PAGE_SIZE = 20
 const route = useRoute()
 const router = useRouter()
 
@@ -28,6 +30,12 @@ const page = ref(1)
 const status = ref('')
 const sourceId = ref('')
 const sourceTitle = ref('')
+
+const previewVisible = ref(false)
+const previewLoading = ref(false)
+const previewVersion = ref<KnowledgeVersionItem | null>(null)
+const preview = ref<KnowledgeChunkPreview | null>(null)
+const previewPage = ref(1)
 
 const canQuery = computed(() => Boolean(sourceId.value.trim()))
 
@@ -132,6 +140,41 @@ function openJobs(versionId: string) {
   void router.push({ path: '/knowledge/jobs', query: { versionId } })
 }
 
+function shortPreviewHash(hash: string) {
+  if (!hash) return '—'
+  return hash.length > 12 ? `${hash.slice(0, 8)}…` : hash
+}
+
+async function loadPreview() {
+  const row = previewVersion.value
+  if (!row) return
+  previewLoading.value = true
+  try {
+    preview.value = await adminKnowledgeApi.previewChunks(row.id, {
+      page: previewPage.value,
+      size: PREVIEW_PAGE_SIZE,
+    })
+  } catch (error) {
+    preview.value = null
+    ElMessage.error(resolveApiErrorMessage(error, '加载分块预览失败'))
+  } finally {
+    previewLoading.value = false
+  }
+}
+
+function openPreview(row: KnowledgeVersionItem) {
+  previewVersion.value = row
+  previewPage.value = 1
+  preview.value = null
+  previewVisible.value = true
+  void loadPreview()
+}
+
+function onPreviewPageChange(next: number) {
+  previewPage.value = next
+  void loadPreview()
+}
+
 function blockedAction(label: string) {
   ElMessage.info(`${label}接口尚未开放；ACTIVE 只能由服务端确认，前端不做乐观成功`)
 }
@@ -158,7 +201,7 @@ watch(
         <p class="micro">知识库 · B06</p>
         <h1>版本与上传</h1>
         <p class="caption">
-          列表 + 上传已联调；发布/停用/回滚为 Day41 交互骨架（按钮按状态出现但禁用）。不宣称已 Embedding 或已发布。
+          列表 + 上传 + Day39B 分块预览已联调；发布/停用/回滚仍为禁用骨架。预览不落库，不宣称 Embedding / ACTIVE。
         </p>
       </div>
       <div class="page-head__actions">
@@ -229,8 +272,9 @@ watch(
       <el-table-column label="发布时间" min-width="160">
         <template #default="{ row }">{{ formatTime(asVersion(row).publishedAt) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
+          <el-button link type="primary" @click="openPreview(asVersion(row))">分块预览</el-button>
           <el-button link type="primary" @click="openJobs(asVersion(row).id)">任务</el-button>
           <el-tooltip
             v-if="showPublish(asVersion(row).status)"
@@ -271,6 +315,55 @@ watch(
         @current-change="load"
       />
     </div>
+
+    <el-drawer
+      v-model="previewVisible"
+      :title="`分块预览 · v${previewVersion?.versionNo ?? '—'}`"
+      size="520px"
+      destroy-on-close
+    >
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        class="mb-16"
+        title="只读预览：服务端即时清洗/分块，不写入 ai_knowledge_chunk，不调用 Embedding/ES。"
+      />
+      <div v-loading="previewLoading">
+        <template v-if="preview">
+          <p class="caption mb-16">
+            文档：{{ preview.title || '—' }} · 共 {{ preview.total }} 块
+            <template v-if="preview.requiresReview">
+              · <strong class="warn">需人工复核（扫描 PDF），本页无分块</strong>
+            </template>
+          </p>
+          <el-empty
+            v-if="preview.requiresReview || !preview.items.length"
+            :description="preview.requiresReview ? '需复核，暂不分块' : '当前页无分块'"
+          />
+          <div v-else class="chunk-list">
+            <article v-for="item in preview.items" :key="item.chunkNo" class="chunk-card">
+              <header class="chunk-card__head">
+                <strong>#{{ item.chunkNo }}</strong>
+                <span>页 {{ item.pageNumber ?? '—' }}</span>
+                <span class="hash">{{ shortPreviewHash(item.contentHash) }}</span>
+              </header>
+              <pre class="chunk-card__body">{{ item.content }}</pre>
+            </article>
+          </div>
+          <div v-if="preview.total > PREVIEW_PAGE_SIZE" class="pager preview-pager">
+            <el-pagination
+              :current-page="previewPage"
+              :page-size="PREVIEW_PAGE_SIZE"
+              :total="preview.total"
+              layout="prev, pager, next"
+              @current-change="onPreviewPageChange"
+            />
+          </div>
+        </template>
+        <el-empty v-else-if="!previewLoading" description="暂无预览" />
+      </div>
+    </el-drawer>
   </div>
 </template>
 
@@ -321,5 +414,45 @@ watch(
   justify-content: space-between;
   align-items: center;
   margin-top: 16px;
+}
+.preview-pager {
+  justify-content: flex-end;
+}
+.warn {
+  color: #e6a23c;
+  font-weight: 600;
+}
+.chunk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chunk-card {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fafafa;
+}
+.chunk-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #909399;
+}
+.chunk-card__head .hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.chunk-card__body {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #303133;
+  max-height: 220px;
+  overflow: auto;
 }
 </style>

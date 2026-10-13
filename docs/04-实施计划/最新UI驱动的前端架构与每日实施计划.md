@@ -206,7 +206,7 @@ mall-web/src/
 | B05 | `admin/index-sync.html` | `/index-sync` | product index job/outbox | P0 | 占位（无商品索引 Admin API） | Day 33、35 |
 | B06 | `admin/knowledge.html` | `/knowledge/sources` | knowledge source list | P0 | 真实联调（创建/元数据/绑商品/启停；发布回滚未开放） | Day 36–42 |
 | B07 | `admin/knowledge-jobs.html` | `/knowledge/jobs` | parse/index task | P0 | 真实联调（列表/详情/重试；worker 未宣称） | Day 37–40 |
-| B08 | `admin/knowledge-versions.html` | `/knowledge/versions` | version list + upload | P1 | 真实联调（列表+上传）；发布/停用/回滚为状态门禁骨架（API 未开放） | Day 41–42、65 后 |
+| B08 | `admin/knowledge-versions.html` | `/knowledge/versions` | version list + upload | P1 | 真实联调（列表+上传+分块预览）；发布/停用/回滚为状态门禁骨架（API 未开放） | Day 41–42、65 后 |
 | B09 | `admin/fulfillment.html` | `/fulfillment/queue` | fulfillment queue | P0 | 真实联调 | Day 29–30、58 |
 | B10 | `admin/shipping.html` | `/fulfillment/shipping` | shipment/carrier + events | P0 | 真实联调（ship + events；mock-events 可选） | Day 30 |
 | B11 | `admin/inventory.html` | `/fulfillment/inventory` | inventory/ledger | P0 | 真实联调 | Day 28、58 |

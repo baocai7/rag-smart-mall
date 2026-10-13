@@ -38,6 +38,15 @@ describe('ADMIN_KNOWLEDGE_ENDPOINTS', () => {
     )
   })
 
+  it('chunkPreview encodes versionId and optional paging', () => {
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.chunkPreview('a/b')).toBe(
+      '/admin/knowledge/versions/a%2Fb/chunks/preview',
+    )
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.chunkPreview('12', { page: 2, size: 20 })).toBe(
+      '/admin/knowledge/versions/12/chunks/preview?page=2&size=20',
+    )
+  })
+
   it('jobs encodes filters and detail/retry paths', () => {
     expect(ADMIN_KNOWLEDGE_ENDPOINTS.jobs()).toBe('/admin/knowledge/jobs')
     expect(

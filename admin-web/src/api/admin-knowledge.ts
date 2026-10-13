@@ -1,6 +1,7 @@
 import apiClient from './apiClient'
 import { ADMIN_KNOWLEDGE_ENDPOINTS } from './endpoints'
 import type {
+  AdminKnowledgeChunkPreviewQuery,
   AdminKnowledgeJobQuery,
   AdminKnowledgeSourceQuery,
   AdminKnowledgeVersionQuery,
@@ -48,6 +49,23 @@ export interface KnowledgeVersionItem {
 export interface KnowledgeVersionPage {
   items: KnowledgeVersionItem[]
   total: number
+  page: number
+  size: number
+}
+
+/** Day39B：服务端即时分块预览，不写 ai_knowledge_chunk */
+export interface KnowledgeChunkPreviewItem {
+  chunkNo: number
+  pageNumber: number | null
+  content: string
+  contentHash: string
+}
+
+export interface KnowledgeChunkPreview {
+  title: string
+  requiresReview: boolean
+  total: number
+  items: KnowledgeChunkPreviewItem[]
   page: number
   size: number
 }
@@ -216,6 +234,16 @@ export const adminKnowledgeApi = {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.versions(query))
       .then((payload) => unwrapEnvelope<KnowledgeVersionPage>(payload))
+  },
+
+  /**
+   * Day39B：只读分块预览。扫描 PDF 复核时 `requiresReview=true` 且 items 为空；
+   * 不持久化分块，不调用 Embedding/ES。
+   */
+  previewChunks(versionId: string, query: AdminKnowledgeChunkPreviewQuery = {}) {
+    return apiClient
+      .get(ADMIN_KNOWLEDGE_ENDPOINTS.chunkPreview(versionId, query))
+      .then((raw) => unwrapEnvelope<KnowledgeChunkPreview>(raw))
   },
 
   /**

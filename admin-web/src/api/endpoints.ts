@@ -353,6 +353,12 @@ export interface AdminKnowledgeVersionQuery {
   size?: number
 }
 
+/** `GET /admin/knowledge/versions/{versionId}/chunks/preview`（Day39B） */
+export interface AdminKnowledgeChunkPreviewQuery {
+  page?: number
+  size?: number
+}
+
 /** `GET /admin/knowledge/jobs`（列表 / 详情 / 重试） */
 export interface AdminKnowledgeJobQuery {
   versionId?: string
@@ -365,7 +371,7 @@ export interface AdminKnowledgeJobQuery {
 /**
  * 管理端 —— 知识库（B05/B06/B07 子集）。
  * 需 `knowledge:manage`。Day36B–F 已开放创建/详情/元数据/商品绑定/启停；
- * 版本发布回滚与任务 worker/Embedding/ES 未宣称完成。
+ * 分块预览（Day39B）已开放；版本发布回滚与 Embedding/ES 未宣称完成。
  */
 export const ADMIN_KNOWLEDGE_ENDPOINTS = {
   sources: (query: AdminKnowledgeSourceQuery = {}) => {
@@ -401,6 +407,15 @@ export const ADMIN_KNOWLEDGE_ENDPOINTS = {
   },
   uploadVersion: (sourceId: string) =>
     `/admin/knowledge/sources/${encodeURIComponent(sourceId)}/versions`,
+  /** GET /admin/knowledge/versions/{versionId}/chunks/preview — 只读，不落库 */
+  chunkPreview: (versionId: string, query: AdminKnowledgeChunkPreviewQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    const base = `/admin/knowledge/versions/${encodeURIComponent(versionId)}/chunks/preview`
+    return qs ? `${base}?${qs}` : base
+  },
   jobs: (query: AdminKnowledgeJobQuery = {}) => {
     const params = new URLSearchParams()
     if (query.versionId) params.set('versionId', query.versionId)
