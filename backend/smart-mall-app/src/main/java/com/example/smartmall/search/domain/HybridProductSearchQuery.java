@@ -5,8 +5,10 @@ import java.util.List;
 
 /** A fixed top-100 fusion window, independent of the requested page. */
 public record HybridProductSearchQuery(String text, String categoryId, String brandId,
-        BigDecimal minPrice, BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize) {
+        BigDecimal minPrice, BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize,
+        ProductSearchSort sort) {
     public HybridProductSearchQuery {
+        sort = sort == null ? ProductSearchSort.RELEVANCE : sort;
         var validated = new ProductSearchQuery(text, categoryId, brandId, minPrice, maxPrice,
                 onlyInStock, page, pageSize, List.of());
         text = validated.text();
@@ -15,6 +17,12 @@ public record HybridProductSearchQuery(String text, String categoryId, String br
         if ((long) page * pageSize > ProductSearchQuery.VECTOR_CANDIDATE_WINDOW) {
             throw new IllegalArgumentException("Hybrid search is limited to its first 100 candidates.");
         }
+    }
+
+    public HybridProductSearchQuery(String text, String categoryId, String brandId, BigDecimal minPrice,
+            BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize) {
+        this(text, categoryId, brandId, minPrice, maxPrice, onlyInStock, page, pageSize,
+                ProductSearchSort.RELEVANCE);
     }
 
     public ProductSearchQuery keywordCandidates() {

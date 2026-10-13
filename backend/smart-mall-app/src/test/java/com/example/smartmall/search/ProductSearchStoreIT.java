@@ -13,6 +13,7 @@ import com.example.smartmall.search.application.HybridProductSearchService;
 import com.example.smartmall.search.domain.HybridProductSearchQuery;
 import com.example.smartmall.search.domain.HybridProductSearchResult;
 import com.example.smartmall.search.domain.ProductSearchQuery;
+import com.example.smartmall.search.domain.ProductSearchSort;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.example.smartmall.search.infrastructure.ElasticsearchProductIndexStore;
 import com.example.smartmall.search.infrastructure.ElasticsearchProductSearchStore;
@@ -155,6 +156,33 @@ class ProductSearchStoreIT {
     }
 
     @Test
+    void keywordPriceOrderUsesMinimumPriceOverTheWholeMatchSetBeforePagination() {
+        var provisioner = provisioner();
+        var contract = provisioner.provision();
+        var writer = new ElasticsearchProductIndexStore(client);
+        writer.upsert(contract, document("600", "无线耳机", "7", "9", true, 0.9, 0.1,
+                new BigDecimal("120.00")));
+        writer.upsert(contract, document("601", "无线耳机", "7", "9", true, 0.9, 0.1,
+                new BigDecimal("50.00")));
+        writer.upsert(contract, document("602", "无线耳机", "7", "9", true, 0.9, 0.1,
+                new BigDecimal("50.00")));
+        provisioner.switchReadAlias(null);
+        var store = new ElasticsearchProductSearchStore(client);
+        var first = store.search(contract, new ProductSearchQuery("耳机", null, null, null, null,
+                false, 1, 1, List.of(), ProductSearchSort.PRICE_ASC));
+        var second = store.search(contract, new ProductSearchQuery("耳机", null, null, null, null,
+                false, 2, 1, List.of(), ProductSearchSort.PRICE_ASC));
+        var descending = store.search(contract, new ProductSearchQuery("耳机", null, null, null, null,
+                false, 1, 20, List.of(), ProductSearchSort.PRICE_DESC));
+        assertThat(first.total()).isEqualTo(3).isEqualTo(second.total());
+        assertThat(first.totalIsExact()).isTrue();
+        assertThat(first.items().getFirst().productId()).isEqualTo("601");
+        assertThat(second.items().getFirst().productId()).isEqualTo("602");
+        assertThat(first.items().getFirst().priceMin()).isEqualByComparingTo("50.00");
+        assertThat(descending.items()).extracting(item -> item.productId()).containsExactly("600", "601", "602");
+    }
+
+    @Test
     void missingReadAliasFailsWithoutReadingUnpublishedPhysicalIndex() {
         var provisioner = provisioner();
         var contract = provisioner.provision();
@@ -174,10 +202,15 @@ class ProductSearchStoreIT {
 
     private static ProductIndexDocument document(String id, String title, String category, String brand,
             boolean stock, double first, double second) {
+        return document(id, title, category, brand, stock, first, second, new BigDecimal("99.00"));
+    }
+
+    private static ProductIndexDocument document(String id, String title, String category, String brand,
+            boolean stock, double first, double second, BigDecimal price) {
         return new ProductIndexDocument(id, "P-" + id, title, "副标题", List.of("高品质"), "商品说明",
                 brand, "品牌", category, List.of("1", category), List.of(), List.of(new ProductIndexDocument.SkuSummary(
-                        id, "SKU-" + id, new BigDecimal("99.00"), Map.of())), new BigDecimal("99.00"),
-                new BigDecimal("99.00"), stock, "ON_SALE", 1, LocalDateTime.of(2026, 10, 12, 12, 0),
+                        id, "SKU-" + id, price, Map.of())), price,
+                price, stock, "ON_SALE", 1, LocalDateTime.of(2026, 10, 12, 12, 0),
                 List.of(first, second));
     }
 }

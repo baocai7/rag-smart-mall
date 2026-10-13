@@ -14,6 +14,7 @@ import com.example.smartmall.search.domain.ProductSearchStore;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.example.smartmall.search.infrastructure.ProductSearchExecutionProperties;
 import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -122,9 +123,20 @@ public class HybridProductSearchService {
         vectors.forEach(hit -> projections.merge(hit.productId(), hit,
                 (first, second) -> first.version() >= second.version() ? first : second));
         int offset = (query.page() - 1) * query.pageSize();
-        var items = fused.stream().skip(offset).limit(query.pageSize())
+        Comparator<HybridProductSearchResult.Hit> relevance = Comparator
+                .comparingDouble(HybridProductSearchResult.Hit::rrfScore).reversed()
+                .thenComparing(hit -> hit.product().productId());
+        Comparator<HybridProductSearchResult.Hit> ordering = switch (query.sort()) {
+            case RELEVANCE -> relevance;
+            case PRICE_ASC -> Comparator.comparing((HybridProductSearchResult.Hit hit) -> hit.product().priceMin())
+                    .thenComparing(relevance);
+            case PRICE_DESC -> Comparator.comparing((HybridProductSearchResult.Hit hit) -> hit.product().priceMin())
+                    .reversed().thenComparing(relevance);
+        };
+        var items = fused.stream()
                 .map(hit -> new HybridProductSearchResult.Hit(projections.get(hit.documentId()),
-                        hit.rrfScore(), hit.contributions())).toList();
+                        hit.rrfScore(), hit.contributions()))
+                .sorted(ordering).skip(offset).limit(query.pageSize()).toList();
         return new HybridProductSearchResult(items, fused.size(), keyword.page().total(), query.page(),
                 query.pageSize(), semantic.degradation() == null ? HybridProductSearchResult.Mode.HYBRID
                         : HybridProductSearchResult.Mode.BM25_FALLBACK,

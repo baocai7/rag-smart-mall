@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchPage;
+import com.example.smartmall.search.domain.ProductSearchSort;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,19 @@ class ProductSearchQueryTests {
         var query = new ProductSearchQuery("", null, null, null, null, false, 5, 20, source);
         source.clear();
         assertThat(query.embedding()).containsExactly(0.1, 0.2);
+    }
+
+    @Test
+    void sortValuesAreAClosedWhitelistAndVectorCandidateOrderCannotBeChanged() {
+        assertThat(ProductSearchSort.parse(null)).isEqualTo(ProductSearchSort.RELEVANCE);
+        assertThat(ProductSearchSort.parse(" PRICE_ASC ")).isEqualTo(ProductSearchSort.PRICE_ASC);
+        assertThat(ProductSearchSort.parse("price_desc")).isEqualTo(ProductSearchSort.PRICE_DESC);
+        assertThatThrownBy(() -> ProductSearchSort.parse("priceMin;_script"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ProductSearchSort.parse("_score desc"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ProductSearchQuery("", null, null, null, null, false, 1, 20,
+                List.of(0.1, 0.2), ProductSearchSort.PRICE_ASC)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -13,12 +13,14 @@ public record ProductSearchQuery(
         boolean onlyInStock,
         int page,
         int pageSize,
-        List<Double> embedding) {
+        List<Double> embedding,
+        ProductSearchSort sort) {
 
     public static final int MAX_RESULT_WINDOW = 10_000;
     public static final int VECTOR_CANDIDATE_WINDOW = 100;
 
     public ProductSearchQuery {
+        sort = sort == null ? ProductSearchSort.RELEVANCE : sort;
         text = text == null ? "" : text.trim();
         if (text.length() > 200) {
             throw new IllegalArgumentException("text must be at most 200 characters.");
@@ -51,10 +53,19 @@ public record ProductSearchQuery(
         if (!text.isBlank() && !embedding.isEmpty()) {
             throw new IllegalArgumentException("Each retriever query must contain either text or a vector.");
         }
+        if (!embedding.isEmpty() && sort != ProductSearchSort.RELEVANCE) {
+            throw new IllegalArgumentException("Vector candidates must retain relevance order; sort after fusion.");
+        }
         int window = embedding.isEmpty() ? MAX_RESULT_WINDOW : VECTOR_CANDIDATE_WINDOW;
         if ((long) page * pageSize > window) {
             throw new IllegalArgumentException("Query exceeds its shallow result window of " + window + ".");
         }
+    }
+
+    public ProductSearchQuery(String text, String categoryId, String brandId, BigDecimal minPrice,
+            BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize, List<Double> embedding) {
+        this(text, categoryId, brandId, minPrice, maxPrice, onlyInStock, page, pageSize, embedding,
+                ProductSearchSort.RELEVANCE);
     }
 
     public int offset() {

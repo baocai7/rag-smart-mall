@@ -9,6 +9,7 @@ import com.example.smartmall.search.domain.ProductSearchIndexContract;
 import com.example.smartmall.search.domain.ProductSearchPage;
 import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchStore;
+import com.example.smartmall.search.domain.ProductSearchSort;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
@@ -39,8 +40,12 @@ public class ElasticsearchProductSearchStore implements ProductSearchStore {
                     .allowPartialSearchResults(false).allowNoIndices(false).ignoreUnavailable(false)
                     .timeout("3s").trackTotalHits(total -> total.enabled(true))
                     .source(source -> source.filter(filter -> filter.includes("productId", "title", "brandName",
-                            "categoryId", "priceMin", "priceMax", "stockAvailable", "status", "version")))
-                    .sort(sort -> sort.score(score -> score.order(SortOrder.Desc)))
+                            "categoryId", "priceMin", "priceMax", "stockAvailable", "status", "version")));
+            if (query.sort() != ProductSearchSort.RELEVANCE) {
+                request.sort(sort -> sort.field(field -> field.field("priceMin").order(
+                        query.sort() == ProductSearchSort.PRICE_ASC ? SortOrder.Asc : SortOrder.Desc)));
+            }
+            request.sort(sort -> sort.score(score -> score.order(SortOrder.Desc)))
                     .sort(sort -> sort.field(field -> field.field("productId").order(SortOrder.Asc)));
             if (!query.embedding().isEmpty()) {
                 request.knn(knn -> knn.field("embedding").queryVector(query.embedding().stream()
