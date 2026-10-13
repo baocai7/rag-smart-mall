@@ -78,6 +78,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/products")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/search/products")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/products/*")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/files/*/content")
@@ -217,7 +219,8 @@ public class SecurityConfiguration {
                 ApiHeaders.CSRF_TOKEN));
         configuration.setExposedHeaders(List.of(
                 TraceContext.HEADER_NAME,
-                ApiHeaders.IDEMPOTENT_REPLAYED));
+                ApiHeaders.IDEMPOTENT_REPLAYED,
+                "Retry-After"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

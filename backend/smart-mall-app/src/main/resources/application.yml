@@ -77,6 +77,8 @@ smart-mall:
     max-batch-size: ${MODEL_EMBEDDING_MAX_BATCH_SIZE:32}
     max-retries: ${MODEL_EMBEDDING_MAX_RETRIES:2}
   search:
+    public-api:
+      hybrid-enabled: ${PRODUCT_HYBRID_SEARCH_ENABLED:false}
     execution:
       timeout: ${PRODUCT_SEARCH_TIMEOUT:4s}
       workers: ${PRODUCT_SEARCH_WORKERS:8}

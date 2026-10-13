@@ -83,6 +83,10 @@ class ProductSearchStoreIT {
                 null, new BigDecimal("98"), false, 1, 20, List.of())).items()).isEmpty();
         assertThat(search.search(contract, new ProductSearchQuery("耳机", null, "8",
                 null, null, false, 1, 20, List.of())).items()).isEmpty();
+        assertThat(search.search(contract, new ProductSearchQuery("耳机", null, null,
+                null, null, false, 1, 20, List.of(), ProductSearchSort.RELEVANCE, "品牌")).total()).isEqualTo(2);
+        assertThat(search.search(contract, new ProductSearchQuery("耳机", null, null,
+                null, null, false, 1, 20, List.of(), ProductSearchSort.RELEVANCE, "不存在的品牌")).items()).isEmpty();
         writer.delete(contract, "100", 2);
         assertThat(search.search(contract, new ProductSearchQuery("耳机", "1", null,
                 null, null, true, 1, 20, List.of())).items()).isEmpty();

@@ -48,6 +48,35 @@ public class HybridProductSearchService {
     }
 
     @Transactional(propagation = Propagation.NEVER)
+    public ProductSearchPage searchKeywords(ProductSearchIndexContract contract,
+            com.example.smartmall.search.domain.ProductSearchQuery query) {
+        contract.requireProvisionable();
+        if (!query.embedding().isEmpty()) { throw new IllegalArgumentException("Keyword mode requires text only."); }
+        Future<ProductSearchPage> task = null;
+        long deadline = System.nanoTime() + properties.timeout().toNanos();
+        try {
+            task = submit(() -> store.search(contract, query));
+            return await(task, deadline);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new ProductSearchUnavailableException();
+        } catch (ExecutionException | TimeoutException | RuntimeException exception) {
+            throw new ProductSearchUnavailableException();
+        } finally {
+            if (task != null) { task.cancel(true); }
+        }
+    }
+
+    @Transactional(propagation = Propagation.NEVER)
+    public HybridProductSearchResult searchKeywordOnly(ProductSearchIndexContract contract,
+            HybridProductSearchQuery query) {
+        long start = System.nanoTime();
+        var page = searchKeywords(contract, query.keywordCandidates());
+        return fuse(query, new TimedPage(page, elapsed(start)),
+                new SemanticResult(null, Degradation.EMBEDDING_UNAVAILABLE, 0), elapsed(start));
+    }
+
+    @Transactional(propagation = Propagation.NEVER)
     public HybridProductSearchResult search(ProductSearchIndexContract contract, HybridProductSearchQuery query) {
         contract.requireProvisionable();
         long start = System.nanoTime();

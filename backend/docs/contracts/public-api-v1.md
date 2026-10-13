@@ -787,7 +787,7 @@ Bearer JWT 和 `catalog:manage` 权限。请求示例：
 - `sort` 可选，只允许 `relevance`、`price_asc`、`price_desc`；目录场景中的 `relevance` 只是稳定默认目录顺序，不宣称为搜索相关性；
 - `page` 从 1 开始，最大 10000，默认 1；`size` 范围 1 到 100，默认 20；
 - `onSaleOnly` 仅为 C 端兼容参数，只允许省略、`true` 或 `1`；公开目录始终只返回在售商品；
-- 非空 `q` 返回 `400 / ERR-001`，关键词检索必须使用后续 `GET /api/v1/search/products`，禁止静默降级为 MySQL 模糊搜索；
+- 非空 `q` 返回 `400 / ERR-001`，关键词检索必须使用 `GET /api/v1/search/products`，禁止静默降级为 MySQL 模糊搜索；
 - 只返回未删除 `ON_SALE` 商品，商品所属分类必须启用且未删除，并且至少存在一个未删除 `ENABLED` SKU；
 - `price` 为有效 SKU 最低售价；`defaultSkuId` 仅在某个有效 SKU 于启用仓库存在可用库存时返回；
 - `cover` 只使用 `ACTIVE / PRODUCT_MEDIA / IMAGE` 文件并返回受控访问路径；没有有效图片时返回空字符串，不泄露对象存储元数据；
@@ -1824,6 +1824,62 @@ POST /api/v1/admin/fulfillment/shipments/{shipmentId}/ship
 不存在、类型不匹配或所属知识源已删除时返回 `404 / ERR-005`；非法 `jobId` 返回
 `400 / ERR-001`。该查询只读 `ops_index_job`，不触发解析、Embedding、Elasticsearch 写入或重试。
 
+### 5.43 公开商品关键词与混合搜索
+
+`GET /api/v1/search/products` 匿名可访问，复用 C 端商品卡字段。该接口只读已发布的
+`<环境前缀>_product_read` alias，不创建索引、切换 alias 或触发全量重建。
+
+| 参数 | 约束 |
+|---|---|
+| `q` | 必填，去除首尾空格后非空，最多 200 字符 |
+| `categoryId` | 可选，正十进制 Long ID；按索引中的分类祖先路径匹配 |
+| `brand` | 可选，去除首尾空格，最多 128 字符；按 ES keyword 品牌名精确匹配，区分大小写，不做模糊搜索 |
+| `minPrice` / `maxPrice` | 可选，非负十进制金额，最多两位小数，上限 9999999999.99；包含边界，按有效 SKU 最低价投影过滤；最小价不得大于最大价 |
+| `onSaleOnly` | 只允许省略、`true` 或 `1`；始终只检索在售商品 |
+| `onlyInStock` | 默认 false，允许 `true/false/1/0`；库存来自 ES 提示，不保证结算时仍可售 |
+| `sort` | 默认 relevance，仅允许 `relevance / price_asc / price_desc` |
+| `page` / `size` | 从 1 开始，默认 1 / 20；size 范围 1–100；BM25 要求 page × size ≤ 10000，hybrid 要求 ≤ 100；不支持深分页 |
+| `mode` | 可选，仅允许 `bm25 / hybrid`；默认随服务端混合开关决定 |
+
+`PRODUCT_HYBRID_SEARCH_ENABLED` 默认 false：省略 mode 使用 BM25，不调用 Embedding；显式请求
+hybrid 使用前 100 个关键词候选降级，返回 `BM25_FALLBACK / EMBEDDING_UNAVAILABLE`。
+只有真实模型、维度、调用上限和正式索引发布验收后才开启该开关。开关为 true 时，省略 mode 使用
+混合检索；显式 bm25 始终不调用模型。
+
+成功响应 `data` 示例（外层统一响应省略）：
+
+```json
+{
+  "items": [{
+    "id": "9740011", "title": "无线耳机", "brand": "Acme", "price": "899.00",
+    "cover": "/api/v1/files/9740031/content", "onSale": true,
+    "categoryId": "9740002", "categoryName": "耳机", "subtitle": "主动降噪",
+    "defaultSkuId": "9740021", "stockAvailable": true
+  }],
+  "total": 1, "totalIsExact": true, "page": 1, "size": 20, "hasNext": false,
+  "mode": "BM25", "degraded": false, "message": "", "degradationReason": null,
+  "indexStale": false
+}
+```
+
+- `items` 兼容 §5.20 商品卡；`price` 为 ES 最低价提示，固定两位小数，不是交易金额；交易链路仍读取 MySQL。
+- ES 检索成功后，仅按本页至多 100 个命中 ID，通过 catalog 应用层一次查询补齐当前标题、封面、分类名与默认 SKU。
+  过滤已经下架、删除、所属分类停用或无有效 SKU 的商品；不补查其他商品，不改变 ES 顺序。
+- 索引存在失效 ID 时可能出现短页/空页，`indexStale=true / totalIsExact=false`；total 与 hasNext 保持
+  原检索集合含义，不伪造当前 MySQL 事实总数，也不从目录补齐页面。
+- BM25 单路按完整关键词命中集排序后分页，正常 total 精确。混合检索两路各取前 100 条，RRF（k=60）
+  去重截取前 100 个候选；混合 total 是候选总数，totalIsExact 始终 false，不是所有相关商品总数。
+  混合价格排序只对该融合候选集合进行，不宣称全库语义结果的全局价格排序。
+- `mode` 为 `BM25 / HYBRID / BM25_FALLBACK`；降级理由为 `EMBEDDING_UNAVAILABLE / EMBEDDING_QUOTA_EXHAUSTED /
+  EMBEDDING_DIMENSION_MISMATCH`。无结果仍为 200、items 为空；语义故障与 ES 故障不同。
+- ES 故障、alias 未发布、超时/线程池饱和、投影损坏或卡片补全依赖不可用时返回
+  `503 / ERR-009`、`Retry-After: 5`，不返回成功空页，不执行 MySQL 关键词兜底。
+  所有检索使用共同截止时间和有界线程池；返回安全提示，不暴露上游响应、索引名或异常堆栈。
+- 非法参数返回 `400 / ERR-001`；200/503 使用 `Cache-Control: no-store`。匿名许可仅覆盖此路径的 GET，
+  不放开其他方法、子路径、索引管理或诊断入口。
+- 当前仅记录含 traceId 的模式、结果、数量和耗时运行日志，不记录原始 query、向量、模型正文或凭证；
+  `mall_search_log` 持久化、B05、公开搜索限流和正式 C 端故障联调属于后续切片，不能因此标记 Day34–35 整体完成。
+
 ## 6. SSE 事件契约
 
 业务 SSE 数据统一使用以下外层结构：
@@ -1850,7 +1906,7 @@ POST /api/v1/admin/fulfillment/shipments/{shipmentId}/ship
 - CORS 只允许配置中的精确 origin，不支持通配符；
 - 携带凭据时禁止 `Access-Control-Allow-Origin: *`；
 - 当前允许方法为 `GET/POST/PUT/PATCH/DELETE/OPTIONS`；
-- 对外暴露响应头仅包含 `X-Trace-Id` 和 `Idempotent-Replayed`；
+- 对外暴露响应头仅包含 `X-Trace-Id`、`Idempotent-Replayed` 和 `Retry-After`；
 - 响应启用 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY` 和 `Referrer-Policy: no-referrer`；
 - staging/prod 的 CORS origin 必须使用 HTTPS 且不能包含 path、query 或 fragment。
 

@@ -15,11 +15,25 @@ public record ProductSearchHit(
         long version,
         double score) {
     public ProductSearchHit {
-        if (productId == null || !productId.matches("[1-9][0-9]*") || title == null || title.isBlank()
-                || !"ON_SALE".equals(status) || categoryId == null || !categoryId.matches("[1-9][0-9]*")
-                || priceMin == null || priceMax == null || priceMin.signum() < 0
+        if (!validId(productId) || title == null || title.isBlank()
+                || !"ON_SALE".equals(status) || !validId(categoryId)
+                || !validPrice(priceMin) || !validPrice(priceMax)
                 || priceMin.compareTo(priceMax) > 0 || version < 0 || !Double.isFinite(score)) {
             throw new IllegalArgumentException("Product search hit is invalid.");
         }
+    }
+
+    private static boolean validId(String value) {
+        if (value == null || !value.matches("[1-9][0-9]{0,18}")) { return false; }
+        try {
+            return Long.parseLong(value) > 0;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
+    }
+
+    private static boolean validPrice(BigDecimal value) {
+        return value != null && value.signum() >= 0 && value.stripTrailingZeros().scale() <= 2
+                && value.compareTo(new BigDecimal("9999999999.99")) <= 0;
     }
 }

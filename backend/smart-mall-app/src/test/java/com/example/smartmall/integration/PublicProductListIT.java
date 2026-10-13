@@ -1,13 +1,29 @@
-package com.example.smartmall.catalog;
+package com.example.smartmall.integration;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.smartmall.test.JwtTestKeys;
+import com.example.smartmall.catalog.application.PublicProductCardQueryService;
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.Refresh;
+import com.example.smartmall.embedding.domain.EmbeddingClient;
+import com.example.smartmall.search.domain.ProductIndexDocument;
+import com.example.smartmall.search.infrastructure.ElasticsearchProductIndexStore;
+import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.util.List;
+import java.util.Map;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,8 +34,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -62,11 +81,21 @@ class PublicProductListIT {
             .withPassword("smart_mall_test_password")
             .withCommand("--log-bin-trust-function-creators=1");
 
+    @Container
+    private static final GenericContainer<?> ES = new GenericContainer<>("smart-mall-elasticsearch:8.15.3-ik")
+            .withEnv("discovery.type", "single-node").withEnv("xpack.security.enabled", "false")
+            .withEnv("ES_JAVA_OPTS", "-Xms256m -Xmx256m").withExposedPorts(9200)
+            .waitingFor(Wait.forHttp("/").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(2)));
+
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.elasticsearch.uris", () -> "http://" + ES.getHost() + ":" + ES.getMappedPort(9200));
+        registry.add("smart-mall.deployment.elasticsearch-index-prefix", () -> "public-product-api-it");
+        registry.add("smart-mall.search.product.embedding-dimensions", () -> "2");
+        registry.add("smart-mall.search.public-api.hybrid-enabled", () -> "false");
         registry.add("spring.data.redis.host", () -> "127.0.0.1");
         registry.add("spring.data.redis.port", () -> 1);
         registry.add("smart-mall.security.secrets.pii-encryption-key", () -> ENCRYPTION_KEY);
@@ -84,7 +113,22 @@ class PublicProductListIT {
     private MockMvc mockMvc;
 
     @Autowired
+    private PublicProductCardQueryService cardQueries;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ProductSearchIndexProvisioner searchIndices;
+
+    @Autowired
+    private ElasticsearchProductIndexStore searchWriter;
+
+    @Autowired
+    private ElasticsearchClient searchClient;
+
+    @MockitoBean
+    private EmbeddingClient embedding;
 
     @BeforeEach
     void resetState() {
@@ -124,6 +168,105 @@ class PublicProductListIT {
                         Long.toString(DISABLED_CATEGORY_PRODUCT_ID)))))
                 .andExpect(content().string(not(containsString("private/catalog/"))))
                 .andExpect(content().string(not(containsString("smart-mall-list-test"))));
+    }
+
+    @Test
+    void searchCardEnrichmentReadsOnlySelectedIdsAndRejectsInactiveCatalogFacts() {
+        var cards = cardQueries.findByIds(List.of(CHILD_PRODUCT_ID, ROOT_PRODUCT_ID, OFF_SALE_PRODUCT_ID,
+                DELETED_PRODUCT_ID, DISABLED_SKU_PRODUCT_ID, DISABLED_CATEGORY_PRODUCT_ID, 9_999_999L));
+        assertThat(cards).extracting(item -> item.id()).containsExactlyInAnyOrder(
+                Long.toString(CHILD_PRODUCT_ID), Long.toString(ROOT_PRODUCT_ID));
+        var child = cards.stream().filter(item -> item.id().equals(Long.toString(CHILD_PRODUCT_ID))).findFirst().orElseThrow();
+        assertThat(child.cover()).isEqualTo("/api/v1/files/" + CHILD_FILE_ID + "/content");
+        assertThat(child.defaultSkuId()).isEqualTo(Long.toString(CHILD_SKU_ID));
+        assertThat(child.categoryName()).isEqualTo("Child category");
+        assertThat(cardQueries.findByIds(List.of())).isEmpty();
+        assertThatThrownBy(() -> cardQueries.findByIds(java.util.Collections.nCopies(101, CHILD_PRODUCT_ID)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void anonymousSearchUsesRealEsAndMysqlWithExplicitDegradationAndSanitizedFailures() throws Exception {
+        // Catalog fixtures already exist, but no published alias: never substitute a SQL keyword search.
+        assertSearchUnavailable();
+        var contract = searchIndices.provision();
+        searchWriter.upsert(contract, searchDocument(ROOT_PRODUCT_ID, ROOT_CATEGORY_ID, BRAND_A_ID,
+                ROOT_SKU_ID, "Root product", "Alpha brand", "199.00", false));
+        searchWriter.upsert(contract, searchDocument(CHILD_PRODUCT_ID, CHILD_CATEGORY_ID, BRAND_A_ID,
+                CHILD_SKU_ID, "Child product", "Alpha brand", "899.00", true));
+        searchWriter.upsert(contract, searchDocument(OTHER_PRODUCT_ID, OTHER_CATEGORY_ID, BRAND_B_ID,
+                OTHER_SKU_ID, "Other product", "Beta brand", "499.00", false));
+        searchIndices.switchReadAlias(null);
+
+        mockMvc.perform(get("/api/v1/search/products").param("q", "product").param("sort", "price_asc"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.mode").value("BM25"))
+                .andExpect(jsonPath("$.data.total").value(3))
+                .andExpect(jsonPath("$.data.totalIsExact").value(true))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(ROOT_PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.items[0].price").value("199.00"))
+                .andExpect(jsonPath("$.data.items[0].cover").value("/api/v1/files/" + ROOT_FILE_ID + "/content"))
+                .andExpect(jsonPath("$.data.items[1].id").value(Long.toString(OTHER_PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.items[2].defaultSkuId").value(Long.toString(CHILD_SKU_ID)))
+                .andExpect(content().string(not(containsString("embedding"))))
+                .andExpect(content().string(not(containsString("private/catalog/"))));
+
+        mockMvc.perform(get("/api/v1/search/products").param("q", "product")
+                        .param("mode", "hybrid").param("brand", "Alpha brand")
+                        .param("categoryId", Long.toString(ROOT_CATEGORY_ID)).param("onlyInStock", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(CHILD_PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.mode").value("BM25_FALLBACK"))
+                .andExpect(jsonPath("$.data.degraded").value(true))
+                .andExpect(jsonPath("$.data.degradationReason").value("EMBEDDING_UNAVAILABLE"));
+
+        jdbcTemplate.update("UPDATE mall_product SET status = 'OFF_SALE' WHERE id = ?", OTHER_PRODUCT_ID);
+        mockMvc.perform(get("/api/v1/search/products").param("q", "product"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(2))
+                .andExpect(jsonPath("$.data.total").value(3))
+                .andExpect(jsonPath("$.data.totalIsExact").value(false))
+                .andExpect(jsonPath("$.data.indexStale").value(true))
+                .andExpect(content().string(not(containsString(Long.toString(OTHER_PRODUCT_ID)))));
+
+        // ES scaled_float retains original source: reject invalid currency rather than failing DTO mapping with 500.
+        searchClient.update(update -> update.index(contract.physicalIndexName()).id(Long.toString(ROOT_PRODUCT_ID))
+                .doc(Map.of("priceMin", new BigDecimal("199.001"))).refresh(Refresh.WaitFor), Map.class);
+        assertSearchUnavailable();
+        verifyNoInteractions(embedding);
+    }
+
+    @Test
+    void searchHttpRejectsInvalidQueryAndFiltersBeforeAccessingDependencies() throws Exception {
+        mockMvc.perform(get("/api/v1/search/products"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("ERR-001"));
+        for (var filter : Map.of("page", "0", "size", "101", "sort", "_script", "categoryId", "9223372036854775808",
+                "minPrice", "1e3", "mode", "unknown", "onSaleOnly", "false").entrySet()) {
+            mockMvc.perform(get("/api/v1/search/products").param("q", "product")
+                            .param(filter.getKey(), filter.getValue()))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("ERR-001"));
+        }
+        verifyNoInteractions(embedding);
+    }
+
+    private void assertSearchUnavailable() throws Exception {
+        mockMvc.perform(get("/api/v1/search/products").param("q", "product"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(header().string("Retry-After", "5"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.traceId").isNotEmpty())
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(content().string(not(containsString("public-product-api-it"))));
+    }
+
+    private static ProductIndexDocument searchDocument(long id, long category, long brand, long sku,
+            String title, String brandName, String price, boolean inStock) {
+        var amount = new BigDecimal(price);
+        return new ProductIndexDocument(Long.toString(id), "SEARCH-" + id, title, "subtitle", List.of(), "description",
+                Long.toString(brand), brandName, Long.toString(category),
+                category == CHILD_CATEGORY_ID ? List.of(Long.toString(ROOT_CATEGORY_ID), Long.toString(category))
+                        : List.of(Long.toString(category)), List.of(),
+                List.of(new ProductIndexDocument.SkuSummary(Long.toString(sku), "SKU-" + sku, amount, Map.of())),
+                amount, amount, inStock, "ON_SALE", 1, LocalDateTime.of(2026, 10, 13, 10, 0), List.of(0.9, 0.1));
     }
 
     @Test

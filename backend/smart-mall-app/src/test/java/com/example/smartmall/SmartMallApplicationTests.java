@@ -48,6 +48,13 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import com.example.smartmall.search.application.PublicProductSearchService;
+import com.example.smartmall.search.application.PublicProductSearchResult;
+import com.example.smartmall.search.domain.ProductSearchUnavailableException;
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import java.util.List;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @SpringBootTest
@@ -139,10 +146,29 @@ class SmartMallApplicationTests {
     @MockitoBean
     private PlatformTransactionManager transactionManager;
 
+    @MockitoBean
+    private PublicProductSearchService publicProductSearchService;
+
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {
         registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
         registry.add("smart-mall.security.secrets.jwt-public-key", JwtTestKeys::publicKey);
+    }
+
+    @Test
+    void searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails() throws Exception {
+        when(publicProductSearchService.search(any())).thenReturn(new PublicProductSearchResult(List.of(),
+                0, true, 1, 20, false, "BM25", false, null, false));
+        mockMvc.perform(get("/api/v1/search/products").param("q", "耳机"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.mode").value("BM25"))
+                .andExpect(jsonPath("$.data.totalIsExact").value(true));
+        when(publicProductSearchService.search(any())).thenThrow(new ProductSearchUnavailableException());
+        mockMvc.perform(get("/api/v1/search/products").param("q", "耳机"))
+                .andExpect(status().isServiceUnavailable()).andExpect(header().string("Retry-After", "5"))
+                .andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(jsonPath("$.traceId").isNotEmpty());
+        mockMvc.perform(post("/api/v1/search/products")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/search/products/diagnostics")).andExpect(status().isUnauthorized());
     }
 
     @Test

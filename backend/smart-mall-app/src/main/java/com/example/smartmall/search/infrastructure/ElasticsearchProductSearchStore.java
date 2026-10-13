@@ -94,6 +94,10 @@ public class ElasticsearchProductSearchStore implements ProductSearchStore {
             filters.add(Query.of(builder -> builder.term(term -> term.field("brandId")
                     .value(query.brandId()))));
         }
+        if (query.brandName() != null) {
+            filters.add(Query.of(builder -> builder.term(term -> term.field("brandName")
+                    .value(query.brandName()))));
+        }
         if (query.onlyInStock()) {
             filters.add(Query.of(builder -> builder.term(term -> term.field("stockAvailable").value(true))));
         }

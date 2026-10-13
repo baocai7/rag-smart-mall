@@ -104,6 +104,39 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
     }
 
     @Override
+    public List<PublicProductSummary> findSummariesByIds(List<Long> productIds) {
+        if (productIds == null || productIds.size() > 100
+                || productIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new IllegalArgumentException("Card enrichment requires at most 100 positive IDs.");
+        }
+        if (productIds.isEmpty()) { return List.of(); }
+        String placeholders = String.join(",", Collections.nCopies(productIds.size(), "?"));
+        return jdbcTemplate.query("""
+                SELECT p.id, p.title, COALESCE(b.name, '') AS brand_name,
+                       MIN(valid_sku.sale_price) AS min_price, p.category_id, c.name AS category_name,
+                       COALESCE(p.subtitle, '') AS subtitle,
+                       (SELECT pm.file_id FROM mall_product_media pm
+                        JOIN sys_file_object f ON f.id = pm.file_id
+                        WHERE pm.product_id = p.id AND pm.media_type = 'IMAGE'
+                          AND f.biz_type = 'PRODUCT_MEDIA' AND f.status = 'ACTIVE' AND f.deleted_at IS NULL
+                        ORDER BY pm.is_main DESC, pm.sort_order, pm.id LIMIT 1) AS cover_file_id,
+                       (SELECT s.id FROM mall_sku s
+                        WHERE s.product_id = p.id AND s.status = 'ENABLED' AND s.deleted_at IS NULL
+                          AND EXISTS (SELECT 1 FROM mall_inventory i
+                            JOIN mall_warehouse w ON w.id = i.warehouse_id AND w.status = 'ENABLED'
+                            WHERE i.sku_id = s.id AND i.available_qty > 0)
+                        ORDER BY s.sort_order, s.id LIMIT 1) AS default_sku_id
+                FROM mall_product p
+                JOIN mall_category c ON c.id = p.category_id AND c.status = 'ENABLED' AND c.deleted_at IS NULL
+                LEFT JOIN mall_brand b ON b.id = p.brand_id AND b.status = 'ENABLED' AND b.deleted_at IS NULL
+                JOIN mall_sku valid_sku ON valid_sku.product_id = p.id
+                  AND valid_sku.status = 'ENABLED' AND valid_sku.deleted_at IS NULL
+                WHERE p.status = 'ON_SALE' AND p.deleted_at IS NULL AND p.id IN (
+                """ + placeholders + ") GROUP BY p.id, p.title, b.name, p.category_id, c.name, p.subtitle",
+                (resultSet, rowNumber) -> toSummary(resultSet), productIds.toArray());
+    }
+
+    @Override
     public Optional<PublicProductDetail> findDetail(long productId) {
         List<ProductRow> rows = jdbcTemplate.query("""
                 SELECT p.id,

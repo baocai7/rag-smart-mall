@@ -14,7 +14,8 @@ public record ProductSearchQuery(
         int page,
         int pageSize,
         List<Double> embedding,
-        ProductSearchSort sort) {
+        ProductSearchSort sort,
+        String brandName) {
 
     public static final int MAX_RESULT_WINDOW = 10_000;
     public static final int VECTOR_CANDIDATE_WINDOW = 100;
@@ -27,6 +28,10 @@ public record ProductSearchQuery(
         }
         categoryId = normalizeId(categoryId, "categoryId");
         brandId = normalizeId(brandId, "brandId");
+        brandName = brandName == null || brandName.isBlank() ? null : brandName.trim();
+        if (brandName != null && (brandName.length() > 128 || brandId != null)) {
+            throw new IllegalArgumentException("brandName must be at most 128 characters and cannot accompany brandId.");
+        }
         if (!validPrice(minPrice) || !validPrice(maxPrice)) {
             throw new IllegalArgumentException("price bounds must be non-negative amounts with at most two decimals.");
         }
@@ -65,7 +70,13 @@ public record ProductSearchQuery(
     public ProductSearchQuery(String text, String categoryId, String brandId, BigDecimal minPrice,
             BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize, List<Double> embedding) {
         this(text, categoryId, brandId, minPrice, maxPrice, onlyInStock, page, pageSize, embedding,
-                ProductSearchSort.RELEVANCE);
+                ProductSearchSort.RELEVANCE, null);
+    }
+
+    public ProductSearchQuery(String text, String categoryId, String brandId, BigDecimal minPrice,
+            BigDecimal maxPrice, boolean onlyInStock, int page, int pageSize, List<Double> embedding,
+            ProductSearchSort sort) {
+        this(text, categoryId, brandId, minPrice, maxPrice, onlyInStock, page, pageSize, embedding, sort, null);
     }
 
     public int offset() {

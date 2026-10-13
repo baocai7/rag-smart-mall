@@ -298,6 +298,17 @@ class HybridProductSearchServiceTests {
     }
 
     @Test
+    void keywordAndDisabledHybridEntryPointsNeverCallEmbedding() {
+        when(store.search(any(), any())).thenReturn(page(List.of(hit("100", 1, 1)), 1, true));
+        var keywords = service.searchKeywords(contract, query(1, 20).keywordCandidates());
+        assertThat(keywords.total()).isEqualTo(1);
+        var fallback = service.searchKeywordOnly(contract, query(1, 20));
+        assertThat(fallback.mode()).isEqualTo(HybridProductSearchResult.Mode.BM25_FALLBACK);
+        assertThat(fallback.degradation()).isEqualTo(Degradation.EMBEDDING_UNAVAILABLE);
+        verifyNoInteractions(embedding);
+    }
+
+    @Test
     void validatesQueryAndDimensionGateBeforeAnyDependencyCalls() {
         assertThatThrownBy(() -> query(6, 20)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new HybridProductSearchQuery(" ", null, null, null, null, false, 1, 20))
