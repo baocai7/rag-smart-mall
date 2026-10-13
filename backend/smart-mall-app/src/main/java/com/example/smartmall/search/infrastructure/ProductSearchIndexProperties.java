@@ -13,7 +13,7 @@ public record ProductSearchIndexProperties(
 
     public ProductSearchIndexProperties {
         version = version == null ? 1 : version;
-        analyzer = analyzer == null || analyzer.isBlank() ? "ik_smart" : analyzer.trim();
+        analyzer = analyzer == null || analyzer.isBlank() ? "ik_max_word" : analyzer.trim();
     }
 
     public ProductSearchIndexContract contract(DeploymentResourceProperties deployment) {

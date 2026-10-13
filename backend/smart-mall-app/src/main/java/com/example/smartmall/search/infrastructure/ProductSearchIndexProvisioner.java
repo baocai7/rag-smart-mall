@@ -118,7 +118,8 @@ public class ProductSearchIndexProvisioner {
     }
 
     private Map<String, Object> text(String analyzer) {
-        return Map.of("type", "text", "analyzer", analyzer, "search_analyzer", analyzer);
+        return Map.of("type", "text", "analyzer", analyzer, "search_analyzer",
+                "ik_max_word".equals(analyzer) ? "ik_smart" : analyzer);
     }
 
     private Map<String, Object> nested(Map<String, Object> properties) {

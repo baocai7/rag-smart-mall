@@ -80,7 +80,7 @@ smart-mall:
     product:
       version: ${PRODUCT_INDEX_VERSION:1}
       embedding-dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
-      analyzer: ${PRODUCT_INDEX_ANALYZER:${KNOWLEDGE_INDEX_ANALYZER:ik_smart}}
+      analyzer: ${PRODUCT_INDEX_ANALYZER:ik_max_word}
     knowledge:
       version: ${KNOWLEDGE_INDEX_VERSION:1}
       embedding-dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}

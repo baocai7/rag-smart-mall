@@ -100,4 +100,22 @@ class ProductSearchIndexProvisionerIT {
         assertTrue(client.indices().existsAlias(request -> request.index(next.physicalIndexName())
                 .name(next.readAlias())).value());
     }
+
+    @Test
+    void changingTokenizerRequiresNewPhysicalIndexAndRetainsTheOldOne() throws Exception {
+        var deployment = new DeploymentResourceProperties("test", "test", "test", "product-tokenizer-it");
+        var old = new ProductSearchIndexProvisioner(operations, deployment,
+                new ProductSearchIndexProperties(1, 2, "ik_smart")).switchReadAlias(null);
+        assertThrows(IllegalStateException.class, () -> new ProductSearchIndexProvisioner(operations, deployment,
+                new ProductSearchIndexProperties(1, 2, null)).provision());
+        var next = new ProductSearchIndexProvisioner(operations, deployment,
+                new ProductSearchIndexProperties(2, 2, null)).provision();
+        var fields = client.indices().getMapping(request -> request.index(next.physicalIndexName()))
+                .result().get(next.physicalIndexName()).mappings().properties();
+        assertEquals("ik_max_word", fields.get("title").text().analyzer());
+        assertEquals("ik_smart", fields.get("title").text().searchAnalyzer());
+        assertTrue(client.indices().exists(request -> request.index(old.physicalIndexName())).value());
+        assertFalse(client.indices().existsAlias(request -> request.index(next.physicalIndexName())
+                .name(next.readAlias())).value());
+    }
 }
