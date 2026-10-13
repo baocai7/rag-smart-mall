@@ -8,18 +8,24 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.example.smartmall.bootstrap.config.DeploymentResourceProperties;
 import com.example.smartmall.search.domain.ProductIndexDocument;
+import com.example.smartmall.embedding.domain.EmbeddingVector;
+import com.example.smartmall.search.application.HybridProductSearchService;
+import com.example.smartmall.search.domain.HybridProductSearchQuery;
+import com.example.smartmall.search.domain.HybridProductSearchResult;
 import com.example.smartmall.search.domain.ProductSearchQuery;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import com.example.smartmall.search.infrastructure.ElasticsearchProductIndexStore;
 import com.example.smartmall.search.infrastructure.ElasticsearchProductSearchStore;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProperties;
 import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
+import com.example.smartmall.search.infrastructure.ProductSearchExecutionProperties;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.Executors;
 import org.apache.http.HttpHost;
 import org.elasticsearch.client.RestClient;
 import org.junit.jupiter.api.AfterAll;
@@ -119,6 +125,33 @@ class ProductSearchStoreIT {
                 null, null, false, 2, 1, List.of(0.1, 0.2)));
         assertThat(vectors.total()).isEqualTo(3);
         assertThat(vectors.items().getFirst().productId()).isEqualTo("301");
+    }
+
+    @Test
+    void hybridOrchestrationFusesRealKeywordAndKnnResultsFromThePublishedAlias() throws Exception {
+        var provisioner = provisioner();
+        var contract = provisioner.provision();
+        var writer = new ElasticsearchProductIndexStore(client);
+        writer.upsert(contract, document("500", "无线耳机", "7", "9", true, 0.9, 0.1));
+        writer.upsert(contract, document("501", "有线耳机", "7", "9", true, 0.1, 0.9));
+        writer.upsert(contract, document("502", "降噪头戴设备", "7", "9", true, 0.8, 0.2));
+        writer.upsert(contract, document("503", "无线耳机无货", "7", "9", false, 0.9, 0.1));
+        provisioner.switchReadAlias(null);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var service = new HybridProductSearchService(new ElasticsearchProductSearchStore(client),
+                    texts -> List.of(new EmbeddingVector(0, List.of(0.9, 0.1))), executor,
+                    new ProductSearchExecutionProperties(Duration.ofSeconds(4), 2, 2));
+            var result = service.search(contract, new HybridProductSearchQuery("耳机", "1", "9",
+                    new BigDecimal("99"), new BigDecimal("99"), true, 1, 20));
+            assertThat(result.mode()).isEqualTo(HybridProductSearchResult.Mode.HYBRID);
+            assertThat(result.bm25Total()).isEqualTo(2);
+            assertThat(result.candidateTotal()).isEqualTo(3);
+            assertThat(result.items()).extracting(hit -> hit.product().productId())
+                    .containsExactlyInAnyOrder("500", "501", "502");
+            assertThat(result.items().getFirst().product().productId()).isEqualTo("500");
+            assertThat(result.items().getFirst().contributions()).hasSize(2);
+            assertThat(result.totalIsExact()).isFalse();
+        }
     }
 
     @Test
