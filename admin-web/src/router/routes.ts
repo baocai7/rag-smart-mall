@@ -99,10 +99,10 @@ export const routes: RouteRecordRaw[] = [
       // 故共用一个占位组件 ModulePlaceholder.vue；靠 meta 显示模块名与对应原型文件。
       // meta.prototypeGroup 用于眉题（原型分组名），meta.prototypePage 用于对照原型文件。
       {
-        // 原型 admin/index-sync.html
+        // 原型 admin/index-sync.html · B05 商品索引任务
         path: '/index-sync',
         name: 'IndexSync',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/catalog/IndexSync.vue'),
         meta: {
           title: '索引同步',
           requiresAuth: true,

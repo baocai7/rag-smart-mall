@@ -93,6 +93,9 @@ const adminRoleLabels = computed(() => {
 
 const quickLinks = computed(() => {
   const links: Array<{ path: string; title: string }> = []
+  if (hasPermission('index-job:manage') || hasPermission('catalog:manage')) {
+    links.push({ path: '/index-sync', title: '索引同步' })
+  }
   if (hasPermission('catalog:manage')) {
     links.push(
       { path: '/catalog/products', title: '商品管理' },

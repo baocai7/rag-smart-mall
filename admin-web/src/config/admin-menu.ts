@@ -16,9 +16,9 @@ export interface AdminMenuNode extends Omit<MenuItem, 'children'> {
  *
  * 真实权限码（`sys_permission`，共 33 个）含：`catalog:manage`、`catalog:read`、`rbac:manage`、
  * `user:manage`、`inventory:manage`、`fulfillment:manage`、`cs-conversation:takeover`、`faq:manage`、
- * `knowledge:manage`、`audit:read`、`config:manage`、`ai-quality:read`、`ai-trace:read`、`health:read`、
- * `promotion:manage` 等。权限与角色的实测映射：
- * - `PRODUCT_OPERATOR` 与 `PLATFORM_ADMIN` 拥有 `catalog:manage`（故商品与目录、图标库、图库管理对二者可见）；
+ * `knowledge:manage`、`index-job:manage`、`audit:read`、`config:manage`、`ai-quality:read`、`ai-trace:read`、
+ * `health:read`、`promotion:manage` 等。权限与角色的实测映射：
+ * - `PRODUCT_OPERATOR` 与 `PLATFORM_ADMIN` 拥有 `catalog:manage` / `index-job:manage`（商品与目录、索引同步）；
  * - `PLATFORM_ADMIN` 另拥有 `rbac:manage` / `user:manage` 等全部管理权限（故系统管理仅其可见）。
  *
  * ⚠️ 管理端账号**可能同时带 `CUSTOMER`**，故一律用 `ADMIN_ROLES` 做 `some` 判定，绝不能用 `=== 'ADMIN'`。
@@ -88,7 +88,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
       { path: '/catalog/attributes', title: '属性管理', icon: 'mdi:format-list-checks', roles: CATALOG_ROLES },
       // 原型 admin/products.html（商品列表）；详情页（/catalog/products/:id）从列表进入，不进菜单
       { path: '/catalog/products', title: '商品管理', icon: 'mdi:package-variant-closed', roles: CATALOG_ROLES },
-      // 原型 admin/index-sync.html；后端无索引同步接口 → 占位页
+      // 原型 admin/index-sync.html；已接 /admin/catalog/index-jobs（index-job:manage）
       { path: '/index-sync', title: '索引同步', icon: 'mdi:database-sync-outline', roles: CATALOG_ROLES },
     ],
   },

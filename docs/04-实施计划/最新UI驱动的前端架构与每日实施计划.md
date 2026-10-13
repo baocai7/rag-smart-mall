@@ -203,7 +203,7 @@ mall-web/src/
 | B02 | `admin/catalog.html` | `/admin/catalog/categories` | category/brand/attribute | P0 | 已落地 | Day 16、57 |
 | B03 | `admin/products.html` | `/admin/catalog/products` | product query/publish | P0 | 已落地 | Day 17、57 |
 | B04 | `admin/product-edit.html` | `/admin/catalog/products/:id/edit` | product/SKU/media | P0 | 已落地 | Day 17–20 |
-| B05 | `admin/index-sync.html` | `/index-sync` | product index job/outbox | P0 | 占位（无商品索引 Admin API） | Day 33、35 |
+| B05 | `admin/index-sync.html` | `/index-sync` | product index job/outbox | P0 | 真实联调（列表/详情/重试；worker 未宣称） | Day 33、35 |
 | B06 | `admin/knowledge.html` | `/knowledge/sources` | knowledge source list | P0 | 真实联调（创建/元数据/绑商品/启停；发布回滚未开放） | Day 36–42 |
 | B07 | `admin/knowledge-jobs.html` | `/knowledge/jobs` | parse/index task | P0 | 真实联调（列表/详情/重试；worker 未宣称） | Day 37–40 |
 | B08 | `admin/knowledge-versions.html` | `/knowledge/versions` | version list + upload | P1 | 真实联调（列表+上传+分块预览）；发布/停用/回滚为状态门禁骨架（API 未开放） | Day 41–42、65 后 |

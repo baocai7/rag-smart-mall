@@ -337,6 +337,39 @@ export const ADMIN_INVENTORY_ENDPOINTS = {
     `/admin/inventory/${encodeURIComponent(inventoryId)}/adjustments`,
 } as const
 
+/** `GET /admin/catalog/index-jobs`（B05 商品索引任务） */
+export interface AdminProductIndexJobQuery {
+  productId?: string
+  jobType?: string
+  status?: string
+  stage?: string
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理端 —— 商品索引任务（B05）。
+ * 需 `index-job:manage`（PRODUCT_OPERATOR / PLATFORM_ADMIN）。
+ * 重试仅登记 RETRY_WAIT，不宣称 Outbox worker / ES alias 已执行。
+ */
+export const ADMIN_PRODUCT_INDEX_ENDPOINTS = {
+  jobs: (query: AdminProductIndexJobQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.productId) params.set('productId', query.productId)
+    if (query.jobType) params.set('jobType', query.jobType)
+    if (query.status) params.set('status', query.status)
+    if (query.stage) params.set('stage', query.stage)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/catalog/index-jobs?${qs}` : '/admin/catalog/index-jobs'
+  },
+  jobDetail: (jobId: string) =>
+    `/admin/catalog/index-jobs/${encodeURIComponent(jobId)}`,
+  retryJob: (jobId: string) =>
+    `/admin/catalog/index-jobs/${encodeURIComponent(jobId)}/retry`,
+} as const
+
 /** `GET /admin/knowledge/sources`（Day36A） */
 export interface AdminKnowledgeSourceQuery {
   productId?: string
