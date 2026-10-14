@@ -1888,6 +1888,46 @@ hybrid 使用前 100 个关键词候选降级，返回 `BM25_FALLBACK / EMBEDDIN
 - 搜索遥测已追加写入现有 `mall_search_log`：`query_text`/`normalized_query` 仅保存用途隔离的 HMAC 指纹，品牌筛选同样只保存 HMAC 指纹；结构化过滤、模式、结果数量、耗时、traceId 和当前展示页最多 20 条商品结果快照写入 JSON 字段。
 - 遥测不保存原始 query、邮箱、手机号、地址、品牌原文、向量、模型正文、上游响应或凭证；写入失败只记录安全事件，不影响搜索响应。结果快照仅用于当前展示页观测，不代表完整可重放结果集。
 - `B05` 后台搜索分析、每日模型调用数/费用预算、正式商品索引数据与 alias 发布、数据保留清理策略和正式 C 端故障联调仍属于后续切片，不能因此标记 Day34–35 整体完成。
+  商品索引 **任务列表/详情/重试**（`/admin/catalog/index-jobs`）已另见 5.44，不等于搜索分析或全量重建已完成。
+
+### 5.44 后台商品索引任务
+
+`/api/v1/admin/catalog/index-jobs` 需要 Bearer JWT 和 `index-job:manage` 权限，供 B05 索引同步页使用。
+服务端只返回 `job_type IN (PRODUCT_UPSERT, PRODUCT_DELETE)` 的任务，不混入知识索引任务。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/v1/admin/catalog/index-jobs` | 列表；可选 `productId` / `jobType` / `status` / `stage`；`page` 从 1 起，默认 `size=20`，最大 100 |
+| `GET` | `/api/v1/admin/catalog/index-jobs/{jobId}` | 详情 |
+| `POST` | `/api/v1/admin/catalog/index-jobs/{jobId}/retry` | 受理重试，成功 **202**，`data.status=RETRY_WAIT` 并返回 `nextRetryAt` |
+
+成功列表/详情项字段：
+
+```json
+{
+  "id": "88146004",
+  "jobNo": "PI-IT-004",
+  "jobType": "PRODUCT_UPSERT",
+  "productId": "88001001",
+  "outboxEventId": "88002001",
+  "stage": "WRITE_ES",
+  "status": "FAILED",
+  "progressPercent": 70,
+  "retryCount": 1,
+  "maxRetry": 3,
+  "targetVersion": "12",
+  "errorCode": "INDEX_UNAVAILABLE",
+  "errorMessage": "Search index service is currently unavailable.",
+  "startedAt": null,
+  "finishedAt": null,
+  "createdAt": "2026-10-13T08:00:00",
+  "updatedAt": "2026-10-13T08:01:00"
+}
+```
+
+重试门禁：任务必须为 `FAILED`，关联 Outbox 为 `DEAD`，且 `retryCount < maxRetry`；成功后任务与 Outbox 同事务进入 `RETRY_WAIT`。
+不满足时返回 `409 / ERR-006`。不存在或不属于商品索引类型时返回 `404 / ERR-005`；非法 ID/筛选返回 `400 / ERR-001`。
+本接口不触发 Outbox worker、Embedding 或 alias 切换；仅登记可再次领取的排队状态。
 
 ## 6. SSE 事件契约
 

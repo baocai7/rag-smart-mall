@@ -176,6 +176,12 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/sources/*/versions")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs/**")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/catalog/index-jobs/*/retry")
+                        .authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
