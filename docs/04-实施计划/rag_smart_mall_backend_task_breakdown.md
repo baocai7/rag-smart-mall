@@ -236,7 +236,7 @@ backend/
 | BE-RAG-003 | 混合知识检索 | BM25+kNN 并行、product/source 过滤、各取 top10、记录候选耗时。 | API-RAG-001 | P0 | search/knowledge ES | 8 |
 | BE-RAG-004 | RRF 与证据门禁 | RRF 融合、约 top5、阈值 0.72 配置、冲突/低证据拒答、检索结果长度限制。 | C11/C12 | P0 | BE-RAG-003 | 8-9 |
 | BE-RAG-005 | Prompt 与 ChatClient | message/context/toolResults/constraints 分区；只信证据；文档/工具内容视为数据；上下文截断。 | API-RAG-001 | P0 | Prompt ACTIVE、外部 Chat API | 9 |
-| BE-RAG-006 | SSE 契约与发送器 | accepted/status/retrieval/token/citation/tool_call/tool_result/done/error；eventId、messageId、traceId、序号。 | C11/C12 | P0/P1 | 前端契约评审 | 6、11 |
+| BE-RAG-006 | SSE 契约与发送器 | **已完成 provider-independent 契约状态边界**：accepted/status/retrieval/token/citation/tool_call/tool_result/done/error；ULID eventId/traceId、严格递增序号、阶段顺序、工具调用配对、单终态和敏感字段拒绝。真实发送器/HTTP 仍未开放。 | C11/C12 | P0/P1 | 前端契约评审 | 6、11 |
 | BE-RAG-007 | 流式生成与取消 | 独立有界线程池、SseEmitter 超时、背压限制、客户端断开 5 秒内取消/标记 CANCELLED。 | API-RAG-001 | P0 | BE-RAG-005/006 | 9 |
 | BE-RAG-008 | 引用、trace 与命中 | citation 来自本次候选；保存 quote/source/page/version；trace 记录检索/首 token/生成耗时。 | C11/B18/B25 | P0 | BE-RAG-003/007 | 9 |
 | BE-RAG-009 | 反馈与会话历史 | feedback owner 校验、±1、原因、会话列表/删除、引用回看；删除前台可见而保留匿名指标。 | C15 / API-RAG-002~004 | P1 | BE-RAG-001/008 | 10-11 |
