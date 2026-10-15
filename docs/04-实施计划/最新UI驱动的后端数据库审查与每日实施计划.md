@@ -510,7 +510,7 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 |---|---|---|
 | Day 46 | 接入 Spring AI ChatClient 和外部 Chat API 适配配置。 | 未配置模型返回 503；代码不写死供应商和密钥。 |
 | Day 47 | 实现 Prompt 版本、证据分区、XSS/Prompt 注入与不可信工具结果防护。 | ACTIVE Prompt 门禁；恶意文档/用户输入/HTML 输出安全测试通过。 |
-| Day 48 | 实现会话、消息序号、消息状态和 owner/guest 隔离。 | C11 新建/继续会话；并发消息序号不重复。 |
+| Day 48 | **已完成会话持久化边界**：消息序号、消息状态和 owner/guest 隔离；默认 30 天过期。HTTP 会话、游客→登录归属和 SSE 仍待实现。 | MySQL owner 隔离、`FOR UPDATE` 并发序号测试通过；C11 新建/继续会话尚未开放。 |
 | Day 49 | 实现 fetch POST SSE：accepted/status/token/citations/toolCalls/done/error。 | 每个事件都有 id/type/seq/traceId/data，终态只出现一次。 |
 | Day 50 | 实现取消、心跳、重放与降级；联调 C04 抽屉/C11 Vue；同步完成论文 RAG 实现章节素材。 | 重连不重复 token；AI 页面不再默认 Mock；流程图、接口与 trace 样例归档。 |
 

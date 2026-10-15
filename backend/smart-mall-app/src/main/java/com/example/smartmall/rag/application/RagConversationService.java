@@ -1,0 +1,170 @@
+package com.example.smartmall.rag.application;
+
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.example.smartmall.rag.domain.ChatMessage;
+import com.example.smartmall.rag.domain.ChatMessageStatus;
+import com.example.smartmall.rag.domain.ChatSenderType;
+import com.example.smartmall.rag.domain.ChatSession;
+import com.example.smartmall.rag.domain.ConversationOwner;
+import com.example.smartmall.rag.domain.RagConversationRepository;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.trace.TraceIdGenerator;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Transactional owner/sequence boundary for RAG conversations. It does not call Chat or Embedding. */
+@Service
+public class RagConversationService {
+
+    private static final Duration SESSION_TTL = Duration.ofDays(30);
+    private static final int MAX_CONTENT_LENGTH = 100_000;
+    private static final int MAX_METADATA_LENGTH = 16_000;
+
+    private final RagConversationRepository repository;
+    private final TraceIdGenerator idGenerator;
+    private final ObjectMapper objectMapper;
+    private final Clock clock;
+
+    public RagConversationService(RagConversationRepository repository, TraceIdGenerator idGenerator,
+            ObjectMapper objectMapper, Clock clock) {
+        this.repository = repository;
+        this.idGenerator = idGenerator;
+        this.objectMapper = objectMapper;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public ChatSession createSession(ConversationOwner owner, String productId, String title) {
+        requireOwner(owner);
+        Long parsedProductId = parseProductId(productId);
+        String normalizedTitle = normalizeTitle(title);
+        LocalDateTime now = utcNow();
+        return repository.createSession(IdWorker.getId(), idGenerator.next(), owner, parsedProductId,
+                normalizedTitle, now, now.plus(SESSION_TTL));
+    }
+
+    @Transactional
+    public ChatMessage appendMessage(String sessionId, ConversationOwner owner,
+            ChatSenderType senderType, String content, ChatMessageStatus status, String traceId,
+            int tokenCount, String metadataJson) {
+        requireOwner(owner);
+        long parsedSessionId = parseId(sessionId, "sessionId");
+        if (senderType == null) {
+            throw validation("senderType is required.");
+        }
+        String normalizedContent = normalizeContent(content);
+        if (tokenCount < 0 || tokenCount > 1_000_000) {
+            throw validation("tokenCount must be between 0 and 1000000.");
+        }
+        String normalizedTraceId = normalizeTraceId(traceId);
+        String normalizedMetadata = normalizeMetadata(metadataJson);
+        Long senderUserId = senderType == ChatSenderType.USER && owner.userId() != null
+                ? owner.userId() : null;
+        if (senderType == ChatSenderType.USER && owner.isGuest()) {
+            senderUserId = null;
+        }
+        ChatMessageStatus normalizedStatus = status == null ? ChatMessageStatus.COMPLETED : status;
+        LocalDateTime now = utcNow();
+        ChatSession session = repository.findOwnedActiveSessionForUpdate(parsedSessionId, owner, now)
+                .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
+                        "Conversation session was not found."));
+        return repository.appendMessage(IdWorker.getId(), idGenerator.next(), session, senderType,
+                senderUserId, normalizedContent, sha256(normalizedContent), normalizedStatus,
+                normalizedTraceId, tokenCount, normalizedMetadata, now);
+    }
+
+    private void requireOwner(ConversationOwner owner) {
+        if (owner == null) {
+            throw validation("conversation owner is required.");
+        }
+    }
+
+    private Long parseProductId(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return parseId(value, "productId");
+    }
+
+    private long parseId(String value, String field) {
+        try {
+            long id = Long.parseUnsignedLong(value == null ? "" : value.trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+            return id;
+        } catch (NumberFormatException exception) {
+            throw validation(field + " must be a positive integer within the supported ID range.");
+        }
+    }
+
+    private String normalizeTitle(String value) {
+        String title = value == null || value.isBlank() ? "New session" : value.strip();
+        if (title.isEmpty() || title.length() > 255) {
+            throw validation("title must contain 1 to 255 characters.");
+        }
+        return title;
+    }
+
+    private String normalizeContent(String value) {
+        if (value == null || value.isBlank() || value.strip().length() > MAX_CONTENT_LENGTH) {
+            throw validation("content must contain 1 to 100000 characters.");
+        }
+        return value.strip();
+    }
+
+    private String normalizeTraceId(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String traceId = value.strip();
+        if (!traceId.matches("[0-9A-HJKMNP-TV-Z]{26}")) {
+            throw validation("traceId must be a valid ULID.");
+        }
+        return traceId;
+    }
+
+    private String normalizeMetadata(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String metadata = value.strip();
+        if (metadata.length() > MAX_METADATA_LENGTH) {
+            throw validation("metadataJson must not exceed 16000 characters.");
+        }
+        try {
+            JsonNode node = objectMapper.readTree(metadata);
+            if (node == null || !node.isObject()) {
+                throw new IllegalArgumentException();
+            }
+            return metadata;
+        } catch (Exception exception) {
+            throw validation("metadataJson must be a JSON object.");
+        }
+    }
+
+    private byte[] sha256(String content) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(content.getBytes(StandardCharsets.UTF_8));
+        } catch (java.security.NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is required.", exception);
+        }
+    }
+
+    private LocalDateTime utcNow() {
+        return LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
+    }
+
+    private ApiException validation(String message) {
+        return new ApiException(ErrorCode.VALIDATION_FAILED, message);
+    }
+}

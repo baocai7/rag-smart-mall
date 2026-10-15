@@ -1,0 +1,114 @@
+package com.example.smartmall.rag.infrastructure;
+
+import com.example.smartmall.rag.domain.ChatMessage;
+import com.example.smartmall.rag.domain.ChatMessageStatus;
+import com.example.smartmall.rag.domain.ChatSenderType;
+import com.example.smartmall.rag.domain.ChatSession;
+import com.example.smartmall.rag.domain.ConversationOwner;
+import com.example.smartmall.rag.domain.RagConversationRepository;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class JdbcRagConversationRepository implements RagConversationRepository {
+
+    private final JdbcTemplate jdbc;
+
+    public JdbcRagConversationRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public ChatSession createSession(long id, String sessionNo, ConversationOwner owner, Long productId,
+            String title, LocalDateTime now, LocalDateTime expiresAt) {
+        jdbc.update("""
+                INSERT INTO ai_chat_session
+                    (id, session_no, user_id, guest_key_hash, product_id, title, status,
+                     last_message_at, expires_at, version, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, 0, ?, ?)
+                """, id, sessionNo, owner.userId(), owner.guestKeyHashCopy(), productId, title,
+                Timestamp.valueOf(now), Timestamp.valueOf(expiresAt), Timestamp.valueOf(now),
+                Timestamp.valueOf(now));
+        return findById(id).orElseThrow(() -> new IllegalStateException("Conversation session was not created."));
+    }
+
+    @Override
+    public Optional<ChatSession> findOwnedActiveSessionForUpdate(long sessionId, ConversationOwner owner,
+            LocalDateTime now) {
+        String sql = """
+                SELECT id, session_no, user_id, product_id, title, status, last_message_at,
+                       expires_at, version, created_at, updated_at
+                  FROM ai_chat_session
+                 WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+                   AND (expires_at IS NULL OR expires_at > ?)
+                """;
+        if (owner.userId() != null) {
+            sql += " AND user_id = ? AND guest_key_hash IS NULL FOR UPDATE";
+            return jdbc.query(sql, resultSet -> resultSet.next()
+                    ? Optional.of(mapSession(resultSet)) : Optional.empty(), sessionId,
+                    Timestamp.valueOf(now), owner.userId());
+        }
+        sql += " AND user_id IS NULL AND guest_key_hash = ? FOR UPDATE";
+        return jdbc.query(sql, resultSet -> resultSet.next()
+                ? Optional.of(mapSession(resultSet)) : Optional.empty(), sessionId,
+                Timestamp.valueOf(now), owner.guestKeyHashCopy());
+    }
+
+    @Override
+    public ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
+            ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
+            ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,
+            LocalDateTime now) {
+        Integer nextSequence = jdbc.queryForObject(
+                "SELECT COALESCE(MAX(sequence_no), -1) + 1 FROM ai_chat_message WHERE session_id = ?",
+                Integer.class, session.id());
+        int sequence = nextSequence == null ? 0 : nextSequence;
+        jdbc.update("""
+                INSERT INTO ai_chat_message
+                    (id, message_no, session_id, sequence_no, sender_type, sender_user_id,
+                     content, content_hash, status, trace_id, token_count, metadata_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?)
+                """, messageId, messageNo, session.id(), sequence, senderType.name(), senderUserId,
+                content, contentHash, status.name(), traceId, tokenCount, metadataJson,
+                Timestamp.valueOf(now));
+        if (jdbc.update("""
+                UPDATE ai_chat_session
+                   SET last_message_at = ?, version = version + 1, updated_at = ?
+                 WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+                """, Timestamp.valueOf(now), Timestamp.valueOf(now), session.id()) != 1) {
+            throw new IllegalStateException("Conversation session was changed while appending a message.");
+        }
+        return new ChatMessage(messageId, messageNo, session.id(), sequence, senderType, senderUserId,
+                content, status, traceId, tokenCount, metadataJson, now);
+    }
+
+    private Optional<ChatSession> findById(long id) {
+        return jdbc.query("""
+                SELECT id, session_no, user_id, product_id, title, status, last_message_at,
+                       expires_at, version, created_at, updated_at
+                  FROM ai_chat_session WHERE id = ?
+                """, resultSet -> resultSet.next()
+                ? Optional.of(mapSession(resultSet)) : Optional.empty(), id);
+    }
+
+    private ChatSession mapSession(java.sql.ResultSet resultSet) throws java.sql.SQLException {
+        return new ChatSession(resultSet.getLong("id"), resultSet.getString("session_no"),
+                nullableLong(resultSet.getObject("user_id")), nullableLong(resultSet.getObject("product_id")),
+                resultSet.getString("title"), resultSet.getString("status"),
+                toLocalDateTime(resultSet.getTimestamp("last_message_at")),
+                toLocalDateTime(resultSet.getTimestamp("expires_at")), resultSet.getInt("version"),
+                toLocalDateTime(resultSet.getTimestamp("created_at")),
+                toLocalDateTime(resultSet.getTimestamp("updated_at")));
+    }
+
+    private static Long nullableLong(Object value) {
+        return value == null ? null : ((Number) value).longValue();
+    }
+
+    private static LocalDateTime toLocalDateTime(Timestamp value) {
+        return value == null ? null : value.toLocalDateTime();
+    }
+}

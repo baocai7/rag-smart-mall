@@ -231,7 +231,7 @@ backend/
 
 | 任务 ID | 具体内容 | 技术要点 | 页面/API | 优先级 | 依赖 | 周次 |
 |---|---|---|---|---|---|---:|
-| BE-RAG-001 | 会话与消息持久化 | 登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 90 天保留。 | C11/C15 | P0/P1 | auth/database | 7-8 |
+| BE-RAG-001 | 会话与消息持久化 | **已完成持久化边界**：登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 30 天默认过期；HTTP 会话/SSE/归属迁移仍未开放。 | C11/C15 | P0/P1 | auth/database | 7-8 |
 | BE-RAG-002 | 意图与风险路由 | KNOWLEDGE/SEARCH/REALTIME_PRODUCT/ORDER/DELIVERY/MIXED/HUMAN；规则回退和 productId 提取。 | C04/C11/C12 | P0 | catalog/auth | 8 |
 | BE-RAG-003 | 混合知识检索 | BM25+kNN 并行、product/source 过滤、各取 top10、记录候选耗时。 | API-RAG-001 | P0 | search/knowledge ES | 8 |
 | BE-RAG-004 | RRF 与证据门禁 | RRF 融合、约 top5、阈值 0.72 配置、冲突/低证据拒答、检索结果长度限制。 | C11/C12 | P0 | BE-RAG-003 | 8-9 |

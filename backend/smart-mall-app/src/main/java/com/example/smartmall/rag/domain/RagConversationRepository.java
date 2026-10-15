@@ -1,0 +1,18 @@
+package com.example.smartmall.rag.domain;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+public interface RagConversationRepository {
+
+    ChatSession createSession(long id, String sessionNo, ConversationOwner owner, Long productId,
+            String title, LocalDateTime now, LocalDateTime expiresAt);
+
+    Optional<ChatSession> findOwnedActiveSessionForUpdate(long sessionId, ConversationOwner owner,
+            LocalDateTime now);
+
+    ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
+            ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
+            ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,
+            LocalDateTime now);
+}
