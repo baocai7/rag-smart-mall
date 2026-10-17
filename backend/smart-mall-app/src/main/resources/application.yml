@@ -68,6 +68,11 @@ info:
     description: Smart Mall modular monolith application
 
 smart-mall:
+  rag:
+    concurrency:
+      max-user-streams: ${RAG_MAX_USER_STREAMS:1}
+      max-guest-streams: ${RAG_MAX_GUEST_STREAMS:1}
+      max-model-calls: ${RAG_MAX_MODEL_CALLS:2}
   embedding:
     base-url: ${MODEL_EMBEDDING_BASE_URL:}
     api-key: ${MODEL_EMBEDDING_API_KEY:}

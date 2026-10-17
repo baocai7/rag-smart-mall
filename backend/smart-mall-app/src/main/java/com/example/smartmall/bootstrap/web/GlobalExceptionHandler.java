@@ -82,6 +82,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(statusMapper.status(exception.errorCode()))
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.retryAfterSeconds()))
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(ApiErrorResponse.of(exception.errorCode(), exception.getMessage(), List.of()));
     }
 
