@@ -211,6 +211,8 @@ class SmartMallApplicationTests {
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
         when(ragConversationService.createSession(any(ConversationOwner.class), any(), any()))
                 .thenReturn(session);
+        when(ragConversationService.listSessions(any(ConversationOwner.class), org.mockito.ArgumentMatchers.eq(20)))
+                .thenReturn(List.of(session));
 
         mockMvc.perform(post("/api/v1/assistant/sessions")
                         .with(jwt().jwt(token -> token.subject("7001")))
@@ -220,6 +222,17 @@ class SmartMallApplicationTests {
                 .andExpect(jsonPath("$.data.sessionId").value("01K80000000000000000000031"))
                 .andExpect(jsonPath("$.data.productId").value("42"))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+
+        mockMvc.perform(get("/api/v1/assistant/sessions")
+                        .with(jwt().jwt(token -> token.subject("7001"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].sessionId").value("01K80000000000000000000031"))
+                .andExpect(jsonPath("$.data.hasMore").value(false));
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/v1/assistant/sessions/01K80000000000000000000031")
+                        .with(jwt().jwt(token -> token.subject("7001"))))
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/v1/assistant/sessions")
                         .contentType(APPLICATION_JSON)

@@ -8,6 +8,7 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -77,6 +78,37 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
         return jdbc.query(sql, resultSet -> resultSet.next()
                 ? Optional.of(mapSession(resultSet)) : Optional.empty(), sessionNo,
                 Timestamp.valueOf(now), owner.guestKeyHashCopy());
+    }
+
+    @Override
+    public List<ChatSession> findOwnedActiveSessions(ConversationOwner owner, int limit) {
+        String ownerPredicate = owner.userId() != null
+                ? "user_id = ? AND guest_key_hash IS NULL"
+                : "user_id IS NULL AND guest_key_hash = ?";
+        String sql = """
+                SELECT id, session_no, user_id, product_id, title, status, last_message_at,
+                       expires_at, version, created_at, updated_at
+                  FROM ai_chat_session
+                 WHERE status = 'ACTIVE' AND deleted_at IS NULL
+                   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP(3))
+                """ + " AND " + ownerPredicate
+                + " ORDER BY last_message_at DESC, id DESC LIMIT ?";
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
+        return jdbc.query(sql, (resultSet, rowNum) -> mapSession(resultSet), ownerValue, limit);
+    }
+
+    @Override
+    public boolean softDeleteOwnedSession(String sessionNo, ConversationOwner owner, LocalDateTime now) {
+        String ownerPredicate = owner.userId() != null
+                ? "user_id = ? AND guest_key_hash IS NULL"
+                : "user_id IS NULL AND guest_key_hash = ?";
+        String sql = "UPDATE ai_chat_session SET status = 'DELETED', deleted_at = ?, updated_at = ?"
+                + " WHERE session_no = ? AND status <> 'DELETED' AND deleted_at IS NULL AND " + ownerPredicate;
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
+        Object[] args = owner.userId() != null
+                ? new Object[] { Timestamp.valueOf(now), Timestamp.valueOf(now), sessionNo, ownerValue }
+                : new Object[] { Timestamp.valueOf(now), Timestamp.valueOf(now), sessionNo, ownerValue };
+        return jdbc.update(sql, args) == 1;
     }
 
     @Override

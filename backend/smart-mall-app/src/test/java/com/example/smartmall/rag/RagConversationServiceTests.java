@@ -166,6 +166,33 @@ class RagConversationServiceTests {
         assertThat(owner.guestKeyHash()[0]).isEqualTo((byte) 1);
     }
 
+    @Test
+    void listsOwnedSessionsWithBoundedLimit() {
+        ConversationOwner owner = new ConversationOwner(7L, null);
+        ChatSession session = session(46L, owner);
+        when(repository.findOwnedActiveSessions(owner, 20)).thenReturn(java.util.List.of(session));
+
+        assertThat(service.listSessions(owner, 20)).containsExactly(session);
+        verify(repository).findOwnedActiveSessions(owner, 20);
+        assertValidation(() -> service.listSessions(owner, 0));
+        assertValidation(() -> service.listSessions(owner, 51));
+    }
+
+    @Test
+    void softDeletesOwnedSessionAndHidesWrongOwner() {
+        ConversationOwner owner = new ConversationOwner(7L, null);
+        when(repository.softDeleteOwnedSession(SESSION_NO, owner, NOW)).thenReturn(true);
+
+        service.deleteSession(SESSION_NO, owner);
+
+        verify(repository).softDeleteOwnedSession(SESSION_NO, owner, NOW);
+        when(repository.softDeleteOwnedSession(SESSION_NO, owner, NOW)).thenReturn(false);
+        assertThatThrownBy(() -> service.deleteSession(SESSION_NO, owner))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+    }
+
     private ConversationOwner guestOwner() {
         byte[] hash = new byte[32];
         hash[0] = 7;

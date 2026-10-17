@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +53,24 @@ public class RagConversationService {
         LocalDateTime now = utcNow();
         return repository.createSession(IdWorker.getId(), idGenerator.next(), owner, parsedProductId,
                 normalizedTitle, now, now.plus(SESSION_TTL));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatSession> listSessions(ConversationOwner owner, int limit) {
+        requireOwner(owner);
+        if (limit < 1 || limit > 50) {
+            throw validation("limit must be between 1 and 50.");
+        }
+        return repository.findOwnedActiveSessions(owner, limit);
+    }
+
+    @Transactional
+    public void deleteSession(String sessionId, ConversationOwner owner) {
+        requireOwner(owner);
+        String sessionNo = parseSessionNo(sessionId);
+        if (!repository.softDeleteOwnedSession(sessionNo, owner, utcNow())) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Conversation session was not found.");
+        }
     }
 
     @Transactional

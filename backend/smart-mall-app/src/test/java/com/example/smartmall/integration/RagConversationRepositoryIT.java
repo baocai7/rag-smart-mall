@@ -95,6 +95,21 @@ class RagConversationRepositoryIT {
     }
 
     @Test
+    void listsAndSoftDeletesOnlyTheOwnedSession() {
+        ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
+        assertThat(repository.findOwnedActiveSessions(owner, 10))
+                .extracting(session -> session.sessionNo())
+                .containsExactly(SESSION_NO);
+
+        assertThat(repository.softDeleteOwnedSession(SESSION_NO, owner, NOW)).isTrue();
+        assertThat(repository.findOwnedActiveSessions(owner, 10)).isEmpty();
+        assertThat(repository.softDeleteOwnedSession(SESSION_NO,
+                new ConversationOwner(null, digest("wrong-owner")), NOW)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT status FROM ai_chat_session WHERE id = ?", String.class,
+                SESSION_ID)).isEqualTo("DELETED");
+    }
+
+    @Test
     void persistsMetadataHashAndUpdatesSessionVersion() {
         ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
         tx.executeWithoutResult(status -> {

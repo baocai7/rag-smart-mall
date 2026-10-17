@@ -1,6 +1,7 @@
 package com.example.smartmall.rag.domain;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface RagConversationRepository {
@@ -13,6 +14,10 @@ public interface RagConversationRepository {
 
     Optional<ChatSession> findOwnedActiveSessionForUpdate(String sessionNo, ConversationOwner owner,
             LocalDateTime now);
+
+    List<ChatSession> findOwnedActiveSessions(ConversationOwner owner, int limit);
+
+    boolean softDeleteOwnedSession(String sessionNo, ConversationOwner owner, LocalDateTime now);
 
     ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
             ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
