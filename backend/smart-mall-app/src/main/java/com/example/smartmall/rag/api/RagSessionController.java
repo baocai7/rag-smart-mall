@@ -5,6 +5,8 @@ import com.example.smartmall.rag.application.RagConversationService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,12 +33,12 @@ public class RagSessionController {
     }
 
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<RagSessionResponse>> create(
-            @Valid @RequestBody(required = false) CreateRagSessionRequest request) {
+            @Valid @RequestBody(required = false) CreateRagSessionRequest request,
+            HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         CreateRagSessionRequest safeRequest = request == null
                 ? new CreateRagSessionRequest(null, null) : request;
-        var session = conversationService.createSession(ownerResolver.requireAuthenticatedOwner(),
+        var session = conversationService.createSession(ownerResolver.resolve(httpRequest, httpResponse),
                 safeRequest.productId(), safeRequest.title());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(RagSessionResponse.from(session)));
     }

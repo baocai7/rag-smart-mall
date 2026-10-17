@@ -21,7 +21,7 @@
 | Day32 商品文档 | 应用层稳定 DTO、属性/分类祖先/有效 SKU 装配及批次/维度门禁通过 | 接入真实 Embedding，不能把合成测试向量作为商品数据 |
 | Day33 商品同步 | 版本化 upsert、重放、下架隔离、商品 Outbox 领取/租约 token/回收/有界重试、任务登记、成功确认和单调 `search_version` 回写、真实 worker 隔离测试通过 | 百炼真实额度和正式向量维度仍未关闭；商品全量重建与公开搜索 API 后续完成 |
 | Day34–35 搜索 | BM25/kNN 端口、并行编排/RRF 接线、共同过滤、前 100 候选浅分页、最低价排序、Embedding 故障降级与有界执行、公开 GET 搜索 API、Redis 按地址原子限流、脱敏 `mall_search_log` 遥测持久化已通过隔离测试；BM25 默认且语义调用默认关闭；商品默认索引分词为 `ik_max_word`、查询为 `ik_smart` | B05 后台搜索分析、每日模型调用数/费用预算、正式索引数据及 alias 发布、数据保留清理、C 端真实联调仍未完成；公开 API 不发布索引，混合价格排序仅针对融合候选，不计 Day34–35 整体完成 |
-| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF、证据门禁、provider-neutral Prompt 分区、有界流执行取消边界，以及 BE-RAG-008 引用/trace/hit 事务化持久化边界已完成并通过隔离/MySQL 测试；BE-RAG-009 登录会话历史、登录用户反馈和消息/引用回看边界已补齐并通过 MySQL 契约测试 | 百炼额度仍阻断真实 query embedding 和 provider 验收；ACTIVE Prompt 版本读取、完整知识发布/停用一致性、Chat/SSE/API 与 C 端联调仍待完成；本轮持久化只接 V1 表，不代表真实 Chat/RAG 已验收；游客历史/反馈、删除后匿名指标仍待后续 |
+| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF、证据门禁、provider-neutral Prompt 分区、有界流执行取消边界，以及 BE-RAG-008 引用/trace/hit 事务化持久化边界已完成并通过隔离/MySQL 测试；BE-RAG-009 登录会话历史、登录用户反馈、消息/引用回看和游客会话创建 owner 边界已补齐并通过测试 | 百炼额度仍阻断真实 query embedding 和 provider 验收；ACTIVE Prompt 版本读取、完整知识发布/停用一致性、Chat/SSE/API 与 C 端联调仍待完成；本轮持久化只接 V1 表，不代表真实 Chat/RAG 已验收；游客历史/删除/反馈、删除后匿名指标仍待后续 |
 | BE-RAG-010 并发门禁 | Redis Lua 原子地同时占用 owner 与模型配额；用户/游客限额、全局模型限额、可幂等释放租约、过期回收、Redis 故障 fail-closed 已有实现与 Redis 容器测试；全局 429 已带 `Retry-After`/`no-store`；新增有界生成 worker 接线，`finally` 释放 permit，队列拒绝同步释放 | 当前仍没有真实 Chat/SSE HTTP 主编排调用此门禁；需继续验证取消/超时、Redis 故障、无证据与上游故障终态。FAQ 安全缓存、每日模型调用/费用预算另待实现 |
 
 证据见 `今日完成报告-2026-10-12-后端-Day44A-商品索引mapping与alias.md` 和
@@ -514,7 +514,7 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 |---|---|---|
 | Day 46 | **已完成 provider-neutral Chat provider 适配边界**：OpenAI-compatible completion/SSE 增量端口、模型配置、HTTPS/回环地址门禁、有限重试、配额/上游错误归一化和敏感响应不落日志；尚未接入 Spring `SseEmitter`/HTTP。 | 未配置模型明确依赖不可用；17 项本地契约测试和 `smart-mall-app` 全量测试通过；真实 Chat provider smoke、SSE HTTP 接线和 C 端联调仍待后续切片。 |
 | Day 47 | 实现 Prompt 版本、证据分区、XSS/Prompt 注入与不可信工具结果防护。 | ACTIVE Prompt 门禁；恶意文档/用户输入/HTML 输出安全测试通过。 |
-| Day 48 | **已完成会话持久化边界**：消息序号、消息状态和 owner/guest 隔离；默认 30 天过期。HTTP 会话、游客→登录归属和 SSE 仍待实现。 | MySQL owner 隔离、`FOR UPDATE` 并发序号测试通过；C11 新建/继续会话尚未开放。 |
+| Day 48 | **已完成会话持久化与创建入口边界**：消息序号、消息状态和 owner/guest 隔离；默认 30 天过期；登录 JWT 和随机 HttpOnly 游客 owner cookie 均可创建会话。游客→登录归属、历史/删除、消息 HTTP/SSE 仍待实现。 | MySQL owner 隔离、`FOR UPDATE` 并发序号测试和游客 cookie 轮换/优先级测试通过；C11 新建会话入口已开放，继续会话与 SSE 尚未开放。 |
 | Day 49 | **已完成 provider-independent SSE 契约与 Spring MVC `SseEmitter` 发送桥边界**：事件校验、顺序发送、终态关闭、断开/超时状态和发送失败归一化；真实 fetch POST SSE Controller、重连重放和 Chat/检索编排仍待实现。 | 4 项发送桥测试和 `smart-mall-app` 全量测试通过；不宣称 C 端真实 SSE 已联调。 |
 | Day 50 | 实现取消、心跳、重放与降级；联调 C04 抽屉/C11 Vue；同步完成论文 RAG 实现章节素材。 | 重连不重复 token；AI 页面不再默认 Mock；流程图、接口与 trace 样例归档。 |
 

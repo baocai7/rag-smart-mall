@@ -231,7 +231,7 @@ backend/
 
 | 任务 ID | 具体内容 | 技术要点 | 页面/API | 优先级 | 依赖 | 周次 |
 |---|---|---|---|---|---|---:|
-| BE-RAG-001 | 会话与消息持久化 | **已完成持久化边界和登录会话创建 HTTP 入口**：登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 30 天默认过期；`POST /api/v1/assistant/sessions` 仅允许 JWT 用户并返回 `sessionNo`。消息 HTTP/SSE、游客 owner、历史列表/删除和归属迁移仍未开放。 | C11/C15 | P0/P1 | auth/database | 7-8 |
+| BE-RAG-001 | 会话与消息持久化 | **已完成持久化边界和会话创建 HTTP 入口**：登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 30 天默认过期；`POST /api/v1/assistant/sessions` 支持 JWT 用户或 HttpOnly 游客 owner cookie，游客只保存 SHA-256 hash。消息 HTTP/SSE、游客历史/删除和归属迁移仍未开放。 | C11/C15 | P0/P1 | auth/database | 7-8 |
 | BE-RAG-002 | 意图与风险路由 | **已完成 provider-independent 规则路由边界**：KNOWLEDGE/SEARCH/REALTIME_PRODUCT/ORDER/DELIVERY/MIXED/HUMAN、风险级别、商品 ID 提取、认证门禁和高风险写操作拒绝；模型意图/槽位提取、工具授权和 HTTP 仍未开放。 | C04/C11/C12 | P0 | catalog/auth | 8 |
 | BE-RAG-003 | 混合知识检索 | **已完成服务层只读检索边界**：MySQL 先筛启用来源、ACTIVE 版本与完整 INDEXED 分块；ES `knowledge_active` alias 执行 BM25+kNN 并行、source/product 过滤，各取 top10 并记录耗时；商品上下文包含通用知识。命中持久化边界已由 BE-RAG-008 补齐；HTTP/SSE 和真实 Embedding 验收仍未完成。 | API-RAG-001 | P0 | search/knowledge ES | 8 |
 | BE-RAG-004 | RRF 与证据门禁 | **已完成知识检索接线边界**：BE-RAG-003 的 BM25/kNN 分块按 chunkId 做 RRF；top5 后执行阈值 0.72、最多 5 个分片/500 字符引用、BM25 不冒充 cosine、跨通道投影冲突拒绝；BE-RAG-008 已落库命中和 citation。Chat/SSE、真实 Chat provider 和 HTTP 接线仍未完成。 | C11/C12 | P0 | BE-RAG-003 | 8-9 |
@@ -239,7 +239,7 @@ backend/
 | BE-RAG-006 | SSE 契约与发送器 | **已完成 provider-independent 契约和 Spring MVC `SseEmitter` 发送桥边界**：accepted/status/retrieval/token/citation/tool_call/tool_result/done/error；ULID eventId/traceId、严格递增序号、阶段顺序、工具调用配对、单终态和敏感字段拒绝；新增有序发送、终态关闭、断开/超时标记和传输失败归一化。公开 HTTP 编排、重连重放和 Chat/检索接线仍未完成。 | C11/C12 | P0/P1 | 前端契约评审 | 6、11 |
 | BE-RAG-007 | 流式生成与取消 | **已完成 provider-neutral 执行取消边界**：独立有界线程池、任务超时、CancellationToken 和线程中断传播已通过测试；`SseEmitter`/HTTP、心跳背压和 `CANCELLED` 持久化仍未接入。 | API-RAG-001 | P0 | BE-RAG-005/006 | 9 |
 | BE-RAG-008 | 引用、trace 与命中 | **已完成独立持久化边界**：复用 V1 `ai_trace`/`ai_retrieval_hit`/`ai_message_citation`；原始 query 只落 SHA-256，候选正文仅在内存校验；citation 必须来自本次 selected 候选并保存 quote/source/page/version；trace 记录检索/首 token/生成耗时；事务失败整体回滚。HTTP/SSE/Chat 接线仍未开放。 | C11/B18/B25 | P0 | BE-RAG-003/007 | 9 |
-| BE-RAG-009 | 反馈与会话历史 | **部分完成**：登录用户会话列表/软删除、登录用户反馈和消息/引用回看已接入 owner 校验与 `sessionNo/messageNo`；反馈仅允许本人 `ASSISTANT + COMPLETED` 消息，评分为 ±1，原因白名单，重复提交按消息唯一键更新；回看使用游标式 limit+1、一次关联 citation，游客历史/反馈、删除后匿名指标保留仍未开放。 | C15 / API-RAG-002~004 | P1 | BE-RAG-001/008 | 10-11 |
+| BE-RAG-009 | 反馈与会话历史 | **部分完成**：登录用户会话列表/软删除、登录用户反馈和消息/引用回看已接入 owner 校验与 `sessionNo/messageNo`；反馈仅允许本人 `ASSISTANT + COMPLETED` 消息，评分为 ±1，原因白名单，重复提交按消息唯一键更新；回看使用游标式 limit+1、一次关联 citation；游客会话创建已使用随机 HttpOnly owner cookie，但游客历史/删除/反馈、删除后匿名指标保留仍未开放。 | C15 / API-RAG-002~004 | P1 | BE-RAG-001/008 | 10-11 |
 | BE-RAG-010 | 限流、缓存与降级 | **部分完成**：已有全局 429/`Retry-After` 映射；Redis 原子游客/用户+模型并发租约已接入有界生成 worker，正常完成、异常、取消和队列拒绝均在 worker/提交失败路径释放 permit；尚未接入 HTTP/Chat/SSE 主编排。FAQ 安全缓存和 RAG API 的 ES/模型故障、无证据终态仍待端到端接线与验证。 | C11/C12 | P0 | Redis/observability | 9-10 |
 
 ### 3.10 BE-MCP：实时只读工具层

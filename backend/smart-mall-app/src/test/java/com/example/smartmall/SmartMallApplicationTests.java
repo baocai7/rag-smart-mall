@@ -215,6 +215,7 @@ class SmartMallApplicationTests {
                 LocalDateTime.of(2026, 10, 17, 12, 0),
                 LocalDateTime.of(2026, 10, 17, 12, 0));
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationOwnerResolver.resolve(any(), any())).thenReturn(owner);
         when(ragConversationService.createSession(any(ConversationOwner.class), any(), any()))
                 .thenReturn(session);
         when(ragConversationService.listSessions(any(ConversationOwner.class), org.mockito.ArgumentMatchers.eq(20)))
@@ -243,7 +244,8 @@ class SmartMallApplicationTests {
         mockMvc.perform(post("/api/v1/assistant/sessions")
                         .contentType(APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.sessionId").value("01K80000000000000000000031"));
     }
 
     @Test
