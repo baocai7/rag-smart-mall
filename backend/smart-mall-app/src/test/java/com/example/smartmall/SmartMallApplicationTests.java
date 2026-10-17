@@ -216,6 +216,7 @@ class SmartMallApplicationTests {
                 LocalDateTime.of(2026, 10, 17, 12, 0));
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
         when(ragConversationOwnerResolver.resolve(any(), any())).thenReturn(owner);
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
         when(ragConversationService.createSession(any(ConversationOwner.class), any(), any()))
                 .thenReturn(session);
         when(ragConversationService.listSessions(any(ConversationOwner.class), org.mockito.ArgumentMatchers.eq(20)))
@@ -256,6 +257,7 @@ class SmartMallApplicationTests {
                 RagFeedbackReason.NOT_RELEVANT, "too broad",
                 LocalDateTime.of(2026, 10, 17, 12, 0));
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
         when(ragConversationService.saveFeedback("01K80000000000000000000032", owner, 1,
                 "NOT_RELEVANT", "too broad")).thenReturn(feedback);
 
@@ -278,13 +280,14 @@ class SmartMallApplicationTests {
     }
 
     @Test
-    void assistantMessageHistoryRequiresJwtAndReturnsCitations() throws Exception {
+    void assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations() throws Exception {
         ConversationOwner owner = new ConversationOwner(7001L, null);
         RagMessageView message = new RagMessageView("01K80000000000000000000033", 0,
                 ChatSenderType.ASSISTANT, "answer", ChatMessageStatus.COMPLETED,
                 LocalDateTime.of(2026, 10, 17, 12, 0), List.of(new RagMessageCitation(7401L, 1,
                         "Returns policy", 2, 3, "Seven days", null)));
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
         when(ragConversationService.listMessages("01K80000000000000000000031", owner, 50))
                 .thenReturn(List.of(message));
 
@@ -297,7 +300,7 @@ class SmartMallApplicationTests {
                 .andExpect(jsonPath("$.data.hasMore").value(false));
 
         mockMvc.perform(get("/api/v1/assistant/sessions/01K80000000000000000000031/messages"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk());
     }
 
     @Test

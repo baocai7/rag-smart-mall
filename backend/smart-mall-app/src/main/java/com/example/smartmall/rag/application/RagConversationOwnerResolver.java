@@ -42,8 +42,7 @@ public class RagConversationOwnerResolver {
     }
 
     public ConversationOwner resolve(HttpServletRequest request, HttpServletResponse response) {
-        Optional<ConversationOwner> authenticated = principalProvider.current()
-                .map(principal -> new ConversationOwner(principal.userId(), null));
+        Optional<ConversationOwner> authenticated = authenticatedOwner();
         if (authenticated.isPresent()) {
             return authenticated.get();
         }
@@ -55,6 +54,22 @@ public class RagConversationOwnerResolver {
             response.addHeader(HttpHeaders.SET_COOKIE, guestCookie(token).toString());
         }
         return new ConversationOwner(null, sha256(token));
+    }
+
+    /** Resolves an existing owner proof without minting a new guest cookie. */
+    public ConversationOwner resolveExisting(HttpServletRequest request) {
+        Optional<ConversationOwner> authenticated = authenticatedOwner();
+        if (authenticated.isPresent()) {
+            return authenticated.get();
+        }
+        String token = cookieValue(request).orElseThrow(() ->
+                new ApiException(ErrorCode.UNAUTHORIZED, "A valid conversation owner is required."));
+        return new ConversationOwner(null, sha256(token));
+    }
+
+    private Optional<ConversationOwner> authenticatedOwner() {
+        return principalProvider.current()
+                .map(principal -> new ConversationOwner(principal.userId(), null));
     }
 
     private Optional<String> cookieValue(HttpServletRequest request) {

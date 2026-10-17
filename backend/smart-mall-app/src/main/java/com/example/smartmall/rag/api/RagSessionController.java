@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,27 +43,27 @@ public class RagSessionController {
     }
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<RagSessionPageResponse>> list(
-            @RequestParam(defaultValue = "20") int limit) {
-        var sessions = conversationService.listSessions(ownerResolver.requireAuthenticatedOwner(), limit);
+            @RequestParam(defaultValue = "20") int limit,
+            HttpServletRequest httpRequest) {
+        var sessions = conversationService.listSessions(ownerResolver.resolveExisting(httpRequest), limit);
         return ResponseEntity.ok(ApiResponse.ok(RagSessionPageResponse.from(sessions, limit)));
     }
 
     @GetMapping("/{sessionId}/messages")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<RagMessagePageResponse>> messages(
             @PathVariable String sessionId,
-            @RequestParam(defaultValue = "50") int limit) {
+            @RequestParam(defaultValue = "50") int limit,
+            HttpServletRequest httpRequest) {
         var messages = conversationService.listMessages(sessionId,
-                ownerResolver.requireAuthenticatedOwner(), limit);
+                ownerResolver.resolveExisting(httpRequest), limit);
         return ResponseEntity.ok(ApiResponse.ok(RagMessagePageResponse.from(messages, limit)));
     }
 
     @DeleteMapping("/{sessionId}")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String sessionId) {
-        conversationService.deleteSession(sessionId, ownerResolver.requireAuthenticatedOwner());
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String sessionId,
+            HttpServletRequest httpRequest) {
+        conversationService.deleteSession(sessionId, ownerResolver.resolveExisting(httpRequest));
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 }

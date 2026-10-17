@@ -104,4 +104,29 @@ class RagConversationOwnerResolverTests {
         assertThat(owner.userId()).isEqualTo(42L);
         assertThat(owner.isGuest()).isFalse();
     }
+
+    @Test
+    void existingOwnerResolutionRejectsMissingGuestCookieWithoutMintingOne() {
+        when(principalProvider.current()).thenReturn(Optional.empty());
+        var resolver = new RagConversationOwnerResolver(principalProvider, tokenProperties(), new SecureRandom());
+
+        assertThatThrownBy(() -> resolver.resolveExisting(new MockHttpServletRequest()))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.UNAUTHORIZED);
+    }
+
+    @Test
+    void existingOwnerResolutionReusesValidGuestCookie() {
+        when(principalProvider.current()).thenReturn(Optional.empty());
+        var resolver = new RagConversationOwnerResolver(principalProvider, tokenProperties(), new SecureRandom());
+        var firstResponse = new MockHttpServletResponse();
+        ConversationOwner created = resolver.resolve(new MockHttpServletRequest(), firstResponse);
+        String setCookie = firstResponse.getHeader("Set-Cookie");
+        String token = setCookie.substring("rag_guest_key=".length(), setCookie.indexOf(';'));
+        var request = new MockHttpServletRequest();
+        request.setCookies(new Cookie("rag_guest_key", token));
+
+        assertThat(resolver.resolveExisting(request)).isEqualTo(created);
+    }
 }
