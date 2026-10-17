@@ -512,7 +512,7 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 
 | 工作日 | 当日任务 | 当日交付与验收 |
 |---|---|---|
-| Day 46 | 接入 Spring AI ChatClient 和外部 Chat API 适配配置。 | 未配置模型返回 503；代码不写死供应商和密钥。 |
+| Day 46 | **已完成 provider-neutral Chat provider 适配边界**：OpenAI-compatible completion/SSE 增量端口、模型配置、HTTPS/回环地址门禁、有限重试、配额/上游错误归一化和敏感响应不落日志；尚未接入 Spring `SseEmitter`/HTTP。 | 未配置模型明确依赖不可用；17 项本地契约测试和 `smart-mall-app` 全量测试通过；真实 Chat provider smoke、SSE HTTP 接线和 C 端联调仍待后续切片。 |
 | Day 47 | 实现 Prompt 版本、证据分区、XSS/Prompt 注入与不可信工具结果防护。 | ACTIVE Prompt 门禁；恶意文档/用户输入/HTML 输出安全测试通过。 |
 | Day 48 | **已完成会话持久化边界**：消息序号、消息状态和 owner/guest 隔离；默认 30 天过期。HTTP 会话、游客→登录归属和 SSE 仍待实现。 | MySQL owner 隔离、`FOR UPDATE` 并发序号测试通过；C11 新建/继续会话尚未开放。 |
 | Day 49 | **已完成 provider-independent SSE 契约状态边界**：accepted/status/retrieval/token/citation/tool_call/tool_result/done/error；真实 fetch POST SSE 发送器仍待实现。 | ULID eventId/traceId、严格递增序号、阶段顺序、工具调用配对、单终态和敏感字段拒绝测试通过。 |
