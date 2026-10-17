@@ -11,6 +11,9 @@ public interface RagConversationRepository {
     Optional<ChatSession> findOwnedActiveSessionForUpdate(long sessionId, ConversationOwner owner,
             LocalDateTime now);
 
+    Optional<ChatSession> findOwnedActiveSessionForUpdate(String sessionNo, ConversationOwner owner,
+            LocalDateTime now);
+
     ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
             ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
             ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,

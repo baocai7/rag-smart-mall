@@ -85,7 +85,11 @@ class RagConversationRepositoryIT {
     void readsOnlyMatchingOwnerAndRejectsExpiredSession() {
         ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
         assertThat(repository.findOwnedActiveSessionForUpdate(SESSION_ID, owner, NOW)).isPresent();
+        assertThat(repository.findOwnedActiveSessionForUpdate(SESSION_NO, owner, NOW)).isPresent();
+        assertThat(repository.findOwnedActiveSessionForUpdate("01K80000000000000000000099", owner, NOW)).isEmpty();
         assertThat(repository.findOwnedActiveSessionForUpdate(SESSION_ID,
+                new ConversationOwner(null, digest("wrong-owner")), NOW)).isEmpty();
+        assertThat(repository.findOwnedActiveSessionForUpdate(SESSION_NO,
                 new ConversationOwner(null, digest("wrong-owner")), NOW)).isEmpty();
         assertThat(repository.findOwnedActiveSessionForUpdate(SESSION_ID, owner, NOW.plusDays(31))).isEmpty();
     }

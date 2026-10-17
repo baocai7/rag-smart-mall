@@ -58,6 +58,28 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
     }
 
     @Override
+    public Optional<ChatSession> findOwnedActiveSessionForUpdate(String sessionNo, ConversationOwner owner,
+            LocalDateTime now) {
+        String sql = """
+                SELECT id, session_no, user_id, product_id, title, status, last_message_at,
+                       expires_at, version, created_at, updated_at
+                  FROM ai_chat_session
+                 WHERE session_no = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+                   AND (expires_at IS NULL OR expires_at > ?)
+                """;
+        if (owner.userId() != null) {
+            sql += " AND user_id = ? AND guest_key_hash IS NULL FOR UPDATE";
+            return jdbc.query(sql, resultSet -> resultSet.next()
+                    ? Optional.of(mapSession(resultSet)) : Optional.empty(), sessionNo,
+                    Timestamp.valueOf(now), owner.userId());
+        }
+        sql += " AND user_id IS NULL AND guest_key_hash = ? FOR UPDATE";
+        return jdbc.query(sql, resultSet -> resultSet.next()
+                ? Optional.of(mapSession(resultSet)) : Optional.empty(), sessionNo,
+                Timestamp.valueOf(now), owner.guestKeyHashCopy());
+    }
+
+    @Override
     public ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
             ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
             ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,

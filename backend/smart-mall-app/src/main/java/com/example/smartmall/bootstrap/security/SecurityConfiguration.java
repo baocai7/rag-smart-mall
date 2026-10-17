@@ -205,6 +205,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers("/api/v1/users/me", "/api/v1/users/me/")
                         .authenticated()
+                        .requestMatchers("/api/v1/assistant/**")
+                        .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
                         .authenticated()
                         .anyRequest()

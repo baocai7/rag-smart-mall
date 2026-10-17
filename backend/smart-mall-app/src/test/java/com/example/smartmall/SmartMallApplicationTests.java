@@ -6,7 +6,10 @@ import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD
 import static org.springframework.http.HttpHeaders.ORIGIN;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +40,10 @@ import com.example.smartmall.file.domain.FileObjectWriteRepository;
 import com.example.smartmall.file.domain.ObjectUrlSigner;
 import com.example.smartmall.test.JwtTestKeys;
 import com.example.smartmall.trade.domain.CartRepository;
+import com.example.smartmall.rag.application.RagConversationOwnerResolver;
+import com.example.smartmall.rag.application.RagConversationService;
+import com.example.smartmall.rag.domain.ChatSession;
+import com.example.smartmall.rag.domain.ConversationOwner;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -53,8 +60,8 @@ import com.example.smartmall.search.application.PublicProductSearchResult;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import java.util.List;
+import java.time.LocalDateTime;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @SpringBootTest
@@ -149,6 +156,12 @@ class SmartMallApplicationTests {
     @MockitoBean
     private PublicProductSearchService publicProductSearchService;
 
+    @MockitoBean
+    private RagConversationService ragConversationService;
+
+    @MockitoBean
+    private RagConversationOwnerResolver ragConversationOwnerResolver;
+
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {
         registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
@@ -178,6 +191,40 @@ class SmartMallApplicationTests {
         assertThat(features.exchangeEnabled()).isFalse();
         assertThat(features.mcpEnabled()).isFalse();
         assertThat(features.p2Enabled()).isFalse();
+    }
+
+    @Test
+    void assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo() throws Exception {
+        ConversationOwner owner = new ConversationOwner(7001L, null);
+        ChatSession session = new ChatSession(
+                7101L,
+                "01K80000000000000000000031",
+                7001L,
+                42L,
+                "Headphones",
+                "ACTIVE",
+                LocalDateTime.of(2026, 10, 17, 12, 0),
+                LocalDateTime.of(2026, 11, 16, 12, 0),
+                0,
+                LocalDateTime.of(2026, 10, 17, 12, 0),
+                LocalDateTime.of(2026, 10, 17, 12, 0));
+        when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationService.createSession(any(ConversationOwner.class), any(), any()))
+                .thenReturn(session);
+
+        mockMvc.perform(post("/api/v1/assistant/sessions")
+                        .with(jwt().jwt(token -> token.subject("7001")))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"productId\":\"42\",\"title\":\"Headphones\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.sessionId").value("01K80000000000000000000031"))
+                .andExpect(jsonPath("$.data.productId").value("42"))
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+
+        mockMvc.perform(post("/api/v1/assistant/sessions")
+                        .contentType(APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

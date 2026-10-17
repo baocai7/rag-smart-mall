@@ -28,6 +28,8 @@ public class RagConversationService {
     private static final Duration SESSION_TTL = Duration.ofDays(30);
     private static final int MAX_CONTENT_LENGTH = 100_000;
     private static final int MAX_METADATA_LENGTH = 16_000;
+    private static final java.util.regex.Pattern SESSION_NO =
+            java.util.regex.Pattern.compile("[0-9A-HJKMNP-TV-Z]{26}");
 
     private final RagConversationRepository repository;
     private final TraceIdGenerator idGenerator;
@@ -57,7 +59,7 @@ public class RagConversationService {
             ChatSenderType senderType, String content, ChatMessageStatus status, String traceId,
             int tokenCount, String metadataJson) {
         requireOwner(owner);
-        long parsedSessionId = parseId(sessionId, "sessionId");
+        String parsedSessionNo = parseSessionNo(sessionId);
         if (senderType == null) {
             throw validation("senderType is required.");
         }
@@ -74,7 +76,7 @@ public class RagConversationService {
         }
         ChatMessageStatus normalizedStatus = status == null ? ChatMessageStatus.COMPLETED : status;
         LocalDateTime now = utcNow();
-        ChatSession session = repository.findOwnedActiveSessionForUpdate(parsedSessionId, owner, now)
+        ChatSession session = repository.findOwnedActiveSessionForUpdate(parsedSessionNo, owner, now)
                 .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
                         "Conversation session was not found."));
         return repository.appendMessage(IdWorker.getId(), idGenerator.next(), session, senderType,
@@ -105,6 +107,14 @@ public class RagConversationService {
         } catch (NumberFormatException exception) {
             throw validation(field + " must be a positive integer within the supported ID range.");
         }
+    }
+
+    private String parseSessionNo(String value) {
+        String sessionNo = value == null ? "" : value.strip().toUpperCase(java.util.Locale.ROOT);
+        if (!SESSION_NO.matcher(sessionNo).matches()) {
+            throw validation("sessionId must be a valid session identifier.");
+        }
+        return sessionNo;
     }
 
     private String normalizeTitle(String value) {

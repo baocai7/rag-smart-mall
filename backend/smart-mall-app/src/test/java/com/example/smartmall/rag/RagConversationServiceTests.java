@@ -88,14 +88,16 @@ class RagConversationServiceTests {
         when(repository.createSession(any(Long.class), any(), any(), eq(1L), any(), any(), any()))
                 .thenReturn(session(42L, owner));
         service.createSession(owner, "1", "valid");
-        assertValidation(() -> service.appendMessage("42", owner, ChatSenderType.USER, " ", null,
+        assertValidation(() -> service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, " ", null,
                 TRACE_ID, 0, null));
-        assertValidation(() -> service.appendMessage("42", owner, ChatSenderType.USER, "hello", null,
+        assertValidation(() -> service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, "hello", null,
                 "bad-trace", 0, null));
-        assertValidation(() -> service.appendMessage("42", owner, ChatSenderType.USER, "hello", null,
+        assertValidation(() -> service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, "hello", null,
                 TRACE_ID, -1, null));
-        assertValidation(() -> service.appendMessage("42", owner, ChatSenderType.USER, "hello", null,
+        assertValidation(() -> service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, "hello", null,
                 TRACE_ID, 0, "[]"));
+        assertValidation(() -> service.appendMessage("42", owner, ChatSenderType.USER, "hello", null,
+                TRACE_ID, 0, null));
     }
 
     @Test
@@ -105,12 +107,12 @@ class RagConversationServiceTests {
         ChatMessage expected = new ChatMessage(11L, MESSAGE_NO, 43L, 0, ChatSenderType.USER, 7L,
                 "hello", ChatMessageStatus.COMPLETED, TRACE_ID, 3, "{\"source\":\"test\"}", NOW);
         when(idGenerator.next()).thenReturn(MESSAGE_NO);
-        when(repository.findOwnedActiveSessionForUpdate(43L, owner, NOW)).thenReturn(Optional.of(session));
+        when(repository.findOwnedActiveSessionForUpdate(SESSION_NO, owner, NOW)).thenReturn(Optional.of(session));
         when(repository.appendMessage(any(Long.class), eq(MESSAGE_NO), eq(session), eq(ChatSenderType.USER),
                 eq(7L), eq("hello"), any(byte[].class), eq(ChatMessageStatus.COMPLETED), eq(TRACE_ID), eq(3),
                 eq("{\"source\":\"test\"}"), eq(NOW))).thenReturn(expected);
 
-        ChatMessage result = service.appendMessage("43", owner, ChatSenderType.USER, " hello ", null,
+        ChatMessage result = service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, " hello ", null,
                 TRACE_ID, 3, "{\"source\":\"test\"}");
 
         assertThat(result).isSameAs(expected);
@@ -124,13 +126,13 @@ class RagConversationServiceTests {
         ConversationOwner owner = guestOwner();
         ChatSession session = session(44L, owner);
         when(idGenerator.next()).thenReturn(MESSAGE_NO);
-        when(repository.findOwnedActiveSessionForUpdate(44L, owner, NOW)).thenReturn(Optional.of(session));
+        when(repository.findOwnedActiveSessionForUpdate(SESSION_NO, owner, NOW)).thenReturn(Optional.of(session));
         when(repository.appendMessage(any(Long.class), eq(MESSAGE_NO), eq(session), eq(ChatSenderType.USER),
                 eq(null), eq("hello"), any(byte[].class), eq(ChatMessageStatus.COMPLETED), eq(null), eq(0),
                 eq(null), eq(NOW))).thenReturn(new ChatMessage(12L, MESSAGE_NO, 44L, 0, ChatSenderType.USER,
                         null, "hello", ChatMessageStatus.COMPLETED, null, 0, null, NOW));
 
-        ChatMessage result = service.appendMessage("44", owner, ChatSenderType.USER, "hello", null, null, 0, null);
+        ChatMessage result = service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, "hello", null, null, 0, null);
 
         assertThat(result.senderUserId()).isNull();
         verify(repository).appendMessage(any(Long.class), eq(MESSAGE_NO), eq(session), eq(ChatSenderType.USER),
@@ -141,9 +143,9 @@ class RagConversationServiceTests {
     @Test
     void hidesMissingOrWrongOwnerSessionAsNotFound() {
         ConversationOwner owner = guestOwner();
-        when(repository.findOwnedActiveSessionForUpdate(45L, owner, NOW)).thenReturn(Optional.empty());
+        when(repository.findOwnedActiveSessionForUpdate(SESSION_NO, owner, NOW)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.appendMessage("45", owner, ChatSenderType.USER, "hello", null, null, 0, null))
+        assertThatThrownBy(() -> service.appendMessage(SESSION_NO, owner, ChatSenderType.USER, "hello", null, null, 0, null))
                 .isInstanceOf(ApiException.class)
                 .extracting(error -> ((ApiException) error).errorCode())
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
