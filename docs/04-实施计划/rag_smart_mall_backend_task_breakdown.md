@@ -240,7 +240,7 @@ backend/
 | BE-RAG-007 | 流式生成与取消 | **已完成 provider-neutral 执行取消边界**：独立有界线程池、任务超时、CancellationToken 和线程中断传播已通过测试；`SseEmitter`/HTTP、心跳背压和 `CANCELLED` 持久化仍未接入。 | API-RAG-001 | P0 | BE-RAG-005/006 | 9 |
 | BE-RAG-008 | 引用、trace 与命中 | **已完成独立持久化边界**：复用 V1 `ai_trace`/`ai_retrieval_hit`/`ai_message_citation`；原始 query 只落 SHA-256，候选正文仅在内存校验；citation 必须来自本次 selected 候选并保存 quote/source/page/version；trace 记录检索/首 token/生成耗时；事务失败整体回滚。HTTP/SSE/Chat 接线仍未开放。 | C11/B18/B25 | P0 | BE-RAG-003/007 | 9 |
 | BE-RAG-009 | 反馈与会话历史 | feedback owner 校验、±1、原因、会话列表/删除、引用回看；删除前台可见而保留匿名指标。 | C15 / API-RAG-002~004 | P1 | BE-RAG-001/008 | 10-11 |
-| BE-RAG-010 | 限流、缓存与降级 | **部分完成**：已有全局 429/`Retry-After` 映射；新增 Redis 原子游客/用户+模型并发租约边界，未接入 HTTP/Chat/SSE。FAQ 安全缓存和 RAG API 的 ES/模型故障、无证据终态仍待端到端接线与验证。 | C11/C12 | P0 | Redis/observability | 9-10 |
+| BE-RAG-010 | 限流、缓存与降级 | **部分完成**：已有全局 429/`Retry-After` 映射；Redis 原子游客/用户+模型并发租约已接入有界生成 worker，正常完成、异常、取消和队列拒绝均在 worker/提交失败路径释放 permit；尚未接入 HTTP/Chat/SSE 主编排。FAQ 安全缓存和 RAG API 的 ES/模型故障、无证据终态仍待端到端接线与验证。 | C11/C12 | P0 | Redis/observability | 9-10 |
 
 ### 3.10 BE-MCP：实时只读工具层
 
