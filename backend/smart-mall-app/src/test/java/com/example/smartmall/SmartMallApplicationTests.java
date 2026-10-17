@@ -44,6 +44,8 @@ import com.example.smartmall.rag.application.RagConversationOwnerResolver;
 import com.example.smartmall.rag.application.RagConversationService;
 import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
+import com.example.smartmall.rag.domain.RagFeedbackReason;
+import com.example.smartmall.rag.domain.RagMessageFeedback;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -237,6 +239,35 @@ class SmartMallApplicationTests {
         mockMvc.perform(post("/api/v1/assistant/sessions")
                         .contentType(APPLICATION_JSON)
                         .content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void assistantFeedbackRequiresJwtAndReturnsUpdatedFeedback() throws Exception {
+        ConversationOwner owner = new ConversationOwner(7001L, null);
+        RagMessageFeedback feedback = new RagMessageFeedback(7201L,
+                "01K80000000000000000000032", 7301L, 7001L, 1,
+                RagFeedbackReason.NOT_RELEVANT, "too broad",
+                LocalDateTime.of(2026, 10, 17, 12, 0));
+        when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationService.saveFeedback("01K80000000000000000000032", owner, 1,
+                "NOT_RELEVANT", "too broad")).thenReturn(feedback);
+
+        mockMvc.perform(post("/api/v1/assistant/feedback")
+                        .with(jwt().jwt(token -> token.subject("7001")))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"messageId\":\"01K80000000000000000000032\","
+                                + "\"rating\":1,\"reason\":\"NOT_RELEVANT\","
+                                + "\"comment\":\"too broad\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.feedbackId").value("7201"))
+                .andExpect(jsonPath("$.data.messageId").value("01K80000000000000000000032"))
+                .andExpect(jsonPath("$.data.rating").value(1))
+                .andExpect(jsonPath("$.data.reason").value("NOT_RELEVANT"));
+
+        mockMvc.perform(post("/api/v1/assistant/feedback")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"messageId\":\"01K80000000000000000000032\",\"rating\":1}"))
                 .andExpect(status().isUnauthorized());
     }
 

@@ -15,6 +15,8 @@ import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
+import com.example.smartmall.rag.domain.RagFeedbackReason;
+import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -191,6 +193,38 @@ class RagConversationServiceTests {
                 .isInstanceOf(ApiException.class)
                 .extracting(error -> ((ApiException) error).errorCode())
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+    }
+
+    @Test
+    void savesAuthenticatedFeedbackWithNormalizedValues() {
+        ConversationOwner owner = new ConversationOwner(7L, null);
+        RagMessageFeedback expected = new RagMessageFeedback(91L, MESSAGE_NO, 92L, 7L, 1,
+                RagFeedbackReason.NOT_RELEVANT, "too broad", NOW);
+        when(repository.saveOwnedFeedback(MESSAGE_NO, owner, 1, RagFeedbackReason.NOT_RELEVANT,
+                "too broad", NOW)).thenReturn(expected);
+
+        RagMessageFeedback result = service.saveFeedback("  " + MESSAGE_NO.toLowerCase() + "  ", owner,
+                1, " not_relevant ", "  too broad  ");
+
+        assertThat(result).isSameAs(expected);
+        verify(repository).saveOwnedFeedback(MESSAGE_NO, owner, 1, RagFeedbackReason.NOT_RELEVANT,
+                "too broad", NOW);
+    }
+
+    @Test
+    void rejectsGuestAndInvalidFeedbackBeforeRepository() {
+        ConversationOwner guest = guestOwner();
+        assertThatThrownBy(() -> service.saveFeedback(MESSAGE_NO, guest, 1, null, null))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.UNAUTHORIZED);
+        assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 0, null, null));
+        assertValidation(() -> service.saveFeedback("not-a-message", new ConversationOwner(7L, null), 1, null, null));
+        assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 1,
+                "not-supported", null));
+        assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 1,
+                null, "contains api_key material"));
+        verify(repository, never()).saveOwnedFeedback(any(), any(), any(Integer.class), any(), any(), any());
     }
 
     private ConversationOwner guestOwner() {

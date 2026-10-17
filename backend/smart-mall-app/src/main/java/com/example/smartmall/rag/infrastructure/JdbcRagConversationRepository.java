@@ -6,6 +6,9 @@ import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
+import com.example.smartmall.rag.domain.RagFeedbackReason;
+import com.example.smartmall.rag.domain.RagMessageFeedback;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -110,6 +113,51 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
                 : new Object[] { Timestamp.valueOf(now), Timestamp.valueOf(now), sessionNo, ownerValue };
         return jdbc.update(sql, args) == 1;
     }
+
+    @Override
+    public RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
+            RagFeedbackReason reason, String comment, LocalDateTime now) {
+        String ownerPredicate = owner.userId() != null
+                ? "s.user_id = ? AND s.guest_key_hash IS NULL"
+                : "s.user_id IS NULL AND s.guest_key_hash = ?";
+        String lookup = """
+                SELECT m.id, m.message_no, m.session_id
+                  FROM ai_chat_message m
+                  JOIN ai_chat_session s ON s.id = m.session_id
+                 WHERE m.message_no = ? AND m.sender_type = 'ASSISTANT' AND m.status = 'COMPLETED'
+                   AND s.status <> 'DELETED' AND s.deleted_at IS NULL AND
+                """ + ownerPredicate;
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
+        var target = jdbc.query(lookup, resultSet -> resultSet.next()
+                ? new MessageTarget(resultSet.getLong("id"), resultSet.getString("message_no")) : null,
+                messageNo, ownerValue);
+        if (target == null) {
+            throw new com.example.smartmall.shared.error.ApiException(
+                    com.example.smartmall.shared.error.ErrorCode.RESOURCE_NOT_FOUND,
+                    "Assistant message was not found.");
+        }
+        jdbc.update("""
+                INSERT INTO ai_message_feedback
+                    (id, message_id, user_id, guest_key_hash, rating, reason_code, comment, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE rating = VALUES(rating), reason_code = VALUES(reason_code),
+                    comment = VALUES(comment)
+                """, IdWorker.getId(), target.messageId(), owner.userId(), owner.guestKeyHashCopy(), rating,
+                reason == null ? null : reason.name(), comment, Timestamp.valueOf(now));
+        return jdbc.query("""
+                SELECT f.id, f.message_id, f.user_id, f.rating, f.reason_code, f.comment, f.created_at
+                  FROM ai_message_feedback f
+                 WHERE f.message_id = ? AND f.user_id = ?
+                """, resultSet -> resultSet.next() ? new RagMessageFeedback(
+                resultSet.getLong("id"), target.messageNo(), resultSet.getLong("message_id"),
+                resultSet.getLong("user_id"), resultSet.getInt("rating"),
+                resultSet.getString("reason_code") == null ? null
+                        : RagFeedbackReason.valueOf(resultSet.getString("reason_code")),
+                resultSet.getString("comment"), resultSet.getTimestamp("created_at").toLocalDateTime()) : null,
+                target.messageId(), owner.userId());
+    }
+
+    private record MessageTarget(long messageId, String messageNo) { }
 
     @Override
     public ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,

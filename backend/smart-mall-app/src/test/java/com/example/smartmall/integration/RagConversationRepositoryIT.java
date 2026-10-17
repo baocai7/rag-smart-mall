@@ -6,7 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.smartmall.rag.domain.ChatMessageStatus;
 import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ConversationOwner;
+import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.infrastructure.JdbcRagConversationRepository;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.DriverManager;
@@ -39,6 +42,13 @@ class RagConversationRepositoryIT {
     private static final String SESSION_NO = "01K80000000000000000000011";
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 14, 12, 0);
     private static final byte[] OWNER_HASH = digest("rag-owner-it");
+    private static final long FEEDBACK_USER_ID = 88050101L;
+    private static final long FEEDBACK_SESSION_ID = 88050102L;
+    private static final String FEEDBACK_SESSION_NO = "01K80000000000000000000041";
+    private static final long FEEDBACK_ASSISTANT_MESSAGE_ID = 88050103L;
+    private static final String FEEDBACK_ASSISTANT_MESSAGE_NO = "01K80000000000000000000042";
+    private static final long FEEDBACK_USER_MESSAGE_ID = 88050104L;
+    private static final String FEEDBACK_USER_MESSAGE_NO = "01K80000000000000000000043";
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(DockerImageName.parse("mysql:8.0.36"))
@@ -153,6 +163,79 @@ class RagConversationRepositoryIT {
             repository.appendMessage(SESSION_ID + 3, "01K80000000000000000000023", session, ChatSenderType.USER,
                     null, "bad", digest("bad"), ChatMessageStatus.COMPLETED, null, 0, "not-json", NOW);
         })).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    void persistsFeedbackOnlyForOwnedCompletedAssistantAndUpdatesDuplicate() {
+        resetFeedbackFixture();
+        try {
+            ConversationOwner owner = new ConversationOwner(FEEDBACK_USER_ID, null);
+
+            var first = repository.saveOwnedFeedback(FEEDBACK_ASSISTANT_MESSAGE_NO, owner, 1,
+                    RagFeedbackReason.NOT_RELEVANT, "too broad", NOW);
+            long feedbackId = first.id();
+            assertThat(first.messageNo()).isEqualTo(FEEDBACK_ASSISTANT_MESSAGE_NO);
+            assertThat(first.rating()).isEqualTo(1);
+            assertThat(first.reason()).isEqualTo(RagFeedbackReason.NOT_RELEVANT);
+
+            var updated = repository.saveOwnedFeedback(FEEDBACK_ASSISTANT_MESSAGE_NO, owner, -1,
+                    RagFeedbackReason.TOOL_ERROR, null, NOW.plusMinutes(1));
+            assertThat(updated.id()).isEqualTo(feedbackId);
+            assertThat(updated.rating()).isEqualTo(-1);
+            assertThat(updated.reason()).isEqualTo(RagFeedbackReason.TOOL_ERROR);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_message_feedback WHERE message_id = ?",
+                    Integer.class, FEEDBACK_ASSISTANT_MESSAGE_ID)).isEqualTo(1);
+
+            assertThatThrownBy(() -> repository.saveOwnedFeedback(FEEDBACK_USER_MESSAGE_NO, owner, 1,
+                    null, null, NOW))
+                    .isInstanceOf(ApiException.class)
+                    .extracting(error -> ((ApiException) error).errorCode())
+                    .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+            assertThatThrownBy(() -> repository.saveOwnedFeedback(FEEDBACK_ASSISTANT_MESSAGE_NO,
+                    new ConversationOwner(88050105L, null), 1, null, null, NOW))
+                    .isInstanceOf(ApiException.class)
+                    .extracting(error -> ((ApiException) error).errorCode())
+                    .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+        } finally {
+            cleanupFeedbackFixture();
+        }
+    }
+
+    private void resetFeedbackFixture() {
+        cleanupFeedbackFixture();
+        jdbc.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES (?, ?, 'test-password-hash', 'Feedback User', 'ACTIVE')
+                """, FEEDBACK_USER_ID, "rag-feedback-" + FEEDBACK_USER_ID);
+        jdbc.update("""
+                INSERT INTO ai_chat_session
+                    (id, session_no, user_id, guest_key_hash, title, status, last_message_at, expires_at, version,
+                     created_at, updated_at)
+                VALUES (?, ?, ?, NULL, 'Feedback session', 'ACTIVE', ?, ?, 0, ?, ?)
+                """, FEEDBACK_SESSION_ID, FEEDBACK_SESSION_NO, FEEDBACK_USER_ID, NOW, NOW.plusDays(30), NOW, NOW);
+        jdbc.update("""
+                INSERT INTO ai_chat_message
+                    (id, message_no, session_id, sequence_no, sender_type, sender_user_id, content, content_hash,
+                     status, token_count, created_at)
+                VALUES (?, ?, ?, 0, 'ASSISTANT', NULL, 'answer', ?, 'COMPLETED', 1, ?)
+                """, FEEDBACK_ASSISTANT_MESSAGE_ID, FEEDBACK_ASSISTANT_MESSAGE_NO, FEEDBACK_SESSION_ID,
+                digest("answer"), NOW);
+        jdbc.update("""
+                INSERT INTO ai_chat_message
+                    (id, message_no, session_id, sequence_no, sender_type, sender_user_id, content, content_hash,
+                     status, token_count, created_at)
+                VALUES (?, ?, ?, 1, 'USER', ?, 'question', ?, 'COMPLETED', 1, ?)
+                """, FEEDBACK_USER_MESSAGE_ID, FEEDBACK_USER_MESSAGE_NO, FEEDBACK_SESSION_ID, FEEDBACK_USER_ID,
+                digest("question"), NOW);
+    }
+
+    private void cleanupFeedbackFixture() {
+        jdbc.update("DELETE FROM ai_message_feedback WHERE message_id IN (?, ?)",
+                FEEDBACK_ASSISTANT_MESSAGE_ID, FEEDBACK_USER_MESSAGE_ID);
+        jdbc.update("DELETE FROM ai_chat_message WHERE id IN (?, ?)",
+                FEEDBACK_ASSISTANT_MESSAGE_ID, FEEDBACK_USER_MESSAGE_ID);
+        jdbc.update("DELETE FROM ai_chat_session WHERE id = ?", FEEDBACK_SESSION_ID);
+        jdbc.update("DELETE FROM sys_user WHERE id = ?", FEEDBACK_USER_ID);
     }
 
     private Integer appendInTransaction(ConversationOwner owner, long messageId, String messageNo, String content) {

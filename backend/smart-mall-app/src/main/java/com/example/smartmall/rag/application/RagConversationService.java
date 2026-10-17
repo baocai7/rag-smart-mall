@@ -7,6 +7,8 @@ import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
+import com.example.smartmall.rag.domain.RagFeedbackReason;
+import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -74,6 +76,23 @@ public class RagConversationService {
     }
 
     @Transactional
+    public RagMessageFeedback saveFeedback(String messageId, ConversationOwner owner, int rating,
+            String reason, String comment) {
+        requireOwner(owner);
+        if (owner.isGuest()) {
+            throw new ApiException(ErrorCode.UNAUTHORIZED, "Login is required to submit feedback.");
+        }
+        String normalizedMessageId = parseMessageNo(messageId);
+        if (rating != -1 && rating != 1) {
+            throw validation("rating must be -1 or 1.");
+        }
+        RagFeedbackReason normalizedReason = parseFeedbackReason(reason);
+        String normalizedComment = normalizeComment(comment);
+        return repository.saveOwnedFeedback(normalizedMessageId, owner, rating, normalizedReason,
+                normalizedComment, utcNow());
+    }
+
+    @Transactional
     public ChatMessage appendMessage(String sessionId, ConversationOwner owner,
             ChatSenderType senderType, String content, ChatMessageStatus status, String traceId,
             int tokenCount, String metadataJson) {
@@ -136,6 +155,14 @@ public class RagConversationService {
         return sessionNo;
     }
 
+    private String parseMessageNo(String value) {
+        String messageNo = value == null ? "" : value.strip().toUpperCase(java.util.Locale.ROOT);
+        if (!SESSION_NO.matcher(messageNo).matches()) {
+            throw validation("messageId must be a valid message identifier.");
+        }
+        return messageNo;
+    }
+
     private String normalizeTitle(String value) {
         String title = value == null || value.isBlank() ? "New session" : value.strip();
         if (title.isEmpty() || title.length() > 255) {
@@ -179,6 +206,28 @@ public class RagConversationService {
         } catch (Exception exception) {
             throw validation("metadataJson must be a JSON object.");
         }
+    }
+
+    private RagFeedbackReason parseFeedbackReason(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return RagFeedbackReason.valueOf(value.strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw validation("reason must be a supported feedback reason.");
+        }
+    }
+
+    private String normalizeComment(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String comment = value.strip();
+        if (comment.length() > 1_000 || comment.matches("(?is).*\\b(api[_-]?key|authorization|password|secret|token)\\b.*")) {
+            throw validation("comment contains unsupported sensitive content or exceeds 1000 characters.");
+        }
+        return comment;
     }
 
     private byte[] sha256(String content) {

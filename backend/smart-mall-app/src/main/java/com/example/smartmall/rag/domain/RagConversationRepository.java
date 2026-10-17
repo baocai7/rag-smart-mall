@@ -19,6 +19,9 @@ public interface RagConversationRepository {
 
     boolean softDeleteOwnedSession(String sessionNo, ConversationOwner owner, LocalDateTime now);
 
+    RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
+            RagFeedbackReason reason, String comment, LocalDateTime now);
+
     ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
             ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
             ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,
