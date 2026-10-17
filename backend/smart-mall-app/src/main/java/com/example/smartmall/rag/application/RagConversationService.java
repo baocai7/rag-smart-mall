@@ -86,6 +86,20 @@ public class RagConversationService {
     }
 
     @Transactional
+    public void claimSession(String sessionId, ConversationOwner guestOwner, ConversationOwner userOwner) {
+        if (guestOwner == null || !guestOwner.isGuest()) {
+            throw new ApiException(ErrorCode.UNAUTHORIZED, "A valid guest conversation owner is required.");
+        }
+        if (userOwner == null || userOwner.isGuest() || userOwner.userId() == null) {
+            throw new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required to claim a conversation.");
+        }
+        String sessionNo = parseSessionNo(sessionId);
+        if (!repository.claimGuestSession(sessionNo, guestOwner, userOwner.userId(), idGenerator.next(), utcNow())) {
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Conversation session was not found.");
+        }
+    }
+
+    @Transactional
     public RagMessageFeedback saveFeedback(String messageId, ConversationOwner owner, int rating,
             String reason, String comment) {
         requireOwner(owner);

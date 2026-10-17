@@ -19,6 +19,9 @@ public interface RagConversationRepository {
 
     boolean softDeleteOwnedSession(String sessionNo, ConversationOwner owner, LocalDateTime now);
 
+    boolean claimGuestSession(String sessionNo, ConversationOwner guestOwner, long userId,
+            String traceId, LocalDateTime now);
+
     List<RagMessageView> findOwnedMessages(String sessionNo, ConversationOwner owner, int limit,
             LocalDateTime now);
 

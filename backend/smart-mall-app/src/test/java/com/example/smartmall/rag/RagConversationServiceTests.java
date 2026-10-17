@@ -197,6 +197,37 @@ class RagConversationServiceTests {
     }
 
     @Test
+    void claimsOnlyAnActiveGuestSessionForAnAuthenticatedUser() {
+        ConversationOwner guest = guestOwner();
+        ConversationOwner user = new ConversationOwner(7L, null);
+        when(idGenerator.next()).thenReturn(TRACE_ID);
+        when(repository.claimGuestSession(SESSION_NO, guest, 7L, TRACE_ID, NOW)).thenReturn(true);
+
+        service.claimSession(SESSION_NO, guest, user);
+
+        verify(repository).claimGuestSession(SESSION_NO, guest, 7L, TRACE_ID, NOW);
+        when(repository.claimGuestSession(SESSION_NO, guest, 7L, TRACE_ID, NOW)).thenReturn(false);
+        assertThatThrownBy(() -> service.claimSession(SESSION_NO, guest, user))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+    }
+
+    @Test
+    void rejectsClaimWithoutBothGuestProofAndJwtOwner() {
+        ConversationOwner guest = guestOwner();
+        assertThatThrownBy(() -> service.claimSession(SESSION_NO, guest, guest))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.UNAUTHORIZED);
+        assertThatThrownBy(() -> service.claimSession(SESSION_NO, null, new ConversationOwner(7L, null)))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.UNAUTHORIZED);
+        verify(repository, never()).claimGuestSession(any(), any(), any(Long.class), any(), any());
+    }
+
+    @Test
     void savesAuthenticatedFeedbackWithNormalizedValues() {
         ConversationOwner owner = new ConversationOwner(7L, null);
         RagMessageFeedback expected = new RagMessageFeedback(91L, MESSAGE_NO, 92L, 7L, 1,

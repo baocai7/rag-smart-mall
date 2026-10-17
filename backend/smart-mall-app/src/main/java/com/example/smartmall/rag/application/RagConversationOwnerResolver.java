@@ -67,6 +67,13 @@ public class RagConversationOwnerResolver {
         return new ConversationOwner(null, sha256(token));
     }
 
+    /** Extracts the current guest proof even when a JWT is also present for an ownership claim. */
+    public ConversationOwner resolveGuestOwner(HttpServletRequest request) {
+        String token = cookieValue(request).orElseThrow(() ->
+                new ApiException(ErrorCode.UNAUTHORIZED, "A valid guest conversation owner is required."));
+        return new ConversationOwner(null, sha256(token));
+    }
+
     private Optional<ConversationOwner> authenticatedOwner() {
         return principalProvider.current()
                 .map(principal -> new ConversationOwner(principal.userId(), null));

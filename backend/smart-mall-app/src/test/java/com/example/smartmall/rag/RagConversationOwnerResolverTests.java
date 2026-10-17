@@ -129,4 +129,21 @@ class RagConversationOwnerResolverTests {
 
         assertThat(resolver.resolveExisting(request)).isEqualTo(created);
     }
+
+    @Test
+    void guestOwnerResolutionRequiresGuestCookie() {
+        var resolver = new RagConversationOwnerResolver(principalProvider, tokenProperties(), new SecureRandom());
+        var firstResponse = new MockHttpServletResponse();
+        when(principalProvider.current()).thenReturn(Optional.empty());
+        resolver.resolve(new MockHttpServletRequest(), firstResponse);
+        String setCookie = firstResponse.getHeader("Set-Cookie");
+        String token = setCookie.substring("rag_guest_key=".length(), setCookie.indexOf(';'));
+        var request = new MockHttpServletRequest();
+        request.setCookies(new Cookie("rag_guest_key", token));
+
+        ConversationOwner owner = resolver.resolveGuestOwner(request);
+
+        assertThat(owner.isGuest()).isTrue();
+        assertThat(owner.userId()).isNull();
+    }
 }

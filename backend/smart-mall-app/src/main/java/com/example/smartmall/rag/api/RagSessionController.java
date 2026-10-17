@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,6 +65,15 @@ public class RagSessionController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String sessionId,
             HttpServletRequest httpRequest) {
         conversationService.deleteSession(sessionId, ownerResolver.resolveExisting(httpRequest));
+        return ResponseEntity.ok(ApiResponse.ok(null));
+    }
+
+    @PostMapping("/{sessionId}/claim")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Void>> claim(@PathVariable String sessionId,
+            HttpServletRequest httpRequest) {
+        conversationService.claimSession(sessionId, ownerResolver.resolveGuestOwner(httpRequest),
+                ownerResolver.requireAuthenticatedOwner());
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 }

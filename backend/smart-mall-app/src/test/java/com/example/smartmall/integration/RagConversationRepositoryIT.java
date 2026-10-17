@@ -42,6 +42,8 @@ class RagConversationRepositoryIT {
     private static final String SESSION_NO = "01K80000000000000000000011";
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 14, 12, 0);
     private static final byte[] OWNER_HASH = digest("rag-owner-it");
+    private static final long CLAIM_USER_ID = 88050002L;
+    private static final String CLAIM_TRACE_ID = "01K80000000000000000000013";
     private static final long FEEDBACK_USER_ID = 88050101L;
     private static final long FEEDBACK_SESSION_ID = 88050102L;
     private static final String FEEDBACK_SESSION_NO = "01K80000000000000000000041";
@@ -80,8 +82,10 @@ class RagConversationRepositoryIT {
 
     @BeforeEach
     void reset() {
+        jdbc.update("DELETE FROM sys_audit_log WHERE target_type = 'AI_CHAT_SESSION' AND target_id = ?", SESSION_NO);
         jdbc.update("DELETE FROM ai_chat_message WHERE session_id = ?", SESSION_ID);
         jdbc.update("DELETE FROM ai_chat_session WHERE id = ?", SESSION_ID);
+        jdbc.update("DELETE FROM sys_user WHERE id = ?", CLAIM_USER_ID);
         jdbc.update("""
                 INSERT INTO ai_chat_session
                     (id, session_no, user_id, guest_key_hash, title, status, last_message_at, expires_at, version,
@@ -124,6 +128,27 @@ class RagConversationRepositoryIT {
                 new ConversationOwner(null, digest("wrong-owner")), NOW)).isFalse();
         assertThat(jdbc.queryForObject("SELECT status FROM ai_chat_session WHERE id = ?", String.class,
                 SESSION_ID)).isEqualTo("DELETED");
+    }
+
+    @Test
+    void claimsActiveGuestSessionForUserAndWritesAuditAtomically() {
+        jdbc.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES (?, ?, 'fixture-hash', 'Claim User', 'ACTIVE')
+                """, CLAIM_USER_ID, "rag-claim-" + CLAIM_USER_ID);
+        ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
+        tx.executeWithoutResult(status -> assertThat(repository.claimGuestSession(
+                SESSION_NO, owner, CLAIM_USER_ID, CLAIM_TRACE_ID, NOW)).isTrue());
+
+        assertThat(jdbc.queryForObject("SELECT user_id FROM ai_chat_session WHERE id = ?", Long.class, SESSION_ID))
+                .isEqualTo(CLAIM_USER_ID);
+        assertThat(jdbc.queryForObject("SELECT guest_key_hash FROM ai_chat_session WHERE id = ?", byte[].class,
+                SESSION_ID)).isNull();
+        assertThat(jdbc.queryForObject("SELECT version FROM ai_chat_session WHERE id = ?", Integer.class, SESSION_ID))
+                .isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE trace_id = ?", Integer.class,
+                CLAIM_TRACE_ID)).isEqualTo(1);
+        assertThat(repository.claimGuestSession(SESSION_NO, owner, CLAIM_USER_ID, CLAIM_TRACE_ID, NOW)).isFalse();
     }
 
     @Test

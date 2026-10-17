@@ -217,6 +217,7 @@ class SmartMallApplicationTests {
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
         when(ragConversationOwnerResolver.resolve(any(), any())).thenReturn(owner);
         when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
+        when(ragConversationOwnerResolver.resolveGuestOwner(any())).thenReturn(new ConversationOwner(null, new byte[32]));
         when(ragConversationService.createSession(any(ConversationOwner.class), any(), any()))
                 .thenReturn(session);
         when(ragConversationService.listSessions(any(ConversationOwner.class), org.mockito.ArgumentMatchers.eq(20)))
@@ -247,6 +248,10 @@ class SmartMallApplicationTests {
                         .content("{}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.sessionId").value("01K80000000000000000000031"));
+
+        mockMvc.perform(post("/api/v1/assistant/sessions/01K80000000000000000000031/claim")
+                        .with(jwt().jwt(token -> token.subject("7001"))))
+                .andExpect(status().isOk());
     }
 
     @Test

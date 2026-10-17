@@ -120,6 +120,31 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
     }
 
     @Override
+    public boolean claimGuestSession(String sessionNo, ConversationOwner guestOwner, long userId,
+            String traceId, LocalDateTime now) {
+        int updated = jdbc.update("""
+                UPDATE ai_chat_session
+                   SET user_id = ?, guest_key_hash = NULL, version = version + 1, updated_at = ?
+                 WHERE session_no = ? AND user_id IS NULL AND guest_key_hash = ?
+                   AND status = 'ACTIVE' AND deleted_at IS NULL
+                   AND (expires_at IS NULL OR expires_at > ?)
+                """, userId, Timestamp.valueOf(now), sessionNo, guestOwner.guestKeyHashCopy(),
+                Timestamp.valueOf(now));
+        if (updated != 1) {
+            return false;
+        }
+        jdbc.update("""
+                INSERT INTO sys_audit_log
+                  (id, trace_id, actor_user_id, actor_role_code, action_code,
+                   target_type, target_id, result_code, before_json, after_json, created_at)
+                VALUES (?, ?, ?, 'CUSTOMER', 'RAG_SESSION_CLAIMED', 'AI_CHAT_SESSION', ?,
+                        'SUCCESS', CAST(? AS JSON), CAST(? AS JSON), ?)
+                """, IdWorker.getId(), traceId, userId, sessionNo,
+                "{\"owner\":\"guest\"}", "{\"owner\":\"user\"}", Timestamp.valueOf(now));
+        return true;
+    }
+
+    @Override
     public List<RagMessageView> findOwnedMessages(String sessionNo, ConversationOwner owner, int limit,
             LocalDateTime now) {
         String ownerPredicate = owner.userId() != null
