@@ -237,7 +237,7 @@ backend/
 | BE-RAG-004 | RRF 与证据门禁 | **已完成知识检索接线边界**：BE-RAG-003 的 BM25/kNN 分块按 chunkId 做 RRF；top5 后执行阈值 0.72、最多 5 个分片/500 字符引用、BM25 不冒充 cosine、跨通道投影冲突拒绝。Chat/SSE、命中/citation/trace 持久化仍未完成。 | C11/C12 | P0 | BE-RAG-003 | 8-9 |
 | BE-RAG-005 | Prompt 与 ChatClient | **已完成 provider-neutral Prompt 组装边界**：system/user/evidence/toolResults/constraints 分区；只接受 ACTIVE/VERIFY 证据；工具来源/时间戳校验；控制字符、分区和总上下文长度限制。ACTIVE Prompt 版本读取、ChatClient/SSE 仍未接入。 | API-RAG-001 | P0 | Prompt ACTIVE、外部 Chat API | 9 |
 | BE-RAG-006 | SSE 契约与发送器 | **已完成 provider-independent 契约状态边界**：accepted/status/retrieval/token/citation/tool_call/tool_result/done/error；ULID eventId/traceId、严格递增序号、阶段顺序、工具调用配对、单终态和敏感字段拒绝。真实发送器/HTTP 仍未开放。 | C11/C12 | P0/P1 | 前端契约评审 | 6、11 |
-| BE-RAG-007 | 流式生成与取消 | 独立有界线程池、SseEmitter 超时、背压限制、客户端断开 5 秒内取消/标记 CANCELLED。 | API-RAG-001 | P0 | BE-RAG-005/006 | 9 |
+| BE-RAG-007 | 流式生成与取消 | **已完成 provider-neutral 执行取消边界**：独立有界线程池、任务超时、CancellationToken 和线程中断传播已通过测试；`SseEmitter`/HTTP、心跳背压和 `CANCELLED` 持久化仍未接入。 | API-RAG-001 | P0 | BE-RAG-005/006 | 9 |
 | BE-RAG-008 | 引用、trace 与命中 | citation 来自本次候选；保存 quote/source/page/version；trace 记录检索/首 token/生成耗时。 | C11/B18/B25 | P0 | BE-RAG-003/007 | 9 |
 | BE-RAG-009 | 反馈与会话历史 | feedback owner 校验、±1、原因、会话列表/删除、引用回看；删除前台可见而保留匿名指标。 | C15 / API-RAG-002~004 | P1 | BE-RAG-001/008 | 10-11 |
 | BE-RAG-010 | 限流、缓存与降级 | 游客/用户/模型并发限流、FAQ 安全缓存、429 Retry-After、ES/外部模型 API 失败和无证据响应。 | C11/C12 | P0 | Redis/observability | 9-10 |
