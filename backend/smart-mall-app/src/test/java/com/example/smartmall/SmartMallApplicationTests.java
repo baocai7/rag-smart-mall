@@ -46,6 +46,10 @@ import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
+import com.example.smartmall.rag.domain.RagMessageView;
+import com.example.smartmall.rag.domain.ChatMessageStatus;
+import com.example.smartmall.rag.domain.ChatSenderType;
+import com.example.smartmall.rag.domain.RagMessageCitation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -268,6 +272,29 @@ class SmartMallApplicationTests {
         mockMvc.perform(post("/api/v1/assistant/feedback")
                         .contentType(APPLICATION_JSON)
                         .content("{\"messageId\":\"01K80000000000000000000032\",\"rating\":1}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void assistantMessageHistoryRequiresJwtAndReturnsCitations() throws Exception {
+        ConversationOwner owner = new ConversationOwner(7001L, null);
+        RagMessageView message = new RagMessageView("01K80000000000000000000033", 0,
+                ChatSenderType.ASSISTANT, "answer", ChatMessageStatus.COMPLETED,
+                LocalDateTime.of(2026, 10, 17, 12, 0), List.of(new RagMessageCitation(7401L, 1,
+                        "Returns policy", 2, 3, "Seven days", null)));
+        when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
+        when(ragConversationService.listMessages("01K80000000000000000000031", owner, 50))
+                .thenReturn(List.of(message));
+
+        mockMvc.perform(get("/api/v1/assistant/sessions/01K80000000000000000000031/messages")
+                        .with(jwt().jwt(token -> token.subject("7001"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].messageId").value("01K80000000000000000000033"))
+                .andExpect(jsonPath("$.data.items[0].senderType").value("ASSISTANT"))
+                .andExpect(jsonPath("$.data.items[0].citations[0].sourceTitle").value("Returns policy"))
+                .andExpect(jsonPath("$.data.hasMore").value(false));
+
+        mockMvc.perform(get("/api/v1/assistant/sessions/01K80000000000000000000031/messages"))
                 .andExpect(status().isUnauthorized());
     }
 

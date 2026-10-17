@@ -49,6 +49,16 @@ public class RagSessionController {
         return ResponseEntity.ok(ApiResponse.ok(RagSessionPageResponse.from(sessions, limit)));
     }
 
+    @GetMapping("/{sessionId}/messages")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<RagMessagePageResponse>> messages(
+            @PathVariable String sessionId,
+            @RequestParam(defaultValue = "50") int limit) {
+        var messages = conversationService.listMessages(sessionId,
+                ownerResolver.requireAuthenticatedOwner(), limit);
+        return ResponseEntity.ok(ApiResponse.ok(RagMessagePageResponse.from(messages, limit)));
+    }
+
     @DeleteMapping("/{sessionId}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String sessionId) {

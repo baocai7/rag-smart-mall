@@ -8,10 +8,15 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
+import com.example.smartmall.rag.domain.RagMessageCitation;
+import com.example.smartmall.rag.domain.RagMessageView;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -115,6 +120,54 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
     }
 
     @Override
+    public List<RagMessageView> findOwnedMessages(String sessionNo, ConversationOwner owner, int limit,
+            LocalDateTime now) {
+        String ownerPredicate = owner.userId() != null
+                ? "s.user_id = ? AND s.guest_key_hash IS NULL"
+                : "s.user_id IS NULL AND s.guest_key_hash = ?";
+        String sql = """
+                SELECT m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at,
+                       c.id AS citation_id, c.ordinal AS citation_ordinal, c.source_title_snapshot,
+                       c.source_version_snapshot, c.page_no, c.quote_snapshot, c.product_id
+                  FROM (
+                       SELECT m.id, m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at
+                         FROM ai_chat_message m
+                         JOIN ai_chat_session s ON s.id = m.session_id
+                        WHERE s.session_no = ? AND s.status = 'ACTIVE' AND s.deleted_at IS NULL
+                          AND (s.expires_at IS NULL OR s.expires_at > ?)
+                          AND m.deleted_at IS NULL AND
+                """ + ownerPredicate + """
+                        ORDER BY m.sequence_no ASC
+                        LIMIT ?
+                  ) m
+                  LEFT JOIN ai_message_citation c ON c.message_id = m.id
+                 ORDER BY m.sequence_no ASC, c.ordinal ASC
+                """;
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
+        Object[] args = {sessionNo, Timestamp.valueOf(now), ownerValue, limit};
+        Map<String, MessageViewBuilder> views = new LinkedHashMap<>();
+        jdbc.query(sql, args, resultSet -> {
+            String messageNo = resultSet.getString("message_no");
+            int sequenceNo = resultSet.getInt("sequence_no");
+            ChatSenderType senderType = ChatSenderType.valueOf(resultSet.getString("sender_type"));
+            String content = resultSet.getString("content");
+            ChatMessageStatus status = ChatMessageStatus.valueOf(resultSet.getString("status"));
+            LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+            MessageViewBuilder builder = views.computeIfAbsent(messageNo, ignored -> new MessageViewBuilder(
+                    messageNo, sequenceNo, senderType, content, status, createdAt));
+            long citationId = resultSet.getLong("citation_id");
+            if (!resultSet.wasNull()) {
+                builder.citations.add(new RagMessageCitation(citationId, resultSet.getInt("citation_ordinal"),
+                        resultSet.getString("source_title_snapshot"),
+                        nullableInteger(resultSet.getObject("source_version_snapshot")),
+                        nullableInteger(resultSet.getObject("page_no")), resultSet.getString("quote_snapshot"),
+                        nullableLong(resultSet.getObject("product_id"))));
+            }
+        });
+        return views.values().stream().map(MessageViewBuilder::build).toList();
+    }
+
+    @Override
     public RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
             RagFeedbackReason reason, String comment, LocalDateTime now) {
         String ownerPredicate = owner.userId() != null
@@ -208,6 +261,34 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
 
     private static Long nullableLong(Object value) {
         return value == null ? null : ((Number) value).longValue();
+    }
+
+    private static Integer nullableInteger(Object value) {
+        return value == null ? null : ((Number) value).intValue();
+    }
+
+    private static final class MessageViewBuilder {
+        private final String messageNo;
+        private final int sequenceNo;
+        private final ChatSenderType senderType;
+        private final String content;
+        private final ChatMessageStatus status;
+        private final LocalDateTime createdAt;
+        private final List<RagMessageCitation> citations = new ArrayList<>();
+
+        private MessageViewBuilder(String messageNo, int sequenceNo, ChatSenderType senderType, String content,
+                ChatMessageStatus status, LocalDateTime createdAt) {
+            this.messageNo = messageNo;
+            this.sequenceNo = sequenceNo;
+            this.senderType = senderType;
+            this.content = content;
+            this.status = status;
+            this.createdAt = createdAt;
+        }
+
+        private RagMessageView build() {
+            return new RagMessageView(messageNo, sequenceNo, senderType, content, status, createdAt, citations);
+        }
     }
 
     private static LocalDateTime toLocalDateTime(Timestamp value) {

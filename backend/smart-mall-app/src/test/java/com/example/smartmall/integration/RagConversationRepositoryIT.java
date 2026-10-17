@@ -49,6 +49,13 @@ class RagConversationRepositoryIT {
     private static final String FEEDBACK_ASSISTANT_MESSAGE_NO = "01K80000000000000000000042";
     private static final long FEEDBACK_USER_MESSAGE_ID = 88050104L;
     private static final String FEEDBACK_USER_MESSAGE_NO = "01K80000000000000000000043";
+    private static final long HISTORY_USER_ID = 88050201L;
+    private static final long HISTORY_SESSION_ID = 88050202L;
+    private static final String HISTORY_SESSION_NO = "01K80000000000000000000051";
+    private static final long HISTORY_USER_MESSAGE_ID = 88050203L;
+    private static final String HISTORY_USER_MESSAGE_NO = "01K80000000000000000000052";
+    private static final long HISTORY_ASSISTANT_MESSAGE_ID = 88050204L;
+    private static final String HISTORY_ASSISTANT_MESSAGE_NO = "01K80000000000000000000053";
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(DockerImageName.parse("mysql:8.0.36"))
@@ -201,6 +208,26 @@ class RagConversationRepositoryIT {
         }
     }
 
+    @Test
+    void readsOwnedMessagesWithCitationsAndLookahead() {
+        resetHistoryFixture();
+        try {
+            ConversationOwner owner = new ConversationOwner(HISTORY_USER_ID, null);
+            var messages = repository.findOwnedMessages(HISTORY_SESSION_NO, owner, 2, NOW);
+            assertThat(messages).hasSize(2);
+            assertThat(messages.get(0).messageNo()).isEqualTo(HISTORY_USER_MESSAGE_NO);
+            assertThat(messages.get(1).messageNo()).isEqualTo(HISTORY_ASSISTANT_MESSAGE_NO);
+            assertThat(messages.get(1).citations()).singleElement().satisfies(citation -> {
+                assertThat(citation.sourceTitle()).isEqualTo("Returns policy");
+                assertThat(citation.quote()).isEqualTo("Seven days");
+            });
+            assertThat(repository.findOwnedMessages(HISTORY_SESSION_NO,
+                    new ConversationOwner(88050205L, null), 10, NOW)).isEmpty();
+        } finally {
+            cleanupHistoryFixture();
+        }
+    }
+
     private void resetFeedbackFixture() {
         cleanupFeedbackFixture();
         jdbc.update("""
@@ -236,6 +263,42 @@ class RagConversationRepositoryIT {
                 FEEDBACK_ASSISTANT_MESSAGE_ID, FEEDBACK_USER_MESSAGE_ID);
         jdbc.update("DELETE FROM ai_chat_session WHERE id = ?", FEEDBACK_SESSION_ID);
         jdbc.update("DELETE FROM sys_user WHERE id = ?", FEEDBACK_USER_ID);
+    }
+
+    private void resetHistoryFixture() {
+        cleanupHistoryFixture();
+        jdbc.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES (?, ?, 'test-password-hash', 'History User', 'ACTIVE')
+                """, HISTORY_USER_ID, "rag-history-" + HISTORY_USER_ID);
+        jdbc.update("""
+                INSERT INTO ai_chat_session
+                    (id, session_no, user_id, guest_key_hash, title, status, last_message_at, expires_at, version,
+                     created_at, updated_at)
+                VALUES (?, ?, ?, NULL, 'History session', 'ACTIVE', ?, ?, 0, ?, ?)
+                """, HISTORY_SESSION_ID, HISTORY_SESSION_NO, HISTORY_USER_ID, NOW, NOW.plusDays(30), NOW, NOW);
+        jdbc.update("""
+                INSERT INTO ai_chat_message
+                    (id, message_no, session_id, sequence_no, sender_type, sender_user_id, content, content_hash,
+                     status, token_count, created_at)
+                VALUES (?, ?, ?, 0, 'USER', ?, 'question', ?, 'COMPLETED', 1, ?),
+                       (?, ?, ?, 1, 'ASSISTANT', NULL, 'answer', ?, 'COMPLETED', 1, ?)
+                """, HISTORY_USER_MESSAGE_ID, HISTORY_USER_MESSAGE_NO, HISTORY_SESSION_ID, HISTORY_USER_ID,
+                digest("question"), NOW, HISTORY_ASSISTANT_MESSAGE_ID, HISTORY_ASSISTANT_MESSAGE_NO,
+                HISTORY_SESSION_ID, digest("answer"), NOW);
+        jdbc.update("""
+                INSERT INTO ai_message_citation
+                    (id, message_id, ordinal, source_title_snapshot, source_version_snapshot, page_no, quote_snapshot)
+                VALUES (?, ?, 1, 'Returns policy', 2, 3, 'Seven days')
+                """, 88050205L, HISTORY_ASSISTANT_MESSAGE_ID);
+    }
+
+    private void cleanupHistoryFixture() {
+        jdbc.update("DELETE FROM ai_message_citation WHERE message_id = ?", HISTORY_ASSISTANT_MESSAGE_ID);
+        jdbc.update("DELETE FROM ai_chat_message WHERE id IN (?, ?)",
+                HISTORY_USER_MESSAGE_ID, HISTORY_ASSISTANT_MESSAGE_ID);
+        jdbc.update("DELETE FROM ai_chat_session WHERE id = ?", HISTORY_SESSION_ID);
+        jdbc.update("DELETE FROM sys_user WHERE id = ?", HISTORY_USER_ID);
     }
 
     private Integer appendInTransaction(ConversationOwner owner, long messageId, String messageNo, String content) {

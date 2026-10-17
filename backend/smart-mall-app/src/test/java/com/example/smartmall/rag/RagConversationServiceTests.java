@@ -17,6 +17,7 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
+import com.example.smartmall.rag.domain.RagMessageView;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -225,6 +226,21 @@ class RagConversationServiceTests {
         assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 1,
                 null, "contains api_key material"));
         verify(repository, never()).saveOwnedFeedback(any(), any(), any(Integer.class), any(), any(), any());
+    }
+
+    @Test
+    void listsOwnedMessagesWithOneLookaheadAndValidatesLimit() {
+        ConversationOwner owner = new ConversationOwner(7L, null);
+        RagMessageView message = new RagMessageView(MESSAGE_NO, 0, ChatSenderType.ASSISTANT, "answer",
+                ChatMessageStatus.COMPLETED, NOW, java.util.List.of());
+        when(repository.findOwnedMessages(SESSION_NO, owner, 21, NOW)).thenReturn(java.util.List.of(message));
+
+        assertThat(service.listMessages("  " + SESSION_NO.toLowerCase() + " ", owner, 20))
+                .containsExactly(message);
+        verify(repository).findOwnedMessages(SESSION_NO, owner, 21, NOW);
+        assertValidation(() -> service.listMessages(SESSION_NO, owner, 0));
+        assertValidation(() -> service.listMessages(SESSION_NO, owner, 101));
+        assertValidation(() -> service.listMessages("bad", owner, 20));
     }
 
     private ConversationOwner guestOwner() {

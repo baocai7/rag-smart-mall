@@ -9,6 +9,7 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConversationRepository;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
+import com.example.smartmall.rag.domain.RagMessageView;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -64,6 +65,15 @@ public class RagConversationService {
             throw validation("limit must be between 1 and 50.");
         }
         return repository.findOwnedActiveSessions(owner, limit);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RagMessageView> listMessages(String sessionId, ConversationOwner owner, int limit) {
+        requireOwner(owner);
+        if (limit < 1 || limit > 100) {
+            throw validation("limit must be between 1 and 100.");
+        }
+        return repository.findOwnedMessages(parseSessionNo(sessionId), owner, limit + 1, utcNow());
     }
 
     @Transactional

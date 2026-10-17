@@ -19,6 +19,9 @@ public interface RagConversationRepository {
 
     boolean softDeleteOwnedSession(String sessionNo, ConversationOwner owner, LocalDateTime now);
 
+    List<RagMessageView> findOwnedMessages(String sessionNo, ConversationOwner owner, int limit,
+            LocalDateTime now);
+
     RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
             RagFeedbackReason reason, String comment, LocalDateTime now);
 
