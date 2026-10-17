@@ -21,7 +21,7 @@
 | Day32 商品文档 | 应用层稳定 DTO、属性/分类祖先/有效 SKU 装配及批次/维度门禁通过 | 接入真实 Embedding，不能把合成测试向量作为商品数据 |
 | Day33 商品同步 | 版本化 upsert、重放、下架隔离、商品 Outbox 领取/租约 token/回收/有界重试、任务登记、成功确认和单调 `search_version` 回写、真实 worker 隔离测试通过 | 百炼真实额度和正式向量维度仍未关闭；商品全量重建与公开搜索 API 后续完成 |
 | Day34–35 搜索 | BM25/kNN 端口、并行编排/RRF 接线、共同过滤、前 100 候选浅分页、最低价排序、Embedding 故障降级与有界执行、公开 GET 搜索 API、Redis 按地址原子限流、脱敏 `mall_search_log` 遥测持久化已通过隔离测试；BM25 默认且语义调用默认关闭；商品默认索引分词为 `ik_max_word`、查询为 `ik_smart` | B05 后台搜索分析、每日模型调用数/费用预算、正式索引数据及 alias 发布、数据保留清理、C 端真实联调仍未完成；公开 API 不发布索引，混合价格排序仅针对融合候选，不计 Day34–35 整体完成 |
-| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF 与证据门禁已完成；BE-RAG-003 已接入 MySQL ACTIVE+完整 INDEXED 版本白名单和 ES alias BM25/kNN 并行召回，BE-RAG-004 已接入知识分块 RRF/top5 与 0.72 证据门禁 | 百炼额度仍阻断真实 query embedding 和 provider 验收；完整知识发布/停用一致性、`ai_retrieval_hit`/citation 持久化、Chat/SSE/API 与 C 端联调仍待完成 |
+| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF、证据门禁和 provider-neutral Prompt 分区已完成；BE-RAG-003/004/005 的服务边界与隔离测试通过 | 百炼额度仍阻断真实 query embedding 和 provider 验收；ACTIVE Prompt 版本读取、完整知识发布/停用一致性、`ai_retrieval_hit`/citation 持久化、Chat/SSE/API 与 C 端联调仍待完成 |
 
 证据见 `今日完成报告-2026-10-12-后端-Day44A-商品索引mapping与alias.md` 和
 `今日完成报告-2026-10-12-后端-Day33C-商品版本写入与下架隔离.md`、
