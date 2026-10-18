@@ -265,6 +265,19 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
                 content, status, traceId, tokenCount, metadataJson, now);
     }
 
+    @Override
+    public boolean transitionMessage(String messageNo, ChatMessageStatus expectedStatus,
+            ChatMessageStatus nextStatus, String content, byte[] contentHash, int tokenCount,
+            String metadataJson, LocalDateTime now) {
+        return jdbc.update("""
+                UPDATE ai_chat_message
+                   SET content = ?, content_hash = ?, status = ?, token_count = ?,
+                       metadata_json = CAST(? AS JSON)
+                 WHERE message_no = ? AND status = ? AND deleted_at IS NULL
+                """, content, contentHash, nextStatus.name(), tokenCount, metadataJson,
+                messageNo, expectedStatus.name()) == 1;
+    }
+
     private Optional<ChatSession> findById(long id) {
         return jdbc.query("""
                 SELECT id, session_no, user_id, product_id, title, status, last_message_at,

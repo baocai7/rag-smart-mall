@@ -213,6 +213,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/assistant/sessions/*")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assistant/chat/stream")
+                                .permitAll()
                         .requestMatchers("/api/v1/assistant/**")
                         .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")

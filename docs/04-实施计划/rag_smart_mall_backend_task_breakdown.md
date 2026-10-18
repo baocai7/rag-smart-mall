@@ -231,7 +231,7 @@ backend/
 
 | 任务 ID | 具体内容 | 技术要点 | 页面/API | 优先级 | 依赖 | 周次 |
 |---|---|---|---|---|---|---:|
-| BE-RAG-001 | 会话与消息持久化 | **已完成持久化边界、会话创建和游客→登录归属迁移 HTTP 入口**：登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 30 天默认过期；`POST /api/v1/assistant/sessions` 支持 JWT 用户或 HttpOnly 游客 owner cookie，游客只保存 SHA-256 hash；登录后可用当前浏览器游客 cookie + JWT 原子绑定未过期会话并写审计。消息 HTTP/SSE 仍未开放；游客历史读取边界由 BE-RAG-009 补齐。 | C11/C15 | P0/P1 | auth/database | 7-8 |
+| BE-RAG-001 | 会话与消息持久化 | **已完成持久化边界、会话创建、游客→登录归属迁移和 Chat/SSE 消息受理入口**：登录 owner/游客 hash、会话号、sequenceNo、消息 PENDING/STREAMING/终态和 30 天默认过期；`POST /api/v1/assistant/sessions` 支持 JWT 用户或 HttpOnly 游客 owner cookie；`POST /api/v1/assistant/chat/stream` 已完成请求校验、owner 校验、USER/PENDING assistant 落库、accepted/status/error 和 Redis permit 生命周期接线。游客只保存 SHA-256 hash，登录后可原子绑定未过期会话并写审计。检索→证据→Prompt→Chat 主编排和真实 SSE 成功链路仍待 BE-RAG-012；游客历史读取边界由 BE-RAG-009 补齐。 | C11/C15 | P0/P1 | auth/database | 7-8 |
 | BE-RAG-002 | 意图与风险路由 | **已完成 provider-independent 规则路由边界**：KNOWLEDGE/SEARCH/REALTIME_PRODUCT/ORDER/DELIVERY/MIXED/HUMAN、风险级别、商品 ID 提取、认证门禁和高风险写操作拒绝；模型意图/槽位提取、工具授权和 HTTP 仍未开放。 | C04/C11/C12 | P0 | catalog/auth | 8 |
 | BE-RAG-003 | 混合知识检索 | **已完成服务层只读检索边界**：MySQL 先筛启用来源、ACTIVE 版本与完整 INDEXED 分块；ES `knowledge_active` alias 执行 BM25+kNN 并行、source/product 过滤，各取 top10 并记录耗时；商品上下文包含通用知识。命中持久化边界已由 BE-RAG-008 补齐；HTTP/SSE 和真实 Embedding 验收仍未完成。 | API-RAG-001 | P0 | search/knowledge ES | 8 |
 | BE-RAG-004 | RRF 与证据门禁 | **已完成知识检索接线边界**：BE-RAG-003 的 BM25/kNN 分块按 chunkId 做 RRF；top5 后执行阈值 0.72、最多 5 个分片/500 字符引用、BM25 不冒充 cosine、跨通道投影冲突拒绝；BE-RAG-008 已落库命中和 citation。Chat/SSE、真实 Chat provider 和 HTTP 接线仍未完成。 | C11/C12 | P0 | BE-RAG-003 | 8-9 |

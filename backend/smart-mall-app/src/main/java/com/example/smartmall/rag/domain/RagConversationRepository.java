@@ -32,4 +32,9 @@ public interface RagConversationRepository {
             ChatSenderType senderType, Long senderUserId, String content, byte[] contentHash,
             ChatMessageStatus status, String traceId, int tokenCount, String metadataJson,
             LocalDateTime now);
+
+    /** Advances one generated assistant message without exposing an arbitrary message update API. */
+    boolean transitionMessage(String messageNo, ChatMessageStatus expectedStatus,
+            ChatMessageStatus nextStatus, String content, byte[] contentHash, int tokenCount,
+            String metadataJson, LocalDateTime now);
 }

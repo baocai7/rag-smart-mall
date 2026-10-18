@@ -146,6 +146,38 @@ public class RagConversationService {
                 normalizedTraceId, tokenCount, normalizedMetadata, now);
     }
 
+    /** Creates the empty PENDING assistant row used by the asynchronous stream worker. */
+    @Transactional
+    public ChatMessage appendPendingAssistant(String sessionId, ConversationOwner owner, String traceId) {
+        requireOwner(owner);
+        String parsedSessionNo = parseSessionNo(sessionId);
+        String normalizedTraceId = normalizeTraceId(traceId);
+        LocalDateTime now = utcNow();
+        ChatSession session = repository.findOwnedActiveSessionForUpdate(parsedSessionNo, owner, now)
+                .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
+                        "Conversation session was not found."));
+        String messageNo = idGenerator.next();
+        return repository.appendMessage(IdWorker.getId(), messageNo, session, ChatSenderType.ASSISTANT,
+                null, "", sha256(""), ChatMessageStatus.PENDING, normalizedTraceId, 0, null, now);
+    }
+
+    /** Performs a guarded state transition for a worker-owned assistant message. */
+    @Transactional
+    public void transitionAssistantMessage(String messageNo, ChatMessageStatus expectedStatus,
+            ChatMessageStatus nextStatus, String content, int tokenCount, String metadataJson) {
+        String parsedMessageNo = parseMessageNo(messageNo);
+        if (expectedStatus == null || nextStatus == null || content == null
+                || content.length() > MAX_CONTENT_LENGTH || tokenCount < 0 || tokenCount > 1_000_000) {
+            throw validation("assistant message transition is invalid.");
+        }
+        String normalizedMetadata = normalizeMetadata(metadataJson);
+        if (!repository.transitionMessage(parsedMessageNo, expectedStatus, nextStatus, content,
+                sha256(content), tokenCount, normalizedMetadata, utcNow())) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "Assistant message state changed before the worker update.");
+        }
+    }
+
     private void requireOwner(ConversationOwner owner) {
         if (owner == null) {
             throw validation("conversation owner is required.");

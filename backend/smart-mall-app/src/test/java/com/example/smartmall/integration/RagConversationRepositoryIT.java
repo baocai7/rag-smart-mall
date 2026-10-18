@@ -171,6 +171,25 @@ class RagConversationRepositoryIT {
     }
 
     @Test
+    void transitionsAssistantMessageOnlyFromExpectedState() {
+        ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
+        tx.executeWithoutResult(status -> {
+            var session = repository.findOwnedActiveSessionForUpdate(SESSION_ID, owner, NOW).orElseThrow();
+            repository.appendMessage(SESSION_ID + 4, "01K80000000000000000000024", session,
+                    ChatSenderType.ASSISTANT, null, "", digest(""), ChatMessageStatus.PENDING,
+                    "01K80000000000000000000025", 0, null, NOW);
+        });
+
+        assertThat(repository.transitionMessage("01K80000000000000000000024", ChatMessageStatus.PENDING,
+                ChatMessageStatus.STREAMING, "", digest(""), 0, null, NOW)).isTrue();
+        assertThat(repository.transitionMessage("01K80000000000000000000024", ChatMessageStatus.PENDING,
+                ChatMessageStatus.FAILED, "late", digest("late"), 0,
+                "{\"code\":\"late\"}", NOW)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT status FROM ai_chat_message WHERE id = ?", String.class,
+                SESSION_ID + 4)).isEqualTo("STREAMING");
+    }
+
+    @Test
     void concurrentAppendsReceiveUniqueOrderedSequences() throws Exception {
         ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
         ExecutorService executor = Executors.newFixedThreadPool(2);
