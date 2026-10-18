@@ -5,11 +5,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.smartmall.rag.api.ChatStreamRequest;
 import com.example.smartmall.rag.application.RagChatStreamService;
+import com.example.smartmall.rag.application.RagChatOrchestrationService;
 import com.example.smartmall.rag.application.RagConversationOwnerResolver;
 import com.example.smartmall.rag.application.RagConversationService;
 import com.example.smartmall.rag.application.RagGenerationExecutionService;
@@ -54,6 +56,7 @@ class RagChatStreamServiceTests {
         RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
         RagConversationService conversations = mock(RagConversationService.class);
         RagGenerationExecutionService generation = mock(RagGenerationExecutionService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
         RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
         ConversationOwner owner = new ConversationOwner(42L, null);
         when(owners.resolve(any(), any())).thenReturn(owner);
@@ -69,7 +72,7 @@ class RagChatStreamServiceTests {
         RagStreamExecutionService.StreamHandle handle = mock(RagStreamExecutionService.StreamHandle.class);
         when(generation.start(any(), any(), any())).thenReturn(handle);
 
-        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, factory,
+        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, orchestration, factory,
                 new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1),
                 new TraceIdGenerator(Clock.systemUTC(), new java.security.SecureRandom()));
 
@@ -87,6 +90,7 @@ class RagChatStreamServiceTests {
     void workerFailsClosedUntilRetrievalOrchestrationIsConnected() throws Exception {
         RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
         RagConversationService conversations = mock(RagConversationService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
         RagConcurrencyAdmission admission = mock(RagConcurrencyAdmission.class);
         RagConcurrencyAdmission.Permit permit = mock(RagConcurrencyAdmission.Permit.class);
         RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
@@ -102,10 +106,25 @@ class RagChatStreamServiceTests {
         SseEmitter transport = mock(SseEmitter.class);
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(transport);
         when(factory.open(any())).thenReturn(bridge);
+        doAnswer(invocation -> {
+            ChatMessage assistant = invocation.getArgument(3);
+            @SuppressWarnings("unchecked")
+            java.util.function.Consumer<com.example.smartmall.rag.domain.RagSseEvent> sink = invocation.getArgument(5);
+            RagChatOrchestrationService.EventFactory eventFactory = invocation.getArgument(7);
+            String traceId = invocation.getArgument(2);
+            sink.accept(eventFactory.create(traceId, RagSseEventType.STATUS, 1,
+                    java.util.Map.of("stage", "RETRIEVING")));
+            conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
+                    ChatMessageStatus.FAILED, "not ready", 0, "{\"code\":\"RAG_DEPENDENCY_UNAVAILABLE\"}");
+            sink.accept(eventFactory.create(traceId, RagSseEventType.ERROR, 2,
+                    java.util.Map.of("code", "RAG_DEPENDENCY_UNAVAILABLE", "message", "not ready",
+                            "retryable", true, "traceId", traceId)));
+            return null;
+        }).when(orchestration).run(any(), any(), any(), any(), any(), any(), any(), any());
         RagGenerationExecutionService generation = new RagGenerationExecutionService(admission,
                 new RagStreamExecutionService(executor, scheduler,
                         new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1)));
-        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, factory,
+        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, orchestration, factory,
                 new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1),
                 new TraceIdGenerator(Clock.systemUTC(), new java.security.SecureRandom()));
         service.open(new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
