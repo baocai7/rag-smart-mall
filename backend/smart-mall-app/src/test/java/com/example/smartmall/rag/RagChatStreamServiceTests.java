@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -141,6 +142,45 @@ class RagChatStreamServiceTests {
         verify(conversations).transitionAssistantMessage(any(), org.mockito.ArgumentMatchers.eq(ChatMessageStatus.STREAMING),
                 org.mockito.ArgumentMatchers.eq(ChatMessageStatus.FAILED), any(), any(Integer.class), any());
         verify(permit).close();
+    }
+
+    @Test
+    void disconnectBeforeWorkerHandleIsPublishedStillCancelsWorker() {
+        RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
+        RagConversationService conversations = mock(RagConversationService.class);
+        RagGenerationExecutionService generation = mock(RagGenerationExecutionService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
+        RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
+        ConversationOwner owner = new ConversationOwner(42L, null);
+        when(owners.resolve(any(), any())).thenReturn(owner);
+        when(conversations.appendMessage(any(), any(), any(), any(), any(), any(), any(Integer.class), any()))
+                .thenReturn(message("01K80000000000000000000045", ChatSenderType.USER,
+                        ChatMessageStatus.COMPLETED));
+        when(conversations.appendPendingAssistant(any(), any(), any()))
+                .thenReturn(message("01K80000000000000000000046", ChatSenderType.ASSISTANT,
+                        ChatMessageStatus.PENDING));
+        SseEmitter transport = mock(SseEmitter.class);
+        AtomicReference<Runnable> completion = new AtomicReference<>();
+        doAnswer(invocation -> {
+            completion.set(invocation.getArgument(0));
+            return transport;
+        }).when(transport).onCompletion(any());
+        RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(transport);
+        when(factory.open(any())).thenReturn(bridge);
+        RagStreamExecutionService.StreamHandle handle = mock(RagStreamExecutionService.StreamHandle.class);
+        when(generation.start(any(), any(), any())).thenAnswer(invocation -> {
+            completion.get().run();
+            return handle;
+        });
+
+        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, orchestration,
+                factory, new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1),
+                new TraceIdGenerator(Clock.systemUTC(), new java.security.SecureRandom()));
+
+        service.open(new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                new MockHttpServletRequest(), new MockHttpServletResponse());
+
+        verify(handle).cancel();
     }
 
     private ChatMessage message(String messageNo, ChatSenderType sender, ChatMessageStatus status) {

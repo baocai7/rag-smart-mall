@@ -12,14 +12,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-/**
- * Owns the first HTTP/SSE slice: owner/session validation, message admission and a bounded
- * worker lifecycle. Retrieval and provider orchestration deliberately remain the next slice.
- */
+/** Owns HTTP/SSE admission, message persistence and the bounded worker lifecycle. */
 @Service
 public class RagChatStreamService {
 
@@ -56,19 +54,24 @@ public class RagChatStreamService {
 
         RagSseEmitterBridge bridge = emitters.open(streamProperties.timeout());
         AtomicReference<RagStreamExecutionService.StreamHandle> handle = new AtomicReference<>();
-        bridge.emitter().onCompletion(() -> cancel(handle));
-        bridge.emitter().onTimeout(() -> cancel(handle));
-        bridge.emitter().onError(error -> cancel(handle));
+        AtomicBoolean disconnected = new AtomicBoolean();
+        bridge.emitter().onCompletion(() -> cancel(handle, disconnected));
+        bridge.emitter().onTimeout(() -> cancel(handle, disconnected));
+        bridge.emitter().onError(error -> cancel(handle, disconnected));
 
         bridge.send(event(traceId, RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", request.sessionId(), "messageId", assistant.messageNo())));
         try {
-            handle.set(generation.start(owner, (token, sink) -> {
+            RagStreamExecutionService.StreamHandle started = generation.start(owner, (token, sink) -> {
                 conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.PENDING,
                         ChatMessageStatus.STREAMING, "", 0, null);
                 orchestration.run(request, owner, traceId, assistant, token, sink, bridge,
                         this::event);
-            }, bridge::send));
+            }, bridge::send);
+            handle.set(started);
+            if (disconnected.get()) {
+                started.cancel();
+            }
         } catch (RuntimeException exception) {
             failBeforeWorker(bridge, assistant.messageNo(), traceId);
         }
@@ -99,7 +102,9 @@ public class RagChatStreamService {
         }
     }
 
-    private void cancel(AtomicReference<RagStreamExecutionService.StreamHandle> handle) {
+    private void cancel(AtomicReference<RagStreamExecutionService.StreamHandle> handle,
+            AtomicBoolean disconnected) {
+        disconnected.set(true);
         RagStreamExecutionService.StreamHandle value = handle.get();
         if (value != null && !value.isCancelled()) {
             value.cancel();
