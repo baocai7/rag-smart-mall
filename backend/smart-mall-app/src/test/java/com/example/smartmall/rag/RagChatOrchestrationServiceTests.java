@@ -17,7 +17,7 @@ import com.example.smartmall.rag.application.RagKnowledgeRetrievalPort;
 import com.example.smartmall.rag.application.RagPromptAssembler;
 import com.example.smartmall.rag.application.RagSseEmitterBridge;
 import com.example.smartmall.rag.application.RagStreamExecutionService;
-import com.example.smartmall.rag.application.RagTracePersistenceService;
+import com.example.smartmall.rag.application.RagAnswerCompletionService;
 import com.example.smartmall.rag.domain.ChatClient;
 import com.example.smartmall.rag.domain.ChatMessage;
 import com.example.smartmall.rag.domain.ChatMessageStatus;
@@ -61,10 +61,10 @@ class RagChatOrchestrationServiceTests {
             return null;
         }).when(chat).stream(any(), any());
 
-        RagTracePersistenceService tracePersistence = mock(RagTracePersistenceService.class);
+        RagAnswerCompletionService completion = mock(RagAnswerCompletionService.class);
         RagChatOrchestrationService service = new RagChatOrchestrationService(router, retrieval, prompts, chat,
                 conversations, () -> new RagPromptVersion(12L, RagPromptVersion.SHOPPING_RAG_TEMPLATE, 3,
-                        "Approved active prompt."), tracePersistence);
+                        "Approved active prompt."), completion);
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000031", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000031", "messageId", "01K80000000000000000000032")));
@@ -79,14 +79,14 @@ class RagChatOrchestrationServiceTests {
                 .containsExactly(RagSseEventType.ACCEPTED, RagSseEventType.STATUS, RagSseEventType.RETRIEVAL,
                         RagSseEventType.STATUS, RagSseEventType.TOKEN, RagSseEventType.CITATION,
                         RagSseEventType.DONE);
-        verify(conversations).transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
-                ChatMessageStatus.COMPLETED, "Seven days", 0, null);
         var request = org.mockito.ArgumentCaptor.forClass(ChatClient.ChatRequest.class);
         verify(chat).stream(request.capture(), any());
         assertThat(request.getValue().messages().getFirst().content()).contains("Approved active prompt.");
         var trace = org.mockito.ArgumentCaptor.forClass(TraceSnapshot.class);
         var citations = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(tracePersistence).persist(trace.capture(), anyList(), citations.capture());
+        verify(completion).complete(org.mockito.ArgumentMatchers.eq(assistant),
+                org.mockito.ArgumentMatchers.eq(new ConversationOwner(42L, null)),
+                org.mockito.ArgumentMatchers.eq("Seven days"), trace.capture(), anyList(), citations.capture(), any());
         assertThat(trace.getValue().promptVersionId()).isEqualTo(12L);
         assertThat(trace.getValue().status()).isEqualTo("COMPLETED");
         assertThat(citations.getValue()).hasSize(1);
@@ -101,7 +101,8 @@ class RagChatOrchestrationServiceTests {
                 0, 2, new RagKnowledgeRetrievalPort.Decision(
                         RagKnowledgeRetrievalPort.DecisionType.REFUSED, List.of(), "No evidence")));
         RagChatOrchestrationService service = new RagChatOrchestrationService(new RagIntentRouter(), retrieval,
-                new RagPromptAssembler(), chat, conversations);
+                new RagPromptAssembler(), chat, conversations, RagPromptVersion::fallback,
+                mock(RagAnswerCompletionService.class));
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000041", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000041", "messageId", "01K80000000000000000000042")));
@@ -141,7 +142,7 @@ class RagChatOrchestrationServiceTests {
                 RagSseEventType.STATUS, RagSseEventType.TOKEN, RagSseEventType.TOKEN, RagSseEventType.ERROR);
         assertThat(events).extracting(event -> event.sequence()).containsExactly(0L, 1L, 2L, 3L, 4L, 5L, 6L);
         String code = quotaFailure ? "CHAT_PROVIDER_QUOTA_EXHAUSTED" : "RAG_DEPENDENCY_UNAVAILABLE";
-        assertThat(events.getLast().data()).containsEntry("code", code).containsEntry("retryable", true);
+        assertThat(events.getLast().data()).containsEntry("code", code).containsEntry("retryable", !quotaFailure);
         assertThat(events.toString()).doesNotContain("upstream-sensitive-response");
         assertThat(fixture.bridge().isClosed()).isTrue();
         verify(fixture.conversations()).transitionAssistantMessage(fixture.assistant().messageNo(),
@@ -159,6 +160,23 @@ class RagChatOrchestrationServiceTests {
                 RagSseEventType.ACCEPTED, RagSseEventType.STATUS, RagSseEventType.RETRIEVAL,
                 RagSseEventType.STATUS, RagSseEventType.ERROR);
         assertThat(fixture.bridge().isClosed()).isTrue();
+    }
+
+    @Test
+    void dailyCallLimitEmitsFixedTerminalErrorWithoutImmediateRetry() {
+        StreamFixture fixture = allowedStream();
+        org.mockito.Mockito.doThrow(new com.example.smartmall.shared.error.RateLimitException(3600))
+                .when(fixture.chat()).stream(any(), any());
+        fixture.run(mock(RagStreamExecutionService.CancellationToken.class));
+        var terminal = fixture.bridge().stream().snapshot().getLast();
+        assertThat(terminal.type()).isEqualTo(RagSseEventType.ERROR);
+        assertThat(terminal.data()).containsEntry("code", "MODEL_DAILY_CALL_LIMIT")
+                .containsEntry("retryable", false);
+        assertThat(fixture.bridge().isClosed()).isTrue();
+        verify(fixture.conversations()).transitionAssistantMessage(fixture.assistant().messageNo(),
+                ChatMessageStatus.STREAMING, ChatMessageStatus.FAILED,
+                "Today's model call limit has been reached. Please use ordinary search.", 0,
+                "{\"code\":\"MODEL_DAILY_CALL_LIMIT\"}");
     }
 
     @Test
@@ -184,8 +202,7 @@ class RagChatOrchestrationServiceTests {
 
         verify(fixture.conversations()).transitionAssistantMessage(fixture.assistant().messageNo(),
                 ChatMessageStatus.STREAMING, ChatMessageStatus.CANCELLED, "", 0, null);
-        verify(fixture.conversations(), never()).transitionAssistantMessage(fixture.assistant().messageNo(),
-                ChatMessageStatus.STREAMING, ChatMessageStatus.COMPLETED, "Partial", 0, null);
+        verify(fixture.completion(), never()).complete(any(), any(), any(), any(), anyList(), anyList(), any());
         assertThat(fixture.bridge().stream().snapshot()).extracting(event -> event.type())
                 .doesNotContain(RagSseEventType.DONE, RagSseEventType.ERROR);
     }
@@ -199,17 +216,19 @@ class RagChatOrchestrationServiceTests {
         when(retrieval.retrieve("return policy", null)).thenReturn(new RagKnowledgeRetrievalPort.RetrievalResult(
                 1, 7, new RagKnowledgeRetrievalPort.Decision(
                         RagKnowledgeRetrievalPort.DecisionType.ALLOW, List.of(candidate), "matched")));
+        var completion = mock(RagAnswerCompletionService.class);
         var service = new RagChatOrchestrationService(new RagIntentRouter(), retrieval,
-                new RagPromptAssembler(), chat, conversations);
+                new RagPromptAssembler(), chat, conversations, RagPromptVersion::fallback, completion);
         var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         ChatMessage assistant = message("01K80000000000000000000032");
         bridge.send(event("01K80000000000000000000033", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000031", "messageId", assistant.messageNo())));
-        return new StreamFixture(service, chat, conversations, assistant, bridge);
+        return new StreamFixture(service, chat, conversations, assistant, bridge, completion);
     }
 
     private record StreamFixture(RagChatOrchestrationService service, ChatClient chat,
-            RagConversationService conversations, ChatMessage assistant, RagSseEmitterBridge bridge) {
+            RagConversationService conversations, ChatMessage assistant, RagSseEmitterBridge bridge,
+            RagAnswerCompletionService completion) {
         void run(RagStreamExecutionService.CancellationToken token) {
             service.run(new ChatStreamRequest("01K80000000000000000000031", "return policy", null, null),
                     new ConversationOwner(42L, null), "01K80000000000000000000033", assistant, token,

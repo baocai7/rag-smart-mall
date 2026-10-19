@@ -90,6 +90,8 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                  WHERE j.job_type = 'KNOWLEDGE_INDEX'
                    AND s.deleted_at IS NULL
                    AND s.status = 'ENABLED'
+                   AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
+                   AND j.stage <> 'DONE'
                    AND (
                          j.status = 'PENDING'
                          OR (j.status = 'RETRY_WAIT'
@@ -124,6 +126,14 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                        AND job_type = 'KNOWLEDGE_INDEX'
                     """, workerId, leaseUntil, now, now, now, candidate.id());
             if (updated == 1) {
+                if (candidate.stage() != KnowledgeIndexStage.PENDING
+                        && candidate.stage() != KnowledgeIndexStage.PARSE) {
+                    jdbcTemplate.update("""
+                            UPDATE ai_knowledge_version
+                               SET status = 'INDEXING', error_code = NULL, error_message = NULL, updated_at = ?
+                             WHERE id = ? AND status IN ('INDEXING', 'FAILED')
+                            """, now, candidate.versionId());
+                }
                 claims.add(new KnowledgeIndexJobClaim(candidate.id(), candidate.jobNo(),
                         candidate.versionId(), candidate.stage(), candidate.retryCount(), leaseUntil));
             }

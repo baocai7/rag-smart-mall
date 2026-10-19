@@ -114,6 +114,12 @@ class RagConversationOwnerResolverTests {
                 .isInstanceOf(ApiException.class)
                 .extracting(error -> ((ApiException) error).errorCode())
                 .isEqualTo(ErrorCode.UNAUTHORIZED);
+        var malformed = new MockHttpServletRequest();
+        malformed.setCookies(new Cookie("rag_guest_key", "invalid"));
+        assertThatThrownBy(() -> resolver.resolveExisting(malformed))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.UNAUTHORIZED);
     }
 
     @Test

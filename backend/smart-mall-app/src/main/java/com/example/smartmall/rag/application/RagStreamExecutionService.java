@@ -4,6 +4,7 @@ import com.example.smartmall.rag.domain.RagSseEvent;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
@@ -46,9 +47,9 @@ public class RagStreamExecutionService {
                 });
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
-                token.cancel();
+                handle.cancel();
             } catch (CancellationException exception) {
-                token.cancel();
+                handle.cancel();
             } catch (Exception exception) {
                 token.fail(exception);
             } finally {
@@ -59,7 +60,14 @@ public class RagStreamExecutionService {
             }
         });
         futureRef.set(future);
-        timeoutRef.set(scheduler.schedule(handle::cancel, timeout.toMillis(), TimeUnit.MILLISECONDS));
+        try {
+            ScheduledFuture<?> deadline = scheduler.schedule(handle::cancel, timeout.toMillis(), TimeUnit.MILLISECONDS);
+            timeoutRef.set(deadline);
+            if (future.isDone()) deadline.cancel(false);
+        } catch (RuntimeException exception) {
+            handle.cancel();
+            throw exception;
+        }
         return handle;
     }
 
@@ -95,6 +103,7 @@ public class RagStreamExecutionService {
         private final CancellationToken token;
         private final AtomicReference<Future<?>> future;
         private final AtomicReference<ScheduledFuture<?>> timeout;
+        private final CopyOnWriteArrayList<Runnable> cancellationListeners = new CopyOnWriteArrayList<>();
 
         private StreamHandle(CancellationToken token, AtomicReference<Future<?>> future,
                 AtomicReference<ScheduledFuture<?>> timeout) {
@@ -110,7 +119,28 @@ public class RagStreamExecutionService {
                 timeoutTask.cancel(false);
             }
             Future<?> task = future.get();
-            return task == null || task.cancel(true);
+            boolean cancelled = task == null || task.cancel(true);
+            for (Runnable listener : cancellationListeners) listener.run();
+            return cancelled;
+        }
+
+        /** Each listener runs once, including registration racing with or following cancellation. */
+        public void onCancellation(Runnable action) {
+            Objects.requireNonNull(action, "action");
+            AtomicBoolean invoked = new AtomicBoolean();
+            Runnable once = () -> {
+                if (invoked.compareAndSet(false, true)) {
+                    boolean interrupted = Thread.interrupted();
+                    try { action.run(); }
+                    catch (RuntimeException ignored) {
+                        // One cleanup failure must not prevent interrupting work or other cleanup.
+                    } finally {
+                        if (interrupted) Thread.currentThread().interrupt();
+                    }
+                }
+            };
+            cancellationListeners.add(once);
+            if (isCancelled()) once.run();
         }
 
         public boolean isCancelled() {

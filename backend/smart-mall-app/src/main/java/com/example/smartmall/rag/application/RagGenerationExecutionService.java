@@ -4,6 +4,7 @@ import com.example.smartmall.rag.domain.RagConcurrencyAdmission;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Service;
 
@@ -31,16 +32,25 @@ public class RagGenerationExecutionService {
         Objects.requireNonNull(work, "work");
         Objects.requireNonNull(sink, "sink");
         RagConcurrencyAdmission.Permit permit = admission.acquire(owner);
+        AtomicBoolean claimed = new AtomicBoolean();
+        AtomicBoolean released = new AtomicBoolean();
+        Runnable release = () -> { if (released.compareAndSet(false, true)) permit.close(); };
         try {
-            return streams.start((token, guardedSink) -> {
+            var handle = streams.start((token, guardedSink) -> {
+                if (!claimed.compareAndSet(false, true)) return;
                 try {
+                    token.throwIfCancelled();
                     work.run(token, guardedSink);
                 } finally {
-                    permit.close();
+                    release.run();
                 }
             }, sink);
+            handle.onCancellation(() -> {
+                if (claimed.compareAndSet(false, true)) release.run();
+            });
+            return handle;
         } catch (RuntimeException exception) {
-            permit.close();
+            release.run();
             throw exception;
         }
     }

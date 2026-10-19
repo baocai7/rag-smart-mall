@@ -5,6 +5,8 @@ import com.example.smartmall.knowledge.domain.KnowledgeDocumentParseException;
 import com.example.smartmall.knowledge.domain.KnowledgeDocumentParser;
 import com.example.smartmall.knowledge.domain.KnowledgeVersionFile;
 import com.example.smartmall.knowledge.domain.KnowledgeVersionFileRepository;
+import com.example.smartmall.knowledge.domain.KnowledgeVersionInlineDocument;
+import com.example.smartmall.knowledge.domain.KnowledgeVersionInlineDocumentRepository;
 import com.example.smartmall.knowledge.domain.ParsedKnowledgeDocument;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +17,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Locale;
+import java.nio.charset.StandardCharsets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,17 +30,24 @@ public class KnowledgeVersionDocumentService {
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeVersionDocumentService.class);
 
     private final KnowledgeVersionFileRepository repository;
+    private final KnowledgeVersionInlineDocumentRepository inlineDocuments;
     private final FileObjectStorageService storage;
     private final KnowledgeDocumentParser parser;
 
     public KnowledgeVersionDocumentService(KnowledgeVersionFileRepository repository,
+            KnowledgeVersionInlineDocumentRepository inlineDocuments,
             FileObjectStorageService storage, KnowledgeDocumentParser parser) {
         this.repository = repository;
+        this.inlineDocuments = inlineDocuments;
         this.storage = storage;
         this.parser = parser;
     }
 
     public ParsedKnowledgeDocument parseVersion(long versionId) {
+        var inline = inlineDocuments.findInlineDocument(versionId);
+        if (inline.isPresent()) {
+            return parseInline(inline.get());
+        }
         KnowledgeVersionFile file = repository.findActiveFile(versionId)
                 .orElseThrow(() -> failure("KNOWLEDGE_FILE_UNAVAILABLE",
                         "The knowledge version has no active file."));
@@ -64,6 +74,20 @@ public class KnowledgeVersionDocumentService {
                 LOG.warn("knowledge_temporary_read_cleanup_failed versionId={}", versionId, exception);
             }
         }
+    }
+
+    private ParsedKnowledgeDocument parseInline(KnowledgeVersionInlineDocument document) {
+        String content = document.content() == null ? "" : document.content().strip();
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        if (content.isEmpty() || content.length() > 2_000_000
+                || document.contentHash() == null || document.contentHash().length != 32
+                || !Arrays.equals(sha256().digest(bytes), document.contentHash())) {
+            throw failure("KNOWLEDGE_INLINE_CONTENT_INVALID",
+                    "Inline knowledge content is invalid or does not match its hash.");
+        }
+        return new ParsedKnowledgeDocument(document.title(),
+                java.util.List.of(new ParsedKnowledgeDocument.ParsedPage(null, content)),
+                content.length(), false, "inline-text-v1");
     }
 
     private void copyAndVerify(KnowledgeVersionFile file, Path target) {

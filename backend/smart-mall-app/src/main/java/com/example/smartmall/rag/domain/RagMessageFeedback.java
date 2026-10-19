@@ -6,7 +6,7 @@ public record RagMessageFeedback(
         long id,
         String messageNo,
         long messageId,
-        long userId,
+        Long userId,
         int rating,
         RagFeedbackReason reason,
         String comment,

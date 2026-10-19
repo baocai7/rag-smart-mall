@@ -47,7 +47,7 @@ class TransactionDemoSeedIT {
 
         assertThat(second).isEqualTo(first);
         assertThat(second).isEqualTo(new Snapshot(1, 1, 1, 2, 6, 6, 6, 6, 6, 1, 2, 6));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }
 

@@ -26,11 +26,12 @@ public final class RagSseEmitterBridge {
     private final RagSseReplayStore replayStore;
     private final RagSseStream stream = new RagSseStream();
     private final AtomicBoolean closed = new AtomicBoolean();
+    private final AtomicBoolean transportCompleted = new AtomicBoolean();
 
     private RagSseEmitterBridge(SseEmitter emitter, RagSseReplayStore replayStore) {
         this.emitter = Objects.requireNonNull(emitter, "emitter");
         this.replayStore = Objects.requireNonNull(replayStore, "replayStore");
-        emitter.onCompletion(() -> closed.set(true));
+        emitter.onCompletion(() -> { closed.set(true); transportCompleted.set(true); });
         emitter.onTimeout(() -> closed.set(true));
         emitter.onError(error -> closed.set(true));
     }
@@ -98,8 +99,7 @@ public final class RagSseEmitterBridge {
                     "SSE client connection is unavailable.");
         }
         if (event.type().terminal()) {
-            closed.set(true);
-            emitter.complete();
+            complete();
         }
     }
 
@@ -117,7 +117,8 @@ public final class RagSseEmitterBridge {
     }
 
     public synchronized void complete() {
-        if (closed.compareAndSet(false, true)) {
+        closed.set(true);
+        if (transportCompleted.compareAndSet(false, true)) {
             emitter.complete();
         }
     }

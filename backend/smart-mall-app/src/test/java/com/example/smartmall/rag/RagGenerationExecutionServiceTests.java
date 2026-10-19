@@ -79,4 +79,24 @@ class RagGenerationExecutionServiceTests {
                 () -> rejectingService.start(owner, (token, sink) -> { }, event -> { }));
         verify(permit).close();
     }
+
+    @Test
+    void cancellationWhileQueuedReleasesPermitWithoutRunningProvider() throws Exception {
+        var occupied = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        executor.submit(() -> { occupied.countDown(); release.await(); return null; });
+        assertThat(occupied.await(1, TimeUnit.SECONDS)).isTrue();
+        when(admission.acquire(owner)).thenReturn(permit);
+        var ran = new java.util.concurrent.atomic.AtomicBoolean();
+        try {
+            var handle = service.start(owner, (token, sink) -> ran.set(true), event -> { });
+            handle.cancel();
+            handle.cancel();
+            verify(permit).close();
+            release.countDown();
+            executor.submit(() -> { }).get(1, TimeUnit.SECONDS);
+            assertThat(ran.get()).isFalse();
+            verify(permit).close();
+        } finally { release.countDown(); }
+    }
 }

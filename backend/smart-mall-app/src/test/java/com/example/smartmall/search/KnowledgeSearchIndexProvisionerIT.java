@@ -85,6 +85,46 @@ class KnowledgeSearchIndexProvisionerIT {
                 () -> provisioner("mapping-analyzer", 1, 2, "whitespace").provision());
     }
 
+    @Test
+    void initializesMissingAliasAndRefusesPerDocumentGenerationReplacement() {
+        var first = provisioner("worker-alias", 1, 2, "standard");
+        var contract = first.provision();
+        assertEquals(contract, first.ensureReadAlias(contract.physicalIndexName()));
+        assertEquals(contract, first.ensureReadAlias(contract.physicalIndexName()));
+        var next = provisioner("worker-alias", 2, 2, "standard");
+        var nextContract = next.provision();
+        assertThrows(IllegalStateException.class,
+                () -> next.ensureReadAlias(nextContract.physicalIndexName()));
+        assertEquals(java.util.Set.of(contract.physicalIndexName()),
+                operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()))
+                        .getAliases(contract.readAlias()).keySet());
+    }
+
+    @Test
+    void publicationReadBackValidatesProvenanceAndRejectsTamperedContent() throws Exception {
+        var provisioner = provisioner("publication-gate", 1, 2, "standard");
+        var contract = provisioner.provision();
+        var client = new ElasticsearchClient(transport);
+        var store = new com.example.smartmall.search.infrastructure.ElasticsearchKnowledgeIndexStore(client);
+        String content = "test knowledge content";
+        String hash = com.example.smartmall.search.domain.KnowledgeIndexDocument.sha256(content);
+        var document = new com.example.smartmall.search.domain.KnowledgeIndexDocument("11", "22", null,
+                1, 1, 1, hash, content, java.util.List.of(0.1, 0.2));
+        var snapshot = new com.example.smartmall.search.domain.KnowledgeIndexSnapshot(java.util.List.of(document));
+        store.write(contract, snapshot);
+        store.verify(contract, snapshot);
+        provisioner.ensureReadAlias(contract.physicalIndexName());
+        var verifier = new com.example.smartmall.search.application.KnowledgeVersionIndexVerificationAdapter(client, operations, provisioner);
+        var facts = java.util.List.of(new com.example.smartmall.shared.indexing.KnowledgeChunkProvenance(1, "22:1", hash, 1, 1));
+        assertTrue(verifier.verify("11", "22", 1, facts));
+        org.junit.jupiter.api.Assertions.assertFalse(verifier.verify("wrong-source", "22", 1, facts));
+        org.junit.jupiter.api.Assertions.assertFalse(verifier.verify("11", "22", 2, facts));
+        client.index(request -> request.index(contract.physicalIndexName()).id("22:1").document(Map.of(
+                "chunkId", "22:1", "sourceId", "11", "versionId", "22", "contentHash", hash,
+                "pageFrom", 1, "pageTo", 1, "content", "tampered", "embedding", java.util.List.of(0.1, 0.2))));
+        org.junit.jupiter.api.Assertions.assertFalse(verifier.verify("11", "22", 1, facts));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"missing", "dynamic", "similarity", "hnsw", "metadata", "search-analyzer"})
     void rejectsMalformedExistingMappingAndRetainsIt(String defect) {

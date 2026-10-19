@@ -46,6 +46,35 @@ public class KnowledgeSearchIndexProvisioner {
         return properties.contract(deployment);
     }
 
+    /** Per-document jobs may initialize the alias but must never replace another generation. */
+    public KnowledgeSearchIndexContract ensureReadAlias(String verifiedPhysicalIndex) {
+        var contract = configuredContract();
+        if (!contract.physicalIndexName().equals(verifiedPhysicalIndex)) {
+            throw new IllegalStateException("Verified knowledge index differs from the configured generation.");
+        }
+        var indexOperations = operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
+        Map<String, java.util.Set<org.springframework.data.elasticsearch.core.index.AliasData>> aliases;
+        try {
+            aliases = indexOperations.getAliases(contract.readAlias());
+        } catch (org.springframework.data.elasticsearch.ResourceNotFoundException exception) {
+            aliases = Map.of();
+        }
+        if (aliases == null) {
+            throw new IllegalStateException("Knowledge alias state could not be read.");
+        }
+        if (!aliases.isEmpty() && !aliases.keySet().equals(java.util.Set.of(verifiedPhysicalIndex))) {
+            throw new IllegalStateException("Knowledge alias points to another generation; a full rebuild is required.");
+        }
+        if (aliases.isEmpty()) {
+            switchReadAlias(null);
+        }
+        var confirmed = indexOperations.getAliases(contract.readAlias());
+        if (confirmed == null || !confirmed.keySet().equals(java.util.Set.of(verifiedPhysicalIndex))) {
+            throw new IllegalStateException("Knowledge read alias could not be confirmed.");
+        }
+        return contract;
+    }
+
     private String contractMismatch(Map<?, ?> actual, Map<?, ?> expected, String path) {
         if (actual == null) {
             return path;

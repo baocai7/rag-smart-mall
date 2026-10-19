@@ -37,6 +37,9 @@ public class ProductIndexingService {
         ProductIndexDocument document = null;
         if (snapshot.product().isPresent()) {
             try { document = assembler.assemble(snapshot.product().orElseThrow(), contract.embeddingDimensions()); }
+            catch (com.example.smartmall.shared.error.RateLimitException exception) {
+                throw failure(ProductIndexFailure.MODEL_DAILY_CALL_LIMIT);
+            }
             catch (EmbeddingQuotaExhaustedException exception) { throw failure(ProductIndexFailure.MODEL_QUOTA_EXHAUSTED); }
             catch (EmbeddingDimensionMismatchException exception) {
                 throw failure(ProductIndexFailure.EMBEDDING_DIMENSION_MISMATCH);

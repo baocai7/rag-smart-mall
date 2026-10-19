@@ -6,4 +6,9 @@ import java.util.List;
 public interface EmbeddingClient {
 
     List<EmbeddingVector> embed(List<String> texts);
+
+    /** Maximum input count accepted by one provider request. */
+    default int maxBatchSize() {
+        return 10;
+    }
 }

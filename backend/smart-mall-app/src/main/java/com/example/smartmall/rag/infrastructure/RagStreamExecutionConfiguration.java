@@ -2,6 +2,7 @@ package com.example.smartmall.rag.infrastructure;
 
 import com.example.smartmall.rag.application.RagSseProperties;
 import com.example.smartmall.rag.application.RagStreamExecutionProperties;
+import com.example.smartmall.rag.application.RagStreamRecoveryProperties;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -13,7 +14,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@EnableConfigurationProperties({RagStreamExecutionProperties.class, RagSseProperties.class})
+@EnableConfigurationProperties({RagStreamExecutionProperties.class, RagSseProperties.class,
+        RagStreamRecoveryProperties.class})
 public class RagStreamExecutionConfiguration {
 
     @Bean(name = "ragStreamExecutor", destroyMethod = "shutdownNow")

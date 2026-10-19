@@ -68,18 +68,36 @@ info:
     description: Smart Mall modular monolith application
 
 smart-mall:
+  model:
+    daily-budget:
+      chat-calls: ${MODEL_DAILY_CHAT_CALLS:200}
+      embedding-calls: ${MODEL_DAILY_EMBEDDING_CALLS:1000}
+  knowledge:
+    index-worker:
+      enabled: ${KNOWLEDGE_INDEX_WORKER_ENABLED:false}
+      jobs-per-poll: ${KNOWLEDGE_INDEX_JOBS_PER_POLL:1}
+      scan-interval-ms: ${KNOWLEDGE_INDEX_SCAN_INTERVAL_MS:5000}
+      initial-delay-ms: ${KNOWLEDGE_INDEX_INITIAL_DELAY_MS:10000}
+      heartbeat-interval-ms: ${KNOWLEDGE_INDEX_HEARTBEAT_INTERVAL_MS:20000}
+      max-run-time: ${KNOWLEDGE_INDEX_MAX_RUN_TIME:10m}
   rag:
     concurrency:
       max-user-streams: ${RAG_MAX_USER_STREAMS:1}
       max-guest-streams: ${RAG_MAX_GUEST_STREAMS:1}
       max-model-calls: ${RAG_MAX_MODEL_CALLS:2}
+    recovery:
+      enabled: ${RAG_STREAM_RECOVERY_ENABLED:true}
+      batch-size: ${RAG_STREAM_RECOVERY_BATCH_SIZE:100}
+      scan-interval-ms: ${RAG_STREAM_RECOVERY_SCAN_INTERVAL_MS:30000}
+      initial-delay-ms: ${RAG_STREAM_RECOVERY_INITIAL_DELAY_MS:30000}
+      grace-period: ${RAG_STREAM_RECOVERY_GRACE_PERIOD:30s}
   embedding:
     base-url: ${MODEL_EMBEDDING_BASE_URL:}
     api-key: ${MODEL_EMBEDDING_API_KEY:}
     model-name: ${MODEL_EMBEDDING_NAME:text-embedding-v4}
     dimensions: ${MODEL_EMBEDDING_DIMENSIONS:}
     request-timeout: ${MODEL_EMBEDDING_TIMEOUT:5s}
-    max-batch-size: ${MODEL_EMBEDDING_MAX_BATCH_SIZE:32}
+    max-batch-size: ${MODEL_EMBEDDING_MAX_BATCH_SIZE:10}
     max-retries: ${MODEL_EMBEDDING_MAX_RETRIES:2}
   chat:
     base-url: ${MODEL_CHAT_BASE_URL:}
@@ -90,6 +108,13 @@ smart-mall:
     max-tokens: ${MODEL_CHAT_MAX_TOKENS:1024}
     temperature: ${MODEL_CHAT_TEMPERATURE:0}
   search:
+    product-worker:
+      enabled: ${PRODUCT_OUTBOX_WORKER_ENABLED:false}
+      jobs-per-poll: ${PRODUCT_OUTBOX_JOBS_PER_POLL:1}
+      scan-interval-ms: ${PRODUCT_OUTBOX_SCAN_INTERVAL_MS:5000}
+      initial-delay-ms: ${PRODUCT_OUTBOX_INITIAL_DELAY_MS:10000}
+      heartbeat-interval-ms: ${PRODUCT_OUTBOX_HEARTBEAT_INTERVAL_MS:20000}
+      max-run-time: ${PRODUCT_OUTBOX_MAX_RUN_TIME:5m}
     public-api:
       hybrid-enabled: ${PRODUCT_HYBRID_SEARCH_ENABLED:false}
       rate-max-requests: ${PUBLIC_SEARCH_RATE_MAX_REQUESTS:60}

@@ -191,6 +191,47 @@ class RagConversationRepositoryIT {
     }
 
     @Test
+    void recoversOnlyStaleNonterminalAssistantMessagesInBoundedBatches() {
+        Object[][] messages = {
+                { 88050031L, "01K80000000000000000000031", 0, "ASSISTANT", "PENDING", NOW.minusMinutes(2) },
+                { 88050032L, "01K80000000000000000000032", 1, "ASSISTANT", "STREAMING", NOW.minusMinutes(2) },
+                { 88050033L, "01K80000000000000000000033", 2, "ASSISTANT", "PENDING", NOW },
+                { 88050034L, "01K80000000000000000000034", 3, "USER", "PENDING", NOW.minusMinutes(2) },
+                { 88050035L, "01K80000000000000000000035", 4, "ASSISTANT", "COMPLETED", NOW.minusMinutes(2) }
+        };
+        for (Object[] message : messages) {
+            jdbc.update("""
+                    INSERT INTO ai_chat_message
+                        (id, message_no, session_id, sequence_no, sender_type, content, content_hash,
+                         status, trace_id, token_count, created_at)
+                    VALUES (?, ?, ?, ?, ?, '', ?, ?, NULL, 0, ?)
+                    """, message[0], message[1], SESSION_ID, message[2], message[3], digest(""), message[4], message[5]);
+        }
+
+        assertThat(repository.failStaleAssistantMessages(NOW.minusMinutes(1), 1, "recovered",
+                digest("recovered"), "{\"code\":\"RAG_STREAM_RECOVERY_TIMEOUT\"}")).isEqualTo(1);
+        assertThat(repository.failStaleAssistantMessages(NOW.minusMinutes(1), 10, "recovered",
+                digest("recovered"), "{\"code\":\"RAG_STREAM_RECOVERY_TIMEOUT\"}")).isEqualTo(1);
+        assertThat(repository.failStaleAssistantMessages(NOW.minusMinutes(1), 10, "recovered",
+                digest("recovered"), "{\"code\":\"RAG_STREAM_RECOVERY_TIMEOUT\"}")).isZero();
+
+        assertThat(jdbc.queryForList("""
+                SELECT message_no, status, content,
+                       JSON_UNQUOTE(JSON_EXTRACT(metadata_json, '$.code')) AS failure_code
+                  FROM ai_chat_message WHERE session_id = ? ORDER BY sequence_no
+                """, SESSION_ID)).satisfiesExactly(
+                        row -> assertThat(row).containsEntry("status", "FAILED")
+                                .containsEntry("content", "recovered")
+                                .containsEntry("failure_code", "RAG_STREAM_RECOVERY_TIMEOUT"),
+                        row -> assertThat(row).containsEntry("status", "FAILED")
+                                .containsEntry("content", "recovered")
+                                .containsEntry("failure_code", "RAG_STREAM_RECOVERY_TIMEOUT"),
+                        row -> assertThat(row).containsEntry("status", "PENDING").containsEntry("content", ""),
+                        row -> assertThat(row).containsEntry("status", "PENDING").containsEntry("content", ""),
+                        row -> assertThat(row).containsEntry("status", "COMPLETED").containsEntry("content", ""));
+    }
+
+    @Test
     void concurrentAppendsReceiveUniqueOrderedSequences() throws Exception {
         ConversationOwner owner = new ConversationOwner(null, OWNER_HASH);
         ExecutorService executor = Executors.newFixedThreadPool(2);

@@ -2,6 +2,8 @@ package com.example.smartmall.rag.infrastructure;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "smart-mall.chat")
 public record ChatProperties(
@@ -9,10 +11,11 @@ public record ChatProperties(
         String apiKey,
         String modelName,
         Duration requestTimeout,
-        int maxRetries,
-        int maxTokens,
+        @DefaultValue("2") int maxRetries,
+        @DefaultValue("1024") int maxTokens,
         double temperature) {
 
+    @ConstructorBinding
     public ChatProperties {
         baseUrl = baseUrl == null ? "" : baseUrl.trim();
         apiKey = apiKey == null ? "" : apiKey.trim();

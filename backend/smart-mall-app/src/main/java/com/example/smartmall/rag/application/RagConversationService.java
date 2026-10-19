@@ -113,9 +113,6 @@ public class RagConversationService {
     public RagMessageFeedback saveFeedback(String messageId, ConversationOwner owner, int rating,
             String reason, String comment) {
         requireOwner(owner);
-        if (owner.isGuest()) {
-            throw new ApiException(ErrorCode.UNAUTHORIZED, "Login is required to submit feedback.");
-        }
         String normalizedMessageId = parseMessageNo(messageId);
         if (rating != -1 && rating != 1) {
             throw validation("rating must be -1 or 1.");

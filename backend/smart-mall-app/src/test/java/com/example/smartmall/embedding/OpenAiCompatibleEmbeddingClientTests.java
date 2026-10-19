@@ -40,6 +40,30 @@ class OpenAiCompatibleEmbeddingClientTests {
     private static final String TEST_CREDENTIAL = "adapter-test-placeholder";
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient transport = mock(HttpClient.class);
+    private final com.example.smartmall.shared.model.ModelCallBudget budget =
+            mock(com.example.smartmall.shared.model.ModelCallBudget.class);
+
+    @Test
+    void dashScopeV4CapsLegacyBatchSettingBeforeSendingRequest() {
+        var properties = new EmbeddingProperties("https://provider.example/v1", TEST_CREDENTIAL,
+                "text-embedding-v4", 2, Duration.ofSeconds(1), 32, 0);
+        var client = new OpenAiCompatibleEmbeddingClient(properties, mapper, transport, budget);
+        assertEquals(10, client.maxBatchSize());
+        assertThrows(IllegalArgumentException.class,
+                () -> client.embed(java.util.Collections.nCopies(11, "test")));
+        verifyNoInteractions(transport);
+    }
+
+    @Test
+    void dailyBudgetCountsRetriesAndBlocksTransportBeforeNextAttempt() throws Exception {
+        respond(503, "{}");
+        org.mockito.Mockito.doNothing().doThrow(new com.example.smartmall.shared.error.RateLimitException(3600))
+                .when(budget).consume(com.example.smartmall.shared.model.ModelCallBudget.Kind.EMBEDDING);
+        assertThrows(com.example.smartmall.shared.error.RateLimitException.class,
+                () -> client("https://provider.example/v1", 2).embed(List.of("synthetic")));
+        verify(transport, times(1)).send(any(), any());
+        verify(budget, times(2)).consume(com.example.smartmall.shared.model.ModelCallBudget.Kind.EMBEDDING);
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"https://provider.example", "https://provider.example/v1/",
@@ -227,7 +251,7 @@ class OpenAiCompatibleEmbeddingClientTests {
     }
 
     private OpenAiCompatibleEmbeddingClient client(String baseUrl, int retries) {
-        return new OpenAiCompatibleEmbeddingClient(properties(baseUrl, retries), mapper, transport);
+        return new OpenAiCompatibleEmbeddingClient(properties(baseUrl, retries), mapper, transport, budget);
     }
 
     private EmbeddingProperties properties(String baseUrl, int retries) {

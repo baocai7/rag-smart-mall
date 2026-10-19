@@ -414,7 +414,7 @@ class LoginIT {
                 .andReturn();
 
         assertThat(logout.getResponse().getHeaders(HttpHeaders.SET_COOKIE))
-                .hasSize(2)
+                .hasSize(3)
                 .allSatisfy(header -> assertThat(header).contains("Max-Age=0"));
         assertThat(jdbcTemplate.queryForObject("""
                 SELECT COUNT(*)
@@ -469,7 +469,8 @@ class LoginIT {
         assertThat(setCookies).anySatisfy(header -> assertThat(header)
                 .startsWith(CSRF_COOKIE + "=")
                 .doesNotContain("HttpOnly")
-                .contains("SameSite=Strict", "Path=/api/v1/auth"));
+                .contains("SameSite=Strict", "Path=/;")
+                .doesNotContain("Max-Age=0"));
         return browserSession(result);
     }
 
@@ -485,6 +486,7 @@ class LoginIT {
         String prefix = name + "=";
         return result.getResponse().getHeaders(HttpHeaders.SET_COOKIE).stream()
                 .filter(header -> header.startsWith(prefix))
+                .filter(header -> !header.contains("Max-Age=0"))
                 .map(header -> header.substring(prefix.length(), header.indexOf(';')))
                 .findFirst()
                 .orElseThrow();

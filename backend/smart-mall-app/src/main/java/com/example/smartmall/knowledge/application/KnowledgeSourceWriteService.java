@@ -155,6 +155,9 @@ public class KnowledgeSourceWriteService {
             throw new ApiException(ErrorCode.STATE_CONFLICT,
                     "Knowledge source was changed by another request.");
         }
+        if ("DISABLED".equals(status)) {
+            repository.failUnfinishedIndexJobs(sourceId, java.time.LocalDateTime.now(java.time.ZoneOffset.UTC));
+        }
         return repository.findById(sourceId);
     }
 

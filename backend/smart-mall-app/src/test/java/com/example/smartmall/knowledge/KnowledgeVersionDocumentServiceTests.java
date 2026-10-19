@@ -15,6 +15,8 @@ import com.example.smartmall.knowledge.domain.KnowledgeDocumentParseException;
 import com.example.smartmall.knowledge.domain.KnowledgeDocumentParser;
 import com.example.smartmall.knowledge.domain.KnowledgeVersionFile;
 import com.example.smartmall.knowledge.domain.KnowledgeVersionFileRepository;
+import com.example.smartmall.knowledge.domain.KnowledgeVersionInlineDocument;
+import com.example.smartmall.knowledge.domain.KnowledgeVersionInlineDocumentRepository;
 import com.example.smartmall.knowledge.domain.ParsedKnowledgeDocument;
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
@@ -29,14 +31,49 @@ import org.junit.jupiter.api.Test;
 class KnowledgeVersionDocumentServiceTests {
 
     private final KnowledgeVersionFileRepository repository = mock(KnowledgeVersionFileRepository.class);
+    private final KnowledgeVersionInlineDocumentRepository inlineDocuments =
+            mock(KnowledgeVersionInlineDocumentRepository.class);
     private final FileObjectStorageService storage = mock(FileObjectStorageService.class);
     private final KnowledgeDocumentParser parser = mock(KnowledgeDocumentParser.class);
     private final KnowledgeVersionDocumentService service =
-            new KnowledgeVersionDocumentService(repository, storage, parser);
+            new KnowledgeVersionDocumentService(repository, inlineDocuments, storage, parser);
 
     @BeforeEach
     void setUp() {
         when(storage.bucket()).thenReturn("private-files");
+    }
+
+    @Test
+    void readsVerifiedInlineContentWithoutObjectStorageOrTika() throws Exception {
+        String content = "Question\nCan I return it?\n\nAnswer\nWithin seven days.";
+        byte[] hash = MessageDigest.getInstance("SHA-256")
+                .digest(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        when(inlineDocuments.findInlineDocument(7)).thenReturn(Optional.of(
+                new KnowledgeVersionInlineDocument(7, "Returns", content, hash)));
+
+        ParsedKnowledgeDocument result = service.parseVersion(7);
+
+        assertThat(result.title()).isEqualTo("Returns");
+        assertThat(result.pages()).singleElement().satisfies(page -> {
+            assertThat(page.pageNumber()).isNull();
+            assertThat(page.text()).isEqualTo(content);
+        });
+        assertThat(result.parserVersion()).isEqualTo("inline-text-v1");
+        verify(repository, never()).findActiveFile(7L);
+        verify(storage, never()).get(any());
+        verify(parser, never()).parse(any(), any());
+    }
+
+    @Test
+    void rejectsInlineContentWhoseHashDoesNotMatch() {
+        when(inlineDocuments.findInlineDocument(7)).thenReturn(Optional.of(
+                new KnowledgeVersionInlineDocument(7, "Returns", "changed", new byte[32])));
+
+        assertThatThrownBy(() -> service.parseVersion(7))
+                .isInstanceOf(KnowledgeDocumentParseException.class)
+                .satisfies(error -> assertThat(((KnowledgeDocumentParseException) error).code())
+                        .isEqualTo("KNOWLEDGE_INLINE_CONTENT_INVALID"));
+        verify(repository, never()).findActiveFile(7L);
     }
 
     @Test

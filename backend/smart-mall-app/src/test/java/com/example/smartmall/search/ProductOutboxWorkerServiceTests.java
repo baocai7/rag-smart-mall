@@ -70,4 +70,18 @@ class ProductOutboxWorkerServiceTests {
         assertThrows(IllegalStateException.class, () -> worker.process(claim, "worker"));
         verify(leases, never()).fail(any(), any(), any());
     }
+
+    @Test
+    void lostLeaseAfterEsReadBackPreventsMysqlConfirmation() {
+        var current = new CatalogProductProjectionSnapshot(3, 4, Optional.empty());
+        when(catalog.snapshot(3)).thenReturn(Optional.of(current));
+        when(indexing.write(current)).thenReturn(new ProductIndexingService.VerifiedWrite(4, WriteOutcome.APPLIED));
+        var checks = new java.util.concurrent.atomic.AtomicInteger();
+        assertThrows(IllegalStateException.class, () -> worker.process(claim, "worker", () -> {
+            if (checks.incrementAndGet() == 3) throw new IllegalStateException("lease lost after ES");
+        }));
+        verify(indexing).write(current);
+        verify(completion, never()).confirm(any(), any(), org.mockito.ArgumentMatchers.anyLong(), any());
+        verify(leases, never()).fail(any(), any(), any());
+    }
 }

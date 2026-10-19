@@ -2,6 +2,8 @@ package com.example.smartmall.rag.application;
 
 import com.example.smartmall.rag.api.ChatStreamRequest;
 import com.example.smartmall.rag.domain.ChatClient;
+import com.example.smartmall.rag.domain.ChatProviderQuotaExhaustedException;
+import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
 import com.example.smartmall.rag.domain.ChatMessage;
 import com.example.smartmall.rag.domain.ChatMessageStatus;
 import com.example.smartmall.rag.domain.ConversationOwner;
@@ -19,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** Executes the provider-neutral RAG-only path after HTTP admission. */
@@ -35,32 +36,19 @@ public class RagChatOrchestrationService {
     private final ChatClient chat;
     private final RagConversationService conversations;
     private final RagPromptVersionProvider promptVersions;
-    private final RagTracePersistenceService tracePersistence;
+    private final RagAnswerCompletionService completion;
 
-    public RagChatOrchestrationService(RagIntentRouter router,
-            RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
-            RagConversationService conversations) {
-        this(router, retrieval, prompts, chat, conversations, RagPromptVersion::fallback, null);
-    }
-
-    public RagChatOrchestrationService(RagIntentRouter router,
-            RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
-            RagConversationService conversations, RagPromptVersionProvider promptVersions) {
-        this(router, retrieval, prompts, chat, conversations, promptVersions, null);
-    }
-
-    @Autowired
     public RagChatOrchestrationService(RagIntentRouter router,
             RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
             RagConversationService conversations, RagPromptVersionProvider promptVersions,
-            RagTracePersistenceService tracePersistence) {
+            RagAnswerCompletionService completion) {
         this.router = router;
         this.retrieval = retrieval;
         this.prompts = prompts;
         this.chat = chat;
         this.conversations = conversations;
-        this.promptVersions = promptVersions;
-        this.tracePersistence = tracePersistence;
+        this.promptVersions = java.util.Objects.requireNonNull(promptVersions, "promptVersions");
+        this.completion = java.util.Objects.requireNonNull(completion, "completion");
     }
 
     public void run(ChatStreamRequest request, ConversationOwner owner, String traceId,
@@ -121,9 +109,9 @@ public class RagChatOrchestrationService {
             if (answer.isEmpty()) {
                 throw new IllegalStateException("Chat provider returned an empty completion.");
             }
-            List<CitationSnapshot> citations = tracePersistence == null
-                    ? List.of() : citations(decision.selected());
-            persistTrace(request, owner, traceId, assistant, route, result, decision, promptVersion, citations);
+            List<CitationSnapshot> citations = citations(decision.selected());
+            completeAnswer(request, owner, traceId, assistant, route, result, decision, promptVersion, citations,
+                    answer.toString(), token::throwIfCancelled);
             for (CitationSnapshot citation : citations) {
                 Map<String, Object> citationData = new LinkedHashMap<>();
                 citationData.put("index", citation.ordinal());
@@ -147,8 +135,6 @@ public class RagChatOrchestrationService {
                 }
                 sink.accept(events.create(traceId, RagSseEventType.CITATION, sequence.getAndIncrement(), citationData));
             }
-            conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
-                    ChatMessageStatus.COMPLETED, answer.toString(), 0, null);
             sink.accept(events.create(traceId, RagSseEventType.DONE, sequence.getAndIncrement(), Map.of(
                     "status", "COMPLETED", "messageId", assistant.messageNo(), "durationMs", 0,
                     "traceId", traceId)));
@@ -161,10 +147,17 @@ public class RagChatOrchestrationService {
             }
             throw exception;
         } catch (RuntimeException exception) {
-            String code = exception.getClass().getSimpleName().contains("Quota")
-                    ? "CHAT_PROVIDER_QUOTA_EXHAUSTED" : "RAG_DEPENDENCY_UNAVAILABLE";
-            fail(assistant, ChatMessageStatus.FAILED, "Assistant dependencies are temporarily unavailable.",
-                    code, traceId, sequence.getAndIncrement(), sink, bridge, events, true);
+            boolean dailyLimited = exception instanceof com.example.smartmall.shared.error.RateLimitException;
+            boolean chatQuota = exception instanceof ChatProviderQuotaExhaustedException;
+            boolean embeddingQuota = exception instanceof EmbeddingQuotaExhaustedException;
+            String code = dailyLimited ? "MODEL_DAILY_CALL_LIMIT"
+                    : chatQuota ? "CHAT_PROVIDER_QUOTA_EXHAUSTED"
+                    : embeddingQuota ? "EMBEDDING_PROVIDER_QUOTA_EXHAUSTED" : "RAG_DEPENDENCY_UNAVAILABLE";
+            fail(assistant, ChatMessageStatus.FAILED, dailyLimited
+                            ? "Today's model call limit has been reached. Please use ordinary search."
+                            : "Assistant dependencies are temporarily unavailable.",
+                    code, traceId, sequence.getAndIncrement(), sink, bridge, events,
+                    !dailyLimited && !chatQuota && !embeddingQuota);
         }
     }
 
@@ -174,14 +167,11 @@ public class RagChatOrchestrationService {
                 candidate.score(), candidate.activeAndVerified());
     }
 
-    private void persistTrace(ChatStreamRequest request, ConversationOwner owner, String traceId,
+    private void completeAnswer(ChatStreamRequest request, ConversationOwner owner, String traceId,
             ChatMessage assistant, com.example.smartmall.rag.domain.RagRouteDecision route,
             RagKnowledgeRetrievalPort.RetrievalResult result,
             RagKnowledgeRetrievalPort.Decision decision, RagPromptVersion promptVersion,
-            List<CitationSnapshot> citations) {
-        if (tracePersistence == null) {
-            return;
-        }
+            List<CitationSnapshot> citations, String answer, Runnable checkCancelled) {
         List<RagRetrievalCandidate> candidates = new java.util.ArrayList<>();
         int rank = 1;
         for (RagKnowledgeRetrievalPort.Candidate candidate : decision.selected()) {
@@ -193,11 +183,11 @@ public class RagChatOrchestrationService {
                     candidate.content() == null ? candidate.quote() : candidate.content(), candidate.sourceTitle(),
                     candidate.sourceVersion()));
         }
-        tracePersistence.persist(new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
+        completion.complete(assistant, owner, answer, new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
                 owner.userId(), null, assistant.id(), route.intent().name(), "COMPLETED", null, null,
                 promptVersion.id(), "knowledge_active", decision.selected().size(), decision.selected().size(), 0,
                 boundedMillis(result.durationMs()), 0, 0, 0, boundedMillis(result.durationMs()), 0, 0,
-                null, null, null), candidates, citations);
+                null, null, null), candidates, citations, checkCancelled);
     }
 
     private List<CitationSnapshot> citations(List<RagKnowledgeRetrievalPort.Candidate> selected) {
@@ -245,6 +235,8 @@ public class RagChatOrchestrationService {
         if (!bridge.isClosed()) {
             sink.accept(events.create(traceId, RagSseEventType.ERROR, sequence, Map.of(
                     "code", code, "message", content, "retryable", retryable, "traceId", traceId)));
+        } else {
+            bridge.complete();
         }
     }
 

@@ -144,6 +144,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
+                    <!-- Scan normal classes, not BOOT-INF/classes inside the executable jar. -->
+                    <classesDirectory>${project.build.outputDirectory}</classesDirectory>
                     <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
                 </configuration>
                 <executions>

@@ -40,4 +40,8 @@ public interface RagConversationRepository {
     boolean transitionMessage(String messageNo, ChatMessageStatus expectedStatus,
             ChatMessageStatus nextStatus, String content, byte[] contentHash, int tokenCount,
             String metadataJson, LocalDateTime now);
+
+    /** Fails abandoned assistant work after the configured stream deadline and recovery grace. */
+    int failStaleAssistantMessages(LocalDateTime createdBefore, int limit, String content,
+            byte[] contentHash, String metadataJson);
 }

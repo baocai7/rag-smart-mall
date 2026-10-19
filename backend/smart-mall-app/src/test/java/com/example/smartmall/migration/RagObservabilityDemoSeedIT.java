@@ -48,7 +48,7 @@ class RagObservabilityDemoSeedIT {
 
         assertThat(second).isEqualTo(first);
         assertThat(second).isEqualTo(new Snapshot(1, 2, 1, 3, 1, 2, 1));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }
 

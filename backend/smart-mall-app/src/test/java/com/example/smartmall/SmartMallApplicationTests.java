@@ -173,6 +173,15 @@ class SmartMallApplicationTests {
     @MockitoBean
     private RagChatStreamService ragChatStreamService;
 
+    @MockitoBean
+    private com.example.smartmall.knowledge.application.KnowledgeVersionPublicationService knowledgePublication;
+
+    @MockitoBean
+    private com.example.smartmall.knowledge.application.KnowledgeIndexJobQueryService knowledgeJobs;
+
+    @MockitoBean
+    private com.example.smartmall.knowledge.application.KnowledgeChunkPreviewService knowledgePreview;
+
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {
         registry.add("smart-mall.security.secrets.jwt-private-key", JwtTestKeys::privateKey);
@@ -202,6 +211,53 @@ class SmartMallApplicationTests {
         assertThat(features.exchangeEnabled()).isFalse();
         assertThat(features.mcpEnabled()).isFalse();
         assertThat(features.p2Enabled()).isFalse();
+    }
+
+    @Test
+    void knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken() throws Exception {
+        var manager = jwt().jwt(token -> token.subject("7")).authorities(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority("knowledge:manage"));
+        when(knowledgePublication.publish(org.mockito.ArgumentMatchers.eq(22L), org.mockito.ArgumentMatchers.eq(0),
+                any(com.example.smartmall.shared.security.CurrentPrincipal.class), org.mockito.ArgumentMatchers.anyBoolean()))
+                .thenReturn(new com.example.smartmall.knowledge.domain.KnowledgeVersionActionResult(22, 33, "ACTIVE", 1, null));
+        for (String action : List.of("publish", "disable", "rollback")) {
+            String url = "/api/v1/admin/knowledge/versions/22/" + action;
+            mockMvc.perform(post(url).contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0}"))
+                    .andExpect(status().isUnauthorized());
+            mockMvc.perform(post(url).with(jwt().jwt(token -> token.subject("7")))
+                            .contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0}"))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post(url).with(manager).contentType(APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isBadRequest());
+            mockMvc.perform(post(url).with(manager).contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":-1}"))
+                    .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(post("/api/v1/admin/knowledge/versions/22/publish").with(manager)
+                        .contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.versionId").value("22"))
+                .andExpect(jsonPath("$.data.sourceVersion").value(1));
+        mockMvc.perform(post("/api/v1/admin/knowledge/versions/0/publish").with(manager)
+                        .contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void knowledgeJobAndPreviewRoutesReachAuthorizedControllers() throws Exception {
+        var manager = jwt().jwt(token -> token.subject("7")).authorities(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority("knowledge:manage"));
+        when(knowledgeJobs.list(any(), any(), any(), any(), any()))
+                .thenReturn(new com.example.smartmall.knowledge.domain.KnowledgeIndexJobPage(List.of(), 0, 1, 20));
+        when(knowledgeJobs.retry("11")).thenReturn(new com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryResult(
+                11L, "RETRY_WAIT", LocalDateTime.of(2026, 10, 19, 6, 0)));
+        when(knowledgePreview.preview(org.mockito.ArgumentMatchers.eq("22"), any(), any()))
+                .thenReturn(new com.example.smartmall.knowledge.application.KnowledgeChunkPreviewService.KnowledgeChunkPreview(
+                        "test", false, 0, List.of(), 1, 20));
+        mockMvc.perform(get("/api/v1/admin/knowledge/jobs").with(manager)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/admin/knowledge/jobs/11/retry").with(manager)).andExpect(status().isAccepted());
+        mockMvc.perform(get("/api/v1/admin/knowledge/versions/22/chunks/preview").with(manager))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/knowledge/jobs").with(jwt().jwt(token -> token.subject("7"))))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -260,7 +316,7 @@ class SmartMallApplicationTests {
     }
 
     @Test
-    void assistantFeedbackRequiresJwtAndReturnsUpdatedFeedback() throws Exception {
+    void assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof() throws Exception {
         ConversationOwner owner = new ConversationOwner(7001L, null);
         RagMessageFeedback feedback = new RagMessageFeedback(7201L,
                 "01K80000000000000000000032", 7301L, 7001L, 1,
@@ -283,10 +339,29 @@ class SmartMallApplicationTests {
                 .andExpect(jsonPath("$.data.rating").value(1))
                 .andExpect(jsonPath("$.data.reason").value("NOT_RELEVANT"));
 
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenThrow(
+                new com.example.smartmall.shared.error.ApiException(
+                        com.example.smartmall.shared.error.ErrorCode.UNAUTHORIZED, "Owner proof is required."));
         mockMvc.perform(post("/api/v1/assistant/feedback")
                         .contentType(APPLICATION_JSON)
                         .content("{\"messageId\":\"01K80000000000000000000032\",\"rating\":1}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void assistantFeedbackAcceptsGuestOwnerWithoutJwt() throws Exception {
+        var guest = new ConversationOwner(null, new byte[32]);
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(guest);
+        when(ragConversationService.saveFeedback("01K80000000000000000000032", guest, -1, null, null))
+                .thenReturn(new RagMessageFeedback(7202L, "01K80000000000000000000032", 7301L,
+                        null, -1, null, null, LocalDateTime.of(2026, 10, 19, 12, 0)));
+        mockMvc.perform(post("/api/v1/assistant/feedback")
+                        .cookie(new jakarta.servlet.http.Cookie("rag_guest_key", "A".repeat(43)))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"messageId\":\"01K80000000000000000000032\",\"rating\":-1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.feedbackId").value("7202"))
+                .andExpect(jsonPath("$.data.rating").value(-1));
     }
 
     @Test

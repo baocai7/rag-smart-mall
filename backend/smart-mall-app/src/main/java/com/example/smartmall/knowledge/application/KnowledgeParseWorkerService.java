@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class KnowledgeParseWorkerService {
 
-    static final String PARSER_VERSION = "tika-pdfbox-v1";
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeParseWorkerService.class);
 
     private final KnowledgeVersionDocumentService documentService;
@@ -58,13 +57,13 @@ public class KnowledgeParseWorkerService {
         if (document.requiresReview()) {
             if (!resultRepository.recordNeedsReview(claim.id(), claim.versionId(), normalizedWorkerId,
                     "DOCUMENT_NEEDS_REVIEW", "Knowledge document requires manual review.",
-                    PARSER_VERSION, document.pages().size(), document.charCount(), now())) {
+                    document.parserVersion(), document.pages().size(), document.charCount(), now())) {
                 throw leaseConflict();
             }
             return new ParseWorkerResult("NEEDS_REVIEW", document.pages().size(), document.charCount());
         }
         if (!resultRepository.recordSuccess(claim.id(), claim.versionId(), normalizedWorkerId,
-                PARSER_VERSION, document.pages().size(), document.charCount(), now())) {
+                document.parserVersion(), document.pages().size(), document.charCount(), now())) {
             throw leaseConflict();
         }
         return new ParseWorkerResult("INDEXING", document.pages().size(), document.charCount());

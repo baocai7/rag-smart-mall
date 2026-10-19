@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.any;
 
 import com.example.smartmall.rag.application.RagSseEmitterBridge;
 import com.example.smartmall.rag.application.RagSseReplayStore;
@@ -84,6 +85,19 @@ class RagSseEmitterBridgeTests {
         bridge.complete();
 
         assertTrue(bridge.isClosed());
+    }
+
+    @Test
+    void completesTransportOnceAfterReplayFailureAlreadyClosedTheBridge() {
+        var emitter = mock(SseEmitter.class);
+        var replay = mock(RagSseReplayStore.class);
+        doThrow(new IllegalStateException("synthetic redis failure")).when(replay).append(any());
+        var bridge = RagSseEmitterBridge.fromEmitter(emitter, replay);
+        assertThrows(ApiException.class, () -> bridge.send(event("01K80000000000000000000032",
+                RagSseEventType.ACCEPTED, 0, Map.of("sessionId", "s", "messageId", "m"))));
+        bridge.complete();
+        bridge.complete();
+        verify(emitter).complete();
     }
 
     @Test

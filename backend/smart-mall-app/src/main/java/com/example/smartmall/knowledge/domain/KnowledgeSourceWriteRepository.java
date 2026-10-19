@@ -15,4 +15,6 @@ public interface KnowledgeSourceWriteRepository extends KnowledgeSourceDetailRep
             int expectedVersion);
 
     boolean updateStatus(long id, String status, int expectedVersion);
+
+    void failUnfinishedIndexJobs(long sourceId, java.time.LocalDateTime now);
 }

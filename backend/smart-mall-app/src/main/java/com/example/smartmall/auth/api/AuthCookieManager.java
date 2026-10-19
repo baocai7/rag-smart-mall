@@ -28,6 +28,7 @@ public class AuthCookieManager {
 
     public void write(HttpServletResponse response, IssuedAuthSession session) {
         Duration maxAge = Duration.between(clock.instant(), session.refreshTokenExpiresAt());
+        clearLegacyCsrfCookie(response);
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(
                 properties.refreshCookieName(), session.refreshToken(), maxAge, true).toString());
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(
@@ -35,6 +36,7 @@ public class AuthCookieManager {
     }
 
     public void clear(HttpServletResponse response) {
+        clearLegacyCsrfCookie(response);
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(
                 properties.refreshCookieName(), "", Duration.ZERO, true).toString());
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(
@@ -49,6 +51,12 @@ public class AuthCookieManager {
         return cookieValue(request, properties.csrfCookieName());
     }
 
+    private void clearLegacyCsrfCookie(HttpServletResponse response) {
+        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(properties.csrfCookieName(), "")
+                .secure(properties.secureCookies()).sameSite("Strict").path(COOKIE_PATH)
+                .maxAge(Duration.ZERO).build().toString());
+    }
+
     private ResponseCookie cookie(
             String name,
             String value,
@@ -58,7 +66,9 @@ public class AuthCookieManager {
                 .httpOnly(httpOnly)
                 .secure(properties.secureCookies())
                 .sameSite("Strict")
-                .path(COOKIE_PATH)
+                // The SPA must read the double-submit token after a full page reload.
+                // Only the HttpOnly refresh credential is restricted to the auth path.
+                .path(httpOnly ? COOKIE_PATH : "/")
                 .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
                 .build();
     }

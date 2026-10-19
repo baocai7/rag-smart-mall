@@ -245,12 +245,18 @@ class RagConversationServiceTests {
     }
 
     @Test
-    void rejectsGuestAndInvalidFeedbackBeforeRepository() {
+    void savesGuestFeedbackThroughTheSameOwnerScopedRepository() {
         ConversationOwner guest = guestOwner();
-        assertThatThrownBy(() -> service.saveFeedback(MESSAGE_NO, guest, 1, null, null))
-                .isInstanceOf(ApiException.class)
-                .extracting(error -> ((ApiException) error).errorCode())
-                .isEqualTo(ErrorCode.UNAUTHORIZED);
+        var expected = new RagMessageFeedback(91L, MESSAGE_NO, 92L, null, -1,
+                RagFeedbackReason.FACTUAL_ERROR, "incorrect", NOW);
+        when(repository.saveOwnedFeedback(MESSAGE_NO, guest, -1, RagFeedbackReason.FACTUAL_ERROR,
+                "incorrect", NOW)).thenReturn(expected);
+        assertThat(service.saveFeedback(MESSAGE_NO, guest, -1, "FACTUAL_ERROR", " incorrect "))
+                .isSameAs(expected);
+    }
+
+    @Test
+    void rejectsInvalidFeedbackBeforeRepository() {
         assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 0, null, null));
         assertValidation(() -> service.saveFeedback("not-a-message", new ConversationOwner(7L, null), 1, null, null));
         assertValidation(() -> service.saveFeedback(MESSAGE_NO, new ConversationOwner(7L, null), 1,

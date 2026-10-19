@@ -1947,7 +1947,9 @@ hybrid 使用前 100 个关键词候选降级，返回 `BM25_FALLBACK / EMBEDDIN
 - `sequence` 从 `0` 开始且只能单调递增；
 - `data` 不得为 `null`；
 - 同一次流只能产生一个终态：`done` 或 `error`；
-- 事件重连、心跳、取消和重放上限在 RAG 垂直切片中按 `assistant-chat` 契约补充测试；
+- RAG 重连使用 `GET /api/v1/assistant/chat/stream/{traceId}/replay` 和 `Last-Event-ID`；服务端先校验当前 owner，再返回该事件之后仍保留的事件，且不会重新生成回答或把重放事件再次写回 Redis；
+- `Last-Event-ID` 必须是合法 ULID，否则返回 `400 / ERR-001`；owner 已授权但该 ID 已被 200 条窗口裁剪、5 分钟 TTL 淘汰或从未属于当前窗口时，返回 `409 / ERR-006`，客户端应重新加载 MySQL 会话事实；Redis 不可用或窗口数据损坏返回 `503 / ERR-009`；
+- SSE comment 心跳默认 10 秒；生成 timeout、客户端断开和取消会结束上游工作，Redis 仅保留最多 5 分钟或 200 条事件；
 - SSE 不返回向量、密钥、完整 Prompt 或未脱敏工具参数。
 
 ## 7. CORS 与安全响应头

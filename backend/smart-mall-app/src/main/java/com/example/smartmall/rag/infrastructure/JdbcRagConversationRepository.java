@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class JdbcRagConversationRepository implements RagConversationRepository {
@@ -121,6 +122,7 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
     }
 
     @Override
+    @Transactional
     public boolean claimGuestSession(String sessionNo, ConversationOwner guestOwner, long userId,
             String traceId, LocalDateTime now) {
         int updated = jdbc.update("""
@@ -134,6 +136,14 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
         if (updated != 1) {
             return false;
         }
+        jdbc.update("""
+                UPDATE ai_message_feedback f
+                  JOIN ai_chat_message m ON m.id = f.message_id
+                  JOIN ai_chat_session s ON s.id = m.session_id
+                   SET f.user_id = ?, f.guest_key_hash = NULL
+                 WHERE s.session_no = ? AND s.user_id = ?
+                   AND f.user_id IS NULL AND f.guest_key_hash = ?
+                """, userId, sessionNo, userId, guestOwner.guestKeyHashCopy());
         jdbc.update("""
                 INSERT INTO sys_audit_log
                   (id, trace_id, actor_user_id, actor_role_code, action_code,
@@ -216,23 +226,20 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
     }
 
     @Override
+    @Transactional
     public RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
             RagFeedbackReason reason, String comment, LocalDateTime now) {
-        String ownerPredicate = owner.userId() != null
-                ? "s.user_id = ? AND s.guest_key_hash IS NULL"
-                : "s.user_id IS NULL AND s.guest_key_hash = ?";
-        String lookup = """
-                SELECT m.id, m.message_no, m.session_id
-                  FROM ai_chat_message m
-                  JOIN ai_chat_session s ON s.id = m.session_id
-                 WHERE m.message_no = ? AND m.sender_type = 'ASSISTANT' AND m.status = 'COMPLETED'
-                   AND s.status <> 'DELETED' AND s.deleted_at IS NULL AND
-                """ + ownerPredicate;
-        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
-        var target = jdbc.query(lookup, resultSet -> resultSet.next()
-                ? new MessageTarget(resultSet.getLong("id"), resultSet.getString("message_no")) : null,
-                messageNo, ownerValue);
-        if (target == null) {
+        var target = jdbc.query("SELECT id, message_no, session_id FROM ai_chat_message WHERE message_no = ?",
+                resultSet -> resultSet.next() ? new MessageTarget(resultSet.getLong("id"),
+                        resultSet.getString("message_no"), resultSet.getLong("session_id")) : null, messageNo);
+        // Lock the session before the message, in the same order as claim/delete/append.
+        // A concurrent claim cannot authorize a late write with the old guest proof.
+        if (target == null || findOwnedActiveSessionForUpdate(target.sessionId(), owner, now).isEmpty()
+                || jdbc.queryForList("""
+                        SELECT id FROM ai_chat_message WHERE id = ? AND session_id = ?
+                          AND sender_type = 'ASSISTANT' AND status = 'COMPLETED'
+                          AND deleted_at IS NULL FOR UPDATE
+                        """, Long.class, target.messageId(), target.sessionId()).isEmpty()) {
             throw new com.example.smartmall.shared.error.ApiException(
                     com.example.smartmall.shared.error.ErrorCode.RESOURCE_NOT_FOUND,
                     "Assistant message was not found.");
@@ -241,24 +248,29 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
                 INSERT INTO ai_message_feedback
                     (id, message_id, user_id, guest_key_hash, rating, reason_code, comment, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE rating = VALUES(rating), reason_code = VALUES(reason_code),
+                ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), guest_key_hash = VALUES(guest_key_hash),
+                    rating = VALUES(rating), reason_code = VALUES(reason_code),
                     comment = VALUES(comment)
                 """, IdWorker.getId(), target.messageId(), owner.userId(), owner.guestKeyHashCopy(), rating,
                 reason == null ? null : reason.name(), comment, Timestamp.valueOf(now));
+        String feedbackOwner = owner.userId() != null
+                ? "f.user_id = ? AND f.guest_key_hash IS NULL"
+                : "f.user_id IS NULL AND f.guest_key_hash = ?";
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
         return jdbc.query("""
                 SELECT f.id, f.message_id, f.user_id, f.rating, f.reason_code, f.comment, f.created_at
                   FROM ai_message_feedback f
-                 WHERE f.message_id = ? AND f.user_id = ?
-                """, resultSet -> resultSet.next() ? new RagMessageFeedback(
+                 WHERE f.message_id = ? AND
+                """ + feedbackOwner, resultSet -> resultSet.next() ? new RagMessageFeedback(
                 resultSet.getLong("id"), target.messageNo(), resultSet.getLong("message_id"),
-                resultSet.getLong("user_id"), resultSet.getInt("rating"),
+                resultSet.getObject("user_id", Long.class), resultSet.getInt("rating"),
                 resultSet.getString("reason_code") == null ? null
                         : RagFeedbackReason.valueOf(resultSet.getString("reason_code")),
                 resultSet.getString("comment"), resultSet.getTimestamp("created_at").toLocalDateTime()) : null,
-                target.messageId(), owner.userId());
+                target.messageId(), ownerValue);
     }
 
-    private record MessageTarget(long messageId, String messageNo) { }
+    private record MessageTarget(long messageId, String messageNo, long sessionId) { }
 
     @Override
     public ChatMessage appendMessage(long messageId, String messageNo, ChatSession session,
@@ -299,6 +311,21 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
                  WHERE message_no = ? AND status = ? AND deleted_at IS NULL
                 """, content, contentHash, nextStatus.name(), tokenCount, metadataJson,
                 messageNo, expectedStatus.name()) == 1;
+    }
+
+    @Override
+    public int failStaleAssistantMessages(LocalDateTime createdBefore, int limit, String content,
+            byte[] contentHash, String metadataJson) {
+        return jdbc.update("""
+                UPDATE ai_chat_message
+                   SET content = ?, content_hash = ?, status = 'FAILED', token_count = 0,
+                       metadata_json = CAST(? AS JSON)
+                 WHERE sender_type = 'ASSISTANT'
+                   AND status IN ('PENDING', 'STREAMING')
+                   AND created_at < ? AND deleted_at IS NULL
+                 ORDER BY created_at, id
+                 LIMIT ?
+                """, content, contentHash, metadataJson, Timestamp.valueOf(createdBefore), limit);
     }
 
     private Optional<ChatSession> findById(long id) {

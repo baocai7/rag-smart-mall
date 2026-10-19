@@ -2,6 +2,8 @@ package com.example.smartmall.embedding.infrastructure;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "smart-mall.embedding")
 public record EmbeddingProperties(
@@ -10,9 +12,10 @@ public record EmbeddingProperties(
         String modelName,
         Integer dimensions,
         Duration requestTimeout,
-        int maxBatchSize,
-        int maxRetries) {
+        @DefaultValue("10") int maxBatchSize,
+        @DefaultValue("2") int maxRetries) {
 
+    @ConstructorBinding
     public EmbeddingProperties {
         baseUrl = baseUrl == null ? "" : baseUrl.trim();
         apiKey = apiKey == null ? "" : apiKey.trim();
@@ -22,6 +25,14 @@ public record EmbeddingProperties(
         if (maxBatchSize < 1 || maxBatchSize > 256) {
             throw new IllegalArgumentException("maxBatchSize must be between 1 and 256");
         }
+        // Documented provider limits also apply when an older local configuration says 32.
+        int modelLimit = switch (modelName) {
+            case "text-embedding-v3", "text-embedding-v4" -> 10;
+            case "text-embedding-v1", "text-embedding-v2" -> 25;
+            case "qwen3.7-text-embedding", "qwen3.7-text-embedding-flash" -> 20;
+            default -> 256;
+        };
+        maxBatchSize = Math.min(maxBatchSize, modelLimit);
         if (maxRetries < 0 || maxRetries > 3) {
             throw new IllegalArgumentException("maxRetries must be between 0 and 3");
         }
@@ -34,7 +45,7 @@ public record EmbeddingProperties(
     }
 
     public EmbeddingProperties() {
-        this("", "", "text-embedding-v4", null, Duration.ofSeconds(5), 32, 2);
+        this("", "", "text-embedding-v4", null, Duration.ofSeconds(5), 10, 2);
     }
 
     public boolean configured() {

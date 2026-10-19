@@ -123,6 +123,21 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
                 """, status, id, expectedVersion) == 1;
     }
 
+    @Override
+    public void failUnfinishedIndexJobs(long sourceId, java.time.LocalDateTime now) {
+        jdbcTemplate.update("""
+                UPDATE ops_index_job j JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                SET j.status = 'FAILED', j.error_code = 'KNOWLEDGE_SOURCE_DISABLED',
+                    j.error_message = 'Knowledge source is disabled.', j.finished_at = ?, j.updated_at = ?,
+                    j.lease_owner = NULL, j.lease_until = NULL, j.next_retry_at = NULL,
+                    v.status = 'FAILED', v.error_code = 'KNOWLEDGE_SOURCE_DISABLED',
+                    v.error_message = 'Knowledge source is disabled.', v.updated_at = ?
+                WHERE v.source_id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
+                  AND j.status IN ('PENDING', 'RUNNING', 'RETRY_WAIT')
+                  AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
+                """, now, now, now, sourceId);
+    }
+
     private KnowledgeSourceSummary mapSource(java.sql.ResultSet resultSet) throws java.sql.SQLException {
         long productId = resultSet.getLong("product_id");
         boolean productIdWasNull = resultSet.wasNull();

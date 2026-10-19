@@ -129,6 +129,8 @@ public class AdminProductIndexJobController {
                     case EMBEDDING_UNAVAILABLE -> "Embedding service is currently unavailable.";
                     case INDEX_UNAVAILABLE -> "Search index service is currently unavailable.";
                     case MODEL_QUOTA_EXHAUSTED -> "Embedding provider quota is exhausted.";
+                    case MODEL_DAILY_CALL_LIMIT -> "The daily model call limit has been reached.";
+                    case WORKER_TIMEOUT -> "The product index worker exceeded its time limit.";
                     case EMBEDDING_DIMENSION_MISMATCH -> "Embedding dimensions do not match the index.";
                     case INVALID_PRODUCT_DOCUMENT -> "Product index document is invalid.";
                     case LEASE_EXPIRED -> "The product index worker lease expired.";

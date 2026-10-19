@@ -121,6 +121,23 @@ class RagConcurrencyAdmissionIT {
     }
 
     @Test
+    void interruptedGenerationThreadReleasesPermitAndPreservesInterruptFlag() {
+        var admission = admission(1, 1);
+        var owner = new ConversationOwner(44L, null);
+        var permit = admission.acquire(owner);
+        try {
+            Thread.currentThread().interrupt();
+            permit.close();
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+        try (var replacement = admission.acquire(owner)) {
+            assertThat(replacement).isNotNull();
+        }
+    }
+
+    @Test
     void guestAndUserQuotasAreIndependentAndOwnerValuesAreNotRedisKeys() {
         var admission = new RedisRagConcurrencyAdmission(redis,
                 new RagConcurrencyProperties(2, 1, 4),

@@ -169,11 +169,44 @@ class ProductOutboxWorkerIT {
         assertThat(es.count(request -> request.index(provisioner.configuredContract().physicalIndexName())).count()).isZero();
     }
 
+    @Test
+    void dailyCallLimitMarksDeadWithoutAutomaticRetryOrEsWrite() throws Exception {
+        var worker = worker(texts -> { throw new com.example.smartmall.shared.error.RateLimitException(3600); });
+        assertThat(worker.process(leases.claim("worker", 1).getFirst(), "worker").failure())
+                .isEqualTo(ProductIndexFailure.MODEL_DAILY_CALL_LIMIT);
+        assertThat(jdbc.queryForObject("SELECT status FROM ops_outbox_event WHERE id = 88070001", String.class))
+                .isEqualTo("DEAD");
+        assertThat(jdbc.queryForObject("SELECT error_code FROM ops_index_job WHERE outbox_event_id = 88070001", String.class))
+                .isEqualTo("MODEL_DAILY_CALL_LIMIT");
+        assertThat(es.count(request -> request.index(provisioner.configuredContract().physicalIndexName())).count()).isZero();
+    }
+
+    @Test
+    void scheduledPollRunsRealWorkerAndConfirmsProjectionWithoutPublishingAlias() {
+        var scheduler = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        var properties = new com.example.smartmall.search.application.ProductOutboxWorkerProperties();
+        try {
+            var executor = new com.example.smartmall.search.application.ProductOutboxJobExecutor(leases,
+                    worker(false), scheduler, properties, java.time.Clock.systemUTC());
+            new com.example.smartmall.search.application.ProductOutboxJobScheduler(leases, executor, properties).poll();
+            assertThat(jdbc.queryForObject("SELECT status FROM ops_outbox_event WHERE id = 88070001", String.class))
+                    .isEqualTo("PUBLISHED");
+            assertThat(jdbc.queryForObject("SELECT search_version FROM mall_product WHERE id = 88010001", Long.class))
+                    .isEqualTo(2);
+        } finally { scheduler.shutdownNow(); }
+    }
+
     private ProductOutboxWorkerService worker(boolean quotaFailure) {
-        var assembler = new ProductIndexAssembler(texts -> {
-            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+        return worker(texts -> {
             if (quotaFailure) throw new EmbeddingQuotaExhaustedException();
             return List.of(new EmbeddingVector(0, List.of(0.1, 0.2)));
+        });
+    }
+
+    private ProductOutboxWorkerService worker(com.example.smartmall.embedding.domain.EmbeddingClient embeddings) {
+        var assembler = new ProductIndexAssembler(texts -> {
+            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            return embeddings.embed(texts);
         });
         var indexing = transactional(new ProductIndexingService(provisioner, assembler, new ElasticsearchProductIndexStore(es)));
         return transactional(new ProductOutboxWorkerService(catalog, leases, indexing, completion));

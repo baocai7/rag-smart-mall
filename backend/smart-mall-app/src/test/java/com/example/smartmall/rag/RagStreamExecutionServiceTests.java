@@ -64,4 +64,66 @@ class RagStreamExecutionServiceTests {
         assertThat(stopped.await(2, TimeUnit.SECONDS)).isTrue();
         assertThat(handle.isCancelled()).isTrue();
     }
+
+    @Test
+    void cancellationListenersRunOnceEvenWhenRegisteredAfterCancel() {
+        var first = new java.util.concurrent.atomic.AtomicInteger();
+        var late = new java.util.concurrent.atomic.AtomicInteger();
+        var handle = service.start((token, sink) -> Thread.sleep(1_000), event -> { });
+        handle.onCancellation(first::incrementAndGet);
+        handle.onCancellation(() -> { throw new IllegalStateException("synthetic cleanup failure"); });
+        handle.cancel();
+        handle.onCancellation(late::incrementAndGet);
+        handle.cancel();
+        assertThat(first.get()).isEqualTo(1);
+        assertThat(late.get()).isEqualTo(1);
+    }
+
+    @Test
+    void rejectedDeadlineSchedulerCancelsQueuedWork() throws Exception {
+        var occupied = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        executor.submit(() -> { occupied.countDown(); release.await(); return null; });
+        assertThat(occupied.await(1, TimeUnit.SECONDS)).isTrue();
+        var ran = new java.util.concurrent.atomic.AtomicBoolean();
+        scheduler.shutdown();
+        try {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.start(
+                    (token, sink) -> ran.set(true), event -> { }))
+                    .isInstanceOf(java.util.concurrent.RejectedExecutionException.class);
+            release.countDown();
+            executor.submit(() -> { }).get(1, TimeUnit.SECONDS);
+            assertThat(ran.get()).isFalse();
+        } finally { release.countDown(); }
+    }
+
+    @Test
+    void cancellationRaisedInsideWorkRunsAllCleanupListenersWithoutInterrupt() throws Exception {
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var cleaned = new CountDownLatch(1);
+        var cleanupInterrupted = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var secondCleanup = new java.util.concurrent.atomic.AtomicInteger();
+        var handle = service.start((token, sink) -> {
+            started.countDown();
+            release.await();
+            Thread.currentThread().interrupt();
+            throw new java.util.concurrent.CancellationException("Synthetic owner revocation");
+        }, event -> { });
+        assertThat(started.await(1, TimeUnit.SECONDS)).isTrue();
+        handle.onCancellation(() -> {
+            cleanupInterrupted.set(Thread.currentThread().isInterrupted());
+            cleaned.countDown();
+        });
+        handle.onCancellation(() -> {
+            assertThat(Thread.currentThread().isInterrupted()).isFalse();
+            secondCleanup.incrementAndGet();
+        });
+        release.countDown();
+        assertThat(cleaned.await(1, TimeUnit.SECONDS)).isTrue();
+        assertThat(cleanupInterrupted.get()).isFalse();
+        assertThat(handle.isCancelled()).isTrue();
+        executor.submit(() -> { }).get(1, TimeUnit.SECONDS);
+        assertThat(secondCleanup.get()).isEqualTo(1);
+    }
 }

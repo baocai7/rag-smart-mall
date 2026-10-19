@@ -176,6 +176,19 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/sources/*/versions")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/admin/knowledge/versions/*/chunks/preview",
+                                "/api/v1/admin/knowledge/jobs",
+                                "/api/v1/admin/knowledge/jobs/*")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/admin/knowledge/versions/*/publish",
+                                "/api/v1/admin/knowledge/versions/*/disable",
+                                "/api/v1/admin/knowledge/versions/*/rollback",
+                                "/api/v1/admin/knowledge/jobs/*/retry")
+                        .authenticated()
+                        .requestMatchers("/api/v1/admin/cs/faqs", "/api/v1/admin/cs/faqs/**")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs/**")
@@ -207,6 +220,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/assistant/sessions")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assistant/feedback")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/assistant/sessions",
                                 "/api/v1/assistant/sessions/*/messages")
@@ -234,6 +249,7 @@ public class SecurityConfiguration {
         configuration.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
+                "Last-Event-ID",
                 TraceContext.HEADER_NAME,
                 ApiHeaders.IDEMPOTENCY_KEY,
                 ApiHeaders.CSRF_TOKEN));

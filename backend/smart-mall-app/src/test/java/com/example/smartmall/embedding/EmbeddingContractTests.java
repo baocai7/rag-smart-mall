@@ -28,7 +28,7 @@ class EmbeddingContractTests {
         EmbeddingProperties properties = new EmbeddingProperties(
                 "", "", "text-embedding-v4", 1024, Duration.ofSeconds(1), 32, 0);
         OpenAiCompatibleEmbeddingClient client = new OpenAiCompatibleEmbeddingClient(
-                properties, new ObjectMapper(), HttpClient.newHttpClient());
+                properties, new ObjectMapper(), HttpClient.newHttpClient(), kind -> { });
         assertThrows(IllegalStateException.class, () -> client.embed(List.of("商品说明")));
     }
 

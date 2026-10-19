@@ -16,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.ScheduledExecutorService;
@@ -90,48 +91,72 @@ public class RagChatStreamService {
             if (task != null) {
                 task.cancel(false);
             }
-            cancel(handle, disconnected);
+            if (!hasTerminalEvent(bridge)) cancel(handle, disconnected);
         };
         bridge.emitter().onCompletion(close);
         bridge.emitter().onTimeout(close);
         bridge.emitter().onError(error -> close.run());
 
-        if (scheduler != null) {
-            heartbeat.set(scheduler.scheduleAtFixedRate(() -> {
-                try {
-                    bridge.heartbeat();
-                } catch (RuntimeException exception) {
-                    close.run();
-                }
-            }, sseProperties.heartbeatInterval().toMillis(), sseProperties.heartbeatInterval().toMillis(),
-                    TimeUnit.MILLISECONDS));
-        }
-
-        bridge.send(event(traceId, RagSseEventType.ACCEPTED, 0,
-                Map.of("sessionId", request.sessionId(), "messageId", assistant.messageNo())));
         try {
+            if (scheduler != null) {
+                heartbeat.set(scheduler.scheduleAtFixedRate(() -> {
+                    try {
+                        bridge.heartbeat();
+                    } catch (RuntimeException exception) {
+                        close.run();
+                    }
+                }, sseProperties.heartbeatInterval().toMillis(), sseProperties.heartbeatInterval().toMillis(),
+                        TimeUnit.MILLISECONDS));
+            }
+            bridge.send(event(traceId, RagSseEventType.ACCEPTED, 0,
+                    Map.of("sessionId", request.sessionId(), "messageId", assistant.messageNo())));
             RagStreamExecutionService.StreamHandle started = generation.start(owner, (token, sink) -> {
-                conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.PENDING,
-                        ChatMessageStatus.STREAMING, "", 0, null);
-                orchestration.run(request, owner, traceId, assistant, token, sink, bridge,
-                        this::event);
+                try {
+                    conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.PENDING,
+                            ChatMessageStatus.STREAMING, "", 0, null);
+                    orchestration.run(request, owner, traceId, assistant, token, sink, bridge,
+                            this::event);
+                } catch (CancellationException exception) {
+                    throw exception;
+                } catch (RuntimeException exception) {
+                    try {
+                        if (!hasTerminalEvent(bridge)) {
+                            failBeforeWorker(bridge, assistant.messageNo(), traceId);
+                        }
+                    } finally {
+                        bridge.complete();
+                    }
+                }
             }, bridge::send);
             handle.set(started);
+            started.onCancellation(() -> {
+                if (!hasTerminalEvent(bridge)) transitionToCancelled(assistant.messageNo());
+                bridge.complete();
+                ScheduledFuture<?> task = heartbeat.get();
+                if (task != null) task.cancel(false);
+            });
             if (disconnected.get()) {
                 started.cancel();
             }
         } catch (RuntimeException exception) {
+            ScheduledFuture<?> task = heartbeat.get();
+            if (task != null) task.cancel(false);
             failBeforeWorker(bridge, assistant.messageNo(), traceId);
+            bridge.complete();
         }
         return bridge.emitter();
     }
 
     public SseEmitter replay(String traceId, String lastEventId, ConversationOwner owner) {
+        validateLastEventId(lastEventId);
         RagOwnedAssistantStream authorized = conversations.findOwnedAssistantStream(traceId, owner);
         RagSseEmitterBridge bridge = emitters.open(streamProperties.timeout());
         List<com.example.smartmall.rag.domain.RagSseEvent> events;
         try {
             events = replayStore.replayAfter(authorized.traceId(), lastEventId);
+        } catch (RagSseReplayWindowExpiredException exception) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "SSE replay window has expired. Reload the conversation.");
         } catch (RuntimeException exception) {
             throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
                     "SSE replay is temporarily unavailable.");
@@ -162,12 +187,36 @@ public class RagChatStreamService {
         }
     }
 
+    private void validateLastEventId(String lastEventId) {
+        if (lastEventId != null && !lastEventId.isBlank()
+                && !lastEventId.matches("[0-9A-HJKMNP-TV-Z]{26}")) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    "Last-Event-ID must be a valid event identifier.");
+        }
+    }
+
     private void failBeforeWorker(RagSseEmitterBridge bridge, String messageNo, String traceId) {
         transitionToFailed(messageNo, "Assistant stream could not be started.", "RAG_STREAM_REJECTED");
         if (!bridge.isClosed()) {
             bridge.send(event(traceId, RagSseEventType.ERROR, 1, Map.of(
                     "code", "RAG_STREAM_REJECTED", "message", "Assistant stream could not be started.",
                     "retryable", true, "traceId", traceId)));
+        }
+    }
+
+    private boolean hasTerminalEvent(RagSseEmitterBridge bridge) {
+        var events = bridge.stream().snapshot();
+        return !events.isEmpty() && events.getLast().type().terminal();
+    }
+
+    private void transitionToCancelled(String messageNo) {
+        for (ChatMessageStatus expected : List.of(ChatMessageStatus.STREAMING, ChatMessageStatus.PENDING)) {
+            try {
+                conversations.transitionAssistantMessage(messageNo, expected, ChatMessageStatus.CANCELLED, "", 0, null);
+                return;
+            } catch (RuntimeException ignored) {
+                // The worker may already have committed a terminal state.
+            }
         }
     }
 

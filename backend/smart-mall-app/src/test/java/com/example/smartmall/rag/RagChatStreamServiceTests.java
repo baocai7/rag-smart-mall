@@ -19,6 +19,7 @@ import com.example.smartmall.rag.application.RagSseEmitterBridge;
 import com.example.smartmall.rag.application.RagSseEmitterFactory;
 import com.example.smartmall.rag.application.RagSseProperties;
 import com.example.smartmall.rag.application.RagSseReplayStore;
+import com.example.smartmall.rag.application.RagSseReplayWindowExpiredException;
 import com.example.smartmall.rag.application.RagStreamExecutionProperties;
 import com.example.smartmall.rag.application.RagStreamExecutionService;
 import com.example.smartmall.rag.domain.ChatMessage;
@@ -221,8 +222,156 @@ class RagChatStreamServiceTests {
         assertThat(bridge.isClosed()).isTrue();
     }
 
+    @Test
+    void expiredReplayWindowMapsToConflictAndMalformedLastIdIsRejectedBeforeRedis() {
+        RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
+        RagConversationService conversations = mock(RagConversationService.class);
+        RagGenerationExecutionService generation = mock(RagGenerationExecutionService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
+        RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
+        RagSseReplayStore replay = mock(RagSseReplayStore.class);
+        ConversationOwner owner = new ConversationOwner(42L, null);
+        var authorized = new RagOwnedAssistantStream("01K80000000000000000000031",
+                "01K80000000000000000000032", "01K80000000000000000000033", ChatMessageStatus.COMPLETED);
+        when(conversations.findOwnedAssistantStream(authorized.traceId(), owner)).thenReturn(authorized);
+        var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
+        when(factory.open(any())).thenReturn(bridge);
+        when(replay.replayAfter(authorized.traceId(), "01K80000000000000000000034"))
+                .thenThrow(new RagSseReplayWindowExpiredException());
+        var service = new RagChatStreamService(owners, conversations, generation, orchestration, factory,
+                new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1), new TraceIdGenerator(), replay,
+                null, new RagSseProperties(null, 200, null));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.replay(authorized.traceId(), "01K80000000000000000000034", owner))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class)
+                .extracting(error -> ((com.example.smartmall.shared.error.ApiException) error).errorCode())
+                .isEqualTo(com.example.smartmall.shared.error.ErrorCode.STATE_CONFLICT);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.replay(authorized.traceId(), "not-an-event-id", owner))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class)
+                .extracting(error -> ((com.example.smartmall.shared.error.ApiException) error).errorCode())
+                .isEqualTo(com.example.smartmall.shared.error.ErrorCode.VALIDATION_FAILED);
+        verify(replay).replayAfter(authorized.traceId(), "01K80000000000000000000034");
+    }
+
     private ChatMessage message(String messageNo, ChatSenderType sender, ChatMessageStatus status) {
         return new ChatMessage(1L, messageNo, 2L, 0, sender, 42L, "", status, null, 0, null,
                 LocalDateTime.now());
+    }
+
+    @Test
+    void replayFailureAtAcceptedFailsPendingMessageWithoutStartingProvider() {
+        var fixture = failureFixture();
+        var replay = mock(RagSseReplayStore.class);
+        org.mockito.Mockito.doThrow(new IllegalStateException("private redis detail"))
+                .when(replay).append(any());
+        var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class), replay);
+        when(fixture.factory().open(any(), any())).thenReturn(bridge);
+        var generation = mock(RagGenerationExecutionService.class);
+        var service = fixture.service(generation, replay);
+        service.open(new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                new MockHttpServletRequest(), new MockHttpServletResponse());
+        assertThat(fixture.status().get()).isEqualTo(ChatMessageStatus.FAILED);
+        assertThat(bridge.isClosed()).isTrue();
+        verify(bridge.emitter()).complete();
+        org.mockito.Mockito.verifyNoInteractions(generation);
+    }
+
+    @Test
+    void queuedDeadlineCancelsPendingMessageAndReleasesPermit() throws Exception {
+        var occupied = new java.util.concurrent.CountDownLatch(1);
+        var release = new java.util.concurrent.CountDownLatch(1);
+        executor.submit(() -> { occupied.countDown(); release.await(); return null; });
+        assertThat(occupied.await(1, TimeUnit.SECONDS)).isTrue();
+        var fixture = failureFixture();
+        var admission = mock(RagConcurrencyAdmission.class);
+        var permit = mock(RagConcurrencyAdmission.Permit.class);
+        when(admission.acquire(any())).thenReturn(permit);
+        var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
+        when(fixture.factory().open(any(), any())).thenReturn(bridge);
+        var generation = new RagGenerationExecutionService(admission, new RagStreamExecutionService(executor,
+                scheduler, new RagStreamExecutionProperties(Duration.ofMillis(200), 1, 1)));
+        try {
+            fixture.service(generation, RagSseReplayStore.noop()).open(
+                    new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                    new MockHttpServletRequest(), new MockHttpServletResponse());
+            org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(2)).untilAsserted(() -> {
+                assertThat(fixture.status().get()).isEqualTo(ChatMessageStatus.CANCELLED);
+                assertThat(bridge.isClosed()).isTrue();
+                verify(permit).close();
+            });
+            release.countDown();
+            executor.submit(() -> { }).get(1, TimeUnit.SECONDS);
+            org.mockito.Mockito.verifyNoInteractions(fixture.orchestration());
+        } finally { release.countDown(); }
+    }
+
+    @Test
+    void asynchronousWorkerStartupFailureTerminatesPendingMessageStreamAndPermit() {
+        var fixture = failureFixture();
+        var admission = mock(RagConcurrencyAdmission.class);
+        var permit = mock(RagConcurrencyAdmission.Permit.class);
+        when(admission.acquire(any())).thenReturn(permit);
+        var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
+        when(fixture.factory().open(any(), any())).thenReturn(bridge);
+        var firstTransition = new java.util.concurrent.atomic.AtomicBoolean(true);
+        doAnswer(invocation -> {
+            ChatMessageStatus expected = invocation.getArgument(1);
+            ChatMessageStatus target = invocation.getArgument(2);
+            if (expected == ChatMessageStatus.PENDING && target == ChatMessageStatus.STREAMING
+                    && firstTransition.compareAndSet(true, false)) {
+                throw new IllegalStateException("synthetic transient database failure");
+            }
+            if (!fixture.status().compareAndSet(expected, target)) {
+                throw new com.example.smartmall.shared.error.ApiException(
+                        com.example.smartmall.shared.error.ErrorCode.STATE_CONFLICT, "Test state changed.");
+            }
+            return null;
+        }).when(fixture.conversations()).transitionAssistantMessage(any(), any(), any(), any(), any(Integer.class), any());
+        var generation = new RagGenerationExecutionService(admission, new RagStreamExecutionService(executor,
+                scheduler, new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1)));
+
+        fixture.service(generation, RagSseReplayStore.noop()).open(
+                new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                new MockHttpServletRequest(), new MockHttpServletResponse());
+
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(2)).untilAsserted(() -> {
+            assertThat(fixture.status().get()).isEqualTo(ChatMessageStatus.FAILED);
+            assertThat(bridge.isClosed()).isTrue();
+            assertThat(bridge.stream().snapshot()).extracting(RagSseEvent::type)
+                    .containsExactly(RagSseEventType.ACCEPTED, RagSseEventType.ERROR);
+            verify(permit).close();
+        });
+        org.mockito.Mockito.verifyNoInteractions(fixture.orchestration());
+    }
+
+    private FailureFixture failureFixture() {
+        var owners = mock(RagConversationOwnerResolver.class);
+        var conversations = mock(RagConversationService.class);
+        var orchestration = mock(RagChatOrchestrationService.class);
+        var factory = mock(RagSseEmitterFactory.class);
+        var state = new AtomicReference<>(ChatMessageStatus.PENDING);
+        when(owners.resolve(any(), any())).thenReturn(new ConversationOwner(42L, null));
+        when(conversations.appendPendingAssistant(any(), any(), any())).thenReturn(
+                message("01K80000000000000000000046", ChatSenderType.ASSISTANT, ChatMessageStatus.PENDING));
+        doAnswer(invocation -> {
+            if (!state.compareAndSet(invocation.getArgument(1), invocation.getArgument(2))) {
+                throw new com.example.smartmall.shared.error.ApiException(
+                        com.example.smartmall.shared.error.ErrorCode.STATE_CONFLICT, "Test state changed.");
+            }
+            return null;
+        }).when(conversations).transitionAssistantMessage(any(), any(), any(), any(), any(Integer.class), any());
+        return new FailureFixture(owners, conversations, orchestration, factory, state, scheduler);
+    }
+
+    private record FailureFixture(RagConversationOwnerResolver owners, RagConversationService conversations,
+            RagChatOrchestrationService orchestration, RagSseEmitterFactory factory,
+            AtomicReference<ChatMessageStatus> status, ScheduledExecutorService scheduler) {
+        RagChatStreamService service(RagGenerationExecutionService generation, RagSseReplayStore replay) {
+            return new RagChatStreamService(owners, conversations, generation, orchestration, factory,
+                    new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1), new TraceIdGenerator(), replay,
+                    scheduler, new RagSseProperties(null, 200, null));
+        }
     }
 }

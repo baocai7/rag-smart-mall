@@ -146,11 +146,16 @@ public class RedisRagConcurrencyAdmission implements RagConcurrencyAdmission {
             if (!closed.compareAndSet(false, true)) {
                 return;
             }
+            // Cancellation interrupts the generation worker. Lettuce refuses a synchronous
+            // command on an already interrupted thread, so preserve the flag around cleanup.
+            boolean interrupted = Thread.interrupted();
             try {
                 redisTemplate.execute(RELEASE_SCRIPT, List.of(ownerKey, MODEL_KEY), token);
             } catch (DataAccessException exception) {
                 // The bounded lease expires even when explicit release cannot reach Redis.
                 log.warn("event=rag_admission_release_failed");
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt();
             }
         }
     }

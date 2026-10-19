@@ -4,6 +4,7 @@ import com.example.smartmall.embedding.domain.EmbeddingClient;
 import com.example.smartmall.embedding.domain.EmbeddingDimensionMismatchException;
 import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
 import com.example.smartmall.embedding.domain.EmbeddingVector;
+import com.example.smartmall.shared.model.ModelCallBudget;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -24,18 +25,26 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
     private final EmbeddingProperties properties;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
+    private final ModelCallBudget budget;
 
     @Autowired
-    public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper) {
+    public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
+            ModelCallBudget budget) {
         this(properties, objectMapper, HttpClient.newBuilder()
-                .connectTimeout(properties.requestTimeout()).build());
+                .connectTimeout(properties.requestTimeout()).build(), budget);
     }
 
     public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
-            HttpClient httpClient) {
+            HttpClient httpClient, ModelCallBudget budget) {
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.httpClient = httpClient;
+        this.budget = java.util.Objects.requireNonNull(budget, "budget");
+    }
+
+    @Override
+    public int maxBatchSize() {
+        return properties.maxBatchSize();
     }
 
     @Override
@@ -77,6 +86,7 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
                 .POST(HttpRequest.BodyPublishers.ofString(payload))
                 .build();
         HttpResponse<String> response;
+        budget.consume(ModelCallBudget.Kind.EMBEDDING);
         try {
             response = httpClient.send(request,
                     HttpResponse.BodyHandlers.ofString());

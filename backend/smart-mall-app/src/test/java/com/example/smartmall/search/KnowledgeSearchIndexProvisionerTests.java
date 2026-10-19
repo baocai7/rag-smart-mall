@@ -91,4 +91,25 @@ class KnowledgeSearchIndexProvisionerTests {
                 () -> provisioner.switchReadAlias("unrelated_index"));
         verify(indices, never()).alias(any());
     }
+
+    @Test
+    void documentJobCannotReplaceAnExistingAliasGeneration() {
+        when(operations.indexOps(any(IndexCoordinates.class))).thenReturn(indices);
+        when(indices.getAliases("contract-test_knowledge_active"))
+                .thenReturn(Map.of("contract-test_knowledge_chunk_v2", java.util.Set.of()));
+        assertThrows(IllegalStateException.class,
+                () -> provisioner.ensureReadAlias("contract-test_knowledge_chunk_v1"));
+        verify(indices, never()).alias(any());
+        verify(indices, never()).delete();
+    }
+
+    @Test
+    void existingCorrectAliasIsIdempotentWithoutMutations() {
+        when(operations.indexOps(any(IndexCoordinates.class))).thenReturn(indices);
+        when(indices.getAliases("contract-test_knowledge_active"))
+                .thenReturn(Map.of("contract-test_knowledge_chunk_v1", java.util.Set.of()));
+        assertEquals(provisioner.configuredContract(),
+                provisioner.ensureReadAlias("contract-test_knowledge_chunk_v1"));
+        verify(indices, never()).alias(any());
+    }
 }

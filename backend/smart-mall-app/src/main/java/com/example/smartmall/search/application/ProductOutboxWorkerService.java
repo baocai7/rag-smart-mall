@@ -26,12 +26,20 @@ public class ProductOutboxWorkerService {
 
     @Transactional(propagation = Propagation.NEVER)
     public Result process(ProductOutboxClaim claim, String workerId) {
+        return process(claim, workerId, () -> {
+            if (Thread.currentThread().isInterrupted()) throw new IllegalStateException("Product indexing was cancelled.");
+        });
+    }
+
+    @Transactional(propagation = Propagation.NEVER)
+    public Result process(ProductOutboxClaim claim, String workerId, Runnable checkLease) {
         if (claim == null || claim.productId() <= 0 || claim.aggregateVersion() < 0
                 || !("PRODUCT_UPSERT".equals(claim.eventType()) || "PRODUCT_DELETE".equals(claim.eventType()))) {
             throw new IllegalArgumentException("A valid product outbox claim is required.");
         }
         leases.heartbeat(claim, workerId);
         try {
+            checkLease.run();
             var snapshot = catalog.snapshot(claim.productId()).orElseThrow(
                     () -> new ProductIndexExecutionException(ProductIndexFailure.INVALID_PRODUCT_DOCUMENT));
             if (snapshot.version() < claim.aggregateVersion()) {
@@ -39,10 +47,13 @@ public class ProductOutboxWorkerService {
             }
             // A delayed delete after republishing projects the current ON_SALE version.
             // A delayed upsert after off-sale projects a tombstone with the current version.
+            checkLease.run();
             var result = indexing.write(snapshot);
+            checkLease.run();
             completion.confirm(claim, workerId, result.version(), result.outcome());
             return new Result(Status.CONFIRMED, null);
         } catch (ProductIndexExecutionException exception) {
+            checkLease.run();
             leases.fail(claim, workerId, exception.failure());
             return new Result(Status.FAILURE_RECORDED, exception.failure());
         }

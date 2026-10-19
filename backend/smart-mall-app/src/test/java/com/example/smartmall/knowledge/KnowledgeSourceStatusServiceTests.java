@@ -28,6 +28,7 @@ class KnowledgeSourceStatusServiceTests {
 
         assertThat(service.updateStatus(12L, "disabled", 4)).isSameAs(updated);
         verify(repository).updateStatus(12L, "DISABLED", 4);
+        verify(repository).failUnfinishedIndexJobs(eq(12L), org.mockito.ArgumentMatchers.any());
     }
 
     @Test

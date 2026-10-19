@@ -5,8 +5,8 @@ import com.example.smartmall.rag.application.RagConversationService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,11 +26,10 @@ public class RagFeedbackController {
     }
 
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<RagFeedbackResponse>> create(
-            @Valid @RequestBody CreateRagFeedbackRequest request) {
+            @Valid @RequestBody CreateRagFeedbackRequest request, HttpServletRequest httpRequest) {
         var feedback = conversationService.saveFeedback(request.messageId(),
-                ownerResolver.requireAuthenticatedOwner(), request.rating(), request.reason(), request.comment());
+                ownerResolver.resolveExisting(httpRequest), request.rating(), request.reason(), request.comment());
         return ResponseEntity.ok(ApiResponse.ok(RagFeedbackResponse.from(feedback)));
     }
 }

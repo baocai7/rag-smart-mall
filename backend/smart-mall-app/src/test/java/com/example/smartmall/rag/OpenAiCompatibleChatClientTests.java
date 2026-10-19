@@ -152,14 +152,30 @@ class OpenAiCompatibleChatClientTests {
     @Test
     void unconfiguredProviderFailsClearlyWithoutTransport() {
         RuntimeException failure = assertThrows(ChatProviderUnavailableException.class,
-                () -> new OpenAiCompatibleChatClient(new ChatProperties(), mapper, transport).complete(request));
+                () -> new OpenAiCompatibleChatClient(new ChatProperties(), mapper, transport, kind -> { }).complete(request));
         assertTrue(failure.getMessage().contains("not configured"));
         verifyNoInteractions(transport);
     }
 
     private OpenAiCompatibleChatClient client(String baseUrl, int retries) {
         return new OpenAiCompatibleChatClient(new ChatProperties(baseUrl, KEY, "qwen-test",
-                Duration.ofSeconds(1), retries, 64, 0), mapper, transport);
+                Duration.ofSeconds(1), retries, 64, 0), mapper, transport, kind -> { });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void dailyBudgetBlocksBothCompletionAndStreamBeforeTransport(boolean streaming) {
+        var budget = org.mockito.Mockito.mock(com.example.smartmall.shared.model.ModelCallBudget.class);
+        org.mockito.Mockito.doThrow(new com.example.smartmall.shared.error.RateLimitException(3600))
+                .when(budget).consume(com.example.smartmall.shared.model.ModelCallBudget.Kind.CHAT);
+        var adapter = new OpenAiCompatibleChatClient(new ChatProperties("https://provider.example/v1", KEY,
+                "qwen-test", Duration.ofSeconds(1), 2, 64, 0), mapper, transport, budget);
+        assertThrows(com.example.smartmall.shared.error.RateLimitException.class, () -> {
+            if (streaming) adapter.stream(request, delta -> { });
+            else adapter.complete(request);
+        });
+        verifyNoInteractions(transport);
+        verify(budget).consume(com.example.smartmall.shared.model.ModelCallBudget.Kind.CHAT);
     }
 
     private void respond(int status, String body) throws Exception {
@@ -186,10 +202,11 @@ class OpenAiCompatibleChatClientTests {
     }
 
     @SuppressWarnings("unchecked")
-    private HttpResponse<Stream<String>> streamResponse(int status, Stream<String> body) {
-        HttpResponse<Stream<String>> response = mock(HttpResponse.class);
+    private HttpResponse<java.io.InputStream> streamResponse(int status, Stream<String> body) {
+        HttpResponse<java.io.InputStream> response = mock(HttpResponse.class);
         when(response.statusCode()).thenReturn(status);
-        when(response.body()).thenReturn(body);
+        when(response.body()).thenReturn(new java.io.ByteArrayInputStream(
+                body.collect(java.util.stream.Collectors.joining("\n")).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         return response;
     }
 }

@@ -35,8 +35,8 @@ class FlywayMigrationIT {
 
         Flyway latest = configuration().load();
         MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(8);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("10");
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(10);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("12");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -130,6 +130,26 @@ class FlywayMigrationIT {
                             + "AND table_name = 'mall_inventory_log' "
                             + "AND constraint_name = "
                             + "'ck_mall_inventory_log_adjustment_replay' "
+                            + "AND constraint_type = 'CHECK'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'ai_knowledge_version' "
+                            + "AND column_name = 'file_id' AND is_nullable = 'YES'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'ai_knowledge_version' "
+                            + "AND column_name = 'inline_content' "
+                            + "AND data_type = 'mediumtext' AND is_nullable = 'YES'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.table_constraints "
+                            + "WHERE table_schema = DATABASE() "
+                            + "AND table_name = 'ai_knowledge_version' "
+                            + "AND constraint_name = 'ck_ai_knowledge_version_content_origin' "
                             + "AND constraint_type = 'CHECK'"))
                     .isEqualTo(1);
             assertThat(queryInt(statement, "SELECT COUNT(*) FROM sys_dict_type")).isEqualTo(67);
