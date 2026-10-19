@@ -80,23 +80,23 @@ public class RagChatOrchestrationService {
             var promptEvidence = decision.selected().stream().map(this::toPromptCandidate).toList();
             var prompt = prompts.assemble(request.message(), promptEvidence, List.of(), request.constraints());
             StringBuilder answer = new StringBuilder();
-            AtomicLong tokenSequence = new AtomicLong(sequence.get());
             chat.stream(new ChatClient.ChatRequest(
                     List.of(new ChatClient.Message("user", prompt.text())), MAX_OUTPUT_TOKENS, TEMPERATURE), delta -> {
                         token.throwIfCancelled();
                         if (!delta.text().isEmpty()) {
                             answer.append(delta.text());
-                            long eventSequence = tokenSequence.getAndIncrement();
+                            long eventSequence = sequence.getAndIncrement();
                             sink.accept(events.create(traceId, RagSseEventType.TOKEN,
                                     eventSequence, Map.of("sequence", eventSequence, "text", delta.text())));
                         }
                     });
+            token.throwIfCancelled();
             if (answer.isEmpty()) {
                 throw new IllegalStateException("Chat provider returned an empty completion.");
             }
             conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
                     ChatMessageStatus.COMPLETED, answer.toString(), 0, null);
-            sink.accept(events.create(traceId, RagSseEventType.DONE, tokenSequence.getAndIncrement(), Map.of(
+            sink.accept(events.create(traceId, RagSseEventType.DONE, sequence.getAndIncrement(), Map.of(
                     "status", "COMPLETED", "messageId", assistant.messageNo(), "durationMs", 0,
                     "traceId", traceId)));
         } catch (CancellationException exception) {
