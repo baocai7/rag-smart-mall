@@ -10,6 +10,7 @@ import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.rag.domain.RagMessageCitation;
 import com.example.smartmall.rag.domain.RagMessageView;
+import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -190,6 +191,28 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
             }
         });
         return views.values().stream().map(MessageViewBuilder::build).toList();
+    }
+
+    @Override
+    public Optional<RagOwnedAssistantStream> findOwnedAssistantStream(String traceId,
+            ConversationOwner owner, LocalDateTime now) {
+        String ownerPredicate = owner.userId() != null
+                ? " s.user_id = ? AND s.guest_key_hash IS NULL"
+                : " s.user_id IS NULL AND s.guest_key_hash = ?";
+        String sql = """
+                SELECT m.trace_id, s.session_no, m.message_no, m.status
+                  FROM ai_chat_message m
+                  JOIN ai_chat_session s ON s.id = m.session_id
+                 WHERE m.trace_id = ? AND m.sender_type = 'ASSISTANT'
+                   AND m.deleted_at IS NULL AND s.status <> 'DELETED' AND s.deleted_at IS NULL
+                   AND (s.expires_at IS NULL OR s.expires_at > ?)
+                   AND""" + ownerPredicate + " LIMIT 1";
+        Object ownerValue = owner.userId() != null ? owner.userId() : owner.guestKeyHashCopy();
+        return jdbc.query(sql, resultSet -> resultSet.next()
+                ? Optional.of(new RagOwnedAssistantStream(resultSet.getString("trace_id"),
+                        resultSet.getString("session_no"), resultSet.getString("message_no"),
+                        ChatMessageStatus.valueOf(resultSet.getString("status"))))
+                : Optional.empty(), traceId, Timestamp.valueOf(now), ownerValue);
     }
 
     @Override

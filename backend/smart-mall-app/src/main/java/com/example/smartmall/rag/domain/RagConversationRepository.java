@@ -25,6 +25,9 @@ public interface RagConversationRepository {
     List<RagMessageView> findOwnedMessages(String sessionNo, ConversationOwner owner, int limit,
             LocalDateTime now);
 
+    Optional<RagOwnedAssistantStream> findOwnedAssistantStream(String traceId,
+            ConversationOwner owner, LocalDateTime now);
+
     RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
             RagFeedbackReason reason, String comment, LocalDateTime now);
 

@@ -58,6 +58,7 @@ class RagConversationRepositoryIT {
     private static final String HISTORY_USER_MESSAGE_NO = "01K80000000000000000000052";
     private static final long HISTORY_ASSISTANT_MESSAGE_ID = 88050204L;
     private static final String HISTORY_ASSISTANT_MESSAGE_NO = "01K80000000000000000000053";
+    private static final String HISTORY_TRACE_ID = "01K80000000000000000000054";
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(DockerImageName.parse("mysql:8.0.36"))
@@ -265,6 +266,15 @@ class RagConversationRepositoryIT {
                 assertThat(citation.sourceTitle()).isEqualTo("Returns policy");
                 assertThat(citation.quote()).isEqualTo("Seven days");
             });
+            assertThat(repository.findOwnedAssistantStream(HISTORY_TRACE_ID, owner, NOW)).get()
+                    .satisfies(stream -> {
+                        assertThat(stream.traceId()).isEqualTo(HISTORY_TRACE_ID);
+                        assertThat(stream.sessionNo()).isEqualTo(HISTORY_SESSION_NO);
+                        assertThat(stream.messageNo()).isEqualTo(HISTORY_ASSISTANT_MESSAGE_NO);
+                        assertThat(stream.status()).isEqualTo(ChatMessageStatus.COMPLETED);
+                    });
+            assertThat(repository.findOwnedAssistantStream(HISTORY_TRACE_ID,
+                    new ConversationOwner(88050205L, null), NOW)).isEmpty();
             assertThat(repository.findOwnedMessages(HISTORY_SESSION_NO,
                     new ConversationOwner(88050205L, null), 10, NOW)).isEmpty();
         } finally {
@@ -324,12 +334,12 @@ class RagConversationRepositoryIT {
         jdbc.update("""
                 INSERT INTO ai_chat_message
                     (id, message_no, session_id, sequence_no, sender_type, sender_user_id, content, content_hash,
-                     status, token_count, created_at)
-                VALUES (?, ?, ?, 0, 'USER', ?, 'question', ?, 'COMPLETED', 1, ?),
-                       (?, ?, ?, 1, 'ASSISTANT', NULL, 'answer', ?, 'COMPLETED', 1, ?)
+                     status, trace_id, token_count, created_at)
+                VALUES (?, ?, ?, 0, 'USER', ?, 'question', ?, 'COMPLETED', NULL, 1, ?),
+                       (?, ?, ?, 1, 'ASSISTANT', NULL, 'answer', ?, 'COMPLETED', ?, 1, ?)
                 """, HISTORY_USER_MESSAGE_ID, HISTORY_USER_MESSAGE_NO, HISTORY_SESSION_ID, HISTORY_USER_ID,
                 digest("question"), NOW, HISTORY_ASSISTANT_MESSAGE_ID, HISTORY_ASSISTANT_MESSAGE_NO,
-                HISTORY_SESSION_ID, digest("answer"), NOW);
+                HISTORY_SESSION_ID, digest("answer"), HISTORY_TRACE_ID, NOW);
         jdbc.update("""
                 INSERT INTO ai_message_citation
                     (id, message_id, ordinal, source_title_snapshot, source_version_snapshot, page_no, quote_snapshot)

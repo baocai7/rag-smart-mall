@@ -42,6 +42,7 @@ import com.example.smartmall.test.JwtTestKeys;
 import com.example.smartmall.trade.domain.CartRepository;
 import com.example.smartmall.rag.application.RagConversationOwnerResolver;
 import com.example.smartmall.rag.application.RagConversationService;
+import com.example.smartmall.rag.application.RagChatStreamService;
 import com.example.smartmall.rag.domain.ChatSession;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
@@ -61,6 +62,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.example.smartmall.search.application.PublicProductSearchService;
 import com.example.smartmall.search.application.PublicProductSearchResult;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
@@ -167,6 +169,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private RagConversationOwnerResolver ragConversationOwnerResolver;
+
+    @MockitoBean
+    private RagChatStreamService ragChatStreamService;
 
     @DynamicPropertySource
     static void jwtProperties(DynamicPropertyRegistry registry) {
@@ -306,6 +311,24 @@ class SmartMallApplicationTests {
 
         mockMvc.perform(get("/api/v1/assistant/sessions/01K80000000000000000000031/messages"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution() throws Exception {
+        ConversationOwner owner = new ConversationOwner(null, new byte[32]);
+        String traceId = "01K80000000000000000000031";
+        String lastEventId = "01K80000000000000000000032";
+        SseEmitter emitter = new SseEmitter(1_000L);
+        when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
+        when(ragChatStreamService.replay(traceId, lastEventId, owner)).thenReturn(emitter);
+
+        mockMvc.perform(get("/api/v1/assistant/chat/stream/{traceId}/replay", traceId)
+                        .header("Last-Event-ID", lastEventId))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.request()
+                        .asyncStarted());
+
+        org.mockito.Mockito.verify(ragChatStreamService).replay(traceId, lastEventId, owner);
     }
 
     @Test

@@ -102,6 +102,22 @@ class RagSseEmitterBridgeTests {
                 .send(org.mockito.ArgumentMatchers.<SseEmitter.SseEventBuilder>any());
     }
 
+    @Test
+    void sendsReplayEventsWithoutAppendingThemAgain() throws IOException {
+        SseEmitter emitter = mock(SseEmitter.class);
+        RagSseReplayStore replay = mock(RagSseReplayStore.class);
+        RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(emitter, replay);
+        RagSseEvent accepted = event("01K80000000000000000000045", RagSseEventType.ACCEPTED, 0,
+                Map.of("sessionId", "session-1", "messageId", "message-1"));
+
+        bridge.sendReplay(accepted);
+        bridge.complete();
+
+        verify(replay, org.mockito.Mockito.never()).append(org.mockito.ArgumentMatchers.any());
+        verify(emitter).send(org.mockito.ArgumentMatchers.<SseEmitter.SseEventBuilder>any());
+        assertTrue(bridge.stream().snapshot().isEmpty());
+    }
+
     private RagSseEmitterBridge bridge(SseEmitter emitter) {
         return RagSseEmitterBridge.fromEmitter(emitter);
     }

@@ -17,6 +17,8 @@ import com.example.smartmall.rag.application.RagConversationService;
 import com.example.smartmall.rag.application.RagGenerationExecutionService;
 import com.example.smartmall.rag.application.RagSseEmitterBridge;
 import com.example.smartmall.rag.application.RagSseEmitterFactory;
+import com.example.smartmall.rag.application.RagSseProperties;
+import com.example.smartmall.rag.application.RagSseReplayStore;
 import com.example.smartmall.rag.application.RagStreamExecutionProperties;
 import com.example.smartmall.rag.application.RagStreamExecutionService;
 import com.example.smartmall.rag.domain.ChatMessage;
@@ -24,6 +26,8 @@ import com.example.smartmall.rag.domain.ChatMessageStatus;
 import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagConcurrencyAdmission;
+import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
+import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import java.time.Clock;
@@ -35,6 +39,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -181,6 +186,39 @@ class RagChatStreamServiceTests {
                 new MockHttpServletRequest(), new MockHttpServletResponse());
 
         verify(handle).cancel();
+    }
+
+    @Test
+    void replaysOnlyAnAuthorizedTraceWithoutAppendingToRedis() {
+        RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
+        RagConversationService conversations = mock(RagConversationService.class);
+        RagGenerationExecutionService generation = mock(RagGenerationExecutionService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
+        RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
+        RagSseReplayStore replay = mock(RagSseReplayStore.class);
+        ConversationOwner owner = new ConversationOwner(42L, null);
+        RagOwnedAssistantStream authorized = new RagOwnedAssistantStream(
+                "01K80000000000000000000031", "01K80000000000000000000032",
+                "01K80000000000000000000033", ChatMessageStatus.STREAMING);
+        SseEmitter transport = mock(SseEmitter.class);
+        RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(transport, replay);
+        RagSseEvent accepted = new RagSseEvent("01K80000000000000000000034",
+                RagSseEventType.ACCEPTED, 0, authorized.traceId(),
+                java.util.Map.of("sessionId", authorized.sessionNo(), "messageId", authorized.messageNo()));
+        when(conversations.findOwnedAssistantStream(authorized.traceId(), owner)).thenReturn(authorized);
+        when(factory.open(any())).thenReturn(bridge);
+        when(replay.replayAfter(authorized.traceId(), "01K80000000000000000000035"))
+                .thenReturn(List.of(accepted));
+        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, orchestration,
+                factory, new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1),
+                new TraceIdGenerator(Clock.systemUTC(), new java.security.SecureRandom()), replay, null,
+                new RagSseProperties(Duration.ofMinutes(5), 200, Duration.ofSeconds(10)));
+
+        assertThat(service.replay(authorized.traceId(), "01K80000000000000000000035", owner))
+                .isSameAs(transport);
+        verify(replay).replayAfter(authorized.traceId(), "01K80000000000000000000035");
+        verify(replay, org.mockito.Mockito.never()).append(org.mockito.ArgumentMatchers.any());
+        assertThat(bridge.isClosed()).isTrue();
     }
 
     private ChatMessage message(String messageNo, ChatSenderType sender, ChatMessageStatus status) {

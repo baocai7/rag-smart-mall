@@ -18,6 +18,7 @@ import com.example.smartmall.rag.domain.RagConversationRepository;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.rag.domain.RagMessageView;
+import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -272,6 +273,24 @@ class RagConversationServiceTests {
         assertValidation(() -> service.listMessages(SESSION_NO, owner, 0));
         assertValidation(() -> service.listMessages(SESSION_NO, owner, 101));
         assertValidation(() -> service.listMessages("bad", owner, 20));
+    }
+
+    @Test
+    void resolvesOnlyAnOwnedAssistantStreamByValidatedTraceId() {
+        ConversationOwner owner = new ConversationOwner(7L, null);
+        RagOwnedAssistantStream expected = new RagOwnedAssistantStream(TRACE_ID, SESSION_NO, MESSAGE_NO,
+                ChatMessageStatus.STREAMING);
+        when(repository.findOwnedAssistantStream(TRACE_ID, owner, NOW)).thenReturn(Optional.of(expected));
+
+        assertThat(service.findOwnedAssistantStream(TRACE_ID.toLowerCase(), owner)).isSameAs(expected);
+        verify(repository).findOwnedAssistantStream(TRACE_ID, owner, NOW);
+
+        when(repository.findOwnedAssistantStream(TRACE_ID, owner, NOW)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.findOwnedAssistantStream(TRACE_ID, owner))
+                .isInstanceOf(ApiException.class)
+                .extracting(error -> ((ApiException) error).errorCode())
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+        assertValidation(() -> service.findOwnedAssistantStream("bad-trace", owner));
     }
 
     private ConversationOwner guestOwner() {

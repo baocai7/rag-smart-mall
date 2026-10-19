@@ -10,6 +10,7 @@ import com.example.smartmall.rag.domain.RagConversationRepository;
 import com.example.smartmall.rag.domain.RagFeedbackReason;
 import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.rag.domain.RagMessageView;
+import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
@@ -74,6 +75,15 @@ public class RagConversationService {
             throw validation("limit must be between 1 and 100.");
         }
         return repository.findOwnedMessages(parseSessionNo(sessionId), owner, limit + 1, utcNow());
+    }
+
+    @Transactional(readOnly = true)
+    public RagOwnedAssistantStream findOwnedAssistantStream(String traceId, ConversationOwner owner) {
+        requireOwner(owner);
+        String normalizedTraceId = parseTraceId(traceId);
+        return repository.findOwnedAssistantStream(normalizedTraceId, owner, utcNow())
+                .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
+                        "Assistant stream was not found."));
     }
 
     @Transactional
@@ -239,6 +249,14 @@ public class RagConversationService {
             return null;
         }
         String traceId = value.strip();
+        if (!traceId.matches("[0-9A-HJKMNP-TV-Z]{26}")) {
+            throw validation("traceId must be a valid ULID.");
+        }
+        return traceId;
+    }
+
+    private String parseTraceId(String value) {
+        String traceId = value == null ? "" : value.strip().toUpperCase(java.util.Locale.ROOT);
         if (!traceId.matches("[0-9A-HJKMNP-TV-Z]{26}")) {
             throw validation("traceId must be a valid ULID.");
         }

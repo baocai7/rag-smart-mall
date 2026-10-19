@@ -215,6 +215,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/assistant/chat/stream")
                                 .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assistant/chat/stream/*/replay")
+                                .permitAll()
                         .requestMatchers("/api/v1/assistant/**")
                         .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")

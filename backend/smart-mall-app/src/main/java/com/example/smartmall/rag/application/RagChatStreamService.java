@@ -7,9 +7,13 @@ import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
+import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -120,6 +124,42 @@ public class RagChatStreamService {
             failBeforeWorker(bridge, assistant.messageNo(), traceId);
         }
         return bridge.emitter();
+    }
+
+    public SseEmitter replay(String traceId, String lastEventId, ConversationOwner owner) {
+        RagOwnedAssistantStream authorized = conversations.findOwnedAssistantStream(traceId, owner);
+        RagSseEmitterBridge bridge = emitters.open(streamProperties.timeout());
+        List<com.example.smartmall.rag.domain.RagSseEvent> events;
+        try {
+            events = replayStore.replayAfter(authorized.traceId(), lastEventId);
+        } catch (RuntimeException exception) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE replay is temporarily unavailable.");
+        }
+        for (var event : events) {
+            validateReplayEvent(event, authorized);
+            bridge.sendReplay(event);
+        }
+        bridge.complete();
+        return bridge.emitter();
+    }
+
+    private void validateReplayEvent(RagSseEvent event, RagOwnedAssistantStream authorized) {
+        if (event == null || event.data() == null || !authorized.traceId().equals(event.traceId())) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE replay is temporarily unavailable.");
+        }
+        if (event.type() == RagSseEventType.ACCEPTED
+                && (!authorized.sessionNo().equals(String.valueOf(event.data().get("sessionId")))
+                        || !authorized.messageNo().equals(String.valueOf(event.data().get("messageId"))))) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE replay is temporarily unavailable.");
+        }
+        if (event.type() == RagSseEventType.DONE
+                && !authorized.messageNo().equals(String.valueOf(event.data().get("messageId")))) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE replay is temporarily unavailable.");
+        }
     }
 
     private void failBeforeWorker(RagSseEmitterBridge bridge, String messageNo, String traceId) {

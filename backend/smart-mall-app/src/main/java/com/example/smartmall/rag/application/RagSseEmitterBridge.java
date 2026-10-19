@@ -65,16 +65,27 @@ public final class RagSseEmitterBridge {
     }
 
     public synchronized void send(RagSseEvent event) {
+        send(event, true);
+    }
+
+    /** Sends an event already read from the bounded replay store without appending it again. */
+    public synchronized void sendReplay(RagSseEvent event) {
+        send(event, false);
+    }
+
+    private void send(RagSseEvent event, boolean persistReplay) {
         if (closed.get()) {
             throw new ApiException(ErrorCode.STATE_CONFLICT, "SSE stream is already closed.");
         }
-        stream.append(event);
-        try {
-            replayStore.append(event);
-        } catch (RuntimeException exception) {
-            closed.set(true);
-            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
-                    "SSE replay storage is unavailable.");
+        if (persistReplay) {
+            stream.append(event);
+            try {
+                replayStore.append(event);
+            } catch (RuntimeException exception) {
+                closed.set(true);
+                throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                        "SSE replay storage is unavailable.");
+            }
         }
         try {
             emitter.send(SseEmitter.event()
