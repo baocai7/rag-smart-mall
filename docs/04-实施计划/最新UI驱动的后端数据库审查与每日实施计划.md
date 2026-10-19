@@ -16,6 +16,13 @@
 - 已完成切片级安全复核：错误事件使用固定脱敏消息，未返回上游异常正文；本切片未修改认证/权限、SQL/Flyway、Docker 或模型凭证。前端及其他后端工作区改动未纳入切片。
 - 完整记录见 `今日完成报告-2026-10-18-后端-BE-RAG-014-失败终态待验证.md`。下一项保持为 ACTIVE Prompt 版本读取、引用/trace/hit 主编排接线、重放/心跳与真实 provider/ES 验收中的首个边界清晰切片。
 
+### 2026-10-19 BE-RAG-015 完成补记
+
+- **ACTIVE Prompt 版本读取：已完成。** 新增 `RagPromptVersionRepository` 的参数化 JDBC 读取，只选择 `SHOPPING_RAG`、`ENABLED` 模板下的 `ACTIVE` 版本；缺失时 fail-closed，不回退到数据库外的生产模板。
+- `RagPromptAssembler` 仅允许 `question/context/toolResults/constraints` 四个已定义变量，用户输入、证据和工具结果继续位于独立数据分区；未知变量直接拒绝。
+- 定向 Prompt/编排测试 14/14 通过，主模块单元测试 356/356 通过；未发现敏感信息，未修改迁移、Docker、认证或前端文件。
+- 完整记录见 `今日完成报告-2026-10-19-后端-BE-RAG-015-ACTIVE-Prompt版本读取.md`。下一项为 trace/hit/citation 与主编排接线。
+
 ### 2026-10-13 实施状态补记
 
 本段记录当前代码/实测事实，不改变下文每日计划的退出条件：
@@ -28,7 +35,7 @@
 | Day32 商品文档 | 应用层稳定 DTO、属性/分类祖先/有效 SKU 装配及批次/维度门禁通过 | 接入真实 Embedding，不能把合成测试向量作为商品数据 |
 | Day33 商品同步 | 版本化 upsert、重放、下架隔离、商品 Outbox 领取/租约 token/回收/有界重试、任务登记、成功确认和单调 `search_version` 回写、真实 worker 隔离测试通过 | 百炼真实额度和正式向量维度仍未关闭；商品全量重建与公开搜索 API 后续完成 |
 | Day34–35 搜索 | BM25/kNN 端口、并行编排/RRF 接线、共同过滤、前 100 候选浅分页、最低价排序、Embedding 故障降级与有界执行、公开 GET 搜索 API、Redis 按地址原子限流、脱敏 `mall_search_log` 遥测持久化已通过隔离测试；BM25 默认且语义调用默认关闭；商品默认索引分词为 `ik_max_word`、查询为 `ik_smart` | B05 后台搜索分析、每日模型调用数/费用预算、正式索引数据及 alias 发布、数据保留清理、C 端真实联调仍未完成；公开 API 不发布索引，混合价格排序仅针对融合候选，不计 Day34–35 整体完成 |
-| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF、证据门禁、provider-neutral Prompt 分区、有界流执行取消边界、BE-RAG-008 引用/trace/hit 事务化持久化边界，以及 BE-RAG-012 本地检索→证据→Prompt→Chat 流式主编排已完成并通过隔离/MySQL/全量测试；BE-RAG-009 登录会话历史、登录用户反馈、消息/引用回看、游客会话创建/历史 owner 和游客→登录归属迁移已补齐并通过测试 | 百炼额度仍阻断真实 query embedding 和 provider 验收；ACTIVE Prompt 版本读取、完整知识发布/停用一致性、正式 ES alias/mapping 验收、真实 Chat/SSE HTTP 与 C 端联调仍待完成；trace/hit/citation 持久化边界已存在但尚未由本编排全量接线；游客反馈、删除后匿名指标仍待后续 |
+| Day40–45 知识/RAG | Embedding 适配器、knowledge bulk/read-back、chunk 登记、VERIFY/alias 工具、RRF、证据门禁、ACTIVE Prompt 版本读取、provider-neutral Prompt 分区、有界流执行取消边界、BE-RAG-008 引用/trace/hit 事务化持久化边界，以及 BE-RAG-012 本地检索→证据→Prompt→Chat 流式主编排已完成并通过隔离/MySQL/全量测试；BE-RAG-009 登录会话历史、登录用户反馈、消息/引用回看、游客会话创建/历史 owner 和游客→登录归属迁移已补齐并通过测试 | 百炼额度仍阻断真实 query embedding 和 provider 验收；完整知识发布/停用一致性、正式 ES alias/mapping 验收、真实 Chat/SSE HTTP 与 C 端联调仍待完成；trace/hit/citation 持久化边界已存在但尚未由本编排全量接线；游客反馈、删除后匿名指标仍待后续 |
 | BE-RAG-010 并发门禁 | Redis Lua 原子地同时占用 owner 与模型配额；用户/游客限额、全局模型限额、可幂等释放租约、过期回收、Redis 故障 fail-closed 已有实现与 Redis 容器测试；全局 429 已带 `Retry-After`/`no-store`；新增有界生成 worker 接线，`finally` 释放 permit，队列拒绝同步释放；BE-RAG-013 补齐 handle 发布前断开取消竞态 | 仍需真实 Chat/SSE HTTP 验证取消/超时、Redis 故障、无证据与上游故障终态；Redis-backed 重放、心跳、FAQ 安全缓存、每日模型调用/费用预算另待实现 |
 
 证据见 `今日完成报告-2026-10-12-后端-Day44A-商品索引mapping与alias.md` 和

@@ -24,6 +24,7 @@ import com.example.smartmall.rag.domain.ChatProviderUnavailableException;
 import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagSseEventType;
+import com.example.smartmall.rag.domain.RagPromptVersion;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +58,8 @@ class RagChatOrchestrationServiceTests {
         }).when(chat).stream(any(), any());
 
         RagChatOrchestrationService service = new RagChatOrchestrationService(router, retrieval, prompts, chat,
-                conversations);
+                conversations, () -> new RagPromptVersion(12L, RagPromptVersion.SHOPPING_RAG_TEMPLATE, 3,
+                        "Approved active prompt."));
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000031", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000031", "messageId", "01K80000000000000000000032")));
@@ -73,6 +75,9 @@ class RagChatOrchestrationServiceTests {
                         RagSseEventType.STATUS, RagSseEventType.TOKEN, RagSseEventType.DONE);
         verify(conversations).transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
                 ChatMessageStatus.COMPLETED, "Seven days", 0, null);
+        var request = org.mockito.ArgumentCaptor.forClass(ChatClient.ChatRequest.class);
+        verify(chat).stream(request.capture(), any());
+        assertThat(request.getValue().messages().getFirst().content()).contains("Approved active prompt.");
     }
 
     @Test

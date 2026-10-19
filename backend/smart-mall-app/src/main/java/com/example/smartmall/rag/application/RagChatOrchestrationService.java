@@ -8,11 +8,13 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.EvidencePolicy;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
+import com.example.smartmall.rag.domain.RagPromptVersion;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** Executes the provider-neutral RAG-only path after HTTP admission. */
@@ -27,15 +29,24 @@ public class RagChatOrchestrationService {
     private final RagPromptAssembler prompts;
     private final ChatClient chat;
     private final RagConversationService conversations;
+    private final RagPromptVersionProvider promptVersions;
 
     public RagChatOrchestrationService(RagIntentRouter router,
             RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
             RagConversationService conversations) {
+        this(router, retrieval, prompts, chat, conversations, RagPromptVersion::fallback);
+    }
+
+    @Autowired
+    public RagChatOrchestrationService(RagIntentRouter router,
+            RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
+            RagConversationService conversations, RagPromptVersionProvider promptVersions) {
         this.router = router;
         this.retrieval = retrieval;
         this.prompts = prompts;
         this.chat = chat;
         this.conversations = conversations;
+        this.promptVersions = promptVersions;
     }
 
     public void run(ChatStreamRequest request, ConversationOwner owner, String traceId,
@@ -78,7 +89,8 @@ public class RagChatOrchestrationService {
             sink.accept(events.create(traceId, RagSseEventType.STATUS, sequence.getAndIncrement(),
                     Map.of("stage", "GENERATING")));
             var promptEvidence = decision.selected().stream().map(this::toPromptCandidate).toList();
-            var prompt = prompts.assemble(request.message(), promptEvidence, List.of(), request.constraints());
+            var prompt = prompts.assemble(request.message(), promptEvidence, List.of(), request.constraints(),
+                    promptVersions.activeShoppingRag());
             StringBuilder answer = new StringBuilder();
             chat.stream(new ChatClient.ChatRequest(
                     List.of(new ChatClient.Message("user", prompt.text())), MAX_OUTPUT_TOKENS, TEMPERATURE), delta -> {
