@@ -1,5 +1,8 @@
 import { computed, ref, type Ref } from 'vue'
-import { streamAssistantChat } from '@/api/domains/assistant/assistant.api'
+import {
+  streamAssistantChat,
+  submitAssistantFeedback,
+} from '@/api/domains/assistant/assistant.api'
 import {
   isProductStockQuestion,
   resolveProductStockFact,
@@ -225,12 +228,16 @@ export function useAssistantChat(opts?: {
           const phase = status.value as AssistantStatus
           // Ignore late events after hard stop.
           if (phase === 'CANCELLED' || phase === 'FAILED') return
-          const msg = messages.value.find((m) => m.id === assistantId)
+          const msg = messages.value.find((m) => m.id === activeAssistantId || m.id === assistantId)
           if (!msg) return
 
           switch (ev.type) {
             case 'accepted':
               if (ev.sessionId) sessionId.value = ev.sessionId
+              if (ev.messageId) {
+                msg.id = ev.messageId
+                activeAssistantId = ev.messageId
+              }
               if (!TERMINAL.includes(phase)) status.value = 'RETRIEVING'
               break
             case 'status':
@@ -324,6 +331,38 @@ export function useAssistantChat(opts?: {
     }
   }
 
+  async function submitFeedback(
+    messageId: string,
+    rating: 1 | -1,
+    reason?: string | null,
+    comment?: string | null,
+  ): Promise<void> {
+    const msg = messages.value.find((m) => m.id === messageId)
+    if (!msg) return
+    const prevRating = msg.feedbackRating
+    const prevReason = msg.feedbackReason
+    const prevComment = msg.feedbackComment
+    msg.feedbackSubmitting = true
+    msg.feedbackRating = rating
+    msg.feedbackReason = reason || undefined
+    msg.feedbackComment = comment || undefined
+    try {
+      await submitAssistantFeedback({
+        messageId,
+        rating,
+        reason: reason || null,
+        comment: comment || null,
+      })
+    } catch (err) {
+      msg.feedbackRating = prevRating
+      msg.feedbackReason = prevReason
+      msg.feedbackComment = prevComment
+      throw err
+    } finally {
+      msg.feedbackSubmitting = false
+    }
+  }
+
   return {
     status,
     statusLabel,
@@ -337,5 +376,6 @@ export function useAssistantChat(opts?: {
     stop,
     reset,
     hydrate,
+    submitFeedback,
   }
 }

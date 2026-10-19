@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminKnowledgeApi,
   KNOWLEDGE_UPLOAD_ACCEPT,
   KNOWLEDGE_VERSION_STATUSES,
   type KnowledgeChunkPreview,
+  type KnowledgeSourceItem,
   type KnowledgeVersionItem,
 } from '@/api/admin-knowledge'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 
 /**
- * 知识版本 B08：Day36B 列表 + Day37 上传 + Day39B 分块预览。
- * 发布/停用/回滚 API 未开放：仅按状态显示禁用按钮。
- * 预览为只读即时分块，不落库、不宣称 INDEXED/Embedding。
+ * 知识版本 B08：Day36B 列表 + Day37 上传 + Day39B 分块预览 + Day40 版本发布/回滚/停用。
+ * 对齐 mall-ui-prototype/admin/knowledge-versions.html
+ * 问答只引用 ACTIVE 版本；写操作传递 expectedSourceVersion 保证乐观锁。
  */
 
 const PAGE_SIZE = 20
@@ -30,6 +31,8 @@ const page = ref(1)
 const status = ref('')
 const sourceId = ref('')
 const sourceTitle = ref('')
+const currentSource = ref<KnowledgeSourceItem | null>(null)
+const actionLoadingId = ref<string | null>(null)
 
 const previewVisible = ref(false)
 const previewLoading = ref(false)
@@ -38,6 +41,7 @@ const preview = ref<KnowledgeChunkPreview | null>(null)
 const previewPage = ref(1)
 
 const canQuery = computed(() => Boolean(sourceId.value.trim()))
+const activeVersion = computed(() => items.value.find((v) => v.status === 'ACTIVE') ?? null)
 
 function asVersion(row: unknown): KnowledgeVersionItem {
   return row as KnowledgeVersionItem
@@ -66,18 +70,29 @@ async function load() {
   if (!canQuery.value) {
     items.value = []
     total.value = 0
+    currentSource.value = null
     return
   }
   loading.value = true
   try {
-    const data = await adminKnowledgeApi.listVersions({
-      sourceId: sourceId.value.trim(),
-      status: status.value || undefined,
-      page: page.value,
-      size: PAGE_SIZE,
-    })
+    const trimmedId = sourceId.value.trim()
+    const [data, sourceRes] = await Promise.all([
+      adminKnowledgeApi.listVersions({
+        sourceId: trimmedId,
+        status: status.value || undefined,
+        page: page.value,
+        size: PAGE_SIZE,
+      }),
+      adminKnowledgeApi.getSource(trimmedId).catch(() => null),
+    ])
     items.value = data.items || []
     total.value = data.total || 0
+    if (sourceRes) {
+      currentSource.value = sourceRes
+      if (!sourceTitle.value) {
+        sourceTitle.value = sourceRes.title
+      }
+    }
   } catch (error) {
     items.value = []
     total.value = 0
@@ -126,16 +141,6 @@ function beforeUpload(file: File) {
   return false
 }
 
-/** 待审 / 索引中等可进入发布流的状态才显示「发布」入口（仍禁用，等 API） */
-function showPublish(status: string) {
-  return status === 'NEEDS_REVIEW' || status === 'INDEXING' || status === 'UPLOADED'
-}
-
-/** 仅 ACTIVE 显示停用 / 回滚骨架 */
-function showActiveActions(status: string) {
-  return status === 'ACTIVE'
-}
-
 function openJobs(versionId: string) {
   void router.push({ path: '/knowledge/jobs', query: { versionId } })
 }
@@ -175,8 +180,88 @@ function onPreviewPageChange(next: number) {
   void loadPreview()
 }
 
-function blockedAction(label: string) {
-  ElMessage.info(`${label}接口尚未开放；ACTIVE 只能由服务端确认，前端不做乐观成功`)
+async function handlePublish(row: KnowledgeVersionItem) {
+  if (!currentSource.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确认将版本 v${row.versionNo} 发布为当前生效版本？\n发布后 AI 问答将实时引用该版本切分内容。`,
+      '发布生效确认',
+      {
+        confirmButtonText: '确认发布',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    )
+  } catch {
+    return
+  }
+
+  actionLoadingId.value = row.id
+  try {
+    await adminKnowledgeApi.publishVersion(row.id, currentSource.value.version)
+    ElMessage.success(`版本 v${row.versionNo} 已成功发布并生效`)
+    await load()
+  } catch (error) {
+    ElMessage.error(resolveApiErrorMessage(error, '发布失败'))
+  } finally {
+    actionLoadingId.value = null
+  }
+}
+
+async function handleDisable(row: KnowledgeVersionItem) {
+  if (!currentSource.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确认停用当前生效版本 v${row.versionNo}？\n停用后该知识源将暂时无生效版本供 AI 问答引用。`,
+      '停用版本确认',
+      {
+        confirmButtonText: '确认停用',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    )
+  } catch {
+    return
+  }
+
+  actionLoadingId.value = row.id
+  try {
+    await adminKnowledgeApi.disableVersion(row.id, currentSource.value.version)
+    ElMessage.success(`版本 v${row.versionNo} 已成功停用`)
+    await load()
+  } catch (error) {
+    ElMessage.error(resolveApiErrorMessage(error, '停用失败'))
+  } finally {
+    actionLoadingId.value = null
+  }
+}
+
+async function handleRollback(row: KnowledgeVersionItem) {
+  if (!currentSource.value) return
+  try {
+    await ElMessageBox.confirm(
+      `高风险操作：确认回滚至历史版本 v${row.versionNo}？\n回滚将把问答引用切回该版本，操作将记入系统审计日志。`,
+      '高风险操作：版本回滚',
+      {
+        confirmButtonText: '确认回滚',
+        cancelButtonText: '取消',
+        type: 'error',
+      },
+    )
+  } catch {
+    return
+  }
+
+  actionLoadingId.value = row.id
+  try {
+    await adminKnowledgeApi.rollbackVersion(row.id, currentSource.value.version)
+    ElMessage.success(`已成功回滚至版本 v${row.versionNo}`)
+    await load()
+  } catch (error) {
+    ElMessage.error(resolveApiErrorMessage(error, '回滚失败'))
+  } finally {
+    actionLoadingId.value = null
+  }
 }
 
 onMounted(() => {
@@ -198,10 +283,10 @@ watch(
   <div class="knowledge-versions">
     <header class="page-head">
       <div>
-        <p class="micro">知识库 · B06</p>
-        <h1>版本与上传</h1>
+        <p class="micro">知识库 · B08</p>
+        <h1>版本与回滚</h1>
         <p class="caption">
-          列表 + 上传 + Day39B 分块预览已联调；发布/停用/回滚仍为禁用骨架。预览不落库，不宣称 Embedding / ACTIVE。
+          AI 问答只引用「已生效（ACTIVE）」版本；alias 切换前强制校验。支持在线发布、停用与高风险回滚。
         </p>
       </div>
       <div class="page-head__actions">
@@ -240,9 +325,40 @@ watch(
       type="info"
       :closable="false"
       class="mb-16"
-      :title="`当前来源：${sourceTitle || '—'}（ID ${sourceId || '—'}）`"
-      description="白名单：PDF / DOCX / HTML / TXT，≤10 MiB。重复内容哈希会冲突。"
+      :title="`当前来源：${sourceTitle || '—'}（ID ${sourceId || '—'}，版本 v${currentSource?.version ?? '—'}，状态 ${currentSource?.status ?? '—'}）`"
+      description="白名单：PDF / DOCX / HTML / TXT，≤10 MiB。写操作受乐观锁保护。"
     />
+
+    <!-- 当前生效 ACTIVE 横幅（对齐 prototype B08） -->
+    <section v-if="activeVersion" class="active-banner mb-16">
+      <div class="active-banner__main">
+        <div class="active-banner__info">
+          <span class="active-tag">当前生效 ACTIVE</span>
+          <h3 class="active-title">
+            {{ sourceTitle || currentSource?.title || '知识源' }} · v{{ activeVersion.versionNo }}
+          </h3>
+          <p class="caption">
+            {{ activeVersion.chunkCount }} 个切分块 · {{ formatTime(activeVersion.publishedAt) }} 生效 ·
+            哈希 {{ shortHash(activeVersion.contentHash) }}
+          </p>
+        </div>
+        <div class="active-banner__actions">
+          <el-button size="small" @click="openPreview(activeVersion)">
+            分块预览
+          </el-button>
+          <el-button
+            size="small"
+            type="danger"
+            plain
+            :loading="actionLoadingId === activeVersion.id"
+            :disabled="currentSource?.status !== 'ENABLED'"
+            @click="handleDisable(activeVersion)"
+          >
+            停用该版本
+          </el-button>
+        </div>
+      </div>
+    </section>
 
     <el-table v-loading="loading" :data="items" stripe empty-text="请先选择知识源，或当前无版本">
       <el-table-column label="版本" width="90" align="right">
@@ -250,7 +366,12 @@ watch(
       </el-table-column>
       <el-table-column label="状态" width="120">
         <template #default="{ row }">
-          <el-tag size="small">{{ asVersion(row).status }}</el-tag>
+          <el-tag
+            size="small"
+            :type="asVersion(row).status === 'ACTIVE' ? 'success' : asVersion(row).status === 'DISABLED' ? 'info' : 'warning'"
+          >
+            {{ asVersion(row).status }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="内容哈希" min-width="160" show-overflow-tooltip>
@@ -276,31 +397,58 @@ watch(
         <template #default="{ row }">
           <el-button link type="primary" @click="openPreview(asVersion(row))">分块预览</el-button>
           <el-button link type="primary" @click="openJobs(asVersion(row).id)">任务</el-button>
-          <el-tooltip
-            v-if="showPublish(asVersion(row).status)"
-            content="发布接口未开放"
-            placement="top"
-          >
-            <span>
-              <el-button link type="success" disabled @click="blockedAction('发布')">
-                发布
-              </el-button>
-            </span>
-          </el-tooltip>
-          <el-tooltip
-            v-if="showActiveActions(asVersion(row).status)"
-            content="停用/回滚接口未开放"
-            placement="top"
-          >
-            <span class="op-group">
-              <el-button link type="warning" disabled @click="blockedAction('停用')">
-                停用
-              </el-button>
-              <el-button link type="danger" disabled @click="blockedAction('回滚')">
-                回滚
-              </el-button>
-            </span>
-          </el-tooltip>
+
+          <!-- 候选版本：发布生效 -->
+          <template v-if="asVersion(row).status === 'INDEXING'">
+            <el-tooltip
+              v-if="currentSource && currentSource.status !== 'ENABLED'"
+              content="知识源未启用，无法发布版本"
+              placement="top"
+            >
+              <span><el-button link type="success" disabled>发布生效</el-button></span>
+            </el-tooltip>
+            <el-button
+              v-else
+              link
+              type="success"
+              :loading="actionLoadingId === asVersion(row).id"
+              @click="handlePublish(asVersion(row))"
+            >
+              发布生效
+            </el-button>
+          </template>
+
+          <!-- 生效版本：停用 -->
+          <template v-else-if="asVersion(row).status === 'ACTIVE'">
+            <el-button
+              link
+              type="warning"
+              :loading="actionLoadingId === asVersion(row).id"
+              @click="handleDisable(asVersion(row))"
+            >
+              停用
+            </el-button>
+          </template>
+
+          <!-- 历史停用版本：回滚 -->
+          <template v-else-if="asVersion(row).status === 'DISABLED'">
+            <el-tooltip
+              v-if="currentSource && currentSource.status !== 'ENABLED'"
+              content="知识源未启用，无法回滚版本"
+              placement="top"
+            >
+              <span><el-button link type="danger" disabled>回滚</el-button></span>
+            </el-tooltip>
+            <el-button
+              v-else
+              link
+              type="danger"
+              :loading="actionLoadingId === asVersion(row).id"
+              @click="handleRollback(asVersion(row))"
+            >
+              回滚到此版本
+            </el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -454,5 +602,37 @@ watch(
   color: #303133;
   max-height: 220px;
   overflow: auto;
+}
+.active-banner {
+  border: 1px solid var(--el-color-primary-light-5, #b3d8ff);
+  background: var(--el-color-primary-light-9, #ecf5ff);
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+.active-banner__main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.active-banner__info .active-title {
+  margin: 6px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+.active-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 4px;
+  background: #67c23a;
+  color: #fff;
+}
+.active-banner__actions {
+  display: flex;
+  gap: 10px;
 }
 </style>

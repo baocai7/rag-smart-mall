@@ -110,6 +110,18 @@ export interface KnowledgeIndexJobRetryResult {
   nextRetryAt: string | null
 }
 
+export interface KnowledgeVersionActionPayload {
+  expectedSourceVersion: number
+}
+
+export interface KnowledgeVersionActionResult {
+  versionId: string
+  sourceId: string
+  status: string
+  sourceVersion: number
+  replacedVersionId: string | null
+}
+
 export const KNOWLEDGE_SOURCE_STATUSES = ['ENABLED', 'DISABLED'] as const
 
 /** 与后端 KnowledgeSourceWriteService 白名单一致 */
@@ -282,5 +294,35 @@ export const adminKnowledgeApi = {
     return apiClient
       .post(ADMIN_KNOWLEDGE_ENDPOINTS.retryJob(jobId))
       .then((payload) => unwrapEnvelope<KnowledgeIndexJobRetryResult>(payload))
+  },
+
+  /**
+   * Day40/B08：发布指定知识版本为 ACTIVE。
+   * 需传递 expectedSourceVersion 作乐观锁，且必须为 INDEXING 状态、已完成分块与索引校验。
+   */
+  publishVersion(versionId: string, expectedSourceVersion: number) {
+    return apiClient
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.publishVersion(versionId), { expectedSourceVersion })
+      .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
+  },
+
+  /**
+   * Day40/B08：回滚指定历史版本（DISABLED）为 ACTIVE。
+   * 需传递 expectedSourceVersion 作乐观锁。
+   */
+  rollbackVersion(versionId: string, expectedSourceVersion: number) {
+    return apiClient
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.rollbackVersion(versionId), { expectedSourceVersion })
+      .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
+  },
+
+  /**
+   * Day40/B08：停用当前 ACTIVE 版本为 DISABLED。
+   * 需传递 expectedSourceVersion 作乐观锁。
+   */
+  disableVersion(versionId: string, expectedSourceVersion: number) {
+    return apiClient
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.disableVersion(versionId), { expectedSourceVersion })
+      .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
   },
 }

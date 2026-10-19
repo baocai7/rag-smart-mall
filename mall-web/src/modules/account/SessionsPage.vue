@@ -3,7 +3,13 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import {
+  deleteServerSession,
+  listServerSessions,
+} from '@/api/domains/assistant/assistant.api'
+import type { RagSessionDto } from '@/api/domains/assistant/assistant.types'
+import {
   listAssistantSessions,
+  removeAssistantSession,
   sessionKindClass,
   sessionKindLabel,
   sessionPreview,
@@ -20,6 +26,7 @@ const TABS: Array<{ key: 'ALL' | 'GUIDE' | 'CHAT'; label: string }> = [
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const loading = ref(false)
 const sessions = ref<AssistantSessionRecord[]>([])
 
 const tab = computed(() => {
@@ -45,8 +52,67 @@ function setTab(next: 'ALL' | 'GUIDE' | 'CHAT') {
   void router.replace({ query: next === 'ALL' ? {} : { kind: next } })
 }
 
+function mapServerSession(s: RagSessionDto): AssistantSessionRecord {
+  return {
+    id: s.sessionId,
+    title: s.title || (s.productId ? `商品 #${s.productId} 咨询` : 'AI 购物咨询'),
+    preview: s.status === 'ACTIVE' ? '会话进行中' : '历史会话',
+    kind: s.productId ? 'CHAT' : 'GUIDE',
+    mode: s.productId ? 'chat' : 'guide',
+    updatedAt: s.createdAt,
+    messageCount: 0,
+    citationCount: 0,
+  }
+}
+
+async function load() {
+  loading.value = true
+  try {
+    const serverRes = await listServerSessions().catch(() => null)
+    const local = listAssistantSessions(auth.user?.id)
+
+    if (serverRes && serverRes.items && serverRes.items.length > 0) {
+      const serverMapped = serverRes.items.map(mapServerSession)
+      const map = new Map<string, AssistantSessionRecord>()
+      for (const s of serverMapped) map.set(s.id, s)
+      for (const l of local) {
+        if (!map.has(l.id)) {
+          map.set(l.id, l)
+        } else {
+          const s = map.get(l.id)!
+          if (l.messageCount > 0) s.messageCount = l.messageCount
+          if (l.citationCount > 0) s.citationCount = l.citationCount
+          if (l.preview && l.preview !== '会话进行中') s.preview = l.preview
+          if (l.kind) s.kind = l.kind
+          if (l.guideSnapshot) s.guideSnapshot = l.guideSnapshot
+        }
+      }
+      sessions.value = Array.from(map.values()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    } else {
+      sessions.value = local
+    }
+  } catch {
+    sessions.value = listAssistantSessions(auth.user?.id)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function removeSession(event: Event, item: AssistantSessionRecord) {
+  event.preventDefault()
+  event.stopPropagation()
+  if (!window.confirm(`确认删除会话「${item.title}」？`)) return
+  try {
+    await deleteServerSession(item.id)
+  } catch {
+    // 忽略非联网或仅本地会话的错误
+  }
+  removeAssistantSession(item.id, auth.user?.id)
+  sessions.value = sessions.value.filter((s) => s.id !== item.id)
+}
+
 onMounted(() => {
-  sessions.value = listAssistantSessions(auth.user?.id)
+  void load()
 })
 </script>
 
@@ -56,9 +122,7 @@ onMounted(() => {
       <div>
         <span class="micro">CONVERSATIONS</span>
         <h1>AI 会话记录</h1>
-        <p>
-          继续导购任务，或回看商品问答。会话保存在本机浏览器，非服务端历史（C15 服务端会话待 Day51+）。
-        </p>
+        <p>继续导购任务，或回看商品比较与引用来源。</p>
       </div>
       <div class="account-page-head__actions">
         <RouterLink class="btn btn--primary btn--sm" to="/assistant">发起新会话</RouterLink>
@@ -79,7 +143,11 @@ onMounted(() => {
       </button>
     </div>
 
-    <div v-if="visible.length" class="session-list">
+    <div v-if="loading && !sessions.length" class="session-loading">
+      <p class="caption">正在加载会话记录…</p>
+    </div>
+
+    <div v-else-if="visible.length" class="session-list">
       <RouterLink
         v-for="item in visible"
         :key="item.id"
@@ -113,13 +181,46 @@ onMounted(() => {
           <p>{{ sessionPreview(item) }}</p>
         </div>
         <time>{{ formatSessionStamp(item.updatedAt) }}</time>
+        <button
+          type="button"
+          class="session-row__del"
+          title="删除此会话"
+          aria-label="删除此会话"
+          @click="removeSession($event, item)"
+        >
+          ×
+        </button>
         <span class="session-row__arrow" aria-hidden="true">›</span>
       </RouterLink>
     </div>
     <div v-else class="session-empty">
-      <h2>还没有本机会话</h2>
-      <p>问商品、查订单，或让导购按预算帮你挑。记录只保存在当前浏览器。</p>
+      <h2>还没有会话记录</h2>
+      <p>问商品、查订单，或让导购按预算帮你挑。</p>
       <RouterLink class="btn btn--primary" to="/assistant">发起新会话</RouterLink>
     </div>
   </div>
 </template>
+
+<style scoped>
+.session-loading {
+  padding: 32px 0;
+  text-align: center;
+}
+.session-row__del {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-text-caption, #999);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  opacity: 0.6;
+  transition: opacity 0.15s, color 0.15s;
+}
+.session-row__del:hover {
+  opacity: 1;
+  color: #e53935;
+}
+</style>

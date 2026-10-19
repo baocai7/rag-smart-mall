@@ -9,8 +9,17 @@ export const refreshClient = axios.create({
   withCredentials: true,
 })
 
+export function readCsrfCookie(): string | undefined {
+  if (typeof document === 'undefined') return undefined
+  const cookie = document.cookie.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith('smart_mall_csrf='))
+  if (!cookie) return undefined
+  try { return decodeURIComponent(cookie.slice('smart_mall_csrf='.length)) || undefined }
+  catch { return undefined }
+}
+
 refreshClient.interceptors.request.use((config) => {
-  const csrf = getAuthProviderOrNull()?.getCsrfToken()
+  const csrf = getAuthProviderOrNull()?.getCsrfToken() || readCsrfCookie()
   if (csrf) {
     config.headers['X-CSRF-Token'] = csrf
   }

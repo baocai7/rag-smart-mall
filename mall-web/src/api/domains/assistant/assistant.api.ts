@@ -1,6 +1,16 @@
 import { runtimeConfig } from '@/app/runtime-config'
+import { httpClient } from '@/api/http/client'
 import { postSseStream } from '@/api/stream/sse-client'
-import type { AssistantChatRequest, AssistantSseEvent } from './assistant.types'
+import type {
+  AssistantChatRequest,
+  AssistantSseEvent,
+  CreateRagSessionPayload,
+  RagFeedbackDto,
+  RagMessagePageDto,
+  RagSessionDto,
+  RagSessionPageDto,
+  SubmitFeedbackPayload,
+} from './assistant.types'
 
 export async function streamAssistantChat(
   req: AssistantChatRequest,
@@ -18,4 +28,67 @@ export async function streamAssistantChat(
     onEvent,
     signal,
   })
+}
+
+/** Day 48 / Day 65: 服务端会话列表（按 JWT 或 HttpOnly 游客 owner cookie 隔离） */
+export async function listServerSessions(limit = 20, signal?: AbortSignal): Promise<RagSessionPageDto> {
+  return httpClient.get<RagSessionPageDto, RagSessionPageDto>('/assistant/sessions', {
+    params: { limit },
+    signal,
+  })
+}
+
+/** Day 48 / Day 65: 创建服务端会话 */
+export async function createServerSession(
+  payload?: CreateRagSessionPayload,
+  signal?: AbortSignal,
+): Promise<RagSessionDto> {
+  return httpClient.post<RagSessionDto, RagSessionDto>(
+    '/assistant/sessions',
+    {
+      productId: payload?.productId || null,
+      title: payload?.title || null,
+    },
+    { signal },
+  )
+}
+
+/** Day 48 / Day 65: 获取会话消息列表 */
+export async function listServerSessionMessages(
+  sessionId: string,
+  limit = 50,
+  signal?: AbortSignal,
+): Promise<RagMessagePageDto> {
+  return httpClient.get<RagMessagePageDto, RagMessagePageDto>(
+    `/assistant/sessions/${encodeURIComponent(sessionId)}/messages`,
+    {
+      params: { limit },
+      signal,
+    },
+  )
+}
+
+/** Day 48 / Day 65: 软删除服务端会话 */
+export async function deleteServerSession(sessionId: string): Promise<void> {
+  await httpClient.delete<void, void>(`/assistant/sessions/${encodeURIComponent(sessionId)}`)
+}
+
+/** Day 48 / Day 65: 登录后认领/绑定游客会话到当前账号（需持有有效游客 cookie） */
+export async function claimServerSession(sessionId: string): Promise<void> {
+  await httpClient.post<void, void>(
+    `/assistant/sessions/${encodeURIComponent(sessionId)}/claim`,
+    {},
+  )
+}
+
+/** Day 48 / Day 65: 提交助手回答点赞/点踩质量反馈 */
+export async function submitAssistantFeedback(
+  payload: SubmitFeedbackPayload,
+  signal?: AbortSignal,
+): Promise<RagFeedbackDto> {
+  return httpClient.post<RagFeedbackDto, RagFeedbackDto>(
+    '/assistant/feedback',
+    payload,
+    { signal },
+  )
 }

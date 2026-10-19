@@ -126,6 +126,13 @@ export function isToday(value: string) {
   return isSameShanghaiDay(value)
 }
 
+export function removeAssistantSession(id: string, userId?: string | null) {
+  const key = ownerKey(userId)
+  const store = readStore()
+  store[key] = (store[key] || []).filter((item) => item.id !== id)
+  writeStore(store)
+}
+
 export function clearGuideSessions(userId?: string | null) {
   const key = ownerKey(userId)
   const store = readStore()

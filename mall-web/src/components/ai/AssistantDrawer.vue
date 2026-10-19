@@ -118,6 +118,7 @@ watch(
       composer.value = ui.draftQuestion
       ui.draftQuestion = ''
       await loadProduct()
+      if (!ui.drawerOpen) return
       dialogEl.value?.showModal()
       await nextTick()
       if (composer.value.trim()) await onSend()
@@ -135,8 +136,8 @@ watch(
 
 watch(
   () => route.fullPath,
-  (path) => {
-    if (path.startsWith('/assistant') && ui.drawerOpen) requestClose()
+  () => {
+    if (ui.drawerOpen) requestClose()
   },
 )
 </script>

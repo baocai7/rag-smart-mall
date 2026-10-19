@@ -12,10 +12,10 @@ import { ORDER_STATUS_LABEL, type AfterSaleType, type Order } from '@/types/comm
 import { formatYuan } from '@/utils/money'
 import { afterSaleTicket } from '@/utils/order'
 
+// Day 61: 换货需等 DB-02 模式变更（P1），当前仅开放退货退款与仅退款，正式 Vue 隐藏换货
 const TYPE_OPTIONS: Array<{ value: AfterSaleType; label: string; hint: string }> = [
   { value: 'REFUND_RETURN', label: '退货退款', hint: '已收到商品并需要寄回时，请选择退货退款。' },
   { value: 'REFUND_ONLY', label: '仅退款', hint: '未收到货或与商家协商一致。' },
-  { value: 'EXCHANGE', label: '换货', hint: '商品有质量问题或规格不符。' },
 ]
 
 const REASONS = ['质量问题', '少发 / 错发', '七天无理由退换', '商品与描述不符', '物流损坏', '其他原因']

@@ -20,12 +20,7 @@ test('commerce loop: login → cart → checkout → mock-pay → order', async 
   await expect(page.getByText(/已加入购物车/)).toBeVisible({ timeout: 10_000 })
 
   await page.goto('/cart')
-  // 商品页加购可能打开助手抽屉，遮挡结算按钮
-  const drawer = page.locator('.assistant-drawer')
-  if (await drawer.isVisible().catch(() => false)) {
-    await page.keyboard.press('Escape')
-    await expect(drawer).toBeHidden({ timeout: 5_000 })
-  }
+  await expect(page.locator('.assistant-drawer')).toBeHidden()
   const checkout = page.getByRole('button', { name: /去结算/ })
   await expect(checkout).toBeVisible({ timeout: 15_000 })
   await checkout.click()

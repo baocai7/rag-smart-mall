@@ -50,6 +50,10 @@ export type ChatMessage = {
   degraded?: boolean
   traceId?: string
   streaming?: boolean
+  feedbackRating?: 1 | -1
+  feedbackReason?: string
+  feedbackComment?: string
+  feedbackSubmitting?: boolean
 }
 
 export type AssistantSseEvent =

@@ -60,6 +60,7 @@ src/
 - **履约 B09/B10/B11 已接真实 API**：`/fulfillment/queue`、`/fulfillment/shipping`（`admin-fulfillment.ts`）、`/fulfillment/inventory`（`admin-inventory.ts`，Day28）。C 端支付后可在队列领取并发货；库存页可查余额/流水并做现存调整。
 - **商品索引 B05 已接真实 API**：`/index-sync` → `GET/POST /admin/catalog/index-jobs`（需 `index-job:manage`；重试仅登记 RETRY_WAIT）。
 - **知识库 B06/B07/B08 已接真实 API**：`/knowledge/sources`（创建/元数据/绑商品/启停）、`/knowledge/versions`（上传 + Day39B 分块预览）、`/knowledge/jobs`（列表/详情/重试）。版本发布回滚、worker/Embedding/ES 未宣称完成，页面不伪造这些能力。
+- **治理与客服设计骨架**：B12 异常订单、B13 退货入库、B14 咨询队列、B16 FAQ 管理、B21 系统参数、B22 模型档案、B23 MCP 工具、B24 健康与任务、B25 审计日志均已按原型完整建立诚实设计骨架页（禁用未开放操作、不伪造假数据，B24 优先探测 Actuator 健康）。
 - **`src/types/auth.ts` 需与 `mall-web` 同步**：两端共用同一后端，角色码与用户结构必须一致。
 - **视觉尚未对齐 UI 基线**：当前沿用来源仓库的旧视觉。管理端页面应以 `mall-ui-prototype/admin/*.html`（27 页原型）为准重做。
 - 新增样式请勿在模板里写 `e.target.value` 这类隐式 `any` 访问，`tsconfig` 已开启 `noUnusedLocals` / `noUnusedParameters`，未使用的 import 会导致构建失败。

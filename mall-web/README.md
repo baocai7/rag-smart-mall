@@ -98,6 +98,18 @@ npm run check:backend
 
 ## 质量门禁
 
+浏览器测试分为两个独立门禁，均启动专用 Vite 服务，不复用日常开发服务器：
+
+```bash
+npm run test:e2e       # 5176，MSW 首页与交易冒烟
+npm run test:e2e:real  # 5175，禁用 MSW 和 service worker，真实后端交易
+```
+
+真实交易门禁要求 8080 后端和基础服务已启动，默认使用目录演示商品 `88010001`，
+可通过 `E2E_PRODUCT_ID` 指定其他有库存商品。每次创建独立 `e2e_` 用户、合成地址和一笔
+模拟支付订单，断言后端订单为 `PAID`，并验证整页刷新后会话恢复。它不会清理这些审计数据，
+只应在本地开发库执行。真实交易通过不代表 ES 搜索和 RAG provider 通过。
+
 ```bash
 npm run check
 ```

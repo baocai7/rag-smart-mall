@@ -61,6 +61,18 @@ describe('ADMIN_KNOWLEDGE_ENDPOINTS', () => {
     expect(ADMIN_KNOWLEDGE_ENDPOINTS.jobDetail('a/b')).toBe('/admin/knowledge/jobs/a%2Fb')
     expect(ADMIN_KNOWLEDGE_ENDPOINTS.retryJob('99')).toBe('/admin/knowledge/jobs/99/retry')
   })
+
+  it('version action paths encode versionId', () => {
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.publishVersion('101')).toBe(
+      '/admin/knowledge/versions/101/publish',
+    )
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.rollbackVersion('102')).toBe(
+      '/admin/knowledge/versions/102/rollback',
+    )
+    expect(ADMIN_KNOWLEDGE_ENDPOINTS.disableVersion('103')).toBe(
+      '/admin/knowledge/versions/103/disable',
+    )
+  })
 })
 
 describe('knowledge source helpers', () => {

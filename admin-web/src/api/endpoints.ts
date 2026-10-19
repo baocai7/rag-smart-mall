@@ -461,4 +461,48 @@ export const ADMIN_KNOWLEDGE_ENDPOINTS = {
   },
   jobDetail: (jobId: string) => `/admin/knowledge/jobs/${encodeURIComponent(jobId)}`,
   retryJob: (jobId: string) => `/admin/knowledge/jobs/${encodeURIComponent(jobId)}/retry`,
+  /** POST /admin/knowledge/versions/{versionId}/publish */
+  publishVersion: (versionId: string) =>
+    `/admin/knowledge/versions/${encodeURIComponent(versionId)}/publish`,
+  /** POST /admin/knowledge/versions/{versionId}/rollback */
+  rollbackVersion: (versionId: string) =>
+    `/admin/knowledge/versions/${encodeURIComponent(versionId)}/rollback`,
+  /** POST /admin/knowledge/versions/{versionId}/disable */
+  disableVersion: (versionId: string) =>
+    `/admin/knowledge/versions/${encodeURIComponent(versionId)}/disable`,
 } as const
+
+/** `GET /admin/cs/faqs` 查询参数（B16 FAQ 管理） */
+export interface AdminFaqQuery {
+  productId?: string
+  status?: string
+  page?: number
+  size?: number
+}
+
+/**
+ * 管理端 —— 客服与质量 FAQ 管理（B16）。
+ * 需 `faq:manage`。支持 FAQ 创建、版本草稿、提交审核、审核发布联动 RAG。
+ */
+export const ADMIN_FAQ_ENDPOINTS = {
+  list: (query: AdminFaqQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.productId) params.set('productId', query.productId)
+    if (query.status) params.set('status', query.status)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/cs/faqs?${qs}` : '/admin/cs/faqs'
+  },
+  create: '/admin/cs/faqs',
+  detail: (faqId: string) => `/admin/cs/faqs/${encodeURIComponent(faqId)}`,
+  createVersion: (faqId: string) =>
+    `/admin/cs/faqs/${encodeURIComponent(faqId)}/versions`,
+  updateDraft: (faqId: string, versionId: string) =>
+    `/admin/cs/faqs/${encodeURIComponent(faqId)}/versions/${encodeURIComponent(versionId)}`,
+  submitVersion: (faqId: string, versionId: string) =>
+    `/admin/cs/faqs/${encodeURIComponent(faqId)}/versions/${encodeURIComponent(versionId)}/submit`,
+  approveVersion: (faqId: string, versionId: string) =>
+    `/admin/cs/faqs/${encodeURIComponent(faqId)}/versions/${encodeURIComponent(versionId)}/approve`,
+} as const
+

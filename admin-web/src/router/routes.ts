@@ -183,10 +183,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/exceptions.html
+        // 原型 admin/exceptions.html · Day61 设计骨架
         path: '/fulfillment/exceptions',
         name: 'FulfillmentExceptions',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/fulfillment/ExceptionsSkeleton.vue'),
         meta: {
           title: '异常订单',
           requiresAuth: true,
@@ -195,10 +195,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/returns.html
+        // 原型 admin/returns.html · Day61 设计骨架
         path: '/fulfillment/returns',
         name: 'FulfillmentReturns',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/fulfillment/ReturnsSkeleton.vue'),
         meta: {
           title: '退货入库',
           requiresAuth: true,
@@ -207,10 +207,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/inbox.html
+        // 原型 admin/inbox.html · Day59 设计骨架
         path: '/cs/inbox',
         name: 'CsInbox',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/InboxSkeleton.vue'),
         meta: {
           title: '咨询队列',
           requiresAuth: true,
@@ -219,10 +219,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/takeover.html
+        // 原型 admin/takeover.html · Day60+ P1 设计骨架
         path: '/cs/takeover',
         name: 'CsTakeover',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/TakeoverSkeleton.vue'),
         meta: {
           title: '会话接管台',
           requiresAuth: true,
@@ -231,10 +231,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/faq.html
+        // 原型 admin/faq.html · Day59 设计骨架
         path: '/cs/faq',
         name: 'CsFaq',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/FaqSkeleton.vue'),
         meta: {
           title: 'FAQ 管理',
           requiresAuth: true,
@@ -243,10 +243,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/feedback.html
+        // 原型 admin/feedback.html · Day60+ P1 设计骨架
         path: '/cs/feedback',
         name: 'CsFeedback',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/FeedbackSkeleton.vue'),
         meta: {
           title: '反馈标注',
           requiresAuth: true,
@@ -255,10 +255,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/quality.html
+        // 原型 admin/quality.html · Day60+ P1 设计骨架
         path: '/cs/quality',
         name: 'CsQuality',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/QualitySkeleton.vue'),
         meta: {
           title: 'RAG 质量报表',
           requiresAuth: true,
@@ -267,10 +267,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/golden-set.html
+        // 原型 admin/golden-set.html · Day60+ P1 设计骨架
         path: '/cs/golden-set',
         name: 'CsGoldenSet',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/cs/GoldenSetSkeleton.vue'),
         meta: {
           title: '黄金问题集',
           requiresAuth: true,
@@ -279,10 +279,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/settings.html
+        // 原型 admin/settings.html · Day60 设计骨架
         path: '/governance/settings',
         name: 'GovernanceSettings',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/SettingsSkeleton.vue'),
         meta: {
           title: '系统参数',
           requiresAuth: true,
@@ -315,10 +315,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/health.html
+        // 原型 admin/health.html · Day60 设计骨架
         path: '/governance/health',
         name: 'GovernanceHealth',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/HealthSkeleton.vue'),
         meta: {
           title: '健康与任务',
           requiresAuth: true,
@@ -327,10 +327,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/audit.html
+        // 原型 admin/audit.html · Day60 设计骨架
         path: '/governance/audit',
         name: 'GovernanceAudit',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/AuditSkeleton.vue'),
         meta: {
           title: '审计日志',
           requiresAuth: true,
@@ -339,10 +339,10 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/analytics.html
+        // 原型 admin/analytics.html · P2 设计骨架
         path: '/governance/analytics',
         name: 'GovernanceAnalytics',
-        component: () => import('@/views/common/ModulePlaceholder.vue'),
+        component: () => import('@/views/governance/AnalyticsSkeleton.vue'),
         meta: {
           title: '搜索分析',
           requiresAuth: true,
