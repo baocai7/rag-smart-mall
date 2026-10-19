@@ -10,4 +10,8 @@ public class RagSseEmitterFactory {
     public RagSseEmitterBridge open(Duration timeout) {
         return RagSseEmitterBridge.open(timeout);
     }
+
+    public RagSseEmitterBridge open(Duration timeout, RagSseReplayStore replayStore) {
+        return RagSseEmitterBridge.open(timeout, replayStore);
+    }
 }

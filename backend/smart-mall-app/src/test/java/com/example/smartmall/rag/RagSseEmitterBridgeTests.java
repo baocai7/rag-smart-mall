@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import com.example.smartmall.rag.application.RagSseEmitterBridge;
+import com.example.smartmall.rag.application.RagSseReplayStore;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
 import com.example.smartmall.shared.error.ApiException;
@@ -16,6 +17,7 @@ import com.example.smartmall.shared.error.ErrorCode;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Map;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -82,6 +84,22 @@ class RagSseEmitterBridgeTests {
         bridge.complete();
 
         assertTrue(bridge.isClosed());
+    }
+
+    @Test
+    void appendsLiveEventsToReplayStoreAndSendsHeartbeatComments() throws IOException {
+        SseEmitter emitter = mock(SseEmitter.class);
+        RagSseReplayStore replay = mock(RagSseReplayStore.class);
+        RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(emitter, replay);
+
+        bridge.send(event("01K80000000000000000000044", RagSseEventType.ACCEPTED, 0,
+                Map.of("sessionId", "session-1", "messageId", "message-1")));
+        bridge.heartbeat();
+
+        verify(replay).append(event("01K80000000000000000000044", RagSseEventType.ACCEPTED, 0,
+                Map.of("sessionId", "session-1", "messageId", "message-1")));
+        verify(emitter, org.mockito.Mockito.times(2))
+                .send(org.mockito.ArgumentMatchers.<SseEmitter.SseEventBuilder>any());
     }
 
     private RagSseEmitterBridge bridge(SseEmitter emitter) {

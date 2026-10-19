@@ -23,11 +23,13 @@ public final class RagSseEmitterBridge {
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(15);
 
     private final SseEmitter emitter;
+    private final RagSseReplayStore replayStore;
     private final RagSseStream stream = new RagSseStream();
     private final AtomicBoolean closed = new AtomicBoolean();
 
-    private RagSseEmitterBridge(SseEmitter emitter) {
+    private RagSseEmitterBridge(SseEmitter emitter, RagSseReplayStore replayStore) {
         this.emitter = Objects.requireNonNull(emitter, "emitter");
+        this.replayStore = Objects.requireNonNull(replayStore, "replayStore");
         emitter.onCompletion(() -> closed.set(true));
         emitter.onTimeout(() -> closed.set(true));
         emitter.onError(error -> closed.set(true));
@@ -38,16 +40,24 @@ public final class RagSseEmitterBridge {
     }
 
     public static RagSseEmitterBridge open(Duration timeout) {
+        return open(timeout, RagSseReplayStore.noop());
+    }
+
+    public static RagSseEmitterBridge open(Duration timeout, RagSseReplayStore replayStore) {
         if (timeout == null || timeout.isZero() || timeout.isNegative()
                 || timeout.compareTo(Duration.ofMinutes(5)) > 0) {
             throw new IllegalArgumentException("SSE timeout must be between 1ms and 5 minutes.");
         }
-        return new RagSseEmitterBridge(new SseEmitter(timeout.toMillis()));
+        return new RagSseEmitterBridge(new SseEmitter(timeout.toMillis()), replayStore);
     }
 
     /** Wrap an emitter created by a controller when the endpoint owns timeout configuration. */
     public static RagSseEmitterBridge fromEmitter(SseEmitter emitter) {
-        return new RagSseEmitterBridge(emitter);
+        return fromEmitter(emitter, RagSseReplayStore.noop());
+    }
+
+    public static RagSseEmitterBridge fromEmitter(SseEmitter emitter, RagSseReplayStore replayStore) {
+        return new RagSseEmitterBridge(emitter, replayStore);
     }
 
     public SseEmitter emitter() {
@@ -59,6 +69,13 @@ public final class RagSseEmitterBridge {
             throw new ApiException(ErrorCode.STATE_CONFLICT, "SSE stream is already closed.");
         }
         stream.append(event);
+        try {
+            replayStore.append(event);
+        } catch (RuntimeException exception) {
+            closed.set(true);
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE replay storage is unavailable.");
+        }
         try {
             emitter.send(SseEmitter.event()
                     .id(event.eventId())
@@ -72,6 +89,19 @@ public final class RagSseEmitterBridge {
         if (event.type().terminal()) {
             closed.set(true);
             emitter.complete();
+        }
+    }
+
+    public synchronized void heartbeat() {
+        if (closed.get()) {
+            return;
+        }
+        try {
+            emitter.send(SseEmitter.event().comment("heartbeat"));
+        } catch (IOException | IllegalStateException exception) {
+            closed.set(true);
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "SSE client connection is unavailable.");
         }
     }
 

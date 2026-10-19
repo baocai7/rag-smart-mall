@@ -14,6 +14,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -28,12 +33,27 @@ public class RagChatStreamService {
     private final RagSseEmitterFactory emitters;
     private final RagStreamExecutionProperties streamProperties;
     private final TraceIdGenerator ids;
+    private final RagSseReplayStore replayStore;
+    private final ScheduledExecutorService scheduler;
+    private final RagSseProperties sseProperties;
 
     public RagChatStreamService(RagConversationOwnerResolver owners,
             RagConversationService conversations, RagGenerationExecutionService generation,
             RagChatOrchestrationService orchestration, RagSseEmitterFactory emitters,
             RagStreamExecutionProperties streamProperties,
             TraceIdGenerator ids) {
+        this(owners, conversations, generation, orchestration, emitters, streamProperties, ids,
+                RagSseReplayStore.noop(), null, new RagSseProperties(null, 200, null));
+    }
+
+    @Autowired
+    public RagChatStreamService(RagConversationOwnerResolver owners,
+            RagConversationService conversations, RagGenerationExecutionService generation,
+            RagChatOrchestrationService orchestration, RagSseEmitterFactory emitters,
+            RagStreamExecutionProperties streamProperties, TraceIdGenerator ids,
+            RagSseReplayStore replayStore,
+            @Qualifier("ragStreamScheduler") ScheduledExecutorService scheduler,
+            RagSseProperties sseProperties) {
         this.owners = Objects.requireNonNull(owners, "owners");
         this.conversations = Objects.requireNonNull(conversations, "conversations");
         this.generation = Objects.requireNonNull(generation, "generation");
@@ -41,6 +61,9 @@ public class RagChatStreamService {
         this.emitters = Objects.requireNonNull(emitters, "emitters");
         this.streamProperties = Objects.requireNonNull(streamProperties, "streamProperties");
         this.ids = Objects.requireNonNull(ids, "ids");
+        this.replayStore = Objects.requireNonNull(replayStore, "replayStore");
+        this.scheduler = scheduler;
+        this.sseProperties = Objects.requireNonNull(sseProperties, "sseProperties");
     }
 
     public SseEmitter open(ChatStreamRequest request, HttpServletRequest httpRequest,
@@ -52,12 +75,33 @@ public class RagChatStreamService {
                 request.message(), ChatMessageStatus.COMPLETED, traceId, 0, null);
         ChatMessage assistant = conversations.appendPendingAssistant(request.sessionId(), owner, traceId);
 
-        RagSseEmitterBridge bridge = emitters.open(streamProperties.timeout());
+        RagSseEmitterBridge bridge = scheduler == null
+                ? emitters.open(streamProperties.timeout())
+                : emitters.open(streamProperties.timeout(), replayStore);
         AtomicReference<RagStreamExecutionService.StreamHandle> handle = new AtomicReference<>();
         AtomicBoolean disconnected = new AtomicBoolean();
-        bridge.emitter().onCompletion(() -> cancel(handle, disconnected));
-        bridge.emitter().onTimeout(() -> cancel(handle, disconnected));
-        bridge.emitter().onError(error -> cancel(handle, disconnected));
+        AtomicReference<ScheduledFuture<?>> heartbeat = new AtomicReference<>();
+        Runnable close = () -> {
+            ScheduledFuture<?> task = heartbeat.get();
+            if (task != null) {
+                task.cancel(false);
+            }
+            cancel(handle, disconnected);
+        };
+        bridge.emitter().onCompletion(close);
+        bridge.emitter().onTimeout(close);
+        bridge.emitter().onError(error -> close.run());
+
+        if (scheduler != null) {
+            heartbeat.set(scheduler.scheduleAtFixedRate(() -> {
+                try {
+                    bridge.heartbeat();
+                } catch (RuntimeException exception) {
+                    close.run();
+                }
+            }, sseProperties.heartbeatInterval().toMillis(), sseProperties.heartbeatInterval().toMillis(),
+                    TimeUnit.MILLISECONDS));
+        }
 
         bridge.send(event(traceId, RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", request.sessionId(), "messageId", assistant.messageNo())));
