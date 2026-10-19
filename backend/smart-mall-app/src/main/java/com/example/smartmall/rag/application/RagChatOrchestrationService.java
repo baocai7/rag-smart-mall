@@ -5,6 +5,7 @@ import com.example.smartmall.rag.domain.ChatClient;
 import com.example.smartmall.rag.domain.ChatMessage;
 import com.example.smartmall.rag.domain.ChatMessageStatus;
 import com.example.smartmall.rag.domain.ConversationOwner;
+import com.example.smartmall.rag.domain.CitationSnapshot;
 import com.example.smartmall.rag.domain.EvidencePolicy;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
@@ -14,6 +15,7 @@ import com.example.smartmall.rag.domain.RetrievalHitSnapshot;
 import com.example.smartmall.rag.domain.TraceSnapshot;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -119,7 +121,32 @@ public class RagChatOrchestrationService {
             if (answer.isEmpty()) {
                 throw new IllegalStateException("Chat provider returned an empty completion.");
             }
-            persistTrace(request, owner, traceId, assistant, route, result, decision, promptVersion);
+            List<CitationSnapshot> citations = tracePersistence == null
+                    ? List.of() : citations(decision.selected());
+            persistTrace(request, owner, traceId, assistant, route, result, decision, promptVersion, citations);
+            for (CitationSnapshot citation : citations) {
+                Map<String, Object> citationData = new LinkedHashMap<>();
+                citationData.put("index", citation.ordinal());
+                citationData.put("sourceId", Long.toUnsignedString(citation.sourceId()));
+                citationData.put("sourceTitle", citation.sourceTitleSnapshot());
+                citationData.put("quote", citation.quoteSnapshot());
+                if (citation.knowledgeVersionId() != null) {
+                    citationData.put("versionId", Long.toUnsignedString(citation.knowledgeVersionId()));
+                }
+                if (citation.sourceVersionSnapshot() != null) {
+                    citationData.put("sourceVersion", citation.sourceVersionSnapshot());
+                }
+                if (citation.chunkId() != null) {
+                    citationData.put("chunkId", Long.toUnsignedString(citation.chunkId()));
+                }
+                if (citation.pageNo() != null) {
+                    citationData.put("pageNo", citation.pageNo());
+                }
+                if (citation.productId() != null) {
+                    citationData.put("productId", Long.toUnsignedString(citation.productId()));
+                }
+                sink.accept(events.create(traceId, RagSseEventType.CITATION, sequence.getAndIncrement(), citationData));
+            }
             conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
                     ChatMessageStatus.COMPLETED, answer.toString(), 0, null);
             sink.accept(events.create(traceId, RagSseEventType.DONE, sequence.getAndIncrement(), Map.of(
@@ -150,7 +177,8 @@ public class RagChatOrchestrationService {
     private void persistTrace(ChatStreamRequest request, ConversationOwner owner, String traceId,
             ChatMessage assistant, com.example.smartmall.rag.domain.RagRouteDecision route,
             RagKnowledgeRetrievalPort.RetrievalResult result,
-            RagKnowledgeRetrievalPort.Decision decision, RagPromptVersion promptVersion) {
+            RagKnowledgeRetrievalPort.Decision decision, RagPromptVersion promptVersion,
+            List<CitationSnapshot> citations) {
         if (tracePersistence == null) {
             return;
         }
@@ -162,14 +190,33 @@ public class RagChatOrchestrationService {
                     candidate.score(), true, candidate.pageFrom(), candidate.contentHash(),
                     "{\"channel\":\"hybrid\"}");
             candidates.add(new RagRetrievalCandidate(hit,
-                    candidate.content() == null ? candidate.quote() : candidate.content(), null,
-                    parseVersion(candidate.versionId())));
+                    candidate.content() == null ? candidate.quote() : candidate.content(), candidate.sourceTitle(),
+                    candidate.sourceVersion()));
         }
         tracePersistence.persist(new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
                 owner.userId(), null, assistant.id(), route.intent().name(), "COMPLETED", null, null,
                 promptVersion.id(), "knowledge_active", decision.selected().size(), decision.selected().size(), 0,
                 boundedMillis(result.durationMs()), 0, 0, 0, boundedMillis(result.durationMs()), 0, 0,
-                null, null, null), candidates, List.of());
+                null, null, null), candidates, citations);
+    }
+
+    private List<CitationSnapshot> citations(List<RagKnowledgeRetrievalPort.Candidate> selected) {
+        List<CitationSnapshot> result = new java.util.ArrayList<>();
+        int ordinal = 1;
+        for (RagKnowledgeRetrievalPort.Candidate candidate : selected) {
+            Long sourceId = parseId(candidate.sourceId());
+            Long versionId = parseId(candidate.versionId());
+            Long chunkId = parseId(candidate.chunkId());
+            Long productId = parseId(candidate.productId());
+            if (sourceId == null || versionId == null || chunkId == null || candidate.sourceTitle() == null
+                    || candidate.sourceTitle().isBlank() || candidate.sourceVersion() == null
+                    || candidate.quote() == null || candidate.quote().isBlank()) {
+                throw new IllegalStateException("Selected knowledge evidence is missing citation metadata.");
+            }
+            result.add(new CitationSnapshot(sourceId, versionId, chunkId, productId, ordinal++, candidate.pageFrom(),
+                    candidate.sourceTitle(), candidate.sourceVersion(), candidate.quote()));
+        }
+        return List.copyOf(result);
     }
 
     private Long parseId(String value) {

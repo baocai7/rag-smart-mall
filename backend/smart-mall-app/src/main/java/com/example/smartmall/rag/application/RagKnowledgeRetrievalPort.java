@@ -28,12 +28,12 @@ public interface RagKnowledgeRetrievalPort {
 
     record Candidate(String sourceId, String versionId, String chunkId, Integer pageFrom,
             Integer pageTo, String contentHash, String quote, double score, boolean activeAndVerified,
-            String productId, String content) {
+            String productId, String content, String sourceTitle, Integer sourceVersion) {
 
         public Candidate(String sourceId, String versionId, String chunkId, Integer pageFrom,
                 Integer pageTo, String contentHash, String quote, double score, boolean activeAndVerified) {
             this(sourceId, versionId, chunkId, pageFrom, pageTo, contentHash, quote, score,
-                    activeAndVerified, null, quote);
+                    activeAndVerified, null, quote, null, null);
         }
     }
 }

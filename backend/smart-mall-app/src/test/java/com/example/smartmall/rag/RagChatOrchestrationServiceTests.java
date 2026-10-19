@@ -48,7 +48,8 @@ class RagChatOrchestrationServiceTests {
         String content = "Seven days return policy";
         String hash = "0000000000000000000000000000000000000000000000000000000000000000";
         RagKnowledgeRetrievalPort.Candidate candidate = new RagKnowledgeRetrievalPort.Candidate(
-                "1", "2", "3", 3, 3, hash, content, 0.91d, true);
+                "1", "2", "3", 3, 3, hash, content, 0.91d, true, null, content,
+                "Return policy", 2);
         when(retrieval.retrieve("return policy", null)).thenReturn(new RagKnowledgeRetrievalPort.RetrievalResult(
                 1, 7, new RagKnowledgeRetrievalPort.Decision(
                         RagKnowledgeRetrievalPort.DecisionType.ALLOW, List.of(candidate), "matched")));
@@ -76,16 +77,19 @@ class RagChatOrchestrationServiceTests {
 
         assertThat(bridge.stream().snapshot()).extracting(event -> event.type())
                 .containsExactly(RagSseEventType.ACCEPTED, RagSseEventType.STATUS, RagSseEventType.RETRIEVAL,
-                        RagSseEventType.STATUS, RagSseEventType.TOKEN, RagSseEventType.DONE);
+                        RagSseEventType.STATUS, RagSseEventType.TOKEN, RagSseEventType.CITATION,
+                        RagSseEventType.DONE);
         verify(conversations).transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
                 ChatMessageStatus.COMPLETED, "Seven days", 0, null);
         var request = org.mockito.ArgumentCaptor.forClass(ChatClient.ChatRequest.class);
         verify(chat).stream(request.capture(), any());
         assertThat(request.getValue().messages().getFirst().content()).contains("Approved active prompt.");
         var trace = org.mockito.ArgumentCaptor.forClass(TraceSnapshot.class);
-        verify(tracePersistence).persist(trace.capture(), anyList(), org.mockito.ArgumentMatchers.eq(List.of()));
+        var citations = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(tracePersistence).persist(trace.capture(), anyList(), citations.capture());
         assertThat(trace.getValue().promptVersionId()).isEqualTo(12L);
         assertThat(trace.getValue().status()).isEqualTo("COMPLETED");
+        assertThat(citations.getValue()).hasSize(1);
     }
 
     @Test

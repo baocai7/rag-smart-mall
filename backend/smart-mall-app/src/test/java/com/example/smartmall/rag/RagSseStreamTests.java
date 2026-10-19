@@ -66,6 +66,25 @@ class RagSseStreamTests {
                 Map.of("status", "FAILED", "messageId", "m", "durationMs", 1)))).isInstanceOf(ApiException.class);
     }
 
+    @Test
+    void acceptsCitationWithoutOptionalPageOrProductFields() {
+        RagSseStream stream = new RagSseStream();
+        stream.append(event("01K8000000000000000000003E", RagSseEventType.ACCEPTED, 0,
+                Map.of("sessionId", "s-1", "messageId", "m-1")));
+        stream.append(event("01K8000000000000000000003F", RagSseEventType.STATUS, 1,
+                Map.of("stage", "RETRIEVING")));
+        stream.append(event("01K80000000000000000000040", RagSseEventType.RETRIEVAL, 2,
+                Map.of("count", 1, "durationMs", 1)));
+        stream.append(event("01K80000000000000000000041", RagSseEventType.STATUS, 3,
+                Map.of("stage", "GENERATING")));
+        stream.append(event("01K80000000000000000000042", RagSseEventType.CITATION, 4,
+                Map.of("index", 1, "sourceId", "10", "sourceTitle", "Return policy", "quote", "Seven days")));
+        stream.append(event("01K80000000000000000000043", RagSseEventType.DONE, 5,
+                Map.of("status", "COMPLETED", "messageId", "m-1", "durationMs", 1)));
+
+        assertThat(stream.terminal()).isTrue();
+    }
+
     private RagSseEvent event(String eventId, RagSseEventType type, long sequence, Map<String, Object> data) {
         return new RagSseEvent(eventId, type, sequence, TRACE_ID, data);
     }

@@ -88,8 +88,7 @@ public final class RagSseStream {
             }
             case RETRIEVAL -> require(event, "count", "durationMs");
             case TOKEN -> require(event, "sequence", "text");
-            case CITATION -> require(event, "index", "sourceId", "sourceTitle", "pageFrom", "pageTo", "productId",
-                    "quote");
+            case CITATION -> require(event, "index", "sourceId", "sourceTitle", "quote");
             case TOOL_CALL -> require(event, "callId", "toolCode");
             case TOOL_RESULT -> require(event, "callId", "status", "source", "timestamp", "data");
             case DONE -> {
