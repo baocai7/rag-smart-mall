@@ -2,6 +2,7 @@ package com.example.smartmall.rag;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -16,6 +17,7 @@ import com.example.smartmall.rag.application.RagKnowledgeRetrievalPort;
 import com.example.smartmall.rag.application.RagPromptAssembler;
 import com.example.smartmall.rag.application.RagSseEmitterBridge;
 import com.example.smartmall.rag.application.RagStreamExecutionService;
+import com.example.smartmall.rag.application.RagTracePersistenceService;
 import com.example.smartmall.rag.domain.ChatClient;
 import com.example.smartmall.rag.domain.ChatMessage;
 import com.example.smartmall.rag.domain.ChatMessageStatus;
@@ -25,6 +27,7 @@ import com.example.smartmall.rag.domain.ChatSenderType;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.rag.domain.RagSseEventType;
 import com.example.smartmall.rag.domain.RagPromptVersion;
+import com.example.smartmall.rag.domain.TraceSnapshot;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -57,9 +60,10 @@ class RagChatOrchestrationServiceTests {
             return null;
         }).when(chat).stream(any(), any());
 
+        RagTracePersistenceService tracePersistence = mock(RagTracePersistenceService.class);
         RagChatOrchestrationService service = new RagChatOrchestrationService(router, retrieval, prompts, chat,
                 conversations, () -> new RagPromptVersion(12L, RagPromptVersion.SHOPPING_RAG_TEMPLATE, 3,
-                        "Approved active prompt."));
+                        "Approved active prompt."), tracePersistence);
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000031", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000031", "messageId", "01K80000000000000000000032")));
@@ -78,6 +82,10 @@ class RagChatOrchestrationServiceTests {
         var request = org.mockito.ArgumentCaptor.forClass(ChatClient.ChatRequest.class);
         verify(chat).stream(request.capture(), any());
         assertThat(request.getValue().messages().getFirst().content()).contains("Approved active prompt.");
+        var trace = org.mockito.ArgumentCaptor.forClass(TraceSnapshot.class);
+        verify(tracePersistence).persist(trace.capture(), anyList(), org.mockito.ArgumentMatchers.eq(List.of()));
+        assertThat(trace.getValue().promptVersionId()).isEqualTo(12L);
+        assertThat(trace.getValue().status()).isEqualTo("COMPLETED");
     }
 
     @Test

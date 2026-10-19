@@ -27,6 +27,13 @@ public interface RagKnowledgeRetrievalPort {
     enum DecisionType { ALLOW, CLARIFY, REFUSED }
 
     record Candidate(String sourceId, String versionId, String chunkId, Integer pageFrom,
-            Integer pageTo, String contentHash, String quote, double score, boolean activeAndVerified) {
+            Integer pageTo, String contentHash, String quote, double score, boolean activeAndVerified,
+            String productId, String content) {
+
+        public Candidate(String sourceId, String versionId, String chunkId, Integer pageFrom,
+                Integer pageTo, String contentHash, String quote, double score, boolean activeAndVerified) {
+            this(sourceId, versionId, chunkId, pageFrom, pageTo, contentHash, quote, score,
+                    activeAndVerified, null, quote);
+        }
     }
 }

@@ -9,6 +9,9 @@ import com.example.smartmall.rag.domain.EvidencePolicy;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.example.smartmall.rag.domain.RagSseEventType;
 import com.example.smartmall.rag.domain.RagPromptVersion;
+import com.example.smartmall.rag.domain.RagRetrievalCandidate;
+import com.example.smartmall.rag.domain.RetrievalHitSnapshot;
+import com.example.smartmall.rag.domain.TraceSnapshot;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
@@ -30,23 +33,32 @@ public class RagChatOrchestrationService {
     private final ChatClient chat;
     private final RagConversationService conversations;
     private final RagPromptVersionProvider promptVersions;
+    private final RagTracePersistenceService tracePersistence;
 
     public RagChatOrchestrationService(RagIntentRouter router,
             RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
             RagConversationService conversations) {
-        this(router, retrieval, prompts, chat, conversations, RagPromptVersion::fallback);
+        this(router, retrieval, prompts, chat, conversations, RagPromptVersion::fallback, null);
+    }
+
+    public RagChatOrchestrationService(RagIntentRouter router,
+            RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
+            RagConversationService conversations, RagPromptVersionProvider promptVersions) {
+        this(router, retrieval, prompts, chat, conversations, promptVersions, null);
     }
 
     @Autowired
     public RagChatOrchestrationService(RagIntentRouter router,
             RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
-            RagConversationService conversations, RagPromptVersionProvider promptVersions) {
+            RagConversationService conversations, RagPromptVersionProvider promptVersions,
+            RagTracePersistenceService tracePersistence) {
         this.router = router;
         this.retrieval = retrieval;
         this.prompts = prompts;
         this.chat = chat;
         this.conversations = conversations;
         this.promptVersions = promptVersions;
+        this.tracePersistence = tracePersistence;
     }
 
     public void run(ChatStreamRequest request, ConversationOwner owner, String traceId,
@@ -89,8 +101,9 @@ public class RagChatOrchestrationService {
             sink.accept(events.create(traceId, RagSseEventType.STATUS, sequence.getAndIncrement(),
                     Map.of("stage", "GENERATING")));
             var promptEvidence = decision.selected().stream().map(this::toPromptCandidate).toList();
+            RagPromptVersion promptVersion = promptVersions.activeShoppingRag();
             var prompt = prompts.assemble(request.message(), promptEvidence, List.of(), request.constraints(),
-                    promptVersions.activeShoppingRag());
+                    promptVersion);
             StringBuilder answer = new StringBuilder();
             chat.stream(new ChatClient.ChatRequest(
                     List.of(new ChatClient.Message("user", prompt.text())), MAX_OUTPUT_TOKENS, TEMPERATURE), delta -> {
@@ -106,6 +119,7 @@ public class RagChatOrchestrationService {
             if (answer.isEmpty()) {
                 throw new IllegalStateException("Chat provider returned an empty completion.");
             }
+            persistTrace(request, owner, traceId, assistant, route, result, decision, promptVersion);
             conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
                     ChatMessageStatus.COMPLETED, answer.toString(), 0, null);
             sink.accept(events.create(traceId, RagSseEventType.DONE, sequence.getAndIncrement(), Map.of(
@@ -131,6 +145,49 @@ public class RagChatOrchestrationService {
         return new EvidencePolicy.Candidate(candidate.sourceId(), candidate.versionId(), candidate.chunkId(),
                 candidate.pageFrom(), candidate.pageTo(), candidate.contentHash(), candidate.quote(),
                 candidate.score(), candidate.activeAndVerified());
+    }
+
+    private void persistTrace(ChatStreamRequest request, ConversationOwner owner, String traceId,
+            ChatMessage assistant, com.example.smartmall.rag.domain.RagRouteDecision route,
+            RagKnowledgeRetrievalPort.RetrievalResult result,
+            RagKnowledgeRetrievalPort.Decision decision, RagPromptVersion promptVersion) {
+        if (tracePersistence == null) {
+            return;
+        }
+        List<RagRetrievalCandidate> candidates = new java.util.ArrayList<>();
+        int rank = 1;
+        for (RagKnowledgeRetrievalPort.Candidate candidate : decision.selected()) {
+            RetrievalHitSnapshot hit = new RetrievalHitSnapshot("RRF", rank++, parseId(candidate.chunkId()),
+                    parseId(candidate.sourceId()), parseId(candidate.versionId()), parseId(candidate.productId()),
+                    candidate.score(), true, candidate.pageFrom(), candidate.contentHash(),
+                    "{\"channel\":\"hybrid\"}");
+            candidates.add(new RagRetrievalCandidate(hit,
+                    candidate.content() == null ? candidate.quote() : candidate.content(), null,
+                    parseVersion(candidate.versionId())));
+        }
+        tracePersistence.persist(new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
+                owner.userId(), null, assistant.id(), route.intent().name(), "COMPLETED", null, null,
+                promptVersion.id(), "knowledge_active", decision.selected().size(), decision.selected().size(), 0,
+                boundedMillis(result.durationMs()), 0, 0, 0, boundedMillis(result.durationMs()), 0, 0,
+                null, null, null), candidates, List.of());
+    }
+
+    private Long parseId(String value) {
+        try {
+            long parsed = Long.parseUnsignedLong(value == null ? "" : value);
+            return parsed > 0 ? parsed : null;
+        } catch (NumberFormatException exception) {
+            return null;
+        }
+    }
+
+    private Integer parseVersion(String value) {
+        Long parsed = parseId(value);
+        return parsed == null || parsed > Integer.MAX_VALUE ? null : parsed.intValue();
+    }
+
+    private int boundedMillis(long value) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0, value));
     }
 
     private void fail(ChatMessage assistant, ChatMessageStatus status, String content, String code,
