@@ -62,6 +62,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.example.smartmall.search.application.PublicProductSearchService;
 import com.example.smartmall.search.application.PublicProductSearchResult;
@@ -416,6 +417,22 @@ class SmartMallApplicationTests {
                 .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    void adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/platform/health"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/platform/health").with(jwt()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/platform/health")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("health:read"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").exists())
+                .andExpect(jsonPath("$.data.components").exists())
+                .andExpect(jsonPath("$.data.models.chat.status").exists())
+                .andExpect(jsonPath("$.data.models.chat.apiKey").doesNotExist())
+                .andExpect(jsonPath("$.data.checkedAt").exists());
     }
 
     @Test

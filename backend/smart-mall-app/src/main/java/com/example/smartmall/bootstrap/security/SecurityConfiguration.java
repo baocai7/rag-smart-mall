@@ -236,6 +236,8 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/health")
+                        .authenticated()
                         .anyRequest()
                         .denyAll())
                 .build();
