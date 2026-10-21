@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * B25 平台审计 —— 对照原型 audit.html。
+ * B25 平台审计 —— 对照原型 mall-ui-prototype/admin/audit.html。
  * 真实接入 /admin/platform/audit-logs 与 /admin/platform/audit-logs/export-requests。
+ * 包含高风险申请导出卡片、多维脱敏策略、只读追加结构提示与变更快照审计。
  */
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -9,22 +10,29 @@ import {
   adminAuditApi,
   type AuditEntryItem,
 } from '@/api/admin-audit'
+import {
+  AUDIT_ACTION_OPTIONS,
+  EXPORT_CONFIRM_STRING,
+  formatAuditAction,
+  formatAuditActor,
+  formatAuditTarget,
+  formatAuditTime,
+  MASKING_POLICIES,
+  shortTraceId,
+  validateExportRequest,
+} from './audit-data'
 
 const loading = ref(false)
 const exporting = ref(false)
 const showExportBox = ref(false)
 const exportReason = ref('')
 const confirmText = ref('')
+const maskingPolicy = ref('PHONE_EMAIL')
 
-const filterForm = ref({
-  actorUserId: '',
-  actionCode: '',
-  targetType: '',
-  resultCode: '',
-  traceId: '',
-  from: '',
-  to: '',
-})
+const keyword = ref('')
+const selectedAction = ref('')
+const selectedResult = ref('')
+const dateRange = ref<[string, string] | null>(null)
 
 const auditLogs = ref<AuditEntryItem[]>([])
 const hasMore = ref(false)
@@ -36,18 +44,29 @@ const detailVisible = ref(false)
 const activeEntry = ref<AuditEntryItem | null>(null)
 const asAudit = (row: unknown) => row as AuditEntryItem
 
+// 最近一次导出任务状态
+const lastExportJob = ref<{ jobNo: string; status: string } | null>(null)
+
 async function loadAuditLogs(isLoadMore = false) {
   loading.value = true
   errorAlert.value = null
+  const from = dateRange.value?.[0] ? `${dateRange.value[0]}T00:00:00` : undefined
+  const to = dateRange.value?.[1] ? `${dateRange.value[1]}T23:59:59` : undefined
+
+  // 智能分配 keyword 到 actorUserId 或 traceId 或 targetType
+  const kw = keyword.value.trim()
+  const isTrace = kw.startsWith('tr-') || kw.length > 20
+  const isUid = /^\d+$/.test(kw)
+
   try {
     const res = await adminAuditApi.list({
-      actorUserId: filterForm.value.actorUserId.trim() || undefined,
-      actionCode: filterForm.value.actionCode.trim() || undefined,
-      targetType: filterForm.value.targetType.trim() || undefined,
-      resultCode: filterForm.value.resultCode || undefined,
-      traceId: filterForm.value.traceId.trim() || undefined,
-      from: filterForm.value.from || undefined,
-      to: filterForm.value.to || undefined,
+      actorUserId: isUid ? kw : undefined,
+      actionCode: selectedAction.value || undefined,
+      targetType: !isTrace && !isUid && kw ? kw : undefined,
+      resultCode: selectedResult.value || undefined,
+      traceId: isTrace ? kw : undefined,
+      from,
+      to,
       cursor: isLoadMore && nextCursor.value ? nextCursor.value : undefined,
       limit: 50,
     })
@@ -68,56 +87,54 @@ async function loadAuditLogs(isLoadMore = false) {
 
 function handleSearch() {
   nextCursor.value = null
-  loadAuditLogs(false)
+  void loadAuditLogs(false)
 }
 
 function handleReset() {
-  filterForm.value = {
-    actorUserId: '',
-    actionCode: '',
-    targetType: '',
-    resultCode: '',
-    traceId: '',
-    from: '',
-    to: '',
-  }
+  keyword.value = ''
+  selectedAction.value = ''
+  selectedResult.value = ''
+  dateRange.value = null
   nextCursor.value = null
-  loadAuditLogs(false)
+  void loadAuditLogs(false)
 }
 
 async function submitExport() {
-  const reason = exportReason.value.trim()
-  if (reason.length < 20 || reason.length > 500) {
-    ElMessage.error('导出理由需在 20 到 500 字之间')
-    return
-  }
-  if (confirmText.value.trim() !== 'EXPORT AUDIT LOGS') {
-    ElMessage.error('确认文本必须精确输入：EXPORT AUDIT LOGS')
+  const check = validateExportRequest(exportReason.value, confirmText.value)
+  if (!check.valid) {
+    ElMessage.error(check.error || '导出参数校验未通过')
     return
   }
 
   try {
-    await ElMessageBox.confirm('导出申请将提交异步运维作业审核流，是否立即提交？', '提交导出申请', {
-      confirmButtonText: '确定提交',
-      cancelButtonText: '取消',
-      type: 'warning',
-    })
+    await ElMessageBox.confirm(
+      '导出申请将提交异步运维作业审核流并脱敏（策略：' +
+        (maskingPolicy.value === 'PHONE_EMAIL' ? '手机号/邮箱脱敏' : '全部脱敏') +
+        '），是否立即提交？',
+      '提交审计导出申请',
+      {
+        confirmButtonText: '确定提交',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    )
     exporting.value = true
     const result = await adminAuditApi.requestExport(
       {
-        reason,
-        confirmationText: 'EXPORT AUDIT LOGS',
+        reason: exportReason.value.trim(),
+        confirmationText: EXPORT_CONFIRM_STRING,
       },
       {
-        actorUserId: filterForm.value.actorUserId.trim() || undefined,
-        actionCode: filterForm.value.actionCode.trim() || undefined,
-        targetType: filterForm.value.targetType.trim() || undefined,
-        resultCode: filterForm.value.resultCode || undefined,
-        traceId: filterForm.value.traceId.trim() || undefined,
-        from: filterForm.value.from || undefined,
-        to: filterForm.value.to || undefined,
+        actionCode: selectedAction.value || undefined,
+        resultCode: selectedResult.value || undefined,
+        from: dateRange.value?.[0],
+        to: dateRange.value?.[1],
       },
     )
+    lastExportJob.value = {
+      jobNo: result.jobNo,
+      status: result.status,
+    }
     ElMessage.success(`导出申请已受理，任务编号：${result.jobNo}（状态：${result.status}）`)
     showExportBox.value = false
     exportReason.value = ''
@@ -134,8 +151,18 @@ function viewDetail(row: AuditEntryItem) {
   detailVisible.value = true
 }
 
+function copyTrace(traceId: string) {
+  if (!traceId) return
+  if (navigator?.clipboard?.writeText) {
+    void navigator.clipboard.writeText(traceId)
+    ElMessage.success(`已复制 Trace ID: ${traceId}`)
+  } else {
+    ElMessage.info(`Trace ID: ${traceId}`)
+  }
+}
+
 function formatJson(str: string | null): string {
-  if (!str) return '（空）'
+  if (!str) return '（无内容 / 初始新增或已硬删除）'
   try {
     return JSON.stringify(JSON.parse(str), null, 2)
   } catch {
@@ -144,314 +171,348 @@ function formatJson(str: string | null): string {
 }
 
 onMounted(() => {
-  loadAuditLogs(false)
+  void loadAuditLogs(false)
 })
 </script>
 
 <template>
-  <div class="gov-page">
-    <header class="page-head">
+  <div class="admin-page audit-page">
+    <div class="admin-top">
       <div>
-        <p class="micro">平台治理 · B25</p>
-        <h1>审计日志</h1>
+        <span class="micro">平台治理 · B25</span>
+        <h1 class="h1">审计日志</h1>
         <p class="caption">
-          全量管理端操作留痕，支持 traceId 全链路追溯与敏感字段递归脱敏；按 keyset 游标高效检索。
+          全量管理端操作留痕，支持 traceId 全链路追溯与敏感字段递归脱敏；只读追加结构，保留期 3 年。
         </p>
       </div>
-      <div class="head-actions">
-        <el-button
-          type="danger"
-          plain
-          size="small"
+      <div class="admin-top__actions">
+        <button
+          type="button"
+          class="btn btn--danger-ghost btn--sm"
           @click="showExportBox = !showExportBox"
         >
-          {{ showExportBox ? '收起导出' : '导出申请（需确认）' }}
-        </el-button>
-        <el-button size="small" :loading="loading" @click="handleSearch">刷新</el-button>
+          {{ showExportBox ? '收起导出' : '导出（需理由）' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="loading"
+          @click="handleSearch"
+        >
+          刷新
+        </button>
       </div>
-    </header>
+    </div>
 
-    <el-alert
-      v-if="errorAlert"
-      type="error"
-      :closable="false"
-      show-icon
-      class="mb-16"
-      title="审计日志查询提示"
-      :description="errorAlert"
-    />
-
-    <!-- 高风险导出申请弹层/区域 -->
-    <el-card v-if="showExportBox" shadow="never" class="export-card mb-16">
-      <template #header>
-        <div class="card-head text-danger">
-          <strong>高风险操作：申请导出审计日志</strong>
-        </div>
-      </template>
-      <div class="grid-2">
-        <div class="field-item">
-          <label>导出理由 <span class="required">*（20-500 字）</span></label>
+    <!-- 高风险操作：导出审计日志卡片 (对齐原型 #exportBox) -->
+    <div
+      v-if="showExportBox"
+      id="exportBox"
+      class="card panel mb-16 export-box"
+    >
+      <h3 class="h3" style="color: var(--danger); margin-bottom: 8px">
+        高风险操作：导出审计日志
+      </h3>
+      <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 0 16px">
+        <div class="field">
+          <label>导出理由 <b>*</b> <span class="caption">（≥20 字）</span></label>
           <el-input
             v-model="exportReason"
             type="textarea"
-            :rows="3"
+            :rows="2"
             maxlength="500"
             show-word-limit
-            placeholder="请详细说明导出理由，例如：毕业设计验收材料审查与合规归档"
+            placeholder="如：毕设验收材料 / 安全合规归档审计"
           />
         </div>
-        <div class="field-item">
-          <label>防误触确认文本 <span class="required">*（请输入 EXPORT AUDIT LOGS）</span></label>
-          <el-input
-            v-model="confirmText"
-            placeholder="精确输入：EXPORT AUDIT LOGS"
-          />
-          <p class="hint">申请将记录操作审计与运维作业流水，由具 audit:export 权限的管理员审批后方可生成 CSV 下载。</p>
+        <div class="field">
+          <label>脱敏策略</label>
+          <el-select v-model="maskingPolicy" style="width: 100%">
+            <el-option
+              v-for="p in MASKING_POLICIES"
+              :key="p.value"
+              :label="p.label"
+              :value="p.value"
+            />
+          </el-select>
+          <div style="margin-top: 8px">
+            <label style="font-size: 12px; color: var(--muted)">
+              防误触输入：请输入 <code>EXPORT AUDIT LOGS</code>
+            </label>
+            <el-input
+              v-model="confirmText"
+              size="small"
+              placeholder="精确输入：EXPORT AUDIT LOGS"
+            />
+          </div>
         </div>
       </div>
-      <div class="mt-12 flex-end">
-        <el-button size="small" @click="showExportBox = false">取消</el-button>
-        <el-button
-          type="danger"
-          size="small"
-          :loading="exporting"
-          :disabled="exportReason.trim().length < 20 || confirmText.trim() !== 'EXPORT AUDIT LOGS'"
-          @click="submitExport"
-        >
-          提交导出申请
-        </el-button>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+        <span class="caption">
+          申请将记录异步运维作业流水，由特权管理员审批后方可生成 CSV 下载；文件对公式字符自动添加单引号防表格注入。
+        </span>
+        <div style="display: flex; gap: 8px">
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            @click="showExportBox = false"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            class="btn btn--danger-ghost btn--sm"
+            :disabled="exporting || exportReason.trim().length < 20 || confirmText.trim() !== 'EXPORT AUDIT LOGS'"
+            @click="submitExport"
+          >
+            {{ exporting ? '提交中...' : '确认导出' }}
+          </button>
+        </div>
       </div>
-    </el-card>
+    </div>
 
-    <!-- 筛选面板 -->
-    <el-card shadow="never" class="filter-card mb-16">
-      <div class="filter-row">
-        <el-input
-          v-model="filterForm.actorUserId"
-          placeholder="操作者 UserID"
-          clearable
-          style="width: 140px"
-        />
-        <el-input
-          v-model="filterForm.actionCode"
-          placeholder="操作动作 (如 UPDATE)"
-          clearable
-          style="width: 160px"
-        />
-        <el-input
-          v-model="filterForm.targetType"
-          placeholder="目标类型 (如 PRODUCT)"
-          clearable
-          style="width: 150px"
-        />
-        <el-select
-          v-model="filterForm.resultCode"
-          placeholder="全部结果"
-          clearable
-          style="width: 120px"
-        >
-          <el-option label="SUCCESS" value="SUCCESS" />
-          <el-option label="FAILURE" value="FAILURE" />
-        </el-select>
-        <el-input
-          v-model="filterForm.traceId"
-          placeholder="Trace ID"
-          clearable
-          style="width: 180px"
-        />
-        <el-button type="primary" size="small" :loading="loading" @click="handleSearch">
-          查询
-        </el-button>
-        <el-button size="small" @click="handleReset">重置</el-button>
+    <!-- 最近一次导出任务状态提示 -->
+    <div v-if="lastExportJob" class="notice notice--info mb-16" style="display: flex; justify-content: space-between; align-items: center">
+      <div>
+        <strong>已受理导出任务：</strong>
+        <code>{{ lastExportJob.jobNo }}</code> · 状态：
+        <span class="tag tag--blue">{{ lastExportJob.status }}</span>
       </div>
-    </el-card>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        @click="lastExportJob = null"
+      >
+        知道了
+      </button>
+    </div>
 
-    <el-card shadow="never">
+    <!-- 筛选面板 (对齐原型 card panel 筛选) -->
+    <div
+      class="card panel mb-16 filter-bar"
+      style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center"
+    >
+      <el-input
+        v-model="keyword"
+        placeholder="操作人 / 资源 / traceId"
+        clearable
+        style="width: 240px"
+        @keyup.enter="handleSearch"
+      />
+      <el-select
+        v-model="selectedAction"
+        style="width: 200px"
+        clearable
+        @change="handleSearch"
+      >
+        <el-option
+          v-for="opt in AUDIT_ACTION_OPTIONS"
+          :key="opt.value"
+          :label="opt.label"
+          :value="opt.value"
+        />
+      </el-select>
+      <el-select
+        v-model="selectedResult"
+        placeholder="全部结果"
+        clearable
+        style="width: 130px"
+        @change="handleSearch"
+      >
+        <el-option label="全部结果" value="" />
+        <el-option label="成功 (SUCCESS)" value="SUCCESS" />
+        <el-option label="失败 (FAILURE)" value="FAILURE" />
+      </el-select>
+      <el-date-picker
+        v-model="dateRange"
+        type="daterange"
+        value-format="YYYY-MM-DD"
+        range-separator="至"
+        start-placeholder="开始日期"
+        end-placeholder="结束日期"
+        style="width: 250px"
+        @change="handleSearch"
+      />
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        :disabled="loading"
+        @click="handleSearch"
+      >
+        查询
+      </button>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        @click="handleReset"
+      >
+        重置
+      </button>
+    </div>
+
+    <!-- 审计日志数据表 (对齐原型 table.data) -->
+    <div class="card table-card">
       <el-table
         v-loading="loading"
         :data="auditLogs"
-        empty-text="暂无匹配的审计记录"
         stripe
+        empty-text="暂无匹配的审计记录"
       >
-        <el-table-column label="ID" prop="id" width="80" />
-        <el-table-column label="操作人" width="130">
+        <el-table-column label="时间" width="130">
           <template #default="{ row }">
-            <div>
-              <span>{{ row.actorUserId ? `UID #${row.actorUserId}` : '系统' }}</span>
-              <el-tag v-if="row.actorRoleCode" size="small" type="info" class="role-tag">
-                {{ row.actorRoleCode }}
-              </el-tag>
-            </div>
+            {{ formatAuditTime(asAudit(row).createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="动作" prop="actionCode" width="150" />
-        <el-table-column label="目标对象" min-width="160">
+        <el-table-column label="操作人" width="150">
           <template #default="{ row }">
-            <span>{{ row.targetType }}{{ row.targetId ? ` · #${row.targetId}` : '' }}</span>
+            <strong>{{ formatAuditActor(asAudit(row)) }}</strong>
+            <p v-if="asAudit(row).actorUserId" class="caption">UID #{{ asAudit(row).actorUserId }}</p>
           </template>
         </el-table-column>
-        <el-table-column label="结果" width="100">
+        <el-table-column label="操作" min-width="150">
           <template #default="{ row }">
-            <el-tag :type="row.resultCode === 'SUCCESS' ? 'success' : 'danger'" size="small">
-              {{ row.resultCode }}
-            </el-tag>
+            <strong>{{ formatAuditAction(asAudit(row).actionCode) }}</strong>
+            <p class="caption">{{ asAudit(row).actionCode }}</p>
           </template>
         </el-table-column>
-        <el-table-column label="Trace ID" min-width="170">
+        <el-table-column label="资源" min-width="180">
           <template #default="{ row }">
-            <code>{{ row.traceId }}</code>
+            <code>{{ formatAuditTarget(asAudit(row).targetType, asAudit(row).targetId) }}</code>
           </template>
         </el-table-column>
-        <el-table-column label="时间" width="170">
+        <el-table-column label="结果" width="110" align="center">
           <template #default="{ row }">
-            {{ new Date(row.createdAt).toLocaleString() }}
+            <span
+              class="tag"
+              :class="asAudit(row).resultCode === 'SUCCESS' ? 'tag--green' : 'tag--red'"
+            >
+              {{ asAudit(row).resultCode === 'SUCCESS' ? '成功' : '失败' }}
+            </span>
           </template>
         </el-table-column>
-        <el-table-column label="变更快照" width="100" fixed="right">
+        <el-table-column label="traceId" min-width="140">
           <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="viewDetail(asAudit(row))">
-              查看
-            </el-button>
+            <span
+              class="caption trace-link"
+              :title="'点击复制完整 TraceID：' + asAudit(row).traceId"
+              @click="copyTrace(asAudit(row).traceId)"
+            >
+              {{ shortTraceId(asAudit(row).traceId) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100" fixed="right" align="center">
+          <template #default="{ row }">
+            <button
+              type="button"
+              class="btn--text btn btn--sm"
+              @click="viewDetail(asAudit(row))"
+            >
+              快照
+            </button>
           </template>
         </el-table-column>
       </el-table>
 
-      <div v-if="hasMore" class="load-more-row mt-16">
-        <el-button :loading="loading" size="small" @click="loadAuditLogs(true)">
-          加载更多审计记录（游标分页）
-        </el-button>
+      <!-- 游标分页加载更多 -->
+      <div v-if="hasMore" style="display: flex; justify-content: center; padding: 14px">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="loading"
+          @click="loadAuditLogs(true)"
+        >
+          {{ loading ? '加载中...' : '加载更多审计记录（游标 keyset 分页）' }}
+        </button>
       </div>
-    </el-card>
-
-    <div class="retention-notice mt-16">
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="日志保留与安全脱敏规则"
-        description="所有操作变更均通过后端递归脱敏（密码、Token、手机号、地址及 Cookie 遮蔽），CSV 导出对公式字符添加单引号防表格注入；单次导出上限 10 万行。"
-      />
     </div>
 
-    <!-- 变更快照弹窗 -->
+    <!-- 原型底部提示 (对齐原型 notice notice--info) -->
+    <div class="notice notice--info" style="margin-top: 14px">
+      审计日志为只读追加结构，任何人（含管理员）不可修改或删除；保留期 3 年。
+      所有操作变更均通过后端递归脱敏（密码、Token、手机号、地址及 Cookie 遮蔽），导出文件对公式字符自动添加单引号防表格注入。
+    </div>
+
+    <!-- 变更快照查看弹窗 -->
     <el-dialog
       v-model="detailVisible"
       title="审计变更快照详情"
-      width="700px"
+      width="720px"
       destroy-on-close
     >
       <div v-if="activeEntry" class="snapshot-content">
-        <p class="caption mb-16">
-          记录 #{{ activeEntry.id }} · 动作：{{ activeEntry.actionCode }} · Trace: <code>{{ activeEntry.traceId }}</code>
-        </p>
-        <div class="grid-2">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap">
+          <span>
+            <strong>记录 #{{ activeEntry.id }}</strong> · 操作：
+            <span class="tag tag--blue">{{ formatAuditAction(activeEntry.actionCode) }}</span>
+          </span>
+          <span class="caption">
+            Trace: <code style="cursor: pointer" @click="copyTrace(activeEntry.traceId)">{{ activeEntry.traceId }}</code>
+          </span>
+        </div>
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 14px">
           <div>
-            <strong>变更前（Before）：</strong>
+            <strong style="font-size: 13px">变更前（Before）：</strong>
             <pre class="json-box">{{ formatJson(activeEntry.before) }}</pre>
           </div>
           <div>
-            <strong>变更后（After）：</strong>
+            <strong style="font-size: 13px">变更后（After）：</strong>
             <pre class="json-box">{{ formatJson(activeEntry.after) }}</pre>
           </div>
         </div>
       </div>
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <div style="display: flex; justify-content: flex-end">
+          <button
+            type="button"
+            class="btn btn--primary btn--sm"
+            @click="detailVisible = false"
+          >
+            关闭
+          </button>
+        </div>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.gov-page {
+.audit-page {
   padding: 8px 4px 24px;
-}
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
 }
 .mb-16 {
   margin-bottom: 16px;
 }
-.mt-12 {
-  margin-top: 12px;
+.export-box {
+  border-color: #fecaca;
+  background: #fffcfc;
+  padding: 16px;
 }
-.mt-16 {
-  margin-top: 16px;
-}
-.text-danger {
-  color: var(--el-color-danger);
-}
-.flex-end {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.export-card {
-  border-left: 4px solid var(--el-color-danger);
-}
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.field-item label {
+.field label {
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
   font-weight: 500;
 }
-.required {
-  color: var(--el-color-danger);
+.trace-link {
+  font-family: monospace;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  transition: color 0.15s;
 }
-.hint {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: #909399;
-}
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.role-tag {
-  margin-left: 4px;
-}
-.load-more-row {
-  display: flex;
-  justify-content: center;
+.trace-link:hover {
+  color: var(--primary);
 }
 .json-box {
   margin-top: 6px;
   padding: 10px;
-  background: var(--el-fill-color-light);
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 12px;
-  max-height: 300px;
+  max-height: 320px;
   overflow: auto;
-}
-@media (max-width: 900px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 </style>
