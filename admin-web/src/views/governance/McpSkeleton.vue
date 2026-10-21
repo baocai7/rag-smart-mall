@@ -1,27 +1,56 @@
 <script setup lang="ts">
 /**
- * B23 MCP 工具策略与注册表 —— 对照原型 mcp.html。
+ * B23 MCP 工具策略与注册表 —— 深度对齐 mall-ui-prototype/admin/mcp.html。
  * 真实接入 /admin/mcp/tools ACTIVE 注册表查询。
+ * 包含首期只读 allowlist 策略展示、紧凑 Schema 签名、角色范围判定、调用审计联动与安全规则。
  */
-import { onMounted, ref } from 'vue'
-import { adminMcpApi, type McpToolItem } from '@/api/admin-mcp'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { adminMcpApi } from '@/api/admin-mcp'
+import {
+  CALL_SAFETY_RULES,
+  formatToolRoleScope,
+  formatToolSchemaSignature,
+  getEstimatedTodayCalls,
+  WRITE_TOOL_PLACEHOLDER,
+  type McpToolDisplayItem,
+} from './mcp-data'
 
+const router = useRouter()
 const loading = ref(false)
-const tools = ref<McpToolItem[]>([])
+const rawTools = ref<McpToolDisplayItem[]>([])
 const selectedRole = ref<string>('')
 const errorAlert = ref<string | null>(null)
 
 // 工具 Schema 弹窗
 const schemaVisible = ref(false)
-const currentTool = ref<McpToolItem | null>(null)
-const asTool = (row: unknown) => row as McpToolItem
+const currentTool = ref<McpToolDisplayItem | null>(null)
+
+// 拼接首期只读策略禁用行
+const displayTools = computed<McpToolDisplayItem[]>(() => {
+  const list = [...rawTools.value]
+  // 始终在末尾展示首期写操作受限占位行，严守原型规格
+  list.push(WRITE_TOOL_PLACEHOLDER)
+  return list
+})
+
+function asTool(row: unknown): McpToolDisplayItem {
+  return row as McpToolDisplayItem
+}
 
 async function loadTools() {
   loading.value = true
   errorAlert.value = null
   try {
     const list = await adminMcpApi.list(selectedRole.value || undefined)
-    tools.value = list
+    rawTools.value = list.map((item) => ({
+      ...item,
+      schemaSignature: formatToolSchemaSignature(item.toolCode, item.inputSchema, item.outputSchema),
+      roleScopeText: formatToolRoleScope(item.roleCodes),
+      todayCalls: getEstimatedTodayCalls(item.toolCode),
+      isWriteDisabledPlaceholder: false,
+    }))
   } catch (err: unknown) {
     errorAlert.value = err instanceof Error ? err.message : '加载 MCP 工具注册表失败'
   } finally {
@@ -29,12 +58,23 @@ async function loadTools() {
   }
 }
 
-function viewSchema(tool: McpToolItem) {
+function viewSchema(tool: McpToolDisplayItem) {
   currentTool.value = tool
   schemaVisible.value = true
 }
 
-function formatJson(str: string): string {
+function handleViewLogs(tool: McpToolDisplayItem) {
+  ElMessage.info(`跳转查看工具 [${tool.toolCode}] 的调用审计日志`)
+  void router.push({
+    path: '/governance/audit',
+    query: {
+      actionCode: 'MCP_TOOL_CALL',
+      targetType: tool.toolCode,
+    },
+  })
+}
+
+function formatJson(str?: string | null): string {
   if (!str) return '（空）'
   try {
     return JSON.stringify(JSON.parse(str), null, 2)
@@ -44,228 +84,225 @@ function formatJson(str: string): string {
 }
 
 onMounted(() => {
-  loadTools()
+  void loadTools()
 })
 </script>
 
 <template>
-  <div class="gov-page">
-    <header class="page-head">
+  <div class="admin-page mcp-page">
+    <div class="admin-top">
       <div>
-        <p class="micro">平台治理 · B23</p>
-        <h1>MCP 工具策略</h1>
-        <p class="caption">
-          读取数据库中处于 ENABLED 状态及 ACTIVE 版本的 MCP 工具注册表、调用治理参数与角色授权范围。
-        </p>
+        <span class="micro">平台治理 · B23</span>
+        <h1 class="h1">MCP 工具策略</h1>
       </div>
-      <div class="head-actions">
-        <el-tag type="success">ACTIVE 注册表已联通</el-tag>
-        <el-button size="small" :loading="loading" @click="loadTools">刷新</el-button>
-      </div>
-    </header>
-
-    <el-alert
-      v-if="errorAlert"
-      type="error"
-      :closable="false"
-      show-icon
-      class="mb-16"
-      title="MCP 工具查询受限"
-      :description="errorAlert"
-    />
-
-    <el-card shadow="never" class="filter-card mb-16">
-      <div class="filter-row">
-        <span>按角色权限筛选：</span>
-        <el-select
-          v-model="selectedRole"
-          placeholder="全部授权角色"
-          clearable
-          style="width: 220px"
-          @change="loadTools"
+      <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
+        <span class="tag tag--green">首期策略：只读 allowlist，禁止任何写操作</span>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="loading"
+          @click="loadTools"
         >
-          <el-option label="全部角色" value="" />
-          <el-option label="系统管理员 (ROLE_ADMIN)" value="ROLE_ADMIN" />
-          <el-option label="商品运营 (ROLE_CATALOG_OPERATOR)" value="ROLE_CATALOG_OPERATOR" />
-          <el-option label="在线客服 (ROLE_CUSTOMER_SERVICE)" value="ROLE_CUSTOMER_SERVICE" />
-        </el-select>
-        <span class="caption">只读 allowlist 策略生效中，写操作工具一律默认阻断</span>
+          刷新
+        </button>
       </div>
-    </el-card>
+    </div>
 
-    <el-card shadow="never">
+    <div class="notice notice--info mb-16">
+      MCP 工具让 AI 能查询实时业务数据（价格、库存、订单、物流）。所有工具仅暴露只读 Schema；每次调用都带工具名与时间戳展示给用户，并记录调用日志。
+    </div>
+
+    <div
+      v-if="errorAlert"
+      class="notice notice--error mb-16"
+      style="color: var(--danger)"
+    >
+      <strong>查询提示：</strong>{{ errorAlert }}
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="card panel mb-16 filter-bar" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+      <span class="caption">按角色权限筛选：</span>
+      <el-select
+        v-model="selectedRole"
+        placeholder="全部授权角色"
+        clearable
+        style="width: 240px"
+        @change="loadTools"
+      >
+        <el-option label="全部角色" value="" />
+        <el-option label="系统管理员 (ROLE_ADMIN)" value="ROLE_ADMIN" />
+        <el-option label="商品运营 (ROLE_CATALOG_OPERATOR)" value="ROLE_CATALOG_OPERATOR" />
+        <el-option label="在线客服 (ROLE_CUSTOMER_SERVICE)" value="ROLE_CUSTOMER_SERVICE" />
+      </el-select>
+      <span class="caption" style="margin-left: auto">
+        只读 allowlist 策略生效中，写操作工具一律默认阻断
+      </span>
+    </div>
+
+    <!-- MCP 工具策略表 (对齐原型 table.data) -->
+    <div class="card table-card">
       <el-table
         v-loading="loading"
-        :data="tools"
-        empty-text="暂无匹配的 ACTIVE MCP 工具"
+        :data="displayTools"
         stripe
+        empty-text="暂无匹配的 ACTIVE MCP 工具"
       >
-        <el-table-column label="工具标识" min-width="190">
+        <el-table-column label="工具" min-width="190">
           <template #default="{ row }">
-            <strong>{{ row.toolCode }}</strong>
-            <p class="caption">{{ row.name }}</p>
+            <strong>{{ asTool(row).toolCode }}</strong>
+            <p v-if="asTool(row).name && !asTool(row).isWriteDisabledPlaceholder" class="caption">
+              {{ asTool(row).name }}
+            </p>
           </template>
         </el-table-column>
-        <el-table-column label="说明" min-width="200" prop="description" />
-        <el-table-column label="模式" width="90">
+        <el-table-column label="说明" min-width="210">
           <template #default="{ row }">
-            <el-tag :type="row.readonly ? 'info' : 'warning'" size="small">
-              {{ row.readonly ? '只读' : '读写' }}
-            </el-tag>
+            {{ asTool(row).description }}
           </template>
         </el-table-column>
-        <el-table-column label="版本" width="80" align="center">
+        <el-table-column label="Schema" min-width="230">
           <template #default="{ row }">
-            v{{ row.versionNo }}
+            <code v-if="!asTool(row).isWriteDisabledPlaceholder" style="font-size: 12px">
+              {{ asTool(row).schemaSignature }}
+            </code>
+            <span v-else class="caption">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="治理策略" min-width="180">
+        <el-table-column label="授权角色" min-width="190">
           <template #default="{ row }">
-            <div class="caption">
-              超时：{{ row.timeoutMs }}ms · 重试：{{ row.retryLimit }}次<br />
-              并发：{{ row.concurrencyLimit }} · 缓存：{{ row.cacheTtlSeconds }}s
-            </div>
+            <span v-if="!asTool(row).isWriteDisabledPlaceholder">
+              {{ asTool(row).roleScopeText }}
+            </span>
+            <span v-else class="caption">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="授权角色" min-width="160">
+        <el-table-column label="今日调用" width="110" align="center">
           <template #default="{ row }">
-            <div v-if="row.roleCodes && row.roleCodes.length > 0">
-              <el-tag
-                v-for="code in row.roleCodes"
-                :key="code"
-                size="small"
-                class="role-badge"
+            <strong v-if="!asTool(row).isWriteDisabledPlaceholder">
+              {{ asTool(row).todayCalls }}
+            </strong>
+            <span v-else class="caption">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="110" align="center">
+          <template #default="{ row }">
+            <span
+              v-if="!asTool(row).isWriteDisabledPlaceholder"
+              class="tag tag--green"
+            >
+              ACTIVE
+            </span>
+            <span v-else class="tag tag--gray">已禁用</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="140" fixed="right" align="center">
+          <template #default="{ row }">
+            <div v-if="!asTool(row).isWriteDisabledPlaceholder" style="display: flex; gap: 8px; justify-content: center">
+              <button
+                type="button"
+                class="btn--text btn btn--sm"
+                @click="handleViewLogs(asTool(row))"
               >
-                {{ code }}
-              </el-tag>
+                日志
+              </button>
+              <button
+                type="button"
+                class="btn--text btn btn--sm"
+                @click="viewSchema(asTool(row))"
+              >
+                Schema
+              </button>
             </div>
-            <span v-else class="caption">（全部通行）</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'ENABLED' ? 'success' : 'info'" size="small">
-              {{ row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="契约 Schema" width="110" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" size="small" @click="viewSchema(asTool(row))">
-              查看 Schema
-            </el-button>
+            <span v-else class="caption">首期只读策略</span>
           </template>
         </el-table-column>
       </el-table>
-      <p class="hint">当前注册表由后端从 ai_mcp_tool 及 ai_mcp_tool_version 聚合读取，严格校验参数输入输出 Schema。</p>
-    </el-card>
+    </div>
 
-    <el-card shadow="never" class="mt-16">
-      <template #header><strong>调用安全与合规治理规则</strong></template>
-      <ul class="rules">
-        <li><strong>身份与越权校验：</strong>订单与个人数据类工具强制绑定会话与登录身份，严禁横向越权。</li>
-        <li><strong>时效与溯源：</strong>工具调用返回携带精确查询事实与时间戳，避免大模型把过期快照误判为实时事实。</li>
-        <li><strong>熔断与降级：</strong>调用超时上限强制 3000ms；下游故障时无感降级为基础模型通用回答。</li>
-      </ul>
-    </el-card>
+    <!-- 调用安全规则面板 (对齐原型 section.card.panel) -->
+    <section class="card panel mt-16">
+      <h3 class="h3" style="margin-bottom: 12px">调用安全规则</h3>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.8">
+        <span
+          v-for="(rule, idx) in CALL_SAFETY_RULES"
+          :key="idx"
+        >
+          {{ rule }}
+        </span>
+      </div>
+    </section>
 
     <!-- Schema 弹窗 -->
     <el-dialog
       v-model="schemaVisible"
       title="MCP 工具契约 Schema 详情"
-      width="700px"
+      width="720px"
       destroy-on-close
     >
       <div v-if="currentTool">
-        <p class="caption mb-16">
-          工具：<strong>{{ currentTool.toolCode }}</strong>（{{ currentTool.name }}） · Endpoint: <code>{{ currentTool.endpointCode }}</code>
-        </p>
-        <div class="schema-grid">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap">
           <div>
-            <strong>输入参数 Schema（JSON Schema）：</strong>
+            <strong>{{ currentTool.toolCode }}</strong>
+            <span class="caption">（{{ currentTool.name }}）</span>
+          </div>
+          <span class="tag tag--blue">v{{ currentTool.versionNo }} · {{ currentTool.endpointCode }}</span>
+        </div>
+
+        <div class="notice notice--info mb-16" style="font-size: 12px">
+          <strong>治理保护：</strong>
+          超时限制：{{ currentTool.timeoutMs }}ms · 重试上限：{{ currentTool.retryLimit }}次 ·
+          最大并发：{{ currentTool.concurrencyLimit }} · 缓存TTL：{{ currentTool.cacheTtlSeconds }}s
+        </div>
+
+        <div class="schema-grid">
+          <div class="mb-16">
+            <strong style="font-size: 13px">输入参数 Schema（JSON Schema）：</strong>
             <pre class="schema-box">{{ formatJson(currentTool.inputSchema) }}</pre>
           </div>
-          <div class="mt-12">
-            <strong>输出结果 Schema（JSON Schema）：</strong>
+          <div class="mb-16">
+            <strong style="font-size: 13px">输出结果 Schema（JSON Schema）：</strong>
             <pre class="schema-box">{{ formatJson(currentTool.outputSchema) }}</pre>
           </div>
-          <div v-if="currentTool.redactionRulesJson" class="mt-12">
-            <strong>字段脱敏规则：</strong>
+          <div v-if="currentTool.redactionRulesJson">
+            <strong style="font-size: 13px">字段脱敏规则：</strong>
             <pre class="schema-box">{{ formatJson(currentTool.redactionRulesJson) }}</pre>
           </div>
         </div>
       </div>
       <template #footer>
-        <el-button @click="schemaVisible = false">关闭</el-button>
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          @click="schemaVisible = false"
+        >
+          关闭
+        </button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.gov-page {
+.mcp-page {
   padding: 8px 4px 24px;
-}
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
 }
 .mb-16 {
   margin-bottom: 16px;
 }
-.mt-12 {
-  margin-top: 12px;
-}
 .mt-16 {
   margin-top: 16px;
-}
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.role-badge {
-  margin-right: 4px;
-  margin-bottom: 4px;
-}
-.hint {
-  margin: 12px 0 0;
-  font-size: 12px;
-  color: #909399;
-}
-.rules {
-  margin: 0;
-  padding-left: 1.2em;
-  font-size: 14px;
-  line-height: 1.8;
-  color: #606266;
 }
 .schema-box {
   margin-top: 6px;
   padding: 10px;
-  background: var(--el-fill-color-light);
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 12px;
-  max-height: 200px;
+  max-height: 220px;
   overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 </style>
