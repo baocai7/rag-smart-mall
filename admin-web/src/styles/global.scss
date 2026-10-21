@@ -424,7 +424,11 @@ table.data tbody tr:last-child td {
   scrollbar-width: none;
 }
 
-.tabs button {
+.tabs button,
+.tabs a,
+.tabs .tab-item {
+  display: inline-flex;
+  align-items: center;
   padding: 12px 18px;
   font-size: var(--fs-body);
   font-weight: 700;
@@ -434,14 +438,20 @@ table.data tbody tr:last-child td {
   border-bottom: 2.5px solid transparent;
   margin-bottom: -2px;
   cursor: pointer;
+  text-decoration: none;
   transition: color .15s ease, border-color .15s ease;
 }
 
-.tabs button:hover {
+.tabs button:hover,
+.tabs a:hover,
+.tabs .tab-item:hover {
   color: var(--ink);
 }
 
-.tabs button.active {
+.tabs button.active,
+.tabs a.active,
+.tabs a.router-link-active,
+.tabs .tab-item.active {
   color: var(--primary-dark);
   border-bottom-color: var(--primary);
 }

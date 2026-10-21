@@ -9,6 +9,7 @@ import type {
   CreateBrandPayload,
   UpdateBrandPayload,
 } from '@/api/admin-brand'
+import CatalogTabs from './CatalogTabs.vue'
 
 interface BrandForm {
   code: string
@@ -181,14 +182,16 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录</span>
-        <h1 class="h1">品牌管理</h1>
+        <span class="micro">商品与目录 · B02</span>
+        <h1 class="h1">分类 / 品牌 / 属性</h1>
         <p class="caption">维护品牌信息，支持启用 / 停用与删除，写操作均带乐观锁版本校验。</p>
       </div>
       <div class="admin-top__actions">
         <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增品牌</button>
       </div>
     </div>
+
+    <CatalogTabs />
 
     <div class="card table-card">
       <el-table

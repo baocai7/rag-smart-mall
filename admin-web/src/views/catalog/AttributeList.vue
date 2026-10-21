@@ -13,6 +13,7 @@ import { resolveApiErrorMessage } from '@/api/error-messages'
 import { buildCategoryOptions } from '@/utils/category-options'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import CatalogTabs from './CatalogTabs.vue'
 
 /**
  * 属性管理。
@@ -407,13 +408,20 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录</span>
-        <h1 class="h1">属性管理</h1>
+        <span class="micro">商品与目录 · B02</span>
+        <h1 class="h1">分类 / 品牌 / 属性</h1>
         <p class="caption">
           维护全局属性字典，并把属性绑定到分类；值类型决定商品侧的录入方式。
         </p>
       </div>
+      <div class="admin-top__actions">
+        <button type="button" class="btn btn--primary" @click="openCreateAttribute">
+          ＋ 新增属性
+        </button>
+      </div>
     </div>
+
+    <CatalogTabs />
 
     <div class="notice notice--info">
       <div class="notice__body">

@@ -9,6 +9,7 @@ import type {
   CreateCategoryPayload,
   UpdateCategoryPayload,
 } from '@/api/admin-category'
+import CatalogTabs from './CatalogTabs.vue'
 
 interface CategoryForm {
   code: string
@@ -309,8 +310,8 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录</span>
-        <h1 class="h1">分类管理</h1>
+        <span class="micro">商品与目录 · B02</span>
+        <h1 class="h1">分类 / 品牌 / 属性</h1>
         <p class="caption">维护商品分类，支持启用 / 停用，写操作均带乐观锁版本校验。</p>
       </div>
       <div class="admin-top__actions">
@@ -337,6 +338,8 @@ onMounted(() => {
         <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增分类</button>
       </div>
     </div>
+
+    <CatalogTabs />
 
     <!-- 树形视图（新增）：左 300px 分类树 + 右分类详情 -->
     <div v-if="viewMode === 'tree'" class="tree-layout">

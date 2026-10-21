@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, RouterLink } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import AuthedImage from '@/components/AuthedImage/index.vue'
@@ -387,11 +387,12 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录</span>
+        <span class="micro">商品与目录 · B03</span>
         <h1 class="h1">商品管理</h1>
         <p class="caption">维护商品（SPU）信息与上下架状态；SKU 与媒体在「商品详情」页维护。</p>
       </div>
       <div class="admin-top__actions">
+        <RouterLink to="/index-sync" class="btn btn--ghost">商品索引任务</RouterLink>
         <!-- 后端无批量导入接口，按钮置灰并说明原因（disabled 按钮不派发事件，故包一层 span 让 tooltip 生效） -->
         <el-tooltip content="后端尚未提供批量导入接口" placement="top">
           <span class="disabled-action">
@@ -512,15 +513,30 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <!-- 只有 esVersion 这一个依据，故只如实展示版本号，不断言「已同步」 -->
+        <!-- 只有 esVersion 这一个依据，展示版本并支持跳转至 B05 索引任务 -->
         <el-table-column label="索引" width="110" align="center">
           <template #default="{ row }">
-            <span v-if="row.esVersion > 0" class="caption">ES v{{ row.esVersion }}</span>
-            <span v-else class="tag tag--gray">未索引</span>
+            <RouterLink
+              v-if="row.esVersion > 0"
+              :to="{ path: '/index-sync', query: { productId: row.id } }"
+              class="caption"
+              style="text-decoration: underline; color: var(--primary)"
+              title="查看该商品索引任务"
+            >
+              ES v{{ row.esVersion }}
+            </RouterLink>
+            <RouterLink
+              v-else
+              :to="{ path: '/index-sync', query: { productId: row.id } }"
+              class="tag tag--gray"
+              title="查看该商品索引任务"
+            >
+              未索引
+            </RouterLink>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <button
               type="button"
@@ -545,6 +561,13 @@ onMounted(() => {
             >
               {{ actionLabelOf(row.status) }}
             </button>
+
+            <RouterLink
+              :to="{ path: '/index-sync', query: { productId: row.id } }"
+              class="btn btn--text btn--sm"
+            >
+              索引任务
+            </RouterLink>
 
             <!-- 索引同步仍无接口，继续 disabled + tooltip -->
             <el-tooltip content="后端尚未提供索引同步接口" placement="top">
