@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -19,6 +19,7 @@ import { resolveApiErrorMessage } from '@/api/error-messages'
 
 const PAGE_SIZE = 20
 const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -136,7 +137,7 @@ function openCreate() {
     sourceType: 'MANUAL',
     title: '',
     description: '',
-    productId: '',
+    productId: productId.value.trim() || '',
   })
   dialogVisible.value = true
 }
@@ -203,7 +204,7 @@ function openBind(row: KnowledgeSourceItem) {
     return
   }
   bindTarget.value = row
-  bindProductId.value = row.productId ?? ''
+  bindProductId.value = row.productId ?? productId.value.trim() ?? ''
   bindVisible.value = true
 }
 
@@ -252,6 +253,9 @@ async function handleToggleStatus(row: KnowledgeSourceItem) {
 }
 
 onMounted(() => {
+  if (typeof route.query.productId === 'string' && route.query.productId.trim()) {
+    productId.value = route.query.productId.trim()
+  }
   void load()
 })
 </script>

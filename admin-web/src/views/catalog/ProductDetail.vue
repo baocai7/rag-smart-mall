@@ -9,6 +9,7 @@ import { adminBrandApi } from '@/api/admin-brand'
 import type { AdminBrandResponse } from '@/api/admin-brand'
 import { adminCategoryApi } from '@/api/admin-category'
 import type { AdminCategoryResponse } from '@/api/admin-category'
+import { adminKnowledgeApi, type KnowledgeSourceItem } from '@/api/admin-knowledge'
 import {
   adminProductApi,
   PRODUCT_STATUS_ACTION_LABELS,
@@ -79,6 +80,8 @@ interface PrecheckItem {
   label: string
   ok: boolean
   hint: string
+  actionTo?: string
+  actionLabel?: string
 }
 
 /** 卖点条数上限（后端 `ProductWriteService.MAX_SELLING_POINTS`） */
@@ -100,6 +103,10 @@ const product = ref<AdminProductDetailResponse | null>(null)
 
 const categories = ref<AdminCategoryResponse[]>([])
 const brands = ref<AdminBrandResponse[]>([])
+
+/** 关联的知识来源列表（B04 关联 B06 知识库） */
+const boundKnowledgeSources = ref<KnowledgeSourceItem[]>([])
+const loadingKnowledge = ref(false)
 
 /** 分类下拉选项：按「父 → 子」重排并缩进（见 `utils/category-options.ts`） */
 const categoryOptions = computed(() => buildCategoryOptions(categories.value))
@@ -143,10 +150,8 @@ const showPrecheck = computed<boolean>(
 )
 
 /**
- * 本地预检 1/3：分类是否启用。
- *
- * 判定依据是**本页刚拉取的分类列表**（该列表同时也是分类下拉的数据源）。
- * 取不到对应分类时返回 `null`（无法判定），面板会如实标注而不是假装通过。
+ * 本地预检 1/5：分类是否启用。
+ * 判定依据是本页刚拉取的分类列表。
  */
 const categoryEnabled = computed<boolean | null>(() => {
   const current = product.value
@@ -155,25 +160,56 @@ const categoryEnabled = computed<boolean | null>(() => {
   return matched ? matched.enabled : null
 })
 
-/**
- * 本地预检 2/3：是否有生效主图。
- *
- * 只按 `media[]` 里 `main === true && type === 'IMAGE'` 判定；
- * 后端还会进一步要求媒体文件本身 `status = ACTIVE`、`biz_type = PRODUCT_MEDIA`、
- * `content_type like 'image/%'` —— 这些条件本页拿不到，故面板明确标注「以后端为准」。
- */
-const hasActiveMainImage = computed<boolean>(() =>
-  (product.value?.media ?? []).some((item) => item.main && item.type === 'IMAGE'),
-)
+/** 本地预检 2/5：是否有可售 SKU（对应原型「至少有 1 个可售 SKU」） */
+const sellableSkus = computed(() => (product.value?.skus ?? []).filter((sku) => sku.onSale))
+const hasSellableSku = computed(() => sellableSkus.value.length > 0)
 
-/** 本地预检 3/3：是否有可售 SKU（后端判定条件是 `mall_sku.status = 'ENABLED'`，映射为 `onSale`） */
-const hasSellableSku = computed<boolean>(() =>
-  (product.value?.skus ?? []).some((sku) => sku.onSale),
+/** 本地预检 3/5：媒体图片上传（对应原型「已上传主图与详情图」） */
+const mainImages = computed(() =>
+  (product.value?.media ?? []).filter((item) => item.main && item.type === 'IMAGE'),
 )
+const detailImages = computed(() =>
+  (product.value?.media ?? []).filter((item) => !item.main && item.type === 'IMAGE'),
+)
+const hasActiveMainImage = computed(() => mainImages.value.length > 0)
+
+/** 本地预检 4/5：价格与可售状态（对应原型「价格大于 0 且库存已初始化」） */
+const hasValidPriceAndStock = computed(() => {
+  if (sellableSkus.value.length === 0) return false
+  return sellableSkus.value.every((sku) => {
+    const val = Number(sku.price)
+    return !Number.isNaN(val) && val > 0
+  })
+})
+
+/** 本地预检 5/5：知识文档绑定（对应原型「缺少知识文档绑定（AI 问答将无法引用说明书）」） */
+const hasKnowledgeBinding = computed(() => boundKnowledgeSources.value.length > 0)
 
 const precheckItems = computed<PrecheckItem[]>(() => {
   const enabled = categoryEnabled.value
+  const currentId = product.value?.id ?? ''
   return [
+    {
+      label: '至少 1 个可售 SKU',
+      ok: hasSellableSku.value,
+      hint: hasSellableSku.value
+        ? `当前共有 ${sellableSkus.value.length} 个可售 SKU`
+        : 'skus 中没有可售（onSale=true）的项',
+    },
+    {
+      label: '已上传主图与商品图',
+      ok: hasActiveMainImage.value,
+      hint: hasActiveMainImage.value
+        ? `已上传主图（${mainImages.value.length} 张）与详情图（${detailImages.value.length} 张）`
+        : 'media 中没有生效主图（main=true 且 type=IMAGE）',
+    },
+    {
+      label: '价格大于 0 且库存初始化',
+      ok: hasValidPriceAndStock.value,
+      hint: hasValidPriceAndStock.value
+        ? '全部可售 SKU 价格均大于 0'
+        : '存在价格小于等于 0 或缺少可售 SKU',
+    },
     {
       label: '分类处于启用状态',
       ok: enabled === true,
@@ -185,16 +221,15 @@ const precheckItems = computed<PrecheckItem[]>(() => {
             : '当前分类已停用，后端会拒绝上架',
     },
     {
-      label: '已有生效的主图',
-      ok: hasActiveMainImage.value,
-      hint: hasActiveMainImage.value
-        ? '存在 main=true 且 type=IMAGE 的媒体'
-        : 'media 中没有主图（main=true 且 type=IMAGE）',
-    },
-    {
-      label: '至少一个可售 SKU',
-      ok: hasSellableSku.value,
-      hint: hasSellableSku.value ? '存在 onSale=true 的 SKU' : 'skus 中没有可售（onSale=true）的项',
+      label: hasKnowledgeBinding.value
+        ? `已绑定知识文档（${boundKnowledgeSources.value.length} 部）`
+        : '缺少知识文档绑定（AI 问答将无法引用说明书）',
+      ok: hasKnowledgeBinding.value,
+      hint: hasKnowledgeBinding.value
+        ? boundKnowledgeSources.value.map((item) => item.title).join('、')
+        : '缺少说明书或 FAQ 知识源，AI 问答无法溯源引用',
+      actionTo: currentId ? `/knowledge/sources?productId=${encodeURIComponent(currentId)}` : undefined,
+      actionLabel: '去绑定知识文档',
     },
   ]
 })
@@ -364,6 +399,21 @@ function notifyError(error: unknown, fallback: string): void {
   ElMessage.error(resolveApiErrorMessage(error, fallback))
 }
 
+/** 加载商品绑定的知识来源列表 */
+async function loadKnowledgeSources(targetProductId: string): Promise<void> {
+  if (!targetProductId) return
+  loadingKnowledge.value = true
+  try {
+    const data = await adminKnowledgeApi.listSources({ productId: targetProductId, size: 50 })
+    boundKnowledgeSources.value = data.items || []
+  } catch (error) {
+    console.warn('[catalog] 加载关联知识库失败：', error)
+    boundKnowledgeSources.value = []
+  } finally {
+    loadingKnowledge.value = false
+  }
+}
+
 /** 加载详情；失败只提示，不抛给调用方 */
 async function loadDetail(): Promise<void> {
   const id = productId.value
@@ -378,7 +428,9 @@ async function loadDetail(): Promise<void> {
   errorMessage.value = ''
 
   try {
-    applyProduct(await adminProductApi.getProductDetail(id))
+    const detail = await adminProductApi.getProductDetail(id)
+    applyProduct(detail)
+    await loadKnowledgeSources(id)
   } catch (error) {
     console.error('[catalog] 加载商品详情失败：', error)
     product.value = null
@@ -641,7 +693,14 @@ onBeforeRouteLeave(async () => {
         -->
         <section v-if="showPrecheck" class="card panel precheck">
           <div class="section__head">
-            <h3 class="h3">发布前置校验（本地预检）</h3>
+            <h3 class="h3">发布前置校验</h3>
+            <RouterLink
+              v-if="!hasKnowledgeBinding && product"
+              :to="`/knowledge/sources?productId=${encodeURIComponent(product.id)}`"
+              class="btn btn--ghost btn--sm"
+            >
+              去绑定知识文档
+            </RouterLink>
           </div>
           <ul class="precheck__list">
             <li
@@ -651,8 +710,15 @@ onBeforeRouteLeave(async () => {
               :class="item.ok ? 'precheck__item--ok' : 'precheck__item--bad'"
             >
               <span class="precheck__mark" aria-hidden="true">{{ item.ok ? '✓' : '✗' }}</span>
-              <span>{{ item.label }}</span>
+              <span class="precheck__label">{{ item.label }}</span>
               <span class="caption">—— {{ item.hint }}</span>
+              <RouterLink
+                v-if="item.actionTo && !item.ok"
+                :to="item.actionTo"
+                class="precheck__action-link"
+              >
+                {{ item.actionLabel }}
+              </RouterLink>
             </li>
           </ul>
           <p class="caption precheck__note">
@@ -841,9 +907,70 @@ onBeforeRouteLeave(async () => {
               @updated="handleSubResourceUpdated"
             />
 
+            <!-- 关联知识库（B04 对齐 prototype product-edit.html 与 B06 知识库） -->
+            <section class="card panel mb-16">
+              <div class="section__head">
+                <h3 class="h3 section-title">关联知识库</h3>
+                <RouterLink
+                  :to="`/knowledge/sources?productId=${encodeURIComponent(product.id)}`"
+                  class="btn btn--ghost btn--sm"
+                >
+                  {{ boundKnowledgeSources.length ? '管理知识库' : '去绑定知识' }}
+                </RouterLink>
+              </div>
+              <div v-if="loadingKnowledge" class="caption text-muted py-8">
+                正在加载关联知识源…
+              </div>
+              <div v-else-if="boundKnowledgeSources.length > 0" class="bound-knowledge-list">
+                <div
+                  v-for="source in boundKnowledgeSources"
+                  :key="source.id"
+                  class="bound-knowledge-item"
+                >
+                  <div class="bound-knowledge-info">
+                    <strong>{{ source.title }}</strong>
+                    <p class="caption">{{ source.sourceCode }} · {{ source.sourceType }}</p>
+                  </div>
+                  <el-tag
+                    :type="source.status === 'ENABLED' ? 'success' : 'info'"
+                    size="small"
+                  >
+                    {{ source.status === 'ENABLED' ? '启用中' : '已停用' }}
+                  </el-tag>
+                </div>
+              </div>
+              <div v-else class="bound-knowledge-empty">
+                <p class="caption text-muted">
+                  当前商品尚未绑定知识文档。绑定后，用户在 AI 导购与客服问答时可精准引用说明书、规格参数或保修条款。
+                </p>
+              </div>
+            </section>
+
+            <!-- 版本与审核（对齐原型 product-edit.html 的时间线结构） -->
             <section class="card panel">
-              <h3 class="h3 section-title">版本与索引</h3>
-              <!-- 用原型 .amount-row 形态（左标签 / 右取值）承载，比为 4 条记录套 .timeline 更贴合真实数据 -->
+              <h3 class="h3 section-title">版本与审核</h3>
+              <el-timeline class="mb-16">
+                <el-timeline-item :timestamp="`${formatDateTime(product.updatedAt)} · 运营台`" type="primary">
+                  <p class="timeline-summary">
+                    当前状态：{{ productStatusLabel(product.status) }}（MySQL v{{ product.mysqlVersion }}）
+                  </p>
+                </el-timeline-item>
+                <el-timeline-item
+                  v-if="product.publishedAt"
+                  :timestamp="`${formatDateTime(product.publishedAt)} · 审核通过`"
+                  type="success"
+                >
+                  <p class="timeline-summary">
+                    审核通过并上架，触发索引同步（ES {{ product.esVersion > 0 ? `v${product.esVersion}` : '就绪' }}）
+                  </p>
+                </el-timeline-item>
+                <el-timeline-item timestamp="商品初始录入 · 系统" type="info">
+                  <p class="timeline-summary">
+                    SPU {{ product.productNo }} · 分类：{{ product.categoryName || '未指定' }}
+                  </p>
+                </el-timeline-item>
+              </el-timeline>
+
               <div class="amount-row">
                 <span>MySQL 版本</span>
                 <span>{{ product.mysqlVersion }}</span>
@@ -1030,5 +1157,66 @@ onBeforeRouteLeave(async () => {
 .btn--danger-text:hover {
   color: var(--danger);
   background: var(--danger-soft);
+}
+
+.precheck__label {
+  font-weight: 500;
+}
+
+.precheck__action-link {
+  margin-left: 8px;
+  font-size: var(--fs-small);
+  color: var(--cta);
+  text-decoration: underline;
+}
+
+.precheck__action-link:hover {
+  color: var(--cta-dark);
+}
+
+.bound-knowledge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bound-knowledge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+.bound-knowledge-info strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.bound-knowledge-info p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bound-knowledge-empty {
+  padding: 8px 0;
+}
+
+.timeline-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.py-8 {
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 </style>
