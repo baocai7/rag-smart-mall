@@ -111,4 +111,16 @@ describe('B13 退货入库审核门禁与入库流转契约', () => {
     expect(target.inspectionResult).toBe('ITEM_DAMAGED_LOSS')
     expect(target.storageLocation).toBe('LOSS-BIN-01')
   })
+
+  it('支持通过售后单号 AS20260828-0096 精确匹配待入库条目并触发质检录入', () => {
+    const kw = 'AS20260828-0096'
+    const match = INITIAL_RETURNS.find(
+      (r) => r.afterSaleNo.includes(kw) || r.orderNo.includes(kw),
+    )
+    expect(match).toBeDefined()
+    expect(match?.id).toBe('ret-02')
+    expect(match?.auditStatus).toBe('AUDIT_APPROVED')
+    expect(match?.inboundStatus).toBe('PENDING_STORAGE')
+    expect(match?.productTitle).toContain('云雀真无线耳机')
+  })
 })

@@ -4,17 +4,63 @@
  * 对照原型 returns.html。
  * 业务规则：售后单必须「审核通过」后才允许入库登记；验收损坏转损耗，完好增补可售库存。
  */
-import { reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   INITIAL_RETURNS,
   type ReturnReceiptItem,
   type InspectionResult,
+  type ReturnInboundStatus,
 } from '@/api/admin-fulfillment'
 
+const route = useRoute()
 const asReturn = (row: unknown): ReturnReceiptItem => row as ReturnReceiptItem
 
 const returnsList = ref<ReturnReceiptItem[]>(JSON.parse(JSON.stringify(INITIAL_RETURNS)))
+const filterStatus = ref<'ALL' | ReturnInboundStatus>('ALL')
+const highlightedKeyword = ref<string>('')
+
+const pendingStorageCount = computed(
+  () => returnsList.value.filter((r) => r.inboundStatus === 'PENDING_STORAGE').length,
+)
+const storedCount = computed(
+  () => returnsList.value.filter((r) => r.inboundStatus === 'STORED').length,
+)
+const notAllowedCount = computed(
+  () => returnsList.value.filter((r) => r.inboundStatus === 'NOT_ALLOWED').length,
+)
+
+const filteredList = computed(() => {
+  if (filterStatus.value === 'ALL') return returnsList.value
+  return returnsList.value.filter((r) => r.inboundStatus === filterStatus.value)
+})
+
+function hydrateFromQuery() {
+  const qAfterSale = typeof route.query.afterSaleNo === 'string' ? route.query.afterSaleNo.trim() : ''
+  const qOrder = typeof route.query.orderNo === 'string' ? route.query.orderNo.trim() : ''
+  const kw = qAfterSale || qOrder
+  if (kw) {
+    highlightedKeyword.value = kw
+    const match = returnsList.value.find(
+      (r) => r.afterSaleNo.includes(kw) || r.orderNo.includes(kw),
+    )
+    if (match) {
+      if (match.inboundStatus === 'PENDING_STORAGE' && match.auditStatus === 'AUDIT_APPROVED') {
+        openInboundForm(match)
+      }
+    }
+  }
+}
+
+onMounted(() => {
+  hydrateFromQuery()
+})
+
+watch(
+  () => route.query,
+  () => hydrateFromQuery(),
+)
 
 // 入库登记面板状态
 const activeInboundItem = ref<ReturnReceiptItem | null>(null)
@@ -96,6 +142,17 @@ function formatTime(iso?: string) {
     return iso
   }
 }
+
+function tableRowClassName({ row }: { row: ReturnReceiptItem }) {
+  if (
+    highlightedKeyword.value &&
+    (row.afterSaleNo.includes(highlightedKeyword.value) ||
+      row.orderNo.includes(highlightedKeyword.value))
+  ) {
+    return 'highlight-row'
+  }
+  return ''
+}
 </script>
 
 <template>
@@ -110,8 +167,41 @@ function formatTime(iso?: string) {
       </div>
     </header>
 
+    <el-alert
+      v-if="highlightedKeyword"
+      type="info"
+      show-icon
+      closable
+      class="mb-16"
+      :title="`正在联动定位售后单/订单【${highlightedKeyword}】相关退货条目`"
+      description="已为您高亮对应退货条目，审核通过的售后单已自动展开入库登记面板。"
+      @close="highlightedKeyword = ''"
+    />
+
+    <div class="tabs-bar">
+      <el-radio-group v-model="filterStatus" size="default">
+        <el-radio-button value="ALL">
+          全部 ({{ returnsList.length }})
+        </el-radio-button>
+        <el-radio-button value="PENDING_STORAGE">
+          待入库 ({{ pendingStorageCount }})
+        </el-radio-button>
+        <el-radio-button value="STORED">
+          已入库 ({{ storedCount }})
+        </el-radio-button>
+        <el-radio-button value="NOT_ALLOWED">
+          不可入库 ({{ notAllowedCount }})
+        </el-radio-button>
+      </el-radio-group>
+    </div>
+
     <el-card shadow="never" class="table-card">
-      <el-table :data="returnsList" stripe style="width: 100%">
+      <el-table
+        :data="filteredList"
+        stripe
+        :row-class-name="tableRowClassName"
+        style="width: 100%"
+      >
         <el-table-column prop="afterSaleNo" label="售后单" width="160">
           <template #default="{ row }">
             <span class="mono-code">{{ row.afterSaleNo }}</span>
@@ -378,5 +468,14 @@ function formatTime(iso?: string) {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+}
+.tabs-bar {
+  margin-bottom: 16px;
+}
+:deep(.el-table .highlight-row) {
+  background-color: #f0f7ff !important;
+}
+:deep(.el-table .highlight-row td) {
+  background-color: #f0f7ff !important;
 }
 </style>
