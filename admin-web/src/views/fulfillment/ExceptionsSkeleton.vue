@@ -4,7 +4,8 @@
  * 对照原型 exceptions.html。
  * OPEN / PAUSED / RESOLVED 三态流转，处理缺货、物流中断与地址异常。
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   INITIAL_EXCEPTIONS,
@@ -12,8 +13,34 @@ import {
   type ExceptionStatus,
 } from '@/api/admin-fulfillment'
 
+const route = useRoute()
 const activeTab = ref<ExceptionStatus>('OPEN')
 const exceptions = ref<OrderExceptionItem[]>(JSON.parse(JSON.stringify(INITIAL_EXCEPTIONS)))
+const highlightedKeyword = ref<string>('')
+
+function hydrateFromQuery() {
+  const qTracking = typeof route.query.trackingNo === 'string' ? route.query.trackingNo.trim() : ''
+  const qOrder = typeof route.query.orderNo === 'string' ? route.query.orderNo.trim() : ''
+  const kw = qTracking || qOrder
+  if (kw) {
+    highlightedKeyword.value = kw
+    const match = exceptions.value.find(
+      (e) => e.title.includes(kw) || e.orderNo.includes(kw) || e.description.includes(kw),
+    )
+    if (match) {
+      activeTab.value = match.status
+    }
+  }
+}
+
+onMounted(() => {
+  hydrateFromQuery()
+})
+
+watch(
+  () => route.query,
+  () => hydrateFromQuery(),
+)
 
 const openExceptions = computed(() => exceptions.value.filter((e) => e.status === 'OPEN'))
 const pausedExceptions = computed(() => exceptions.value.filter((e) => e.status === 'PAUSED'))
@@ -114,6 +141,17 @@ function formatTime(iso: string) {
       </div>
     </header>
 
+    <el-alert
+      v-if="highlightedKeyword"
+      type="warning"
+      show-icon
+      closable
+      class="mb-16"
+      :title="`正在联动定位运单/订单【${highlightedKeyword}】相关异常工单`"
+      description="已为您高亮该异常单卡片，支持直接再次派送、退回仓库或联系买家协商。"
+      @close="highlightedKeyword = ''"
+    />
+
     <div class="tabs-bar">
       <el-radio-group v-model="activeTab" size="default">
         <el-radio-button value="OPEN">
@@ -141,6 +179,11 @@ function formatTime(iso: string) {
           'border-danger': item.type === 'OUT_OF_STOCK',
           'border-warning': item.type === 'LOGISTICS_ERROR',
           'border-info': item.type === 'ADDRESS_ERROR',
+          'is-highlighted':
+            highlightedKeyword &&
+            (item.title.includes(highlightedKeyword) ||
+              item.orderNo.includes(highlightedKeyword) ||
+              item.description.includes(highlightedKeyword)),
         }"
       >
         <div class="card-top">
@@ -306,6 +349,11 @@ function formatTime(iso: string) {
 }
 .border-muted {
   border-left: 4px solid #c0c4cc !important;
+}
+.is-highlighted {
+  border-left-width: 6px !important;
+  box-shadow: 0 0 0 2px #409eff;
+  background: #fdfefe;
 }
 .card-top {
   display: flex;

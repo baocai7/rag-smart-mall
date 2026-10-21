@@ -54,6 +54,18 @@ describe('B12 异常订单履约状态机与流转契约', () => {
     expect(target.status).toBe('RESOLVED')
     expect(target.resolvedNote).toContain('再次派送成功')
   })
+
+  it('支持与 B10 发货看板跨模块联动：通过 JD7712000119 定位异常订单', () => {
+    const kw = 'JD7712000119'
+    const match = INITIAL_EXCEPTIONS.find(
+      (e) => e.title.includes(kw) || e.orderNo.includes(kw) || e.description.includes(kw),
+    )
+    expect(match).toBeDefined()
+    expect(match?.id).toBe('ex-02')
+    expect(match?.type).toBe('LOGISTICS_ERROR')
+    expect(match?.status).toBe('OPEN')
+    expect(match?.description).toContain('连续 2 次派送失败')
+  })
 })
 
 describe('B13 退货入库审核门禁与入库流转契约', () => {
