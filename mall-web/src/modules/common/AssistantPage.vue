@@ -18,6 +18,7 @@ import {
   inferChatKind,
   isToday,
   listAssistantSessions,
+  seedDemoSessionsIfEmpty,
   upsertAssistantSession,
   type AssistantSessionRecord,
 } from '@/utils/assistant-sessions'
@@ -173,7 +174,11 @@ const composerPlaceholder = computed(() => {
 })
 
 function loadHistory() {
-  history.value = listAssistantSessions(auth.user?.id)
+  let list = listAssistantSessions(auth.user?.id)
+  if (!list.length) {
+    list = seedDemoSessionsIfEmpty(auth.user?.id)
+  }
+  history.value = list
 }
 
 function persistChat() {

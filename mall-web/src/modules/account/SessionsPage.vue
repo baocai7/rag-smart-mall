@@ -10,6 +10,7 @@ import type { RagSessionDto } from '@/api/domains/assistant/assistant.types'
 import {
   listAssistantSessions,
   removeAssistantSession,
+  seedDemoSessionsIfEmpty,
   sessionKindClass,
   sessionKindLabel,
   sessionPreview,
@@ -38,14 +39,14 @@ const tab = computed(() => {
 function matches(item: AssistantSessionRecord, key: 'ALL' | 'GUIDE' | 'CHAT') {
   if (key === 'ALL') return true
   if (key === 'GUIDE') return item.kind === 'GUIDE'
-  return item.kind !== 'GUIDE'
+  return item.kind === 'CHAT'
 }
 
 const visible = computed(() => sessions.value.filter((item) => matches(item, tab.value)))
 const counts = computed(() => ({
   ALL: sessions.value.length,
   GUIDE: sessions.value.filter((item) => item.kind === 'GUIDE').length,
-  CHAT: sessions.value.filter((item) => item.kind !== 'GUIDE').length,
+  CHAT: sessions.value.filter((item) => item.kind === 'CHAT').length,
 }))
 
 function setTab(next: 'ALL' | 'GUIDE' | 'CHAT') {
@@ -69,7 +70,11 @@ async function load() {
   loading.value = true
   try {
     const serverRes = await listServerSessions().catch(() => null)
-    const local = listAssistantSessions(auth.user?.id)
+    let local = listAssistantSessions(auth.user?.id)
+
+    if (!local.length && (!serverRes || !serverRes.items || !serverRes.items.length)) {
+      local = seedDemoSessionsIfEmpty(auth.user?.id)
+    }
 
     if (serverRes && serverRes.items && serverRes.items.length > 0) {
       const serverMapped = serverRes.items.map(mapServerSession)
@@ -180,16 +185,18 @@ onMounted(() => {
           </div>
           <p>{{ sessionPreview(item) }}</p>
         </div>
-        <time>{{ formatSessionStamp(item.updatedAt) }}</time>
-        <button
-          type="button"
-          class="session-row__del"
-          title="删除此会话"
-          aria-label="删除此会话"
-          @click="removeSession($event, item)"
-        >
-          ×
-        </button>
+        <div class="session-row__meta">
+          <time>{{ formatSessionStamp(item.updatedAt) }}</time>
+          <button
+            type="button"
+            class="session-row__del"
+            title="删除此会话"
+            aria-label="删除此会话"
+            @click="removeSession($event, item)"
+          >
+            ×
+          </button>
+        </div>
         <span class="session-row__arrow" aria-hidden="true">›</span>
       </RouterLink>
     </div>
@@ -206,16 +213,21 @@ onMounted(() => {
   padding: 32px 0;
   text-align: center;
 }
+.session-row__meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .session-row__del {
   background: transparent;
   border: none;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   color: var(--color-text-caption, #999);
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 2px 6px;
   border-radius: 4px;
-  margin-left: 8px;
   opacity: 0.6;
   transition: opacity 0.15s, color 0.15s;
 }

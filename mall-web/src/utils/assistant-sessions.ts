@@ -25,6 +25,85 @@ export type AssistantSessionRecord = {
   preferenceTags?: string[]
 }
 
+export const INITIAL_DEMO_SESSIONS: AssistantSessionRecord[] = [
+  {
+    id: 'sess-demo-01',
+    title: '通勤降噪耳机怎么选？',
+    preview: '12 条消息 · 3 个引用来源 · 包含商品对比',
+    kind: 'CHAT',
+    mode: 'chat',
+    updatedAt: new Date(Date.now() - 3600 * 1000 * 2).toISOString(),
+    messageCount: 12,
+    citationCount: 3,
+  },
+  {
+    id: 'sess-demo-02',
+    title: '露营电源选购',
+    preview: '3 轮需求确认 · 推荐 3 款 · 推荐已生成',
+    kind: 'GUIDE',
+    mode: 'guide',
+    updatedAt: new Date(Date.now() - 3600 * 1000 * 26).toISOString(),
+    messageCount: 6,
+    citationCount: 0,
+    guideSnapshot: {
+      round: 3,
+      finished: true,
+      messages: [
+        { id: 'm-g1', role: 'user', kind: 'text', text: '想找一款露营电源，预算 2000 左右' },
+        {
+          id: 'm-g2',
+          role: 'assistant',
+          kind: 'text',
+          text: '为您推荐以下适合露营的便携储能电源',
+          recommendations: [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }],
+        },
+      ],
+      slots: { scene: '露营', budget: '2000', capacity: '1000Wh' },
+    },
+    preferenceTags: ['通勤降噪', '桌面办公', '轻量出行'],
+  },
+  {
+    id: 'sess-demo-03',
+    title: '智听 Pro 的保修政策是什么？',
+    preview: '4 条消息 · 引用《售后政策 v2.1》',
+    kind: 'CHAT',
+    mode: 'chat',
+    updatedAt: new Date(Date.now() - 3600 * 1000 * 27).toISOString(),
+    messageCount: 4,
+    citationCount: 1,
+  },
+  {
+    id: 'sess-demo-04',
+    title: 'K87 机械键盘支持热插拔与背光吗？',
+    preview: '6 条消息 · 引用《K87 说明书》',
+    kind: 'CHAT',
+    mode: 'chat',
+    updatedAt: new Date(Date.now() - 3600 * 1000 * 48).toISOString(),
+    messageCount: 6,
+    citationCount: 2,
+  },
+  {
+    id: 'sess-demo-05',
+    title: '推荐一下治脱发的神药',
+    preview: '2 条消息 · 超出购物助手服务边界',
+    kind: 'REFUSED',
+    mode: 'chat',
+    updatedAt: '2026-08-30T14:12:00.000Z',
+    messageCount: 2,
+    citationCount: 0,
+  },
+  {
+    id: 'sess-demo-06',
+    title: '订单 ZG2026082500007 到哪了？',
+    preview: '实时物流查询 · 已解决',
+    kind: 'ORDER',
+    mode: 'chat',
+    updatedAt: '2026-08-28T10:05:00.000Z',
+    messageCount: 2,
+    citationCount: 0,
+  },
+]
+
 const STORAGE_KEY = 'zg_ai_sessions_v1'
 const MAX_SESSIONS = 30
 
@@ -52,6 +131,17 @@ function writeStore(store: Store) {
 export function listAssistantSessions(userId?: string | null) {
   const list = readStore()[ownerKey(userId)] || []
   return [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+}
+
+export function seedDemoSessionsIfEmpty(userId?: string | null): AssistantSessionRecord[] {
+  const key = ownerKey(userId)
+  const store = readStore()
+  if (!store[key] || store[key].length === 0) {
+    store[key] = JSON.parse(JSON.stringify(INITIAL_DEMO_SESSIONS))
+    writeStore(store)
+    return store[key]
+  }
+  return store[key]
 }
 
 export function getAssistantSession(id: string, userId?: string | null) {

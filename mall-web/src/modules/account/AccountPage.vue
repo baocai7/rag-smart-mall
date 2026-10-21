@@ -8,7 +8,7 @@ import { runtimeConfig } from '@/app/runtime-config'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
 import { greetingByHour } from '@/utils/account'
-import { listAssistantSessions } from '@/utils/assistant-sessions'
+import { listAssistantSessions, seedDemoSessionsIfEmpty } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
 import { orderStateHint, orderStateLabel } from '@/utils/order'
 import { isGuideMemoryEnabled, readPrivacyPrefs } from '@/utils/privacy'
@@ -41,12 +41,19 @@ const afterSale = computed(() => (orders.value || []).filter((item) => item.stat
 const latest = computed(() => (orders.value || [])[0] as Order | undefined)
 const recentOrderAction = computed(() => (latest.value?.status === 'SHIPPED' ? '查看物流' : '查看详情'))
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
-const latestGuide = computed(() => listAssistantSessions(auth.user?.id).find((item) => item.kind === 'GUIDE'))
+const userSessions = computed(() => {
+  let list = listAssistantSessions(auth.user?.id)
+  if (!list.length) {
+    list = seedDemoSessionsIfEmpty(auth.user?.id)
+  }
+  return list
+})
+const latestGuide = computed(() => userSessions.value.find((item) => item.kind === 'GUIDE'))
 const preferenceTags = computed(() => {
   if (!isGuideMemoryEnabled(auth.user?.id)) return [] as string[]
   return latestGuide.value?.preferenceTags?.filter(Boolean).slice(0, 5) || []
 })
-const sessionCount = computed(() => listAssistantSessions(auth.user?.id).length)
+const sessionCount = computed(() => userSessions.value.length)
 const loginProtectLabel = computed(() =>
   readPrivacyPrefs(auth.user?.id).loginProtect ? '登录保护已开启' : '登录保护已关闭',
 )
