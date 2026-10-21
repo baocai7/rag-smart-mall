@@ -4,7 +4,7 @@ import type { SseFrame } from './sse-parser'
 
 const EnvelopeSchema = z.record(z.string(), z.unknown())
 
-export function frameToAssistantEvent(frame: SseFrame): AssistantSseEvent | null {
+function parseRawEvent(frame: SseFrame): AssistantSseEvent | null {
   try {
     const raw = frame.data ? JSON.parse(frame.data) : {}
     const payload = EnvelopeSchema.parse(raw)
@@ -89,4 +89,12 @@ export function frameToAssistantEvent(frame: SseFrame): AssistantSseEvent | null
   } catch {
     return null
   }
+}
+
+export function frameToAssistantEvent(frame: SseFrame): AssistantSseEvent | null {
+  const ev = parseRawEvent(frame)
+  if (ev && frame.id) {
+    ev.eventId = frame.id
+  }
+  return ev
 }

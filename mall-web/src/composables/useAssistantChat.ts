@@ -1,5 +1,6 @@
 import { computed, ref, type Ref } from 'vue'
 import {
+  replayAssistantStream,
   streamAssistantChat,
   submitAssistantFeedback,
 } from '@/api/domains/assistant/assistant.api'
@@ -44,7 +45,7 @@ export function useAssistantChat(opts?: {
   const statusLabel = computed(() => {
     switch (status.value) {
       case 'CONNECTING':
-        return '正在连接'
+        return traceId.value ? '网络波动 · 断线重连中' : '正在连接'
       case 'RETRIEVING':
         return '正在检索资料'
       case 'TOOL_CALLING':
@@ -216,6 +217,99 @@ export function useAssistantChat(opts?: {
       }
     }
 
+    let lastEventId: string | undefined = undefined
+    let currentTraceId: string | undefined = undefined
+    let receivedTerminalEvent = false
+
+    const handleEvent = (ev: import('@/types/assistant').AssistantSseEvent) => {
+      if (ev.eventId) {
+        lastEventId = ev.eventId
+      }
+      const phase = status.value as AssistantStatus
+      // Ignore late events after hard stop.
+      if (phase === 'CANCELLED' || phase === 'FAILED') return
+      const msg = messages.value.find((m) => m.id === activeAssistantId || m.id === assistantId)
+      if (!msg) return
+
+      switch (ev.type) {
+        case 'accepted':
+          if (ev.sessionId) sessionId.value = ev.sessionId
+          if (ev.messageId) {
+            msg.id = ev.messageId
+            activeAssistantId = ev.messageId
+          }
+          if (!TERMINAL.includes(phase)) status.value = 'RETRIEVING'
+          break
+        case 'status':
+          if (TERMINAL.includes(phase)) return
+          status.value = ev.status
+          if (ev.toolName) toolName.value = ev.toolName
+          if (ev.traceId) {
+            currentTraceId = ev.traceId
+            traceId.value = ev.traceId
+          }
+          break
+        case 'citation':
+          citations.push(ev.citation)
+          msg.citations = [...citations]
+          break
+        case 'citations':
+          citations.push(...ev.citations)
+          msg.citations = [...citations]
+          break
+        case 'tool_result':
+          toolResult = ev.toolResult
+          msg.toolResult = ev.toolResult
+          if (ev.toolResult.degraded) {
+            status.value = 'DEGRADED'
+            msg.degraded = true
+          }
+          break
+        case 'toolCalls':
+          toolCalls.push(...ev.toolCalls)
+          msg.toolCalls = [...toolCalls]
+          break
+        case 'token':
+          if (TERMINAL.includes(phase) && phase !== 'DEGRADED') return
+          if (phase !== 'GENERATING' && phase !== 'DEGRADED') {
+            status.value = 'GENERATING'
+          }
+          msg.text += ev.delta
+          break
+        case 'refused':
+          receivedTerminalEvent = true
+          msg.refused = true
+          msg.text = ev.reason
+          msg.streaming = false
+          break
+        case 'done':
+          receivedTerminalEvent = true
+          msg.streaming = false
+          msg.traceId = ev.traceId
+          traceId.value = ev.traceId
+          currentTraceId = ev.traceId
+          if (ev.refused || ev.outcome === 'REFUSED') msg.refused = true
+          if (ev.outcome === 'DEGRADED') {
+            msg.degraded = true
+            status.value = 'DEGRADED'
+          } else if (phase !== 'DEGRADED') {
+            status.value = 'COMPLETED'
+          }
+          break
+        case 'error':
+          receivedTerminalEvent = true
+          msg.streaming = false
+          msg.degraded = true
+          msg.text = msg.text || ev.message
+          msg.traceId = ev.traceId
+          traceId.value = ev.traceId
+          currentTraceId = ev.traceId
+          errorMessage.value = ev.message
+          status.value = ev.code === 'MODEL_UNAVAILABLE' ? 'DEGRADED' : 'FAILED'
+          break
+      }
+    }
+
     try {
       await streamAssistantChat(
         {
@@ -224,87 +318,19 @@ export function useAssistantChat(opts?: {
           mode: 'auto',
           sessionId: sessionId.value,
         },
-        (ev) => {
-          const phase = status.value as AssistantStatus
-          // Ignore late events after hard stop.
-          if (phase === 'CANCELLED' || phase === 'FAILED') return
-          const msg = messages.value.find((m) => m.id === activeAssistantId || m.id === assistantId)
-          if (!msg) return
-
-          switch (ev.type) {
-            case 'accepted':
-              if (ev.sessionId) sessionId.value = ev.sessionId
-              if (ev.messageId) {
-                msg.id = ev.messageId
-                activeAssistantId = ev.messageId
-              }
-              if (!TERMINAL.includes(phase)) status.value = 'RETRIEVING'
-              break
-            case 'status':
-              if (TERMINAL.includes(phase)) return
-              status.value = ev.status
-              if (ev.toolName) toolName.value = ev.toolName
-              break
-            case 'citation':
-              citations.push(ev.citation)
-              msg.citations = [...citations]
-              break
-            case 'citations':
-              citations.push(...ev.citations)
-              msg.citations = [...citations]
-              break
-            case 'tool_result':
-              toolResult = ev.toolResult
-              msg.toolResult = ev.toolResult
-              if (ev.toolResult.degraded) {
-                status.value = 'DEGRADED'
-                msg.degraded = true
-              }
-              break
-            case 'toolCalls':
-              toolCalls.push(...ev.toolCalls)
-              msg.toolCalls = [...toolCalls]
-              break
-            case 'token':
-              if (TERMINAL.includes(phase) && phase !== 'DEGRADED') return
-              if (phase !== 'GENERATING' && phase !== 'DEGRADED') {
-                status.value = 'GENERATING'
-              }
-              msg.text += ev.delta
-              break
-            case 'refused':
-              msg.refused = true
-              msg.text = ev.reason
-              msg.streaming = false
-              break
-            case 'done':
-              msg.streaming = false
-              msg.traceId = ev.traceId
-              traceId.value = ev.traceId
-              if (ev.refused || ev.outcome === 'REFUSED') msg.refused = true
-              if (ev.outcome === 'DEGRADED') {
-                msg.degraded = true
-                status.value = 'DEGRADED'
-              }
-              if (ev.outcome === 'DEGRADED') {
-                status.value = 'DEGRADED'
-              } else if (phase !== 'DEGRADED') {
-                status.value = 'COMPLETED'
-              }
-              break
-            case 'error':
-              msg.streaming = false
-              msg.degraded = true
-              msg.text = msg.text || ev.message
-              msg.traceId = ev.traceId
-              traceId.value = ev.traceId
-              errorMessage.value = ev.message
-              status.value = ev.code === 'MODEL_UNAVAILABLE' ? 'DEGRADED' : 'FAILED'
-              break
-          }
-        },
+        handleEvent,
         abort.signal,
       )
+
+      // 若流在没有收到终止事件（done/refused/error）的情况下断开且已获取 traceId，自动触发重放通道恢复
+      if (!receivedTerminalEvent && currentTraceId && !abort?.signal.aborted) {
+        try {
+          status.value = 'CONNECTING'
+          await replayAssistantStream(currentTraceId, lastEventId, handleEvent, abort?.signal)
+        } catch {
+          // 重放如果失败或窗口过期，不阻断后续状态收口
+        }
+      }
 
       if (status.value === 'CONNECTING' || status.value === 'RETRIEVING' || status.value === 'GENERATING') {
         // Stream ended without done
@@ -315,6 +341,21 @@ export function useAssistantChat(opts?: {
     } catch (e) {
       if (abort?.signal.aborted) {
         status.value = 'CANCELLED'
+      } else if (!receivedTerminalEvent && currentTraceId) {
+        // 网络中断时尝试一次重放重连
+        try {
+          status.value = 'CONNECTING'
+          await replayAssistantStream(currentTraceId, lastEventId, handleEvent, abort?.signal)
+          if (!TERMINAL.includes(status.value)) status.value = 'COMPLETED'
+        } catch {
+          status.value = 'FAILED'
+          errorMessage.value = e instanceof Error ? e.message : '流式问答失败'
+          const msg = messages.value.find((m) => m.id === assistantId)
+          if (msg) {
+            msg.streaming = false
+            msg.text = msg.text || errorMessage.value
+          }
+        }
       } else {
         status.value = 'FAILED'
         errorMessage.value = e instanceof Error ? e.message : '流式问答失败'

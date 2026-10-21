@@ -1,6 +1,6 @@
 import { runtimeConfig } from '@/app/runtime-config'
 import { httpClient } from '@/api/http/client'
-import { postSseStream } from '@/api/stream/sse-client'
+import { getSseStream, postSseStream } from '@/api/stream/sse-client'
 import type {
   AssistantChatRequest,
   AssistantSseEvent,
@@ -26,6 +26,25 @@ export async function streamAssistantChat(
       mode: req.mode || 'auto',
     },
     onEvent,
+    signal,
+  })
+}
+
+/** Day 48 / Day 65: 通过 traceId 与 Last-Event-ID 重放中断的 SSE 助理会话流 */
+export async function replayAssistantStream(
+  traceId: string,
+  lastEventId?: string,
+  onEvent?: (event: AssistantSseEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const headers: Record<string, string> = {}
+  if (lastEventId) {
+    headers['Last-Event-ID'] = lastEventId
+  }
+  await getSseStream({
+    url: `${runtimeConfig.VITE_API_BASE_URL}/assistant/chat/stream/${encodeURIComponent(traceId)}/replay`,
+    headers,
+    onEvent: onEvent || (() => {}),
     signal,
   })
 }

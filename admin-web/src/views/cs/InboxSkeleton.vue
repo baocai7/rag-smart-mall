@@ -84,7 +84,7 @@ async function handleTakeover(ticket: ConsultTicket) {
       {
         confirmButtonText: '查看我的活动工单',
         type: 'warning',
-        callback: action => {
+        callback: (action: string) => {
           if (action === 'confirm' && activeTicketId.value) {
             router.push(`/cs/takeover?ticketId=${encodeURIComponent(activeTicketId.value)}`)
           }

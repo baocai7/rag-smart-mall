@@ -56,7 +56,7 @@ export type ChatMessage = {
   feedbackSubmitting?: boolean
 }
 
-export type AssistantSseEvent =
+export type AssistantSseEvent = (
   | { type: 'accepted'; messageId: string; sessionId: string }
   | { type: 'status'; status: AssistantStatus; toolName?: string; traceId?: string }
   | { type: 'token'; delta: string }
@@ -67,6 +67,7 @@ export type AssistantSseEvent =
   | { type: 'refused'; reason: string }
   | { type: 'done'; traceId: string; outcome?: 'ANSWERED' | 'REFUSED' | 'DEGRADED'; refused?: boolean }
   | { type: 'error'; code: string; message: string; traceId?: string }
+) & { eventId?: string }
 
 export type AssistantChatRequest = {
   sessionId?: string | null

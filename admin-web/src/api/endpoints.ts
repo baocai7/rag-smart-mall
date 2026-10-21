@@ -702,4 +702,28 @@ export const ADMIN_CS_ENDPOINTS = {
   stats: '/admin/cs/stats',
 } as const
 
+/** 管理端 —— RAG 质量与黄金评测集（B18/B19） */
+export const ADMIN_EVALUATION_ENDPOINTS = {
+  datasets: '/admin/ai/evaluations/datasets',
+  datasetCases: (datasetId: string) =>
+    `/admin/ai/evaluations/datasets/${encodeURIComponent(datasetId)}/cases`,
+  runEval: (datasetId: string) =>
+    `/admin/ai/evaluations/datasets/${encodeURIComponent(datasetId)}/run`,
+  qualityMetrics: (timeRange = 'today') =>
+    `/admin/ai/quality/metrics?timeRange=${encodeURIComponent(timeRange)}`,
+  degradationEvents: '/admin/ai/quality/degradation-events',
+} as const
+
+/** 管理端 —— 履约异常与退货入库（B12/B13） */
+export const ADMIN_FULFILLMENT_EXCEPTION_ENDPOINTS = {
+  exceptions: '/admin/fulfillment/exceptions',
+  updateExceptionStatus: (id: string) =>
+    `/admin/fulfillment/exceptions/${encodeURIComponent(id)}/status`,
+  returns: '/admin/fulfillment/returns',
+  inspectReturn: (afterSaleNo: string) =>
+    `/admin/fulfillment/returns/${encodeURIComponent(afterSaleNo)}/inspection`,
+} as const
+
+
+
 

@@ -54,7 +54,12 @@ const ticket = ref<ConsultTicket>({
 
 const messages = ref<CsMessage[]>([])
 
-const aiSuggestion = ref({
+const aiSuggestion = ref<{
+  excerpt: string
+  source: string
+  page?: number
+  confidence: number
+}>({
   excerpt:
     '该用户会话中，AI 检索到《智听 Pro 说明书》第 6 页「电脑连接故障排查」，低置信度（0.42）未敢直接给出结论，建议按文档第 6 页引导用户重置蓝牙模块。',
   source: '智听 Pro 说明书 §6',
@@ -451,7 +456,7 @@ onMounted(() => {
           <el-input
             v-model="afterSaleForm.reason"
             type="textarea"
-            rows="3"
+            :rows="3"
             placeholder="请输入售后原因"
           />
         </el-form-item>

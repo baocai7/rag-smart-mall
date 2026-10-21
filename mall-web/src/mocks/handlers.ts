@@ -456,6 +456,33 @@ export const catalogAndCommerceHandlers = [
     })
   }),
 
+  http.get(`${prefix}/assistant/chat/stream/:traceId/replay`, async ({ request, params }) => {
+    const traceId = String(params.traceId)
+    const lastEventId = request.headers.get('Last-Event-ID')
+    void lastEventId
+    const encoder = new TextEncoder()
+    const chunks = [
+      `id: evt-replay-001\nevent: status\ndata: ${JSON.stringify({ status: 'GENERATING', traceId })}\n\n`,
+      `id: evt-replay-002\nevent: token\ndata: ${JSON.stringify({ delta: '（已通过重放通道恢复数据）' })}\n\n`,
+      `id: evt-replay-003\nevent: done\ndata: ${JSON.stringify({ traceId, outcome: 'ANSWERED' })}\n\n`,
+    ]
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        for (const chunk of chunks) {
+          controller.enqueue(encoder.encode(chunk))
+          await delay(30)
+        }
+        controller.close()
+      },
+    })
+    return new HttpResponse(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      },
+    })
+  }),
+
   http.post(`${prefix}/assistant/feedback`, async ({ request }) => {
     const payload = (await request.json()) as {
       messageId: string
