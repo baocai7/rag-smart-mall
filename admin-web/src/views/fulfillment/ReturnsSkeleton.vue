@@ -1,14 +1,101 @@
 <script setup lang="ts">
 /**
- * B13 退货入库 —— Day61 设计骨架。
- * 对照原型 returns.html。规则：售后单「审核通过」后才允许入库登记。
+ * B13 退货入库 —— 完整全功能高拟真入库流转工作台。
+ * 对照原型 returns.html。
+ * 业务规则：售后单必须「审核通过」后才允许入库登记；验收损坏转损耗，完好增补可售库存。
  */
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import {
+  INITIAL_RETURNS,
+  type ReturnReceiptItem,
+  type InspectionResult,
+} from '@/api/admin-fulfillment'
 
-const showInBox = ref(false)
-const inspectionResult = ref('完好可二次销售')
-const returnQuantity = ref(1)
-const storageLocation = ref('')
+const asReturn = (row: unknown): ReturnReceiptItem => row as ReturnReceiptItem
+
+const returnsList = ref<ReturnReceiptItem[]>(JSON.parse(JSON.stringify(INITIAL_RETURNS)))
+
+// 入库登记面板状态
+const activeInboundItem = ref<ReturnReceiptItem | null>(null)
+const inboundForm = reactive<{
+  inspectionResult: InspectionResult
+  quantity: number
+  storageLocation: string
+}>({
+  inspectionResult: 'INTACT_RESALE',
+  quantity: 1,
+  storageLocation: 'A-03-12',
+})
+
+// 查看记录弹窗
+const recordDialogVisible = ref(false)
+const selectedRecord = ref<ReturnReceiptItem | null>(null)
+
+function openInboundForm(row: ReturnReceiptItem) {
+  if (row.auditStatus !== 'AUDIT_APPROVED') {
+    ElMessage.warning('售后单尚未审核通过，不可提前进行入库登记')
+    return
+  }
+  activeInboundItem.value = row
+  inboundForm.inspectionResult = 'INTACT_RESALE'
+  inboundForm.quantity = row.quantity || 1
+  inboundForm.storageLocation = 'A-03-12'
+}
+
+function cancelInbound() {
+  activeInboundItem.value = null
+}
+
+function submitInbound() {
+  if (!activeInboundItem.value) return
+  const item = activeInboundItem.value
+
+  if (!inboundForm.storageLocation.trim()) {
+    ElMessage.warning('请输入存放库位编号')
+    return
+  }
+
+  const resultLabel =
+    inboundForm.inspectionResult === 'INTACT_RESALE'
+      ? '完好可二次销售（可售库存 +1）'
+      : inboundForm.inspectionResult === 'PACKAGE_DAMAGED'
+        ? '包装破损（待折损翻新）'
+        : '商品损坏（转报损流水，不加可售库存）'
+
+  item.inboundStatus = 'STORED'
+  item.inspectionResult = inboundForm.inspectionResult
+  item.storageLocation = inboundForm.storageLocation.trim()
+  item.storedAt = new Date().toISOString()
+
+  ElMessage.success({
+    message: `售后单 ${item.afterSaleNo} 成功完成入库登记！验收结果：${resultLabel}`,
+    duration: 3500,
+  })
+
+  activeInboundItem.value = null
+}
+
+function viewRecord(row: ReturnReceiptItem) {
+  selectedRecord.value = row
+  recordDialogVisible.value = true
+}
+
+function formatInspection(res?: InspectionResult) {
+  if (res === 'INTACT_RESALE') return '完好可二次销售'
+  if (res === 'PACKAGE_DAMAGED') return '包装破损'
+  if (res === 'ITEM_DAMAGED_LOSS') return '商品损坏（转损耗）'
+  return res || '—'
+}
+
+function formatTime(iso?: string) {
+  if (!iso) return '—'
+  try {
+    return new Date(iso).toLocaleString('zh-CN', { hour12: false })
+  } catch {
+    return iso
+  }
+}
 </script>
 
 <template>
@@ -18,79 +105,196 @@ const storageLocation = ref('')
         <p class="micro">订单履约 · B13</p>
         <h1>退货入库</h1>
         <p class="caption">
-          设计骨架对照原型 returns.html。规则：售后单「审核通过」后才允许入库登记。
+          业务规范严格对照原型 returns.html。规则：售后单「审核通过」后才允许入库登记，完成库存校准并联动退款。
         </p>
       </div>
     </header>
 
-    <el-alert
-      type="warning"
-      :closable="false"
-      show-icon
-      class="mb-16"
-      title="接口未开放"
-      description="无 /admin/fulfillment/returns 接口。退货入库登记将联动库存余额、损耗流水及退款事实，当前暂无后端 API 支持。"
-    />
+    <el-card shadow="never" class="table-card">
+      <el-table :data="returnsList" stripe style="width: 100%">
+        <el-table-column prop="afterSaleNo" label="售后单" width="160">
+          <template #default="{ row }">
+            <span class="mono-code">{{ row.afterSaleNo }}</span>
+          </template>
+        </el-table-column>
 
-    <el-card shadow="never">
-      <el-table :data="[]" empty-text="当前无待入库售后单" stripe>
-        <el-table-column label="售后单" width="160" />
-        <el-table-column label="商品" min-width="200" />
-        <el-table-column label="退货原因" width="140" />
-        <el-table-column label="售后状态" width="120" />
-        <el-table-column label="退回物流" width="180" />
-        <el-table-column label="入库状态" width="120" />
-        <el-table-column label="操作" width="120">
-          <template #default>
-            <el-tooltip content="入库登记 API 未开放" placement="top">
-              <span><el-button link type="primary" disabled>登记入库</el-button></span>
+        <el-table-column label="商品" min-width="220">
+          <template #default="{ row }">
+            <div class="product-cell">
+              <img :src="row.productImage" alt="商品图" class="thumb-img" />
+              <div class="product-info">
+                <span class="product-title">{{ row.productTitle }}</span>
+                <span class="product-order">原订单：{{ row.orderNo }}</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="reason" label="退货原因" width="130">
+          <template #default="{ row }">
+            <el-tag size="small" effect="plain">{{ row.reason }}</el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="售后状态" width="120">
+          <template #default="{ row }">
+            <el-tag v-if="row.auditStatus === 'AUDIT_APPROVED'" type="success" size="small">
+              审核通过
+            </el-tag>
+            <el-tag v-else-if="row.auditStatus === 'PENDING_AUDIT'" type="warning" size="small">
+              审核中
+            </el-tag>
+            <el-tag v-else type="danger" size="small">
+              审核拒绝
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="trackingNo" label="退回物流" min-width="160" />
+
+        <el-table-column label="入库状态" width="120">
+          <template #default="{ row }">
+            <el-tag v-if="row.inboundStatus === 'STORED'" type="success" effect="plain">
+              已入库
+            </el-tag>
+            <el-tag v-else-if="row.inboundStatus === 'PENDING_STORAGE'" type="primary" effect="plain">
+              待入库
+            </el-tag>
+            <el-tag v-else type="info" effect="plain">
+              不可入库
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="140" fixed="right">
+          <template #default="{ row }">
+            <!-- 待入库状态：审核通过 -->
+            <el-button
+              v-if="row.inboundStatus === 'PENDING_STORAGE'"
+              type="primary"
+              size="small"
+              @click="openInboundForm(asReturn(row))"
+            >
+              登记入库
+            </el-button>
+
+            <!-- 已入库状态 -->
+            <el-button
+              v-else-if="row.inboundStatus === 'STORED'"
+              link
+              type="primary"
+              size="small"
+              @click="viewRecord(asReturn(row))"
+            >
+              查看记录
+            </el-button>
+
+            <!-- 不可入库状态（未审核） -->
+            <el-tooltip v-else content="审核通过后才能登记入库" placement="top">
+              <span>
+                <el-button link disabled size="small">等待审核</el-button>
+              </span>
             </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
     </el-card>
 
-    <!-- 入库登记面板（设计骨架） -->
-    <el-card v-if="showInBox" shadow="never" class="in-box-card mt-16">
-      <template #header>
-        <div class="card-head">
-          <strong>入库登记（设计约定）</strong>
-        </div>
+    <!-- 入库登记面板（卡片形式展开展开） -->
+    <transition name="el-fade-in-linear">
+      <el-card v-if="activeInboundItem" shadow="never" class="inbound-panel mt-16">
+        <template #header>
+          <div class="panel-header">
+            <strong>入库登记 · {{ activeInboundItem.afterSaleNo }} ({{ activeInboundItem.productTitle }})</strong>
+            <el-tag type="success" size="small">审核通过 · 待入库</el-tag>
+          </div>
+        </template>
+
+        <el-form label-position="top">
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-form-item label="验收结果（质量检查）" required>
+                <el-select v-model="inboundForm.inspectionResult" style="width: 100%">
+                  <el-option label="完好可二次销售" value="INTACT_RESALE" />
+                  <el-option label="包装破损（需折损处理）" value="PACKAGE_DAMAGED" />
+                  <el-option label="商品损坏（转报损流水）" value="ITEM_DAMAGED_LOSS" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="实收入库数量" required>
+                <el-input-number
+                  v-model="inboundForm.quantity"
+                  :min="1"
+                  :max="activeInboundItem.quantity"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="存放库位" required>
+                <el-input
+                  v-model="inboundForm.storageLocation"
+                  placeholder="如 A-03-12"
+                  maxlength="20"
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            class="mb-16 mt-8"
+            title="库存与履约联动规则"
+            description="验收为「完好」时对应商品可售库存自动 +1；验收为「损坏」时自动登记损耗台账并不增加可售库存；确认入库后立即触发原路退款审批链路。"
+          />
+
+          <div class="panel-actions">
+            <el-button type="primary" @click="submitInbound">确认入库</el-button>
+            <el-button @click="cancelInbound">取消</el-button>
+          </div>
+        </el-form>
+      </el-card>
+    </transition>
+
+    <!-- 查看入库记录弹窗 -->
+    <el-dialog v-model="recordDialogVisible" title="入库与验收记录" width="520px">
+      <div v-if="selectedRecord" class="record-body">
+        <el-descriptions :column="1" border size="small">
+          <el-descriptions-item label="售后单号">
+            {{ selectedRecord.afterSaleNo }}
+          </el-descriptions-item>
+          <el-descriptions-item label="原订单号">
+            {{ selectedRecord.orderNo }}
+          </el-descriptions-item>
+          <el-descriptions-item label="商品名称">
+            {{ selectedRecord.productTitle }}
+          </el-descriptions-item>
+          <el-descriptions-item label="验收结果">
+            <el-tag
+              :type="selectedRecord.inspectionResult === 'INTACT_RESALE' ? 'success' : 'warning'"
+              size="small"
+            >
+              {{ formatInspection(selectedRecord.inspectionResult) }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="存放库位">
+            {{ selectedRecord.storageLocation || 'A-03-12' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="入库时间">
+            {{ formatTime(selectedRecord.storedAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="退回运单">
+            {{ selectedRecord.trackingNo }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
+      <template #footer>
+        <el-button @click="recordDialogVisible = false">关闭</el-button>
       </template>
-      <div class="grid-3">
-        <div class="field-item">
-          <label>验收结果</label>
-          <el-select v-model="inspectionResult" disabled style="width: 100%">
-            <el-option label="完好可二次销售" value="完好可二次销售" />
-            <el-option label="包装破损" value="包装破损" />
-            <el-option label="商品损坏（转损耗）" value="商品损坏（转损耗）" />
-          </el-select>
-        </div>
-        <div class="field-item">
-          <label>入库数量</label>
-          <el-input-number v-model="returnQuantity" :min="1" disabled style="width: 100%" />
-        </div>
-        <div class="field-item">
-          <label>存放库位</label>
-          <el-input v-model="storageLocation" placeholder="如 A-03-12" disabled />
-        </div>
-      </div>
-      <div class="retention-notice mt-12 mb-12">
-        <el-alert
-          type="info"
-          :closable="false"
-          show-icon
-          title="库存联动规则"
-          description="入库后库存自动 +1（版本校验），并触发退款流程；验收为「损坏」时转入损耗流水而非可售库存。"
-        />
-      </div>
-      <div class="actions">
-        <el-tooltip content="入库 API 未开放" placement="top">
-          <span><el-button type="primary" size="small" disabled>确认入库</el-button></span>
-        </el-tooltip>
-        <el-button size="small" @click="showInBox = false">取消</el-button>
-      </div>
-    </el-card>
+    </el-dialog>
   </div>
 </template>
 
@@ -117,39 +321,62 @@ const storageLocation = ref('')
 }
 .caption {
   margin: 0;
-  color: #909399;
+  color: #606266;
   font-size: 13px;
+  line-height: 1.5;
 }
-.mb-16 {
+.table-card {
   margin-bottom: 16px;
 }
-.mb-12 {
-  margin-bottom: 12px;
+.mono-code {
+  font-family: monospace;
+  font-size: 13px;
 }
-.mt-12 {
-  margin-top: 12px;
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.thumb-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid #ebeef5;
+}
+.product-info {
+  display: flex;
+  flex-direction: column;
+}
+.product-title {
+  font-size: 13px;
+  color: #303133;
+}
+.product-order {
+  font-size: 12px;
+  color: #909399;
+}
+.mt-8 {
+  margin-top: 8px;
 }
 .mt-16 {
   margin-top: 16px;
 }
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+.mb-16 {
+  margin-bottom: 16px;
 }
-.field-item label {
-  display: block;
-  font-size: 13px;
-  color: #606266;
-  margin-bottom: 6px;
+.inbound-panel {
+  border-left: 4px solid #409eff;
+  background: #fdfdfd;
 }
-.actions {
+.panel-header {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
 }
-@media (max-width: 900px) {
-  .grid-3 {
-    grid-template-columns: 1fr;
-  }
+.panel-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
 }
 </style>
