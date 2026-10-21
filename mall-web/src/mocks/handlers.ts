@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { CreateAddressInput, CreateOrderPayload, UpdateAddressInput } from '@/types/commerce'
+import type { AfterSaleType, CreateAddressInput, CreateOrderPayload, UpdateAddressInput } from '@/types/commerce'
 import type { ProductQuery } from '@/types/catalog'
 import type { AssistantChatRequest } from '@/types/assistant'
 import {
@@ -382,7 +382,7 @@ export const orderHandlers = [
     const auth = requirePortalUser(request)
     if (!auth.ok) return auth.response
     const body = (await request.json()) as {
-      type?: 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+      type?: AfterSaleType
       reason?: string
       description?: string
       skuIds?: string[]
@@ -390,7 +390,7 @@ export const orderHandlers = [
     try {
       return ok(
         await dbApplyAfterSale(auth.userId, String(params.id), {
-          type: body.type || 'REFUND_RETURN',
+          type: body.type || 'RETURN_REFUND',
           reason: body.reason || '',
           description: body.description || '',
           skuIds: body.skuIds || [],
@@ -453,6 +453,23 @@ export const catalogAndCommerceHandlers = [
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
       },
+    })
+  }),
+
+  http.post(`${prefix}/assistant/feedback`, async ({ request }) => {
+    const payload = (await request.json()) as {
+      messageId: string
+      rating: number
+      reason?: string | null
+      comment?: string | null
+    }
+    return ok({
+      feedbackId: `fb-${Date.now()}`,
+      messageId: payload.messageId,
+      rating: payload.rating,
+      reason: payload.reason || null,
+      comment: payload.comment || null,
+      createdAt: new Date().toISOString(),
     })
   }),
 ]

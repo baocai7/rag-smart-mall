@@ -30,6 +30,8 @@ dist/
 **/dist/
 dist-ssr/
 coverage/
+test-results/
+**/test-results/
 *.tsbuildinfo
 
 # Runtime logs, caches and temporary files

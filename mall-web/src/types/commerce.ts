@@ -131,7 +131,9 @@ export type CreateOrderPayload = {
   idempotencyKey: string
 }
 
-export type AfterSaleType = 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+/** Must match mall_after_sale.type until the DB-02 migration enables EXCHANGE. */
+export const AFTER_SALE_TYPES = ['RETURN_REFUND', 'REFUND_ONLY'] as const
+export type AfterSaleType = (typeof AFTER_SALE_TYPES)[number]
 
 export type AfterSalePayload = {
   type: AfterSaleType

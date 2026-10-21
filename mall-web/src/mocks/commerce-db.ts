@@ -1,6 +1,7 @@
 import { demoProductDetails } from '@/mocks/demo-data'
 import type {
   AddressSnapshot,
+  AfterSaleType,
   CartLine,
   CreateAddressInput,
   CreateOrderPayload,
@@ -660,7 +661,7 @@ export async function dbConfirmReceive(userId: string, orderId: string): Promise
 }
 
 export type AfterSaleInput = {
-  type: 'REFUND_ONLY' | 'REFUND_RETURN' | 'EXCHANGE'
+  type: AfterSaleType
   reason: string
   description: string
   skuIds: string[]
@@ -690,8 +691,7 @@ export async function dbApplyAfterSale(
   const ticketNo =
     `AS${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}` +
     `-${String(Math.floor(Math.random() * 9000) + 1000)}`
-  const typeLabel =
-    input.type === 'REFUND_ONLY' ? '仅退款' : input.type === 'EXCHANGE' ? '换货' : '退货退款'
+  const typeLabel = input.type === 'REFUND_ONLY' ? '仅退款' : '退货退款'
   order.status = 'AFTER_SALE'
   order.updatedAt = now.toISOString()
   order.timeline.push({

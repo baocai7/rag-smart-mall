@@ -506,3 +506,200 @@ export const ADMIN_FAQ_ENDPOINTS = {
     `/admin/cs/faqs/${encodeURIComponent(faqId)}/versions/${encodeURIComponent(versionId)}/approve`,
 } as const
 
+/** `GET /admin/platform/alerts` 查询参数（B24 告警监控） */
+export interface AdminAlertQuery {
+  status?: string
+  severity?: string
+  component?: string
+  limit?: number
+}
+
+/** 管理端 —— 平台健康与告警（B24） */
+export const ADMIN_HEALTH_ENDPOINTS = {
+  health: '/admin/platform/health',
+  alerts: (query: AdminAlertQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.status) params.set('status', query.status)
+    if (query.severity) params.set('severity', query.severity)
+    if (query.component) params.set('component', query.component)
+    if (query.limit != null) params.set('limit', String(query.limit))
+    const qs = params.toString()
+    return qs ? `/admin/platform/alerts?${qs}` : '/admin/platform/alerts'
+  },
+  acknowledgeAlert: (alertId: string) =>
+    `/admin/platform/alerts/${encodeURIComponent(alertId)}/acknowledgement`,
+  closeAlert: (alertId: string) =>
+    `/admin/platform/alerts/${encodeURIComponent(alertId)}/closure`,
+} as const
+
+/** `GET /admin/platform/audit-logs` 查询参数（B25 平台审计） */
+export interface AdminAuditQuery {
+  actorUserId?: string
+  actionCode?: string
+  targetType?: string
+  targetId?: string
+  resultCode?: string
+  traceId?: string
+  from?: string
+  to?: string
+  cursor?: string
+  limit?: number
+}
+
+/** 管理端 —— 平台审计日志与高风险导出（B25） */
+export const ADMIN_AUDIT_ENDPOINTS = {
+  list: (query: AdminAuditQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.actorUserId) params.set('actorUserId', query.actorUserId)
+    if (query.actionCode) params.set('actionCode', query.actionCode)
+    if (query.targetType) params.set('targetType', query.targetType)
+    if (query.targetId) params.set('targetId', query.targetId)
+    if (query.resultCode) params.set('resultCode', query.resultCode)
+    if (query.traceId) params.set('traceId', query.traceId)
+    if (query.from) params.set('from', query.from)
+    if (query.to) params.set('to', query.to)
+    if (query.cursor) params.set('cursor', query.cursor)
+    if (query.limit != null) params.set('limit', String(query.limit))
+    const qs = params.toString()
+    return qs ? `/admin/platform/audit-logs?${qs}` : '/admin/platform/audit-logs'
+  },
+  exportRequests: (query: AdminAuditQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.actorUserId) params.set('actorUserId', query.actorUserId)
+    if (query.actionCode) params.set('actionCode', query.actionCode)
+    if (query.targetType) params.set('targetType', query.targetType)
+    if (query.targetId) params.set('targetId', query.targetId)
+    if (query.resultCode) params.set('resultCode', query.resultCode)
+    if (query.traceId) params.set('traceId', query.traceId)
+    if (query.from) params.set('from', query.from)
+    if (query.to) params.set('to', query.to)
+    const qs = params.toString()
+    return qs ? `/admin/platform/audit-logs/export-requests?${qs}` : '/admin/platform/audit-logs/export-requests'
+  },
+  exportRequestDetail: (requestId: string) =>
+    `/admin/platform/audit-logs/export-requests/${encodeURIComponent(requestId)}`,
+  decideExport: (requestId: string) =>
+    `/admin/platform/audit-logs/export-requests/${encodeURIComponent(requestId)}/decision`,
+  downloadExport: (requestId: string) =>
+    `/admin/platform/audit-logs/export-requests/${encodeURIComponent(requestId)}/download`,
+} as const
+
+/** 管理端 —— MCP 工具策略与注册表（B23） */
+export const ADMIN_MCP_ENDPOINTS = {
+  tools: (roleCode?: string) =>
+    roleCode ? `/admin/mcp/tools?roleCode=${encodeURIComponent(roleCode)}` : '/admin/mcp/tools',
+} as const
+
+/** `GET /admin/catalog/search-analytics` 查询参数（B05/B26 搜索分析） */
+export interface AdminSearchAnalyticsQuery {
+  from?: string
+  to?: string
+  queryFingerprint?: string
+  outcome?: string
+  mode?: string
+  page?: number
+  size?: number
+}
+
+/** 管理端 —— 搜索分析与按日趋势（B05/B26） */
+export const ADMIN_SEARCH_ANALYTICS_ENDPOINTS = {
+  list: (query: AdminSearchAnalyticsQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.from) params.set('from', query.from)
+    if (query.to) params.set('to', query.to)
+    if (query.queryFingerprint) params.set('queryFingerprint', query.queryFingerprint)
+    if (query.outcome) params.set('outcome', query.outcome)
+    if (query.mode) params.set('mode', query.mode)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/catalog/search-analytics?${qs}` : '/admin/catalog/search-analytics'
+  },
+  trends: (from: string, to: string) => {
+    const params = new URLSearchParams()
+    params.set('from', from)
+    params.set('to', to)
+    return `/admin/catalog/search-analytics/trends?${params.toString()}`
+  },
+} as const
+
+/** 管理端 —— 模型调用配额与预算（B20/B24） */
+export const ADMIN_MODEL_BUDGET_ENDPOINTS = {
+  snapshot: '/admin/platform/model-budget',
+} as const
+
+/** `GET /admin/ai/models` 查询参数（B20 模型档案） */
+export interface AdminModelQuery {
+  capability?: string
+  status?: string
+}
+
+/** `GET /admin/ai/prompt-templates` 查询参数（B22 Prompt 模板） */
+export interface AdminPromptTemplateQuery {
+  status?: string
+}
+
+/** `GET /admin/ai/prompt-templates/{code}/versions` 查询参数 */
+export interface AdminPromptVersionQuery {
+  status?: string
+}
+
+/** 管理端 —— 模型档案与 Prompt 模板管理（B20/B22） */
+export const ADMIN_AI_ENDPOINTS = {
+  models: (query: AdminModelQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.capability) params.set('capability', query.capability)
+    if (query.status) params.set('status', query.status)
+    const qs = params.toString()
+    return qs ? `/admin/ai/models?${qs}` : '/admin/ai/models'
+  },
+  templates: (query: AdminPromptTemplateQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.status) params.set('status', query.status)
+    const qs = params.toString()
+    return qs ? `/admin/ai/prompt-templates?${qs}` : '/admin/ai/prompt-templates'
+  },
+  versions: (templateCode: string, query: AdminPromptVersionQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.status) params.set('status', query.status)
+    const qs = params.toString()
+    const base = `/admin/ai/prompt-templates/${encodeURIComponent(templateCode)}/versions`
+    return qs ? `${base}?${qs}` : base
+  },
+  createDraft: (templateCode: string) =>
+    `/admin/ai/prompt-templates/${encodeURIComponent(templateCode)}/versions`,
+  activateVersion: (versionId: string) =>
+    `/admin/ai/prompt-versions/${encodeURIComponent(versionId)}/activation`,
+} as const
+
+/** `GET /admin/cs/tickets` 查询参数（B14 咨询队列） */
+export interface AdminCsQuery {
+  priority?: string
+  status?: string
+  triggerReason?: string
+  q?: string
+  page?: number
+  size?: number
+}
+
+/** 管理端 —— 客服咨询队列与接管（B14/B15） */
+export const ADMIN_CS_ENDPOINTS = {
+  inbox: (query: AdminCsQuery = {}) => {
+    const params = new URLSearchParams()
+    if (query.priority) params.set('priority', query.priority)
+    if (query.status) params.set('status', query.status)
+    if (query.triggerReason) params.set('triggerReason', query.triggerReason)
+    if (query.q) params.set('q', query.q)
+    if (query.page != null) params.set('page', String(query.page))
+    if (query.size != null) params.set('size', String(query.size))
+    const qs = params.toString()
+    return qs ? `/admin/cs/tickets?${qs}` : '/admin/cs/tickets'
+  },
+  detail: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}`,
+  takeover: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}/takeover`,
+  reply: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}/reply`,
+  release: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}/release`,
+  stats: '/admin/cs/stats',
+} as const
+
+

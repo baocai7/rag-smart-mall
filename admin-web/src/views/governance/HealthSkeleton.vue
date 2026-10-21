@@ -1,36 +1,95 @@
 <script setup lang="ts">
 /**
- * B24 健康与任务 —— Day60 设计骨架。
- * 对照原型 health.html。展示 Actuator 真实探测状态（如有）与原型异步任务/告警拓扑。
+ * B24 健康与任务 —— 对照原型 health.html。
+ * 真实接入 /admin/platform/health 与 /admin/platform/alerts 接口。
  */
 import { onMounted, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  adminHealthApi,
+  type AdminHealthData,
+  type AlertEventItem,
+} from '@/api/admin-health'
 
-const actuatorStatus = ref<string>('探测中...')
-const actuatorUp = ref<boolean | null>(null)
 const isChecking = ref(false)
+const healthData = ref<AdminHealthData | null>(null)
+const alerts = ref<AlertEventItem[]>([])
+const alertFilter = ref<'ALL' | 'OPEN' | 'ACKNOWLEDGED' | 'CLOSED'>('ALL')
+const loadError = ref<string | null>(null)
+const actionInProgress = ref<string | null>(null)
+const asAlert = (row: unknown) => row as AlertEventItem
 
-async function checkHealth() {
+async function fetchHealthAndAlerts() {
   isChecking.value = true
+  loadError.value = null
   try {
-    const res = await fetch('/actuator/health')
-    if (res.ok) {
-      const data = await res.json()
-      actuatorStatus.value = data.status || 'UP'
-      actuatorUp.value = data.status === 'UP'
-    } else {
-      actuatorStatus.value = `HTTP ${res.status}`
-      actuatorUp.value = false
-    }
-  } catch {
-    actuatorStatus.value = '未连接（仅支持同源 /actuator/health）'
-    actuatorUp.value = null
+    const [h, a] = await Promise.all([
+      adminHealthApi.getHealth().catch((err) => {
+        loadError.value = err?.message || '健康聚合接口调用异常'
+        return null
+      }),
+      adminHealthApi.listAlerts().catch(() => [] as AlertEventItem[]),
+    ])
+    healthData.value = h
+    alerts.value = a
+  } catch (err: unknown) {
+    loadError.value = err instanceof Error ? err.message : '加载平台健康状态失败'
   } finally {
     isChecking.value = false
   }
 }
 
+async function handleAcknowledgeAlert(row: AlertEventItem) {
+  try {
+    await ElMessageBox.confirm(`确认受理告警 #${row.id}（${row.alertCode}）吗？`, '受理告警', {
+      confirmButtonText: '受理确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    actionInProgress.value = row.id
+    const updated = await adminHealthApi.acknowledgeAlert(row.id)
+    ElMessage.success(`告警 #${row.id} 已确认受理`)
+    const idx = alerts.value.findIndex((item) => item.id === row.id)
+    if (idx !== -1) alerts.value[idx] = updated
+  } catch {
+    // canceled or error
+  } finally {
+    actionInProgress.value = null
+  }
+}
+
+async function handleCloseAlert(row: AlertEventItem) {
+  try {
+    await ElMessageBox.confirm(`确认归档/关闭告警 #${row.id} 吗？关闭后将记录审计日志并不可回退。`, '关闭告警', {
+      confirmButtonText: '确认关闭',
+      cancelButtonText: '取消',
+      type: 'info',
+    })
+    actionInProgress.value = row.id
+    const updated = await adminHealthApi.closeAlert(row.id)
+    ElMessage.success(`告警 #${row.id} 已关闭`)
+    const idx = alerts.value.findIndex((item) => item.id === row.id)
+    if (idx !== -1) alerts.value[idx] = updated
+  } catch {
+    // canceled or error
+  } finally {
+    actionInProgress.value = null
+  }
+}
+
+function getComponentStatus(key: string): string {
+  return healthData.value?.components?.[key]?.status || 'UNKNOWN'
+}
+
+function getComponentUp(key: string): boolean | null {
+  const s = getComponentStatus(key)
+  if (s === 'UP') return true
+  if (s === 'DOWN' || s === 'OUT_OF_SERVICE') return false
+  return null
+}
+
 onMounted(() => {
-  checkHealth()
+  fetchHealthAndAlerts()
 })
 </script>
 
@@ -41,127 +100,259 @@ onMounted(() => {
         <p class="micro">平台治理 · B24</p>
         <h1>健康与任务</h1>
         <p class="caption">
-          设计骨架对照原型 health.html。监控核心中间件、模型 API 及异步作业队列健康。
+          监控核心中间件、模型 API 及异步作业队列健康；受理与关闭告警事件。
         </p>
       </div>
       <div class="head-actions">
-        <el-button :loading="isChecking" size="small" @click="checkHealth">刷新</el-button>
+        <el-tag
+          :type="healthData?.status === 'UP' ? 'success' : healthData?.status === 'DEGRADED' ? 'warning' : 'danger'"
+          size="large"
+          class="mr-8"
+        >
+          系统状态：{{ healthData?.status || '探测中' }}
+        </el-tag>
+        <el-button :loading="isChecking" size="small" type="primary" plain @click="fetchHealthAndAlerts">
+          刷新
+        </el-button>
       </div>
     </header>
 
     <el-alert
-      type="warning"
+      v-if="loadError"
+      type="error"
       :closable="false"
       show-icon
       class="mb-16"
-      title="接口未开放"
-      description="无专用 /admin/platform/health 聚合监控 API。当前系统健康探测基于标准 Spring Boot Actuator，其余外部模型与死信指标为原型约定的设计骨架。"
+      title="监控状态获取受限"
+      :description="loadError"
     />
 
     <div class="stat-grid mb-16">
       <el-card shadow="never" class="stat-card">
-        <span class="caption">主应用 Actuator</span>
+        <span class="caption">主应用状态</span>
         <div class="num-row">
-          <span class="dot" :class="{ 'dot--up': actuatorUp === true, 'dot--down': actuatorUp === false, 'dot--unknown': actuatorUp === null }">●</span>
-          <span class="status-text">{{ actuatorStatus }}</span>
+          <span
+            class="dot"
+            :class="{
+              'dot--up': healthData?.status === 'UP',
+              'dot--down': healthData?.status === 'DOWN',
+              'dot--unknown': !healthData,
+            }"
+          >●</span>
+          <span class="status-text">{{ healthData?.status || '探测中...' }}</span>
         </div>
-        <span class="trend">HTTP 8080 /actuator/health</span>
+        <span class="trend">
+          {{ healthData?.checkedAt ? `探测时间：${new Date(healthData.checkedAt).toLocaleTimeString()}` : '/admin/platform/health' }}
+        </span>
       </el-card>
 
       <el-card shadow="never" class="stat-card">
-        <span class="caption">MySQL</span>
+        <span class="caption">MySQL 数据库</span>
         <div class="num-row">
-          <span class="dot dot--up">●</span>
-          <span class="status-text">交易源</span>
+          <span
+            class="dot"
+            :class="{
+              'dot--up': getComponentUp('mysql') === true,
+              'dot--down': getComponentUp('mysql') === false,
+              'dot--unknown': getComponentUp('mysql') === null,
+            }"
+          >●</span>
+          <span class="status-text">{{ getComponentStatus('mysql') }}</span>
         </div>
-        <span class="trend">正常 · 读写连接池可用</span>
+        <span class="trend">交易源与核心业务数据存储</span>
       </el-card>
 
       <el-card shadow="never" class="stat-card">
-        <span class="caption">Redis</span>
+        <span class="caption">Redis 缓存与限流</span>
         <div class="num-row">
-          <span class="dot dot--up">●</span>
-          <span class="status-text">缓存与限流</span>
+          <span
+            class="dot"
+            :class="{
+              'dot--up': getComponentUp('redis') === true,
+              'dot--down': getComponentUp('redis') === false,
+              'dot--unknown': getComponentUp('redis') === null,
+            }"
+          >●</span>
+          <span class="status-text">{{ getComponentStatus('redis') }}</span>
         </div>
-        <span class="trend">正常 · 会话与短期状态</span>
+        <span class="trend">并发租约、限流与重放窗口</span>
       </el-card>
 
       <el-card shadow="never" class="stat-card">
-        <span class="caption">Elasticsearch</span>
+        <span class="caption">Elasticsearch 检索</span>
         <div class="num-row">
-          <span class="dot dot--up">●</span>
-          <span class="status-text">检索模型</span>
+          <span
+            class="dot"
+            :class="{
+              'dot--up': getComponentUp('elasticsearch') === true,
+              'dot--down': getComponentUp('elasticsearch') === false,
+              'dot--unknown': getComponentUp('elasticsearch') === null,
+            }"
+          >●</span>
+          <span class="status-text">{{ getComponentStatus('elasticsearch') }}</span>
         </div>
-        <span class="trend">商品 / 知识向量读模型</span>
+        <span class="trend">商品与知识库向量读模型</span>
       </el-card>
     </div>
 
-    <div class="grid-2">
+    <div class="grid-2 mb-16">
       <el-card shadow="never">
         <template #header>
           <div class="card-head">
-            <strong>外部模型 API（设计约定）</strong>
+            <strong>模型 API 运行状态</strong>
           </div>
         </template>
-        <div class="metric-row">
-          <div>
-            <strong>Chat API（当前 ACTIVE 模型档案）</strong>
-            <p class="caption">P95 延迟 1.8s · 成功率 99.7% · 供应商与模型名由配置决定，不写死</p>
+        <div v-if="healthData?.models && Object.keys(healthData.models).length > 0">
+          <div
+            v-for="(mod, name) in healthData.models"
+            :key="name"
+            class="metric-row"
+          >
+            <div>
+              <strong>{{ name }}（{{ mod.modelName || '默认模型' }}）</strong>
+              <p class="caption">
+                {{ mod.dimensions ? `向量维度：${mod.dimensions} · ` : '' }}运行状态：{{ mod.status }}
+              </p>
+            </div>
+            <el-tag
+              :type="mod.status === 'UP' ? 'success' : mod.status === 'DEGRADED' ? 'warning' : 'danger'"
+              size="small"
+            >
+              {{ mod.status }}
+            </el-tag>
           </div>
-          <el-tag type="success" size="small">设计约定</el-tag>
         </div>
-        <div class="metric-row">
-          <div>
-            <strong>Embedding API（维度待锁定）</strong>
-            <p class="caption">商品与知识库向量生成，需模型额度充足</p>
-          </div>
-          <el-tag type="warning" size="small">关注</el-tag>
+        <div v-else class="empty-hint">
+          暂无外部模型快照，模型调用遵循 fail-closed 门禁。
         </div>
       </el-card>
 
       <el-card shadow="never">
         <template #header>
           <div class="card-head">
-            <strong>异步任务队列（设计约定）</strong>
+            <strong>异步作业队列状态</strong>
           </div>
         </template>
-        <div class="amount-row">
-          <span>索引作业（运行中）</span>
-          <span>可于「索引同步」查看</span>
+        <div v-if="healthData?.queues && healthData.queues.length > 0">
+          <div
+            v-for="q in healthData.queues"
+            :key="q.name"
+            class="amount-row"
+          >
+            <span>{{ q.name }}</span>
+            <span>
+              待处理：<strong>{{ q.pending }}</strong> ·
+              <span :style="{ color: q.failed > 0 ? 'var(--el-color-danger)' : 'inherit', fontWeight: q.failed > 0 ? '700' : 'normal' }">
+                失败：{{ q.failed }}
+              </span>
+            </span>
+          </div>
         </div>
-        <div class="amount-row">
-          <span>Outbox 待投递</span>
-          <span>0</span>
-        </div>
-        <div class="amount-row">
-          <span>知识解析任务</span>
-          <span>可于「知识任务」重试</span>
-        </div>
-        <div class="amount-row">
-          <span style="color: var(--el-color-danger)">死信队列</span>
-          <span style="color: var(--el-color-danger); font-weight: 700">0</span>
-        </div>
-        <div class="card-actions">
-          <el-tooltip content="死信队列处理 API 未开放" placement="top">
-            <span><el-button size="small" disabled>处理死信</el-button></span>
-          </el-tooltip>
+        <div v-else class="empty-hint">
+          队列快照正常，当前无阻塞任务。
         </div>
       </el-card>
     </div>
 
-    <el-card shadow="never" class="mt-16">
+    <!-- 失败任务快照 -->
+    <el-card v-if="healthData?.failedTasks && healthData.failedTasks.length > 0" shadow="never" class="mb-16">
       <template #header>
-        <div class="card-head">
-          <strong>告警事件记录（设计约定）</strong>
+        <div class="card-head text-danger">
+          <strong>近期失败任务（{{ healthData.failedTasks.length }} 条）</strong>
         </div>
       </template>
-      <el-table :data="[]" empty-text="当前无告警事件 API">
-        <el-table-column label="时间" width="160" />
-        <el-table-column label="级别" width="100" />
-        <el-table-column label="事件" min-width="260" />
-        <el-table-column label="状态" width="120" />
+      <el-table :data="healthData.failedTasks" size="small" stripe>
+        <el-table-column prop="id" label="任务 ID" width="100" />
+        <el-table-column prop="type" label="类型" width="140" />
+        <el-table-column prop="target" label="目标对象" min-width="160" />
+        <el-table-column prop="error" label="错误描述" min-width="240" show-overflow-tooltip />
+        <el-table-column prop="retries" label="重试次数" width="90" align="center" />
+        <el-table-column prop="failedAt" label="失败时间" width="180">
+          <template #default="{ row }">
+            {{ new Date(row.failedAt).toLocaleString() }}
+          </template>
+        </el-table-column>
       </el-table>
-      <p class="hint">系统出现降级、死信或模型依赖故障时将在此处记录事件上下文与 traceId。</p>
+    </el-card>
+
+    <!-- 告警事件记录 -->
+    <el-card shadow="never">
+      <template #header>
+        <div class="card-head flex-between">
+          <strong>告警事件记录（共 {{ alerts.length }} 条）</strong>
+          <el-radio-group v-model="alertFilter" size="small">
+            <el-radio-button label="ALL">全部</el-radio-button>
+            <el-radio-button label="OPEN">待处理</el-radio-button>
+            <el-radio-button label="ACKNOWLEDGED">已确认</el-radio-button>
+            <el-radio-button label="CLOSED">已归档</el-radio-button>
+          </el-radio-group>
+        </div>
+      </template>
+      <el-table
+        :data="alerts.filter(a => alertFilter === 'ALL' || a.status === alertFilter)"
+        stripe
+        empty-text="当前无告警事件"
+      >
+        <el-table-column label="ID" prop="id" width="80" />
+        <el-table-column label="级别" width="100">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.severity === 'CRITICAL' ? 'danger' : row.severity === 'WARNING' ? 'warning' : 'info'"
+              size="small"
+            >
+              {{ row.severity }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="组件" prop="component" width="120" />
+        <el-table-column label="告警摘要" min-width="240" prop="summary" show-overflow-tooltip />
+        <el-table-column label="Trace ID" min-width="160">
+          <template #default="{ row }">
+            <code v-if="row.traceId">{{ row.traceId }}</code>
+            <span v-else class="caption">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="110">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.status === 'OPEN' ? 'danger' : row.status === 'ACKNOWLEDGED' ? 'warning' : 'info'"
+              size="small"
+            >
+              {{ row.status === 'OPEN' ? '待处理' : row.status === 'ACKNOWLEDGED' ? '处理中' : '已关闭' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="时间" width="170">
+          <template #default="{ row }">
+            {{ new Date(row.createdAt).toLocaleString() }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status === 'OPEN'"
+              type="primary"
+              link
+              size="small"
+              :loading="actionInProgress === row.id"
+              @click="handleAcknowledgeAlert(asAlert(row))"
+            >
+              受理
+            </el-button>
+            <el-button
+              v-else-if="row.status === 'ACKNOWLEDGED'"
+              type="success"
+              link
+              size="small"
+              :loading="actionInProgress === row.id"
+              @click="handleCloseAlert(asAlert(row))"
+            >
+              关闭
+            </el-button>
+            <span v-else class="caption">已归档</span>
+          </template>
+        </el-table-column>
+      </el-table>
     </el-card>
   </div>
 </template>
@@ -195,8 +386,13 @@ onMounted(() => {
 .mb-16 {
   margin-bottom: 16px;
 }
-.mt-16 {
-  margin-top: 16px;
+.mr-8 {
+  margin-right: 8px;
+}
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .stat-grid {
   display: grid;
@@ -256,13 +452,14 @@ onMounted(() => {
   border-bottom: 1px solid var(--el-border-color-lighter);
   font-size: 13px;
 }
-.card-actions {
-  margin-top: 12px;
-}
-.hint {
-  margin: 8px 0 0;
-  font-size: 12px;
+.empty-hint {
+  padding: 16px 0;
+  font-size: 13px;
   color: #909399;
+  text-align: center;
+}
+.text-danger {
+  color: var(--el-color-danger);
 }
 @media (max-width: 900px) {
   .stat-grid {

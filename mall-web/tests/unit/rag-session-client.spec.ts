@@ -6,6 +6,7 @@ import {
   deleteServerSession,
   listServerSessionMessages,
   listServerSessions,
+  submitAssistantFeedback,
 } from '@/api/domains/assistant/assistant.api'
 
 describe('RAG 会话客户端接口 (Day 48 / Day 65)', () => {
@@ -84,5 +85,61 @@ describe('RAG 会话客户端接口 (Day 48 / Day 65)', () => {
 
     await claimServerSession('ses-guest-105')
     expect(postSpy).toHaveBeenCalledWith('/assistant/sessions/ses-guest-105/claim', {})
+  })
+
+  it('submitAssistantFeedback 提交好评 (rating: 1)', async () => {
+    const postSpy = vi.spyOn(httpClient, 'post').mockResolvedValueOnce({
+      feedbackId: 'fb-201',
+      messageId: '01HX1234567890ABCDEFGHJKMN',
+      rating: 1,
+      reason: null,
+      comment: null,
+      createdAt: '2026-10-20T12:00:00Z',
+    } as never)
+
+    const res = await submitAssistantFeedback({
+      messageId: '01HX1234567890ABCDEFGHJKMN',
+      rating: 1,
+    })
+    expect(postSpy).toHaveBeenCalledWith(
+      '/assistant/feedback',
+      {
+        messageId: '01HX1234567890ABCDEFGHJKMN',
+        rating: 1,
+      },
+      expect.anything(),
+    )
+    expect(res.feedbackId).toBe('fb-201')
+    expect(res.rating).toBe(1)
+  })
+
+  it('submitAssistantFeedback 提交点踩并携带原因与留言 (rating: -1)', async () => {
+    const postSpy = vi.spyOn(httpClient, 'post').mockResolvedValueOnce({
+      feedbackId: 'fb-202',
+      messageId: '01HX1234567890ABCDEFGHJKMN',
+      rating: -1,
+      reason: 'FACTUAL_ERROR',
+      comment: '说明书参数有误',
+      createdAt: '2026-10-20T12:01:00Z',
+    } as never)
+
+    const res = await submitAssistantFeedback({
+      messageId: '01HX1234567890ABCDEFGHJKMN',
+      rating: -1,
+      reason: 'FACTUAL_ERROR',
+      comment: '说明书参数有误',
+    })
+    expect(postSpy).toHaveBeenCalledWith(
+      '/assistant/feedback',
+      {
+        messageId: '01HX1234567890ABCDEFGHJKMN',
+        rating: -1,
+        reason: 'FACTUAL_ERROR',
+        comment: '说明书参数有误',
+      },
+      expect.anything(),
+    )
+    expect(res.feedbackId).toBe('fb-202')
+    expect(res.reason).toBe('FACTUAL_ERROR')
   })
 })

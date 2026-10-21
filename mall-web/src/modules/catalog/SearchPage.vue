@@ -419,7 +419,9 @@ void fetchCategoryTree().then((nodes) => {
             >
               {{ chip.label }}
             </RouterLink>
-            <RouterLink class="chip" to="/assistant?mode=guide">让 AI 帮我找</RouterLink>
+            <RouterLink class="chip chip--ai" :to="assistantQuery">
+              {{ displayQ ? `向 AI 助手咨询「${displayQ}」选购建议 →` : '让 AI 导购帮我找 →' }}
+            </RouterLink>
           </div>
         </template>
       </AsyncState>

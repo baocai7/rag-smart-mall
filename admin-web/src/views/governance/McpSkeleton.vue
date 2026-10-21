@@ -1,27 +1,51 @@
 <script setup lang="ts">
 /**
- * B23 MCP 工具策略 —— Day60 设计骨架。
- * 无 Admin API：不展示调用次数/ACTIVE 演示行；仅列出首期只读策略约定。
+ * B23 MCP 工具策略与注册表 —— 对照原型 mcp.html。
+ * 真实接入 /admin/mcp/tools ACTIVE 注册表查询。
  */
+import { onMounted, ref } from 'vue'
+import { adminMcpApi, type McpToolItem } from '@/api/admin-mcp'
 
-/** 首期设计约定的工具名（文档/原型），非运行时 allowlist 事实 */
-const PLANNED_TOOLS = [
-  {
-    name: 'getProductRealtimeInfo',
-    purpose: '商品实时价格与可售库存（只读）',
-    schema: 'productId/skuId → price, available',
-  },
-  {
-    name: 'getOrderStatus',
-    purpose: '本人订单状态与物流事件（只读）',
-    schema: 'orderNo → status, events',
-  },
-  {
-    name: 'estimateDelivery',
-    purpose: '配送时效估算（只读）',
-    schema: 'warehouseId, region → eta',
-  },
-] as const
+const loading = ref(false)
+const tools = ref<McpToolItem[]>([])
+const selectedRole = ref<string>('')
+const errorAlert = ref<string | null>(null)
+
+// 工具 Schema 弹窗
+const schemaVisible = ref(false)
+const currentTool = ref<McpToolItem | null>(null)
+const asTool = (row: unknown) => row as McpToolItem
+
+async function loadTools() {
+  loading.value = true
+  errorAlert.value = null
+  try {
+    const list = await adminMcpApi.list(selectedRole.value || undefined)
+    tools.value = list
+  } catch (err: unknown) {
+    errorAlert.value = err instanceof Error ? err.message : '加载 MCP 工具注册表失败'
+  } finally {
+    loading.value = false
+  }
+}
+
+function viewSchema(tool: McpToolItem) {
+  currentTool.value = tool
+  schemaVisible.value = true
+}
+
+function formatJson(str: string): string {
+  if (!str) return '（空）'
+  try {
+    return JSON.stringify(JSON.parse(str), null, 2)
+  } catch {
+    return str
+  }
+}
+
+onMounted(() => {
+  loadTools()
+})
 </script>
 
 <template>
@@ -31,55 +55,150 @@ const PLANNED_TOOLS = [
         <p class="micro">平台治理 · B23</p>
         <h1>MCP 工具策略</h1>
         <p class="caption">
-          设计骨架对照原型 mcp.html。首期策略约定：只读 allowlist，禁止写操作。本页不宣称工具已上线或有调用量。
+          读取数据库中处于 ENABLED 状态及 ACTIVE 版本的 MCP 工具注册表、调用治理参数与角色授权范围。
         </p>
       </div>
-      <el-tag type="info">策略草案 · 非运行态</el-tag>
+      <div class="head-actions">
+        <el-tag type="success">ACTIVE 注册表已联通</el-tag>
+        <el-button size="small" :loading="loading" @click="loadTools">刷新</el-button>
+      </div>
     </header>
 
     <el-alert
-      type="warning"
+      v-if="errorAlert"
+      type="error"
       :closable="false"
       show-icon
       class="mb-16"
-      title="接口未开放"
-      description="无 /admin/mcp/tools 或调用日志 API。下表为计划中的只读工具清单，状态一律「未接入」，无今日调用数。"
+      title="MCP 工具查询受限"
+      :description="errorAlert"
     />
 
+    <el-card shadow="never" class="filter-card mb-16">
+      <div class="filter-row">
+        <span>按角色权限筛选：</span>
+        <el-select
+          v-model="selectedRole"
+          placeholder="全部授权角色"
+          clearable
+          style="width: 220px"
+          @change="loadTools"
+        >
+          <el-option label="全部角色" value="" />
+          <el-option label="系统管理员 (ROLE_ADMIN)" value="ROLE_ADMIN" />
+          <el-option label="商品运营 (ROLE_CATALOG_OPERATOR)" value="ROLE_CATALOG_OPERATOR" />
+          <el-option label="在线客服 (ROLE_CUSTOMER_SERVICE)" value="ROLE_CUSTOMER_SERVICE" />
+        </el-select>
+        <span class="caption">只读 allowlist 策略生效中，写操作工具一律默认阻断</span>
+      </div>
+    </el-card>
+
     <el-card shadow="never">
-      <el-table :data="[...PLANNED_TOOLS]" stripe>
-        <el-table-column label="工具" min-width="200">
+      <el-table
+        v-loading="loading"
+        :data="tools"
+        empty-text="暂无匹配的 ACTIVE MCP 工具"
+        stripe
+      >
+        <el-table-column label="工具标识" min-width="190">
           <template #default="{ row }">
-            <strong>{{ row.name }}</strong>
+            <strong>{{ row.toolCode }}</strong>
+            <p class="caption">{{ row.name }}</p>
           </template>
         </el-table-column>
-        <el-table-column label="说明" min-width="200" prop="purpose" />
-        <el-table-column label="Schema（约定）" min-width="220">
+        <el-table-column label="说明" min-width="200" prop="description" />
+        <el-table-column label="模式" width="90">
           <template #default="{ row }">
-            <code class="schema">{{ row.schema }}</code>
+            <el-tag :type="row.readonly ? 'info' : 'warning'" size="small">
+              {{ row.readonly ? '只读' : '读写' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="版本" width="80" align="center">
+          <template #default="{ row }">
+            v{{ row.versionNo }}
+          </template>
+        </el-table-column>
+        <el-table-column label="治理策略" min-width="180">
+          <template #default="{ row }">
+            <div class="caption">
+              超时：{{ row.timeoutMs }}ms · 重试：{{ row.retryLimit }}次<br />
+              并发：{{ row.concurrencyLimit }} · 缓存：{{ row.cacheTtlSeconds }}s
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="授权角色" min-width="160">
+          <template #default="{ row }">
+            <div v-if="row.roleCodes && row.roleCodes.length > 0">
+              <el-tag
+                v-for="code in row.roleCodes"
+                :key="code"
+                size="small"
+                class="role-badge"
+              >
+                {{ code }}
+              </el-tag>
+            </div>
+            <span v-else class="caption">（全部通行）</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
-          <el-tag size="small" type="info">未接入</el-tag>
+          <template #default="{ row }">
+            <el-tag :type="row.status === 'ENABLED' ? 'success' : 'info'" size="small">
+              {{ row.status }}
+            </el-tag>
+          </template>
         </el-table-column>
-        <el-table-column label="操作" width="100">
-          <el-tooltip content="调用日志接口未开放" placement="top">
-            <span><el-button link type="primary" disabled>日志</el-button></span>
-          </el-tooltip>
+        <el-table-column label="契约 Schema" width="110" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="viewSchema(asTool(row))">
+              查看 Schema
+            </el-button>
+          </template>
         </el-table-column>
       </el-table>
-      <p class="hint">写操作类工具（下单、改库存、发货等）不在首期范围，开放后仍须默认禁用。</p>
+      <p class="hint">当前注册表由后端从 ai_mcp_tool 及 ai_mcp_tool_version 聚合读取，严格校验参数输入输出 Schema。</p>
     </el-card>
 
     <el-card shadow="never" class="mt-16">
-      <template #header><strong>调用安全规则（设计约定）</strong></template>
+      <template #header><strong>调用安全与合规治理规则</strong></template>
       <ul class="rules">
-        <li>订单类工具强制校验会话身份，仅本人数据；越权按不存在处理。</li>
-        <li>工具结果须带数据查询时间，避免被当成无时间戳的实时事实。</li>
-        <li>单会话调用上限与审计表（如 ai_mcp_call）待后端落地后联调。</li>
-        <li>C 端当前物流/库存旁路为业务事实查询，不宣称 MCP 传输已接通。</li>
+        <li><strong>身份与越权校验：</strong>订单与个人数据类工具强制绑定会话与登录身份，严禁横向越权。</li>
+        <li><strong>时效与溯源：</strong>工具调用返回携带精确查询事实与时间戳，避免大模型把过期快照误判为实时事实。</li>
+        <li><strong>熔断与降级：</strong>调用超时上限强制 3000ms；下游故障时无感降级为基础模型通用回答。</li>
       </ul>
     </el-card>
+
+    <!-- Schema 弹窗 -->
+    <el-dialog
+      v-model="schemaVisible"
+      title="MCP 工具契约 Schema 详情"
+      width="700px"
+      destroy-on-close
+    >
+      <div v-if="currentTool">
+        <p class="caption mb-16">
+          工具：<strong>{{ currentTool.toolCode }}</strong>（{{ currentTool.name }}） · Endpoint: <code>{{ currentTool.endpointCode }}</code>
+        </p>
+        <div class="schema-grid">
+          <div>
+            <strong>输入参数 Schema（JSON Schema）：</strong>
+            <pre class="schema-box">{{ formatJson(currentTool.inputSchema) }}</pre>
+          </div>
+          <div class="mt-12">
+            <strong>输出结果 Schema（JSON Schema）：</strong>
+            <pre class="schema-box">{{ formatJson(currentTool.outputSchema) }}</pre>
+          </div>
+          <div v-if="currentTool.redactionRulesJson" class="mt-12">
+            <strong>字段脱敏规则：</strong>
+            <pre class="schema-box">{{ formatJson(currentTool.redactionRulesJson) }}</pre>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="schemaVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -113,11 +232,20 @@ const PLANNED_TOOLS = [
 .mb-16 {
   margin-bottom: 16px;
 }
+.mt-12 {
+  margin-top: 12px;
+}
 .mt-16 {
   margin-top: 16px;
 }
-.schema {
-  font-size: 12px;
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.role-badge {
+  margin-right: 4px;
+  margin-bottom: 4px;
 }
 .hint {
   margin: 12px 0 0;
@@ -130,5 +258,14 @@ const PLANNED_TOOLS = [
   font-size: 14px;
   line-height: 1.8;
   color: #606266;
+}
+.schema-box {
+  margin-top: 6px;
+  padding: 10px;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+  font-size: 12px;
+  max-height: 200px;
+  overflow: auto;
 }
 </style>

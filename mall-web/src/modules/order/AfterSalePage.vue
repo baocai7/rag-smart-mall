@@ -14,7 +14,7 @@ import { afterSaleTicket } from '@/utils/order'
 
 // Day 61: 换货需等 DB-02 模式变更（P1），当前仅开放退货退款与仅退款，正式 Vue 隐藏换货
 const TYPE_OPTIONS: Array<{ value: AfterSaleType; label: string; hint: string }> = [
-  { value: 'REFUND_RETURN', label: '退货退款', hint: '已收到商品并需要寄回时，请选择退货退款。' },
+  { value: 'RETURN_REFUND', label: '退货退款', hint: '已收到商品并需要寄回时，请选择退货退款。' },
   { value: 'REFUND_ONLY', label: '仅退款', hint: '未收到货或与商家协商一致。' },
 ]
 
@@ -33,7 +33,7 @@ const evidence = ref<File[]>([])
 const previews = ref<string[]>([])
 
 const form = reactive({
-  type: 'REFUND_RETURN' as AfterSaleType,
+  type: 'RETURN_REFUND' as AfterSaleType,
   reason: '',
   description: '',
   skuIds: [] as string[],

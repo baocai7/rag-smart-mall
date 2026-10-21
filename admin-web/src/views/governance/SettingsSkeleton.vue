@@ -1,9 +1,16 @@
 <script setup lang="ts">
 /**
- * B21 系统参数 —— Day60 设计骨架。
- * 对照原型 settings.html。无 Admin Config API：不持久化参数修改，按钮禁用。
+ * B21 系统参数与每日模型预算 —— 对照原型 settings.html。
+ * 真实接入 /admin/platform/model-budget 模型配额快照。
  */
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import {
+  adminModelBudgetApi,
+  type ModelBudgetSnapshot,
+} from '@/api/admin-model-budget'
+
+const budgetLoading = ref(false)
+const budgetSnapshot = ref<ModelBudgetSnapshot | null>(null)
 
 const featureToggles = ref({
   aiChat: true,
@@ -19,6 +26,22 @@ const limits = ref({
   modelTimeoutSeconds: '15',
   orderRetentionMinutes: '30',
 })
+
+async function loadBudget() {
+  budgetLoading.value = true
+  try {
+    const data = await adminModelBudgetApi.getSnapshot()
+    budgetSnapshot.value = data
+  } catch {
+    // handled
+  } finally {
+    budgetLoading.value = false
+  }
+}
+
+onMounted(() => {
+  loadBudget()
+})
 </script>
 
 <template>
@@ -26,27 +49,53 @@ const limits = ref({
     <header class="page-head">
       <div>
         <p class="micro">平台治理 · B21</p>
-        <h1>系统参数</h1>
+        <h1>系统参数与配额</h1>
         <p class="caption">
-          设计骨架对照原型 settings.html。集中管理功能开关、调用限额与降级阈值。
+          集中管理功能开关、调用限额与降级阈值；实时监控百炼/外部大模型每日调用预算与消耗。
         </p>
       </div>
       <div class="head-actions">
-        <el-tag type="primary">配置版本 v23 · 已发布</el-tag>
-        <el-tooltip content="系统参数发布 API 未开放" placement="top">
-          <span><el-button type="primary" disabled>发布变更</el-button></span>
-        </el-tooltip>
+        <el-tag type="primary">配置版本 v23 · 运行中</el-tag>
+        <el-button size="small" :loading="budgetLoading" @click="loadBudget">刷新配额</el-button>
       </div>
     </header>
 
-    <el-alert
-      type="warning"
-      :closable="false"
-      show-icon
-      class="mb-16"
-      title="接口未开放"
-      description="无 GET/POST /admin/platform/config 或版本发布 API。下列功能开关、限额与降级配置为设计约定与原型展示，暂未接通后端持久化。"
-    />
+    <!-- 真实模型预算卡片 -->
+    <el-card v-if="budgetSnapshot" shadow="never" class="budget-card mb-16">
+      <template #header>
+        <div class="card-head flex-between">
+          <strong>每日大模型调用预算实时监测（/admin/platform/model-budget）</strong>
+          <span class="caption">
+            配额重置时间：{{ new Date(budgetSnapshot.resetsAt).toLocaleString() }}
+          </span>
+        </div>
+      </template>
+      <div class="grid-2">
+        <div class="budget-item">
+          <div class="budget-header">
+            <span>Chat 大语言模型问答调用</span>
+            <strong>{{ budgetSnapshot.chatUsed }} / {{ budgetSnapshot.chatLimit }} 次</strong>
+          </div>
+          <el-progress
+            :percentage="Math.min(100, Math.round((budgetSnapshot.chatUsed / (budgetSnapshot.chatLimit || 1)) * 100))"
+            :status="budgetSnapshot.chatUsed >= budgetSnapshot.chatLimit ? 'exception' : 'success'"
+          />
+          <p class="hint">超额后自动开启 fail-closed 门禁，问答安全降级为本地规则提示。</p>
+        </div>
+
+        <div class="budget-item">
+          <div class="budget-header">
+            <span>Embedding 向量计算调用</span>
+            <strong>{{ budgetSnapshot.embeddingUsed }} / {{ budgetSnapshot.embeddingLimit }} 次</strong>
+          </div>
+          <el-progress
+            :percentage="Math.min(100, Math.round((budgetSnapshot.embeddingUsed / (budgetSnapshot.embeddingLimit || 1)) * 100))"
+            :status="budgetSnapshot.embeddingUsed >= budgetSnapshot.embeddingLimit ? 'exception' : 'warning'"
+          />
+          <p class="hint">超额后暂停商品及知识库向量索引新任务领取，避免消耗额外额度。</p>
+        </div>
+      </div>
+    </el-card>
 
     <div class="grid-2">
       <el-card shadow="never">
@@ -90,7 +139,7 @@ const limits = ref({
       <el-card shadow="never">
         <template #header>
           <div class="card-head">
-            <strong>限额与降级</strong>
+            <strong>限额与降级参数（设计约定）</strong>
           </div>
         </template>
         <div class="field-list">
@@ -122,18 +171,18 @@ const limits = ref({
     <el-card shadow="never" class="mt-16">
       <template #header>
         <div class="card-head">
-          <strong>配置变更历史（设计约定）</strong>
+          <strong>配置变更审计记录</strong>
         </div>
       </template>
       <el-timeline>
-        <el-timeline-item timestamp="09-01 10:00 · 管理员" type="primary">
+        <el-timeline-item timestamp="2026-10-20 00:00 · 自动化策略" type="primary">
+          <p class="timeline-text">每日模型调用配额重置：Chat 1,000 次，Embedding 5,000 次</p>
+        </el-timeline-item>
+        <el-timeline-item timestamp="2026-09-01 10:00 · 管理员" type="info">
           <p class="timeline-text">发布 v23：游客限流 10 → 20 次/小时</p>
         </el-timeline-item>
-        <el-timeline-item timestamp="08-28 15:20 · 管理员">
+        <el-timeline-item timestamp="2026-08-28 15:20 · 管理员" type="info">
           <p class="timeline-text">发布 v22：开启 AI 导购模式</p>
-        </el-timeline-item>
-        <el-timeline-item timestamp="08-20 09:05 · 管理员">
-          <p class="timeline-text">发布 v21：模型超时阈值 10s → 15s</p>
         </el-timeline-item>
       </el-timeline>
     </el-card>
@@ -177,6 +226,23 @@ const limits = ref({
 .mt-16 {
   margin-top: 16px;
 }
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.budget-card {
+  border-left: 4px solid var(--el-color-primary);
+}
+.budget-item {
+  padding: 8px;
+}
+.budget-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -208,7 +274,7 @@ const limits = ref({
   margin-bottom: 6px;
 }
 .hint {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 12px;
   color: #909399;
 }

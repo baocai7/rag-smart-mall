@@ -11,6 +11,7 @@ import { useAssistantChat } from '@/composables/useAssistantChat'
 import { useShoppingGuide, type GuideMessage, type GuideSlots } from '@/composables/useShoppingGuide'
 import { useAuthStore } from '@/stores/auth'
 import type { ProductSummary } from '@/types/catalog'
+import type { ChatMessage } from '@/types/assistant'
 import {
   createAssistantSessionId,
   getAssistantSession,
@@ -64,6 +65,23 @@ const QUICK_ASKS = computed(() => [
   { label: '测试回答边界', prompt: '推荐一下治脱发的神药' },
 ])
 
+const downvoteTargetId = ref<string | null>(null)
+const selectedReason = ref<string>('NOT_RELEVANT')
+const feedbackComment = ref('')
+
+const FEEDBACK_REASONS = [
+  { value: 'NOT_RELEVANT', label: '答非所问' },
+  { value: 'FACTUAL_ERROR', label: '事实错误' },
+  { value: 'OUTDATED', label: '信息过时' },
+  { value: 'TOOL_ERROR', label: '检索错误' },
+  { value: 'UNSAFE', label: '不安全内容' },
+  { value: 'OTHER', label: '其他' },
+] as const
+
+function feedbackReasonLabel(reason?: string) {
+  return FEEDBACK_REASONS.find((r) => r.value === reason)?.label || reason || ''
+}
+
 const productId = computed(() =>
   typeof route.query.productId === 'string' ? route.query.productId : undefined,
 )
@@ -77,7 +95,40 @@ const {
   stop: stopChat,
   reset: resetChat,
   hydrate,
+  submitFeedback,
 } = useAssistantChat({ productId, sessionId })
+
+async function onFeedbackThumb(message: ChatMessage, rating: 1 | -1) {
+  if (message.feedbackSubmitting) return
+  if (rating === 1) {
+    downvoteTargetId.value = null
+    try {
+      await submitFeedback(message.id, 1)
+      persistChat()
+    } catch {
+      // handled
+    }
+  } else {
+    if (downvoteTargetId.value === message.id) {
+      downvoteTargetId.value = null
+    } else {
+      downvoteTargetId.value = message.id
+      selectedReason.value = message.feedbackReason || 'NOT_RELEVANT'
+      feedbackComment.value = message.feedbackComment || ''
+    }
+  }
+}
+
+async function submitDownvote(message: ChatMessage) {
+  if (message.feedbackSubmitting) return
+  try {
+    await submitFeedback(message.id, -1, selectedReason.value, feedbackComment.value.trim() || undefined)
+    downvoteTargetId.value = null
+    persistChat()
+  } catch {
+    // handled
+  }
+}
 
 const {
   messages: guideMessages,
@@ -146,6 +197,9 @@ function persistChat() {
         refused: item.refused,
         citations: item.citations,
         toolResult: item.toolResult,
+        feedbackRating: item.feedbackRating,
+        feedbackReason: item.feedbackReason,
+        feedbackComment: item.feedbackComment,
       })),
     },
     auth.user?.id,
@@ -497,6 +551,77 @@ onMounted(async () => {
                     <span>{{ cite.sourceFile }}{{ cite.page ? ` · ${cite.page}` : '' }}{{ cite.score != null ? ` · 相关度 ${cite.score.toFixed(2)}` : '' }}</span>
                   </RouterLink>
                 </div>
+                <div
+                  v-if="message.role === 'assistant' && !message.streaming && message.text"
+                  class="msg__feedback"
+                >
+                  <div class="msg__feedback-actions">
+                    <button
+                      type="button"
+                      class="msg__feedback-btn"
+                      :class="{ active: message.feedbackRating === 1 }"
+                      :disabled="message.feedbackSubmitting"
+                      aria-label="有帮助"
+                      @click="onFeedbackThumb(message, 1)"
+                    >
+                      <span aria-hidden="true">👍</span>
+                      <span>有帮助</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="msg__feedback-btn"
+                      :class="{ active: message.feedbackRating === -1 }"
+                      :disabled="message.feedbackSubmitting"
+                      aria-label="不满意"
+                      @click="onFeedbackThumb(message, -1)"
+                    >
+                      <span aria-hidden="true">👎</span>
+                      <span>不满意</span>
+                    </button>
+                    <span v-if="message.feedbackRating" class="caption msg__feedback-tip">
+                      {{ message.feedbackRating === 1 ? '已感谢好评' : (message.feedbackReason ? `已反馈：${feedbackReasonLabel(message.feedbackReason)}` : '已点踩') }}
+                    </span>
+                  </div>
+
+                  <div v-if="downvoteTargetId === message.id" class="msg__feedback-popover">
+                    <p class="caption">请指出回答的问题（选填）：</p>
+                    <div class="msg__feedback-reasons">
+                      <button
+                        v-for="opt in FEEDBACK_REASONS"
+                        :key="opt.value"
+                        type="button"
+                        class="chip"
+                        :class="{ active: selectedReason === opt.value }"
+                        @click="selectedReason = opt.value"
+                      >
+                        {{ opt.label }}
+                      </button>
+                    </div>
+                    <div class="msg__feedback-submit-row">
+                      <input
+                        v-model="feedbackComment"
+                        maxlength="200"
+                        placeholder="补充说明（可选）"
+                        class="msg__feedback-input"
+                      />
+                      <button
+                        type="button"
+                        class="feedback-action-btn"
+                        :disabled="message.feedbackSubmitting"
+                        @click="submitDownvote(message)"
+                      >
+                        提交
+                      </button>
+                      <button
+                        type="button"
+                        class="feedback-cancel-btn"
+                        @click="downvoteTargetId = null"
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -602,3 +727,98 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.msg__feedback {
+  margin-top: 8px;
+}
+.msg__feedback-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.msg__feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #6e6e73;
+  background: transparent;
+  border: 1px solid #e5e5ea;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.msg__feedback-btn:hover {
+  background: #f2f2f7;
+  color: #1d1d1f;
+}
+.msg__feedback-btn.active {
+  background: #0066cc;
+  color: #fff;
+  border-color: #0066cc;
+}
+.msg__feedback-tip {
+  font-size: 12px;
+  color: #86868b;
+}
+.msg__feedback-popover {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f5f5f7;
+  border-radius: 8px;
+  max-width: 500px;
+}
+.msg__feedback-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.msg__feedback-reasons .chip {
+  padding: 3px 10px;
+  font-size: 12px;
+  min-height: 28px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.msg__feedback-reasons .chip.active {
+  background: #1d1d1f;
+  color: #fff;
+}
+.msg__feedback-submit-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.msg__feedback-input {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 1px solid #d2d2d7;
+  border-radius: 6px;
+  background: #fff;
+}
+.feedback-action-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #fff;
+  background: #0066cc;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.feedback-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.feedback-cancel-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #6e6e73;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+</style>
