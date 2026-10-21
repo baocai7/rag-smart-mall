@@ -1,125 +1,109 @@
 <script setup lang="ts">
 /**
- * B17 反馈标注 —— 对照原型 feedback.html。
+ * B17 反馈标注 —— 严格对照原型 feedback.html。
  * 点踩反馈关联 traceId，支持原因分类标注，闭环进入知识库修复或 Prompt 调优流程。
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import {
+  adminFeedbackApi,
+  ANNOTATION_CATEGORY_MAP,
+  type AnnotationCategory,
+  type FeedbackItem,
+  type FeedbackStats,
+} from '@/api/admin-feedback'
 
-interface FeedbackItem {
-  id: string
-  traceId: string
-  createdAt: string
-  scene: string
-  question: string
-  answer: string
-  reasonLabel: string
-  userComment?: string
-  status: 'PENDING' | 'ANNOTATED'
-  annotationCategory?: string
-  annotatedAt?: string
-  annotator?: string
-}
-
-const CATEGORY_OPTIONS = [
-  { value: 'KNOWLEDGE_GAP', label: '知识缺失', hint: '需在知识库补充切片或说明书' },
-  { value: 'RETRIEVAL_ERROR', label: '检索召回错误', hint: '向量/BM25 相似度阈值未命中' },
-  { value: 'QUALITY_ISSUE', label: '回答质量差', hint: '需在模型档案与 Prompt 管理中调优系统提示词' },
-  { value: 'DATA_CONFLICT', label: '数据冲突', hint: '规格表与文档描述不一致' },
-  { value: 'INVALID', label: '无效反馈', hint: '用户提问超出范围或误操作' },
+const CATEGORY_KEYS: AnnotationCategory[] = [
+  'KNOWLEDGE_GAP',
+  'RETRIEVAL_ERROR',
+  'QUALITY_ISSUE',
+  'DATA_CONFLICT',
+  'INVALID',
 ]
-
-const INITIAL_FEEDBACKS: FeedbackItem[] = [
-  {
-    id: 'fb-101',
-    traceId: 'tr-20261021-08f2',
-    createdAt: '今天 18:42',
-    scene: 'AI 助手全页',
-    question: '智听 Pro 能连 Switch 吗？',
-    answer: '「支持蓝牙连接的设备都可以使用。」',
-    reasonLabel: '答非所问',
-    userComment: 'Switch 蓝牙音频有延迟和编码限制，没有给出具体适配说明。',
-    status: 'PENDING',
-  },
-  {
-    id: 'fb-102',
-    traceId: 'tr-20261021-07a1',
-    createdAt: '今天 17:15',
-    scene: '商品详情抽屉',
-    question: '这个键盘有背光吗？',
-    answer: '引用《K87 说明书》回答「支持三段式背光」。',
-    reasonLabel: '事实错误',
-    userComment: '商品详情页规格表明确标注为无背光版，文档与规格冲突。',
-    status: 'PENDING',
-  },
-  {
-    id: 'fb-103',
-    traceId: 'tr-20261021-06c3',
-    createdAt: '今天 15:30',
-    scene: 'AI 导购模式',
-    question: '推荐一款续航超过 24 小时的耳机',
-    answer: '推荐了「智听 Air」，宣称单次续航 30 小时。',
-    reasonLabel: '信息过时',
-    userComment: '官方数据单次续航为 6 小时，搭配充电盒才可达 24 小时以上。',
-    status: 'PENDING',
-  },
-]
-
-const STORAGE_KEY = 'admin_feedback_annotations_v1'
 
 const activeTab = ref<'todo' | 'done'>('todo')
+const loading = ref(false)
+const acting = ref(false)
 const feedbacks = ref<FeedbackItem[]>([])
+const stats = ref<FeedbackStats>({
+  pendingCount: 0,
+  annotatedCount: 0,
+  categoryDistribution: {
+    KNOWLEDGE_GAP: 0,
+    RETRIEVAL_ERROR: 0,
+    QUALITY_ISSUE: 0,
+    DATA_CONFLICT: 0,
+    INVALID: 0,
+  },
+})
 
-function loadFeedbacks() {
+async function loadData() {
+  loading.value = true
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      feedbacks.value = JSON.parse(raw)
-      return
-    }
-  } catch {
-    // handled
-  }
-  feedbacks.value = [...INITIAL_FEEDBACKS]
-}
-
-function saveFeedbacks() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(feedbacks.value))
-  } catch {
-    // handled
+    const [list, s] = await Promise.all([
+      adminFeedbackApi.getFeedbacks(),
+      adminFeedbackApi.getStats(),
+    ])
+    feedbacks.value = list
+    stats.value = s
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '加载反馈标注列表失败')
+  } finally {
+    loading.value = false
   }
 }
 
 const todoList = computed(() => feedbacks.value.filter((item) => item.status === 'PENDING'))
 const doneList = computed(() => feedbacks.value.filter((item) => item.status === 'ANNOTATED'))
 
-function annotateItem(item: FeedbackItem, category: string) {
-  item.status = 'ANNOTATED'
-  item.annotationCategory = category
-  item.annotatedAt = new Date().toLocaleString()
-  item.annotator = '管理员'
-  saveFeedbacks()
-  const label = CATEGORY_OPTIONS.find((c) => c.value === category)?.label || category
-  ElMessage.success(`已将反馈 #${item.id} 标注为「${label}」`)
+async function annotateItem(item: FeedbackItem, category: AnnotationCategory) {
+  if (acting.value) return
+  acting.value = true
+  try {
+    const updated = await adminFeedbackApi.annotate(item.id, {
+      category,
+      annotator: '系统运营员',
+    })
+    const index = feedbacks.value.findIndex((f) => f.id === item.id)
+    if (index !== -1) {
+      feedbacks.value[index] = updated
+    }
+    stats.value = await adminFeedbackApi.getStats()
+    const label = ANNOTATION_CATEGORY_MAP[category]?.label || category
+    ElMessage.success(`已标注反馈 #${item.id} 为「${label}」`)
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '标注失败')
+  } finally {
+    acting.value = false
+  }
 }
 
-function resetItem(item: FeedbackItem) {
-  item.status = 'PENDING'
-  item.annotationCategory = undefined
-  item.annotatedAt = undefined
-  item.annotator = undefined
-  saveFeedbacks()
-  ElMessage.info(`已撤销反馈 #${item.id} 的标注状态`)
+async function resetItem(item: FeedbackItem) {
+  if (acting.value) return
+  acting.value = true
+  try {
+    const updated = await adminFeedbackApi.reset(item.id)
+    const index = feedbacks.value.findIndex((f) => f.id === item.id)
+    if (index !== -1) {
+      feedbacks.value[index] = updated
+    }
+    stats.value = await adminFeedbackApi.getStats()
+    ElMessage.info(`已撤销反馈 #${item.id} 的标注状态`)
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '撤销标注失败')
+  } finally {
+    acting.value = false
+  }
 }
 
-function getCategoryLabel(cat?: string) {
-  return CATEGORY_OPTIONS.find((c) => c.value === cat)?.label || cat || '未分类'
+function getCategoryMeta(cat?: AnnotationCategory) {
+  if (!cat) return null
+  return ANNOTATION_CATEGORY_MAP[cat] || null
 }
 
 onMounted(() => {
-  loadFeedbacks()
+  void loadData()
 })
 </script>
 
@@ -134,13 +118,47 @@ onMounted(() => {
         </p>
       </div>
       <div class="head-actions">
-        <el-tag type="info">待标注：{{ todoList.length }} 条 · 已标注：{{ doneList.length }} 条</el-tag>
+        <el-tag type="info">待标注：{{ stats.pendingCount }} 条 · 已标注：{{ stats.annotatedCount }} 条</el-tag>
+        <button
+          class="btn btn--ghost btn--sm ml-8"
+          type="button"
+          :disabled="loading || acting"
+          @click="loadData"
+        >
+          刷新
+        </button>
       </div>
     </header>
 
+    <div class="metrics-row mb-16">
+      <div class="metric-pill">
+        <span>待标注待办</span>
+        <strong>{{ stats.pendingCount }}</strong>
+      </div>
+      <div class="metric-pill">
+        <span>知识缺失归因</span>
+        <strong>{{ stats.categoryDistribution.KNOWLEDGE_GAP }}</strong>
+      </div>
+      <div class="metric-pill">
+        <span>检索召回错误</span>
+        <strong>{{ stats.categoryDistribution.RETRIEVAL_ERROR }}</strong>
+      </div>
+      <div class="metric-pill">
+        <span>Prompt 质量差</span>
+        <strong>{{ stats.categoryDistribution.QUALITY_ISSUE }}</strong>
+      </div>
+      <div class="metric-pill">
+        <span>商品数据冲突</span>
+        <strong>{{ stats.categoryDistribution.DATA_CONFLICT }}</strong>
+      </div>
+    </div>
+
     <el-tabs v-model="activeTab" type="card">
       <el-tab-pane :label="`待标注 (${todoList.length})`" name="todo">
-        <div v-if="todoList.length > 0">
+        <div v-if="loading && !todoList.length" class="empty-loading">
+          <p class="caption">加载待标注反馈…</p>
+        </div>
+        <div v-else-if="todoList.length > 0">
           <el-card
             v-for="item in todoList"
             :key="item.id"
@@ -153,7 +171,9 @@ onMounted(() => {
                 <el-tag v-if="item.reasonLabel" size="small" type="warning" class="ml-8">
                   {{ item.reasonLabel }}
                 </el-tag>
-                <span class="caption ml-8">traceId: <code>{{ item.traceId }}</code> · {{ item.createdAt }} · {{ item.scene }}</span>
+                <span class="caption ml-8">
+                  traceId: <code>{{ item.traceId }}</code> · {{ item.createdAt }} · {{ item.scene }}
+                </span>
               </div>
             </div>
 
@@ -174,16 +194,18 @@ onMounted(() => {
             </el-alert>
 
             <div class="chips-row">
-              <span class="caption">标注问题分类：</span>
-              <el-button
-                v-for="opt in CATEGORY_OPTIONS"
-                :key="opt.value"
-                size="small"
-                round
-                @click="annotateItem(item, opt.value)"
+              <span class="caption">标注为：</span>
+              <button
+                v-for="key in CATEGORY_KEYS"
+                :key="key"
+                type="button"
+                class="chip"
+                :title="ANNOTATION_CATEGORY_MAP[key].hint"
+                :disabled="acting"
+                @click="annotateItem(item, key)"
               >
-                {{ opt.label }}
-              </el-button>
+                {{ ANNOTATION_CATEGORY_MAP[key].label }}
+              </button>
             </div>
           </el-card>
         </div>
@@ -191,7 +213,10 @@ onMounted(() => {
       </el-tab-pane>
 
       <el-tab-pane :label="`已标注 (${doneList.length})`" name="done">
-        <div v-if="doneList.length > 0">
+        <div v-if="loading && !doneList.length" class="empty-loading">
+          <p class="caption">加载已标注归档…</p>
+        </div>
+        <div v-else-if="doneList.length > 0">
           <el-card
             v-for="item in doneList"
             :key="item.id"
@@ -200,15 +225,22 @@ onMounted(() => {
           >
             <div class="card-top">
               <div class="card-meta">
-                <el-tag type="success">已标注：{{ getCategoryLabel(item.annotationCategory) }}</el-tag>
+                <el-tag type="success">
+                  已标注：{{ getCategoryMeta(item.annotationCategory)?.label || item.annotationCategory }}
+                </el-tag>
                 <span class="caption ml-8">
                   traceId: <code>{{ item.traceId }}</code> · 标注时间：{{ item.annotatedAt }} · 操作人：{{ item.annotator }}
                 </span>
               </div>
               <div class="card-actions">
-                <el-button link type="primary" size="small" @click="resetItem(item)">
+                <button
+                  type="button"
+                  class="btn btn--text btn--sm"
+                  :disabled="acting"
+                  @click="resetItem(item)"
+                >
                   重新标注
-                </el-button>
+                </button>
               </div>
             </div>
 
@@ -218,34 +250,15 @@ onMounted(() => {
               <p v-if="item.userComment"><strong>用户留言：</strong>{{ item.userComment }}</p>
             </div>
 
-            <div class="next-step-row mt-12">
-              <span class="caption">推荐改进动作：</span>
+            <div v-if="getCategoryMeta(item.annotationCategory)" class="next-step-row mt-12">
+              <span class="caption">闭环流转建议：</span>
               <RouterLink
-                v-if="item.annotationCategory === 'KNOWLEDGE_GAP' || item.annotationCategory === 'DATA_CONFLICT'"
-                to="/knowledge/sources"
+                :to="getCategoryMeta(item.annotationCategory)!.targetRoute"
                 class="action-link"
               >
-                <el-button size="small" type="primary" plain>
-                  去知识库管理修订文档与分块
-                </el-button>
-              </RouterLink>
-              <RouterLink
-                v-else-if="item.annotationCategory === 'QUALITY_ISSUE'"
-                to="/governance/models"
-                class="action-link"
-              >
-                <el-button size="small" type="success" plain>
-                  去治理中心调优 Prompt 模板
-                </el-button>
-              </RouterLink>
-              <RouterLink
-                v-else
-                to="/governance/health"
-                class="action-link"
-              >
-                <el-button size="small" plain>
-                  查看健康与告警日志
-                </el-button>
+                <button type="button" class="btn btn--primary btn--sm">
+                  {{ getCategoryMeta(item.annotationCategory)!.targetActionLabel }} →
+                </button>
               </RouterLink>
             </div>
           </el-card>
@@ -285,6 +298,9 @@ onMounted(() => {
 .mb-12 {
   margin-bottom: 12px;
 }
+.mb-16 {
+  margin-bottom: 16px;
+}
 .mt-8 {
   margin-top: 8px;
 }
@@ -293,6 +309,30 @@ onMounted(() => {
 }
 .ml-8 {
   margin-left: 8px;
+}
+.metrics-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.metric-pill {
+  flex: 1;
+  min-width: 140px;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--line-light, #ebeef5);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.metric-pill span {
+  font-size: 12px;
+  color: #909399;
+}
+.metric-pill strong {
+  font-size: 20px;
+  margin-top: 4px;
+  color: var(--ink, #303133);
 }
 .feedback-card {
   border-left: 4px solid var(--el-color-danger);
@@ -338,5 +378,9 @@ onMounted(() => {
 }
 .action-link {
   text-decoration: none;
+}
+.empty-loading {
+  padding: 32px;
+  text-align: center;
 }
 </style>

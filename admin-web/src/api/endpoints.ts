@@ -724,6 +724,16 @@ export const ADMIN_FULFILLMENT_EXCEPTION_ENDPOINTS = {
     `/admin/fulfillment/returns/${encodeURIComponent(afterSaleNo)}/inspection`,
 } as const
 
+/** 管理端 —— 智能客服点踩与反馈标注（B17） */
+export const ADMIN_FEEDBACK_ENDPOINTS = {
+  feedbacks: (status?: string) =>
+    status ? `/admin/cs/feedbacks?status=${encodeURIComponent(status)}` : '/admin/cs/feedbacks',
+  annotate: (id: string) => `/admin/cs/feedbacks/${encodeURIComponent(id)}/annotate`,
+  reset: (id: string) => `/admin/cs/feedbacks/${encodeURIComponent(id)}/reset`,
+  stats: '/admin/cs/feedbacks/stats',
+} as const
+
+
 
 
 

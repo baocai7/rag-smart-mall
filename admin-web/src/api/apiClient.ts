@@ -87,9 +87,17 @@ function assertBusinessSuccess(payload: unknown): void {
   throw error;
 }
 
+function getLocalToken(): string | null {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage ? localStorage.getItem('token') : null;
+  } catch {
+    return null;
+  }
+}
+
 // 请求拦截器 - 添加token和其他必要头信息
 service.interceptors.request.use(async config => {
-  const token = localStorage.getItem('token');
+  const token = getLocalToken();
 
   // 检查Token是否即将过期，如果是则先刷新
   if (token && errorHandler.isTokenExpiringSoon(token)) {
@@ -97,7 +105,7 @@ service.interceptors.request.use(async config => {
     if (!config.url?.includes('refresh')) {
       await errorHandler.autoRefreshToken();
       // 刷新成功后获取新token
-      const newToken = localStorage.getItem('token');
+      const newToken = getLocalToken();
       if (newToken) {
         config.headers.Authorization = `Bearer ${newToken}`;
       }
