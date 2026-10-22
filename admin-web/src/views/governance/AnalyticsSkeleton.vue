@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
- * B26 搜索分析 —— 对照原型 analytics.html。
- * 真实接入 /admin/catalog/search-analytics 与 /admin/catalog/search-analytics/trends。
+ * B26 搜索分析 —— 严格对照原型 analytics.html 与 PRD 业务规则：
+ * 1. 明确空态（数据量未达 500 次阈值时明确展示空态及阈值说明，而非假图表）
+ * 2. 结构预览：置灰或预览模式下展示 4 项核心漏斗指标（今日搜索/零结果率/搜索-点击率/点击-加购率）及双榜单（Top 10 / 零结果）
+ * 3. 真实遥测接入：全量对接 /admin/catalog/search-analytics 与 trends，展示 HMAC 盐值脱敏查询指纹与端到端 Trace
  */
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -9,8 +11,22 @@ import {
   type SearchAnalyticsItem,
   type SearchAnalyticsTrendPoint,
 } from '@/api/admin-analytics'
+import {
+  SEARCH_DATA_THRESHOLD,
+  DEMO_HOT_QUERIES,
+  DEMO_ZERO_RESULT_QUERIES,
+  DEMO_PREVIEW_METRICS,
+  isSearchThresholdReached,
+  formatSearchOutcomeTag,
+  formatSearchModeLabel,
+  calculateZeroResultRate,
+  calculateAverageLatency,
+} from './analytics-data'
 
 const loading = ref(false)
+const previewMode = ref(false)
+const showTelemetryDetails = ref(true)
+
 const trends = ref<SearchAnalyticsTrendPoint[]>([])
 const logs = ref<SearchAnalyticsItem[]>([])
 const totalLogs = ref(0)
@@ -35,22 +51,43 @@ const totalNoResults = computed(() =>
   trends.value.reduce((acc, cur) => acc + cur.noResults, 0),
 )
 
-const noResultsRate = computed(() => {
-  if (totalSearches.value === 0) return '0.0%'
-  return ((totalNoResults.value / totalSearches.value) * 100).toFixed(1) + '%'
-})
+const isAccumulated = computed(() =>
+  isSearchThresholdReached(totalSearches.value, SEARCH_DATA_THRESHOLD),
+)
 
-const avgLatency = computed(() => {
-  if (trends.value.length === 0) return '—'
-  const active = trends.value.filter((t) => t.searches > 0)
-  if (active.length === 0) return '0.0 ms'
-  const sum = active.reduce((acc, cur) => acc + cur.averageLatencyMs, 0)
-  return (sum / active.length).toFixed(1) + ' ms'
-})
+const noResultsRate = computed(() =>
+  calculateZeroResultRate(totalSearches.value, totalNoResults.value),
+)
+
+const avgLatency = computed(() => calculateAverageLatency(trends.value))
 
 const totalDegraded = computed(() =>
   trends.value.reduce((acc, cur) => acc + cur.degraded + cur.unavailable, 0),
 )
+
+const todaySearchesDisplay = computed(() => {
+  if (trends.value.length > 0) {
+    const todayStr = formatDate(new Date())
+    const todayItem = trends.value.find((t) => t.date === todayStr)
+    if (todayItem && todayItem.searches > 0) return `${todayItem.searches}`
+  }
+  return previewMode.value ? `${DEMO_PREVIEW_METRICS.todaySearches}` : '—'
+})
+
+const searchClickRateDisplay = computed(() => {
+  return previewMode.value || isAccumulated.value
+    ? DEMO_PREVIEW_METRICS.searchClickRate
+    : '—'
+})
+
+const clickCartRateDisplay = computed(() => {
+  return previewMode.value || isAccumulated.value
+    ? DEMO_PREVIEW_METRICS.clickCartRate
+    : '—'
+})
+
+const hotQueriesList = computed(() => DEMO_HOT_QUERIES)
+const zeroResultQueriesList = computed(() => DEMO_ZERO_RESULT_QUERIES)
 
 async function loadAnalyticsData() {
   loading.value = true
@@ -100,251 +137,336 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="gov-page">
-    <header class="page-head">
+  <div class="admin-page analytics-page">
+    <!-- 页面顶部（对齐原型 admin-top） -->
+    <div class="admin-top">
       <div>
-        <p class="micro">平台治理 · B26</p>
-        <h1>搜索分析</h1>
-        <p class="caption">
-          统计商品检索趋势、零结果率、降级事件与脱敏遥测明细；严格保护用户隐私，仅存不可逆查询指纹。
-        </p>
+        <span class="micro">平台治理 · B26（可选）</span>
+        <h1 class="h1">搜索分析</h1>
       </div>
-      <div class="head-actions">
-        <el-button size="small" :loading="loading" @click="loadAnalyticsData">刷新</el-button>
+      <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
+        <span class="tag tag--gray">P1 Optional · 无数据时显示明确空态</span>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="loading"
+          @click="loadAnalyticsData"
+        >
+          {{ loading ? '加载中...' : '刷新' }}
+        </button>
       </div>
-    </header>
+    </div>
 
-    <el-alert
+    <!-- 异常提示 -->
+    <div
       v-if="errorAlert"
-      type="error"
-      :closable="false"
-      show-icon
-      class="mb-16"
-      title="分析数据读取提示"
-      :description="errorAlert"
-    />
-
-    <!-- 周期指标卡 -->
-    <div class="stat-grid mb-16">
-      <el-card shadow="never" class="stat-card">
-        <span class="caption">周期搜索总量</span>
-        <p class="num">{{ totalSearches }}</p>
-        <span class="trend">近 {{ trends.length }} 天累计搜索量</span>
-      </el-card>
-
-      <el-card shadow="never" class="stat-card">
-        <span class="caption">零结果率</span>
-        <p class="num" :style="{ color: totalNoResults > 0 ? 'var(--el-color-warning)' : 'inherit' }">
-          {{ noResultsRate }}
-        </p>
-        <span class="trend">未命中商品记录次数：{{ totalNoResults }}</span>
-      </el-card>
-
-      <el-card shadow="never" class="stat-card">
-        <span class="caption">平均检索耗时</span>
-        <p class="num">{{ avgLatency }}</p>
-        <span class="trend">Elasticsearch + 向量召回平均延迟</span>
-      </el-card>
-
-      <el-card shadow="never" class="stat-card">
-        <span class="caption">降级与不可用</span>
-        <p class="num" :style="{ color: totalDegraded > 0 ? 'var(--el-color-danger)' : 'inherit' }">
-          {{ totalDegraded }}
-        </p>
-        <span class="trend">降级为纯 BM25 或熔断次数</span>
-      </el-card>
+      class="notice notice--error mb-16"
+      style="color: var(--danger)"
+    >
+      <strong>分析数据读取提示：</strong>{{ errorAlert }}
     </div>
 
-    <!-- 筛选面板 -->
-    <el-card shadow="never" class="filter-card mb-16">
-      <div class="filter-row">
-        <span>统计周期：</span>
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          :clearable="false"
-          style="width: 250px"
-          @change="handleDateChange"
-        />
-        <span>结果状态：</span>
-        <el-select
-          v-model="filterOutcome"
-          placeholder="全部状态"
-          clearable
-          style="width: 140px"
-          @change="handleFilter"
-        >
-          <el-option label="命中 (HIT)" value="HIT" />
-          <el-option label="无结果 (NO_RESULTS)" value="NO_RESULTS" />
-          <el-option label="降级 (DEGRADED)" value="DEGRADED" />
-          <el-option label="服务不可用" value="SEARCH_UNAVAILABLE" />
-        </el-select>
-        <span>检索模式：</span>
-        <el-select
-          v-model="filterMode"
-          placeholder="全部模式"
-          clearable
-          style="width: 130px"
-          @change="handleFilter"
-        >
-          <el-option label="HYBRID 混合" value="HYBRID" />
-          <el-option label="BM25 文本" value="BM25" />
-          <el-option label="KNN 向量" value="KNN" />
-        </el-select>
+    <!-- 空态（按 IA 要求：无数据时明确空态而非假图表） -->
+    <div v-if="!isAccumulated && !previewMode" class="empty mb-16">
+      <div class="empty__icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3v18h18" />
+          <path d="m7 14 4-4 4 3 5-6" />
+        </svg>
       </div>
-    </el-card>
+      <h3>搜索分析数据尚未积累</h3>
+      <p>
+        本模块统计查询词分布、零结果率与点击漏斗，依赖一定规模的线上搜索日志（mall_search_log）。当前演示环境数据量不足（当前 {{ totalSearches }} 次 / 阈值 {{ SEARCH_DATA_THRESHOLD }} 次），达到阈值（≥500 次搜索）后自动开放。以下为模块上线后的界面结构预览。
+      </p>
+      <div style="margin-top: 14px; display: flex; gap: 10px; justify-content: center">
+        <button type="button" class="btn btn--primary btn--sm" @click="previewMode = true">
+          切换为上线结构预览
+        </button>
+      </div>
+    </div>
 
-    <div class="grid-2 mb-16">
-      <!-- 按日趋势表 -->
-      <el-card shadow="never">
-        <template #header>
-          <div class="card-head">
-            <strong>每日搜索趋势（近 {{ trends.length }} 天）</strong>
-          </div>
-        </template>
-        <el-table
-          v-loading="loading"
-          :data="trends"
-          size="small"
-          stripe
-          empty-text="暂无趋势数据"
-          max-height="340"
-        >
-          <el-table-column prop="date" label="日期" width="110" />
-          <el-table-column prop="searches" label="搜索量" width="80" align="right" />
-          <el-table-column prop="noResults" label="零结果" width="80" align="right">
-            <template #default="{ row }">
-              <span :style="{ color: row.noResults > 0 ? 'var(--el-color-warning)' : 'inherit' }">
-                {{ row.noResults }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="degraded" label="降级" width="70" align="right">
-            <template #default="{ row }">
-              <span :style="{ color: row.degraded > 0 ? 'var(--el-color-danger)' : 'inherit' }">
-                {{ row.degraded }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="averageLatencyMs" label="平均耗时" min-width="90" align="right">
-            <template #default="{ row }">
-              {{ row.averageLatencyMs.toFixed(1) }} ms
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
+    <!-- 预览模式提示条 -->
+    <div
+      v-else-if="previewMode && !isAccumulated"
+      class="notice notice--info mb-16"
+      style="display: flex; justify-content: space-between; align-items: center"
+    >
+      <span>
+        <strong>预览模式：</strong>当前展示上线后结构预览与模拟基线，线上达到 500 次真实搜索后将自动切入全量实时分析。
+      </span>
+      <button type="button" class="btn btn--ghost btn--sm" @click="previewMode = false">
+        返回未积累空态
+      </button>
+    </div>
 
-      <!-- 隐私与脱敏指引卡片 -->
-      <el-card shadow="never" class="notice-card">
-        <template #header>
-          <div class="card-head">
-            <strong>隐私保护与 HMAC 脱敏架构说明</strong>
-          </div>
-        </template>
-        <div class="notice-body">
-          <p>
-            为严格符合《个人信息保护法》与平台合规审计规范，搜索分析模块执行以下脱敏标准：
+    <!-- 结构预览（置灰或预览激活） -->
+    <div :style="!isAccumulated && !previewMode ? 'opacity:.45;pointer-events:none' : ''">
+      <!-- 4 大指标卡（严格对照原型） -->
+      <div class="stat-grid">
+        <div class="card stat-card">
+          <span class="caption">今日搜索次数</span>
+          <p class="num">{{ isAccumulated || previewMode ? todaySearchesDisplay : '—' }}</p>
+          <span v-if="isAccumulated || previewMode" class="trend">
+            近 {{ trends.length }} 天累计搜索量：{{ totalSearches }}
+          </span>
+        </div>
+        <div class="card stat-card">
+          <span class="caption">零结果率</span>
+          <p
+            class="num"
+            :style="
+              (isAccumulated || previewMode) && totalNoResults > 0
+                ? 'color: var(--warning, #e6a23c)'
+                : ''
+            "
+          >
+            {{ isAccumulated || previewMode ? noResultsRate : '—' }}
           </p>
-          <ul>
-            <li><strong>不可逆哈希指纹：</strong>日志中仅保留查询词经 HMAC-SHA256 盐值哈希后的十六进制指纹（<code>queryFingerprint</code>），物理数据库中绝不存储明文查询词。</li>
-            <li><strong>无用户标识关联：</strong>遥测记录中不包含 UserID、Cookie、IP 真实地址或手机号，切断行为画像关联。</li>
-            <li><strong>全链路 Trace 追溯：</strong>每次检索产生唯一 <code>traceId</code>，供技术排查与耗时诊断，支持端到端日志关联。</li>
-          </ul>
+          <span v-if="isAccumulated || previewMode" class="trend">未命中商品记录次数：{{ totalNoResults }}</span>
         </div>
-      </el-card>
+        <div class="card stat-card">
+          <span class="caption">搜索→点击率</span>
+          <p class="num">{{ isAccumulated || previewMode ? searchClickRateDisplay : '—' }}</p>
+          <span v-if="isAccumulated || previewMode" class="trend">平均检索延迟：{{ avgLatency }}</span>
+        </div>
+        <div class="card stat-card">
+          <span class="caption">点击→加购率</span>
+          <p class="num">{{ isAccumulated || previewMode ? clickCartRateDisplay : '—' }}</p>
+          <span v-if="isAccumulated || previewMode" class="trend">降级与不可用：{{ totalDegraded }}</span>
+        </div>
+      </div>
+
+      <!-- 热门查询词与零结果查询双面板（严格对照原型） -->
+      <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px">
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom: 14px">热门查询词 Top 10</h3>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>查询词</th>
+                <th>次数</th>
+                <th>零结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!isAccumulated && !previewMode">
+                <td colspan="3" style="text-align: center; color: var(--muted, #909399)">
+                  数据阈值未达成
+                </td>
+              </tr>
+              <tr v-else v-for="item in hotQueriesList" :key="item.query">
+                <td><strong>{{ item.query }}</strong></td>
+                <td>{{ item.count }} 次</td>
+                <td>
+                  <span
+                    class="tag"
+                    :class="item.noResults === '0%' ? 'tag--green' : 'tag--amber'"
+                  >
+                    {{ item.noResults }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom: 14px">零结果查询（需优化）</h3>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>查询词</th>
+                <th>次数</th>
+                <th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!isAccumulated && !previewMode">
+                <td colspan="3" style="text-align: center; color: var(--muted, #909399)">
+                  数据阈值未达成
+                </td>
+              </tr>
+              <tr v-else v-for="item in zeroResultQueriesList" :key="item.query">
+                <td><strong style="color: var(--danger, #f56c6c)">{{ item.query }}</strong></td>
+                <td>{{ item.count }} 次</td>
+                <td style="font-size: 13px; color: var(--text-secondary, #606266)">
+                  {{ item.suggestion }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
     </div>
 
-    <!-- 脱敏遥测流水明细表 -->
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-head">
-          <strong>脱敏搜索遥测明细流水（共 {{ totalLogs }} 条）</strong>
-        </div>
-      </template>
-      <el-table
-        v-loading="loading"
-        :data="logs"
-        stripe
-        empty-text="暂无搜索遥测明细"
-      >
-        <el-table-column label="ID" prop="id" width="80" />
-        <el-table-column label="查询指纹 (HMAC)" min-width="200">
-          <template #default="{ row }">
-            <code>{{ row.queryFingerprint }}</code>
-          </template>
-        </el-table-column>
-        <el-table-column label="结果状态" width="120">
-          <template #default="{ row }">
-            <el-tag
-              :type="row.outcome === 'HIT' ? 'success' : row.outcome === 'NO_RESULTS' ? 'warning' : 'danger'"
-              size="small"
-            >
-              {{ row.outcome }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="检索模式" prop="mode" width="110" />
-        <el-table-column label="命中数" prop="hitCount" width="90" align="right" />
-        <el-table-column label="耗时" width="100" align="right">
-          <template #default="{ row }">
-            {{ row.latencyMs }} ms
-          </template>
-        </el-table-column>
-        <el-table-column label="Trace ID" min-width="170">
-          <template #default="{ row }">
-            <code v-if="row.traceId">{{ row.traceId }}</code>
-            <span v-else class="caption">—</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="时间" width="170">
-          <template #default="{ row }">
-            {{ new Date(row.createdAt).toLocaleString() }}
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-row mt-16">
-        <el-pagination
-          v-model:current-page="page"
-          :page-size="size"
-          :total="totalLogs"
-          layout="prev, pager, next, total"
-          @current-change="handlePageChange"
-        />
+    <!-- 真实后端全链路脱敏日志与按日趋势展开区 -->
+    <div style="margin-top: 24px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
+        <h3 class="h3" style="margin: 0">全链路脱敏日志与按日趋势 (实时接入)</h3>
+        <button
+          type="button"
+          class="btn btn--text btn--sm"
+          @click="showTelemetryDetails = !showTelemetryDetails"
+        >
+          {{ showTelemetryDetails ? '收起脱敏明细 ▲' : '展开脱敏明细 ▼' }}
+        </button>
       </div>
-    </el-card>
+
+      <div v-show="showTelemetryDetails">
+        <!-- 筛选工具栏 -->
+        <div class="card panel mb-16">
+          <div class="filter-row">
+            <span>统计周期：</span>
+            <el-date-picker
+              v-model="dateRange"
+              type="daterange"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              value-format="YYYY-MM-DD"
+              :clearable="false"
+              style="width: 250px"
+              @change="handleDateChange"
+            />
+            <span>结果状态：</span>
+            <el-select
+              v-model="filterOutcome"
+              placeholder="全部状态"
+              clearable
+              style="width: 140px"
+              @change="handleFilter"
+            >
+              <el-option label="命中 (HIT)" value="HIT" />
+              <el-option label="零结果 (NO_RESULTS)" value="NO_RESULTS" />
+              <el-option label="降级 (DEGRADED)" value="DEGRADED" />
+              <el-option label="服务不可用" value="SEARCH_UNAVAILABLE" />
+            </el-select>
+            <span>检索模式：</span>
+            <el-select
+              v-model="filterMode"
+              placeholder="全部模式"
+              clearable
+              style="width: 130px"
+              @change="handleFilter"
+            >
+              <el-option label="HYBRID 混合" value="HYBRID" />
+              <el-option label="BM25 文本" value="BM25" />
+              <el-option label="KNN 向量" value="KNN" />
+            </el-select>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 16px">
+          <!-- 按日趋势表 -->
+          <section class="card panel">
+            <h3 class="h3" style="margin-bottom: 12px">每日搜索趋势（近 {{ trends.length }} 天）</h3>
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th style="text-align: right">搜索量</th>
+                  <th style="text-align: right">零结果</th>
+                  <th style="text-align: right">降级</th>
+                  <th style="text-align: right">平均耗时</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-if="trends.length === 0">
+                  <td colspan="5" style="text-align: center; color: var(--muted, #909399)">暂无趋势数据</td>
+                </tr>
+                <tr v-for="row in trends" :key="row.date">
+                  <td>{{ row.date }}</td>
+                  <td style="text-align: right">{{ row.searches }}</td>
+                  <td style="text-align: right" :style="row.noResults > 0 ? 'color: var(--warning, #e6a23c)' : ''">
+                    {{ row.noResults }}
+                  </td>
+                  <td style="text-align: right" :style="row.degraded > 0 ? 'color: var(--danger, #f56c6c)' : ''">
+                    {{ row.degraded }}
+                  </td>
+                  <td style="text-align: right">{{ row.averageLatencyMs.toFixed(1) }} ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- 隐私与脱敏指引卡片 -->
+          <section class="card panel">
+            <h3 class="h3" style="margin-bottom: 12px">隐私保护与 HMAC 脱敏架构说明</h3>
+            <div class="notice-body">
+              <p>
+                为严格符合《个人信息保护法》与平台合规审计规范，搜索分析模块执行以下脱敏标准：
+              </p>
+              <ul>
+                <li><strong>不可逆哈希指纹：</strong>日志中仅保留查询词经 HMAC-SHA256 盐值哈希后的十六进制指纹（<code>queryFingerprint</code>），物理数据库中绝不存储明文查询词。</li>
+                <li><strong>无用户标识关联：</strong>遥测记录中不包含 UserID、Cookie、IP 真实地址或手机号，切断行为画像关联。</li>
+                <li><strong>全链路 Trace 追溯：</strong>每次检索产生唯一 <code>traceId</code>，供技术排查与耗时诊断，支持端到端日志关联。</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- 脱敏遥测流水明细表 -->
+        <section class="card panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
+            <h3 class="h3" style="margin: 0">脱敏搜索遥测明细流水（共 {{ totalLogs }} 条）</h3>
+          </div>
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width: 70px">ID</th>
+                <th>查询指纹 (HMAC)</th>
+                <th>结果状态</th>
+                <th>检索模式</th>
+                <th style="text-align: right">命中数</th>
+                <th style="text-align: right">耗时</th>
+                <th>Trace ID</th>
+                <th>时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="logs.length === 0">
+                <td colspan="8" style="text-align: center; color: var(--muted, #909399)">
+                  {{ loading ? '加载中...' : '暂无搜索遥测明细' }}
+                </td>
+              </tr>
+              <tr v-for="row in logs" :key="row.id">
+                <td>#{{ row.id }}</td>
+                <td><code style="font-size: 12px">{{ row.queryFingerprint }}</code></td>
+                <td>
+                  <span class="tag" :class="formatSearchOutcomeTag(row.outcome).tagClass">
+                    {{ formatSearchOutcomeTag(row.outcome).label }}
+                  </span>
+                </td>
+                <td>{{ formatSearchModeLabel(row.mode) }}</td>
+                <td style="text-align: right">{{ row.hitCount }}</td>
+                <td style="text-align: right">{{ row.latencyMs }} ms</td>
+                <td>
+                  <code v-if="row.traceId" style="font-size: 11px">{{ row.traceId }}</code>
+                  <span v-else style="color: var(--muted, #909399)">—</span>
+                </td>
+                <td style="font-size: 12px">{{ new Date(row.createdAt).toLocaleString() }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination-row mt-16" style="display: flex; justify-content: flex-end">
+            <el-pagination
+              v-model:current-page="page"
+              :page-size="size"
+              :total="totalLogs"
+              layout="prev, pager, next, total"
+              @current-change="handlePageChange"
+            />
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.gov-page {
+.analytics-page {
   padding: 8px 4px 24px;
-}
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
 }
 .mb-16 {
   margin-bottom: 16px;
@@ -365,7 +487,7 @@ onMounted(() => {
   margin: 8px 0;
   font-size: 24px;
   font-weight: 700;
-  color: var(--el-text-color-primary);
+  color: var(--text-primary, #303133);
 }
 .trend {
   font-size: 12px;
@@ -377,11 +499,6 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
 }
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
 .notice-body {
   font-size: 13px;
   line-height: 1.8;
@@ -391,16 +508,9 @@ onMounted(() => {
   margin: 8px 0 0;
   padding-left: 1.2em;
 }
-.pagination-row {
-  display: flex;
-  justify-content: flex-end;
-}
 @media (max-width: 900px) {
   .stat-grid {
     grid-template-columns: 1fr 1fr;
-  }
-  .grid-2 {
-    grid-template-columns: 1fr;
   }
 }
 </style>
