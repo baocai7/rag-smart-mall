@@ -15,7 +15,6 @@ import {
   User,
   Service,
   Headset,
-  ArrowLeft,
   DocumentChecked,
   Promotion,
 } from '@element-plus/icons-vue'
@@ -111,29 +110,28 @@ async function handleSendMessage() {
   const content = messageInput.value.trim()
   if (!content) return
   if (!isTicketActive.value) {
-    ElMessage.warning('当前工单非人工接管中状态，无法发送客服回复')
+    ElMessage.warning('当前工单已非接管中状态，无法发送客服消息')
     return
   }
 
   sending.value = true
   try {
-    const newMsg = await adminCsApi.sendReply(ticket.value.id, content)
-    messages.value.push(newMsg)
+    const sentMsg = await adminCsApi.sendMessage(ticket.value.id, content)
+    messages.value.push(sentMsg)
     messageInput.value = ''
-    ElMessage.success('已作为客服身份回复，AI 保持静默')
     scrollToBottom()
+    ElMessage.success('客服消息已发送')
   } catch (err: unknown) {
-    ElMessage.error(err instanceof Error ? err.message : '发送回复失败')
+    ElMessage.error(err instanceof Error ? err.message : '发送失败')
   } finally {
     sending.value = false
   }
 }
 
 function insertSuggestion() {
-  const insertText =
-    '【知识引用·智听 Pro 说明书 §6】长按耳机电源键 5 秒直到指示灯红白交替闪烁，即可重置蓝牙配对列表，随后重新在电脑蓝牙列表搜索连接。'
-  messageInput.value = insertText
-  ElMessage.success('已将《智听 Pro 说明书》知识引用填入输入框')
+  const quote = `【文档指引】根据《${aiSuggestion.value.source}》说明：请先尝试重置蓝牙模块（长按充电仓按键 10 秒直至指示灯白光闪烁），然后再在电脑蓝牙列表中重新配对。`
+  messageInput.value = messageInput.value ? `${messageInput.value}\n${quote}` : quote
+  ElMessage.info('已将说明书建议插入回复框')
 }
 
 function insertQuickReply(text: string) {
@@ -141,9 +139,10 @@ function insertQuickReply(text: string) {
 }
 
 async function handleSendReturnPolicy() {
-  const policyText =
-    '您好，本店严格支持 7 天无理由退换货（商品完好配件齐全）及 1 年质保服务。如需办理退换货，稍后为您生成退货申请指引。'
-  messageInput.value = policyText
+  const policyMsg =
+    '尊敬的客户，本店支持 7 天无理由退货及 15 天质量问题免费换新。若您确认需要退换，我们将立即为您创建售后服务单。'
+  messageInput.value = policyMsg
+  ElMessage.info('已填充售后退换政策文本，确认后点击发送即可')
 }
 
 function openAfterSaleDialog() {
@@ -151,48 +150,72 @@ function openAfterSaleDialog() {
 }
 
 function submitAfterSale() {
-  afterSaleDialogVisible.value = false
-  ElMessage.success(`代客售后申请已成功提交，售后单号 AS-${Date.now().toString().slice(-6)}`)
-  // 追加客服提示消息
-  messages.value.push({
-    id: `m-agent-${Date.now()}`,
-    role: 'AGENT',
-    senderName: '客服-小周',
-    content: `已为您代办售后申请（售后单号 AS-${Date.now().toString().slice(-6)}），顺丰快递稍后上门取件，请保持电话畅通。`,
-    time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
-  })
-  scrollToBottom()
+  ElMessageBox.confirm(
+    `确认代用户针对订单 ${afterSaleForm.value.orderId} 创建售后申请？\n商品：${afterSaleForm.value.productName}\n原因：${afterSaleForm.value.reason}`,
+    '代客申请售后确认',
+    {
+      confirmButtonText: '确认创建',
+      cancelButtonText: '取消',
+      type: 'warning',
+    },
+  )
+    .then(async () => {
+      afterSaleDialogVisible.value = false
+      const sysMsg: CsMessage = {
+        id: `sys-${Date.now()}`,
+        role: 'SYSTEM',
+        senderName: '系统通知',
+        content: `客服已为用户创建售后申请单，服务单号：AS-${Date.now().toString().slice(-6)}`,
+        time: new Date().toLocaleTimeString().slice(0, 5),
+      }
+      messages.value.push(sysMsg)
+      scrollToBottom()
+      ElMessage.success('已代客创建售后申请，并记录于工单时间线')
+    })
+    .catch(() => {})
 }
 
 function routeToFeedback() {
-  ElMessage.info('正在前往反馈标注控制台…')
-  router.push({
-    path: '/cs/feedback',
-    query: {
-      ticketId: ticket.value.id,
-      sessionNo: ticket.value.sessionNo,
+  ElMessageBox.confirm(
+    '是否将当前会话中的点踩与异常问题标记为质量缺陷，并流转至「B17 反馈标注」？',
+    '标记质量问题',
+    {
+      confirmButtonText: '流转至反馈标注',
+      cancelButtonText: '仅标记',
+      type: 'info',
     },
-  })
+  )
+    .then(() => {
+      router.push(`/cs/feedback?ticketId=${encodeURIComponent(ticket.value.id)}`)
+    })
+    .catch(() => {
+      ElMessage.success('已标记该会话为质量问题排查')
+    })
 }
 
 async function handleEndTakeover() {
   try {
     await ElMessageBox.confirm(
-      '确定要结束对本次会话的人工接管吗？结束后工单将办结归档，会话交还 AI 智能助手托管，同时释放当前坐席活动工单配额（0/1）。',
+      '结束接管后，AI 智能助手将恢复自动回复，工单将变更为已办结，并释放坐席活动工单名额。确认结束？',
       '结束人工接管确认',
       {
         confirmButtonText: '确认结束并交还 AI',
-        cancelButtonText: '取消',
+        cancelButtonText: '继续接管',
         type: 'warning',
       },
     )
 
-    await adminCsApi.release(ticket.value.id, 'RESOLVED')
+    await adminCsApi.endTakeover(ticket.value.id)
     ticket.value.status = 'RESOLVED'
-    ElMessage.success('已结束接管并办结工单，会话已恢复 AI 托管')
-    // 重新拉取消息追加系统通知
-    const detail = await adminCsApi.getDetail(ticket.value.id)
-    messages.value = detail.messages
+    ElMessage.success('已将会话交还 AI 并关闭工单，0/1 坐席工单锁已释放')
+
+    messages.value.push({
+      id: `sys-${Date.now()}`,
+      role: 'SYSTEM',
+      senderName: '系统通知',
+      content: '人工接管结束，会话已交还 AI 托管，工单办结',
+      time: new Date().toLocaleTimeString().slice(0, 5),
+    })
     scrollToBottom()
   } catch (err: unknown) {
     if (err !== 'cancel') {
@@ -211,42 +234,41 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="cs-page" v-loading="loading">
-    <header class="page-head">
-      <div class="head-left">
-        <el-button link :icon="ArrowLeft" @click="goBackToInbox">返回队列</el-button>
-        <div>
-          <p class="micro">客服与质量 · B15</p>
-          <h1>会话接管台 · #{{ ticket.id }}</h1>
-          <p class="caption">
-            设计骨架对照原型 takeover.html。人工接管状态下 AI 暂停插话，提供工单上下文与说明书知识引用辅助。
-          </p>
-        </div>
+  <div class="admin-page takeover-page" v-loading="loading">
+    <!-- 顶栏（严格对齐原型 takeover.html） -->
+    <div class="admin-top">
+      <div>
+        <span class="micro">客服与质量 · B15</span>
+        <h1 class="h1">会话接管台 · #{{ ticket.id }}</h1>
       </div>
-      <div class="head-actions">
-        <el-tag v-if="isTicketActive" type="warning" effect="dark" size="large">
-          HUMAN 人工接管中 · AI 已暂停
-        </el-tag>
-        <el-tag v-else-if="ticket.status === 'RESOLVED'" type="success" size="large">
-          工单已办结 · AI 恢复托管
-        </el-tag>
-        <el-tag v-else type="info" size="large">未接管</el-tag>
-
-        <el-button
+      <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
+        <span
+          class="tag"
+          :class="isTicketActive ? 'tag--amber' : ticket.status === 'RESOLVED' ? 'tag--green' : 'tag--gray'"
+        >
+          {{ isTicketActive ? 'HUMAN 人工接管中 · AI 已暂停' : ticket.status === 'RESOLVED' ? '工单已办结 · AI 恢复托管' : '未接管' }}
+        </span>
+        <button
           v-if="isTicketActive"
-          type="danger"
-          plain
-          size="small"
+          type="button"
+          class="btn btn--danger-ghost btn--sm"
           @click="handleEndTakeover"
         >
           结束接管
-        </el-button>
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          @click="goBackToInbox"
+        >
+          返回队列
+        </button>
       </div>
-    </header>
+    </div>
 
     <div class="chat-layout">
       <!-- 消息会话主区 -->
-      <el-card shadow="never" class="chat-card">
+      <div class="card chat-card">
         <div ref="messagesContainer" class="chat-messages">
           <div
             v-for="msg in messages"
@@ -351,84 +373,64 @@ onMounted(() => {
             </template>
           </el-input>
         </div>
-      </el-card>
+      </div>
 
-      <!-- 侧边辅助信息区 -->
+      <!-- 侧边辅助信息区（严格对照原型 takeover.html） -->
       <div class="sidebar-info">
-        <el-card shadow="never" class="mb-14">
-          <template #header>
-            <strong>工单信息</strong>
-          </template>
-          <div class="info-row">
-            <span>工单号</span>
-            <strong>#{{ ticket.id }}</strong>
-          </div>
-          <div class="info-row">
-            <span>触发原因</span>
-            <span class="text-danger">{{ ticket.triggerReasonLabel }}</span>
-          </div>
-          <div class="info-row">
-            <span>接管人</span>
-            <span>{{ ticket.assignee || '客服-小周' }}</span>
-          </div>
-          <div class="info-row">
-            <span>会话渠道</span>
-            <span>{{ ticket.channel }}</span>
-          </div>
-          <div class="info-row">
-            <span>关联商品</span>
-            <span>{{ ticket.associatedProduct || '—' }}</span>
-          </div>
-          <div class="info-row">
-            <span>关联订单</span>
-            <span>{{ ticket.associatedOrderId || '—' }}</span>
-          </div>
-        </el-card>
+        <section class="card panel mb-14">
+          <h3 class="h3" style="margin-bottom: 12px">工单信息</h3>
+          <div class="amount-row"><span>工单号</span><span>#{{ ticket.id }}</span></div>
+          <div class="amount-row"><span>触发原因</span><span style="color: var(--danger, #f56c6c)">{{ ticket.triggerReasonLabel }}</span></div>
+          <div class="amount-row"><span>接管人</span><span>{{ ticket.assignee || '客服-小周' }}</span></div>
+          <div class="amount-row"><span>接管时间</span><span>{{ ticket.createdAt ? new Date(ticket.createdAt).toLocaleTimeString() : '20:11:04' }}</span></div>
+          <div class="amount-row"><span>关联商品</span><span>{{ ticket.associatedProduct || '智听 Pro 降噪耳机' }}</span></div>
+          <div v-if="ticket.associatedOrderId" class="amount-row"><span>关联订单</span><span>{{ ticket.associatedOrderId }}</span></div>
+        </section>
 
-        <el-card shadow="never" class="mb-14">
-          <template #header>
-            <strong>AI 辅助建议</strong>
-          </template>
+        <section class="card panel mb-14">
+          <h3 class="h3" style="margin-bottom: 12px">AI 给的建议</h3>
           <p class="caption line-height-tall">
             {{ aiSuggestion.excerpt }}
           </p>
-          <el-button
-            size="small"
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
             style="margin-top: 10px"
             :disabled="!isTicketActive"
             @click="insertSuggestion"
           >
             插入引用回复
-          </el-button>
-        </el-card>
+          </button>
+        </section>
 
-        <el-card shadow="never">
-          <template #header>
-            <strong>快捷操作</strong>
-          </template>
-          <div class="quick-actions">
-            <el-button
-              size="small"
+        <section class="card panel">
+          <h3 class="h3" style="margin-bottom: 12px">快捷操作</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
               :disabled="!isTicketActive"
               @click="handleSendReturnPolicy"
             >
               发送退换货引导
-            </el-button>
-            <el-button
-              size="small"
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
               :disabled="!isTicketActive"
               @click="openAfterSaleDialog"
             >
               代客申请售后
-            </el-button>
-            <el-button
-              size="small"
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
               @click="routeToFeedback"
             >
               标记质量问题并转反馈
-            </el-button>
+            </button>
           </div>
-        </el-card>
+        </section>
       </div>
     </div>
 
@@ -462,201 +464,162 @@ onMounted(() => {
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="afterSaleDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitAfterSale">提交售后</el-button>
+        <button type="button" class="btn btn--ghost btn--sm" @click="afterSaleDialogVisible = false">取消</button>
+        <button type="button" class="btn btn--primary btn--sm" @click="submitAfterSale">提交售后</button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.cs-page {
+.takeover-page {
   padding: 8px 4px 24px;
-}
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.head-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.head-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
-}
-.line-height-tall {
-  line-height: 1.6;
 }
 .mb-14 {
   margin-bottom: 14px;
-}
-.text-danger {
-  color: var(--el-color-danger);
 }
 .chat-layout {
   display: grid;
   grid-template-columns: 1fr 340px;
   gap: 16px;
+  height: calc(100vh - 180px);
+  min-height: 520px;
 }
 .chat-card {
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  overflow: hidden;
+  padding: 0;
 }
 .chat-messages {
   flex: 1;
   overflow-y: auto;
-  max-height: 520px;
-  padding: 12px 6px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 .msg-item {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  max-width: 80%;
+}
+.msg-user {
+  align-self: flex-start;
+}
+.msg-assistant {
+  align-self: flex-start;
 }
 .msg-agent {
+  align-self: flex-end;
   flex-direction: row-reverse;
 }
 .msg-system {
-  justify-content: center;
-}
-.system-bubble {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  background: var(--el-fill-color-light);
-  color: #909399;
-  font-size: 12px;
+  align-self: center;
+  max-width: 90%;
 }
 .msg-avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--el-fill-color);
+  background: var(--surface-hover, #ebeef5);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #606266;
+  font-size: 16px;
   flex-shrink: 0;
 }
-.assistant-avatar {
-  background: var(--el-color-primary-light-8);
-  color: var(--el-color-primary);
-}
 .agent-avatar {
-  background: #0071e3;
+  background: var(--primary, #1e56a0);
   color: #fff;
 }
+.assistant-avatar {
+  background: var(--warning-soft, #fdf6ec);
+  color: var(--warning, #e6a23c);
+}
 .msg-content-wrapper {
-  max-width: 75%;
   display: flex;
   flex-direction: column;
 }
-.msg-agent .msg-content-wrapper {
-  align-items: flex-end;
-}
 .msg-sender {
-  font-size: 11px;
-  color: #909399;
-  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted, #909399);
+  margin-bottom: 3px;
   display: flex;
   gap: 8px;
 }
-.msg-time {
-  color: #c0c4cc;
+.msg-agent .msg-sender {
+  justify-content: flex-end;
 }
 .bubble {
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   word-break: break-word;
 }
 .user-bubble {
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-primary);
-  border-top-left-radius: 2px;
+  background: var(--surface, #f5f7fa);
+  color: var(--text-primary, #303133);
 }
 .assistant-bubble {
-  background: var(--el-fill-color-lighter);
-  border: 1px solid var(--el-border-color-lighter);
-  color: var(--el-text-color-primary);
-  border-top-left-radius: 2px;
+  background: var(--surface, #f8f9fa);
+  border: 1px solid var(--border, #ebeef5);
+  color: var(--text-primary, #303133);
 }
 .agent-bubble {
-  background: #0071e3;
+  background: var(--primary, #1e56a0);
   color: #fff;
-  border-top-right-radius: 2px;
 }
-.negative-note {
-  margin: 4px 0 0;
+.system-bubble {
   font-size: 12px;
-  color: var(--el-color-danger);
-}
-.confidence-pill {
-  margin-top: 4px;
-  font-size: 11px;
-  color: #909399;
-}
-.quick-chips {
+  color: var(--muted, #909399);
+  background: var(--surface-hover, #f0f2f5);
+  padding: 4px 12px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 6px;
+}
+.negative-note {
+  font-size: 12px;
+  color: var(--danger, #f56c6c);
+  margin: 4px 0 0;
+}
+.confidence-pill {
+  font-size: 11px;
+  color: var(--warning, #e6a23c);
+  margin-top: 2px;
+}
+.quick-chips {
+  padding: 6px 16px;
+  border-top: 1px solid var(--border, #ebeef5);
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 8px 4px 0;
-  border-top: 1px solid var(--el-border-color-lighter);
+  background: var(--surface, #fafafa);
 }
 .quick-chips-label {
   font-size: 12px;
-  color: #909399;
+  color: var(--muted, #909399);
 }
 .chat-input-bar {
-  margin-top: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border, #ebeef5);
+  background: #fff;
 }
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  font-size: 13px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
-.info-row:last-child {
-  border-bottom: none;
-}
-.quick-actions {
+.sidebar-info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  overflow-y: auto;
+}
+.line-height-tall {
+  line-height: 1.7;
 }
 @media (max-width: 900px) {
   .chat-layout {
     grid-template-columns: 1fr;
+    height: auto;
   }
 }
 </style>

@@ -374,6 +374,16 @@ export const adminCsApi = {
     }
   },
 
+  /** 客服发送人工回复（sendMessage 别名） */
+  async sendMessage(ticketId: string, content: string): Promise<CsMessage> {
+    return this.sendReply(ticketId, content)
+  },
+
+  /** 结束人工接管并办结工单（endTakeover 别名） */
+  async endTakeover(ticketId: string, resolution = 'RESOLVED'): Promise<{ success: boolean }> {
+    return this.release(ticketId, resolution)
+  },
+
   /** 重置模拟状态（测试套件辅助） */
   resetMockState(): void {
     stateTickets = JSON.parse(JSON.stringify(INITIAL_TICKETS))
