@@ -229,3 +229,25 @@ export function clearGuideSessions(userId?: string | null) {
   store[key] = (store[key] || []).filter((item) => item.kind !== 'GUIDE')
   writeStore(store)
 }
+
+export function clearAllAssistantSessions(userId?: string | null) {
+  const key = ownerKey(userId)
+  const store = readStore()
+  delete store[key]
+  writeStore(store)
+}
+
+export function exportSessionsJson(userId?: string | null): string {
+  const sessions = listAssistantSessions(userId)
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      userId: ownerKey(userId),
+      totalCount: sessions.length,
+      sessions,
+    },
+    null,
+    2,
+  )
+}
+

@@ -8,6 +8,8 @@ import {
 } from '@/api/domains/assistant/assistant.api'
 import type { RagSessionDto } from '@/api/domains/assistant/assistant.types'
 import {
+  clearAllAssistantSessions,
+  exportSessionsJson,
   listAssistantSessions,
   removeAssistantSession,
   seedDemoSessionsIfEmpty,
@@ -29,6 +31,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const loading = ref(false)
 const sessions = ref<AssistantSessionRecord[]>([])
+const searchKeyword = ref('')
 
 const tab = computed(() => {
   const raw = String(route.query.kind || 'ALL').toUpperCase()
@@ -42,7 +45,19 @@ function matches(item: AssistantSessionRecord, key: 'ALL' | 'GUIDE' | 'CHAT') {
   return item.kind === 'CHAT'
 }
 
-const visible = computed(() => sessions.value.filter((item) => matches(item, tab.value)))
+const filteredByTab = computed(() => sessions.value.filter((item) => matches(item, tab.value)))
+
+const visible = computed(() => {
+  const kw = searchKeyword.value.trim().toLowerCase()
+  if (!kw) return filteredByTab.value
+  return filteredByTab.value.filter((item) => {
+    const inTitle = item.title.toLowerCase().includes(kw)
+    const inPreview = item.preview.toLowerCase().includes(kw)
+    const inTags = item.preferenceTags?.some((t) => t.toLowerCase().includes(kw))
+    return inTitle || inPreview || inTags
+  })
+})
+
 const counts = computed(() => ({
   ALL: sessions.value.length,
   GUIDE: sessions.value.filter((item) => item.kind === 'GUIDE').length,
@@ -116,6 +131,23 @@ async function removeSession(event: Event, item: AssistantSessionRecord) {
   sessions.value = sessions.value.filter((s) => s.id !== item.id)
 }
 
+function handleExportSessions() {
+  const content = exportSessionsJson(auth.user?.id)
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `smart-mall-ai-sessions-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function handleClearAll() {
+  if (!window.confirm('确认清空全部 AI 会话历史？清空后将无法恢复。')) return
+  clearAllAssistantSessions(auth.user?.id)
+  sessions.value = []
+}
+
 onMounted(() => {
   void load()
 })
@@ -130,22 +162,62 @@ onMounted(() => {
         <p>继续导购任务，或回看商品比较与引用来源。</p>
       </div>
       <div class="account-page-head__actions">
+        <button
+          v-if="sessions.length"
+          type="button"
+          class="btn btn--ghost btn--sm"
+          title="导出 JSON 格式会话备份"
+          @click="handleExportSessions"
+        >
+          导出记录
+        </button>
+        <button
+          v-if="sessions.length"
+          type="button"
+          class="btn btn--ghost btn--sm text-danger"
+          title="清空全部历史会话"
+          @click="handleClearAll"
+        >
+          清空全部
+        </button>
         <RouterLink class="btn btn--primary btn--sm" to="/assistant">发起新会话</RouterLink>
       </div>
     </div>
 
-    <div class="account-filter-tabs" role="tablist" aria-label="会话类型">
-      <button
-        v-for="item in TABS"
-        :key="item.key"
-        type="button"
-        role="tab"
-        :aria-selected="tab === item.key"
-        :class="{ active: tab === item.key }"
-        @click="setTab(item.key)"
-      >
-        {{ item.label }}<span class="count">{{ counts[item.key] }}</span>
-      </button>
+    <!-- 检索与分类工具栏 -->
+    <div class="sessions-toolbar">
+      <div class="account-filter-tabs" role="tablist" aria-label="会话类型">
+        <button
+          v-for="item in TABS"
+          :key="item.key"
+          type="button"
+          role="tab"
+          :aria-selected="tab === item.key"
+          :class="{ active: tab === item.key }"
+          @click="setTab(item.key)"
+        >
+          {{ item.label }}<span class="count">{{ counts[item.key] }}</span>
+        </button>
+      </div>
+
+      <div class="sessions-search-box">
+        <input
+          v-model="searchKeyword"
+          type="search"
+          class="sessions-search-input"
+          placeholder="搜索会话标题、摘要或偏好…"
+          aria-label="搜索会话"
+        />
+        <button
+          v-if="searchKeyword"
+          type="button"
+          class="sessions-search-clear"
+          title="清除搜索"
+          @click="searchKeyword = ''"
+        >
+          ×
+        </button>
+      </div>
     </div>
 
     <div v-if="loading && !sessions.length" class="session-loading">
@@ -200,6 +272,17 @@ onMounted(() => {
         <span class="session-row__arrow" aria-hidden="true">›</span>
       </RouterLink>
     </div>
+
+    <!-- 搜索无结果空状态 -->
+    <div v-else-if="searchKeyword" class="session-empty">
+      <h2>未找到相关会话</h2>
+      <p class="caption">未找到与「{{ searchKeyword }}」匹配的会话记录，建议尝试更换关键词。</p>
+      <div style="margin-top: 14px">
+        <button type="button" class="btn btn--ghost btn--sm" @click="searchKeyword = ''">清除搜索</button>
+      </div>
+    </div>
+
+    <!-- 全空状态 -->
     <div v-else class="session-empty">
       <h2>还没有会话记录</h2>
       <p>问商品、查订单，或让导购按预算帮你挑。</p>
@@ -212,6 +295,47 @@ onMounted(() => {
 .session-loading {
   padding: 32px 0;
   text-align: center;
+}
+.sessions-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sessions-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sessions-search-input {
+  width: 240px;
+  height: 36px;
+  padding: 0 28px 0 12px;
+  border: 1px solid #d2d2d7;
+  border-radius: 18px;
+  font-size: 13px;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sessions-search-input:focus {
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+}
+.sessions-search-clear {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  color: #86868b;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.text-danger {
+  color: #e53935;
 }
 .session-row__meta {
   display: flex;

@@ -1,6 +1,8 @@
 /**
- * 模型档案与 Prompt 版本管理领域辅助（对照 mall-ui-prototype/admin/models.html B22）。
+ * 模型档案与 Prompt 版本管理领域辅助（对照 mall-ui-prototype/admin/models.html B20/B22）。
  */
+
+import type { ModelBudgetSnapshot } from '@/api/admin-model-budget'
 
 export interface PromptDisplayVersion {
   id: string
@@ -11,6 +13,24 @@ export interface PromptDisplayVersion {
   goldenPassed: number
   goldenTotal: number
   content: string
+}
+
+export interface ModelProfileDisplay {
+  id: string
+  profileCode: string
+  provider: 'DASHSCOPE' | 'OPENAI' | 'OLLAMA' | 'ZHIPU' | string
+  capability: 'CHAT' | 'EMBEDDING' | 'RERANK' | string
+  modelName: string
+  status: 'ACTIVE' | 'STANDBY' | 'INACTIVE'
+  baseUrlConfigKey: string
+  maskedApiKey: string
+  contextWindow: number
+  embeddingDims: number | null
+  temperature: number
+  topP: number
+  streamEnabled: boolean
+  isPrimary?: boolean
+  description?: string
 }
 
 export const GOLDEN_SET_PASS_THRESHOLD = 0.95 // 95% 通过率方可激活
@@ -52,11 +72,81 @@ export const DEFAULT_PROMPT_VERSIONS: PromptDisplayVersion[] = [
   },
 ]
 
+export const PROTOTYPE_DEMO_MODELS: ModelProfileDisplay[] = [
+  {
+    id: 'mp-chat-01',
+    profileCode: 'qwen-turbo-chat',
+    provider: 'DASHSCOPE',
+    capability: 'CHAT',
+    modelName: 'qwen-turbo',
+    status: 'ACTIVE',
+    baseUrlConfigKey: 'ai.dashscope.base-url',
+    maskedApiKey: 'sk-••••••••98af',
+    contextWindow: 8192,
+    embeddingDims: null,
+    temperature: 0.7,
+    topP: 0.85,
+    streamEnabled: true,
+    isPrimary: true,
+    description: '主对话模型档案（读取 ai_model_profile，OpenAI 兼容）',
+  },
+  {
+    id: 'mp-chat-02',
+    profileCode: 'qwen-plus-standby',
+    provider: 'DASHSCOPE',
+    capability: 'CHAT',
+    modelName: 'qwen-plus',
+    status: 'STANDBY',
+    baseUrlConfigKey: 'ai.dashscope.base-url',
+    maskedApiKey: 'sk-••••••••712c',
+    contextWindow: 32768,
+    embeddingDims: null,
+    temperature: 0.5,
+    topP: 0.9,
+    streamEnabled: true,
+    isPrimary: false,
+    description: '备用档案：主通道故障时人工切换，切换记入审计',
+  },
+  {
+    id: 'mp-emb-01',
+    profileCode: 'text-embedding-v3',
+    provider: 'DASHSCOPE',
+    capability: 'EMBEDDING',
+    modelName: 'text-embedding-v3',
+    status: 'ACTIVE',
+    baseUrlConfigKey: 'ai.dashscope.base-url',
+    maskedApiKey: 'sk-••••••••98af',
+    contextWindow: 4096,
+    embeddingDims: 1536,
+    temperature: 0,
+    topP: 1,
+    streamEnabled: false,
+    isPrimary: true,
+    description: '向量嵌入模型：建索引前锁定（1536维），变更需新建索引版本',
+  },
+]
+
+export const PROTOTYPE_DEMO_BUDGET: ModelBudgetSnapshot = {
+  chatLimit: 500000,
+  chatUsed: 128450,
+  embeddingLimit: 1000000,
+  embeddingUsed: 421000,
+  resetsAt: '2026-10-31 23:59:59',
+}
+
 export function formatPromptStatusTag(status: string): { label: string; tagClass: string } {
   const s = (status || '').toUpperCase()
   if (s === 'ACTIVE') return { label: '已激活', tagClass: 'tag--green' }
   if (s === 'DRAFT') return { label: '草稿', tagClass: 'tag--amber' }
   if (s === 'ARCHIVED') return { label: '已归档', tagClass: 'tag--gray' }
+  return { label: status, tagClass: 'tag--blue' }
+}
+
+export function formatModelStatusTag(status: string): { label: string; tagClass: string } {
+  const s = (status || '').toUpperCase()
+  if (s === 'ACTIVE') return { label: 'ACTIVE', tagClass: 'tag--green' }
+  if (s === 'STANDBY') return { label: '未启用', tagClass: 'tag--gray' }
+  if (s === 'INACTIVE') return { label: '已停用', tagClass: 'tag--red' }
   return { label: status, tagClass: 'tag--blue' }
 }
 
@@ -82,4 +172,14 @@ export function evaluateGoldenSetPass(passed: number, total: number): {
     rate,
     text: `未通过（${passed}/${total}，${percent}）`,
   }
+}
+
+export function calculateBudgetPercent(used: number, limit: number): number {
+  if (limit <= 0) return 0
+  const ratio = (used / limit) * 100
+  return Math.min(100, Math.round(ratio * 10) / 10)
+}
+
+export function formatTokens(num: number): string {
+  return num.toLocaleString('zh-CN')
 }
