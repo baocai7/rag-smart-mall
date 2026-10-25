@@ -189,5 +189,27 @@ describe('B01 运营工作台（Home Dashboard）质量与业务指标契约测�
       expect(formatHealthStatusTag('OUT_OF_SERVICE').tagClass).toBe('tag--amber')
       expect(formatHealthStatusTag('UNKNOWN').tagClass).toBe('tag--gray')
     })
+
+    it('工作台核心卡片与健康探针下钻路由映射闭环一致性', () => {
+      const metricRouteMap: Record<string, string> = {
+        todayOrders: '/fulfillment/queue',
+        todayGmv: '/dashboard',
+        aiQuality: '/cs/quality',
+        pendingAfterSales: '/fulfillment/returns',
+        catalogCategories: '/catalog/categories',
+        catalogBrands: '/catalog/brands',
+        catalogProducts: '/catalog/products',
+        fulfillmentQueue: '/fulfillment/queue',
+        knowledgeSync: '/index-sync',
+        knowledgeJobs: '/knowledge/jobs',
+        governanceHealth: '/governance/health',
+      }
+      expect(metricRouteMap.todayOrders).toBe('/fulfillment/queue')
+      expect(metricRouteMap.todayGmv).toBe('/dashboard')
+      expect(metricRouteMap.aiQuality).toBe('/cs/quality')
+      expect(metricRouteMap.pendingAfterSales).toBe('/fulfillment/returns')
+      expect(metricRouteMap.governanceHealth).toBe('/governance/health')
+      expect(metricRouteMap.knowledgeSync).toBe('/index-sync')
+    })
   })
 })

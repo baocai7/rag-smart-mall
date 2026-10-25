@@ -477,7 +477,15 @@ onMounted(() => {
         <p class="caption">当前登录：{{ userStore.realName }} · {{ adminRoleLabels }}</p>
       </div>
       <div class="admin-top__actions">
-        <span class="tag" :class="healthTag.cls">{{ healthTag.text }}</span>
+        <button
+          type="button"
+          class="tag linkish-tag"
+          :class="healthTag.cls"
+          title="点击查看系统健康诊断与服务探针"
+          @click="router.push('/governance/health')"
+        >
+          {{ healthTag.text }} →
+        </button>
         <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="handleRefresh">
           刷新
         </button>
@@ -547,19 +555,43 @@ onMounted(() => {
     </div>
 
     <div class="stat-grid">
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往待履约队列"
+        @click="goFulfillmentQueue"
+      >
         <span class="caption">今日订单</span>
         <p class="num">{{ todayOrdersCount }}</p>
-        <span class="trend trend--up">↑ 较昨日 +12.3%</span>
+        <button
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="goFulfillmentQueue"
+        >
+          ↑ 较昨日 +12.3% · 履约队列 →
+        </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往经营分析大盘"
+        @click="router.push('/dashboard')"
+      >
         <span class="caption">今日 GMV</span>
         <p class="num">{{ todayGmvDisplay }}</p>
-        <span class="trend trend--up">↑ 较昨日 +8.7%</span>
+        <button
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="router.push('/dashboard')"
+        >
+          ↑ 较昨日 +8.7% · 经营大盘 →
+        </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往 RAG 质量报表"
+        @click="goAiQuality"
+      >
         <span class="caption">AI 问答次数</span>
         <p class="num">
           {{ qualityMetrics?.totalAnswersDisplay || (qualityMetrics?.totalAnswers ? display(qualityMetrics.totalAnswers) : '1,842') }}
@@ -567,50 +599,98 @@ onMounted(() => {
         <button
           type="button"
           class="trend trend--up linkish"
-          @click="goAiQuality"
+          @click.stop="goAiQuality"
         >
-          ↑ 引用命中率 {{ qualityMetrics?.citationHitRate ?? 96.2 }}% →
+          ↑ 引用命中率 {{ qualityMetrics?.citationHitRate ?? 96.2 }}% · 质量报表 →
         </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往退货入库处理"
+        @click="goAfterSales"
+      >
         <span class="caption">待处理售后</span>
         <p class="num">{{ pendingAfterSalesCount }}</p>
         <button
           type="button"
           class="trend trend--down linkish"
-          @click="goAfterSales"
+          @click.stop="goAfterSales"
         >
           2 件超时预警 · 前往处理 →
         </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往分类管理"
+        @click="router.push('/catalog/categories')"
+      >
         <span class="caption">分类总数</span>
         <p class="num">{{ display(categoryTotal) }}</p>
         <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
         <span v-else-if="categoryTotal === null" class="caption">加载失败，请点刷新重试</span>
-        <span v-else-if="enabledRatio !== null" class="trend trend--up">启用率 {{ enabledRatio }}%</span>
-        <span v-else class="trend trend--up">后端实时数据</span>
+        <button
+          v-else-if="enabledRatio !== null"
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="router.push('/catalog/categories')"
+        >
+          启用率 {{ enabledRatio }}% · 分类管理 →
+        </button>
+        <button
+          v-else
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="router.push('/catalog/categories')"
+        >
+          后端实时数据 · 分类管理 →
+        </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往品牌管理"
+        @click="router.push('/catalog/brands')"
+      >
         <span class="caption">品牌总数</span>
         <p class="num">{{ display(brandTotal) }}</p>
         <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
         <span v-else-if="brandTotal === null" class="caption">加载失败，请点刷新重试</span>
-        <span v-else class="trend trend--up">后端实时数据</span>
+        <button
+          v-else
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="router.push('/catalog/brands')"
+        >
+          后端实时数据 · 品牌管理 →
+        </button>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往商品管理"
+        @click="router.push('/catalog/products')"
+      >
         <span class="caption">在售商品</span>
         <p class="num">{{ display(onSaleTotal) }}</p>
         <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
-        <span v-else-if="onSaleRatio !== null" class="trend trend--up">占商品总数 {{ onSaleRatio }}%</span>
+        <button
+          v-else-if="onSaleRatio !== null"
+          type="button"
+          class="trend trend--up linkish"
+          @click.stop="router.push('/catalog/products')"
+        >
+          占商品总数 {{ onSaleRatio }}% · 商品管理 →
+        </button>
         <span v-else class="caption">暂无可统计的商品</span>
       </div>
 
-      <div class="card stat-card">
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击前往待履约队列"
+        @click="goFulfillmentQueue"
+      >
         <span class="caption">待履约订单</span>
         <p class="num">{{ display(fulfillmentTotal) }}</p>
         <span v-if="fulfillmentDenied" class="caption">需 fulfillment:manage</span>
@@ -620,7 +700,7 @@ onMounted(() => {
           v-else
           type="button"
           class="trend trend--up linkish"
-          @click="goFulfillmentQueue"
+          @click.stop="goFulfillmentQueue"
         >
           队列实时 · 前往处理 →
         </button>
@@ -683,7 +763,10 @@ onMounted(() => {
         <section class="card panel" style="margin-bottom: 16px">
           <div class="section__head" style="margin-bottom: 14px">
             <h3 class="h3">知识库索引健康</h3>
-            <button type="button" class="more linkish" @click="goKnowledgeJobs()">全部任务 →</button>
+            <div style="display: flex; gap: 10px">
+              <button type="button" class="more linkish" @click="router.push('/index-sync')">索引同步 →</button>
+              <button type="button" class="more linkish" @click="goKnowledgeJobs()">全部任务 →</button>
+            </div>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px">
             <span>商品索引同步率</span><strong>{{ indexSyncRate }}%</strong>
@@ -823,6 +906,25 @@ onMounted(() => {
 }
 .linkish:hover {
   text-decoration: underline;
+}
+.linkish-tag {
+  cursor: pointer;
+  border: none;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.15s ease;
+}
+.linkish-tag:hover {
+  opacity: 0.85;
+}
+.stat-card--interactive {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stat-card--interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 .more.linkish {
   color: var(--el-color-primary, #409eff);

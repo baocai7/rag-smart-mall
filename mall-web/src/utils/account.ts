@@ -48,4 +48,43 @@ export function greetingByHour(date = new Date()) {
   return '晚上好'
 }
 
+export type ProfileCompletenessOptions = {
+  hasAddress?: boolean
+  hasAvatar?: boolean
+  hasEmail?: boolean
+}
+
+/**
+ * 个人资料完整度计算（对齐 mall-ui-prototype/account.html 基线 85%）
+ * 1. 账号存在 (25%)
+ * 2. 昵称/显示名已设置 (25%)
+ * 3. 手机号已绑定或账号即手机号 (20%)
+ * 4. 收货地址已配置 (15%)
+ * 5. 补充资料（头像或邮箱）(15%)
+ */
+export function calculateProfileCompleteness(
+  user?: Partial<{ account?: string; username?: string; displayName?: string; nickname?: string; mobileMasked?: string }> | null,
+  options: ProfileCompletenessOptions = {},
+): number {
+  if (!user) return 0
+  let score = 0
+  if (user.account || user.username) {
+    score += 25
+  }
+  const name = user.displayName || user.nickname
+  if (name && name.trim().length > 0 && name !== '同学') {
+    score += 25
+  }
+  if (user.mobileMasked || (user.account && PHONE_PATTERN.test(user.account))) {
+    score += 20
+  }
+  if (options.hasAddress) {
+    score += 15
+  }
+  if (options.hasAvatar || options.hasEmail) {
+    score += 15
+  }
+  return Math.min(100, Math.max(0, score))
+}
+
 export { USERNAME_PATTERN, PHONE_PATTERN }

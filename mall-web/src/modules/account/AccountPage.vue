@@ -7,7 +7,7 @@ import { listOrders } from '@/api/domains/order/order.api'
 import { runtimeConfig } from '@/app/runtime-config'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useAuthStore } from '@/stores/auth'
-import { greetingByHour } from '@/utils/account'
+import { calculateProfileCompleteness, greetingByHour } from '@/utils/account'
 import { listAssistantSessions, seedDemoSessionsIfEmpty } from '@/utils/assistant-sessions'
 import { formatYuan } from '@/utils/money'
 import { orderStateHint, orderStateLabel } from '@/utils/order'
@@ -34,6 +34,11 @@ const {
 
 const displayName = computed(() => auth.user?.displayName || '同学')
 const avatarText = computed(() => displayName.value.slice(0, 1))
+const profileCompleteness = computed(() =>
+  calculateProfileCompleteness(auth.user, {
+    hasAddress: Boolean(addresses.value && addresses.value.length > 0),
+  }),
+)
 const pendingPay = computed(() => (orders.value || []).filter((item) => item.status === 'PENDING_PAYMENT').length)
 const pendingShip = computed(() => (orders.value || []).filter((item) => item.status === 'PAID' || item.status === 'PICKING').length)
 const pendingReceive = computed(() => (orders.value || []).filter((item) => item.status === 'SHIPPED').length)
@@ -78,7 +83,7 @@ onUnmounted(() => {
         <div class="account-user__meta">
           <span>普通会员</span>
           <i></i>
-          <span>账号 {{ auth.user?.account }}</span>
+          <span>资料完整度 {{ profileCompleteness }}%</span>
         </div>
       </div>
       <RouterLink class="account-user__edit" to="/account/privacy?section=profile">编辑资料</RouterLink>
