@@ -5,6 +5,7 @@ import {
   queueStatusLabel,
   type FulfillmentQueueItem,
 } from '@/api/admin-fulfillment'
+import { PROTOTYPE_DEMO_QUEUE } from '@/views/fulfillment/shipping-data'
 
 describe('B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转', () => {
   const mainRoute = routes.find((r) => r.path === '/')
@@ -16,6 +17,30 @@ describe('B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流�
     expect(route?.meta?.title).toBe('待履约队列')
     expect(route?.meta?.prototypePage).toBe('fulfillment.html')
     expect(route?.meta?.prototypeGroup).toBe('订单履约')
+  })
+
+  it('PROTOTYPE_DEMO_QUEUE 完整还原 fulfillment.html 待履约订单基准', () => {
+    expect(PROTOTYPE_DEMO_QUEUE).toHaveLength(3)
+    const [band, kb, stand] = PROTOTYPE_DEMO_QUEUE
+
+    expect(band.orderNo).toBe('ZG2026090100002')
+    expect(band.lines[0].title).toBe('昼夜心率手环 S3')
+    expect(band.recipient.receiver).toBe('李同学')
+    expect(band.totalAmount).toBe('599.00')
+    expect(band.status).toBe('PAID')
+    expect(band.warehouse.name).toBe('武汉仓')
+
+    expect(kb.orderNo).toBe('ZG2026090100003')
+    expect(kb.lines[0].title).toBe('云文档机械键盘')
+    expect(kb.recipient.receiver).toBe('王女士')
+    expect(kb.totalAmount).toBe('918.00')
+    expect(kb.status).toBe('PAID')
+
+    expect(stand.orderNo).toBe('ZG2026090100005')
+    expect(stand.lines[0].title).toBe('显示器支架臂')
+    expect(stand.recipient.receiver).toBe('陈先生')
+    expect(stand.totalAmount).toBe('249.00')
+    expect(stand.status).toBe('PICKING')
   })
 
   it('履约队列状态标签映射准确反映待拣货与拣货中', () => {

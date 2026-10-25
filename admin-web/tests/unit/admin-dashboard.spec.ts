@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { adminQualityApi } from '@/api/admin-quality'
 import { adminFeedbackApi } from '@/api/admin-feedback'
+import {
+  adminDashboardApi,
+  formatMetricCodeLabel,
+  formatHealthStatusTag,
+  DEMO_DASHBOARD_COUNTS,
+  DEMO_DASHBOARD_HEALTH,
+  DEMO_DASHBOARD_SHORTCUTS,
+} from '@/api/admin-dashboard'
 import { ADMIN_ROLES, type AdminRole } from '@/types/auth'
 
 describe('B01 运营工作台（Home Dashboard）质量与业务指标契约测试', () => {
@@ -121,5 +129,65 @@ describe('B01 运营工作台（Home Dashboard）质量与业务指标契约测�
     expect(roles).toContain('PRODUCT_OPERATOR')
     expect(roles).toContain('FULFILLMENT_OPERATOR')
     expect(roles).toContain('PLATFORM_ADMIN')
+  })
+
+  describe('Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks)', () => {
+    it('getCounts 成功返回角色待办指标数组与结构', async () => {
+      const res = await adminDashboardApi.getCounts()
+      expect(res).toBeDefined()
+      expect(Array.isArray(res.metrics)).toBe(true)
+      expect(res.metrics.length).toBeGreaterThanOrEqual(5)
+      expect(res.metrics.some((m) => m.code === 'CATALOG_REVIEW')).toBe(true)
+      expect(res.metrics.some((m) => m.code === 'SUPPORT_ACTIVE')).toBe(true)
+      expect(res.metrics.some((m) => m.code === 'FULFILLMENT_WAITING')).toBe(true)
+    })
+
+    it('getHealth 成功返回基础设施与模型健康聚合状态', async () => {
+      const res = await adminDashboardApi.getHealth()
+      expect(res).toBeDefined()
+      expect(res.status).toBe('UP')
+      expect(res.infrastructure.database).toBe('UP')
+      expect(res.infrastructure.redis).toBe('UP')
+      expect(res.infrastructure.search).toBe('UP')
+      expect(res.infrastructure.objectStorage).toBe('UP')
+      expect(res.models.chat.configuration).toBe('CONFIGURED')
+      expect(res.models.chat.probeStatus).toBe('NOT_PROBED')
+    })
+
+    it('getShortcuts 成功返回已授权站内快捷路径', async () => {
+      const res = await adminDashboardApi.getShortcuts()
+      expect(res).toBeDefined()
+      expect(res.items.length).toBe(11)
+      expect(res.items.some((i) => i.route === '/catalog/products')).toBe(true)
+      expect(res.items.some((i) => i.route === '/cs/inbox')).toBe(true)
+      expect(res.items.some((i) => i.route === '/fulfillment/queue')).toBe(true)
+      expect(res.items.some((i) => i.route === '/governance/health')).toBe(true)
+    })
+
+    it('getTasks 成功返回指定待办指标的分页任务明细', async () => {
+      const res = await adminDashboardApi.getTasks('SUPPORT_ACTIVE', 1, 10)
+      expect(res).toBeDefined()
+      expect(res.metric).toBe('SUPPORT_ACTIVE')
+      expect(res.items.length).toBeGreaterThan(0)
+      expect(res.items[0].route).toBe('/cs/inbox')
+    })
+
+    it('预设高拟真基线常数完整有效', () => {
+      expect(DEMO_DASHBOARD_COUNTS.metrics.length).toBe(6)
+      expect(DEMO_DASHBOARD_HEALTH.status).toBe('UP')
+      expect(DEMO_DASHBOARD_SHORTCUTS.items.length).toBe(11)
+    })
+
+    it('格式化辅助函数正确映射状态徽章与指标文案', () => {
+      expect(formatMetricCodeLabel('CATALOG_REVIEW')).toBe('商品待审核')
+      expect(formatMetricCodeLabel('SUPPORT_ACTIVE')).toBe('活跃客服咨询')
+      expect(formatMetricCodeLabel('FULFILLMENT_WAITING')).toBe('待履约订单组')
+      expect(formatMetricCodeLabel('PLATFORM_ALERTS')).toBe('未恢复平台告警')
+
+      expect(formatHealthStatusTag('UP').tagClass).toBe('tag--green')
+      expect(formatHealthStatusTag('DOWN').tagClass).toBe('tag--red')
+      expect(formatHealthStatusTag('OUT_OF_SERVICE').tagClass).toBe('tag--amber')
+      expect(formatHealthStatusTag('UNKNOWN').tagClass).toBe('tag--gray')
+    })
   })
 })

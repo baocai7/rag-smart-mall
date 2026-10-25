@@ -208,13 +208,13 @@ function tableRowClassName({ row }: { row: ReturnReceiptItem }) {
           </template>
         </el-table-column>
 
-        <el-table-column label="商品" min-width="220">
+        <el-table-column label="商品" min-width="230">
           <template #default="{ row }">
-            <div class="product-cell">
-              <img :src="row.productImage" alt="商品图" class="thumb-img" />
+            <div class="t-product product-cell" style="display: flex; align-items: center; gap: 8px">
+              <img :src="row.productImage" alt="商品图" class="thumb-img" style="width: 38px; height: 38px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color, #e5e5ea); flex-shrink: 0" />
               <div class="product-info">
-                <span class="product-title">{{ row.productTitle }}</span>
-                <span class="product-order">原订单：{{ row.orderNo }}</span>
+                <span class="product-title" style="font-weight: 600">{{ row.productTitle }}</span>
+                <p class="caption" style="margin: 2px 0 0">原订单：{{ row.orderNo }}</p>
               </div>
             </div>
           </template>
@@ -222,69 +222,64 @@ function tableRowClassName({ row }: { row: ReturnReceiptItem }) {
 
         <el-table-column prop="reason" label="退货原因" width="130">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain">{{ row.reason }}</el-tag>
+            <span class="tag tag--gray">{{ row.reason }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="售后状态" width="120">
+        <el-table-column label="售后状态" width="120" align="center">
           <template #default="{ row }">
-            <el-tag v-if="row.auditStatus === 'AUDIT_APPROVED'" type="success" size="small">
+            <span v-if="row.auditStatus === 'AUDIT_APPROVED'" class="tag tag--green">
               审核通过
-            </el-tag>
-            <el-tag v-else-if="row.auditStatus === 'PENDING_AUDIT'" type="warning" size="small">
+            </span>
+            <span v-else-if="row.auditStatus === 'PENDING_AUDIT'" class="tag tag--amber">
               审核中
-            </el-tag>
-            <el-tag v-else type="danger" size="small">
+            </span>
+            <span v-else class="tag tag--red">
               审核拒绝
-            </el-tag>
+            </span>
           </template>
         </el-table-column>
 
         <el-table-column prop="trackingNo" label="退回物流" min-width="160" />
 
-        <el-table-column label="入库状态" width="120">
+        <el-table-column label="入库" width="120" align="center">
           <template #default="{ row }">
-            <el-tag v-if="row.inboundStatus === 'STORED'" type="success" effect="plain">
+            <span v-if="row.inboundStatus === 'STORED'" class="tag tag--green">
               已入库
-            </el-tag>
-            <el-tag v-else-if="row.inboundStatus === 'PENDING_STORAGE'" type="primary" effect="plain">
+            </span>
+            <span v-else-if="row.inboundStatus === 'PENDING_STORAGE'" class="tag tag--blue">
               待入库
-            </el-tag>
-            <el-tag v-else type="info" effect="plain">
+            </span>
+            <span v-else class="tag tag--gray">
               不可入库
-            </el-tag>
+            </span>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="140" fixed="right">
+        <el-table-column label="操作" width="140" fixed="right" align="center">
           <template #default="{ row }">
             <!-- 待入库状态：审核通过 -->
-            <el-button
+            <button
               v-if="row.inboundStatus === 'PENDING_STORAGE'"
-              type="primary"
-              size="small"
+              type="button"
+              class="btn btn--primary btn--sm"
               @click="openInboundForm(asReturn(row))"
             >
               登记入库
-            </el-button>
+            </button>
 
             <!-- 已入库状态 -->
-            <el-button
+            <button
               v-else-if="row.inboundStatus === 'STORED'"
-              link
-              type="primary"
-              size="small"
+              type="button"
+              class="btn btn--text btn--sm"
               @click="viewRecord(asReturn(row))"
             >
-              查看记录
-            </el-button>
+              记录
+            </button>
 
             <!-- 不可入库状态（未审核） -->
-            <el-tooltip v-else content="审核通过后才能登记入库" placement="top">
-              <span>
-                <el-button link disabled size="small">等待审核</el-button>
-              </span>
-            </el-tooltip>
+            <span v-else class="caption" title="审核通过后才能登记入库">等待审核</span>
           </template>
         </el-table-column>
       </el-table>

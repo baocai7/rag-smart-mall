@@ -733,6 +733,19 @@ export const ADMIN_FEEDBACK_ENDPOINTS = {
   stats: '/admin/cs/feedbacks/stats',
 } as const
 
+/** 管理端 —— 运营工作台（B01，Day56 / Day65 角色待办计数、健康摘要、快捷入口与待办明细） */
+export const ADMIN_DASHBOARD_ENDPOINTS = {
+  /** 默认计数：GET /admin/dashboard（严格无参数） */
+  counts: '/admin/dashboard',
+  /** 健康摘要：GET /admin/dashboard?view=health */
+  health: '/admin/dashboard?view=health',
+  /** 快捷入口：GET /admin/dashboard?view=shortcuts */
+  shortcuts: '/admin/dashboard?view=shortcuts',
+  /** 待办明细：GET /admin/dashboard?view=tasks&metric={metric}&page={page}&size={size} */
+  tasks: (metric: string, page = 1, size = 10) =>
+    `/admin/dashboard?view=tasks&metric=${encodeURIComponent(metric)}&page=${page}&size=${size}`,
+} as const
+
 
 
 

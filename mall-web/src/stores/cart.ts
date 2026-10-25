@@ -33,8 +33,12 @@ export const useCartStore = defineStore('cart', () => {
     return runtimeConfig.VITE_USE_REAL_CART_API && !useAuthStore().isLoggedIn
   }
 
-  function syncBadge() {
-    useCartBadgeStore().setCount(totalQty.value)
+  function syncBadge(triggerAnimation = false) {
+    const badgeStore = useCartBadgeStore()
+    badgeStore.setCount(totalQty.value)
+    if (triggerAnimation) {
+      badgeStore.triggerBump()
+    }
   }
 
   async function load() {
@@ -57,7 +61,7 @@ export const useCartStore = defineStore('cart', () => {
       throw new Error('请先登录后再加入购物车')
     }
     lines.value = await cartApi.add(userId(), { productId, skuId, quantity })
-    syncBadge()
+    syncBadge(true)
   }
 
   async function updateQty(skuId: string, quantity: number) {

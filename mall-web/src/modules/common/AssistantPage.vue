@@ -33,6 +33,17 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const { addProduct, addingId } = useAddToCart()
+const addedIds = ref<Set<string>>(new Set())
+
+async function handleAddCart(product: ProductSummary) {
+  const success = await addProduct(product)
+  if (success) {
+    addedIds.value.add(product.id)
+    setTimeout(() => {
+      addedIds.value.delete(product.id)
+    }, 1800)
+  }
+}
 
 const mode = ref<'chat' | 'guide'>(route.query.mode === 'guide' ? 'guide' : 'chat')
 const sessionId = ref(createAssistantSessionId())
@@ -663,10 +674,15 @@ onMounted(async () => {
                         <RouterLink class="grec__detail" :to="`/product/${item.product.id}`">看详情</RouterLink>
                         <button
                           class="add-cart"
+                          :class="{
+                            'add-cart--added': addedIds.has(item.product.id),
+                            'add-cart--loading': addingId === item.product.id,
+                          }"
                           type="button"
                           :disabled="addingId === item.product.id"
                           :aria-label="`将${item.product.title}加入购物车`"
-                          @click="addProduct(item.product)"
+                          :title="addedIds.has(item.product.id) ? '已加入购物车' : '加入购物车'"
+                          @click="handleAddCart(item.product)"
                         >
                           加购
                         </button>

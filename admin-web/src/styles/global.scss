@@ -1814,3 +1814,84 @@ html.dark .dark\:opacity-40 { opacity: .4; }
   opacity: .42;
   cursor: not-allowed;
 }
+
+/* ============================================================
+   17. 原型补齐：.empty / .empty__icon / .tabs .count / .seg
+   取值来自 main.css 后段 Apple 风格覆盖后的最终值（397–404、478–479、1746–1748 行）。
+   此前 global.scss 未收录，导致 FeedbackSkeleton 等页面的空态与计数胶囊裸渲染。
+   ============================================================ */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: #1d1d1f;
+  background: #e8e8ed;
+  border-radius: 50%;
+}
+
+.empty h3 {
+  font-size: var(--fs-h3);
+}
+
+.empty p {
+  max-width: 34em;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.tabs .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin-left: 6px;
+  font-size: 10px;
+  color: #fff;
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+}
+
+.tabs button.active .count {
+  background: var(--primary);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  background: #f5f5f7;
+  border: 0;
+  border-radius: 980px;
+}
+
+.seg button {
+  min-height: 34px;
+  padding: 0 18px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 980px;
+  cursor: pointer;
+  transition: all .18s var(--ease);
+}
+
+.seg button.active {
+  color: #1d1d1f;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { routes } from '@/router/routes'
-import { adminInventoryApi } from '@/api/admin-inventory'
+import {
+  adminInventoryApi,
+  PROTOTYPE_DEMO_INVENTORY,
+  PROTOTYPE_DEMO_WAREHOUSES,
+} from '@/api/admin-inventory'
 import type { InventoryBalanceItem } from '@/api/admin-inventory'
 
 describe('B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验', () => {
@@ -13,6 +17,32 @@ describe('B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验
     expect(route?.meta?.title).toBe('库存盘点调整')
     expect(route?.meta?.prototypePage).toBe('inventory.html')
     expect(route?.meta?.prototypeGroup).toBe('订单履约')
+  })
+
+  it('PROTOTYPE_DEMO_INVENTORY 与 PROTOTYPE_DEMO_WAREHOUSES 完整还原原型基准数据', () => {
+    expect(PROTOTYPE_DEMO_WAREHOUSES).toHaveLength(3)
+    expect(PROTOTYPE_DEMO_WAREHOUSES[0].name).toBe('武汉仓')
+
+    expect(PROTOTYPE_DEMO_INVENTORY).toHaveLength(3)
+    const [ath, lamp, k87] = PROTOTYPE_DEMO_INVENTORY
+
+    expect(ath.sku.code).toBe('ATH-PRO-BK')
+    expect(ath.onHandQuantity).toBe(26)
+    expect(ath.reservedQuantity).toBe(3)
+    expect(ath.availableQuantity).toBe(23)
+    expect(ath.version).toBe(18)
+
+    expect(lamp.sku.code).toBe('LAMP-WARM-01')
+    expect(lamp.onHandQuantity).toBe(3)
+    expect(lamp.reservedQuantity).toBe(1)
+    expect(lamp.availableQuantity).toBe(2)
+    expect(lamp.version).toBe(7)
+
+    expect(k87.sku.code).toBe('K87-WHITE-3M')
+    expect(k87.onHandQuantity).toBe(52)
+    expect(k87.reservedQuantity).toBe(2)
+    expect(k87.availableQuantity).toBe(50)
+    expect(k87.version).toBe(11)
   })
 
   it('库存增减量换算规则正确反映四类业务意图', () => {

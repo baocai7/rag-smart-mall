@@ -520,6 +520,24 @@
   cursor: not-allowed;
 }
 
+.add-cart--added {
+  background: #34c759 !important;
+  color: #fff !important;
+  animation: badge-bump 0.35s ease;
+}
+
+.add-cart--added::before {
+  content: '✓' !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  transform: none !important;
+}
+
+.add-cart--loading {
+  opacity: 0.6 !important;
+  pointer-events: none !important;
+}
+
 .store-benefit-rail > a {
   flex: 0 0 362px;
   min-height: 282px;

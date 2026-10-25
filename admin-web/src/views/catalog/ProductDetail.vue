@@ -226,7 +226,9 @@ const precheckItems = computed<PrecheckItem[]>(() => {
         : '缺少知识文档绑定（AI 问答将无法引用说明书）',
       ok: hasKnowledgeBinding.value,
       hint: hasKnowledgeBinding.value
-        ? boundKnowledgeSources.value.map((item) => item.title).join('、')
+        ? boundKnowledgeSources.value
+            .map((item) => `${item.title}${item.activeVersionNo ? ` (v${item.activeVersionNo}生效)` : ''}`)
+            .join('、')
         : '缺少说明书或 FAQ 知识源，AI 问答无法溯源引用',
       actionTo: currentId ? `/knowledge/sources?productId=${encodeURIComponent(currentId)}` : undefined,
       actionLabel: '去绑定知识文档',
@@ -929,14 +931,26 @@ onBeforeRouteLeave(async () => {
                 >
                   <div class="bound-knowledge-info">
                     <strong>{{ source.title }}</strong>
-                    <p class="caption">{{ source.sourceCode }} · {{ source.sourceType }}</p>
+                    <p class="caption">
+                      {{ source.sourceCode }} · {{ source.sourceType }}
+                      <span v-if="source.activeVersionNo != null"> · 当前生效 v{{ source.activeVersionNo }}</span>
+                    </p>
                   </div>
-                  <el-tag
-                    :type="source.status === 'ENABLED' ? 'success' : 'info'"
-                    size="small"
-                  >
-                    {{ source.status === 'ENABLED' ? '启用中' : '已停用' }}
-                  </el-tag>
+                  <div style="display: flex; gap: 8px; align-items: center">
+                    <el-tag
+                      :type="source.status === 'ENABLED' ? 'success' : 'info'"
+                      size="small"
+                    >
+                      {{ source.status === 'ENABLED' ? '启用中' : '已停用' }}
+                    </el-tag>
+                    <RouterLink
+                      :to="`/knowledge/versions?sourceId=${encodeURIComponent(source.id)}&title=${encodeURIComponent(source.title)}&preview=true`"
+                      class="caption linkish"
+                      style="color: var(--primary, #1e56a0)"
+                    >
+                      分块预览 →
+                    </RouterLink>
+                  </div>
                 </div>
               </div>
               <div v-else class="bound-knowledge-empty">

@@ -13,6 +13,16 @@ import {
 import { adminKnowledgeApi } from '@/api/admin-knowledge'
 import { adminQualityApi, type RAGQualityMetrics } from '@/api/admin-quality'
 import { adminFeedbackApi, type FeedbackStats } from '@/api/admin-feedback'
+import {
+  adminDashboardApi,
+  formatHealthStatusTag,
+  formatMetricCodeLabel,
+  type DashboardMetricCode,
+  type DashboardMetricItem,
+  type DashboardHealthResponse,
+  type DashboardShortcutItem,
+  type DashboardTaskItem,
+} from '@/api/admin-dashboard'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import { useUserStore } from '@/stores/user'
 import { ADMIN_ROLES, type AdminRole } from '@/types/auth'
@@ -73,6 +83,17 @@ const vectorizationRate = ref<number>(96.8)
 const apiReachable = ref<boolean | null>(null)
 const loadError = ref<string | null>(null)
 
+// Day56 B01 工作台新契约接入：角色待办计数、健康摘要、快捷入口与待办任务
+const dashboardCounts = ref<DashboardMetricItem[]>([])
+const dashboardHealth = ref<DashboardHealthResponse | null>(null)
+const serverShortcuts = ref<DashboardShortcutItem[]>([])
+
+const taskDrawerVisible = ref(false)
+const selectedMetric = ref<DashboardMetricCode | null>(null)
+const taskListLoading = ref(false)
+const taskItems = ref<DashboardTaskItem[]>([])
+const taskTotal = ref(0)
+
 const categoryTotal = computed<number | null>(() => categories.value?.length ?? null)
 const enabledCategoryTotal = computed<number | null>(
   () => categories.value?.filter((item) => item.enabled).length ?? null,
@@ -93,6 +114,10 @@ const onSaleRatio = computed<number | null>(() => {
 })
 
 const healthTag = computed<{ text: string; cls: string }>(() => {
+  if (dashboardHealth.value) {
+    const res = formatHealthStatusTag(dashboardHealth.value.status)
+    return { text: res.label, cls: res.tagClass }
+  }
   if (apiReachable.value === true) return { text: '管理接口可达', cls: 'tag--green' }
   if (apiReachable.value === false) return { text: '管理接口不可达', cls: 'tag--gray' }
   return { text: '健康检查待接入', cls: 'tag--gray' }
@@ -113,6 +138,12 @@ const feedbackTotal = computed<number>(() => {
 })
 
 const quickLinks = computed(() => {
+  if (serverShortcuts.value.length > 0) {
+    return serverShortcuts.value.map((item) => ({
+      path: item.route,
+      title: item.title,
+    }))
+  }
   const links: Array<{ path: string; title: string }> = []
   if (hasPermission('index-job:manage') || hasPermission('catalog:manage')) {
     links.push({ path: '/index-sync', title: '索引同步' })
@@ -215,6 +246,9 @@ async function loadDashboard(showFeedback = false): Promise<void> {
       adminQualityApi.getQualityMetrics('today'),
       adminFeedbackApi.getStats(),
       adminQualityApi.getDegradationEvents(),
+      adminDashboardApi.getCounts(),
+      adminDashboardApi.getHealth(),
+      adminDashboardApi.getShortcuts(),
     ])
 
     const [
@@ -231,7 +265,24 @@ async function loadDashboard(showFeedback = false): Promise<void> {
       qualityResult,
       feedbackResult,
       degradationResult,
+      countsResult,
+      healthResult,
+      shortcutsResult,
     ] = tasks
+
+    if (countsResult.status === 'fulfilled') {
+      const countsRes = countsResult.value as { metrics: DashboardMetricItem[] }
+      dashboardCounts.value = countsRes.metrics || []
+    }
+
+    if (healthResult.status === 'fulfilled') {
+      dashboardHealth.value = healthResult.value as DashboardHealthResponse
+    }
+
+    if (shortcutsResult.status === 'fulfilled') {
+      const scRes = shortcutsResult.value as { items: DashboardShortcutItem[] }
+      serverShortcuts.value = scRes.items || []
+    }
 
     if (qualityResult.status === 'fulfilled') {
       qualityMetrics.value = qualityResult.value as RAGQualityMetrics
@@ -392,6 +443,26 @@ function goExceptions(): void {
   void router.push('/fulfillment/exceptions')
 }
 
+async function openTaskDrawer(metric: DashboardMetricCode): Promise<void> {
+  selectedMetric.value = metric
+  taskDrawerVisible.value = true
+  taskListLoading.value = true
+  try {
+    const res = await adminDashboardApi.getTasks(metric, 1, 10)
+    taskItems.value = res.items
+    taskTotal.value = res.total
+  } catch (err: unknown) {
+    ElMessage.error(err instanceof Error ? err.message : '加载待办任务明细失败')
+  } finally {
+    taskListLoading.value = false
+  }
+}
+
+function handleNavigateTask(route: string): void {
+  taskDrawerVisible.value = false
+  void router.push(route)
+}
+
 onMounted(() => {
   void loadDashboard()
 })
@@ -435,6 +506,34 @@ onMounted(() => {
         >
           {{ link.title }}
         </button>
+      </div>
+    </div>
+
+    <!-- Day56 角色授权待办事项卡片（严格对接 /api/v1/admin/dashboard 角色计数契约） -->
+    <div v-if="dashboardCounts.length" class="card panel mb-16" style="margin-bottom: 16px">
+      <div class="section__head" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center">
+        <h3 class="h3" style="margin: 0">角色授权待办（Day56 闭环）</h3>
+        <span class="caption">点击卡片可下钻查看任务元数据明细</span>
+      </div>
+      <div class="stat-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px">
+        <div
+          v-for="item in dashboardCounts"
+          :key="item.code"
+          class="card stat-card"
+          style="cursor: pointer; padding: 12px"
+          @click="openTaskDrawer(item.code)"
+        >
+          <span class="caption">{{ formatMetricCodeLabel(item.code) }}</span>
+          <p class="num" style="font-size: 20px; margin: 6px 0">
+            {{ item.status === 'AVAILABLE' ? (item.count ?? 0) : '不可用' }}
+          </p>
+          <span
+            class="trend"
+            :class="item.status === 'AVAILABLE' ? 'trend--up' : 'trend--down'"
+          >
+            {{ item.status === 'AVAILABLE' ? '查看待办明细 →' : 'ERR-009 局部降级' }}
+          </span>
+        </div>
       </div>
     </div>
 
@@ -672,6 +771,43 @@ onMounted(() => {
         </section>
       </div>
     </div>
+
+    <!-- 待办任务明细抽屉（Day56 view=tasks 联动） -->
+    <el-drawer
+      v-model="taskDrawerVisible"
+      :title="selectedMetric ? `${formatMetricCodeLabel(selectedMetric)} · 待办明细` : '待办明细'"
+      size="480px"
+    >
+      <div v-loading="taskListLoading" style="padding: 4px">
+        <div v-if="taskItems.length === 0" class="empty">
+          <p class="caption">当前待办事项已全部处理完毕或暂无记录</p>
+        </div>
+        <div v-else style="display: flex; flex-direction: column; gap: 12px">
+          <div
+            v-for="task in taskItems"
+            :key="task.id"
+            class="card panel"
+            style="padding: 12px"
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <strong>{{ task.id }}</strong>
+              <span class="tag tag--amber">{{ task.status }}</span>
+            </div>
+            <p class="caption" style="margin: 6px 0">目标资源：{{ task.resourceId }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
+              <span class="caption">{{ task.updatedAt }}</span>
+              <button
+                type="button"
+                class="btn btn--primary btn--sm"
+                @click="handleNavigateTask(task.route)"
+              >
+                前往处理 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </el-drawer>
   </div>
 </template>
 

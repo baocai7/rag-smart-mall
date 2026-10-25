@@ -306,16 +306,18 @@ export const adminQualityApi = {
         dataset.lastEvaluatedAt = new Date().toLocaleString('zh-CN', { hour12: false })
         dataset.lastEvalId = evalId
       }
+      const total = dataset?.totalCases || 120
+      const passed = Math.max(0, total - (total > 0 ? 5 : 0))
       return {
         evalId,
         datasetId,
         datasetName: dataset?.name || '商城问答黄金集 v5',
-        totalCases: dataset?.totalCases || 120,
-        passedCases: 115,
+        totalCases: total,
+        passedCases: passed,
         recallAt10: 0.912,
         mrr: 0.847,
         citationPrecision: 0.963,
-        failedCasesCount: 5,
+        failedCasesCount: total > 0 ? 5 : 0,
         failureAnalysis:
           '#003 失败原因：检索召回了 FAQ 旧版本块，建议检查 K87 文档版本切换后的索引一致性。已自动创建排查任务。',
         completedAt: new Date().toLocaleTimeString('zh-CN', { hour12: false }),

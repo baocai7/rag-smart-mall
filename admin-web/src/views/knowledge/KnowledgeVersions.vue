@@ -49,6 +49,16 @@ const previewLoading = ref(false)
 const previewVersion = ref<KnowledgeVersionDisplayItem | null>(null)
 const preview = ref<KnowledgeChunkPreview | null>(null)
 const previewPage = ref(1)
+const chunkKeyword = ref('')
+
+function highlightChunkContent(content: string, kw: string): string {
+  if (!kw?.trim()) return content
+  const escaped = kw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return content.replace(
+    new RegExp(`(${escaped})`, 'gi'),
+    '<mark style="background: #ffe066; color: #1d1d1f; font-weight: 600; padding: 1px 3px; border-radius: 2px">$1</mark>',
+  )
+}
 
 // B08 Prototype: 版本差异对比
 const diffVisible = ref(false)
@@ -135,6 +145,12 @@ async function load() {
     const filtered = DEMO_VERSIONS.filter((v) => !status.value || v.status === status.value)
     items.value = filtered
     total.value = filtered.length
+    if (route.query.preview === 'true' && items.value.length > 0 && !previewVisible.value) {
+      const activeOrFirst = items.value.find((v) => v.status === 'ACTIVE') || items.value[0]
+      if (activeOrFirst) {
+        openPreview(activeOrFirst)
+      }
+    }
     return
   }
 
@@ -156,6 +172,12 @@ async function load() {
       currentSource.value = sourceRes
       if (!sourceTitle.value) {
         sourceTitle.value = sourceRes.title
+      }
+    }
+    if (route.query.preview === 'true' && items.value.length > 0 && !previewVisible.value) {
+      const activeOrFirst = items.value.find((v) => v.status === 'ACTIVE') || items.value[0]
+      if (activeOrFirst) {
+        openPreview(activeOrFirst)
       }
     }
   } catch (error) {
@@ -258,6 +280,7 @@ function openPreview(row: KnowledgeVersionDisplayItem) {
   previewVersion.value = row
   previewPage.value = 1
   preview.value = null
+  chunkKeyword.value = ''
   previewVisible.value = true
   void loadPreview()
 }
@@ -738,6 +761,13 @@ watch(
               · <strong class="warn">需人工复核（扫描 PDF），本页无分块</strong>
             </template>
           </p>
+          <el-input
+            v-model="chunkKeyword"
+            placeholder="搜索切分块文本关键词高亮..."
+            clearable
+            size="small"
+            style="margin-bottom: 12px"
+          />
           <el-empty
             v-if="preview.requiresReview || !preview.items.length"
             :description="preview.requiresReview ? '需复核，暂不分块' : '当前页无分块'"
@@ -749,7 +779,7 @@ watch(
                 <span>页 {{ item.pageNumber ?? '—' }}</span>
                 <span class="hash">{{ shortPreviewHash(item.contentHash) }}</span>
               </header>
-              <pre class="chunk-card__body">{{ item.content }}</pre>
+              <div class="chunk-card__body" v-html="highlightChunkContent(item.content, chunkKeyword)" />
             </article>
           </div>
           <div v-if="preview.total > PREVIEW_PAGE_SIZE" class="pager preview-pager">

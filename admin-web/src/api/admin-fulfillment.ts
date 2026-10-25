@@ -11,6 +11,9 @@ export interface FulfillmentQueueItem {
   paidAt: string
   createdAt: string
   version: number
+  totalAmount?: string
+  hasException?: boolean
+  exceptionId?: string
   warehouse: { id: string; code: string; name: string }
   recipient: {
     receiver: string
@@ -28,6 +31,7 @@ export interface FulfillmentQueueItem {
     specJson: string
     orderedQuantity: number
     remainingQuantity: number
+    imageUrl?: string
   }>
 }
 

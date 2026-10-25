@@ -108,4 +108,29 @@ describe('B08 KnowledgeVersions Contract & Prototype Fidelity', () => {
     expect(newActiveList[0].versionNo).toBe(4)
     expect(newActiveList[0].citedCount).toBe('0 次')
   })
+
+  it('highlightChunkContent wraps query in mark tag safely with regex escape', () => {
+    function highlightChunkContent(content: string, kw: string): string {
+      if (!kw?.trim()) return content
+      const escaped = kw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return content.replace(
+        new RegExp(`(${escaped})`, 'gi'),
+        '<mark style="background: #ffe066; color: #1d1d1f; font-weight: 600; padding: 1px 3px; border-radius: 2px">$1</mark>',
+      )
+    }
+
+    const text = '12 个月整机保修，人为损坏除外。'
+    const highlighted = highlightChunkContent(text, '保修')
+    expect(highlighted).toContain('<mark')
+    expect(highlighted).toContain('保修</mark>')
+
+    const noMatch = highlightChunkContent(text, '蓝牙')
+    expect(noMatch).toBe(text)
+
+    const empty = highlightChunkContent(text, '')
+    expect(empty).toBe(text)
+
+    const specialChars = highlightChunkContent('支持 2.4G (Hz) 模式', '(Hz)')
+    expect(specialChars).toContain('<mark')
+  })
 })

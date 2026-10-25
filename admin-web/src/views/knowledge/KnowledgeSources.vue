@@ -129,6 +129,13 @@ function openVersions(row: KnowledgeSourceItem) {
   })
 }
 
+function openSourcePreview(row: KnowledgeSourceItem) {
+  void router.push({
+    path: '/knowledge/versions',
+    query: { sourceId: row.id, title: row.title, preview: 'true' },
+  })
+}
+
 function openCreate() {
   isEdit.value = false
   editing.value = null
@@ -284,6 +291,7 @@ onMounted(() => {
         </el-select>
         <el-button type="primary" :loading="loading" @click="search">查询</el-button>
         <el-button :loading="loading" @click="load">刷新</el-button>
+        <el-button @click="router.push('/index-sync')">重建索引</el-button>
         <el-button type="success" @click="openCreate">新建来源</el-button>
       </div>
     </header>
@@ -349,6 +357,14 @@ onMounted(() => {
           </el-button>
           <el-button type="primary" link size="small" @click="handleToggleStatus(asSource(row))">
             {{ asSource(row).status === 'ENABLED' ? '停用' : '启用' }}
+          </el-button>
+          <el-button
+            type="primary"
+            link
+            size="small"
+            @click="openSourcePreview(asSource(row))"
+          >
+            预览
           </el-button>
           <el-button type="primary" link size="small" @click="openVersions(asSource(row))">版本</el-button>
         </template>

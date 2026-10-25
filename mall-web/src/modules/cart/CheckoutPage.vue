@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import AppDialog from '@/components/common/AppDialog.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import PageLoading from '@/components/common/PageLoading.vue'
-import { listAddresses } from '@/api/domains/account/account.api'
+import { createAddress, listAddresses } from '@/api/domains/account/account.api'
 import { createOrder, previewCheckout } from '@/api/domains/order/order.api'
 import { ApiError } from '@/api/http/error'
 import { notify } from '@/app/notify'
@@ -11,10 +12,11 @@ import { runtimeConfig } from '@/app/runtime-config'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import type { CheckoutPreview, UserAddress } from '@/types/commerce'
+import { isValidPhone, normalizePhone } from '@/utils/account'
 import { takeBuyNowSku } from '@/utils/buy-now'
 import { createIdempotencyKey } from '@/utils/idempotency'
 import { formatYuan } from '@/utils/money'
-import { formatRegionLabel } from '@/utils/regions'
+import { DEMO_REGIONS, formatRegionLabel, regionKey } from '@/utils/regions'
 import addressEmptyIllustration from '@/assets/illustrations/ill-address-empty.svg'
 import checkoutExpiredIllustration from '@/assets/illustrations/ill-checkout-expired.svg'
 
@@ -33,6 +35,63 @@ const loadError = ref('')
 const traceId = ref<string | undefined>()
 const idempotencyKey = ref('')
 const skipAddressWatch = ref(true)
+
+const quickAddressOpen = ref(false)
+const quickAddressSubmitting = ref(false)
+const newAddrForm = reactive({
+  receiver: '',
+  phone: '',
+  regionKey: regionKey(DEMO_REGIONS[0]),
+  detail: '',
+  addressLabel: '',
+  isDefault: false,
+})
+
+function openNewAddressDialog() {
+  Object.assign(newAddrForm, {
+    receiver: '',
+    phone: '',
+    regionKey: regionKey(DEMO_REGIONS[0]),
+    detail: '',
+    addressLabel: '',
+    isDefault: addresses.value.length === 0,
+  })
+  quickAddressOpen.value = true
+}
+
+async function handleSaveNewAddress() {
+  if (!newAddrForm.receiver.trim() || !newAddrForm.phone.trim() || !newAddrForm.detail.trim()) {
+    notify.warning('请填写完整的收件人、电话及详细地址')
+    return
+  }
+  if (!isValidPhone(newAddrForm.phone.trim())) {
+    notify.warning('请输入有效的 11 位手机号')
+    return
+  }
+  const reg = DEMO_REGIONS.find((r) => regionKey(r) === newAddrForm.regionKey) || DEMO_REGIONS[0]
+  quickAddressSubmitting.value = true
+  try {
+    const created = await createAddress({
+      receiver: newAddrForm.receiver.trim(),
+      phone: normalizePhone(newAddrForm.phone.trim()),
+      provinceCode: reg.provinceCode,
+      cityCode: reg.cityCode,
+      districtCode: reg.districtCode,
+      detail: newAddrForm.detail.trim(),
+      addressLabel: newAddrForm.addressLabel.trim() || undefined,
+      isDefault: newAddrForm.isDefault || addresses.value.length === 0,
+    })
+    addresses.value = await listAddresses()
+    addressId.value = created.id
+    quickAddressOpen.value = false
+    notify.success('地址已添加并选中')
+    await refreshPreview()
+  } catch (error) {
+    notify.error(error instanceof Error ? error.message : '添加地址失败')
+  } finally {
+    quickAddressSubmitting.value = false
+  }
+}
 
 const selectedAddress = computed(() => addresses.value.find((item) => item.id === addressId.value))
 const discountAmount = computed(() => {
@@ -200,7 +259,7 @@ onMounted(() => {
           <div>
             <strong>还没有收货地址</strong>
             <p>新增地址后才能获取结算预览。</p>
-            <RouterLink class="btn btn--text btn--sm" to="/account/addresses">＋ 使用新地址</RouterLink>
+            <button type="button" class="btn btn--text btn--sm" @click="openNewAddressDialog">＋ 使用新地址</button>
           </div>
         </section>
       </div>
@@ -224,9 +283,9 @@ onMounted(() => {
                 <p>{{ formatRegionLabel(addr) }} {{ addr.detailMasked }}</p>
               </label>
             </div>
-            <RouterLink class="btn btn--text btn--sm checkout-new-addr" to="/account/addresses">
+            <button type="button" class="btn btn--text btn--sm checkout-new-addr" @click="openNewAddressDialog">
               ＋ 使用新地址
-            </RouterLink>
+            </button>
           </section>
 
           <section class="checkout-panel" aria-labelledby="checkoutItemsTitle">
@@ -299,5 +358,100 @@ onMounted(() => {
         </aside>
       </div>
     </div>
+
+    <!-- 快捷新增收货地址弹窗 -->
+    <AppDialog
+      v-model="quickAddressOpen"
+      title="新增收货地址"
+      width="md"
+      :busy="quickAddressSubmitting"
+      @confirm="handleSaveNewAddress"
+    >
+      <form class="checkout-addr-modal" @submit.prevent="handleSaveNewAddress">
+        <div class="field" style="margin-bottom: 12px">
+          <label for="addr-receiver" style="display: block; font-weight: 500; font-size: 13px; margin-bottom: 4px">收件人 <b>*</b></label>
+          <input
+            id="addr-receiver"
+            v-model="newAddrForm.receiver"
+            class="input-control"
+            required
+            placeholder="如：李同学"
+            maxlength="32"
+            style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 8px"
+          />
+        </div>
+        <div class="field" style="margin-bottom: 12px">
+          <label for="addr-phone" style="display: block; font-weight: 500; font-size: 13px; margin-bottom: 4px">联系电话 <b>*</b></label>
+          <input
+            id="addr-phone"
+            v-model="newAddrForm.phone"
+            class="input-control"
+            required
+            placeholder="11 位手机号"
+            maxlength="11"
+            style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 8px"
+          />
+        </div>
+        <div class="field" style="margin-bottom: 12px">
+          <label for="addr-region" style="display: block; font-weight: 500; font-size: 13px; margin-bottom: 4px">所在地区 <b>*</b></label>
+          <select
+            id="addr-region"
+            v-model="newAddrForm.regionKey"
+            style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 8px; background: #fff"
+          >
+            <option v-for="r in DEMO_REGIONS" :key="regionKey(r)" :value="regionKey(r)">
+              {{ r.label }}
+            </option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 12px">
+          <label for="addr-detail" style="display: block; font-weight: 500; font-size: 13px; margin-bottom: 4px">详细地址 <b>*</b></label>
+          <input
+            id="addr-detail"
+            v-model="newAddrForm.detail"
+            class="input-control"
+            required
+            placeholder="街道、楼牌号或学生公寓等"
+            maxlength="120"
+            style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 8px"
+          />
+        </div>
+        <div class="field" style="margin-bottom: 12px">
+          <label for="addr-label" style="display: block; font-weight: 500; font-size: 13px; margin-bottom: 4px">地址标签</label>
+          <input
+            id="addr-label"
+            v-model="newAddrForm.addressLabel"
+            class="input-control"
+            placeholder="如：家 / 公司 / 学校（选填）"
+            maxlength="16"
+            style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 8px"
+          />
+        </div>
+        <div class="field-checkbox" style="display: flex; align-items: center; gap: 8px; margin-top: 8px">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px">
+            <input v-model="newAddrForm.isDefault" type="checkbox" />
+            <span>设为默认收货地址</span>
+          </label>
+        </div>
+      </form>
+      <template #footer>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          :disabled="quickAddressSubmitting"
+          @click="quickAddressOpen = false"
+        >
+          取消
+        </button>
+        <button
+          type="button"
+          class="btn btn--primary"
+          :disabled="quickAddressSubmitting || !newAddrForm.receiver.trim() || !newAddrForm.phone.trim() || !newAddrForm.detail.trim()"
+          @click="handleSaveNewAddress"
+        >
+          {{ quickAddressSubmitting ? '保存中…' : '保存并使用' }}
+        </button>
+      </template>
+    </AppDialog>
   </div>
 </template>

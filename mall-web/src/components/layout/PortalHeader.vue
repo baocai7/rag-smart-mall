@@ -114,7 +114,13 @@ function closeMenu() {
         </RouterLink>
         <RouterLink class="nav-icon nav-icon--bag" to="/cart" :aria-label="cartLabel" title="购物车" @click="closeMenu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.5h11l1 12h-13l1-12Z" /><path d="M9 9V6.5a3 3 0 0 1 6 0V9" /></svg>
-          <span v-if="cartBadge.count" class="nav-badge">{{ cartBadge.count > 99 ? '99+' : cartBadge.count }}</span>
+          <span
+            v-if="cartBadge.count"
+            class="nav-badge"
+            :class="{ 'nav-badge--bump': cartBadge.bumped }"
+          >
+            {{ cartBadge.count > 99 ? '99+' : cartBadge.count }}
+          </span>
         </RouterLink>
         <RouterLink class="nav-icon" :to="accountTo" aria-label="个人中心" title="个人中心" @click="closeMenu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.25" /><path d="M5.75 20a6.25 6.25 0 0 1 12.5 0" /></svg>

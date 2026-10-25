@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChatDotRound, Promotion, Refresh, ShoppingCart, User } from '@element-plus/icons-vue'
+import { Check, ChatDotRound, Promotion, Refresh, ShoppingCart, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useShoppingGuide, type GuideMessage } from '@/composables/useShoppingGuide'
 import { useCartStore } from '@/stores/cart'
@@ -13,6 +13,8 @@ const { messages, slotSummary, round, busy, send, onChip, reset, MAX_ROUNDS } = 
 
 const composer = ref('')
 const conversation = ref<HTMLElement | null>(null)
+const addingId = ref<string | null>(null)
+const addedIds = ref<Set<string>>(new Set())
 
 function scrollToBottom() {
   nextTick(() => {
@@ -51,11 +53,18 @@ async function addCart(product: ProductDetail) {
     ElMessage.warning('暂无可加购规格，请进入详情选择')
     return
   }
+  addingId.value = product.id
   try {
     await cart.add(product.id, sku.id, 1)
+    addedIds.value.add(product.id)
+    setTimeout(() => {
+      addedIds.value.delete(product.id)
+    }, 1800)
     ElMessage.success(`已加入购物车：${product.title}`)
   } catch (e) {
     ElMessage.error(e instanceof Error ? e.message : '加购失败')
+  } finally {
+    addingId.value = null
   }
 }
 </script>
@@ -124,8 +133,15 @@ async function addCart(product: ProductDetail) {
                     <li v-for="point in item.highlights" :key="point">{{ point }}</li>
                   </ul>
                   <div class="rec-card__actions">
-                    <el-button size="small" class="btn-action" type="warning" :icon="ShoppingCart" @click="addCart(item.product)">
-                      加购
+                    <el-button
+                      size="small"
+                      class="btn-action"
+                      :type="addedIds.has(item.product.id) ? 'success' : 'warning'"
+                      :icon="addedIds.has(item.product.id) ? Check : ShoppingCart"
+                      :loading="addingId === item.product.id"
+                      @click="addCart(item.product)"
+                    >
+                      {{ addedIds.has(item.product.id) ? '已加购' : '加购' }}
                     </el-button>
                     <el-button size="small" text @click="goProduct(item.product.id)">看详情 →</el-button>
                   </div>
