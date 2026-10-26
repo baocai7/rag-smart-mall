@@ -117,16 +117,22 @@ class ErrorHandler {
       const response = await this.refreshTokenPromise;
 
       if (response.code === '0' && response.data?.accessToken) {
-        // 刷新成功，更新token
+        // 刷新成功，更新token和csrfToken
         localStorage.setItem('token', response.data.accessToken);
+        if (response.data.csrfToken) {
+          localStorage.setItem('csrfToken', response.data.csrfToken);
+        }
         ElMessage.success('登录状态已刷新');
         return response.data.accessToken;
       } else {
         throw new Error('Token刷新失败');
       }
     } catch (error) {
-      console.error('Token刷新失败:', error);
-      this.handleUnauthorized();
+      console.warn('Token刷新未能成功:', error);
+      // 仅当本地 Token 确实已超时失效时才强制退出，避免预刷新偶发异常误踢用户登录态
+      if (this.getTokenRemainingTime(token) <= 0) {
+        this.handleUnauthorized();
+      }
       return null;
     } finally {
       this.refreshTokenPromise = null;

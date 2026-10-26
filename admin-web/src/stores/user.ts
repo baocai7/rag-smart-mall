@@ -72,6 +72,7 @@ export const useUserStore = defineStore('user', () => {
     token.value = ''
     userInfo.value = null
     localStorage.removeItem('token')
+    localStorage.removeItem('csrfToken')
     localStorage.removeItem('userInfo')
   }
 
@@ -89,6 +90,9 @@ export const useUserStore = defineStore('user', () => {
       const session = await authApi.login({ account, password })
       if (!session?.accessToken) throw new Error('登录响应缺少 accessToken')
       setToken(session.accessToken)
+      if (session.csrfToken) {
+        localStorage.setItem('csrfToken', session.csrfToken)
+      }
       setUserInfo(toUserInfo(toAuthUser(session.user)))
     } finally {
       loading.value = false

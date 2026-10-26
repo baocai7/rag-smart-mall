@@ -95,6 +95,29 @@ function getLocalToken(): string | null {
   }
 }
 
+function readCsrfCookie(): string | null {
+  try {
+    if (typeof document === 'undefined') return null;
+    const match = document.cookie
+      .split(';')
+      .map((c) => c.trim())
+      .find((c) => c.startsWith('smart_mall_csrf='));
+    return match ? decodeURIComponent(match.slice('smart_mall_csrf='.length)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function getCsrfToken(): string | null {
+  const fromCookie = readCsrfCookie();
+  if (fromCookie) return fromCookie;
+  try {
+    return typeof localStorage !== 'undefined' && localStorage ? localStorage.getItem('csrfToken') : null;
+  } catch {
+    return null;
+  }
+}
+
 // 请求拦截器 - 添加token和其他必要头信息
 service.interceptors.request.use(async config => {
   const token = getLocalToken();
@@ -114,6 +137,12 @@ service.interceptors.request.use(async config => {
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  // 携带 CSRF Token 头（支持双提交校验）
+  const csrfToken = getCsrfToken();
+  if (csrfToken) {
+    config.headers['X-CSRF-Token'] = csrfToken;
   }
 
   // 添加 Idempotency-Key（所有写操作都需要；后端据此做幂等）

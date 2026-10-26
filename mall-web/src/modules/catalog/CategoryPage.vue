@@ -58,9 +58,31 @@ const { read, write, watchRoute } = useQueryState<CategoryFilters>(
 )
 
 const filters = ref(read())
-const activeCategoryId = computed(
-  () => filters.value.categoryId || categoryIdFromScene(filters.value.scene),
-)
+const activeCategoryId = computed(() => {
+  const directId = filters.value.categoryId
+  if (directId) {
+    if (/^\d+$/.test(directId) || findCategory(tree.value, directId)) {
+      return directId
+    }
+  }
+  const scene = filters.value.scene || sceneForCategoryId(directId)
+  if (scene && tree.value.length > 0) {
+    const sceneKeywords: Record<string, string[]> = {
+      audio: ['影音', '音频', '耳机', '音箱', 'AUDIO'],
+      office: ['办公', '键盘', '鼠标', '支架', 'OFFICE'],
+      home: ['智能家居', '家居', '温控', '灯饰', 'HOME'],
+      wear: ['智能穿戴', '可穿戴', '穿戴', '手环', '手表', 'WEAR'],
+      outdoor: ['出行', '户外', 'OUTDOOR'],
+    }
+    const keywords = sceneKeywords[scene] || [scene]
+    for (const node of tree.value) {
+      if (keywords.some((kw) => node.name.includes(kw) || (node.code && node.code.toUpperCase().includes(kw.toUpperCase())))) {
+        return node.id
+      }
+    }
+  }
+  return directId || categoryIdFromScene(filters.value.scene) || ''
+})
 const categoryHit = computed(() =>
   activeCategoryId.value ? findCategory(tree.value, activeCategoryId.value) : null,
 )
@@ -98,10 +120,11 @@ const {
   error,
   execute: loadList,
   cancel,
-} = useAsyncTask((signal) =>
-  searchProducts(
+} = useAsyncTask((signal) => {
+  const effectiveCatId = /^\d+$/.test(activeCategoryId.value) ? activeCategoryId.value : undefined
+  return searchProducts(
     {
-      categoryId: activeCategoryId.value || undefined,
+      categoryId: effectiveCatId,
       brand: filters.value.brand || undefined,
       minPrice: filters.value.minPrice,
       maxPrice: filters.value.maxPrice,
@@ -111,8 +134,8 @@ const {
       onSaleOnly: true,
     },
     signal,
-  ),
-)
+  )
+})
 
 const items = computed(() => (result.value as PageResult<ProductSummary> | null)?.items || [])
 const total = computed(() => (result.value as PageResult<ProductSummary> | null)?.total || 0)
@@ -143,6 +166,10 @@ async function loadMeta() {
   const [nextTree, nextBrands] = await Promise.all([fetchCategoryTree(), fetchBrands()])
   tree.value = nextTree
   brands.value = nextBrands
+  // 若首次带 scene 访问，待真实分类树加载完毕后刷新以命中精准数字 categoryId
+  if (filters.value.scene && !filters.value.categoryId) {
+    void loadList()
+  }
 }
 
 onMounted(() => {

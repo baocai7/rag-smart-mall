@@ -59,9 +59,9 @@ async function load() {
       page: page.value,
       size: PAGE_SIZE,
     })
-    if (data.items && data.items.length > 0) {
+    if (data && Array.isArray(data.items)) {
       items.value = data.items
-      total.value = data.total || data.items.length
+      total.value = data.total ?? data.items.length
     } else {
       const demo = filterDemoQueue(status.value)
       items.value = demo
