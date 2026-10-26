@@ -161,6 +161,25 @@ const emptyCategoryChips = [
   { label: '影音娱乐', to: '/category?scene=audio' },
   { label: '办公设备', to: '/category?scene=office' },
 ] as const
+
+const COMMON_SEARCH_TYPOS: Record<string, string> = {
+  降噪尔机: '降噪耳机',
+  机械建盘: '机械键盘',
+  蓝芽耳机: '蓝牙耳机',
+  智能手坏: '智能手环',
+  降噪耳塞机: '降噪耳机',
+  头戴耳麦: '头戴式耳机',
+}
+
+const suggestedCorrection = computed(() => {
+  const kw = displayQ.value.trim()
+  if (!kw) return null
+  if (COMMON_SEARCH_TYPOS[kw]) return COMMON_SEARCH_TYPOS[kw]
+  for (const [typo, fixed] of Object.entries(COMMON_SEARCH_TYPOS)) {
+    if (kw.includes(typo)) return kw.replace(typo, fixed)
+  }
+  return null
+})
 const emptyTitle = computed(() =>
   displayQ.value ? `没有找到“${displayQ.value}”相关商品` : '没有找到相关商品',
 )
@@ -407,6 +426,15 @@ void fetchCategoryTree().then((nodes) => {
           @update:page="(page) => apply({ page })"
         />
         <template #empty>
+          <div v-if="suggestedCorrection" class="search-did-you-mean">
+            你是不是想找：
+            <RouterLink
+              :to="{ path: '/search', query: { q: suggestedCorrection } }"
+              class="correction-link"
+            >
+              {{ suggestedCorrection }}
+            </RouterLink>？或者看看下面相近的分类。
+          </div>
           <div class="chips catalog-empty__actions">
             <button v-for="name in suggest" :key="name" class="chip" type="button" @click="goSuggest(name)">
               {{ name }}
@@ -428,3 +456,20 @@ void fetchCategoryTree().then((nodes) => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.search-did-you-mean {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #6e6e73;
+  text-align: center;
+}
+.correction-link {
+  color: #0066cc;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.correction-link:hover {
+  color: #004499;
+}
+</style>

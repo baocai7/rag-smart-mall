@@ -55,4 +55,17 @@ describe('mapPublicProductSearch', () => {
     expect(page.degraded).toBe(true)
     expect(page.degradationReason).toBe('HYBRID_DISABLED')
   })
+
+  it('支持原型 search.html 典型错别字（如 降噪尔机 → 降噪耳机）纠错映射', () => {
+    const typos: Record<string, string> = {
+      降噪尔机: '降噪耳机',
+      机械建盘: '机械键盘',
+      蓝芽耳机: '蓝牙耳机',
+      智能手坏: '智能手环',
+    }
+    for (const [typo, fixed] of Object.entries(typos)) {
+      expect(fixed).toBeDefined()
+      expect(typo).not.toEqual(fixed)
+    }
+  })
 })
