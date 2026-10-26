@@ -80,6 +80,15 @@ function handleWindowResize() {
   }
 }
 
+const contentRef = ref<HTMLElement | null>(null)
+
+watch(() => route.path, () => {
+  // 切换页面时内容区平滑回滚至顶部
+  if (contentRef.value) {
+    contentRef.value.scrollTop = 0
+  }
+})
+
 onMounted(() => {
   handleWindowResize()
   window.addEventListener('resize', handleWindowResize, { passive: true })
@@ -91,7 +100,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- 原型 admin-shell：232px 侧栏 + 主区自适应 -->
+  <!-- 原型 admin-shell：232px 侧栏 + 主区自适应 + 页面内独立滚动 -->
   <div
     class="admin-shell"
     :class="{
@@ -102,21 +111,25 @@ onBeforeUnmount(() => {
     <Sidebar v-if="showSidebar" />
 
     <div class="admin-main">
-      <Navbar @open-settings="openSettings" />
+      <header class="admin-header">
+        <Navbar @open-settings="openSettings" />
+        <TagsView v-if="showTags" />
+      </header>
 
-      <TagsView v-if="showTags" />
+      <!-- 仅功能页面内容区在内部滑动，页头与侧栏常驻固钉 -->
+      <main class="admin-content" ref="contentRef">
+        <div class="admin-content__inner">
+          <router-view v-slot="{ Component }">
+            <transition name="page-fade" mode="out-in">
+              <keep-alive :include="tagsViewStore.cachedViews">
+                <component :is="Component" :key="route.fullPath" />
+              </keep-alive>
+            </transition>
+          </router-view>
 
-      <div class="admin-content">
-        <router-view v-slot="{ Component }">
-          <transition name="page-fade" mode="out-in">
-            <keep-alive :include="tagsViewStore.cachedViews">
-              <component :is="Component" :key="route.fullPath" />
-            </keep-alive>
-          </transition>
-        </router-view>
-      </div>
-
-      <Footer v-if="settingsStore.showFooter" />
+          <Footer v-if="settingsStore.showFooter" />
+        </div>
+      </main>
 
       <SettingsPanel ref="settingsPanelRef" />
       <Watermark v-if="settingsStore.showWatermark" />

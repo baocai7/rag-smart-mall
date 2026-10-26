@@ -22,13 +22,24 @@ import {
   type FaqDisplayItem,
 } from './faq-data'
 
-const PAGE_SIZE = 15
+const pageSize = ref(15)
 
 const router = useRouter()
 const loading = ref(false)
 const rawItems = ref<FaqItem[]>([])
 const total = ref(0)
 const page = ref(1)
+
+function onSizeChange(val: number) {
+  pageSize.value = val
+  page.value = 1
+  void load()
+}
+
+function onPageChange(val: number) {
+  page.value = val
+  void load()
+}
 
 const filterKeyword = ref('')
 const filterStatus = ref('')
@@ -90,7 +101,7 @@ async function load() {
     const res = await adminFaqApi.list({
       status: filterStatus.value || undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     })
     rawItems.value = res.items || []
     total.value = res.total || 0
@@ -397,6 +408,20 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
+    </div>
+
+    <!-- 分页条 -->
+    <div class="pagination-wrap">
+      <el-pagination
+        v-model:current-page="page"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 15, 30, 50]"
+        :total="total"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="onSizeChange"
+        @current-change="onPageChange"
+      />
     </div>
 
     <!-- 知识库联动提示 (对齐原型 notice notice--info) -->

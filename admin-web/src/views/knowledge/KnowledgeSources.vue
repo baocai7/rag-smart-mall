@@ -23,7 +23,7 @@ import {
   type ParsingJobProgress,
 } from './knowledge-sources-data'
 
-const PAGE_SIZE = 20
+const pageSize = ref(20)
 const router = useRouter()
 const route = useRoute()
 
@@ -34,6 +34,17 @@ const total = ref(0)
 const page = ref(1)
 const status = ref('')
 const productId = ref('')
+
+function onSizeChange(val: number) {
+  pageSize.value = val
+  page.value = 1
+  void load()
+}
+
+function onPageChange(val: number) {
+  page.value = val
+  void load()
+}
 
 const parsingJob = ref<ParsingJobProgress>({ ...PROTOTYPE_DEMO_PARSING_JOB })
 
@@ -154,7 +165,7 @@ async function load() {
       productId: productId.value.trim() || undefined,
       status: status.value || undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     })
     items.value = data.items || []
     total.value = data.total || 0
@@ -630,6 +641,20 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
+    </div>
+
+    <!-- 分页条 -->
+    <div class="pagination-wrap">
+      <el-pagination
+        v-model:current-page="page"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 20, 50]"
+        :total="total"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="onSizeChange"
+        @current-change="onPageChange"
+      />
     </div>
 
     <!-- 正在解析进度卡片 (严格对齐原型 knowledge.html 83–99 行) -->

@@ -43,9 +43,6 @@ import { buildCategoryOptions } from '@/utils/category-options'
 /** 每页条数：与后端缺省值一致（页面不提供切换入口） */
 const PAGE_SIZE = 20
 
-/** 分页 chip 最多同时展示的页码数（避免页数多时撑爆一行） */
-const MAX_PAGE_CHIPS = 5
-
 /** 关键词长度上限（后端 `@Size(max = 200)`） */
 const KEYWORD_MAX_LENGTH = 200
 
@@ -132,19 +129,6 @@ const totalPage = computed<number>(() => Math.max(1, Math.ceil(total.value / siz
 const rangeText = computed<string>(
   () => `共 ${total.value} 个商品 · 第 ${page.value}/${totalPage.value} 页`,
 )
-
-/** 当前页附近的页码窗口（总页数不多时全量展示） */
-const pageNumbers = computed<number[]>(() => {
-  const last = totalPage.value
-  if (last <= MAX_PAGE_CHIPS) {
-    return Array.from({ length: last }, (_, index) => index + 1)
-  }
-
-  let start = Math.max(1, page.value - Math.floor(MAX_PAGE_CHIPS / 2))
-  const end = Math.min(last, start + MAX_PAGE_CHIPS - 1)
-  start = Math.max(1, end - MAX_PAGE_CHIPS + 1)
-  return Array.from({ length: end - start + 1 }, (_, index) => start + index)
-})
 
 /**
  * el-table 插槽的 `row` 被 Element Plus 标注为宽泛的 `DefaultRow`，
@@ -366,10 +350,14 @@ async function handleReset(): Promise<void> {
   await loadProducts()
 }
 
-async function goToPage(target: number): Promise<void> {
-  if (loading.value) return
-  if (target < 1 || target > totalPage.value || target === page.value) return
-  page.value = target
+async function onSizeChange(val: number): Promise<void> {
+  size.value = val
+  page.value = 1
+  await loadProducts()
+}
+
+async function onPageChange(val: number): Promise<void> {
+  page.value = val
   await loadProducts()
 }
 
@@ -564,38 +552,19 @@ onMounted(() => {
       </el-table>
     </div>
 
-    <!-- 分页：原型为「共 N 个商品 · 第 X/Y 页」+ .chips 里的 .chip 按钮 -->
-    <div class="pager">
+    <!-- 分页条 -->
+    <div class="pagination-wrap">
       <span class="caption">{{ rangeText }}</span>
-      <div class="chips">
-        <button
-          type="button"
-          class="chip"
-          :disabled="loading || page <= 1"
-          @click="goToPage(page - 1)"
-        >
-          上一页
-        </button>
-        <button
-          v-for="target in pageNumbers"
-          :key="target"
-          type="button"
-          class="chip"
-          :class="{ active: target === page }"
-          :disabled="loading"
-          @click="goToPage(target)"
-        >
-          {{ target }}
-        </button>
-        <button
-          type="button"
-          class="chip"
-          :disabled="loading || page >= totalPage"
-          @click="goToPage(page + 1)"
-        >
-          下一页
-        </button>
-      </div>
+      <el-pagination
+        v-model:current-page="page"
+        v-model:page-size="size"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="total"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="onSizeChange"
+        @current-change="onPageChange"
+      />
     </div>
 
     <!--

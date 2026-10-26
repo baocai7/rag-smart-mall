@@ -160,16 +160,9 @@ html.dark {
   padding: 0;
 }
 
-html {
-  font-family: var(--font);
-  font-size: var(--fs-body);
-  -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
-  width: 100%;
-}
-
+html,
 body {
-  min-height: 100vh;
+  height: 100%;
   font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.6;
@@ -177,14 +170,18 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow: hidden;
   width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 #app {
-  min-height: 100vh;
+  height: 100%;
   width: 100%;
+  overflow: hidden;
 }
 
 img {
@@ -606,7 +603,9 @@ table.data tbody tr:last-child td {
 .admin-shell {
   display: grid;
   grid-template-columns: var(--admin-side-w) minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   background: var(--bg);
   transition: grid-template-columns 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -620,8 +619,8 @@ table.data tbody tr:last-child td {
 }
 
 .admin-side {
-  min-height: 100vh;
   height: 100vh;
+  max-height: 100vh;
   position: sticky;
   top: 0;
   display: flex;
@@ -631,7 +630,7 @@ table.data tbody tr:last-child td {
   color: var(--admin-side-ink);
   border-right: 1px solid var(--admin-side-border);
   overflow-x: hidden;
-  overflow-y: hidden;
+  overflow-y: auto;
   transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
   box-sizing: border-box;
 }
@@ -727,37 +726,75 @@ html[data-menu-style='dark'] {
 .admin-main {
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
   min-width: 0;
+  overflow: hidden;
   background: var(--bg);
-  padding: 24px 28px;
   box-sizing: border-box;
+}
+
+/* 顶部固钉区：包含导航条与多标签页，始终置顶不参与纵向滚动 */
+.admin-header {
+  flex-shrink: 0;
+  padding: 16px 28px 0;
+  background: var(--bg);
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+/* 页面内滑动容器：仅功能页面内容区纵向滚动 */
+.admin-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 28px 24px;
+  scroll-behavior: smooth;
+  box-sizing: border-box;
+}
+
+.admin-content__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.admin-content__inner > .app-footer {
+  margin-top: auto;
+  padding-top: 24px;
 }
 
 /* 超大桌面 / 2K / 4K / 宽屏 (>= 1920px) 适当放宽呼吸留白 */
 @media (min-width: 1920px) {
-  .admin-main {
-    padding: 28px 36px;
+  .admin-header {
+    padding: 20px 36px 0;
+  }
+  .admin-content {
+    padding: 6px 36px 28px;
   }
 }
 
 /* 常见笔记本屏幕 / 缩放屏 (1200px - 1440px) 适度紧凑，为表格与表单让出横向空间 */
 @media (max-width: 1440px) {
-  .admin-main {
-    padding: 20px 22px;
+  .admin-header {
+    padding: 14px 22px 0;
+  }
+  .admin-content {
+    padding: 4px 22px 20px;
   }
 }
 
 /* 紧凑笔记本 / 分屏 (< 1200px) */
 @media (max-width: 1200px) {
-  .admin-main {
-    padding: 16px 18px;
+  .admin-header {
+    padding: 12px 18px 0;
   }
-}
-
-.admin-content {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
+  .admin-content {
+    padding: 4px 18px 16px;
+  }
 }
 
 .admin-top {
@@ -813,8 +850,34 @@ html[data-menu-style='dark'] {
     display: none;
   }
 
-  .admin-main {
-    padding: 14px 14px;
+  .admin-header {
+    padding: 10px 14px 0;
+  }
+
+  .admin-content {
+    padding: 4px 14px 14px;
+  }
+}
+
+/* ============================================================
+   统一分页条容器样式
+   ============================================================ */
+.pagination-wrap,
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 0 4px;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .pagination-wrap,
+  .pager {
+    justify-content: center;
+    overflow-x: auto;
   }
 }
 
