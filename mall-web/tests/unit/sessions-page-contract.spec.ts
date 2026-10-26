@@ -186,4 +186,16 @@ describe('C15 AI会话历史与个人中心导购偏好契约测试', () => {
     expect(parsed.sessions).toHaveLength(6)
     expect(parsed.exportedAt).toBeDefined()
   })
+
+  it('assistant query contract: 支持 product 与 productId 别名兼容与上下文解析', () => {
+    function resolveAssistantProductId(query: Record<string, unknown>): string | undefined {
+      const raw = query.productId ?? query.product
+      return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined
+    }
+
+    expect(resolveAssistantProductId({ productId: 'p-1001' })).toBe('p-1001')
+    expect(resolveAssistantProductId({ product: 'p-1001' })).toBe('p-1001')
+    expect(resolveAssistantProductId({ productId: 'p-primary', product: 'p-fallback' })).toBe('p-primary')
+    expect(resolveAssistantProductId({})).toBeUndefined()
+  })
 })

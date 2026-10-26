@@ -94,9 +94,10 @@ function feedbackReasonLabel(reason?: string) {
   return FEEDBACK_REASONS.find((r) => r.value === reason)?.label || reason || ''
 }
 
-const productId = computed(() =>
-  typeof route.query.productId === 'string' ? route.query.productId : undefined,
-)
+const productId = computed(() => {
+  const raw = route.query.productId ?? route.query.product
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined
+})
 
 const {
   status: chatStatus,
@@ -395,6 +396,15 @@ async function loadFeatured() {
   }
 }
 
+function clearProductContext() {
+  const nextQuery = { ...route.query }
+  delete nextQuery.productId
+  delete nextQuery.product
+  void router.replace({ query: nextQuery })
+  void loadFeatured()
+  notify.info('已清除商品关联，恢复全店问答')
+}
+
 watch(
   () =>
     mode.value === 'chat'
@@ -419,11 +429,21 @@ async function loadLatestOrderNo() {
 onMounted(async () => {
   loadHistory()
   await Promise.all([loadFeatured(), loadLatestOrderNo()])
-  const savedId = typeof route.query.session === 'string' ? route.query.session : ''
+  const savedId =
+    typeof route.query.session === 'string'
+      ? route.query.session
+      : typeof route.query.sessionId === 'string'
+        ? route.query.sessionId
+        : ''
   const saved = savedId ? getAssistantSession(savedId, auth.user?.id) : null
   if (saved) openSession(saved)
   else if (route.query.mode === 'guide') startGuide()
-  const q = typeof route.query.q === 'string' ? route.query.q.trim() : ''
+  const q =
+    typeof route.query.q === 'string'
+      ? route.query.q.trim()
+      : typeof route.query.query === 'string'
+        ? route.query.query.trim()
+        : ''
   if (q && !saved) await ask(q)
 })
 </script>
@@ -492,6 +512,21 @@ onMounted(async () => {
           <div class="chat-head__copy">
             <h1>{{ mode === 'guide' ? '智能导购' : '商品问答' }}</h1>
             <p>{{ mode === 'guide' ? '通过预算和场景逐步筛选商品' : '引用商品资料与售后政策回答' }}</p>
+            <div v-if="mode === 'chat' && productId && featured" class="chat-product-context">
+              <span class="chat-product-context__tag">📌 关联商品</span>
+              <RouterLink :to="`/product/${productId}`" class="chat-product-context__link">
+                {{ featured.title }} →
+              </RouterLink>
+              <button
+                type="button"
+                class="chat-product-context__clear"
+                title="清除商品关联，恢复全店问答"
+                aria-label="清除商品关联"
+                @click="clearProductContext"
+              >
+                ✕
+              </button>
+            </div>
             <div class="chat-status" role="status">
               <span class="pulse" aria-hidden="true"></span>
               <span>{{ statusText }}</span>
@@ -972,5 +1007,46 @@ onMounted(async () => {
 }
 .guide-slot-banner__clear:hover:not(:disabled) {
   text-decoration: underline;
+}
+.chat-product-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-subtle, rgba(0, 113, 227, 0.08));
+  border: 1px solid var(--primary-soft, rgba(0, 113, 227, 0.2));
+  border-radius: 999px;
+  padding: 2px 10px 2px 8px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.chat-product-context__tag {
+  color: var(--primary, #0071e3);
+  font-weight: 600;
+}
+.chat-product-context__link {
+  color: var(--primary, #0071e3);
+  text-decoration: none;
+  font-weight: 500;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-product-context__link:hover {
+  text-decoration: underline;
+}
+.chat-product-context__clear {
+  border: none;
+  background: transparent;
+  color: var(--muted, #86868b);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.chat-product-context__clear:hover {
+  color: var(--danger, #ff3b30);
 }
 </style>
