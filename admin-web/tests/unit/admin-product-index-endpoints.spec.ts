@@ -41,3 +41,14 @@ describe('canRetryProductIndexJob', () => {
     )
   })
 })
+
+describe('B05 索引同步原型 (index-sync.html) 与审计联动契约', () => {
+  it('审计模块包含 INDEX_REBUILD 与 INDEX_JOB_RETRY 动作映射', async () => {
+    const { AUDIT_ACTION_OPTIONS, formatAuditAction } = await import(
+      '@/views/governance/audit-data'
+    )
+    expect(formatAuditAction('INDEX_REBUILD')).toBe('全量重建索引')
+    expect(formatAuditAction('INDEX_JOB_RETRY')).toBe('索引作业重试')
+    expect(AUDIT_ACTION_OPTIONS.some((opt) => opt.value === 'INDEX_REBUILD')).toBe(true)
+  })
+})

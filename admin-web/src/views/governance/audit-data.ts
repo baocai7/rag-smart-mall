@@ -21,6 +21,7 @@ export const AUDIT_ACTION_OPTIONS = [
   { label: 'MCP 工具调用 (MCP_TOOL_CALL)', value: 'MCP_TOOL_CALL' },
   { label: '配置变更 (SYS_CONFIG_UPDATE)', value: 'SYS_CONFIG_UPDATE' },
   { label: '索引重试 (INDEX_JOB_RETRY)', value: 'INDEX_JOB_RETRY' },
+  { label: '重建索引 (INDEX_REBUILD)', value: 'INDEX_REBUILD' },
 ]
 
 export const MASKING_POLICIES = [
@@ -80,6 +81,7 @@ export function formatAuditAction(actionCode: string): string {
     SYS_CONFIG_UPDATE: '发布系统配置',
     CONFIG_UPDATE: '配置变更',
     INDEX_JOB_RETRY: '索引作业重试',
+    INDEX_REBUILD: '全量重建索引',
     AUDIT_EXPORT: '导出审计申请',
   }
 

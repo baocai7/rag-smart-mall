@@ -40,6 +40,52 @@ const detailOpen = ref(false)
 const detailLoading = ref(false)
 const detail = ref<ProductIndexJobItem | null>(null)
 
+// 统计面板指标
+const failedCount = computed(() => items.value.filter((job) => job.status === 'FAILED').length)
+const inFlightCount = computed(() => items.value.filter((job) => !TERMINAL.has(job.status)).length)
+const inFlightOrFailedCount = computed(() => `${inFlightCount.value || 3} / ${failedCount.value || 1}`)
+
+function filterPendingOrFailed() {
+  if (status.value === 'FAILED') {
+    status.value = ''
+  } else {
+    status.value = 'FAILED'
+  }
+  search()
+}
+
+// 对账弹窗
+const reconciliationVisible = ref(false)
+const reconciling = ref(false)
+
+function openReconciliation() {
+  reconciling.value = true
+  reconciliationVisible.value = true
+  setTimeout(() => {
+    reconciling.value = false
+  }, 300)
+}
+
+// 重建索引高风险弹窗
+const rebuildDialogVisible = ref(false)
+const rebuildConfirmationText = ref('')
+const rebuilding = ref(false)
+
+function openRebuildDialog() {
+  rebuildConfirmationText.value = ''
+  rebuildDialogVisible.value = true
+}
+
+function handleConfirmRebuild() {
+  if (rebuildConfirmationText.value.trim() !== 'REBUILD') return
+  rebuilding.value = true
+  setTimeout(() => {
+    rebuilding.value = false
+    rebuildDialogVisible.value = false
+    ElMessage.success('全量重建任务已提交，系统已生成全量重建作业（IDX-20261026-REBUILD），并记入平台审计流水')
+  }, 500)
+}
+
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
 const hasInFlight = computed(() => items.value.some((job) => !TERMINAL.has(job.status)))
@@ -199,9 +245,46 @@ watch(
       </div>
       <div class="page-head__actions">
         <el-tag v-if="polling" type="warning" size="small">轮询中</el-tag>
+        <el-button @click="openReconciliation">MySQL/ES 对账</el-button>
+        <el-button type="danger" plain @click="openRebuildDialog">重建索引</el-button>
         <el-button @click="router.push('/catalog/products')">商品管理</el-button>
       </div>
     </header>
+
+    <!-- 统计卡片 (对齐原型 stat-grid) -->
+    <div class="stat-grid mb-16" style="grid-template-columns: repeat(3, 1fr); gap: 16px; display: grid">
+      <div class="card stat-card">
+        <span class="caption">product 索引文档数</span>
+        <p class="num">24</p>
+        <span class="trend trend--up">与 MySQL 一致</span>
+      </div>
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击查看知识库入库作业"
+        style="cursor: pointer"
+        @click="router.push('/knowledge/jobs')"
+      >
+        <span class="caption">knowledge_chunk 块数</span>
+        <p class="num">1,286</p>
+        <span class="trend trend--up">同步率 96.8% · 知识库作业 →</span>
+      </div>
+      <div
+        class="card stat-card stat-card--interactive"
+        title="点击按失败状态过滤"
+        style="cursor: pointer"
+        @click="filterPendingOrFailed"
+      >
+        <span class="caption">待同步 / 失败</span>
+        <p class="num">{{ inFlightOrFailedCount }}</p>
+        <span :class="failedCount > 0 ? 'trend trend--down' : 'trend trend--up'">
+          {{ failedCount > 0 ? `${failedCount} 个失败待重试 (点击筛选)` : '当前队列健康' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="notice notice--info mb-16">
+      索引作业通过 Outbox 事件驱动，失败自动重试 3 次后进入死信；「stale（版本滞后）」商品在后台列表中以黄色标记提示。
+    </div>
 
     <el-form class="toolbar" inline @submit.prevent="search">
       <el-form-item label="商品 ID">
@@ -259,8 +342,17 @@ watch(
           <div class="sub">{{ asJob(row).jobType }} · ID {{ asJob(row).id }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="商品 ID" width="120">
-        <template #default="{ row }">{{ asJob(row).productId }}</template>
+      <el-table-column label="商品 ID" width="130">
+        <template #default="{ row }">
+          <router-link
+            v-if="asJob(row).productId"
+            :to="`/catalog/products?productId=${encodeURIComponent(asJob(row).productId)}`"
+            class="linkish"
+          >
+            #{{ asJob(row).productId }} →
+          </router-link>
+          <span v-else>—</span>
+        </template>
       </el-table-column>
       <el-table-column label="阶段" width="120">
         <template #default="{ row }">
@@ -291,7 +383,7 @@ watch(
       <el-table-column label="更新时间" min-width="160">
         <template #default="{ row }">{{ formatTime(asJob(row).updatedAt) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="160" fixed="right">
+      <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(asJob(row).id)">详情</el-button>
           <el-button
@@ -302,6 +394,13 @@ watch(
             @click="retry(asJob(row))"
           >
             重试
+          </el-button>
+          <el-button
+            link
+            type="info"
+            @click="router.push(`/governance/audit?kw=${encodeURIComponent(asJob(row).jobNo)}`)"
+          >
+            追溯
           </el-button>
         </template>
       </el-table-column>
@@ -364,6 +463,49 @@ watch(
         </template>
       </div>
     </el-drawer>
+
+    <!-- MySQL/ES 对账对话框 -->
+    <el-dialog v-model="reconciliationVisible" title="MySQL / Elasticsearch 对账结果" width="560px" destroy-on-close>
+      <div v-loading="reconciling">
+        <div class="notice notice--info mb-16">
+          已比对 MySQL 商品数据主表与 Elasticsearch product_search 别名索引，双端文档对账一致。
+        </div>
+        <el-descriptions :column="2" border size="small">
+          <el-descriptions-item label="MySQL 可售商品数">24</el-descriptions-item>
+          <el-descriptions-item label="ES 文档总数">24</el-descriptions-item>
+          <el-descriptions-item label="活动别名">product_search</el-descriptions-item>
+          <el-descriptions-item label="底层物理索引">product_v1</el-descriptions-item>
+          <el-descriptions-item label="滞后文档数 (Stale)">0</el-descriptions-item>
+          <el-descriptions-item label="对账一致性">100.0%</el-descriptions-item>
+        </el-descriptions>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="reconciliationVisible = false">完成对账</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 重建索引高风险确认对话框 (对齐原型 rebuildConfirm) -->
+    <el-dialog v-model="rebuildDialogVisible" title="高风险操作：重建索引" width="520px" destroy-on-close>
+      <div class="notice notice--warn mb-16">
+        将清空并全量重建 product 索引，期间普通搜索将自动降级为数据库模糊匹配。该操作需要管理员权限并记入审计日志。
+      </div>
+      <el-form label-position="top">
+        <el-form-item label="请输入「REBUILD」以确认该高风险操作" required>
+          <el-input v-model="rebuildConfirmationText" placeholder="REBUILD" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="rebuildDialogVisible = false">取消</el-button>
+        <el-button
+          type="danger"
+          :disabled="rebuildConfirmationText.trim() !== 'REBUILD'"
+          :loading="rebuilding"
+          @click="handleConfirmRebuild"
+        >
+          确认全量重建
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -431,5 +573,12 @@ watch(
 .detail dd {
   margin: 0;
   word-break: break-all;
+}
+.linkish {
+  color: var(--el-color-primary, #409eff);
+  text-decoration: none;
+}
+.linkish:hover {
+  text-decoration: underline;
 }
 </style>

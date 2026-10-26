@@ -4,6 +4,7 @@
  * 真实对接 /admin/cs/faqs 接口，支持版本审核流转、近 7 天命中统计展示与知识库 RAG 自动同步。
  */
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminFaqApi,
@@ -23,6 +24,7 @@ import {
 
 const PAGE_SIZE = 15
 
+const router = useRouter()
 const loading = ref(false)
 const rawItems = ref<FaqItem[]>([])
 const total = ref(0)
@@ -460,8 +462,19 @@ onMounted(() => {
             </div>
             <p style="font-size: 13px"><strong>问：</strong>{{ ver.question }}</p>
             <p style="font-size: 13px; margin-top: 6px"><strong>答：</strong>{{ ver.answer }}</p>
-            <div v-if="ver.knowledgeVersionId || ver.indexJobNo" style="margin-top: 10px; font-size: 12px; color: var(--muted)">
-              知识版本: {{ ver.knowledgeVersionId || '—' }} · 索引作业: {{ ver.indexJobNo || '—' }}
+            <div v-if="ver.knowledgeVersionId || ver.indexJobNo" style="margin-top: 10px; font-size: 12px; color: var(--muted); display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+              <span v-if="ver.knowledgeVersionId">
+                知识版本:
+                <el-link type="primary" :underline="false" style="font-size: 12px" @click="router.push(`/knowledge/versions?versionId=${encodeURIComponent(ver.knowledgeVersionId)}`)">
+                  {{ ver.knowledgeVersionId }} →
+                </el-link>
+              </span>
+              <span v-if="ver.indexJobNo">
+                索引作业:
+                <el-link type="primary" :underline="false" style="font-size: 12px" @click="router.push(`/index-sync?status=${encodeURIComponent(ver.indexJobStatus || '')}`)">
+                  {{ ver.indexJobNo }} →
+                </el-link>
+              </span>
             </div>
           </div>
         </template>

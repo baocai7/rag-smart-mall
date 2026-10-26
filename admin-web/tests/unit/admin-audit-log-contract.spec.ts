@@ -53,6 +53,7 @@ describe('B25 审计日志 (audit.html) 领域模型与高风险导出安全门�
     expect(formatAuditAction('MCP_TOOL_CALL')).toBe('MCP 工具调用')
     expect(formatAuditAction('SYS_CONFIG_UPDATE')).toBe('发布系统配置')
     expect(formatAuditAction('INDEX_JOB_RETRY')).toBe('索引作业重试')
+    expect(formatAuditAction('INDEX_REBUILD')).toBe('全量重建索引')
     expect(formatAuditAction('UNKNOWN_CUSTOM_ACTION')).toBe('UNKNOWN_CUSTOM_ACTION')
   })
 
