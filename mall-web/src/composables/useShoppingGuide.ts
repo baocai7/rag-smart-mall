@@ -10,6 +10,8 @@ export interface GuideSlots {
   budgetMax?: number
   scenario?: string
   preference?: string
+  onlyInStock?: boolean
+  excludedBrands?: string[]
 }
 
 export interface GuideChip {
@@ -76,6 +78,25 @@ function extractBudget(text: string): { min?: number; max?: number } {
   return {}
 }
 
+function extractStockFilter(text: string): boolean | undefined {
+  if (/(?:只看|只要|必须有|需有|仅看)现货|有货|现货速发/.test(text)) return true
+  if (/不限库存|无货也|缺货也/.test(text)) return false
+  return undefined
+}
+
+function extractExcludedBrands(text: string): string[] {
+  const matches = text.match(/(?:不要|排除|除开|除了|不用)([\u4e00-\u9fa5a-zA-Z0-9]+)/g)
+  if (!matches) return []
+  const brands: string[] = []
+  for (const m of matches) {
+    const brand = m.replace(/^(?:不要|排除|除开|除了|不用)/, '').trim()
+    if (brand && brand.length <= 10 && !/耳机|音箱|键盘|商品|东西|货|其它|其他/.test(brand)) {
+      brands.push(brand)
+    }
+  }
+  return brands
+}
+
 function stockLabel(product: ProductDetail) {
   return productAvailabilityLabel(product.skus)
 }
@@ -97,6 +118,10 @@ export function useShoppingGuide() {
     }
     if (slots.value.scenario) parts.push(`场景：${slots.value.scenario}`)
     if (slots.value.preference) parts.push(`偏好：${slots.value.preference}`)
+    if (slots.value.onlyInStock) parts.push('仅看现货')
+    if (slots.value.excludedBrands?.length) {
+      parts.push(`排除品牌：${slots.value.excludedBrands.join('、')}`)
+    }
     return parts
   })
 
@@ -137,6 +162,11 @@ export function useShoppingGuide() {
       const price = Number(product.price)
       if (slots.value.budgetMax !== undefined && price > slots.value.budgetMax) return false
       if (slots.value.budgetMin !== undefined && price < slots.value.budgetMin) return false
+      if (slots.value.onlyInStock && product.stockAvailable === false) return false
+      if (slots.value.excludedBrands?.length) {
+        const textToMatch = `${product.title} ${product.subtitle || ''}`
+        if (slots.value.excludedBrands.some((b) => textToMatch.includes(b))) return false
+      }
       return true
     })
   }
@@ -162,6 +192,16 @@ export function useShoppingGuide() {
         slots.value.preference = preference
         break
       }
+    }
+    const stockPref = extractStockFilter(text)
+    if (stockPref !== undefined) {
+      slots.value.onlyInStock = stockPref
+    }
+    const excluded = extractExcludedBrands(text)
+    if (excluded.length > 0) {
+      const existing = new Set(slots.value.excludedBrands || [])
+      excluded.forEach((b) => existing.add(b))
+      slots.value.excludedBrands = Array.from(existing)
     }
   }
 
@@ -200,6 +240,7 @@ export function useShoppingGuide() {
     if (slots.value.scenario) parts.push(`${product.sellingPoints[0]} 适合${slots.value.scenario}场景`)
     else parts.push(`主打${product.sellingPoints[0]}`)
     if (slots.value.preference === '性价比优先') parts.push('同品类里价格更友好')
+    if (slots.value.onlyInStock) parts.push('现货速发')
     return parts.join('；')
   }
 
@@ -241,7 +282,8 @@ export function useShoppingGuide() {
       comparison: [
         { label: '价格', values: details.map((item) => `¥${Math.round(Number(item.price))}`) },
         { label: '核心卖点', values: details.map((item) => item.sellingPoints[0] || '—') },
-        { label: '库存', values: details.map((item) => stockLabel(item)) },
+        { label: '现货时效', values: details.map((item) => stockLabel(item)) },
+        { label: '适用场景', values: details.map((item) => item.sellingPoints[1] || slots.value.scenario || '通用推荐') },
       ],
     })
   }
@@ -302,6 +344,10 @@ export function useShoppingGuide() {
         delete slots.value.categoryId
         return '已移除品类限制'
       }
+      if (raw === 'stock') {
+        delete slots.value.onlyInStock
+        return '已取消仅现货限制'
+      }
       if (raw === 'all') {
         slots.value = {}
         return '已清空所有偏好，展示全部在售'
@@ -309,6 +355,10 @@ export function useShoppingGuide() {
       return null
     }
     if (raw === '*') return null
+    if (key === 'stock') {
+      slots.value.onlyInStock = raw === 'in_stock'
+      return raw === 'in_stock' ? '已筛选现货商品' : null
+    }
     if (key === 'category' && raw) resolveCategory(raw)
     if (key === 'scenario') slots.value.scenario = raw
     if (key === 'preference') slots.value.preference = raw

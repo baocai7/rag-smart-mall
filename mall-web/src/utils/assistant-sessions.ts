@@ -17,7 +17,7 @@ export type AssistantSessionRecord = {
   /** 导购会话快照（本机恢复用，不含服务端会话） */
   guideSnapshot?: {
     messages: unknown[]
-    slots: Record<string, string | number | undefined>
+    slots: Record<string, string | number | boolean | string[] | undefined>
     round: number
     finished: boolean
   }
