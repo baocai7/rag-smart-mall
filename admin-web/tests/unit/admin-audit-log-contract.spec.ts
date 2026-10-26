@@ -101,4 +101,11 @@ describe('B25 审计日志 (audit.html) 领域模型与高风险导出安全门�
     expect(typeof adminAuditApi.decideExport).toBe('function')
     expect(typeof adminAuditApi.downloadExport).toBe('function')
   })
+
+  it('支持根据 traceId 或 kw 识别链路追踪标识', () => {
+    const trace = 'tr-20260901-00008c21'
+    expect(trace.startsWith('tr-')).toBe(true)
+    const short = shortTraceId(trace)
+    expect(short).toContain('tr-…')
+  })
 })

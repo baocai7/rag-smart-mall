@@ -6,6 +6,8 @@
  * 3. 真实遥测接入：全量对接 /admin/catalog/search-analytics 与 trends，展示 HMAC 盐值脱敏查询指纹与端到端 Trace
  */
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
   adminAnalyticsApi,
   type SearchAnalyticsItem,
@@ -129,6 +131,16 @@ function handleFilter() {
 function handlePageChange(p: number) {
   page.value = p
   loadAnalyticsData()
+}
+
+function copyTrace(traceId: string) {
+  if (!traceId) return
+  if (navigator?.clipboard?.writeText) {
+    void navigator.clipboard.writeText(traceId)
+    ElMessage.success(`已复制 Trace ID: ${traceId}`)
+  } else {
+    ElMessage.info(`Trace ID: ${traceId}`)
+  }
 }
 
 onMounted(() => {
@@ -290,7 +302,23 @@ onMounted(() => {
                 <td><strong style="color: var(--danger, #f56c6c)">{{ item.query }}</strong></td>
                 <td>{{ item.count }} 次</td>
                 <td style="font-size: 13px; color: var(--text-secondary, #606266)">
-                  {{ item.suggestion }}
+                  <div>{{ item.suggestion }}</div>
+                  <div style="margin-top: 4px">
+                    <RouterLink
+                      v-if="item.suggestion.includes('知识') || item.suggestion.includes('说明书')"
+                      class="btn--text btn btn--xs"
+                      to="/knowledge"
+                    >
+                      去知识库补充文档 →
+                    </RouterLink>
+                    <RouterLink
+                      v-else
+                      class="btn--text btn btn--xs"
+                      to="/catalog/products"
+                    >
+                      去商品库管理别名 →
+                    </RouterLink>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -441,7 +469,22 @@ onMounted(() => {
                 <td style="text-align: right">{{ row.hitCount }}</td>
                 <td style="text-align: right">{{ row.latencyMs }} ms</td>
                 <td>
-                  <code v-if="row.traceId" style="font-size: 11px">{{ row.traceId }}</code>
+                  <div v-if="row.traceId" style="display: flex; align-items: center; gap: 6px">
+                    <code
+                      style="font-size: 11px; cursor: pointer"
+                      :title="'点击复制完整 TraceID：' + row.traceId"
+                      @click="copyTrace(row.traceId)"
+                    >
+                      {{ row.traceId.length > 18 ? row.traceId.slice(0, 8) + '…' + row.traceId.slice(-6) : row.traceId }}
+                    </code>
+                    <RouterLink
+                      :to="`/governance/audit?traceId=${encodeURIComponent(row.traceId)}`"
+                      class="btn--text btn btn--xs"
+                      title="前往平台审计追溯全链路日志"
+                    >
+                      追溯
+                    </RouterLink>
+                  </div>
                   <span v-else style="color: var(--muted, #909399)">—</span>
                 </td>
                 <td style="font-size: 12px">{{ new Date(row.createdAt).toLocaleString() }}</td>

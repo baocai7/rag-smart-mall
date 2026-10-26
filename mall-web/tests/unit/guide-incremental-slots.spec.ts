@@ -165,4 +165,26 @@ describe('AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐)', 
     expect(lastMsg.recommendations?.length).toBeGreaterThan(0)
     expect(lastMsg.comparison?.length).toBe(4) // 价格、核心卖点、现货时效、适用场景
   })
+
+  it('activeSlotItems 正确提取结构化偏好列表并支持直接通过 relaxConstraint 清除单维度', async () => {
+    const guide = useShoppingGuide()
+    await guide.send('通勤用的耳机，预算 800 以内，只要现货，不要漫步者')
+
+    const items = guide.activeSlotItems.value
+    expect(items.some((i) => i.key === 'category' && i.value === '耳机')).toBe(true)
+    expect(items.some((i) => i.key === 'scenario' && i.value === '通勤')).toBe(true)
+    expect(items.some((i) => i.key === 'budget' && i.value.includes('800'))).toBe(true)
+    expect(items.some((i) => i.key === 'stock' && i.value === '仅看现货')).toBe(true)
+    expect(items.some((i) => i.key === 'brands' && i.value.includes('漫步者'))).toBe(true)
+
+    // 单独解除品牌排除限制
+    await guide.relaxConstraint('brands')
+    expect(guide.slots.value.excludedBrands).toBeUndefined()
+    expect(guide.slots.value.category).toBe('耳机') // 其他限制保持
+
+    // 全部重置
+    await guide.relaxConstraint('all')
+    expect(guide.slots.value).toEqual({})
+    expect(guide.activeSlotItems.value.length).toBe(0)
+  })
 })

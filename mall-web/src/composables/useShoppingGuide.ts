@@ -14,6 +14,12 @@ export interface GuideSlots {
   excludedBrands?: string[]
 }
 
+export interface ActiveSlotItem {
+  key: 'category' | 'budget' | 'scenario' | 'preference' | 'stock' | 'brands'
+  label: string
+  value: string
+}
+
 export interface GuideChip {
   label: string
   value: string
@@ -123,6 +129,31 @@ export function useShoppingGuide() {
       parts.push(`排除品牌：${slots.value.excludedBrands.join('、')}`)
     }
     return parts
+  })
+
+  const activeSlotItems = computed<ActiveSlotItem[]>(() => {
+    const items: ActiveSlotItem[] = []
+    if (slots.value.category) {
+      items.push({ key: 'category', label: '品类', value: slots.value.category })
+    }
+    if (slots.value.budgetMax !== undefined || slots.value.budgetMin !== undefined) {
+      const minText = slots.value.budgetMin !== undefined ? `¥${slots.value.budgetMin}` : '¥0'
+      const maxText = slots.value.budgetMax !== undefined ? `¥${slots.value.budgetMax}` : '不限'
+      items.push({ key: 'budget', label: '预算', value: `${minText}–${maxText}` })
+    }
+    if (slots.value.scenario) {
+      items.push({ key: 'scenario', label: '场景', value: slots.value.scenario })
+    }
+    if (slots.value.preference) {
+      items.push({ key: 'preference', label: '偏好', value: slots.value.preference })
+    }
+    if (slots.value.onlyInStock) {
+      items.push({ key: 'stock', label: '库存', value: '仅看现货' })
+    }
+    if (slots.value.excludedBrands?.length) {
+      items.push({ key: 'brands', label: '排除', value: slots.value.excludedBrands.join('、') })
+    }
+    return items
   })
 
   function pushAssistant(msg: Omit<GuideMessage, 'id' | 'role'>) {
@@ -348,6 +379,10 @@ export function useShoppingGuide() {
         delete slots.value.onlyInStock
         return '已取消仅现货限制'
       }
+      if (raw === 'brands') {
+        delete slots.value.excludedBrands
+        return '已取消排除品牌限制'
+      }
       if (raw === 'all') {
         slots.value = {}
         return '已清空所有偏好，展示全部在售'
@@ -424,6 +459,59 @@ export function useShoppingGuide() {
     busy.value = false
   }
 
+  async function relaxConstraint(
+    type: 'budget' | 'category' | 'stock' | 'brands' | 'scenario' | 'preference' | 'all',
+  ) {
+    if (busy.value) return
+    let note = ''
+    if (type === 'budget') {
+      delete slots.value.budgetMax
+      delete slots.value.budgetMin
+      note = '已放宽预算限制'
+    } else if (type === 'category') {
+      delete slots.value.category
+      delete slots.value.categoryId
+      note = '已移除品类限制'
+    } else if (type === 'stock') {
+      delete slots.value.onlyInStock
+      note = '已取消仅看现货限制'
+    } else if (type === 'brands') {
+      delete slots.value.excludedBrands
+      note = '已取消排除品牌限制'
+    } else if (type === 'scenario') {
+      delete slots.value.scenario
+      note = '已移除使用场景限制'
+    } else if (type === 'preference') {
+      delete slots.value.preference
+      note = '已移除偏好侧重'
+    } else if (type === 'all') {
+      slots.value = {}
+      note = '已清空所有偏好'
+    }
+    pushAssistant({ kind: 'notice', text: `${note}，我重新为你调整推荐……` })
+    busy.value = true
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 200))
+      await nextStep()
+    } finally {
+      busy.value = false
+    }
+  }
+
   reset()
-  return { messages, slots, slotSummary, round, busy, finished, send, onChip, reset, hydrate, MAX_ROUNDS }
+  return {
+    messages,
+    slots,
+    slotSummary,
+    activeSlotItems,
+    round,
+    busy,
+    finished,
+    send,
+    onChip,
+    relaxConstraint,
+    reset,
+    hydrate,
+    MAX_ROUNDS,
+  }
 }

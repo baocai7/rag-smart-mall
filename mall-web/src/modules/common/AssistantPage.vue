@@ -145,15 +145,22 @@ async function submitDownvote(message: ChatMessage) {
 const {
   messages: guideMessages,
   slots: guideSlots,
+  activeSlotItems: guideActiveSlots,
   busy: guideBusy,
   finished: guideFinished,
   round: guideRound,
   send: sendGuide,
   onChip,
+  relaxConstraint: relaxGuideConstraint,
   reset: resetGuide,
   hydrate: hydrateGuide,
   MAX_ROUNDS,
 } = useShoppingGuide()
+
+async function handleRelaxGuideSlot(key: 'budget' | 'category' | 'stock' | 'brands' | 'scenario' | 'preference' | 'all') {
+  await relaxGuideConstraint(key)
+  persistGuide()
+}
 
 const showWelcome = computed(() => mode.value === 'chat' && chatMessages.value.length === 0 && !chatBusy.value)
 const todayHistory = computed(() => history.value.filter((item) => isToday(item.updatedAt)))
@@ -500,6 +507,42 @@ onMounted(async () => {
           </div>
         </header>
 
+        <div v-if="mode === 'guide' && guideActiveSlots.length" class="guide-slot-banner" aria-label="当前已提取偏好">
+          <div class="guide-slot-banner__intro">
+            <span class="guide-slot-banner__dot" aria-hidden="true"></span>
+            <span class="guide-slot-banner__title">已提取槽位</span>
+          </div>
+          <div class="guide-slot-banner__chips">
+            <span
+              v-for="item in guideActiveSlots"
+              :key="item.key"
+              class="slot-chip"
+            >
+              <span class="slot-chip__name">{{ item.label }}：</span>
+              <span class="slot-chip__val">{{ item.value }}</span>
+              <button
+                type="button"
+                class="slot-chip__close"
+                :disabled="guideBusy"
+                :aria-label="`取消${item.label}限制`"
+                :title="`取消${item.label}限制`"
+                @click="handleRelaxGuideSlot(item.key)"
+              >
+                ×
+              </button>
+            </span>
+          </div>
+          <button
+            type="button"
+            class="guide-slot-banner__clear"
+            :disabled="guideBusy"
+            title="清空全部已提取条件"
+            @click="handleRelaxGuideSlot('all')"
+          >
+            重置
+          </button>
+        </div>
+
         <div ref="flowEl" class="chat-flow" aria-live="polite">
           <div v-if="showWelcome" class="assistant-welcome">
             <div class="assistant-welcome__top">
@@ -841,5 +884,93 @@ onMounted(async () => {
   background: transparent;
   border: none;
   cursor: pointer;
+}
+.guide-slot-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #fbfbfd;
+  border-bottom: 1px solid #e5e5ea;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.guide-slot-banner__intro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #86868b;
+  flex-shrink: 0;
+}
+.guide-slot-banner__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34c759;
+}
+.guide-slot-banner__title {
+  font-weight: 500;
+  font-size: 12px;
+}
+.guide-slot-banner__chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  overflow-x: auto;
+}
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  background: #f2f2f7;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #1d1d1f;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.slot-chip__name {
+  color: #86868b;
+}
+.slot-chip__val {
+  font-weight: 500;
+}
+.slot-chip__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  border: none;
+  background: transparent;
+  color: #86868b;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+.slot-chip__close:hover:not(:disabled) {
+  background: #e5e5ea;
+  color: #1d1d1f;
+}
+.guide-slot-banner__clear {
+  border: none;
+  background: transparent;
+  color: #0066cc;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.guide-slot-banner__clear:hover:not(:disabled) {
+  text-decoration: underline;
 }
 </style>

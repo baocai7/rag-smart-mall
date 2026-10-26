@@ -4,7 +4,8 @@
  * 真实接入 /admin/platform/audit-logs 与 /admin/platform/audit-logs/export-requests。
  * 包含高风险申请导出卡片、多维脱敏策略、只读追加结构提示与变更快照审计。
  */
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminAuditApi,
@@ -22,6 +23,9 @@ import {
   validateExportRequest,
 } from './audit-data'
 
+const route = useRoute()
+const router = useRouter()
+
 const loading = ref(false)
 const exporting = ref(false)
 const showExportBox = ref(false)
@@ -33,6 +37,15 @@ const keyword = ref('')
 const selectedAction = ref('')
 const selectedResult = ref('')
 const dateRange = ref<[string, string] | null>(null)
+
+const isFocused = computed(() => Boolean(route.query.traceId || route.query.kw || route.query.action))
+
+function handleClearFocus() {
+  keyword.value = ''
+  selectedAction.value = ''
+  void router.replace({ query: {} })
+  void loadAuditLogs(false)
+}
 
 const auditLogs = ref<AuditEntryItem[]>([])
 const hasMore = ref(false)
@@ -171,6 +184,12 @@ function formatJson(str: string | null): string {
 }
 
 onMounted(() => {
+  const qTrace = typeof route.query.traceId === 'string' ? route.query.traceId : ''
+  const qKw = typeof route.query.kw === 'string' ? route.query.kw : ''
+  const qAction = typeof route.query.action === 'string' ? route.query.action : ''
+  if (qTrace) keyword.value = qTrace
+  else if (qKw) keyword.value = qKw
+  if (qAction) selectedAction.value = qAction
   void loadAuditLogs(false)
 })
 </script>
@@ -284,6 +303,26 @@ onMounted(() => {
         @click="lastExportJob = null"
       >
         知道了
+      </button>
+    </div>
+
+    <!-- 外部深层联动聚焦提示 -->
+    <div
+      v-if="isFocused"
+      class="notice notice--info mb-16"
+      style="display: flex; justify-content: space-between; align-items: center"
+    >
+      <span>
+        📌 <strong>当前聚焦查询：</strong>
+        <code v-if="keyword">{{ keyword }}</code>
+        <span v-if="selectedAction"> · 动作类型：<code>{{ formatAuditAction(selectedAction) }}</code></span>
+      </span>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        @click="handleClearFocus"
+      >
+        清除聚焦 / 查看全部
       </button>
     </div>
 
