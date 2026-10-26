@@ -9,6 +9,7 @@
  * 5. 降级与告警事件追踪流水
  */
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   adminQualityApi,
@@ -154,9 +155,16 @@ onMounted(() => {
           <i :style="{ width: formatProgressWidth(metrics.citationPrecision) }"></i>
         </div>
 
-        <p class="caption" style="margin-top: 12px">
-          评测运行 {{ metrics.lastEvalCode }} · 黄金集 v5（120 题）· 今天 06:00 自动触发
-        </p>
+        <div class="caption" style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center">
+          <span>评测运行 {{ metrics.lastEvalCode }} · 黄金集 v5（120 题）· 今天 06:00 自动触发</span>
+          <RouterLink
+            to="/cs/golden-set"
+            class="btn--text btn btn--xs"
+            title="前往黄金问题集验证基准用例"
+          >
+            查看黄金问题集 →
+          </RouterLink>
+        </div>
       </section>
 
       <!-- 用户问题分布卡片 -->
@@ -179,7 +187,19 @@ onMounted(() => {
               <td><strong>{{ row.intent }}</strong></td>
               <td>{{ row.ratio }}</td>
               <td>{{ row.citationRate }}</td>
-              <td>{{ row.dislikeRate }}</td>
+              <td>
+                <span v-if="row.dislikeRate === '0.0%' || row.dislikeRate === '—'">
+                  {{ row.dislikeRate }}
+                </span>
+                <RouterLink
+                  v-else
+                  to="/cs/feedback"
+                  style="color: var(--danger); text-decoration: underline dotted"
+                  title="前往反馈标注中心排查点踩会话"
+                >
+                  {{ row.dislikeRate }} (排查)
+                </RouterLink>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -205,7 +225,18 @@ onMounted(() => {
           </tr>
           <tr v-for="row in degradationEvents" :key="row.id || row.time">
             <td>{{ row.time }}</td>
-            <td><strong>{{ row.eventName }}</strong></td>
+            <td>
+              <strong>{{ row.eventName }}</strong>
+              <span v-if="row.eventName.includes('API') || row.eventName.includes('ES')" style="margin-left: 6px">
+                <RouterLink
+                  to="/governance/health"
+                  class="btn--text btn btn--xs"
+                  title="前往平台治理 · 健康与任务巡检"
+                >
+                  健康巡检 →
+                </RouterLink>
+              </span>
+            </td>
             <td>{{ row.impact }}</td>
             <td>{{ row.duration }}</td>
             <td>

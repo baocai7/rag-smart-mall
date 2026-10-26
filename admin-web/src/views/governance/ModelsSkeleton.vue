@@ -4,7 +4,7 @@
  * 包含模型档案凭据隔离、超参数调优、配额预算监控、Prompt 版本生命周期（激活/草稿/回滚）及黄金集 ≥95% 门禁约束。
  */
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminAiApi, type ModelProfileItem } from '@/api/admin-ai'
 import { adminModelBudgetApi, type ModelBudgetSnapshot } from '@/api/admin-model-budget'
@@ -614,7 +614,25 @@ onMounted(() => {
                 </span>
               </td>
               <td>
-                <span :style="{ color: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'inherit' : 'var(--warning)', fontWeight: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'normal' : 'bold' }">
+                <RouterLink
+                  v-if="row.goldenPassed && row.goldenTotal"
+                  :to="{ path: '/cs/golden-set', query: { filter: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'PASS' : 'FAIL' } }"
+                  :style="{
+                    color: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'inherit' : 'var(--warning)',
+                    fontWeight: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'normal' : 'bold',
+                    textDecoration: 'underline dotted',
+                  }"
+                  :title="evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? '前往黄金问题集核对通过案例' : '前往黄金问题集排查失败案例'"
+                >
+                  {{ evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).text }}
+                </RouterLink>
+                <span
+                  v-else
+                  :style="{
+                    color: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'inherit' : 'var(--warning)',
+                    fontWeight: evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).passed ? 'normal' : 'bold',
+                  }"
+                >
                   {{ evaluateGoldenSetPass(row.goldenPassed, row.goldenTotal).text }}
                 </span>
               </td>
