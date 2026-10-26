@@ -237,6 +237,14 @@ watch(orderId, () => {
             </RouterLink>
             <button
               v-if="order.status === 'SHIPPED'"
+              class="btn btn--ghost btn--sm"
+              type="button"
+              @click="notify.success('已提醒物流更新（演示）')"
+            >
+              催物流
+            </button>
+            <button
+              v-if="order.status === 'SHIPPED'"
               class="btn btn--primary btn--sm"
               type="button"
               @click="pendingReceive = true"

@@ -7,7 +7,8 @@
  * 3. 自动化评测调度（Recall@10、MRR、通过率、失败溯源定位）
  * 4. 新建评测数据集弹窗与案例即时切换
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   adminQualityApi,
@@ -22,12 +23,27 @@ import {
   formatCaseResultTag,
 } from './golden-set-data'
 
+const route = useRoute()
+const router = useRouter()
+
 const loading = ref(false)
 const runningEval = ref(false)
 const datasets = ref<GoldenDataset[]>([...DEMO_GOLDEN_DATASETS])
 const selectedDatasetId = ref('set-v5')
 const testCases = ref<GoldenTestCase[]>([...DEMO_BASELINE_TEST_CASES])
 const caseFilter = ref<'ALL' | 'PASS' | 'FAIL'>('ALL')
+const searchKeyword = ref('')
+
+function syncQueryKeyword() {
+  const kw = typeof route.query.kw === 'string' ? route.query.kw.trim() : (typeof route.query.q === 'string' ? route.query.q.trim() : '')
+  if (kw) {
+    searchKeyword.value = kw
+  }
+  const filter = typeof route.query.filter === 'string' ? route.query.filter.toUpperCase() : ''
+  if (filter === 'PASS' || filter === 'FAIL' || filter === 'ALL') {
+    caseFilter.value = filter
+  }
+}
 
 const lastRun = ref<EvaluationRunResult>({ ...DEMO_LAST_EVAL_RUN })
 
@@ -39,9 +55,32 @@ const createForm = reactive({
 })
 
 const filteredCases = computed(() => {
-  if (caseFilter.value === 'ALL') return testCases.value
-  return testCases.value.filter((c) => c.lastResult === caseFilter.value)
+  let list = testCases.value
+  if (caseFilter.value !== 'ALL') {
+    list = list.filter((c) => c.lastResult === caseFilter.value)
+  }
+  const kw = searchKeyword.value.trim().toLowerCase()
+  if (kw) {
+    list = list.filter(
+      (c) =>
+        c.question.toLowerCase().includes(kw) ||
+        c.expectedBehavior.toLowerCase().includes(kw) ||
+        c.expectedSource.toLowerCase().includes(kw) ||
+        c.caseNo.toLowerCase().includes(kw),
+    )
+  }
+  return list
 })
+
+function clearSearch() {
+  searchKeyword.value = ''
+  if (route.query.kw || route.query.q) {
+    const nextQuery = { ...route.query }
+    delete nextQuery.kw
+    delete nextQuery.q
+    void router.replace({ query: nextQuery })
+  }
+}
 
 async function loadDatasets() {
   loading.value = true
@@ -120,8 +159,14 @@ async function submitCreateDataset() {
 }
 
 onMounted(() => {
+  syncQueryKeyword()
   void loadDatasets()
 })
+
+watch(
+  () => route.query,
+  () => syncQueryKeyword(),
+)
 </script>
 
 <template>
@@ -178,7 +223,83 @@ onMounted(() => {
 
       <!-- 案例列表与最近运行（严格对照原型） -->
       <div>
+        <div
+          v-if="searchKeyword"
+          class="notice notice--info mb-16"
+          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"
+        >
+          <div>
+            <strong>📌 已过滤关键词「{{ searchKeyword }}」相关的基准案例</strong>
+            <p class="caption" style="margin: 4px 0 0">
+              匹配到 {{ filteredCases.length }} 条测试用例，可核对期望来源与检索召回结果。
+            </p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" @click="clearSearch">
+            清除过滤
+          </button>
+        </div>
+
         <div class="card table-card mb-16">
+          <div
+            style="
+              padding: 12px 16px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 10px;
+              border-bottom: 1px solid var(--border, #ebeef5);
+            "
+          >
+            <div class="tabs" style="margin: 0">
+              <button
+                type="button"
+                :class="{ active: caseFilter === 'ALL' }"
+                @click="caseFilter = 'ALL'"
+              >
+                全部<span class="count">{{ testCases.length }}</span>
+              </button>
+              <button
+                type="button"
+                :class="{ active: caseFilter === 'PASS' }"
+                @click="caseFilter = 'PASS'"
+              >
+                通过<span class="count">{{ testCases.filter((c) => c.lastResult === 'PASS').length }}</span>
+              </button>
+              <button
+                type="button"
+                :class="{ active: caseFilter === 'FAIL' }"
+                @click="caseFilter = 'FAIL'"
+              >
+                失败<span class="count">{{ testCases.filter((c) => c.lastResult === 'FAIL').length }}</span>
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 8px; align-items: center">
+              <input
+                v-model="searchKeyword"
+                type="search"
+                placeholder="搜索问题或期望来源…"
+                style="
+                  padding: 6px 12px;
+                  font-size: 13px;
+                  border: 1px solid var(--border, #dcdfe6);
+                  border-radius: 4px;
+                  width: 200px;
+                  outline: none;
+                "
+              />
+              <button
+                v-if="searchKeyword"
+                type="button"
+                class="btn btn--ghost btn--sm"
+                @click="clearSearch"
+              >
+                清空
+              </button>
+            </div>
+          </div>
+
           <table class="data">
             <thead>
               <tr>

@@ -149,5 +149,15 @@ describe('Admin RAG 质量度量与黄金问题集 (B18/B19)', () => {
       expect(events.length).toBeGreaterThanOrEqual(3)
       expect(events.some((e) => e.eventName.includes('Embedding API'))).toBe(true)
     })
+
+    it('getTestCases 包含对齐原型 #003 的失败案例（K87 键盘背光），支持从反馈标注按关键词定位', async () => {
+      const cases = await adminQualityApi.getTestCases('set-v5')
+      expect(cases.length).toBeGreaterThanOrEqual(5)
+      const case003 = cases.find((c) => c.caseNo === '003')
+      expect(case003).toBeDefined()
+      expect(case003?.question).toContain('K87')
+      expect(case003?.lastResult).toBe('FAIL')
+      expect(case003?.expectedSource).toContain('说明书')
+    })
   })
 })

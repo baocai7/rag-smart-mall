@@ -13,6 +13,7 @@ export type AnnotationCategory =
 
 export interface FeedbackItem {
   id: string
+  ticketId?: string
   traceId: string
   createdAt: string
   scene: string
@@ -74,6 +75,7 @@ export const ANNOTATION_CATEGORY_MAP: Record<AnnotationCategory, { label: string
 const INITIAL_FEEDBACKS: FeedbackItem[] = [
   {
     id: 'fb-101',
+    ticketId: 'C-8821',
     traceId: 'tr-20261021-08f2',
     createdAt: '今天 18:42',
     scene: 'AI 助手全页',

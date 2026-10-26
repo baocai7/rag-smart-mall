@@ -7,7 +7,7 @@
  * 4. 标注闭环联动进入知识库管理、黄金题库、模型治理与质量报表。
  */
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   adminFeedbackApi,
@@ -28,6 +28,19 @@ const CATEGORY_KEYS: AnnotationCategory[] = [
   'DATA_CONFLICT',
   'INVALID',
 ]
+
+const route = useRoute()
+const router = useRouter()
+
+const targetTicketId = computed(() =>
+  typeof route.query.ticketId === 'string' ? route.query.ticketId.trim() : '',
+)
+
+function clearTicketFocus() {
+  const nextQuery = { ...route.query }
+  delete nextQuery.ticketId
+  void router.replace({ query: nextQuery })
+}
 
 const activeTab = ref<'todo' | 'done'>('todo')
 const loading = ref(false)
@@ -61,7 +74,15 @@ async function loadData() {
   }
 }
 
-const todoList = computed(() => feedbacks.value.filter((item) => item.status === 'PENDING'))
+const todoList = computed(() => {
+  const list = feedbacks.value.filter((item) => item.status === 'PENDING')
+  if (!targetTicketId.value) return list
+  return [...list].sort((a, b) => {
+    const aMatch = a.ticketId === targetTicketId.value ? 1 : 0
+    const bMatch = b.ticketId === targetTicketId.value ? 1 : 0
+    return bMatch - aMatch
+  })
+})
 const doneList = computed(() => feedbacks.value.filter((item) => item.status === 'ANNOTATED'))
 
 async function annotateItem(item: FeedbackItem, category: AnnotationCategory) {
@@ -77,7 +98,12 @@ async function annotateItem(item: FeedbackItem, category: AnnotationCategory) {
       feedbacks.value[index] = updated
     }
     stats.value = await adminFeedbackApi.getStats()
-    ElMessage.success(resolveFeedbackActionNotice(category))
+    const notice = resolveFeedbackActionNotice(category)
+    if (item.ticketId && item.ticketId === targetTicketId.value) {
+      ElMessage.success(`工单 #${item.ticketId} 关联反馈已标注为「${ANNOTATION_CATEGORY_MAP[category].label}」，${notice}`)
+    } else {
+      ElMessage.success(notice)
+    }
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '标注失败')
   } finally {
@@ -130,6 +156,22 @@ onMounted(() => {
     </div>
 
     <!-- 原型标准 Tabs 切换 -->
+    <div
+      v-if="targetTicketId"
+      class="notice notice--info mb-16"
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"
+    >
+      <div>
+        <strong>📌 当前聚焦工单 #{{ targetTicketId }} 关联的点踩反馈</strong>
+        <p class="caption" style="margin: 4px 0 0">
+          已自动定位该接管工单触发的异常问答，请选择归因类型完成闭环打标。
+        </p>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" @click="clearTicketFocus">
+        清除聚焦 / 查看全部
+      </button>
+    </div>
+
     <div class="tabs mb-16">
       <button
         :class="{ active: activeTab === 'todo' }"
@@ -155,9 +197,17 @@ onMounted(() => {
           v-for="item in todoList"
           :key="item.id"
           class="card panel mb-12"
+          :style="
+            item.ticketId && item.ticketId === targetTicketId
+              ? 'border-color: var(--primary, #1e56a0); box-shadow: 0 0 0 1px var(--primary, #1e56a0); background: #fdfefe;'
+              : ''
+          "
         >
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
-            <span class="tag tag--red">👎 点踩</span>
+            <div style="display: flex; gap: 6px; align-items: center">
+              <span class="tag tag--red">👎 点踩</span>
+              <span v-if="item.ticketId" class="tag tag--amber">关联工单 #{{ item.ticketId }}</span>
+            </div>
             <span class="caption">
               traceId: <code>{{ item.traceId }}</code> · {{ item.createdAt }} · {{ item.scene }}
             </span>
@@ -217,11 +267,19 @@ onMounted(() => {
               <span class="tag" :class="formatFeedbackCategoryTag(item.annotationCategory).tagClass">
                 已标注：{{ formatFeedbackCategoryTag(item.annotationCategory).label }}
               </span>
+              <span v-if="item.ticketId" class="tag tag--amber">工单 #{{ item.ticketId }}</span>
               <span class="caption">
                 traceId: <code>{{ item.traceId }}</code> · {{ item.annotatedAt || item.createdAt }} · 操作人：{{ item.annotator || '系统运营员' }}
               </span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center">
+              <RouterLink
+                v-if="item.ticketId"
+                :to="`/cs/takeover?ticketId=${encodeURIComponent(item.ticketId)}`"
+                class="btn btn--text btn--sm"
+              >
+                返回工单接管台 →
+              </RouterLink>
               <RouterLink
                 v-if="formatFeedbackCategoryTag(item.annotationCategory).targetRoute"
                 :to="formatFeedbackCategoryTag(item.annotationCategory).targetRoute"

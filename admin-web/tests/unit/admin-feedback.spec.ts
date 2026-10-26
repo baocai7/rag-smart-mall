@@ -84,4 +84,13 @@ describe('Admin CS 反馈标注 (B17)', () => {
     expect(ANNOTATION_CATEGORY_MAP.KNOWLEDGE_GAP.targetRoute).toBe('/knowledge/sources')
     expect(ANNOTATION_CATEGORY_MAP.QUALITY_ISSUE.targetRoute).toBe('/governance/models')
   })
+
+  it('反馈列表包含关联客服工单 #C-8821 的点踩反馈记录，支持工单台聚焦标注', async () => {
+    const feedbacks = await adminFeedbackApi.getFeedbacks()
+    const ticketFeedback = feedbacks.find((item) => item.ticketId === 'C-8821')
+    expect(ticketFeedback).toBeDefined()
+    expect(ticketFeedback?.id).toBe('fb-101')
+    expect(ticketFeedback?.question).toContain('智听 Pro')
+    expect(ticketFeedback?.status).toBe('PENDING')
+  })
 })
