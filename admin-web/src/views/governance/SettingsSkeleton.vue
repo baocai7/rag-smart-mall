@@ -145,7 +145,7 @@ onMounted(() => {
           </button>
         </span>
       </div>
-      <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 16px">
+      <div class="grid-2">
         <div class="budget-item">
           <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px">
             <span>Chat 大语言模型问答调用</span>
@@ -173,7 +173,7 @@ onMounted(() => {
     </div>
 
     <!-- 功能开关与限额降级两栏 (对齐原型 .grid-2) -->
-    <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 16px">
+    <div class="grid-2 mb-16">
       <!-- 功能开关 -->
       <section class="card panel">
         <h3 class="h3" style="margin-bottom: 14px">功能开关</h3>

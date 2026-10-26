@@ -239,8 +239,8 @@ onMounted(() => {
       </table>
     </div>
 
-    <!-- 运行指标卡片（严格对照原型 3 列统计网格） -->
-    <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 16px">
+    <!-- 运行指标卡片（严格对照原型统计网格） -->
+    <div class="stat-grid mt-16">
       <div class="card stat-card">
         <span class="caption">今日接管</span>
         <p class="num">{{ stats.todayTakeoverCount }}</p>

@@ -386,11 +386,15 @@ h3 {
 
 .table-card {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* 与 .card 同用时由圆角裁切，避免表头底色溢出圆角 */
+/* 与 .card 同用时保持横向可滚动，同时圆角不被直角子元素破坏 */
 .card.table-card {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }
 
 table.data {
@@ -725,20 +729,44 @@ html[data-menu-style='dark'] {
   flex-direction: column;
   min-width: 0;
   background: var(--bg);
-  padding: 26px 30px;
+  padding: 24px 28px;
+  box-sizing: border-box;
+}
+
+/* 超大桌面 / 2K / 4K / 宽屏 (>= 1920px) 适当放宽呼吸留白 */
+@media (min-width: 1920px) {
+  .admin-main {
+    padding: 28px 36px;
+  }
+}
+
+/* 常见笔记本屏幕 / 缩放屏 (1200px - 1440px) 适度紧凑，为表格与表单让出横向空间 */
+@media (max-width: 1440px) {
+  .admin-main {
+    padding: 20px 22px;
+  }
+}
+
+/* 紧凑笔记本 / 分屏 (< 1200px) */
+@media (max-width: 1200px) {
+  .admin-main {
+    padding: 16px 18px;
+  }
 }
 
 .admin-content {
   flex: 1;
   min-width: 0;
+  width: 100%;
 }
 
 .admin-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .admin-top .caption {
@@ -749,12 +777,30 @@ html[data-menu-style='dark'] {
 .admin-top__actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   flex: 0 0 auto;
 }
 
 .admin-page {
   padding: 0;
+}
+
+/* ============================================================
+   响应式栅格：双栏 .grid-2
+   在 >= 1180px 呈现为标准双列；在紧凑笔记本与平板屏（<= 1180px）
+   自动折叠为单列，防止左右表单或卡片被挤压横向变形
+   ============================================================ */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 @media (max-width: 900px) {
@@ -768,7 +814,7 @@ html[data-menu-style='dark'] {
   }
 
   .admin-main {
-    padding: 18px 16px;
+    padding: 14px 14px;
   }
 }
 
@@ -1145,7 +1191,7 @@ html[data-menu-style='dark'] {
   background-color: var(--line);
 }
 
-/* ---------- 对话框 ---------- */
+/* ---------- 对话框（大屏适中，笔记本与窄屏防溢出自适应） ---------- */
 .el-dialog {
   --el-dialog-bg-color: var(--surface);
   --el-dialog-border-radius: var(--r-lg);
@@ -1154,9 +1200,16 @@ html[data-menu-style='dark'] {
   --el-dialog-content-font-size: var(--fs-small);
   --el-dialog-padding-primary: 0;
   padding: 0;
+  max-width: min(94vw, 1200px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 .el-dialog__header {
+  flex-shrink: 0;
   margin-right: 0;
   padding: 18px 22px;
   border-bottom: 1px solid var(--line);
@@ -1189,13 +1242,30 @@ html[data-menu-style='dark'] {
 }
 
 .el-dialog__body {
+  flex: 1;
+  max-height: calc(85vh - 120px);
+  overflow-y: auto;
   padding: 22px;
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
 
 .el-dialog__footer {
-  padding: 0 22px 22px;
+  flex-shrink: 0;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- 抽屉自适应 ---------- */
+.el-drawer {
+  --el-drawer-bg-color: var(--surface);
+  max-width: 100vw;
+}
+
+@media (max-width: 768px) {
+  .el-drawer {
+    width: 100% !important;
+  }
 }
 
 /* ---------- 标签 ---------- */
@@ -1696,9 +1766,9 @@ html.dark .dark\:opacity-40 { opacity: .4; }
    ============================================================ */
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .stat-card {
@@ -1778,9 +1848,8 @@ html.dark .dark\:opacity-40 { opacity: .4; }
   background: var(--bg);
 }
 
-@media (max-width: 1080px) {
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  /* 两栏工作台在窄屏下并为一栏，避免表格被挤压 */
+@media (max-width: 1180px) {
+  /* 两栏工作台在笔记本/窄屏下并为一栏，避免左右卡片或表格被挤压 */
   .admin-cols { grid-template-columns: minmax(0, 1fr); }
 }
 

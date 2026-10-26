@@ -73,6 +73,13 @@ export const useSettingsStore = defineStore('settings', () => {
     document.documentElement.style.setProperty('--app-radius', radius + 'px')
   }
 
+  function setSidebarCollapsed(collapsed: boolean, save = true) {
+    sidebarCollapsed.value = collapsed
+    if (save) {
+      localStorage.setItem('sidebar-collapsed', String(collapsed))
+    }
+  }
+
   function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
     localStorage.setItem('sidebar-collapsed', String(sidebarCollapsed.value))
@@ -227,7 +234,7 @@ export const useSettingsStore = defineStore('settings', () => {
     watermarkOpacity, watermarkRotate, watermarkGapX, watermarkGapY,
     enableTransition, presetColors,
     setThemeMode, setMenuStyle, setThemeColor, setLayoutMode,
-    setBorderRadius, toggleSidebar, initSettings,
+    setBorderRadius, toggleSidebar, setSidebarCollapsed, initSettings,
     applyThemeMode, applyThemeColor, applyMenuStyle, setWatermarkConfig
   }
 })

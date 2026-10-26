@@ -247,7 +247,7 @@ onMounted(() => {
       </div>
 
       <!-- 热门查询词与零结果查询双面板（严格对照原型） -->
-      <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px">
+      <div class="grid-2 mt-16">
         <section class="card panel">
           <h3 class="h3" style="margin-bottom: 14px">热门查询词 Top 10</h3>
           <table class="data">
@@ -382,7 +382,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 16px">
+        <div class="grid-2 mb-16">
           <!-- 按日趋势表 -->
           <section class="card panel">
             <h3 class="h3" style="margin-bottom: 12px">每日搜索趋势（近 {{ trends.length }} 天）</h3>

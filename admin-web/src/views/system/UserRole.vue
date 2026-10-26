@@ -441,7 +441,7 @@ function handleDirectReset(): void {
   gap: 16px;
   align-items: start;
 }
-@media (max-width: 992px) {
+@media (max-width: 1100px) {
   .grid-2-layout {
     grid-template-columns: 1fr;
   }

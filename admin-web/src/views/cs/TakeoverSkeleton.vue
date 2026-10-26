@@ -615,7 +615,7 @@ onMounted(() => {
 .line-height-tall {
   line-height: 1.7;
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .chat-layout {
     grid-template-columns: 1fr;
     height: auto;

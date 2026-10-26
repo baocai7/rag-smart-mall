@@ -240,7 +240,7 @@ onMounted(() => {
       <h3 class="h3" style="color: var(--danger); margin-bottom: 8px">
         高风险操作：导出审计日志
       </h3>
-      <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 0 16px">
+      <div class="grid-2 mb-16">
         <div class="field">
           <label>导出理由 <b>*</b> <span class="caption">（≥20 字）</span></label>
           <el-input

@@ -250,7 +250,7 @@ watch(
     </header>
 
     <!-- 统计卡片 (对齐原型 stat-grid) -->
-    <div class="stat-grid mb-16" style="grid-template-columns: repeat(3, 1fr); gap: 16px; display: grid">
+    <div class="stat-grid mb-16">
       <div class="card stat-card">
         <span class="caption">product 索引文档数</span>
         <p class="num">24</p>

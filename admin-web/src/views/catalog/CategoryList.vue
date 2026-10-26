@@ -539,6 +539,12 @@ onMounted(() => {
   align-items: start;
 }
 
+@media (max-width: 1100px) {
+  .tree-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 原型的 .panel + .panel 会给右栏补 16px 上边距，栅格两栏里抹平以顶部对齐 */
 .tree-layout > .panel + .panel {
   margin-top: 0;

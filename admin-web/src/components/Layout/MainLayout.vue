@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch, ref } from 'vue'
+import { computed, watch, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSettingsStore } from '@/stores/settings'
 import { useTagsViewStore } from '@/stores/tagsView'
@@ -41,6 +41,53 @@ watch(() => route.path, () => {
 function openSettings() {
   settingsPanelRef.value?.open()
 }
+
+/**
+ * 屏幕自适应断点：
+ * 笔记本常见分辨率（1280x800, 1366x768 缩放, Windows 1080p 125%/150% 缩放，有效视口宽度 < 1200px 时），
+ * 自动折叠侧边栏为 64px 图标轨，使表格和复杂表单拥有更多呼吸空间；
+ * 当窗口重新放大到标准桌面（>= 1200px）时，若此前是系统自适应折叠的，则自动还原用户原本的侧栏偏好设置。
+ */
+const BREAKPOINT_LAPTOP = 1200
+let wasAutoCollapsed = false
+let userManualOverride = false
+
+watch(() => settingsStore.sidebarCollapsed, (val) => {
+  if (typeof window !== 'undefined' && window.innerWidth < BREAKPOINT_LAPTOP) {
+    if (!val) {
+      // 用户在窄屏下主动手动展开侧栏，记录用户意图，不再强制覆盖
+      userManualOverride = true
+      wasAutoCollapsed = false
+    }
+  }
+})
+
+function handleWindowResize() {
+  if (typeof window === 'undefined') return
+  const width = window.innerWidth
+  if (width < BREAKPOINT_LAPTOP) {
+    if (!settingsStore.sidebarCollapsed && !userManualOverride) {
+      settingsStore.setSidebarCollapsed(true, false)
+      wasAutoCollapsed = true
+    }
+  } else {
+    if (wasAutoCollapsed) {
+      const savedCollapsed = localStorage.getItem('sidebar-collapsed') === 'true'
+      settingsStore.setSidebarCollapsed(savedCollapsed, false)
+      wasAutoCollapsed = false
+      userManualOverride = false
+    }
+  }
+}
+
+onMounted(() => {
+  handleWindowResize()
+  window.addEventListener('resize', handleWindowResize, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleWindowResize)
+})
 </script>
 
 <template>

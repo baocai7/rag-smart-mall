@@ -287,7 +287,7 @@ onMounted(() => {
     </div>
 
     <!-- 中间两栏：外部 API 与异步任务队列 (对齐原型 .grid-2) -->
-    <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 16px">
+    <div class="grid-2 mb-16">
       <!-- 外部 API -->
       <section class="card panel">
         <h3 class="h3" style="margin-bottom: 14px">外部模型 API</h3>

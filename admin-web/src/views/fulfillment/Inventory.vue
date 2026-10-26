@@ -390,7 +390,7 @@ onMounted(async () => {
     </div>
 
     <!-- 原型 3 卡片统计看板 -->
-    <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px">
+    <div class="stat-grid mb-16">
       <div class="card stat-card">
         <span class="caption">SKU 总数</span>
         <p class="num">{{ skuTotalCount }}</p>
@@ -593,7 +593,7 @@ onMounted(async () => {
       </div>
 
       <el-form label-position="top" @submit.prevent>
-        <div class="grid-2 mb-16" style="grid-template-columns: 1fr 1fr; gap: 0 16px">
+        <div class="grid-2 mb-16">
           <el-form-item label="调整类型" required>
             <el-select v-model="adjustType" style="width: 100%" @change="onAdjustTypeChange">
               <el-option

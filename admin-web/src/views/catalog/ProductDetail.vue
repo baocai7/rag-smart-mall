@@ -1061,7 +1061,7 @@ onBeforeRouteLeave(async () => {
   align-items: start;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .detail-grid {
     grid-template-columns: minmax(0, 1fr);
   }

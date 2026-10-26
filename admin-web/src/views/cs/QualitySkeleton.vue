@@ -126,7 +126,7 @@ onMounted(() => {
     </div>
 
     <!-- 检索质量与问题分布双卡片（严格对照原型） -->
-    <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 16px">
+    <div class="grid-2">
       <!-- 检索质量评测卡片 -->
       <section class="card panel">
         <h3 class="h3" style="margin-bottom: 14px">检索质量（黄金集离线评测 · 最近运行）</h3>

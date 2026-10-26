@@ -454,7 +454,7 @@ onMounted(() => {
     </section>
 
     <!-- 左右两栏布局 (对齐原型 .grid-2) -->
-    <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 16px">
+    <div class="grid-2">
       <!-- 左栏：模型档案卡片 -->
       <section class="card panel">
         <div class="section__head" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center">
