@@ -140,14 +140,19 @@ document.addEventListener('fullscreenchange', () => {
   -->
   <div class="navbar">
     <div class="navbar-left">
-      <div
+      <el-tooltip
         v-if="isSideLayout"
-        class="navbar-action"
-        @click="toggleSidebar"
-        :title="settingsStore.sidebarCollapsed ? '展开菜单' : '折叠菜单'"
+        :content="settingsStore.sidebarCollapsed ? '展开菜单' : '折叠菜单'"
+        placement="bottom"
+        :show-after="200"
       >
-        <Icon :icon="settingsStore.sidebarCollapsed ? 'mdi:menu' : 'mdi:menu-open'" width="18" />
-      </div>
+        <div
+          class="navbar-action"
+          @click="toggleSidebar"
+        >
+          <Icon :icon="settingsStore.sidebarCollapsed ? 'mdi:menu' : 'mdi:menu-open'" width="18" />
+        </div>
+      </el-tooltip>
 
       <span v-if="isTopLayout" class="navbar-wordmark">{{ settingsStore.systemName }}</span>
 

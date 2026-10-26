@@ -67,20 +67,27 @@ defineExpose({ open, close })
 
             <div class="setting-group">
               <div class="setting-label">菜单风格</div>
-              <div class="mode-switcher">
+              <div class="mode-switcher mode-switcher--three">
+                <div
+                  class="mode-item"
+                  :class="{ active: settingsStore.menuStyle === 'auto' }"
+                  @click="settingsStore.setMenuStyle('auto')"
+                >
+                  <span>跟随主题</span>
+                </div>
                 <div
                   class="mode-item"
                   :class="{ active: settingsStore.menuStyle === 'light' }"
                   @click="settingsStore.setMenuStyle('light')"
                 >
-                  <span>亮色菜单</span>
+                  <span>亮色</span>
                 </div>
                 <div
                   class="mode-item"
                   :class="{ active: settingsStore.menuStyle === 'dark' }"
                   @click="settingsStore.setMenuStyle('dark')"
                 >
-                  <span>暗色菜单</span>
+                  <span>暗色</span>
                 </div>
               </div>
             </div>

@@ -40,16 +40,16 @@
   --info-soft: #eef0f3;
 
   /* ---------- 后台外壳专属 ---------- */
-  /* 侧栏（.admin-side）自成一套令牌，**不随整体主题翻转**：
-     原型后台侧栏恒为暖深灰，主题切到暗色时侧栏仍是 #292725 那套。
-     这套令牌只由「菜单风格」（html[data-menu-style]）控制，见第 10 节。 */
-  --admin-side-bg: #292725;
-  --admin-side-ink: #b9b2a8;
-  --admin-side-ink-strong: #ffffff;
-  --admin-side-group: #857d72;
-  --admin-side-hover-bg: rgba(255, 255, 255, .07);
-  --admin-side-active-bg: #1d1d1f;
-  --admin-side-border: transparent;
+  /* 侧栏（.admin-side）令牌：
+     默认跟随整体主题（浅色主题下为白色/浅灰底，深色主题下为暗黑底）；
+     同时受「菜单风格」（html[data-menu-style]）控制。 */
+  --admin-side-bg: #ffffff;
+  --admin-side-ink: #4b5563;
+  --admin-side-ink-strong: #111827;
+  --admin-side-group: #9ca3af;
+  --admin-side-hover-bg: rgba(0, 0, 0, .05);
+  --admin-side-active-bg: var(--cta-soft, #e8f2ff);
+  --admin-side-border: #e5e7eb;
   --admin-side-w: 232px;
   --admin-side-w-collapsed: 64px;
   --admin-table-head-bg: #f1f3f7;
@@ -134,6 +134,15 @@ html.dark {
 
   /* 表头底：浅色是 #f1f3f7，暗色换成比卡片略亮一档的暖灰 */
   --admin-table-head-bg: #2b2a27;
+
+  /* 暗色主题侧栏令牌 */
+  --admin-side-bg: #1c1c1e;
+  --admin-side-ink: #b9b2a8;
+  --admin-side-ink-strong: #ffffff;
+  --admin-side-group: #857d72;
+  --admin-side-hover-bg: rgba(255, 255, 255, .07);
+  --admin-side-active-bg: rgba(255, 255, 255, .14);
+  --admin-side-border: #2c2c2e;
 }
 
 /* ============================================================
@@ -591,6 +600,7 @@ table.data tbody tr:last-child td {
   grid-template-columns: var(--admin-side-w) minmax(0, 1fr);
   min-height: 100vh;
   background: var(--bg);
+  transition: grid-template-columns 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .admin-shell--collapsed {
@@ -603,22 +613,19 @@ table.data tbody tr:last-child td {
 
 .admin-side {
   min-height: 100vh;
-  padding: 20px 12px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 10px;
   background: var(--admin-side-bg);
   color: var(--admin-side-ink);
+  border-right: 1px solid var(--admin-side-border);
   overflow-x: hidden;
-  overflow-y: auto;
-}
-
-/* 原型的 logo 最终只保留文字字标（.logo__mark / small 被后段 !important 隐藏） */
-.admin-side .logo {
-  display: block;
-  padding: 4px 10px 20px;
-  color: var(--admin-side-ink-strong);
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: 0;
-  white-space: nowrap;
+  overflow-y: hidden;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 /* 侧栏空态：账号没有任何可显示的管理菜单（无管理权限，或角色尚未加载到）。
@@ -635,13 +642,14 @@ table.data tbody tr:last-child td {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px;
+  padding: 10px 12px;
   margin-bottom: 3px;
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--admin-side-ink);
   border-radius: var(--r-sm);
   transition: all .15s;
+  text-decoration: none;
 }
 
 .admin-side nav a:hover {
@@ -650,15 +658,22 @@ table.data tbody tr:last-child td {
 }
 
 .admin-side nav a.active {
-  color: var(--admin-side-ink-strong);
+  color: var(--cta, #0071e3);
+  background: var(--admin-side-active-bg);
+  font-weight: 600;
+}
+
+html.dark .admin-side nav a.active,
+html[data-menu-style='dark'] .admin-side nav a.active {
+  color: #ffffff;
   background: var(--admin-side-active-bg);
 }
 
 .admin-side .nav-group {
-  margin: 18px 10px 8px;
-  font-size: var(--fs-micro);
+  margin: 16px 10px 6px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: .08em;
   color: var(--admin-side-group);
   text-transform: uppercase;
 }
@@ -668,34 +683,35 @@ table.data tbody tr:last-child td {
 }
 
 /* 侧栏折叠为图标栏时隐藏文字与分组标题 */
-.admin-side.is-collapsed .logo {
-  padding-inline: 0;
-  text-align: center;
+.admin-side.is-collapsed {
+  padding: 16px 6px;
 }
 
 .admin-side.is-collapsed nav a {
   justify-content: center;
-  padding-inline: 0;
+  padding: 10px 0;
 }
 
-/* ---------- 「菜单风格」= 浅色 ----------
-   由 settings store 把 menuStyle 写到 <html data-menu-style="light"> 上。
-   这里只换 --admin-side-* 这一组令牌，侧栏的**布局/尺寸逻辑一行不用改**。
-   注意与整体主题解耦：浅色菜单在浅色 / 暗黑主题下都是浅底深字；
-   深色菜单（默认，无需 data-menu-style）在两种主题下都是原型那套暖深灰。 */
+/* ---------- 「菜单风格」= 浅色 ---------- */
 html[data-menu-style='light'] {
-  --admin-side-bg: #f7f6f4;
-  --admin-side-ink: #515154;
-  --admin-side-ink-strong: #1d1d1f;
-  --admin-side-group: #6e6e73;
+  --admin-side-bg: #ffffff;
+  --admin-side-ink: #4b5563;
+  --admin-side-ink-strong: #111827;
+  --admin-side-group: #9ca3af;
   --admin-side-hover-bg: rgba(0, 0, 0, .05);
-  --admin-side-active-bg: #e8e8ed;
-  --admin-side-border: #d2d2d7;
+  --admin-side-active-bg: var(--cta-soft, #e8f2ff);
+  --admin-side-border: #e5e7eb;
 }
 
-/* 浅色底与浅色主区容易糊在一起，补一条右分隔线 */
-html[data-menu-style='light'] .admin-side {
-  border-right: 1px solid var(--admin-side-border);
+/* ---------- 「菜单风格」= 暗色 ---------- */
+html[data-menu-style='dark'] {
+  --admin-side-bg: #1c1c1e;
+  --admin-side-ink: #b9b2a8;
+  --admin-side-ink-strong: #ffffff;
+  --admin-side-group: #857d72;
+  --admin-side-hover-bg: rgba(255, 255, 255, .07);
+  --admin-side-active-bg: rgba(255, 255, 255, .14);
+  --admin-side-border: #2c2c2e;
 }
 
 .admin-main {

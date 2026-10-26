@@ -17,7 +17,8 @@ export const useSettingsStore = defineStore('settings', () => {
   const copyright = ref('© 2026 智购商城')
 
   const themeMode = ref(localStorage.getItem('theme-mode') || 'light')
-  const menuStyle = ref(localStorage.getItem('menu-style') || 'dark')
+  const rawMenuStyle = localStorage.getItem('menu-style')
+  const menuStyle = ref(rawMenuStyle === 'dark' || rawMenuStyle === 'light' || rawMenuStyle === 'auto' ? rawMenuStyle : 'auto')
   // 默认主题色 = 原型 CTA 蓝 --cta（#0071e3），使 el-button / el-tag 等默认即原型色
   const themeColor = ref(localStorage.getItem('theme-color') || '#0071e3')
   const layoutMode = ref(localStorage.getItem('layout-mode') || 'side')
@@ -83,16 +84,19 @@ export const useSettingsStore = defineStore('settings', () => {
     } else {
       document.documentElement.classList.remove('dark')
     }
+    applyMenuStyle()
   }
 
   /**
    * 把「菜单风格」写到 <html data-menu-style="…">。
-   * 侧栏样式只认这一个属性（见 global.scss 第 10 节）：深色 / 浅色两套 --admin-side-*
-   * 令牌由属性切换，侧栏与整体主题互相独立。写到属性上而不是组件类上，
-   * 是为了在 main.ts 的 initSettings() 里就能生效，避免首帧闪一下默认样式。
+   * 支持 'auto'（跟随主题，默认）、'light'、'dark'。
+   * 当设为 'auto' 时，系统浅色时渲染浅色侧栏，系统暗黑时渲染暗黑侧栏。
    */
   function applyMenuStyle() {
-    document.documentElement.dataset.menuStyle = menuStyle.value
+    const effective = menuStyle.value === 'auto'
+      ? (themeMode.value === 'dark' ? 'dark' : 'light')
+      : menuStyle.value
+    document.documentElement.dataset.menuStyle = effective
   }
 
   function applyThemeColor() {
