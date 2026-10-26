@@ -171,10 +171,9 @@ watch(
 
 <template>
   <div class="admin-page golden-set-page" v-loading="loading">
-    <!-- 顶栏（严格对齐原型 admin-top） -->
+    <!-- 顶栏 -->
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B19</span>
         <h1 class="h1">黄金问题集</h1>
       </div>
       <div style="display: flex; gap: 10px; align-items: center">

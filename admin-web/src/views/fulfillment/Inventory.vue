@@ -375,10 +375,9 @@ onMounted(async () => {
   <div class="admin-page inventory-page">
     <div class="admin-top">
       <div>
-        <span class="micro">订单履约 · B11</span>
-        <h1 class="h1">库存盘点调整</h1>
+        <h1 class="h1">库存盘点与调整</h1>
         <p class="caption">
-          按授权仓库查看现存 / 预占 / 可售与 version；调整写 ADJUST 流水，须带原因与乐观锁。
+          按授权仓库查看现存数量、锁定数量与可用库存，支持盘点调整与出入库流水追溯。
         </p>
       </div>
       <div class="admin-top__actions">
@@ -444,15 +443,6 @@ onMounted(async () => {
       <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="load">
         刷新
       </button>
-    </div>
-
-    <div class="notice notice--info mb-16">
-      <div class="notice__body">
-        <div class="notice__title">现存与锁定分离模型（MySQL 交易事实）</div>
-        <div class="notice__desc">
-          可用（可售）= 现存 − 锁定（待履约）。调整只修改现存数量，可用库存不允许调整为负数；写操作均带乐观锁版本校验。
-        </div>
-      </div>
     </div>
 
     <!-- 库存列表卡片 -->

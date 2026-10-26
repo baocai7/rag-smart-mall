@@ -136,10 +136,9 @@ onMounted(() => {
 
 <template>
   <div class="admin-page feedback-page">
-    <!-- 顶栏（严格对齐原型 admin-top） -->
+    <!-- 顶栏 -->
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B17</span>
         <h1 class="h1">反馈标注</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 12px; align-items: center">

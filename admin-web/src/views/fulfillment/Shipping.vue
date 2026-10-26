@@ -360,10 +360,9 @@ onMounted(() => {
   <div class="shipping-page">
     <header class="page-head">
       <div>
-        <p class="micro">订单履约 · B10</p>
-        <h1>发货 / 物流</h1>
+        <h1>发货与物流</h1>
         <p class="caption">
-          确认发货后订单流转为 SHIPPED 并扣减库存；支持记录运单全生命周期轨迹与异常事件接入。
+          订单发货出库操作与运单全生命周期物流轨迹追踪。
         </p>
       </div>
       <div class="page-head__actions">

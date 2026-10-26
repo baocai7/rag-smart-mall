@@ -472,7 +472,6 @@ onMounted(() => {
   <div v-loading="loading" class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">运营台</span>
         <h1 class="h1">工作台</h1>
         <p class="caption">当前登录：{{ userStore.realName }} · {{ adminRoleLabels }}</p>
       </div>
@@ -492,18 +491,8 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="notice notice--info" style="margin-bottom: 16px">
-      <div class="notice__body">
-        <div class="notice__title">本页数据来源说明</div>
-        <div class="notice__desc">
-          按权限拉取：目录需 <code>catalog:manage</code>，履约需
-          <code>fulfillment:manage</code>，知识需 <code>knowledge:manage</code>。AI 质量指标与点踩队列接入 RAG 评测大盘与反馈标注闭环链路；无权限指标显示「—」并说明原因。
-        </div>
-      </div>
-    </div>
-
     <div v-if="quickLinks.length" class="quick-links" style="margin-bottom: 16px">
-      <span class="caption">角色待办入口</span>
+      <span class="caption">快捷入口</span>
       <div class="quick-links__row">
         <button
           v-for="link in quickLinks"
@@ -517,10 +506,10 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Day56 角色授权待办事项卡片（严格对接 /api/v1/admin/dashboard 角色计数契约） -->
+    <!-- 角色待办事项卡片 -->
     <div v-if="dashboardCounts.length" class="card panel mb-16" style="margin-bottom: 16px">
       <div class="section__head" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center">
-        <h3 class="h3" style="margin: 0">角色授权待办（Day56 闭环）</h3>
+        <h3 class="h3" style="margin: 0">待办事项</h3>
         <span class="caption">点击卡片可下钻查看任务元数据明细</span>
       </div>
       <div class="stat-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px">

@@ -387,32 +387,12 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录 · B03</span>
         <h1 class="h1">商品管理</h1>
         <p class="caption">维护商品（SPU）信息与上下架状态；SKU 与媒体在「商品详情」页维护。</p>
       </div>
       <div class="admin-top__actions">
         <RouterLink to="/index-sync" class="btn btn--ghost">商品索引任务</RouterLink>
-        <!-- 后端无批量导入接口，按钮置灰并说明原因（disabled 按钮不派发事件，故包一层 span 让 tooltip 生效） -->
-        <el-tooltip content="后端尚未提供批量导入接口" placement="top">
-          <span class="disabled-action">
-            <button type="button" class="btn btn--ghost" disabled>批量导入</button>
-          </span>
-        </el-tooltip>
         <button type="button" class="btn btn--primary" @click="openCreate">＋ 新建商品</button>
-      </div>
-    </div>
-
-    <div class="notice notice--info">
-      <div class="notice__body">
-        <div class="notice__title">SPU / SKU / 媒体均可维护（索引同步与批量导入仍未开放）</div>
-        <div class="notice__desc">
-          新建商品固定生成<strong>草稿</strong>，状态流转只允许「草稿 → 待审核 → 在售 → 已下架 → 待审核」，
-          转「在售」时后端会做发布前置校验（分类启用、有生效主图、至少一个可售 SKU）；
-          <strong>SKU 与媒体在「商品详情」页增删改</strong>，且只允许「草稿」或「已下架」状态的商品。
-          『索引同步』与『批量导入』后端仍未开放，故按钮置灰。
-          原型中的「价格区间」「库存」因接口未提供仍按单一价格与 SKU 数展示。
-        </div>
       </div>
     </div>
 

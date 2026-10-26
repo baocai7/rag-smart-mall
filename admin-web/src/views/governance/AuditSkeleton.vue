@@ -207,7 +207,6 @@ onMounted(() => {
   <div class="admin-page audit-page">
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B25</span>
         <h1 class="h1">审计日志</h1>
         <p class="caption">
           全量管理端操作留痕，支持 traceId 全链路追溯与敏感字段递归脱敏；只读追加结构，保留期 3 年。
@@ -470,7 +469,7 @@ onMounted(() => {
           :disabled="loading"
           @click="loadAuditLogs(true)"
         >
-          {{ loading ? '加载中...' : '加载更多审计记录（游标 keyset 分页）' }}
+          {{ loading ? '加载中...' : '加载更多审计记录' }}
         </button>
       </div>
     </div>

@@ -241,7 +241,6 @@ onMounted(() => {
   <div class="admin-page health-page">
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B24</span>
         <h1 class="h1">健康与任务</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">

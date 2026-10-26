@@ -388,7 +388,6 @@ onMounted(() => {
   <div class="admin-page models-page" v-loading="loading">
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B20 / B22</span>
         <h1 class="h1">模型 / Prompt 配置</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">

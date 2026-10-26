@@ -310,9 +310,8 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录 · B02</span>
-        <h1 class="h1">分类 / 品牌 / 属性</h1>
-        <p class="caption">维护商品分类，支持启用 / 停用，写操作均带乐观锁版本校验。</p>
+        <h1 class="h1">商品分类</h1>
+        <p class="caption">维护全站多级商品分类体系，支持启用 / 停用与层级排序。</p>
       </div>
       <div class="admin-top__actions">
         <div class="chips" role="group" aria-label="视图切换">

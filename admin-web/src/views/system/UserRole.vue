@@ -190,9 +190,8 @@ function handleDirectReset(): void {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <p class="micro">平台治理 · B20</p>
         <h1 class="h1">用户与角色</h1>
-        <p class="caption">对照原型 users.html。成员账号生命周期、RBAC 角色权限矩阵与安全保护。</p>
+        <p class="caption">成员账号生命周期管理与基于 RBAC 的角色权限配置。</p>
       </div>
       <div class="head-actions">
         <el-button type="primary" @click="addDialogVisible = true">＋ 新增成员</el-button>
@@ -201,8 +200,8 @@ function handleDirectReset(): void {
 
     <div class="tabs-bar mb-16">
       <el-radio-group v-model="currentTab" size="default">
-        <el-radio-button value="STAFF">成员与权限 (原型视图)</el-radio-button>
-        <el-radio-button value="DIRECT">按 ID 覆盖角色 (运维接口)</el-radio-button>
+        <el-radio-button value="STAFF">成员与权限</el-radio-button>
+        <el-radio-button value="DIRECT">快捷角色覆盖</el-radio-button>
       </el-radio-group>
     </div>
 

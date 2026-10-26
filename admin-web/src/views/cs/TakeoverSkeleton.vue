@@ -235,10 +235,9 @@ onMounted(() => {
 
 <template>
   <div class="admin-page takeover-page" v-loading="loading">
-    <!-- 顶栏（严格对齐原型 takeover.html） -->
+    <!-- 顶栏 -->
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B15</span>
         <h1 class="h1">会话接管台 · #{{ ticket.id }}</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">

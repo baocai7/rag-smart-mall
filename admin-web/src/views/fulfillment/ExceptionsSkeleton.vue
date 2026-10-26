@@ -133,10 +133,9 @@ function formatTime(iso: string) {
   <div class="fulfillment-page">
     <header class="page-head">
       <div>
-        <p class="micro">订单履约 · B12</p>
         <h1>异常订单</h1>
         <p class="caption">
-          OPEN / PAUSED / RESOLVED 三态流转，覆盖缺货、物流中断与地址异常的高拟真闭环工作台。
+          覆盖缺货、物流中断与收货地址异常，提供人工介入协商与快速结案支持。
         </p>
       </div>
     </header>

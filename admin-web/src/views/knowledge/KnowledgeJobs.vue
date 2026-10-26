@@ -187,11 +187,9 @@ watch(
   <div class="knowledge-jobs">
     <header class="page-head">
       <div>
-        <p class="micro">知识库 · B07</p>
         <h1>上传解析任务</h1>
         <p class="caption">
-          列表 / 详情 / 失败重试（202 → RETRY_WAIT）。非终态任务每 {{ POLL_MS / 1000 }}s
-          静默刷新；离开页面只停轮询，不取消后台任务。知识源写操作已联调；版本发布/回滚仍未开放。
+          监控知识文档解析切片作业队列与执行状态，支持异常任务重试与错误归因排查。
         </p>
       </div>
       <div class="page-head__actions">

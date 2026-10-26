@@ -623,11 +623,10 @@ onBeforeRouteLeave(async () => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录</span>
         <h1 class="h1">{{ pageTitle }}</h1>
         <p class="caption">
           <template v-if="product">
-            SPU {{ product.productNo }} · MySQL v{{ product.mysqlVersion }}
+            SPU 编码：{{ product.productNo }}
           </template>
           <template v-else>商品详情</template>
         </p>
@@ -648,19 +647,6 @@ onBeforeRouteLeave(async () => {
           {{ statusChanging ? '处理中…' : nextActionLabel }}
         </button>
         <button type="button" class="btn btn--ghost" @click="goBack">返回列表</button>
-      </div>
-    </div>
-
-    <div class="notice notice--info">
-      <div class="notice__body">
-        <div class="notice__title">SPU 与 SKU、媒体均可编辑</div>
-        <div class="notice__desc">
-          本页可修改商品编码以外的 SPU 字段（标题 / 副标题 / 分类 / 品牌 / 卖点 / 描述 / 服务承诺），
-          并按后端状态机提交审核、上架、下架；SKU 与媒体也可在此增删改。
-          其中 <strong>SKU 与媒体的写操作只允许「草稿」或「已下架」状态的商品</strong>，
-          其它状态下对应按钮会置灰并说明原因。
-          仍<strong>未开放</strong>的是『索引同步』与『批量导入』（后端尚无接口）。
-        </div>
       </div>
     </div>
 

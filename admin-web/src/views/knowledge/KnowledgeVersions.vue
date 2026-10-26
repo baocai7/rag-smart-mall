@@ -428,10 +428,9 @@ watch(
   <div class="knowledge-versions">
     <header class="page-head">
       <div>
-        <p class="micro">知识库 · B08</p>
         <h1>版本与回滚</h1>
         <p class="caption">
-          AI 问答只引用「已生效（ACTIVE）」版本；alias 切换前强制校验。支持在线发布、停用与高风险回滚。
+          AI 问答引用生效版本文档切片；支持在线发布、停用与版本回滚。
         </p>
       </div>
       <div class="page-head__actions">
@@ -484,7 +483,7 @@ watch(
       :closable="false"
       class="mb-16"
       :title="`当前来源：${sourceTitle || '—'}（ID ${sourceId || '—'}，版本 v${currentSource?.version ?? '—'}，状态 ${currentSource?.status ?? '—'}）`"
-      description="白名单：PDF / DOCX / HTML / TXT，≤10 MiB。写操作受乐观锁保护。"
+      description="支持格式：PDF / DOCX / HTML / TXT，单个文件 ≤10 MiB。"
     />
 
     <!-- 当前生效 ACTIVE 横幅（严格对齐 prototype B08） -->

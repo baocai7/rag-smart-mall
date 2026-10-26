@@ -92,11 +92,10 @@ onMounted(() => {
   <div class="admin-page mcp-page">
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B23</span>
         <h1 class="h1">MCP 工具策略</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
-        <span class="tag tag--green">首期策略：只读 allowlist，禁止任何写操作</span>
+        <span class="tag tag--green">当前策略：只读白名单</span>
         <button
           type="button"
           class="btn btn--ghost btn--sm"

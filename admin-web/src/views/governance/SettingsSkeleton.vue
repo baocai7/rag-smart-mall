@@ -106,7 +106,6 @@ onMounted(() => {
   <div class="admin-page settings-page">
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B21</span>
         <h1 class="h1">系统参数</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
@@ -132,7 +131,7 @@ onMounted(() => {
     <!-- 真实模型预算实时监测卡片 -->
     <div v-if="budgetSnapshot" class="card panel mb-16 budget-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px">
-        <h3 class="h3">每日大模型调用预算实时监测（/admin/platform/model-budget）</h3>
+        <h3 class="h3">每日大模型调用预算实时监测</h3>
         <span class="caption">
           配额重置时间：{{ new Date(budgetSnapshot.resetsAt).toLocaleString() }}
           <button

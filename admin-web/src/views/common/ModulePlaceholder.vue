@@ -20,17 +20,13 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 
-const group = computed<string>(() => (route.meta.prototypeGroup as string) || '')
 const title = computed<string>(() => (route.meta.title as string) || '')
-const prototypePage = computed<string>(() => (route.meta.prototypePage as string) || '')
-const hasPrototype = computed<boolean>(() => prototypePage.value.length > 0)
 </script>
 
 <template>
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span v-if="group" class="micro">{{ group }}</span>
         <h1 class="h1">{{ title }}</h1>
       </div>
     </div>
@@ -38,18 +34,12 @@ const hasPrototype = computed<boolean>(() => prototypePage.value.length > 0)
     <div class="card panel">
       <div class="notice notice--info">
         <div class="notice__body">
-          <div class="notice__title">该模块尚未接入后端</div>
+          <div class="notice__title">功能建设中</div>
           <div class="notice__desc">
-            <template v-if="hasPrototype">
-              页面骨架已按 UI 原型（mall-ui-prototype/admin/{{ prototypePage }}）铺出；
-            </template>
-            该模块的后端接口尚未开放，因此暂无数据与操作可展示。
+            该功能模块正处于研发规划中，暂未开放数据操作。
           </div>
         </div>
       </div>
-      <p v-if="hasPrototype" class="caption">
-        对照原型文件：mall-ui-prototype/admin/{{ prototypePage }}
-      </p>
     </div>
   </div>
 </template>

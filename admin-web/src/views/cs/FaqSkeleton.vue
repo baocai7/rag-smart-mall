@@ -246,7 +246,6 @@ onMounted(() => {
   <div class="admin-page faq-page">
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B16</span>
         <h1 class="h1">FAQ 管理</h1>
       </div>
       <div style="display: flex; gap: 10px; align-items: center">

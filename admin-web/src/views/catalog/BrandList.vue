@@ -182,9 +182,8 @@ onMounted(() => {
   <div class="admin-page">
     <div class="admin-top">
       <div>
-        <span class="micro">商品与目录 · B02</span>
-        <h1 class="h1">分类 / 品牌 / 属性</h1>
-        <p class="caption">维护品牌信息，支持启用 / 停用与删除，写操作均带乐观锁版本校验。</p>
+        <h1 class="h1">品牌管理</h1>
+        <p class="caption">维护商品所属品牌库，管理品牌信息与关联状态。</p>
       </div>
       <div class="admin-top__actions">
         <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增品牌</button>

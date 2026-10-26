@@ -68,10 +68,9 @@ onMounted(() => {
 
 <template>
   <div class="admin-page quality-page" v-loading="loading">
-    <!-- 顶栏（严格对齐原型 admin-top 与 .seg 时间切换） -->
+    <!-- 顶栏 -->
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B18</span>
         <h1 class="h1">RAG 质量报表</h1>
       </div>
       <div class="seg">

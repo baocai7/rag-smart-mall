@@ -422,7 +422,6 @@ onMounted(() => {
   <div class="knowledge-sources">
     <div class="admin-top">
       <div>
-        <span class="micro">知识库 · B06</span>
         <h1 class="h1">知识来源</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
@@ -491,9 +490,9 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 提示通知 (对齐原型 .notice.notice--info) -->
+    <!-- 提示通知 -->
     <div class="notice notice--info mb-16">
-      知识文档经解析 → 切分 → 向量化后写入 Elasticsearch knowledge_chunk 索引，AI 问答仅引用「已生效」版本的内容。
+      知识文档经解析、切片与向量化后构建检索索引，AI 问答服务仅引用处于「已生效」状态的版本内容。
     </div>
 
     <!-- 数据表格卡片 (对齐原型 .card.table-card) -->

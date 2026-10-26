@@ -239,7 +239,6 @@ onMounted(() => {
   <div class="admin-page fulfillment-queue">
     <div class="admin-top">
       <div>
-        <span class="micro">订单履约 · B09</span>
         <h1 class="h1">待履约队列</h1>
         <p class="caption">
           仅显示已支付且属于授权仓库的订单；跨仓订单按仓库分行；收件信息已脱敏。
@@ -280,7 +279,7 @@ onMounted(() => {
       <div class="notice__body">
         <div class="notice__title">仓库数据隔离规则</div>
         <div class="notice__desc">
-          仅显示已支付（PAID / PICKING）且属于授权仓库的订单；非授权仓库订单不展示，接口侧返回 403 并附恢复路径。已领取的仓库组会离开待拣货队列。
+          仅显示已支付且属于当前授权仓库的待处理订单。已被领取的订单将自动流转至拣货与发货环节。
         </div>
       </div>
     </div>

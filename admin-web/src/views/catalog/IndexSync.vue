@@ -236,11 +236,9 @@ watch(
   <div class="index-sync">
     <header class="page-head">
       <div>
-        <p class="micro">商品与目录 · B05</p>
         <h1>索引同步</h1>
         <p class="caption">
-          `GET /admin/catalog/index-jobs`（需 `index-job:manage`）。列表 / 详情 / FAILED 重试（202 →
-          RETRY_WAIT）。非终态每 {{ POLL_MS / 1000 }}s 静默刷新；离开页只停轮询。
+          监控商品搜索引擎索引同步作业与健康状态，支持手动触发重试与全量对账。
         </p>
       </div>
       <div class="page-head__actions">

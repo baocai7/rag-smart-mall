@@ -153,11 +153,9 @@ onMounted(() => {
     <!-- 页面顶部（对齐原型 admin-top） -->
     <div class="admin-top">
       <div>
-        <span class="micro">平台治理 · B26（可选）</span>
         <h1 class="h1">搜索分析</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
-        <span class="tag tag--gray">P1 Optional · 无数据时显示明确空态</span>
         <button
           type="button"
           class="btn btn--ghost btn--sm"

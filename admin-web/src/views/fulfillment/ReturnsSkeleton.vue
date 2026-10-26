@@ -159,10 +159,9 @@ function tableRowClassName({ row }: { row: ReturnReceiptItem }) {
   <div class="fulfillment-page">
     <header class="page-head">
       <div>
-        <p class="micro">订单履约 · B13</p>
         <h1>退货入库</h1>
         <p class="caption">
-          业务规范严格对照原型 returns.html。规则：售后单「审核通过」后才允许入库登记，完成库存校准并联动退款。
+          售后单审核通过后执行退货入库核验，完成实物库存校准与退款触发。
         </p>
       </div>
     </header>

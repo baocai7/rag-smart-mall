@@ -98,10 +98,9 @@ onMounted(() => {
 
 <template>
   <div class="admin-page inbox-page">
-    <!-- 顶栏（严格对齐原型 admin-top） -->
+    <!-- 顶栏 -->
     <div class="admin-top">
       <div>
-        <span class="micro">客服与质量 · B14</span>
         <h1 class="h1">咨询队列</h1>
       </div>
       <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
