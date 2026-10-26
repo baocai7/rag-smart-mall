@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios'
 import apiClient from './apiClient'
 import { ADMIN_FEEDBACK_ENDPOINTS } from './endpoints'
 import { unwrapEnvelope } from './envelope'
@@ -143,7 +144,7 @@ export const adminFeedbackApi = {
   /** 获取点踩反馈列表，支持状态过滤（PENDING / ANNOTATED） */
   async getFeedbacks(status?: FeedbackStatus): Promise<FeedbackItem[]> {
     try {
-      const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.feedbacks(status))
+      const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.feedbacks(status), { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<FeedbackItem[]>(response)
     } catch {
       if (!status) return [...stateFeedbacks]
@@ -192,7 +193,7 @@ export const adminFeedbackApi = {
   /** 统计待标注与已标注数据分布 */
   async getStats(): Promise<FeedbackStats> {
     try {
-      const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.stats)
+      const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.stats, { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<FeedbackStats>(response)
     } catch {
       const pendingCount = stateFeedbacks.filter((item) => item.status === 'PENDING').length

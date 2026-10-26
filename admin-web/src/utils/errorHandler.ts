@@ -62,6 +62,8 @@ class ErrorHandler {
   private refreshTokenPromise: Promise<ApiResponse<AuthSessionResponse>> | null = null;
   private tokenRefreshThreshold = 300; // Token过期前5分钟自动刷新
 
+  private isUnauthorizedHandling = false;
+
   // 解析JWT Token获取过期时间
   parseTokenExpiration(token: string): number | null {
     try {
@@ -154,9 +156,9 @@ class ErrorHandler {
       }
 
       if (status === 403) {
-        message = '登录已过期或权限不足';
-        this.handleUnauthorized();
-        return;
+        // 403 表示无权访问特定资源或功能尚未开放，会话依然有效，绝不清除 Token 或强制登出
+        message = resolveApiErrorMessage(error, '拒绝访问：您没有该操作权限或功能尚未开放');
+        type = 'warning';
       }
 
       if (status === 429) {
@@ -188,10 +190,13 @@ class ErrorHandler {
   }
 
   handleUnauthorized(): void {
+    if (this.isUnauthorizedHandling) return;
+    this.isUnauthorizedHandling = true;
     ElMessageBox.alert('您的登录已过期，请重新登录', '提示', {
       confirmButtonText: '确定',
       type: 'warning',
       callback: () => {
+        this.isUnauthorizedHandling = false;
         localStorage.removeItem('token');
         localStorage.removeItem('userInfo');
         window.location.href = '/login';

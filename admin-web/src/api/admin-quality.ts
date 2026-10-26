@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios'
 import apiClient from './apiClient'
 import { ADMIN_EVALUATION_ENDPOINTS } from './endpoints'
 import { unwrapEnvelope } from './envelope'
@@ -275,7 +276,7 @@ export const adminQualityApi = {
   /** 获取所有黄金评测数据集 */
   async getDatasets(): Promise<GoldenDataset[]> {
     try {
-      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasets)
+      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasets, { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<GoldenDataset[]>(response)
     } catch {
       return [...stateDatasets]
@@ -285,7 +286,7 @@ export const adminQualityApi = {
   /** 获取指定数据集的测试案例 */
   async getTestCases(datasetId: string): Promise<GoldenTestCase[]> {
     try {
-      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasetCases(datasetId))
+      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasetCases(datasetId), { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<GoldenTestCase[]>(response)
     } catch {
       return stateTestCases[datasetId] || []
@@ -295,7 +296,7 @@ export const adminQualityApi = {
   /** 触发黄金集离线自动化评测 */
   async runEvaluation(datasetId: string): Promise<EvaluationRunResult> {
     try {
-      const response = await apiClient.post(ADMIN_EVALUATION_ENDPOINTS.runEval(datasetId))
+      const response = await apiClient.post(ADMIN_EVALUATION_ENDPOINTS.runEval(datasetId), undefined, { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<EvaluationRunResult>(response)
     } catch {
       const dataset = stateDatasets.find(d => d.id === datasetId)
@@ -344,7 +345,7 @@ export const adminQualityApi = {
   /** 获取指定时间范围的 RAG 质量全局指标报表 */
   async getQualityMetrics(timeRange: 'today' | '7d' | '30d' = 'today'): Promise<RAGQualityMetrics> {
     try {
-      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.qualityMetrics(timeRange))
+      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.qualityMetrics(timeRange), { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<RAGQualityMetrics>(response)
     } catch {
       return QUALITY_METRICS_MAP[timeRange] || QUALITY_METRICS_MAP.today
@@ -359,7 +360,7 @@ export const adminQualityApi = {
   /** 获取近期降级与告警事件日志 */
   async getDegradationEvents(): Promise<DegradationEvent[]> {
     try {
-      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.degradationEvents)
+      const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.degradationEvents, { silent: true } as unknown as AxiosRequestConfig)
       return unwrapEnvelope<DegradationEvent[]>(response)
     } catch {
       return [...DEGRADATION_EVENTS]

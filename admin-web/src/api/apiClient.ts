@@ -157,8 +157,11 @@ service.interceptors.response.use(response => {
   // 返回**信封本身**，业务层再用 unwrapEnvelope 解一层
   return response.data;
 }, error => {
-  // 使用 errorHandler 处理错误
-  errorHandler.handleError(error);
+  // 支持在请求配置中声明 silent / skipErrorHandler，静默处理不打扰用户
+  const config = error?.config as (AxiosRequestConfig & { silent?: boolean; skipErrorHandler?: boolean }) | undefined;
+  if (!config?.silent && !config?.skipErrorHandler) {
+    errorHandler.handleError(error);
+  }
   return Promise.reject(error);
 });
 
