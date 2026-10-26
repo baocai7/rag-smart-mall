@@ -170,6 +170,7 @@ function handleMenuClick(item: NavMenuItem) {
   font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
+  transition: color 0.2s ease;
 }
 
 .logo-badge {
@@ -184,7 +185,8 @@ function handleMenuClick(item: NavMenuItem) {
   font-size: 15px;
   border-radius: 8px;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 113, 227, 0.25);
+  box-shadow: 0 2px 6px rgba(var(--el-color-primary-rgb, 0, 113, 227), 0.25);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .logo-title {
@@ -206,7 +208,7 @@ function handleMenuClick(item: NavMenuItem) {
 }
 
 .logo-collapse-btn:hover {
-  color: var(--admin-side-ink-strong);
+  color: var(--admin-side-hover-ink, var(--admin-side-ink-strong));
   background: var(--admin-side-hover-bg);
 }
 
@@ -258,7 +260,7 @@ function handleMenuClick(item: NavMenuItem) {
 }
 
 .sidebar-collapse-bar:hover {
-  color: var(--admin-side-ink-strong);
+  color: var(--admin-side-hover-ink, var(--admin-side-ink-strong));
   background: var(--admin-side-hover-bg);
 }
 

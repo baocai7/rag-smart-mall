@@ -46,9 +46,11 @@
   --admin-side-bg: #ffffff;
   --admin-side-ink: #4b5563;
   --admin-side-ink-strong: #111827;
-  --admin-side-group: #9ca3af;
+  --admin-side-group: #857d72;
   --admin-side-hover-bg: rgba(0, 0, 0, .05);
+  --admin-side-hover-ink: #111827;
   --admin-side-active-bg: var(--cta-soft, #e8f2ff);
+  --admin-side-active-ink: var(--cta, #0071e3);
   --admin-side-border: #e5e7eb;
   --admin-side-w: 232px;
   --admin-side-w-collapsed: 64px;
@@ -140,8 +142,10 @@ html.dark {
   --admin-side-ink: #b9b2a8;
   --admin-side-ink-strong: #ffffff;
   --admin-side-group: #857d72;
-  --admin-side-hover-bg: rgba(255, 255, 255, .07);
-  --admin-side-active-bg: rgba(255, 255, 255, .14);
+  --admin-side-hover-bg: rgba(255, 255, 255, .08);
+  --admin-side-hover-ink: #ffffff;
+  --admin-side-active-bg: rgba(var(--el-color-primary-rgb, 0, 113, 227), 0.22);
+  --admin-side-active-ink: var(--cta-dark, #4d9ceb);
   --admin-side-border: #2c2c2e;
 }
 
@@ -658,15 +662,13 @@ table.data tbody tr:last-child td {
 }
 
 .admin-side nav a.active {
-  color: var(--cta, #0071e3);
-  background: var(--admin-side-active-bg);
+  color: var(--admin-side-active-ink, var(--cta, #0071e3));
+  background: var(--admin-side-active-bg, var(--cta-soft, #e8f2ff));
   font-weight: 600;
 }
 
-html.dark .admin-side nav a.active,
-html[data-menu-style='dark'] .admin-side nav a.active {
-  color: #ffffff;
-  background: var(--admin-side-active-bg);
+.admin-side nav a.active .nav-icon {
+  color: var(--admin-side-active-ink, var(--cta, #0071e3));
 }
 
 .admin-side .nav-group {
@@ -697,9 +699,11 @@ html[data-menu-style='light'] {
   --admin-side-bg: #ffffff;
   --admin-side-ink: #4b5563;
   --admin-side-ink-strong: #111827;
-  --admin-side-group: #9ca3af;
+  --admin-side-group: #857d72;
   --admin-side-hover-bg: rgba(0, 0, 0, .05);
+  --admin-side-hover-ink: #111827;
   --admin-side-active-bg: var(--cta-soft, #e8f2ff);
+  --admin-side-active-ink: var(--cta, #0071e3);
   --admin-side-border: #e5e7eb;
 }
 
@@ -709,8 +713,10 @@ html[data-menu-style='dark'] {
   --admin-side-ink: #b9b2a8;
   --admin-side-ink-strong: #ffffff;
   --admin-side-group: #857d72;
-  --admin-side-hover-bg: rgba(255, 255, 255, .07);
-  --admin-side-active-bg: rgba(255, 255, 255, .14);
+  --admin-side-hover-bg: rgba(255, 255, 255, .08);
+  --admin-side-hover-ink: #ffffff;
+  --admin-side-active-bg: rgba(var(--el-color-primary-rgb, 0, 113, 227), 0.22);
+  --admin-side-active-ink: var(--cta-dark, #4d9ceb);
   --admin-side-border: #2c2c2e;
 }
 

@@ -85,6 +85,7 @@ export const useSettingsStore = defineStore('settings', () => {
       document.documentElement.classList.remove('dark')
     }
     applyMenuStyle()
+    applyThemeColor()
   }
 
   /**
@@ -97,22 +98,87 @@ export const useSettingsStore = defineStore('settings', () => {
       ? (themeMode.value === 'dark' ? 'dark' : 'light')
       : menuStyle.value
     document.documentElement.dataset.menuStyle = effective
+    applyThemeColor()
   }
 
+  /**
+   * 动态应用主题色及全站衍生设计令牌（包括侧栏文字/背景、CTA、Element Plus 色阶与焦点环）。
+   * 使得无论是浅色/暗黑模式、还是亮色/暗色侧栏，内部字体颜色均能根据系统定制配置实时动态适配。
+   */
   function applyThemeColor() {
     const color = themeColor.value
-    document.documentElement.style.setProperty('--color-primary', color)
-    document.documentElement.style.setProperty('--el-color-primary', color)
     const rgb = hexToRgb(color)
-    document.documentElement.style.setProperty('--el-color-primary-rgb', rgb)
+    const rgbStr = `${rgb.r}, ${rgb.g}, ${rgb.b}`
+    const isDark = themeMode.value === 'dark'
+    const isDarkMenu = menuStyle.value === 'dark' || (menuStyle.value === 'auto' && isDark)
+
+    const white = { r: 255, g: 255, b: 255 }
+    const black = { r: 0, g: 0, b: 0 }
+
+    const hoverColor = mixColor(rgb, white, 0.12)
+    const activeColor = mixColor(rgb, black, 0.15)
+    const darkTone = mixColor(rgb, black, 0.22)
+    const lightTone = mixColor(rgb, white, 0.35)
+
+    const root = document.documentElement
+    root.style.setProperty('--color-primary', color)
+    root.style.setProperty('--el-color-primary', color)
+    root.style.setProperty('--el-color-primary-rgb', rgbStr)
+
+    // 原型核心设计令牌同步
+    root.style.setProperty('--cta', color)
+    root.style.setProperty('--cta-hover', hoverColor)
+    root.style.setProperty('--cta-active', activeColor)
+    root.style.setProperty('--ring', `0 0 0 4px rgba(${rgbStr}, 0.18)`)
+
+    // 浅色 / 暗色整体模式下的文字对比度衍生色
+    if (isDark) {
+      root.style.setProperty('--cta-dark', lightTone)
+      root.style.setProperty('--cta-soft', `rgba(${rgbStr}, 0.20)`)
+    } else {
+      root.style.setProperty('--cta-dark', darkTone)
+      root.style.setProperty('--cta-soft', `rgba(${rgbStr}, 0.10)`)
+    }
+
+    // 侧栏内部激活项文字色与背景色：随菜单风格与主题色动态变化
+    if (isDarkMenu) {
+      root.style.setProperty('--admin-side-active-ink', lightTone)
+      root.style.setProperty('--admin-side-active-bg', `rgba(${rgbStr}, 0.22)`)
+    } else {
+      root.style.setProperty('--admin-side-active-ink', color)
+      root.style.setProperty('--admin-side-active-bg', `rgba(${rgbStr}, 0.10)`)
+    }
+
+    // Element Plus 阶梯色
+    root.style.setProperty('--el-color-primary-light-3', mixColor(rgb, white, 0.3))
+    root.style.setProperty('--el-color-primary-light-5', mixColor(rgb, white, 0.5))
+    root.style.setProperty('--el-color-primary-light-7', mixColor(rgb, white, 0.7))
+    root.style.setProperty('--el-color-primary-light-8', mixColor(rgb, white, 0.8))
+    root.style.setProperty('--el-color-primary-light-9', mixColor(rgb, white, 0.9))
+    root.style.setProperty('--el-color-primary-dark-2', mixColor(rgb, black, 0.2))
   }
 
-  function hexToRgb(hex: string): string {
-    const normalized = hex.replace('#', '')
+  function hexToRgb(hex: string): { r: number; g: number; b: number } {
+    let normalized = hex.replace('#', '').trim()
+    if (normalized.length === 3) {
+      normalized = normalized.split('').map(c => c + c).join('')
+    }
     const r = parseInt(normalized.substring(0, 2), 16)
     const g = parseInt(normalized.substring(2, 4), 16)
     const b = parseInt(normalized.substring(4, 6), 16)
-    return `${r}, ${g}, ${b}`
+    return {
+      r: isNaN(r) ? 0 : r,
+      g: isNaN(g) ? 113 : g,
+      b: isNaN(b) ? 227 : b
+    }
+  }
+
+  function mixColor(c1: { r: number; g: number; b: number }, c2: { r: number; g: number; b: number }, weight: number): string {
+    const w = Math.max(0, Math.min(1, weight))
+    const r = Math.round(c1.r * (1 - w) + c2.r * w)
+    const g = Math.round(c1.g * (1 - w) + c2.g * w)
+    const b = Math.round(c1.b * (1 - w) + c2.b * w)
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
   }
 
   function setWatermarkConfig(config: WatermarkConfig) {

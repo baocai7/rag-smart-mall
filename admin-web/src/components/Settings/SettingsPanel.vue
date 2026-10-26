@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 
 const settingsStore = useSettingsStore()
@@ -7,6 +7,13 @@ const visible = ref<boolean>(false)
 
 const customColor = ref<string>(settingsStore.themeColor)
 const radiusOptions = [4, 6, 8, 12, 16, 20]
+
+watch(
+  () => settingsStore.themeColor,
+  (val) => {
+    customColor.value = val
+  }
+)
 
 function open() {
   visible.value = true
