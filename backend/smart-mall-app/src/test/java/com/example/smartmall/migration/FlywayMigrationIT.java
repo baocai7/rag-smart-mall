@@ -33,10 +33,40 @@ class FlywayMigrationIT {
         MigrateResult baselineResult = throughV2.migrate();
         assertThat(baselineResult.migrationsExecuted).isEqualTo(2);
 
+        Flyway throughV14 = configuration().target(MigrationVersion.fromVersion("14")).load();
+        MigrateResult upgradeResult = throughV14.migrate();
+        assertThat(upgradeResult.migrationsExecuted).isEqualTo(12);
+        try (Connection connection = DriverManager.getConnection(
+                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+                Statement statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    INSERT INTO sys_file_object (id, bucket, object_key, original_name, content_type,
+                      size_bytes, sha256, biz_type, status, deleted_at)
+                    VALUES
+                      (915001, 'legacy-a', 'synthetic/snapshot.png', 'synthetic.png', 'image/png',
+                       1, UNHEX(SHA2('synthetic',256)), 'PRODUCT_MEDIA', 'DELETED', UTC_TIMESTAMP(3)),
+                      (915002, 'legacy-b', 'synthetic/snapshot.png', 'synthetic.png', 'image/png',
+                       1, UNHEX(SHA2('synthetic',256)), 'PRODUCT_MEDIA', 'ACTIVE', NULL),
+                      (915003, 'legacy-c', 'synthetic/snapshot.png', 'synthetic.png', 'image/png',
+                       1, UNHEX(SHA2('synthetic',256)), 'PRODUCT_MEDIA', 'ACTIVE', NULL)
+                    """);
+        }
+        Flyway throughV15 = configuration().target(MigrationVersion.fromVersion("15")).load();
+        assertThat(throughV15.migrate().migrationsExecuted).isEqualTo(1);
+        try (Connection connection = DriverManager.getConnection(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+                Statement statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    INSERT INTO ai_chat_session(id,session_no,guest_key_hash,title,status)
+                    VALUES (916001,'01M5N000000000000000000016',UNHEX(SHA2('synthetic legacy',256)),'Legacy synthetic','ACTIVE')
+                    """);
+            statement.executeUpdate("""
+                    INSERT INTO ai_chat_message(id,message_no,session_id,sequence_no,sender_type,content,content_hash,status)
+                    VALUES (916002,'01M5N000000000000000000017',916001,0,'USER','Legacy synthetic',UNHEX(SHA2('Legacy synthetic',256)),'COMPLETED')
+                    """);
+        }
         Flyway latest = configuration().load();
-        MigrateResult upgradeResult = latest.migrate();
-        assertThat(upgradeResult.migrationsExecuted).isEqualTo(10);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("12");
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("16");
 
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
@@ -50,7 +80,37 @@ class FlywayMigrationIT {
                             + "WHERE table_schema = DATABASE() "
                             + "AND table_type = 'BASE TABLE' "
                             + "AND table_name <> 'flyway_schema_history'"))
-                    .isEqualTo(75);
+                    .isEqualTo(76);
+            assertThat(queryInt(statement,"SELECT COUNT(*) FROM ai_guide_turn_commit")).isZero();
+            assertThat(queryInt(statement,"SELECT COUNT(*) FROM ai_chat_message WHERE id=916002 AND metadata_json IS NULL AND content='Legacy synthetic'")).isEqualTo(1);
+            try (ResultSet columns = statement.executeQuery("""
+                    SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index) FROM information_schema.statistics
+                    WHERE table_schema=DATABASE() AND table_name='ai_guide_turn_commit' AND index_name='uk_guide_turn_request' AND non_unique=0
+                    """)) {
+                assertThat(columns.next()).isTrue();
+                assertThat(columns.getString(1)).isEqualTo("session_id,owner_hash,request_id");
+            }
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.statistics "
+                            + "WHERE table_schema = DATABASE() AND table_name = 'sys_file_object' "
+                            + "AND index_name = 'idx_sys_file_object_object_deleted' AND non_unique = 1 "
+                            + "AND sub_part IS NULL"))
+                    .isEqualTo(3);
+            try (ResultSet columns = statement.executeQuery("""
+                    SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index) FROM information_schema.statistics
+                    WHERE table_schema = DATABASE() AND table_name = 'sys_file_object'
+                      AND index_name = 'idx_sys_file_object_object_deleted'
+                    """)) {
+                assertThat(columns.next()).isTrue();
+                assertThat(columns.getString(1)).isEqualTo("object_key,deleted_at,id");
+            }
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM sys_file_object WHERE id IN (915001,915002,915003)"))
+                    .isEqualTo(3);
+            assertThat(queryInt(statement,
+                    "SELECT id FROM sys_file_object WHERE object_key = 'synthetic/snapshot.png' "
+                            + "AND deleted_at IS NULL ORDER BY id LIMIT 1"))
+                    .isEqualTo(915002);
             assertThat(queryInt(statement,
                     "SELECT COUNT(*) FROM information_schema.columns "
                             + "WHERE table_schema = DATABASE() "
@@ -66,6 +126,21 @@ class FlywayMigrationIT {
                             + "AND table_name = 'sys_user_address' "
                             + "AND index_name = 'uk_sys_user_address_default' "
                             + "AND non_unique = 0"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.check_constraints "
+                            + "WHERE constraint_schema = DATABASE() "
+                            + "AND constraint_name = 'ck_ops_maintenance_job_type' "
+                            + "AND check_clause LIKE '%AUDIT_EXPORT%'"))
+                    .isEqualTo(1);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = DATABASE() AND table_name = 'ops_maintenance_job' "
+                            + "AND column_name IN ('approved_by', 'approved_at', 'rejection_reason', "
+                            + "'result_expires_at', 'downloaded_at', 'worker_token')"))
+                    .isEqualTo(6);
+            assertThat(queryInt(statement,
+                    "SELECT COUNT(*) FROM sys_permission WHERE permission_code = 'audit:export'"))
                     .isEqualTo(1);
             assertThat(queryInt(statement,
                     "SELECT COUNT(*) FROM information_schema.statistics "

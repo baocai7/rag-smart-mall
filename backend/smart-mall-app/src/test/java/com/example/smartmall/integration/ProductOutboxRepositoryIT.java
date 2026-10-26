@@ -62,11 +62,11 @@ class ProductOutboxRepositoryIT {
         int existingEvents = jdbc.queryForObject("SELECT COUNT(*) FROM ops_outbox_event", Integer.class);
         var latest = Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
                 .placeholderReplacement(false).cleanDisabled(true).load();
-        assertThat(latest.migrate().migrationsExecuted).isEqualTo(3);
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(6);
         assertThat(latest.migrate().migrationsExecuted).isZero();
         assertThat(jdbc.queryForList("SELECT version FROM flyway_schema_history WHERE success = 1 "
-                + "AND version IN ('10','11','12') ORDER BY installed_rank", String.class))
-                .containsExactly("10", "11", "12");
+                + "AND version IN ('10','11','12','13','14','15') ORDER BY installed_rank", String.class))
+                .containsExactly("10", "11", "12", "13", "14", "15");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ops_outbox_event", Integer.class)).isEqualTo(existingEvents);
         tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);

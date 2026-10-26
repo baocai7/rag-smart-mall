@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-10-26T08:24:49.285712+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual owner-only recovery HTTP with exact human-approved POST rule, method catalog permission and fresh database grant; isolated real SQL/Redis/MinIO and synthetic data",
+  "initialChecks": {
+    "tests": 24,
+    "newTests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "mavenSeconds": 9.62,
+    "finishedAt": "2026-10-26T15:57:33+08:00",
+    "classes": [
+      {
+        "attributes": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "5.27",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ],
+        "sha256": "22658de1e9a23a2fd5733d0f98394f615c722e89b6636f9158693df3ef952adf"
+      },
+      {
+        "attributes": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.file.AdminFailedMediaRecoveryControllerTests",
+          "time": "0.306",
+          "tests": "4",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "onlyLiteralTrueSingleFieldJsonIsAccepted",
+          "nonCanonicalOrOutOfRangeIdsAreRejected",
+          "callerScopeCannotBePassedInQuery",
+          "receiptHasNoStorageIdentityAndIsNotCached"
+        ],
+        "sha256": "0cac28d72ecc3aa7ef750bcc7cf44ec8f15fd7df3fd9540a8a55136598adb773"
+      },
+      {
+        "attributes": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.file.FailedProductMediaRecoveryServiceTests",
+          "time": "0.017",
+          "tests": "9",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "failedStorageLeavesMetadataRetryable",
+          "activeUploadingRecentAndInconsistentDeletedRecordsAreProtected",
+          "exactObjectKeyIsRequired",
+          "scopeMissNeverTouchesStorage",
+          "referencesPreventIrreversibleDeletion",
+          "metadataConflictCanRetryIdempotentStorageDelete",
+          "refusesInvalidIdentityAndUnsafeKeysBeforeRepositoryOrStorage",
+          "matchingDeletedMetadataDoesNotIssueAnotherDelete",
+          "successfulDeletePrecedesMetadataAndExactQuietBoundaryIsEligible"
+        ],
+        "sha256": "1516e9c9c622a032cac8f787edd7fb9f86bad05dead8cb7cc37cfb7fc5db0a9c"
+      },
+      {
+        "attributes": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.file.OwnedFailedMediaRecoveryServiceTests",
+          "time": "0.042",
+          "tests": "6",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "anotherCreatorIsHidden",
+          "explicitConfirmationIsRequiredBeforeLookup",
+          "forgedPermissionsCannotReplaceFreshDatabaseGrant",
+          "coreFailureNeverBecomesSuccess",
+          "scopeAlwaysComesFromPrincipalAndStoredKey",
+          "missingPrincipalIsUnauthorized"
+        ],
+        "sha256": "ab1b872e0f38d220168d938d1b3660078f3a0d5e2bdbd7ab150bed59a0292e20"
+      }
+    ]
+  },
+  "wrapperAfterExplicitIsolation": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "mavenSeconds": 4.318,
+    "finishedAt": "2026-10-26T16:09:06+08:00",
+    "note": "READ_COMMITTED avoids permission-read snapshot preceding row lock/ref checks; only affected wrapper tests rerun, not six new cases",
+    "class": [
+      {
+        "className": "com.example.smartmall.file.OwnedFailedMediaRecoveryServiceTests",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.275,
+        "cases": [
+          "anotherCreatorIsHidden",
+          "explicitConfirmationIsRequiredBeforeLookup",
+          "forgedPermissionsCannotReplaceFreshDatabaseGrant",
+          "coreFailureNeverBecomesSuccess",
+          "scopeAlwaysComesFromPrincipalAndStoredKey",
+          "missingPrincipalIsUnauthorized"
+        ],
+        "sha256": "82889828830e28794dc0b2cc3ca9df48d652b8520b2ae07e894d3019ac491729"
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.OwnedFailedMediaRecoveryHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 25.595,
+        "cases": [
+          "currentPermissionOwnerAndExplicitConfirmationFenceTheActualRecoveryHttp"
+        ],
+        "sha256": "8d4770751f90a0f12b0569b11dc0e0182fbdc7f3c998c82adeb74383f5f35e69"
+      }
+    ],
+    "firstAttemptPassed": true,
+    "mavenSeconds": 30.502,
+    "finishedAt": "2026-10-26T16:16:39+08:00"
+  },
+  "applicationHttpRequests": 23,
+  "successfulStorageGets": 3,
+  "explicitMissingObjectHeadChecks": 1,
+  "approvedRouteChange": {
+    "scope": "Only exact POST recovery matcher with authenticated; method catalog:manage and database current permission remain",
+    "humanApproval": "允许这两行路由配置变更",
+    "beforeSha256": "bae82635f169ef34117386d5b7c99f3faeebdd2e58d3fac505d407d9c8ef8953",
+    "afterSha256": "f0498ba80b98d2cff8dce62b67768bf1bc830769a45f120298c57522b5bb7f06",
+    "addedLines": 2
+  },
+  "approvedPatch": {
+    "path": "backend/docs/day65/failed-media-recovery-route-proposal.patch",
+    "sha256": "f36bcee3429eacc7c987e6afea627e186b6063a8b59db6eb4a918d9e043ec2cc",
+    "status": "Human approved and applied exactly two matcher lines; no other shared security line changed by this slice"
+  },
+  "facts": {
+    "sameJwtCachedGrantStillPresentButFreshDbDenies": true,
+    "permissionFixture": "Isolated sys_permission.permission_code renamed and restored; no global cache invalidation, not production management API acceptance",
+    "otherUploader404": true,
+    "currentActorAndDatabaseKeyOnly": true,
+    "strictLiteralTrueNoExtraScopeOrDuplicateKeys": true,
+    "activeAndRecentFailedProtected": true,
+    "storageAndDbUnavailable503": true,
+    "metadataWriteFailureLeavesFailedWithAbsentObject": true,
+    "retryReturnsDeletedThenAlreadyMarked": true,
+    "finalActive": 1,
+    "finalDeleted": 1,
+    "finalFailed": 0,
+    "finalObjects": 1
+  },
+  "temporaryLogs": {
+    "unit-verification.log": {
+      "path": "/private/tmp/backend-owned-media-recovery-20261026/unit-verification.log",
+      "sha256": "a8ba8aedf79fb74c7d327f7c0e297ca1acb82c35e56243ff72f7740f73ae219f",
+      "meaning": "Present at archival time only"
+    },
+    "final-unit-verification.log": {
+      "path": "/private/tmp/backend-owned-media-recovery-20261026/final-unit-verification.log",
+      "sha256": "c31753095f2771631a2339b164a2088775e7cf28f3a5e0ba204270275d68a11b",
+      "meaning": "Present at archival time only"
+    },
+    "http-verification.log": {
+      "path": "/private/tmp/backend-owned-media-recovery-20261026/http-verification.log",
+      "sha256": "5d0b62cd17806cb4307fb327494e8a340b40d04088334e754381683fcd47c61a",
+      "meaning": "Present at archival time only"
+    }
+  },
+  "limitations": [
+    "Owner-only HTTP, no global staff cleanup, scanning/scheduling, queue or frontend action",
+    "Creation age fixture is six minutes old, not FAILED quiet time/late PUT guarantee",
+    "No automatic retry loop, no distributed SQL/object-store commit, no multiprocess/late-object reconciliation or capacity acceptance",
+    "Current database permission check is per request, not a claim of serializing arbitrary concurrent role changes throughout external DELETE",
+    "Initial 24 and final affected six are separate iterations; no full suite or continuous root/system Gate claim"
+  ]
+}

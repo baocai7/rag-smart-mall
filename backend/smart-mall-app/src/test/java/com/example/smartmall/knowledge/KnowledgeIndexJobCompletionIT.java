@@ -134,6 +134,60 @@ class KnowledgeIndexJobCompletionIT {
     }
 
     @Test
+    void dependencyFailureWaitsBeforeRetryAndCanBeClaimedWhenDue() {
+        jdbc.update("UPDATE ops_index_job SET stage = 'PARSE' WHERE id = ?", jobId);
+        jdbc.update("UPDATE ai_knowledge_version SET status = 'PARSING' WHERE id = ?", versionId);
+        assertThat(tx.<Boolean>execute(status -> completion.retryAfterDependencyFailure(
+                claim, "owner", "KNOWLEDGE_DEPENDENCY_UNAVAILABLE"))).isTrue();
+        assertThat(jdbc.queryForMap("""
+                SELECT status, retry_count, lease_owner, finished_at, error_code
+                FROM ops_index_job WHERE id = ?
+                """, jobId)).containsEntry("status", "RETRY_WAIT")
+                .containsEntry("retry_count", 1).containsEntry("lease_owner", null)
+                .containsEntry("finished_at", null).containsEntry("error_code", "KNOWLEDGE_DEPENDENCY_UNAVAILABLE");
+        LocalDateTime due = jdbc.queryForObject("SELECT next_retry_at FROM ops_index_job WHERE id = ?",
+                LocalDateTime.class, jobId);
+        assertThat(due).isAfter(now.plusSeconds(25)).isBefore(now.plusSeconds(40));
+        assertThat(jdbc.queryForObject("SELECT status FROM ai_knowledge_version WHERE id = ?",
+                String.class, versionId)).isEqualTo("FAILED");
+        var early = tx.execute(status -> jobs.claimBatch("retry-owner", 100, now, now.plusMinutes(1)));
+        assertThat(early).noneMatch(retry -> retry.id() == jobId);
+        var ready = tx.execute(status -> jobs.claimBatch("retry-owner", 100, due.plusSeconds(1), due.plusMinutes(1)));
+        assertThat(ready).anySatisfy(retry -> {
+            assertThat(retry.id()).isEqualTo(jobId);
+            assertThat(retry.stage()).isEqualTo(KnowledgeIndexStage.PARSE);
+            assertThat(retry.retryCount()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void exhaustedDependencyRetryBudgetBecomesTerminalWithoutIncreasingCount() {
+        jdbc.update("UPDATE ops_index_job SET retry_count = max_retry WHERE id = ?", jobId);
+        int exhausted = jdbc.queryForObject("SELECT max_retry FROM ops_index_job WHERE id = ?", Integer.class, jobId);
+        var exhaustedClaim = new KnowledgeIndexJobClaim(jobId, claim.jobNo(), versionId, claim.stage(),
+                exhausted, claim.leaseUntil());
+        assertThat(tx.<Boolean>execute(status -> completion.retryAfterDependencyFailure(
+                exhaustedClaim, "owner", "EMBEDDING_UNAVAILABLE"))).isTrue();
+        assertThat(jdbc.queryForMap("SELECT status, retry_count, next_retry_at, lease_owner FROM ops_index_job WHERE id = ?", jobId))
+                .containsEntry("status", "FAILED").containsEntry("retry_count", exhausted)
+                .containsEntry("next_retry_at", null).containsEntry("lease_owner", null);
+    }
+
+    @Test
+    void expiredOrReassignedLeaseCannotScheduleDependencyRetry() {
+        jdbc.update("UPDATE ops_index_job SET lease_until = ? WHERE id = ?", now.minusSeconds(1), jobId);
+        assertThat(tx.<Boolean>execute(status -> completion.retryAfterDependencyFailure(
+                claim, "owner", "EMBEDDING_UNAVAILABLE"))).isFalse();
+        jdbc.update("UPDATE ops_index_job SET lease_owner = 'new-owner', lease_until = ? WHERE id = ?",
+                now.plusMinutes(1), jobId);
+        assertThat(tx.<Boolean>execute(status -> completion.retryAfterDependencyFailure(
+                claim, "owner", "EMBEDDING_UNAVAILABLE"))).isFalse();
+        assertThat(jdbc.queryForMap("SELECT status, retry_count, lease_owner FROM ops_index_job WHERE id = ?", jobId))
+                .containsEntry("status", "RUNNING").containsEntry("retry_count", 0)
+                .containsEntry("lease_owner", "new-owner");
+    }
+
+    @Test
     void mismatchedChunkCountPreventsSuccessfulCompletion() {
         tx.executeWithoutResult(status -> completion.registerVerified(claim, "owner", 88041001L, chunks));
         jdbc.update("UPDATE ai_knowledge_version SET chunk_count = 2 WHERE id = ?", versionId);

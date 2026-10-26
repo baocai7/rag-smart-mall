@@ -38,8 +38,8 @@ public class RedisCheckoutPreviewStore implements CheckoutPreviewStore {
             redisTemplate.opsForValue().set(
                     key(token), objectMapper.writeValueAsString(snapshot), ttl);
         } catch (Exception exception) {
-            LOG.warn("checkout_preview_write_failed userId={}",
-                    Long.toUnsignedString(snapshot.userId()), exception);
+            LOG.warn("checkout_preview_write_failed userId={} exceptionType={}",
+                    Long.toUnsignedString(snapshot.userId()), exception.getClass().getSimpleName());
             throw unavailable();
         }
     }
@@ -53,7 +53,7 @@ public class RedisCheckoutPreviewStore implements CheckoutPreviewStore {
             }
             return Optional.of(objectMapper.readValue(value, CheckoutPreviewSnapshot.class));
         } catch (Exception exception) {
-            LOG.warn("checkout_preview_read_failed", exception);
+            LOG.warn("checkout_preview_read_failed exceptionType={}", exception.getClass().getSimpleName());
             throw unavailable();
         }
     }
@@ -63,7 +63,7 @@ public class RedisCheckoutPreviewStore implements CheckoutPreviewStore {
         try {
             redisTemplate.delete(key(token));
         } catch (Exception exception) {
-            LOG.warn("checkout_preview_delete_failed", exception);
+            LOG.warn("checkout_preview_delete_failed exceptionType={}", exception.getClass().getSimpleName());
             throw unavailable();
         }
     }

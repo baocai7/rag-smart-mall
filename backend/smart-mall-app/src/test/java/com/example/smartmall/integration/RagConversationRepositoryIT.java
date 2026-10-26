@@ -78,7 +78,7 @@ class RagConversationRepositoryIT {
         var dataSource = new DriverManagerDataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
         jdbc = new JdbcTemplate(dataSource);
         tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
-        repository = new JdbcRagConversationRepository(jdbc);
+        repository = new JdbcRagConversationRepository(jdbc,new com.example.smartmall.rag.infrastructure.GuidePlanSnapshotReader());
     }
 
     @BeforeEach

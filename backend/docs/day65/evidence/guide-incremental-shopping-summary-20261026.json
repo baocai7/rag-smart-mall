@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-10-26T03:56:26.648409+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Public MERGE -> explicit confirmation -> guide chat/stream -> replay -> historical plan in one owned session; current SKU/ES facts and synthetic HTTP providers; test-only enhancement",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.GuideShoppingJourneyHttpIT",
+        "seconds": 66.57,
+        "cases": [
+          "confirmedPreferencesNarrowRealCandidatesAndQuestionsStopAtTheRoundLimit"
+        ],
+        "reportSha256": "54a92b4278da027829b301dad779d16d1a4b4f8ec185ebb2c68e8c64d067d737"
+      }
+    ]
+  },
+  "http": {
+    "requests": 114,
+    "statuses": {
+      "201": 12,
+      "200": 100,
+      "409": 2
+    },
+    "facts": {
+      "chatHttpCalls": 13,
+      "incrementalJourney": {
+        "userMessageSnapshots": [
+          "UNSET",
+          "UNSET",
+          "black",
+          "blue"
+        ],
+        "blackConfirmedCandidates": 3,
+        "historicalPlanPreserved": true,
+        "staleProposalAfterChatRejected": true,
+        "extractionHttpCalls": 4,
+        "blueConfirmedCandidates": 19,
+        "rounds": 4,
+        "beforeConfirmationCandidates": 22
+      },
+      "embeddingHttpCalls": 27,
+      "syntheticProducts": 25,
+      "firstSessionRounds": 5,
+      "atomicCitationRollback": true,
+      "persistedCitations": 2,
+      "finalMatchingCandidates": 3,
+      "knowledgeDocuments": 4
+    }
+  },
+  "newJourneyRequests": 28,
+  "existingJourneyRequests": 86,
+  "baselineReference": {
+    "summary": "guide-incremental-summary-20261026.json",
+    "sha256": "56d2f7fb9aff738ced24bd05567c6d6bd2105208d39fa040be0964fa79549cfe",
+    "unitTests": 673,
+    "note": "Prior unit results retained; no units rerun for this integration-test-only enhancement. Repeated shopping integration replaces its earlier run, never counted as an additional distinct passing test."
+  },
+  "assertions": [
+    "Initial category/budget/scenario/exclusion MERGE preserves explicit stock checkbox and requires confirmation",
+    "Before spec confirmation real candidate window remains 22; chat advances revision and invalidates old token with 409",
+    "Re-preview/confirm preserves unmentioned fields, no extra round; black selection yields exactly 3 matching current second SKUs at 100",
+    "SSE recommendation includes persisted product citation; exact stream replay consumes no additional Chat/Embedding",
+    "Blue MERGE changes future candidates to 19 while old historical black plan and citation are identical with no retrieval",
+    "Persisted user message snapshots retain UNSET/UNSET/black/blue; final round 4; original 5-round limit/fault/citation rollback regressions remain"
+  ],
+  "attempts": [
+    {
+      "result": "BUILD_FAILURE",
+      "logSha256": "7ce13ef30bdb3ab61939728349802190cfccd436d617c5473c8c9fd581d475b9",
+      "failure": "Synthetic model router compared whole system prompt to template, overlooking fixed production guard; returned follow-up output for slot extraction."
+    },
+    {
+      "result": "BUILD_SUCCESS",
+      "logSha256": "f21efafc8913c82ac10489ce03737dbe7928ccf8c9aa380aa512510974a0783b",
+      "change": "Test only: route on approved-template suffix, improve proposal failure diagnostics; also correct snapshot inspection to sender_type/sequence_no after checking schema."
+    }
+  ],
+  "limitations": [
+    "Stock preference still comes from explicit checkbox/state edit; not a new natural-language stock field",
+    "Catalog/knowledge/alias and provider responses synthetic; no formal provider, UI, semantic quality or capacity acceptance",
+    "Original production services unchanged; no comprehensive suitability/comparison reasons added",
+    "Parallel ProductMultipartBoundaryHttpIT changed separately; captured only as source snapshot, not executed or attributed here"
+  ]
+}

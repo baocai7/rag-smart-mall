@@ -1,0 +1,235 @@
+{
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "login-5",
+      "status": 200
+    },
+    {
+      "case": "login-6",
+      "status": 200
+    },
+    {
+      "case": "login-7",
+      "status": 200
+    },
+    {
+      "case": "login-8",
+      "status": 200
+    },
+    {
+      "case": "login-9",
+      "status": 200
+    },
+    {
+      "case": "login-10",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "other-work-role-denied-2",
+      "status": 403
+    },
+    {
+      "case": "other-work-role-denied-3",
+      "status": 403
+    },
+    {
+      "case": "other-work-role-denied-4",
+      "status": 403
+    },
+    {
+      "case": "other-work-role-denied-9",
+      "status": 403
+    },
+    {
+      "case": "customer-high-role-claim-denied",
+      "status": 403
+    },
+    {
+      "case": "worker-high-admin-claim-stays-in-current-warehouse",
+      "status": 200
+    },
+    {
+      "case": "warehouse-a-oldest-first",
+      "status": 200
+    },
+    {
+      "case": "warehouse-a-page-two",
+      "status": 200
+    },
+    {
+      "case": "warehouse-a-beyond-last-page",
+      "status": 200
+    },
+    {
+      "case": "warehouse-b-does-not-see-a",
+      "status": 200
+    },
+    {
+      "case": "explicit-admin-fulfillment-global-groups",
+      "status": 200
+    },
+    {
+      "case": "worker-with-no-current-warehouse",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "strict-query-26",
+      "status": 400
+    },
+    {
+      "case": "strict-query-27",
+      "status": 400
+    },
+    {
+      "case": "strict-query-28",
+      "status": 400
+    },
+    {
+      "case": "strict-query-29",
+      "status": 400
+    },
+    {
+      "case": "strict-query-30",
+      "status": 400
+    },
+    {
+      "case": "strict-query-31",
+      "status": 400
+    },
+    {
+      "case": "strict-query-32",
+      "status": 400
+    },
+    {
+      "case": "strict-query-33",
+      "status": 400
+    },
+    {
+      "case": "strict-query-34",
+      "status": 400
+    },
+    {
+      "case": "strict-query-35",
+      "status": 400
+    },
+    {
+      "case": "strict-query-36",
+      "status": 400
+    },
+    {
+      "case": "maximum-bounded-page",
+      "status": 200
+    },
+    {
+      "case": "moving-worker-before-assignment-change",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-new-warehouse-without-cache-invalidation",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-assignment-restored",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-fulfillment-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "same-jwt-permission-restored",
+      "status": 200
+    },
+    {
+      "case": "claimed-fixture-disappears-only-from-a-group",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "b-group-of-same-order-remains",
+      "status": 200
+    },
+    {
+      "case": "warm-authorization-query-db-failure",
+      "status": 503
+    },
+    {
+      "case": "query-db-recovery",
+      "status": 200
+    },
+    {
+      "case": "cold-authorization-db-failure",
+      "status": 503
+    },
+    {
+      "case": "cold-authorization-db-recovery",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "dbFailureStatus": 503,
+    "initialWarehouseB": 2,
+    "initialWarehouseA": 2,
+    "sameJwtAssignmentWithoutInvalidation": true,
+    "afterClaimCombinedAdmin": 3,
+    "excludedFixtures": [
+      "disabled warehouse",
+      "existing shipment",
+      "missing address snapshot",
+      "zero reserved sum",
+      "cancelled",
+      "unpaid",
+      "missing paid_at"
+    ],
+    "privateFieldsNotSelected": true,
+    "initialCombinedAdmin": 4,
+    "afterClaimA": 1,
+    "splitOrderGroupIdsUnique": true
+  },
+  "scope": "Real local HTTP/login/JWT/RBAC, actual MySQL warehouse scope/count/page and Redis; isolated synthetic permission, assignment and shipment fixtures",
+  "generatedAt": "2026-10-24T21:39:36.215087Z",
+  "limitations": "Preserved compatibility dependency baseline; fixtures are not actual warehouse-management or shipment-claim API acceptance. No current-root build, shipping action, PII decryption, UI or system gate acceptance"
+}

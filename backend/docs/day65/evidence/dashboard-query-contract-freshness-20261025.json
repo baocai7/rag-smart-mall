@@ -1,0 +1,12 @@
+{
+  "manifest": "backend/docs/day65/evidence/dashboard-query-contract-manifest-20261025.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "6e8f16c48fce44c1a6f5032a66cf8b5fe25497e9071137a5e01f9f6aa9201f15",
+  "sourceCount": 904,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentOwnedFilesMatch": 3,
+  "scope": "Single comparison of new declared files only; no historical hash polling, compilation evidence is bound to actual snapshot, parallel root not locked."
+}

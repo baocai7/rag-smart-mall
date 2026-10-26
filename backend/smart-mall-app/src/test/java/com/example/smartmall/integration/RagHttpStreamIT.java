@@ -26,7 +26,10 @@ import java.io.*;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -209,6 +212,80 @@ class RagHttpStreamIT {
                 .method("OPTIONS", HttpRequest.BodyPublishers.noBody()).header("Origin", "https://untrusted.invalid")
                 .header("Access-Control-Request-Method", "GET").build(), HttpResponse.BodyHandlers.ofString());
         assertThat(denied.statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    @Timeout(60)
+    void measuresFirstContentTokenAndCompletionWithPersistedTimingFacts() throws Exception {
+        MODE.set(Mode.DELAYED_SUCCESS);
+        for (int i = 0; i < 5; i++) measureStreamTiming();
+        List<TimingSample> samples = new ArrayList<>();
+        for (int i = 0; i < 30; i++) samples.add(measureStreamTiming());
+        awaitNoPermits();
+        assertThat(PROVIDER_CALLS.get()).isEqualTo(35);
+        Map<String, Object> report = new LinkedHashMap<>();
+        report.put("generatedAt", Instant.now().toString());
+        report.put("scope", "Real loopback application SSE, MySQL, Redis and local synthetic provider HTTP. Retrieval is a verified synthetic fixture, not a real ES/embedding measurement.");
+        report.put("limitations", "Warm-cache sequential local observation; provider delays 80ms before first content token and 80ms before DONE. Client receive gaps can coalesce due to buffering/scheduling; server timing verifies the injected delays. No real provider latency, cost, throughput or production SLA claim.");
+        report.put("warmup", 5);
+        report.put("measured", samples.size());
+        report.put("errors", 0);
+        report.put("samples", samples);
+        report.put("clientFirstToken", quantiles(samples.stream().map(TimingSample::clientFirstTokenMs).toList()));
+        report.put("clientDone", quantiles(samples.stream().map(TimingSample::clientDoneMs).toList()));
+        report.put("clientEof", quantiles(samples.stream().map(TimingSample::clientEofMs).toList()));
+        report.put("serverFirstToken", quantiles(samples.stream().map(value -> (double) value.serverFirstTokenMs()).toList()));
+        report.put("serverGeneration", quantiles(samples.stream().map(value -> (double) value.serverGenerationMs()).toList()));
+        Path output = Path.of(System.getProperty("smartmall.perf.rag-output", "target/performance/rag-sse-http.json"));
+        Files.createDirectories(output.toAbsolutePath().getParent());
+        JSON.writerWithDefaultPrettyPrinter().writeValue(output.toFile(), report);
+    }
+
+    private TimingSample measureStreamTiming() throws Exception {
+        Session session = session();
+        long started = System.nanoTime();
+        double firstToken = -1, done = -1;
+        List<Event> received = new ArrayList<>();
+        var response = openStream(session);
+        assertThat(response.statusCode()).isEqualTo(200);
+        try (var reader = new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
+            Event event;
+            while ((event = readEvent(reader)) != null) {
+                received.add(event);
+                double elapsed = (System.nanoTime() - started) / 1_000_000d;
+                if (event.type().equals("token") && !event.data().path("text").asText().isEmpty() && firstToken < 0) firstToken = elapsed;
+                if (event.type().equals("done")) done = elapsed;
+            }
+        }
+        double eof = (System.nanoTime() - started) / 1_000_000d;
+        assertThat(received).extracting(Event::type)
+                .containsExactly("accepted", "status", "retrieval", "status", "token", "citation", "done");
+        assertThat(firstToken).isGreaterThanOrEqualTo(60);
+        // A client can read buffered TOKEN and DONE together; injected delay is asserted in server timing below.
+        assertThat(done).isGreaterThanOrEqualTo(firstToken);
+        assertThat(eof).isGreaterThanOrEqualTo(done);
+        String message = received.getFirst().data().path("messageId").asText();
+        assertThat(status(message)).isEqualTo("COMPLETED");
+        String trace = trace(message);
+        Map<String, Object> persisted = jdbc.queryForMap(
+                "SELECT first_token_ms, generation_ms, total_ms FROM ai_trace WHERE trace_id=?", trace);
+        int serverFirst = ((Number) persisted.get("first_token_ms")).intValue();
+        int generation = ((Number) persisted.get("generation_ms")).intValue();
+        int total = ((Number) persisted.get("total_ms")).intValue();
+        int doneDuration = received.getLast().data().path("durationMs").asInt();
+        assertThat(serverFirst).isGreaterThanOrEqualTo(60);
+        assertThat(generation).isGreaterThanOrEqualTo(140);
+        assertThat(total).isGreaterThanOrEqualTo(Math.max(serverFirst, generation));
+        assertThat(doneDuration).isGreaterThanOrEqualTo(total);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_message_citation c JOIN ai_chat_message m "
+                + "ON m.id=c.message_id WHERE m.message_no=?", Integer.class, message)).isEqualTo(1);
+        return new TimingSample(firstToken, done, eof, serverFirst, generation, total, doneDuration);
+    }
+
+    private Map<String, Double> quantiles(List<Double> values) {
+        var sorted = values.stream().sorted().toList();
+        return Map.of("p50Ms", sorted.get((int) Math.ceil(sorted.size() * .5) - 1),
+                "p95Ms", sorted.get((int) Math.ceil(sorted.size() * .95) - 1));
     }
 
     @Test
@@ -476,12 +553,24 @@ class RagHttpStreamIT {
                 try { releaseProvider.await(8, TimeUnit.SECONDS); }
                 catch (InterruptedException exception) { Thread.currentThread().interrupt(); return; }
             }
+            if (mode == Mode.DELAYED_SUCCESS) {
+                exchange.getResponseBody().write("data: {\"choices\":[{\"delta\":{\"role\":\"assistant\"}}]}\n\n".getBytes(StandardCharsets.UTF_8));
+                exchange.getResponseBody().flush();
+                try { Thread.sleep(80); }
+                catch (InterruptedException exception) { Thread.currentThread().interrupt(); return; }
+            }
             exchange.getResponseBody().write(DELTA.getBytes(StandardCharsets.UTF_8));
             exchange.getResponseBody().flush();
+            if (mode == Mode.DELAYED_SUCCESS) {
+                try { Thread.sleep(80); }
+                catch (InterruptedException exception) { Thread.currentThread().interrupt(); return; }
+            }
             if (mode != Mode.PARTIAL_EOF) exchange.getResponseBody().write("data: [DONE]\n\n".getBytes(StandardCharsets.UTF_8));
         }
     }
-    enum Mode { SUCCESS, PARTIAL_EOF, QUOTA, STALL }
+    enum Mode { SUCCESS, PARTIAL_EOF, QUOTA, STALL, DELAYED_SUCCESS }
+    record TimingSample(double clientFirstTokenMs, double clientDoneMs, double clientEofMs,
+                        int serverFirstTokenMs, int serverGenerationMs, int serverTotalMs, int doneDurationMs) { }
     record Session(String id, String cookie) { }
     record Stream(String body, List<Event> events) { }
     record Event(String id, String type, JsonNode data) { }

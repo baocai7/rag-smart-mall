@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-10-23T16:26:18.054538+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Only declared files; matching hashes do not prove dependency completeness, successful tests or system acceptance",
+  "counts": {
+    "HASHES_MATCH": 6,
+    "SOURCE_CHANGED": 4
+  },
+  "manifests": [
+    {
+      "manifest": "backend/docs/day64/evidence/http-resource-manifest-20261022.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "b72a2cc24d7a1ce954be835609914feef39ba7dec20c05a84a71c4ac67cd159b",
+      "sourceCount": 10,
+      "evidenceCount": 7,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day64/evidence/manifest.json",
+      "status": "SOURCE_CHANGED",
+      "issues": [
+        {
+          "kind": "source",
+          "path": "src/main/java/com/example/smartmall/trade/infrastructure/JdbcOrderRepository.java",
+          "reason": "hash_mismatch",
+          "expected": "738687a2f0e5fb86839c0f4ea2db8f9c34562564c7e84532c521959cf976d4aa",
+          "actual": "923e65394614600e77b42066877cf89949f8e95ea23e3ff9ae5fe9a4c650d391"
+        },
+        {
+          "kind": "source",
+          "path": "src/test/java/com/example/smartmall/performance/CoreReadPathBaselineIT.java",
+          "reason": "hash_mismatch",
+          "expected": "bd6666b0e700b37fdca015f658ae9550b53804574b490282353d0faf695b16a7",
+          "actual": "373d796ed8a87fd5e16503802f8a5095fb691dd64c1251d1900a828e16df08eb"
+        }
+      ],
+      "manifestSha256": "7f5e42b17d34928aa90b5894889b69fd98ebffef2f3f97a34fba4dd8870319e2",
+      "sourceCount": 5,
+      "evidenceCount": 8,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day64/evidence/order-write-before-source-manifest-20261022.json",
+      "status": "SOURCE_CHANGED",
+      "issues": [
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/domain/OrderRepository.java",
+          "reason": "hash_mismatch",
+          "expected": "2eb3787d851e32b33865927df4e744f8a20991b5669557ebb25c20ec37bcadaa",
+          "actual": "6031c348ea4ec865e721d6a75cd58611ddca5fd0ad5507e75513feca399373d8"
+        },
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/application/OrderCreateService.java",
+          "reason": "hash_mismatch",
+          "expected": "7ff31b31f621fadef6c6254308c0618a81597af9e5a5172bba15ea0790ec268e",
+          "actual": "fc9e76be2a5a966edb9b3ac7515a8432cee3d04d6764622b0e95395a6a162fbe"
+        },
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/infrastructure/JdbcOrderRepository.java",
+          "reason": "hash_mismatch",
+          "expected": "738687a2f0e5fb86839c0f4ea2db8f9c34562564c7e84532c521959cf976d4aa",
+          "actual": "923e65394614600e77b42066877cf89949f8e95ea23e3ff9ae5fe9a4c650d391"
+        },
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/performance/OrderWriteHttpBaselineIT.java",
+          "reason": "hash_mismatch",
+          "expected": "ea8d4138c0c850a15b3ec2ceb161e55138eb00b59ae7e725924c9d862a87ba88",
+          "actual": "003aa10ea16090f8fafee801ae16e5a540dcea3a839f7fdc56897a12e8285a92"
+        }
+      ],
+      "manifestSha256": "4b09a52868b2d28e26ccc0305c56883f16ad26748da7b114a3bb79efe7a273b8",
+      "sourceCount": 5,
+      "evidenceCount": 0,
+      "sourceOnly": true
+    },
+    {
+      "manifest": "backend/docs/day64/evidence/order-write-manifest-20261022.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "e81261f22916d6c7d2abce3a1d756030f7b31426648c663d75e5fdb54c26ef45",
+      "sourceCount": 6,
+      "evidenceCount": 5,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day64/evidence/rag-sse-manifest-20261023.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "7606783139d89ccb2897d9e609f0efd9e8b0c05af8a6171f915c4bf0c68ebb6a",
+      "sourceCount": 6,
+      "evidenceCount": 2,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day65/evidence/faq-rbac-manifest-20261024.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "c3ae8a24387ee3f8bda5c51dc9d43beae63c4dc9f1a0b5e7c7129e4904f5f999",
+      "sourceCount": 128,
+      "evidenceCount": 1,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day65/evidence/role-manifest-20261023.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "674bad7134064007a92dc82d98b312d7e8b8b4c04508678e072a18e84794fbe1",
+      "sourceCount": 67,
+      "evidenceCount": 3,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day65/evidence/shopping-manifest-20261024.json",
+      "status": "HASHES_MATCH",
+      "issues": [],
+      "manifestSha256": "2fde19795ebc27f2cdba6d1ca4d80eaf4debc5f6ab9487f3b90ad87697727e1a",
+      "sourceCount": 254,
+      "evidenceCount": 2,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day65/evidence/trade-manifest-20261023.json",
+      "status": "SOURCE_CHANGED",
+      "issues": [
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/PaymentIT.java",
+          "reason": "hash_mismatch",
+          "expected": "c4ca584280a7c88d02f7a818d060e57f74f7856fbd42f522985871728f41594d",
+          "actual": "ff3038bf4a138fc60982c0670a60f96d59e27e14592e4f682f67fe4b696786f6"
+        },
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueIT.java",
+          "reason": "hash_mismatch",
+          "expected": "9347c88a6a67699a49daf8c0b9e09479ab7a311fd3bc8ed9c143ca364da4817e",
+          "actual": "ef01b634ba50b959842d846c0bd9df98e310aa19846c641eb9765cb6415249fd"
+        }
+      ],
+      "manifestSha256": "99c8662cbe28897f13ea86b9a32f3051c2fb774945a03214f2b1c5a241e44b55",
+      "sourceCount": 259,
+      "evidenceCount": 1,
+      "sourceOnly": false
+    },
+    {
+      "manifest": "backend/docs/day65/evidence/transaction-disconnect-manifest-20261024.json",
+      "status": "SOURCE_CHANGED",
+      "issues": [
+        {
+          "kind": "source",
+          "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/test/TestAccessTokens.java",
+          "reason": "hash_mismatch",
+          "expected": "e941dd1f68ccb3df72f3b183de6affcdd895495b158b63da69455c6b2b11a70b",
+          "actual": "ff6a499342a8d7ff7f8a5aad8b9430a965b9be7f23ecc27e7eaef26e873ae4fc"
+        }
+      ],
+      "manifestSha256": "375888b817e1b002dda7340acf365132e36305baaf1262d27c431fa5bb993e70",
+      "sourceCount": 137,
+      "evidenceCount": 1,
+      "sourceOnly": false
+    }
+  ]
+}

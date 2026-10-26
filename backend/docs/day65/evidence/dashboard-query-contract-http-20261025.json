@@ -1,0 +1,565 @@
+{
+  "generatedAt": "2026-10-25T12:31:51.201667+00:00",
+  "beforeDiagnostic": {
+    "invalidCaseCount": 19,
+    "limitations": "Dependency compatibility snapshot, not current root build or system acceptance; no task execution or raw private content",
+    "scope": "Actual HTTP/login/JWT/database role authorization; isolated MySQL/Redis; healthy ES/MinIO probes disabled",
+    "generatedAt": "2026-10-25T12:28:39.969262Z",
+    "mode": "DIAGNOSTIC_NOT_ACCEPTANCE",
+    "requests": [
+      {
+        "case": "login-1",
+        "status": 200
+      },
+      {
+        "case": "login-2",
+        "status": 200
+      },
+      {
+        "expectedStatus": 200,
+        "status": 200,
+        "case": "valid-view",
+        "code": "0",
+        "query": ""
+      },
+      {
+        "expectedStatus": 200,
+        "status": 200,
+        "case": "valid-view",
+        "code": "0",
+        "query": "view=health"
+      },
+      {
+        "expectedStatus": 200,
+        "status": 200,
+        "case": "valid-view",
+        "code": "0",
+        "query": "view=shortcuts"
+      },
+      {
+        "expectedStatus": 200,
+        "status": 200,
+        "case": "valid-view",
+        "code": "0",
+        "query": "view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=unknown"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view="
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=HEALTH"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&view=shortcuts"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 400,
+        "case": "malformed-query",
+        "code": "ERR-001",
+        "query": "view=shortcuts&view=health"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 400,
+        "case": "malformed-query",
+        "code": "ERR-001",
+        "query": "view=tasks&view=health&metric=PLATFORM_ALERTS"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&view=health"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&userId=941001"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&warehouseId=999"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&foo=bar"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "role=PLATFORM_ADMIN"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "metric=PLATFORM_ALERTS"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "page=1"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 400,
+        "case": "malformed-query",
+        "code": "ERR-001",
+        "query": "view=shortcuts&role=PLATFORM_ADMIN"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 400,
+        "case": "malformed-query",
+        "code": "ERR-001",
+        "query": "view=tasks&metric=PLATFORM_ALERTS&foo=x"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "%76iew=health&view=shortcuts"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view%5B%5D=health"
+      },
+      {
+        "expectedStatus": 400,
+        "status": 200,
+        "case": "malformed-query",
+        "code": "0",
+        "query": "view=health&%75serId=941001"
+      },
+      {
+        "expectedStatus": 401,
+        "status": 401,
+        "case": "anonymous-valid",
+        "code": "ERR-004",
+        "query": "view=health"
+      },
+      {
+        "expectedStatus": 401,
+        "status": 401,
+        "case": "anonymous-malformed",
+        "code": "ERR-004",
+        "query": "view=unknown"
+      },
+      {
+        "expectedStatus": 403,
+        "status": 403,
+        "case": "customer-valid-view-denied",
+        "code": "ERR-003",
+        "query": ""
+      },
+      {
+        "expectedStatus": 403,
+        "status": 403,
+        "case": "customer-valid-view-denied",
+        "code": "ERR-003",
+        "query": "view=health"
+      },
+      {
+        "expectedStatus": 403,
+        "status": 403,
+        "case": "customer-valid-view-denied",
+        "code": "ERR-003",
+        "query": "view=shortcuts"
+      },
+      {
+        "expectedStatus": 403,
+        "status": 403,
+        "case": "customer-valid-view-denied",
+        "code": "ERR-003",
+        "query": "view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "expectedStatus": 403,
+        "status": 403,
+        "case": "signed-high-role-claim-denied",
+        "code": "ERR-003",
+        "query": "view=health"
+      }
+    ]
+  },
+  "beforeContractViolations": [
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=unknown"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view="
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=HEALTH"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&view=shortcuts"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&view=tasks&metric=PLATFORM_ALERTS"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&view=health"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&userId=941001"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&warehouseId=999"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&foo=bar"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "role=PLATFORM_ADMIN"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "metric=PLATFORM_ALERTS"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "page=1"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "%76iew=health&view=shortcuts"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view%5B%5D=health"
+    },
+    {
+      "expectedStatus": 400,
+      "status": 200,
+      "case": "malformed-query",
+      "code": "0",
+      "query": "view=health&%75serId=941001"
+    }
+  ],
+  "afterAcceptance": {
+    "generatedAt": "2026-10-25T12:30:32.811770Z",
+    "scope": "Actual HTTP/login/JWT/database role authorization; isolated MySQL/Redis; healthy ES/MinIO probes disabled",
+    "limitations": "Dependency compatibility snapshot, not current root build or system acceptance; no task execution or raw private content",
+    "invalidCaseCount": 19,
+    "requests": [
+      {
+        "case": "login-1",
+        "status": 200
+      },
+      {
+        "case": "login-2",
+        "status": 200
+      },
+      {
+        "code": "0",
+        "case": "valid-view",
+        "status": 200,
+        "expectedStatus": 200,
+        "query": ""
+      },
+      {
+        "code": "0",
+        "case": "valid-view",
+        "status": 200,
+        "expectedStatus": 200,
+        "query": "view=health"
+      },
+      {
+        "code": "0",
+        "case": "valid-view",
+        "status": 200,
+        "expectedStatus": 200,
+        "query": "view=shortcuts"
+      },
+      {
+        "code": "0",
+        "case": "valid-view",
+        "status": 200,
+        "expectedStatus": 200,
+        "query": "view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=unknown"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view="
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=HEALTH"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&view=shortcuts"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=shortcuts&view=health"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=tasks&view=health&metric=PLATFORM_ALERTS"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&view=health"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&userId=941001"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&warehouseId=999"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&foo=bar"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "role=PLATFORM_ADMIN"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "metric=PLATFORM_ALERTS"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "page=1"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=shortcuts&role=PLATFORM_ADMIN"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=tasks&metric=PLATFORM_ALERTS&foo=x"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "%76iew=health&view=shortcuts"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view%5B%5D=health"
+      },
+      {
+        "code": "ERR-001",
+        "case": "malformed-query",
+        "status": 400,
+        "expectedStatus": 400,
+        "query": "view=health&%75serId=941001"
+      },
+      {
+        "code": "ERR-004",
+        "case": "anonymous-valid",
+        "status": 401,
+        "expectedStatus": 401,
+        "query": "view=health"
+      },
+      {
+        "code": "ERR-004",
+        "case": "anonymous-malformed",
+        "status": 401,
+        "expectedStatus": 401,
+        "query": "view=unknown"
+      },
+      {
+        "code": "ERR-003",
+        "case": "customer-valid-view-denied",
+        "status": 403,
+        "expectedStatus": 403,
+        "query": ""
+      },
+      {
+        "code": "ERR-003",
+        "case": "customer-valid-view-denied",
+        "status": 403,
+        "expectedStatus": 403,
+        "query": "view=health"
+      },
+      {
+        "code": "ERR-003",
+        "case": "customer-valid-view-denied",
+        "status": 403,
+        "expectedStatus": 403,
+        "query": "view=shortcuts"
+      },
+      {
+        "code": "ERR-003",
+        "case": "customer-valid-view-denied",
+        "status": 403,
+        "expectedStatus": 403,
+        "query": "view=tasks&metric=PLATFORM_ALERTS"
+      },
+      {
+        "code": "ERR-003",
+        "case": "signed-high-role-claim-denied",
+        "status": 403,
+        "expectedStatus": 403,
+        "query": "view=health"
+      }
+    ],
+    "mode": "CONTRACT_ACCEPTANCE"
+  },
+  "warning": "Before diagnostic completion is not a passing contract test; do not add it to acceptance totals."
+}

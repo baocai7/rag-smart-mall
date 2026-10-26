@@ -49,8 +49,8 @@ public class OrderTimeoutJob {
                 }
             } catch (RuntimeException exception) {
                 failed++;
-                log.error("order_timeout_cancel_failed orderId={}",
-                        Long.toUnsignedString(orderId), exception);
+                log.error("order_timeout_cancel_failed orderId={} exceptionType={}",
+                        Long.toUnsignedString(orderId), exception.getClass().getSimpleName());
             }
         }
         if (cancelled > 0 || failed > 0) {

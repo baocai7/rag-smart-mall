@@ -43,7 +43,8 @@ public class RedisRbacCache implements RbacCache {
             }
             return Optional.of(snapshot);
         } catch (Exception exception) {
-            LOG.warn("rbac_cache_read_failed userId={}", Long.toUnsignedString(userId), exception);
+            LOG.warn("rbac_cache_read_failed userId={} exceptionType={}",
+                    Long.toUnsignedString(userId), exception.getClass().getSimpleName());
             safeDelete(key);
             return Optional.empty();
         }
@@ -57,8 +58,8 @@ public class RedisRbacCache implements RbacCache {
                     objectMapper.writeValueAsString(snapshot),
                     properties.cacheTtl());
         } catch (Exception exception) {
-            LOG.warn("rbac_cache_write_failed userId={}",
-                    Long.toUnsignedString(snapshot.userId()), exception);
+            LOG.warn("rbac_cache_write_failed userId={} exceptionType={}",
+                    Long.toUnsignedString(snapshot.userId()), exception.getClass().getSimpleName());
         }
     }
 
@@ -71,7 +72,7 @@ public class RedisRbacCache implements RbacCache {
         try {
             redisTemplate.delete(key);
         } catch (RuntimeException exception) {
-            LOG.warn("rbac_cache_cleanup_failed", exception);
+            LOG.warn("rbac_cache_cleanup_failed exceptionType={}", exception.getClass().getSimpleName());
         }
     }
 

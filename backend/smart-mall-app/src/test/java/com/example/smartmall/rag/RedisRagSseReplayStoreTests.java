@@ -81,6 +81,18 @@ class RedisRagSseReplayStoreTests {
                 java.util.Map.of("sequence", sequence, "text", "token"));
     }
 
+    @Test
+    void replayPreservesDecimalMoneyAndItsScaleInsteadOfConvertingToDouble() {
+        StringRedisTemplate redis=mock(StringRedisTemplate.class);ListOperations<String,String> lists=mock(ListOperations.class);
+        when(redis.opsForList()).thenReturn(lists);ObjectMapper mapper=new ObjectMapper();
+        var original=new RagSseEvent("01K80000000000000000000032",RagSseEventType.DONE,5,TRACE,
+                java.util.Map.of("price",new java.math.BigDecimal("9999999999.99"),"matchingPrice",new java.math.BigDecimal("100.00")));
+        when(lists.range(any(),any(Long.class),any(Long.class))).thenReturn(List.of(write(mapper,original)));
+        var store=new RedisRagSseReplayStore(redis,mapper,new RagSseProperties(null,200,null));
+        var replay=store.replayAfter(TRACE,null).getFirst();assertThat(replay.data().get("matchingPrice")).isEqualTo(new java.math.BigDecimal("100.00"));
+        assertThat(write(mapper,replay)).isEqualTo(write(mapper,original));
+    }
+
     private String write(ObjectMapper mapper, RagSseEvent event) {
         try {
             return mapper.writeValueAsString(event);

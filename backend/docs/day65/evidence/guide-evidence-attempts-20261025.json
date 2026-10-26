@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-10-25T14:21:14.986724+00:00",
+  "gate": "NOT_EVALUATED",
+  "attempts": [
+    {
+      "attempt": "targeted-units",
+      "log": "backend-guide-evidence-unit-20261025.log",
+      "logSha256": "c4f785db43233525d3e178930b21faa21aa031249dea4eac1da1524549d4faad",
+      "unitTests": 25,
+      "unitFailures": 0,
+      "integrationTests": 0,
+      "note": "PASS"
+    },
+    {
+      "attempt": "full-unit-architecture",
+      "log": "backend-guide-evidence-http-20261025.log",
+      "logSha256": "e2ab4c7144b1e9e7f18964d480019b8d96d05e985b649aaaba2253e89d80b19b",
+      "unitTests": 642,
+      "unitFailures": 1,
+      "integrationTests": 0,
+      "note": "FAIL: new RAG test reached search domain hash helper; fixed with independent SHA-256"
+    },
+    {
+      "attempt": "full-http",
+      "log": "backend-guide-evidence-http-r2-20261025.log",
+      "logSha256": "fe2a52bb7060613f6a8a7ff542d47289b75123ca656e1a65b75e089c9acb8a47",
+      "unitTests": 643,
+      "unitFailures": 0,
+      "integrationTests": 32,
+      "note": "31 integration passes, 1 guide failure: citation was emitted before token; existing stream forbids later token, fixed ordering"
+    }
+  ],
+  "limitation": "Failure attempts retained as provenance; never added to final passing counts. No raw logs or credentials exported."
+}

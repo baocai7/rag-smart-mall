@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-10-24T22:38:37.879669+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "PASSING_DEPENDENCY_BASELINE_ENABLED_HEALTH_ACCEPTANCE",
+  "unit": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardHealthServiceTests.xml",
+        "sha256": "fa037a931908ea4bd2ae2b88604a0e39458e91d998238e602cb2bd1818800955",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardHealthServiceTests",
+          "time": "0.024",
+          "tests": "6",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "modelConfigurationDoesNotClaimRuntimeProviderVerification",
+            "failure": null
+          },
+          {
+            "name": "onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+            "failure": null
+          },
+          {
+            "name": "bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+            "failure": null
+          },
+          {
+            "name": "aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+            "failure": null
+          },
+          {
+            "name": "snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+            "failure": null
+          },
+          {
+            "name": "missingDisabledOrUnrecognizedIndicatorsRemainUnknown",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.architecture.ModuleBoundaryTests.xml",
+        "sha256": "b417b529ab76a72d3c44b65d0f3500aaa465a5e786240cb5cb114a86ce1e5386",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "6.423",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "sharedKernelIsFrameworkAgnostic",
+            "failure": null
+          },
+          {
+            "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+            "failure": null
+          },
+          {
+            "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+            "failure": null
+          },
+          {
+            "name": "sharedKernelDoesNotDependOnBusinessModules",
+            "failure": null
+          },
+          {
+            "name": "apiDoesNotReachIntoInfrastructure",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests.xml",
+        "sha256": "e7e0c78809c7daec286bdfa86efa61d2a2384322d363c405521ba2f65045f6d5",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests",
+          "time": "0.472",
+          "tests": "4",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "mapsTaskQueuesAndSanitizesFailedTaskErrors",
+            "failure": null
+          },
+          {
+            "name": "mapsNullActuatorComponentStatusToUnknown",
+            "failure": null
+          },
+          {
+            "name": "mapsActuatorComponentsAndOnlyNonSecretModelConfiguration",
+            "failure": null
+          },
+          {
+            "name": "mapsDeadOutboxEventsIntoFailedTaskDetails",
+            "failure": null
+          }
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "result": {
+      "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardEnabledDependenciesHttpIT.xml",
+      "sha256": "e30de7547395ff3018024c8a82b5868c5ac190b1e5f93433fd0091048af3c059",
+      "suite": {
+        "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+        "version": "3.0.2",
+        "name": "com.example.smartmall.integration.DashboardEnabledDependenciesHttpIT",
+        "time": "29.389",
+        "tests": "1",
+        "errors": "0",
+        "skipped": "0",
+        "failures": "0"
+      },
+      "cases": [
+        "enabledSearchAndObjectStorageReflectRealFaultsAndRecoveryWithoutLeakingDetails"
+      ]
+    },
+    "applicationHttp": 16,
+    "directEsFixtureRequests": 6
+  },
+  "firstFailedAttempt": {
+    "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardEnabledDependenciesHttpIT.xml",
+    "sha256": "9ecad0ea2292a08cf62fbbc0a94dfbeda4a43884dacf0ba2658043987602cd4b",
+    "suite": {
+      "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+      "version": "3.0.2",
+      "name": "com.example.smartmall.integration.DashboardEnabledDependenciesHttpIT",
+      "time": "27.807",
+      "tests": "1",
+      "errors": "0",
+      "skipped": "0",
+      "failures": "1"
+    },
+    "cases": [
+      {
+        "name": "enabledSearchAndObjectStorageReflectRealFaultsAndRecoveryWithoutLeakingDetails",
+        "failure": "\nexpected: \"DOWN\"\n but was: \"OUT_OF_SERVICE\""
+      }
+    ]
+  },
+  "failureResolution": "Test expected red ES to map DOWN, but the actual Spring Boot 3.4.5 indicator maps red to OUT_OF_SERVICE. Local class bytecode confirmed; corrected only expected status and fixture label, no production change. First failed attempt not counted as pass; passing unit/architecture tests not repeated.",
+  "dependencyAudit": {
+    "artifact": "org.springframework.boot:spring-boot-actuator:3.4.5",
+    "jarSha256": "407dd87c8966e1a9f4bd32cd84ebee01928f10d1e60249d884b32b1d00a28deb",
+    "method": "Local javap inspection of ElasticsearchRestClientHealthIndicator",
+    "redStatusMapping": "OUT_OF_SERVICE"
+  },
+  "facts": {
+    "missingBucket": "DOWN",
+    "recovery": "UP",
+    "modelProbeStatus": "NOT_PROBED",
+    "redEsCluster": "OUT_OF_SERVICE",
+    "pausedMinio": "DOWN",
+    "chatAndEmbeddingUsed": 0,
+    "bucketObjectCount": 0,
+    "indexDocumentCount": 0,
+    "pausedEs": "DOWN",
+    "enabledInfrastructureBaseline": "UP"
+  },
+  "buildFinishedAt": "2026-10-25T06:37:55+08:00",
+  "buildTime": "32.416 s",
+  "logs": [
+    {
+      "path": "/private/tmp/backend-dashboard-enabled-health-20261025/verification.log",
+      "sha256AtArchive": "ed35e65a273da3c262c492f5a9c35a34a43619c810f4e989a8961f2c88198810"
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-enabled-health-20261025/final-verification.log",
+      "sha256AtArchive": "0ea3b642fdf1ab951549ac1225851d26007be9d4a55797471296e4a07489a32f"
+    }
+  ],
+  "limitations": [
+    "Compatibility dependency snapshot; current shared root guide-history compilation remains blocked.",
+    "ES/MinIO empty synthetic fixtures, not production data/quality/upload or capacity acceptance.",
+    "Fixture operations are separate from 16 application HTTP observations.",
+    "No main code changes or repeated passing unit tests; original failure retained.",
+    "Temporary log hash is archival-time evidence, not a guarantee of future raw-log availability."
+  ]
+}

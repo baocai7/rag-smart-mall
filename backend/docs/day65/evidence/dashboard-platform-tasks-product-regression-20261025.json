@@ -1,0 +1,202 @@
+{
+  "limitations": "Product operations only; no support/fulfillment/platform task detail, business action or retry execution, frontend integration, capacity or full system gate acceptance",
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "login-5",
+      "status": 200
+    },
+    {
+      "case": "login-6",
+      "status": 200
+    },
+    {
+      "case": "login-7",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "support-cannot-read-product-tasks",
+      "status": 403
+    },
+    {
+      "case": "fulfillment-cannot-read-product-tasks",
+      "status": 403
+    },
+    {
+      "case": "admin-without-product-work-role-denied",
+      "status": 403
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "signed-high-role-claim-denied",
+      "status": 403
+    },
+    {
+      "case": "review-page-one",
+      "status": 200
+    },
+    {
+      "case": "review-page-two",
+      "status": 200
+    },
+    {
+      "case": "beyond-last-page-preserves-total",
+      "status": 200
+    },
+    {
+      "case": "product-failure-page-one",
+      "status": 200
+    },
+    {
+      "case": "product-failure-page-two",
+      "status": 200
+    },
+    {
+      "case": "knowledge-failures-only",
+      "status": 200
+    },
+    {
+      "case": "explicit-admin-product-combined-role",
+      "status": 200
+    },
+    {
+      "case": "count-and-list-predicates-agree",
+      "status": 200
+    },
+    {
+      "case": "strict-query-21",
+      "status": 400
+    },
+    {
+      "case": "strict-query-22",
+      "status": 400
+    },
+    {
+      "case": "strict-query-23",
+      "status": 400
+    },
+    {
+      "case": "strict-query-24",
+      "status": 400
+    },
+    {
+      "case": "strict-query-25",
+      "status": 400
+    },
+    {
+      "case": "strict-query-26",
+      "status": 400
+    },
+    {
+      "case": "strict-query-27",
+      "status": 400
+    },
+    {
+      "case": "strict-query-28",
+      "status": 400
+    },
+    {
+      "case": "strict-query-29",
+      "status": 400
+    },
+    {
+      "case": "strict-query-30",
+      "status": 400
+    },
+    {
+      "case": "strict-query-31",
+      "status": 400
+    },
+    {
+      "case": "strict-query-32",
+      "status": 400
+    },
+    {
+      "case": "strict-query-33",
+      "status": 400
+    },
+    {
+      "case": "strict-query-34",
+      "status": 400
+    },
+    {
+      "case": "maximum-bounded-page",
+      "status": 200
+    },
+    {
+      "case": "index-permission-before-change",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-review-permission-still-valid",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-product-index-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "same-jwt-knowledge-index-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "same-jwt-index-permission-restored",
+      "status": 200
+    },
+    {
+      "case": "warm-authorization-query-db-failure-is-503",
+      "status": 503
+    },
+    {
+      "case": "query-db-recovery",
+      "status": 200
+    },
+    {
+      "case": "cold-authorization-db-failure-is-503",
+      "status": 503
+    },
+    {
+      "case": "cold-authorization-db-recovery",
+      "status": 200
+    },
+    {
+      "case": "shortcut-view-unaffected",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "knowledgeFailureTotal": 2,
+    "productFailureTotal": 2,
+    "countListPredicateAgreement": true,
+    "permissionChangeSameJwt": true,
+    "reviewTotal": 3,
+    "chatMessageRows": 0,
+    "warmAndColdDbFailureStatus": 503,
+    "unknownErrorCode": "INDEX_JOB_FAILED",
+    "stableTieBreak": true
+  },
+  "scope": "Real HTTP/login/JWT/RBAC, actual MySQL count and page projections with repeatable-read transaction, Redis authorization cache and synthetic permission-change fixture",
+  "generatedAt": "2026-10-24T19:37:30.053001Z"
+}

@@ -5,6 +5,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
+import com.example.smartmall.embedding.domain.EmbeddingUnavailableException;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.knowledge.application.*;
 import com.example.smartmall.knowledge.domain.*;
 import com.example.smartmall.shared.indexing.KnowledgeIndexReadAliasPort;
@@ -80,6 +83,26 @@ class KnowledgeIndexJobExecutorTests {
         verify(completion, never()).succeed(any(), anyString(), anyInt());
         verifyNoInteractions(alias);
         verify(embeddings, times(1)).process(any(), anyString(), any());
+    }
+
+    @Test
+    void storageOutageDuringParseUsesBoundedRetryWithoutEmbeddingOrAlias() {
+        var pending = claim(KnowledgeIndexStage.PENDING);
+        when(parser.process(any(), anyString())).thenThrow(
+                new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "private-provider-diagnostic"));
+        executor.execute(pending, "worker");
+        verify(completion).retryAfterDependencyFailure(pending, "worker", "KNOWLEDGE_DEPENDENCY_UNAVAILABLE");
+        verify(completion, never()).fail(any(), anyString(), anyString());
+        verifyNoInteractions(embeddings, alias, stages);
+    }
+
+    @Test
+    void transientEmbeddingFailureUsesBoundedRetryWithoutPublishing() {
+        when(embeddings.process(any(), anyString(), any())).thenThrow(new EmbeddingUnavailableException());
+        executor.execute(claim, "worker");
+        verify(completion).retryAfterDependencyFailure(claim, "worker", "EMBEDDING_UNAVAILABLE");
+        verify(completion, never()).fail(any(), anyString(), anyString());
+        verifyNoInteractions(alias);
     }
 
     @Test

@@ -2,10 +2,13 @@ package com.example.smartmall.knowledge.application;
 
 import com.example.smartmall.embedding.domain.EmbeddingDimensionMismatchException;
 import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
+import com.example.smartmall.embedding.domain.EmbeddingUnavailableException;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobClaim;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexStage;
 import com.example.smartmall.shared.indexing.KnowledgeIndexReadAliasPort;
 import com.example.smartmall.shared.error.RateLimitException;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.concurrent.ScheduledExecutorService;
@@ -82,15 +85,22 @@ public class KnowledgeIndexJobExecutor {
                     claim.id(), claim.versionId(), result.chunkCount());
         } catch (RuntimeException exception) {
             monitor.close();
+            boolean dependencyUnavailable = exception instanceof EmbeddingUnavailableException
+                    || exception instanceof ApiException apiException
+                    && apiException.errorCode() == ErrorCode.DEPENDENCY_UNAVAILABLE;
             String code = monitor.timedOut ? "KNOWLEDGE_INDEX_TIMEOUT"
                     : exception instanceof RateLimitException ? "MODEL_DAILY_CALL_LIMIT"
                     : exception instanceof EmbeddingQuotaExhaustedException ? "MODEL_QUOTA_EXHAUSTED"
                     : exception instanceof EmbeddingDimensionMismatchException ? "EMBEDDING_DIMENSION_MISMATCH"
+                    : exception instanceof EmbeddingUnavailableException ? "EMBEDDING_UNAVAILABLE"
+                    : dependencyUnavailable ? "KNOWLEDGE_DEPENDENCY_UNAVAILABLE"
                     : "KNOWLEDGE_INDEX_FAILED";
             if (!monitor.lostLease) {
                 // Clear only the interrupt sent by our monitor before attempting JDBC cleanup.
                 monitor.clearOwnInterrupt();
-                boolean recorded = completion.fail(claim, workerId, code);
+                boolean recorded = dependencyUnavailable && !monitor.timedOut
+                        ? completion.retryAfterDependencyFailure(claim, workerId, code)
+                        : completion.fail(claim, workerId, code);
                 LOG.warn("knowledge_index_job_failed jobId={} errorCode={} recorded={}", claim.id(), code, recorded);
             } else {
                 LOG.warn("knowledge_index_job_lease_lost jobId={}", claim.id());

@@ -270,7 +270,7 @@ class RagConversationServiceTests {
     void listsOwnedMessagesWithOneLookaheadAndValidatesLimit() {
         ConversationOwner owner = new ConversationOwner(7L, null);
         RagMessageView message = new RagMessageView(MESSAGE_NO, 0, ChatSenderType.ASSISTANT, "answer",
-                ChatMessageStatus.COMPLETED, NOW, java.util.List.of());
+                ChatMessageStatus.COMPLETED, NOW, java.util.List.of(),null);
         when(repository.findOwnedMessages(SESSION_NO, owner, 21, NOW)).thenReturn(java.util.List.of(message));
 
         assertThat(service.listMessages("  " + SESSION_NO.toLowerCase() + " ", owner, 20))

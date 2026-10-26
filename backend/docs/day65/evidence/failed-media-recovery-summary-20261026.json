@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-10-26T05:40:53.540371+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "New explicitly invoked internal single-file FAILED product media recovery, with real orphan generation/storage and SQL faults; no HTTP recovery endpoint or automatic deletion/scanner",
+  "checks": {
+    "tests": 14,
+    "newUnitTests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.158,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ],
+        "sha256": "5ec344a075197c967d8c864dd3ab478acda8576af421700f9bace3d478e0b71e"
+      },
+      {
+        "className": "com.example.smartmall.file.FailedProductMediaRecoveryServiceTests",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.236,
+        "cases": [
+          "failedStorageLeavesMetadataRetryable",
+          "activeUploadingRecentAndInconsistentDeletedRecordsAreProtected",
+          "exactObjectKeyIsRequired",
+          "scopeMissNeverTouchesStorage",
+          "referencesPreventIrreversibleDeletion",
+          "metadataConflictCanRetryIdempotentStorageDelete",
+          "refusesInvalidIdentityAndUnsafeKeysBeforeRepositoryOrStorage",
+          "matchingDeletedMetadataDoesNotIssueAnotherDelete",
+          "successfulDeletePrecedesMetadataAndExactQuietBoundaryIsEligible"
+        ],
+        "sha256": "e35a5ca0262d30f2018b8a528ed3c7a32bf3a7919f8fc8deaf370d5aa1d15b46"
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.FailedProductMediaRecoveryIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 20.894,
+        "cases": [
+          "actualOrphanRecoveryRejectsUnsafeScopesAndSurvivesStorageAndMetadataFailures"
+        ],
+        "sha256": "b6e902d7cbf6856ece0548cf4dd60495a5b8da649a8720119e7ac25bf31c885a"
+      }
+    ],
+    "firstAttemptPassed": true,
+    "mavenSeconds": 30.898,
+    "finishedAt": "2026-10-26T13:38:49+08:00"
+  },
+  "applicationHttpRequests": 3,
+  "internalRecoveryCalls": 11,
+  "successfulStorageGets": 4,
+  "explicitMissingHeadChecks": 1,
+  "facts": {
+    "actualFailedCompensationOrphanObserved": true,
+    "pausedStorageRecoveryLeavesFailed": true,
+    "creatorKeyBucketBusinessAgeActiveAndReferenceGuards": true,
+    "actualReferenceGuardFixture": "sys_user.avatar_file_id; other seven-query inputs are executed with no positive fixture",
+    "storageDeleteThenMetadataFailureLeavesFailedWithMissingObject": true,
+    "subsequentDeleteOfAbsentKeySucceedsAndMarksDeleted": true,
+    "repeatResult": "ALREADY_MARKED_DELETED",
+    "activeFilePreserved": true,
+    "finalActiveFiles": 1,
+    "finalDeletedFiles": 1,
+    "finalFailedFiles": 0,
+    "finalObjects": 1
+  },
+  "qualification": {
+    "minimumCreatedAgeSeconds": 300,
+    "testAgeFixture": "created_at moved to UTC_TIMESTAMP minus 6 minutes, not elapsed wait or FAILED timestamp",
+    "keyScope": "configured bucket, expected creator+exact generated product-media UUID key, PRODUCT_MEDIA, FAILED not soft-deleted, no known refs",
+    "referenceQueries": [
+      "sys_user.avatar_file_id",
+      "mall_brand.logo_file_id",
+      "mall_product_media.file_id",
+      "mall_after_sale_attachment.file_id",
+      "mall_review_media.file_id",
+      "ai_knowledge_version.file_id",
+      "ops_maintenance_job.result_file_id",
+      "mall_order_item.image_object_key_snapshot"
+    ],
+    "transaction": "row FOR UPDATE across storage delete and conditional FAILED->DELETED; @Transactional timeout=10, storage uses separately configured timeouts, not wall-clock cancellation"
+  },
+  "temporaryLog": {
+    "path": "/private/tmp/backend-failed-media-recovery-20261026/verification.log",
+    "sha256": "94f5874b2bfa0f6ea6d9506ae40f1a4c232fe1bded82c85db4f049be64866505",
+    "meaning": "Present at archival time only"
+  },
+  "limitations": [
+    "Internal call only: no recovery HTTP/RBAC/job/scan; callers must separately authorize exact scope",
+    "Only schema-known refs; positive real fixture is avatar, not every reference type or business binding API",
+    "Creation age is not FAILED quiet time, no arbitrary late PUT/multi-instance/reconciliation guarantee",
+    "SQL and MinIO do not form a distributed transaction; absent object with FAILED is an expected recoverable window, response/commit may be unknown",
+    "ALREADY_MARKED_DELETED reports metadata, does not re-probe for a late object",
+    "Synthetic data, targeted independent source snapshot, no full unit or system Gate acceptance"
+  ]
+}

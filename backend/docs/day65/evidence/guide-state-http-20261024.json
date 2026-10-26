@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-10-23T22:34:56.062529Z",
+  "scope": "Real HTTP/login/JWT/guest cookies/MySQL ownership locks/Redis Lua CAS and TTL; synthetic isolated fixtures",
+  "facts": {
+    "resetFencesOldWork": true,
+    "serverRoundLimit": 5,
+    "messageRows": 0,
+    "concurrentSuccess": 1,
+    "concurrentConflict": 1,
+    "claimDoesNotImportGuestState": true
+  },
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "guest-one",
+      "status": 201
+    },
+    {
+      "case": "guest-two",
+      "status": 201
+    },
+    {
+      "case": "missing-owner",
+      "status": 401
+    },
+    {
+      "case": "guest-initial",
+      "status": 200
+    },
+    {
+      "case": "guest-horizontal-denial",
+      "status": 404
+    },
+    {
+      "case": "guest-origin-required",
+      "status": 403
+    },
+    {
+      "case": "guest-untrusted-origin",
+      "status": 403
+    },
+    {
+      "case": "guest-explicit-slots",
+      "status": 200
+    },
+    {
+      "case": "client-cannot-set-round",
+      "status": 400
+    },
+    {
+      "case": "round-unchanged-after-forgery",
+      "status": 200
+    },
+    {
+      "case": "schema-budget-rejected",
+      "status": 400
+    },
+    {
+      "case": "concurrent-two",
+      "status": 200
+    },
+    {
+      "case": "concurrent-one",
+      "status": 409
+    },
+    {
+      "case": "current-after-concurrent",
+      "status": 200
+    },
+    {
+      "case": "stale-reset-rejected",
+      "status": 409
+    },
+    {
+      "case": "reset-empty-fence",
+      "status": 200
+    },
+    {
+      "case": "old-revision-cannot-resurrect-after-reset",
+      "status": 409
+    },
+    {
+      "case": "user-session-a",
+      "status": 201
+    },
+    {
+      "case": "user-session-b",
+      "status": 201
+    },
+    {
+      "case": "other-user-denied",
+      "status": 404
+    },
+    {
+      "case": "admin-not-session-owner",
+      "status": 404
+    },
+    {
+      "case": "user-slots",
+      "status": 200
+    },
+    {
+      "case": "same-user-other-session-isolated",
+      "status": 200
+    },
+    {
+      "case": "slot-edit-cannot-reset-round-limit",
+      "status": 200
+    },
+    {
+      "case": "user-reset-round-zero",
+      "status": 200
+    },
+    {
+      "case": "expired-short-state-no-history-fallback",
+      "status": 200
+    },
+    {
+      "case": "old-revision-after-expiry-rejected",
+      "status": 409
+    },
+    {
+      "case": "fresh-after-expiry",
+      "status": 200
+    },
+    {
+      "case": "nonempty-guest-slots-before-claim",
+      "status": 200
+    },
+    {
+      "case": "claim-guest-to-user",
+      "status": 200
+    },
+    {
+      "case": "old-guest-owner-denied-after-claim",
+      "status": 404
+    },
+    {
+      "case": "new-owner-no-implicit-guest-preferences",
+      "status": 200
+    },
+    {
+      "case": "expired-session-denied",
+      "status": 404
+    },
+    {
+      "case": "deleted-session-denied",
+      "status": 404
+    },
+    {
+      "case": "closed-session-denied",
+      "status": 404
+    },
+    {
+      "case": "fault-guest",
+      "status": 201
+    },
+    {
+      "case": "fault-state-seeded",
+      "status": 200
+    },
+    {
+      "case": "corrupt-cache-not-empty-success",
+      "status": 503
+    },
+    {
+      "case": "redis-outage-not-empty-success",
+      "status": 503
+    },
+    {
+      "case": "redis-recovered",
+      "status": 200
+    },
+    {
+      "case": "ownership-database-unavailable",
+      "status": 503
+    },
+    {
+      "case": "ownership-database-recovered",
+      "status": 200
+    }
+  ],
+  "limitations": "Explicit state endpoints only; server advance tested as application calls. No extraction, generated questions, candidate/RAG chat integration, metadata snapshots, provider or UI acceptance"
+}

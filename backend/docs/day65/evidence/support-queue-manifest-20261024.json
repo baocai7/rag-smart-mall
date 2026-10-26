@@ -1,0 +1,42 @@
+{
+  "scope": "Synthetic isolated MySQL/Redis; actual loopback HTTP, login and database RBAC; no business mocks. Full unit run preceded final IT-only fixture enhancement; production source was unchanged.",
+  "tests": {
+    "unit": 510,
+    "integration": 1,
+    "httpAssertions": 30
+  },
+  "sources": {
+    "backend/pom.xml": "6f63465e7063d52a8e53f75200cb3e64ee14211b60c20472327f53f11477cbd5",
+    "backend/smart-mall-app/pom.xml": "78231202fd211215a41a2acbefcb0943d9f253421cf28b98476359f2ddd46c3a",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/auth/application/RbacService.java": "94a845723d524b18327a6241af1b80ad5b5052c34d86c0fd2ba52e5c3f3ecdb5",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/auth/infrastructure/MybatisRbacRepository.java": "021f1bfc1ceca87787b4e43f63e602b454f9d55ccdd3b04bd42c7a258bf4ba79",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/RbacJwtAuthenticationConverter.java": "fb0f41e97270e11a93b0111701d0ac792f144d6f2e4f766ede86fc2082713af2",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java": "5fbee6f89a131d7ce0bff7c41c21045f8d46da6311d6d6a0b9ad642e9e6eda06",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/web/GlobalExceptionHandler.java": "28e99bf035cb4fdbaa99740c8947667c9c8225bb60ecf78aa2061df966341390",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/api/ApiPaths.java": "6590365a43ed1756a4d4d5f6040af2d6f51efe9599a8384015c28f3116d6d5b7",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/api/ApiResponse.java": "d4c2ddd4f276dc09d5d89b6c92c7919b96bd08d9e88f6cc46cea0b9b795b60a0",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/api/AdminSupportConversationController.java": "295ba99a817d6a478212595524b561a827b97cf4721802d8c0f7db405893fedd",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/api/package-info.java": "2b66b8d5063ea8fd09eab230a2b10e271ce033a1812d2a59dd3d6501ea15c1d9",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/application/SupportConversationQueryService.java": "09377ad9ce410e039b4b9b0daf725d02cee7e27dac921e24f4a7bb84c273c312",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/application/package-info.java": "254f5f9958cadff7ab3d3d121940c5c7d6dfd67a1aaf48375e8fe3f3595520c5",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/domain/SupportConversationPage.java": "8abe8d1abd2867f91ac8c09ce729450b970a810595f710ccfbe7f9cab58973d7",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/domain/SupportConversationQuery.java": "a3f9884474792e854ad357123ed0c381a038e63db4fafc09b91ffc58ab24a49e",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/domain/SupportConversationRepository.java": "315c9a5c0f2328313562b9c80be2c3a684e28b1e5536aba21c39b290452568a5",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/domain/package-info.java": "13cd027aff389b81c1ad91086a830a2cacbdc6f2ea87c8afbbea61f77784258e",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/infrastructure/JdbcSupportConversationRepository.java": "e9cd2e35c976fc401af62defa588e5f327049435fcf5e5bdbea5e1548c4ba9e4",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/infrastructure/package-info.java": "54ab97c82223cd995b8e2c2fb1000ec1ee953990fb841ae93062f829408c0e8e",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/support/package-info.java": "bb0c487f950d2971e23012e8ecbb30da407da4f89d3c02c414686298d696f97d",
+    "backend/smart-mall-app/src/main/resources/db/migration/V1__baseline_schema.sql": "6e7c61ab8f0475c15227f0564413dd2f9c957a40f01b36e64de94d0954aff1e8",
+    "backend/smart-mall-app/src/main/resources/db/migration/V2__reference_seed.sql": "c482975af47afbb422014d036b21cf0585f7f2d93d760658449b91113cb080a3",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/SupportQueueHttpAcceptanceIT.java": "9a8700c7be163cc02897e7b85983e918ca0b64e784d9f55389f9f39696f8a710",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/support/SupportConversationQueryServiceTests.java": "6963e093edf0204bfe6d675d279d3bc5e66a77770dc48ba8198f5b98ba4b1c2f"
+  },
+  "evidence": {
+    "support-queue-http-20261024.json": "7acaeb715d54d34925c27b5cf6eae6dbe6567b71c31d1648a82227edd6b2f339",
+    "support-queue-summary-20261024.json": "6d4f314227aa28d8ea223d3d1b794a04f4517f9038ce6fa463bb4780255335d7"
+  },
+  "limitations": [
+    "Declared files only, not exhaustive transitive dependencies",
+    "CS-01 backend read-only queue only; UI tickets Mock, P1 takeover/quality and formal provider/data acceptance remain independent"
+  ]
+}

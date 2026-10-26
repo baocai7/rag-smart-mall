@@ -1,0 +1,77 @@
+{
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "operator-denied",
+      "status": 403
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "permission-without-work-role-denied",
+      "status": 403
+    },
+    {
+      "case": "signed-role-claim-cannot-expand-access",
+      "status": 403
+    },
+    {
+      "case": "default-dashboard-counts-still-selected",
+      "status": 200
+    },
+    {
+      "case": "real-healthy-db-redis-unknown-disabled-dependencies",
+      "status": 200
+    },
+    {
+      "case": "redis-pause-real-health-down",
+      "status": 200
+    },
+    {
+      "case": "redis-probe-recovered",
+      "status": 200
+    },
+    {
+      "case": "mysql-pool-probe-down",
+      "status": 200
+    },
+    {
+      "case": "database-probe-recovered",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "pausedRedisProbe": "DOWN",
+    "saturatedDatabaseProbe": "DOWN",
+    "modelProbeStatus": "NOT_PROBED",
+    "chatBudgetUsed": 0,
+    "redisProbeBaseline": "UP",
+    "databaseProbeBaseline": "UP",
+    "embeddingBudgetUsed": 0,
+    "disabledSearchAndStorage": "UNKNOWN"
+  },
+  "scope": "Real HTTP/login/JWT/current DB roles and permissions, production Actuator adapter, isolated MySQL/Redis probes and recovery",
+  "generatedAt": "2026-10-24T14:36:43.440083Z",
+  "limitations": "B01 health projection only; ES/MinIO disabled and remain UNKNOWN, models deliberately not configured or probed, no business capacity, model/provider quality, UI or system gate acceptance"
+}

@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-10-24T15:36:07.746985Z",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "ISOLATED_TEMP_SOURCE_SNAPSHOT",
+  "unit": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.038,
+        "className": "com.example.smartmall.admin.DashboardShortcutsServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.23,
+        "className": "com.example.smartmall.admin.DashboardHealthServiceTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.017,
+        "className": "com.example.smartmall.admin.DashboardServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.42,
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests"
+      }
+    ]
+  },
+  "unitCases": [
+    "DashboardShortcutsServiceTests.destinationsAreFixedLocalPathsAndP1CapabilitiesAreNotSuggested",
+    "DashboardShortcutsServiceTests.multipleRolesHaveStableUniqueUnionAndPermissionRemovalTakesEffectOnNextProjection",
+    "DashboardShortcutsServiceTests.platformRoleDoesNotImplicitlyTakeOtherWorkRoleShortcuts",
+    "DashboardShortcutsServiceTests.supportAndFulfillmentShowOnlyIndividuallyAuthorizedLinks",
+    "DashboardShortcutsServiceTests.missingIdentityAndRolesWithoutAnyAuthorizedWorkAreaAreDenied",
+    "DashboardShortcutsServiceTests.productIndexNeedsBothPermissionsAndKnowledgeDoesNotBorrowCatalogAuthority",
+    "DashboardHealthServiceTests.modelConfigurationDoesNotClaimRuntimeProviderVerification",
+    "DashboardHealthServiceTests.onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+    "DashboardHealthServiceTests.bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+    "DashboardHealthServiceTests.aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+    "DashboardHealthServiceTests.snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+    "DashboardHealthServiceTests.missingDisabledOrUnrecognizedIndicatorsRemainUnknown",
+    "DashboardServiceTests.explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+    "DashboardServiceTests.requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+    "DashboardServiceTests.customerOrRevokedWorkPermissionCannotReadAnyCounts",
+    "DashboardServiceTests.databaseFailureIsExplicitlyUnknownAndNeverZero",
+    "ModuleBoundaryTests.sharedKernelIsFrameworkAgnostic",
+    "ModuleBoundaryTests.domainDoesNotDependOnOuterLayersOrAdapters",
+    "ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer",
+    "ModuleBoundaryTests.sharedKernelDoesNotDependOnBusinessModules",
+    "ModuleBoundaryTests.apiDoesNotReachIntoInfrastructure"
+  ],
+  "newUnitTests": 6,
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 20.517,
+    "cases": [
+      "currentDatabaseRolesStableUnionAndRevocationDriveOnlyFixedShortcuts"
+    ],
+    "httpRequests": 28
+  },
+  "facts": {
+    "chatMessageRows": 0,
+    "sameJwtRevocationAndRestore": true,
+    "platformLinks": 3,
+    "combinedUniqueLinks": 11,
+    "coldAuthFailureStatus": 503,
+    "catalogLinks": 4,
+    "fulfillmentLinks": 2,
+    "supportLinks": 2
+  },
+  "scope": "Real login/HTTP/JWT/database work roles and per-link permissions; existing synthetic role replacement API and cache invalidation; static local navigation only",
+  "limitations": "No frontend navigation/UI integration or business task details; returning a route does not authorize destination actions or widen warehouse scope; no P1 handoff/quality/MCP execution acceptance",
+  "firstAttemptPassed": true,
+  "notFullSuite": true,
+  "currentNewSliceSourcesMatchTestedSnapshot": true,
+  "rawLog": {
+    "path": "/private/tmp/backend-dashboard-shortcuts-20261024/verification.log",
+    "sha256": "e3d29c0457f94c1e7e0f56a04d37ce620ad03c1426f067ab77a7b5c9839711ed",
+    "availableAtArchive": true
+  },
+  "logRetention": "Raw temporary-log hash does not assert long-term availability. Structured JUnit names/counts, HTTP observations and build-input hashes archived."
+}

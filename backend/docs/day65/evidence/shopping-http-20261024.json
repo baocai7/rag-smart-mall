@@ -1,0 +1,112 @@
+{
+  "facts" : {
+    "shippedQuantity" : 3,
+    "remainingReserved" : 0,
+    "shipDeductLogs" : 2,
+    "orderOutbox" : 1,
+    "reserveLogs" : 2,
+    "successfulPayments" : 1,
+    "orders" : 1,
+    "remainingOnHand" : 4
+  },
+  "scope" : "Actual HTTP registration/login/cart/address/preview/order/mock payment/two warehouse shipment/receipt; no mocks or seeded order/payment/reservations",
+  "generatedAt" : "2026-10-23T16:16:05.958541Z",
+  "limitations" : "Synthetic catalog, stock and staff assignments; no real gateway, carrier callback, ES, provider or production capacity acceptance",
+  "requests" : [ {
+    "status" : 201,
+    "case" : "buyer-register"
+  }, {
+    "status" : 201,
+    "case" : "other-register"
+  }, {
+    "status" : 200,
+    "case" : "login-journey_buyer"
+  }, {
+    "status" : 200,
+    "case" : "login-journey_other"
+  }, {
+    "status" : 200,
+    "case" : "login-journey_staff_a"
+  }, {
+    "status" : 200,
+    "case" : "login-journey_staff_b"
+  }, {
+    "status" : 200,
+    "case" : "buyer-me"
+  }, {
+    "status" : 200,
+    "case" : "public-product"
+  }, {
+    "status" : 401,
+    "case" : "guest-orders-denied"
+  }, {
+    "status" : 201,
+    "case" : "cart-add"
+  }, {
+    "status" : 201,
+    "case" : "address-create"
+  }, {
+    "status" : 404,
+    "case" : "other-address-preview-denied"
+  }, {
+    "status" : 200,
+    "case" : "checkout-preview"
+  }, {
+    "status" : 201,
+    "case" : "order-create"
+  }, {
+    "status" : 200,
+    "case" : "order-replay-consumed-preview"
+  }, {
+    "status" : 404,
+    "case" : "other-order-denied"
+  }, {
+    "status" : 404,
+    "case" : "other-payment-denied"
+  }, {
+    "status" : 201,
+    "case" : "buyer-payment"
+  }, {
+    "status" : 200,
+    "case" : "buyer-payment-replay"
+  }, {
+    "status" : 403,
+    "case" : "buyer-staff-endpoint-denied"
+  }, {
+    "status" : 403,
+    "case" : "staff-wrong-warehouse-denied"
+  }, {
+    "status" : 201,
+    "case" : "staff-a-claim"
+  }, {
+    "status" : 200,
+    "case" : "staff-a-ship"
+  }, {
+    "status" : 409,
+    "case" : "early-receipt-denied"
+  }, {
+    "status" : 201,
+    "case" : "staff-b-claim"
+  }, {
+    "status" : 403,
+    "case" : "staff-other-shipment-denied"
+  }, {
+    "status" : 200,
+    "case" : "staff-b-ship"
+  }, {
+    "status" : 409,
+    "case" : "duplicate-shipping-denied"
+  }, {
+    "status" : 404,
+    "case" : "other-receipt-denied"
+  }, {
+    "status" : 200,
+    "case" : "buyer-receipt"
+  }, {
+    "status" : 200,
+    "case" : "buyer-receipt-replay"
+  }, {
+    "status" : 200,
+    "case" : "buyer-final-order"
+  } ]
+}

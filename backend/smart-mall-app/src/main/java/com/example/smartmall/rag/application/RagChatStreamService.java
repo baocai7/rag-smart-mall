@@ -80,6 +80,17 @@ public class RagChatStreamService {
                 request.message(), ChatMessageStatus.COMPLETED, traceId, 0, null);
         ChatMessage assistant = conversations.appendPendingAssistant(request.sessionId(), owner, traceId);
 
+        return openPersisted(request,owner,assistant,traceId,false,()->{});
+    }
+
+    /** The guide boundary has already committed the unique STREAMING claim. No new messages are appended here. */
+    public SseEmitter openAdmitted(ChatStreamRequest request,ConversationOwner owner,ChatMessage assistant,Runnable checkGeneration) {
+        return openPersisted(request,owner,assistant,Objects.requireNonNull(assistant.traceId()),true,checkGeneration);
+    }
+
+    private SseEmitter openPersisted(ChatStreamRequest request,ConversationOwner owner,ChatMessage assistant,String traceId,
+            boolean alreadyClaimed,Runnable checkGeneration) {
+
         RagSseEmitterBridge bridge = scheduler == null
                 ? emitters.open(streamProperties.timeout())
                 : emitters.open(streamProperties.timeout(), replayStore);
@@ -112,10 +123,12 @@ public class RagChatStreamService {
                     Map.of("sessionId", request.sessionId(), "messageId", assistant.messageNo())));
             RagStreamExecutionService.StreamHandle started = generation.start(owner, (token, sink) -> {
                 try {
-                    conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.PENDING,
+                    if (!alreadyClaimed) conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.PENDING,
                             ChatMessageStatus.STREAMING, "", 0, null);
-                    orchestration.run(request, owner, traceId, assistant, token, sink, bridge,
-                            this::event);
+                    checkGeneration.run();
+                    if (alreadyClaimed) orchestration.run(request, owner, traceId, assistant, token, sink, bridge,
+                            this::event,checkGeneration);
+                    else orchestration.run(request, owner, traceId, assistant, token, sink, bridge,this::event);
                 } catch (CancellationException exception) {
                     throw exception;
                 } catch (RuntimeException exception) {
@@ -148,6 +161,15 @@ public class RagChatStreamService {
     }
 
     public SseEmitter replay(String traceId, String lastEventId, ConversationOwner owner) {
+        return replay(traceId,lastEventId,owner,false);
+    }
+
+    /** Duplicate admission with no stored events is an ambiguous start, never an empty success or a new worker. */
+    public SseEmitter replayAdmitted(String traceId,ConversationOwner owner) {
+        return replay(traceId,null,owner,true);
+    }
+
+    private SseEmitter replay(String traceId,String lastEventId,ConversationOwner owner,boolean requireEvents) {
         validateLastEventId(lastEventId);
         RagOwnedAssistantStream authorized = conversations.findOwnedAssistantStream(traceId, owner);
         RagSseEmitterBridge bridge = emitters.open(streamProperties.timeout());
@@ -161,6 +183,8 @@ public class RagChatStreamService {
             throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
                     "SSE replay is temporarily unavailable.");
         }
+        if (requireEvents && events.isEmpty()) throw new ApiException(ErrorCode.STATE_CONFLICT,
+                "Guide generation was already claimed but replay is unavailable. Reload the conversation.");
         for (var event : events) {
             validateReplayEvent(event, authorized);
             bridge.sendReplay(event);

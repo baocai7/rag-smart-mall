@@ -1,0 +1,161 @@
+{
+  "requests": [
+    {
+      "errorCode": "0",
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "errorCode": "0",
+      "status": 200,
+      "case": "login-media_other"
+    },
+    {
+      "errorCode": "0",
+      "status": 200,
+      "case": "login-media_customer"
+    },
+    {
+      "errorCode": "0",
+      "status": 201,
+      "case": "baseline-upload"
+    },
+    {
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "new-object-observed-before-activation-denial",
+      "sizeBytes": 69,
+      "metadataStatus": "UPLOADING"
+    },
+    {
+      "errorCode": "ERR-017",
+      "status": 500,
+      "case": "actual-orphan-generation"
+    },
+    {
+      "errorCode": "ERR-004",
+      "status": 401,
+      "case": "anonymous"
+    },
+    {
+      "errorCode": "ERR-003",
+      "status": 403,
+      "case": "customer"
+    },
+    {
+      "errorCode": "ERR-005",
+      "status": 404,
+      "case": "other-operator-hidden"
+    },
+    {
+      "errorCode": "ERR-005",
+      "status": 404,
+      "case": "unknown-id"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "caller-scope-query"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "false-confirmation"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "string-confirmation"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "extra-storage-field"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "duplicate-confirmation"
+    },
+    {
+      "errorCode": "ERR-001",
+      "status": 400,
+      "case": "invalid-id"
+    },
+    {
+      "errorCode": "ERR-006",
+      "status": 409,
+      "case": "active-protected"
+    },
+    {
+      "errorCode": "ERR-006",
+      "status": 409,
+      "case": "recent-failed-protected"
+    },
+    {
+      "errorCode": "ERR-009",
+      "status": 503,
+      "case": "storage-paused"
+    },
+    {
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "orphan-before-recovery",
+      "sizeBytes": 69,
+      "metadataStatus": "FAILED"
+    },
+    {
+      "errorCode": "ERR-003",
+      "status": 403,
+      "case": "same-jwt-fresh-permission-denial"
+    },
+    {
+      "errorCode": "ERR-009",
+      "status": 503,
+      "case": "warm-jwt-db-unavailable"
+    },
+    {
+      "errorCode": "ERR-017",
+      "status": 500,
+      "case": "metadata-failure-after-delete"
+    },
+    {
+      "errorCode": "0",
+      "status": 200,
+      "case": "recovery-retry"
+    },
+    {
+      "errorCode": "0",
+      "status": 200,
+      "case": "recovery-idempotent"
+    },
+    {
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "active-object-preserved",
+      "sizeBytes": 69,
+      "metadataStatus": "ACTIVE"
+    }
+  ],
+  "gate": "NOT_EVALUATED",
+  "generatedAt": "2026-10-26T08:16:35.844172Z",
+  "scope": "Actual signed login/current RBAC/owner-only recovery HTTP, isolated storage+SQL faults; raw permission mutation is synthetic fixture, no production permission management claim",
+  "applicationHttpRequests": 23,
+  "successfulStorageGets": 3,
+  "explicitMissingObjectHeadChecks": 1,
+  "statusCounts": {
+    "200": 5,
+    "201": 1,
+    "500": 2,
+    "401": 1,
+    "403": 2,
+    "404": 2,
+    "400": 6,
+    "409": 2,
+    "503": 2
+  },
+  "probeNote": "PUT observation may include unrecorded NoSuchKey probes; successful GET count is not total MinIO traffic"
+}

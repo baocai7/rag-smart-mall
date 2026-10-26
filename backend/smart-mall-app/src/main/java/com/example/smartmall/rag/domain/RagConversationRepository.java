@@ -28,6 +28,9 @@ public interface RagConversationRepository {
     Optional<RagOwnedAssistantStream> findOwnedAssistantStream(String traceId,
             ConversationOwner owner, LocalDateTime now);
 
+    /** Only under the already acquired current session ownership lock. */
+    Optional<ChatMessage> findGuideAssistant(long sessionId, String messageNo);
+
     RagMessageFeedback saveOwnedFeedback(String messageNo, ConversationOwner owner, int rating,
             RagFeedbackReason reason, String comment, LocalDateTime now);
 

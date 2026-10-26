@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "scope": "Synthetic JDBC read-path baseline, no HTTP/capacity/SLA claim",
+  "finalSourceSha256": {
+    "src/main/java/com/example/smartmall/catalog/infrastructure/JdbcPublicProductRepository.java": "b9fad6600bfef5b8ca7d01c9798405df4a5ec458022588632512d276f84264ad",
+    "src/main/java/com/example/smartmall/trade/infrastructure/JdbcCartRepository.java": "b21ccbcf94730b99cc0fc34fb803f3d855f3a4ecb68a8224356f9d0d7124c2cd",
+    "src/main/java/com/example/smartmall/trade/infrastructure/JdbcOrderRepository.java": "738687a2f0e5fb86839c0f4ea2db8f9c34562564c7e84532c521959cf976d4aa",
+    "src/main/resources/db/migration/V15__file_object_snapshot_lookup.sql": "ec52f29e60384d4f87dc8a81f231fcb5fdc1d6f4b4f37227387e4c0ae5a391e3",
+    "src/test/java/com/example/smartmall/performance/CoreReadPathBaselineIT.java": "bd6666b0e700b37fdca015f658ae9550b53804574b490282353d0faf695b16a7"
+  },
+  "evidenceSha256": {
+    "CoreReadPathBaselineIT.txt": "30e2dde87077576d0b2be4d607d8ac05a7a4773a30d1e9829576c086131698ca",
+    "FlywayMigrationIT.txt": "8af650a4d12245689ee457797ffcab5e95e7bc77d2c22705ff585444c7d4aab3",
+    "ProductOutboxRepositoryIT.txt": "96880dc97968450f678634bc1a0c2c4706828dde06309a18e562191ddf3244cb",
+    "PublicProductListIT.txt": "3e01fb07e275eebbe82574b521182d51489907406e34c15c8dbe7723192d7193",
+    "core-read-after-20261022.json": "be24cb8d119ff27187f4dcf23110f41fc3495d61ca6bf3ba98a9875e033a1d40",
+    "core-read-after-empty-upgrade-20261022.json": "a96fdbea5f64ec8acf065025f8f8155e2c1f49d1f5ce3ec9ef3e99ebdfa21888",
+    "core-read-before-20261022.json": "f4da6971a39f036b295f3372667581855f16df4afef409b41a3065911505a898",
+    "core-read-catalog-only-20261022.json": "2c3cea02e37902275a41087e8859981b43c5c2abbdec4248fda89ada58344568"
+  }
+}

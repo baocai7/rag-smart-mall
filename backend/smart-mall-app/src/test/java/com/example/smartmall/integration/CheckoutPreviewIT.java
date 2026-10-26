@@ -1,9 +1,11 @@
 package com.example.smartmall.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,12 +13,31 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.smartmall.test.JwtTestKeys;
 import com.example.smartmall.auth.domain.SensitiveTextProtector;
 import com.example.smartmall.auth.domain.SensitiveTextPurpose;
+import com.example.smartmall.knowledge.application.KnowledgeIndexJobCompletionService;
+import com.example.smartmall.knowledge.application.KnowledgeIndexJobExecutor;
+import com.example.smartmall.knowledge.application.KnowledgeIndexJobWorkerService;
+import com.example.smartmall.knowledge.application.KnowledgeParseWorkerService;
+import com.example.smartmall.knowledge.application.KnowledgeEmbeddingWorkerService;
+import com.example.smartmall.knowledge.application.KnowledgeIndexJobStageService;
+import com.example.smartmall.knowledge.application.KnowledgeIndexWorkerProperties;
+import com.example.smartmall.shared.indexing.KnowledgeIndexReadAliasPort;
+import com.example.smartmall.search.domain.ProductIndexDocument;
+import com.example.smartmall.search.infrastructure.ProductSearchIndexProvisioner;
+import com.example.smartmall.search.infrastructure.ElasticsearchProductIndexStore;
+import com.example.smartmall.rag.domain.ChatClient;
+import com.example.smartmall.rag.domain.ChatProviderUnavailableException;
+import com.sun.net.httpserver.HttpServer;
 import com.example.smartmall.trade.application.CheckoutPreviewService;
 import com.example.smartmall.trade.domain.CheckoutPreviewSnapshot;
 import com.example.smartmall.trade.domain.CheckoutPreviewStore;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.minio.BucketExistsArgs;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -24,30 +45,40 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.containers.wait.strategy.Wait;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CheckoutPreviewIT {
 
@@ -69,10 +100,19 @@ class CheckoutPreviewIT {
     private static final long CART_ID = 9_810_000_000_000_060L;
     private static final long ADDRESS_ID = 9_810_000_000_000_070L;
     private static final long OTHER_ADDRESS_ID = 9_810_000_000_000_071L;
+    private static final long KNOWLEDGE_SOURCE_ID = 9_810_000_000_000_080L;
     private static final long CUSTOMER_ROLE_ID = 1L;
     private static final long PRODUCT_OPERATOR_ROLE_ID = 3L;
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
+    private static final String MINIO_BUCKET = "checkout-outage-it";
+    private static final String MINIO_ACCESS = "checkout-test-access";
+    private static final String MINIO_SECRET = "checkout-test-secret";
+    private static final java.util.concurrent.atomic.AtomicBoolean MODELS_AVAILABLE =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicInteger MODEL_CALLS =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static HttpServer models;
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
@@ -87,9 +127,62 @@ class CheckoutPreviewIT {
             DockerImageName.parse("redis:7.2.14-alpine"))
             .withExposedPorts(6379);
 
+    @Container
+    private static final GenericContainer<?> MINIO = new GenericContainer<>(
+            DockerImageName.parse("minio/minio:RELEASE.2025-09-07T16-13-09Z"))
+            .withEnv("MINIO_ROOT_USER", MINIO_ACCESS)
+            .withEnv("MINIO_ROOT_PASSWORD", MINIO_SECRET)
+            .withCommand("server", "/data")
+            .withExposedPorts(9000)
+            .waitingFor(Wait.forHttp("/minio/health/ready").forPort(9000).forStatusCode(200));
+
+    @Container
+    private static final GenericContainer<?> ES = new GenericContainer<>("smart-mall-elasticsearch:8.15.3-ik")
+            .withEnv("discovery.type", "single-node")
+            .withEnv("xpack.security.enabled", "false")
+            .withEnv("ES_JAVA_OPTS", "-Xms256m -Xmx256m")
+            .withExposedPorts(9200)
+            .waitingFor(Wait.forHttp("/").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(2)));
+
+    @BeforeAll
+    static void createMinioBucket() throws Exception {
+        minioClient().makeBucket(MakeBucketArgs.builder().bucket(MINIO_BUCKET).build());
+        models = HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        models.createContext("/v1/", exchange -> {
+            MODEL_CALLS.incrementAndGet();
+            exchange.getRequestBody().readAllBytes();
+            boolean available = MODELS_AVAILABLE.get();
+            String payload = !available ? "private-synthetic-provider-error" :
+                    exchange.getRequestURI().getPath().endsWith("/embeddings")
+                            ? "{\"data\":[{\"index\":0,\"embedding\":[0.9,0.1]}]}"
+                            : "{\"choices\":[{\"message\":{\"content\":\"Synthetic recovery\"},\"finish_reason\":\"stop\"}]}";
+            byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(available ? 200 : 503, bytes.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(bytes);
+            }
+            exchange.close();
+        });
+        models.start();
+    }
+
+    @AfterAll
+    static void stopSyntheticModels() {
+        if (models != null) models.stop(0);
+    }
+
+    private static MinioClient minioClient() {
+        return MinioClient.builder()
+                .endpoint("http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000))
+                .credentials(MINIO_ACCESS, MINIO_SECRET).build();
+    }
+
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.url", () -> MYSQL.getJdbcUrl()
+                + (MYSQL.getJdbcUrl().contains("?") ? "&" : "?")
+                + "connectTimeout=2000&socketTimeout=2000");
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
@@ -104,6 +197,25 @@ class CheckoutPreviewIT {
         registry.add("management.health.elasticsearch.enabled", () -> "false");
         registry.add("spring.data.redis.repositories.enabled", () -> "false");
         registry.add("springdoc.api-docs.enabled", () -> "false");
+        registry.add("smart-mall.infrastructure.minio.enabled", () -> "true");
+        registry.add("smart-mall.infrastructure.minio.endpoint", () ->
+                "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000));
+        registry.add("smart-mall.infrastructure.minio.access-key", () -> MINIO_ACCESS);
+        registry.add("smart-mall.infrastructure.minio.secret-key", () -> MINIO_SECRET);
+        registry.add("smart-mall.infrastructure.minio.bucket", () -> MINIO_BUCKET);
+        registry.add("spring.elasticsearch.uris", () -> "http://" + ES.getHost() + ":" + ES.getMappedPort(9200));
+        registry.add("spring.elasticsearch.socket-timeout", () -> "1s");
+        registry.add("smart-mall.deployment.elasticsearch-index-prefix", () -> "checkout-outage-it");
+        registry.add("smart-mall.search.product.embedding-dimensions", () -> 2);
+        registry.add("smart-mall.search.public-api.hybrid-enabled", () -> true);
+        registry.add("smart-mall.embedding.base-url", () -> "http://127.0.0.1:" + models.getAddress().getPort() + "/v1");
+        registry.add("smart-mall.embedding.api-key", () -> "synthetic-placeholder");
+        registry.add("smart-mall.embedding.dimensions", () -> 2);
+        registry.add("smart-mall.embedding.max-retries", () -> 0);
+        registry.add("smart-mall.chat.base-url", () -> "http://127.0.0.1:" + models.getAddress().getPort() + "/v1");
+        registry.add("smart-mall.chat.api-key", () -> "synthetic-placeholder");
+        registry.add("smart-mall.chat.model-name", () -> "synthetic-chat");
+        registry.add("smart-mall.chat.max-retries", () -> 0);
     }
 
     @Autowired
@@ -126,6 +238,309 @@ class CheckoutPreviewIT {
 
     @Autowired
     private SensitiveTextProtector sensitiveTextProtector;
+
+    @Autowired
+    private KnowledgeIndexJobWorkerService knowledgeLeases;
+
+    @Autowired
+    private KnowledgeParseWorkerService knowledgeParser;
+
+    @Autowired
+    private KnowledgeIndexJobCompletionService knowledgeCompletion;
+
+    @Autowired
+    private KnowledgeIndexJobStageService knowledgeStages;
+
+    @Autowired
+    private ProductSearchIndexProvisioner productIndexes;
+
+    @Autowired
+    private ElasticsearchProductIndexStore productIndexWriter;
+
+    @Autowired
+    private ChatClient chatClient;
+
+    @Test
+    @Order(96)
+    void modelOutageDegradesHybridSearchWithoutBlockingOrdersAndModelsRecover() throws Exception {
+        seedSearchIndex();
+        MODELS_AVAILABLE.set(false);
+        int beforeCalls = MODEL_CALLS.get();
+        mockMvc.perform(get("/api/v1/search/products").param("q", "Checkout").param("mode", "hybrid"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.degraded").value(true))
+                .andExpect(jsonPath("$.data.degradationReason").value("EMBEDDING_UNAVAILABLE"));
+        var chatRequest = new ChatClient.ChatRequest(
+                List.of(new ChatClient.Message("user", "Synthetic outage query")), 64, 0);
+        assertThatThrownBy(() -> chatClient.complete(chatRequest))
+                .isInstanceOf(ChatProviderUnavailableException.class)
+                .hasMessageNotContaining("private-synthetic-provider-error");
+        assertThat(MODEL_CALLS.get()).isEqualTo(beforeCalls + 2);
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        assertOrderCreationIsIdempotent(createPreviewToken(), "checkout-during-model-outage");
+        assertThat(MODEL_CALLS.get()).as("Trading APIs never call either model provider")
+                .isEqualTo(beforeCalls + 2);
+
+        MODELS_AVAILABLE.set(true);
+        assertThat(chatClient.complete(chatRequest).text()).isEqualTo("Synthetic recovery");
+        mockMvc.perform(get("/api/v1/search/products").param("q", "Checkout").param("mode", "hybrid"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.degraded").value(false))
+                .andExpect(jsonPath("$.data.mode").value("HYBRID"));
+    }
+
+    @Test
+    @Order(97)
+    void searchFailsClosedDuringEsOutageWhileProductAndOrderApisContinueAndSearchRecovers() throws Exception {
+        seedSearchIndex();
+        String productId = Long.toString(PRODUCT_ID);
+        assertSearchFindsFixture();
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        var docker = DockerClientFactory.instance().client();
+        docker.pauseContainerCmd(ES.getContainerId()).exec();
+        try {
+            mockMvc.perform(get("/api/v1/search/products").param("q", "Checkout").param("mode", "bm25"))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string(HttpHeaders.RETRY_AFTER, "5"))
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                    .andExpect(jsonPath("$.code").value("ERR-009"))
+                    .andExpect(jsonPath("$.message").value("搜索暂不可用，请稍后重试或通过分类浏览商品。"));
+            mockMvc.perform(get("/api/v1/products/{id}", PRODUCT_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.id").value(productId));
+            assertOrderCreationIsIdempotent(createPreviewToken(), "checkout-during-es-outage");
+        } finally {
+            docker.unpauseContainerCmd(ES.getContainerId()).exec();
+        }
+        assertSearchFindsFixture();
+    }
+
+    private void seedSearchIndex() {
+        var contract = productIndexes.provision();
+        String productId = Long.toString(PRODUCT_ID);
+        String skuId = Long.toString(SKU_VALID_ID);
+        productIndexWriter.upsert(contract, new ProductIndexDocument(productId, "CHECKOUT_VALID_PRODUCT",
+                "Checkout product", "", List.of(), "Synthetic outage fixture", null, "",
+                Long.toString(CATEGORY_ID), List.of(Long.toString(CATEGORY_ID)), List.of(),
+                List.of(new ProductIndexDocument.SkuSummary(skuId, "CHECKOUT_VALID_SKU",
+                        new BigDecimal("89.90"), Map.of())),
+                new BigDecimal("89.90"), new BigDecimal("89.90"), true, "ON_SALE", 1,
+                LocalDateTime.of(2026, 10, 21, 0, 0), List.of(0.9, 0.1)));
+        productIndexes.switchReadAlias(null);
+    }
+
+    private void assertSearchFindsFixture() throws Exception {
+        mockMvc.perform(get("/api/v1/search/products").param("q", "Checkout").param("mode", "bm25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.degraded").value(false));
+    }
+
+    @Test
+    @Order(98)
+    void minioReadOutageSchedulesBoundedKnowledgeRetryAndParsingRecovers() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO ai_knowledge_source (id, source_code, source_type, title, status, created_by)
+                VALUES (?, 'CHECKOUT_MINIO_OUTAGE', 'MANUAL', 'Synthetic knowledge', 'ENABLED', ?)
+                """, KNOWLEDGE_SOURCE_ID, OPERATOR_ID);
+        var response = mockMvc.perform(multipart("/api/v1/admin/knowledge/sources/{id}/versions", KNOWLEDGE_SOURCE_ID)
+                        .file(new MockMultipartFile("file", "outage.txt", "text/plain",
+                                "Synthetic knowledge for storage outage recovery.".getBytes(StandardCharsets.UTF_8)))
+                        .with(jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                                .authorities(new SimpleGrantedAuthority("knowledge:manage"))))
+                .andExpect(status().isAccepted()).andReturn();
+        var received = objectMapper.readTree(response.getResponse().getContentAsByteArray()).path("data");
+        long jobId = Long.parseLong(received.path("jobId").asText());
+        long versionId = Long.parseLong(received.path("versionId").asText());
+        var claim = knowledgeLeases.claim("minio-outage-owner", 100).stream()
+                .filter(value -> value.id() == jobId).findFirst().orElseThrow();
+        var embeddings = org.mockito.Mockito.mock(KnowledgeEmbeddingWorkerService.class);
+        var alias = org.mockito.Mockito.mock(KnowledgeIndexReadAliasPort.class);
+        var heartbeat = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        var docker = DockerClientFactory.instance().client();
+        docker.pauseContainerCmd(MINIO.getContainerId()).exec();
+        try {
+            var executor = new KnowledgeIndexJobExecutor(knowledgeLeases, knowledgeParser, embeddings,
+                    knowledgeStages, knowledgeCompletion, alias, heartbeat,
+                    new KnowledgeIndexWorkerProperties(), java.time.Clock.systemUTC());
+            executor.execute(claim, "minio-outage-owner");
+            assertThat(jdbcTemplate.queryForMap(
+                    "SELECT status, retry_count, lease_owner, error_code FROM ops_index_job WHERE id = ?", jobId))
+                    .containsEntry("status", "RETRY_WAIT").containsEntry("retry_count", 1)
+                    .containsEntry("lease_owner", null)
+                    .containsEntry("error_code", "KNOWLEDGE_DEPENDENCY_UNAVAILABLE");
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT status FROM ai_knowledge_version WHERE id = ?", String.class, versionId))
+                    .isEqualTo("FAILED");
+            org.mockito.Mockito.verifyNoInteractions(embeddings, alias);
+        } finally {
+            docker.unpauseContainerCmd(MINIO.getContainerId()).exec();
+            heartbeat.shutdownNow();
+        }
+        assertThat(knowledgeLeases.claim("early-owner", 100)).noneMatch(value -> value.id() == jobId);
+        jdbcTemplate.update("UPDATE ops_index_job SET next_retry_at = DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 SECOND) WHERE id = ?", jobId);
+        var retry = knowledgeLeases.claim("recovered-owner", 100).stream()
+                .filter(value -> value.id() == jobId).findFirst().orElseThrow();
+        assertThat(retry.retryCount()).isEqualTo(1);
+        assertThat(knowledgeParser.process(retry, "recovered-owner").versionStatus()).isEqualTo("INDEXING");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT stage FROM ops_index_job WHERE id = ?", String.class, jobId)).isEqualTo("SPLIT");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM ai_knowledge_version WHERE id = ?", String.class, versionId)).isEqualTo("INDEXING");
+    }
+
+    @Test
+    @Order(99)
+    void minioOutageLeavesUploadFailedWhileOrdersContinueAndUploadsRecover() throws Exception {
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        var docker = DockerClientFactory.instance().client();
+        docker.pauseContainerCmd(MINIO.getContainerId()).exec();
+        try {
+            mockMvc.perform(multipart("/api/v1/admin/files/product-media")
+                            .file(new MockMultipartFile("file", "outage.png", "image/png",
+                                    new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}))
+                            .with(jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                                    .authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string(HttpHeaders.RETRY_AFTER, "1"))
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                    .andExpect(jsonPath("$.code").value("ERR-009"))
+                    .andExpect(jsonPath("$.message").value("File storage is temporarily unavailable."));
+            assertThat(jdbcTemplate.queryForList(
+                    "SELECT status FROM sys_file_object WHERE created_by = ?", String.class, OPERATOR_ID))
+                    .containsExactly("FAILED");
+            String previewToken = createPreviewToken();
+            assertOrderCreationIsIdempotent(previewToken, "checkout-during-minio-outage");
+        } finally {
+            docker.unpauseContainerCmd(MINIO.getContainerId()).exec();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            boolean recovered = false;
+            while (System.nanoTime() < deadline) {
+                try {
+                    recovered = minioClient().bucketExists(BucketExistsArgs.builder().bucket(MINIO_BUCKET).build());
+                    if (recovered) break;
+                } catch (Exception unavailable) {
+                    // Pausing preserves the process, data and mapped port during the outage.
+                }
+                Thread.sleep(100L);
+            }
+            assertThat(recovered).as("MinIO recovers with the original bucket").isTrue();
+        }
+        mockMvc.perform(multipart("/api/v1/admin/files/product-media")
+                        .file(new MockMultipartFile("file", "recovered.png", "image/png",
+                                new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}))
+                        .with(jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                                .authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT status FROM sys_file_object WHERE created_by = ?", String.class, OPERATOR_ID))
+                .containsExactlyInAnyOrder("FAILED", "ACTIVE");
+    }
+
+    @Test
+    @Order(100)
+    void checkoutPreviewApiFailsClosedWhenRedisIsUnavailableWithoutCreatingOrder() throws Exception {
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        String previewToken = createPreviewToken();
+        DockerClientFactory.instance().client().pauseContainerCmd(REDIS.getContainerId()).exec();
+        try {
+            mockMvc.perform(post("/api/v1/checkout-previews")
+                            .with(customer(OWNER_ID))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(previewRequest(ADDRESS_ID)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string(HttpHeaders.RETRY_AFTER, "1"))
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                    .andExpect(jsonPath("$.code").value("ERR-009"))
+                    .andExpect(jsonPath("$.message").value(
+                            "Checkout preview storage is temporarily unavailable."));
+            mockMvc.perform(post("/api/v1/orders")
+                            .with(customer(OWNER_ID))
+                            .header("Idempotency-Key", "checkout-redis-outage-retry")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(orderRequest(previewToken, ADDRESS_ID, null)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string(HttpHeaders.RETRY_AFTER, "1"))
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                    .andExpect(jsonPath("$.code").value("ERR-009"));
+        } finally {
+            DockerClientFactory.instance().client().unpauseContainerCmd(REDIS.getContainerId()).exec();
+            ((org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory)
+                    redisTemplate.getConnectionFactory()).resetConnection();
+            awaitRedisRecovery();
+        }
+        assertNoPartialOrder();
+        assertOrderCreationIsIdempotent(previewToken, "checkout-redis-outage-retry");
+    }
+
+    @Test
+    @Order(100)
+    void orderSubmissionFailsClosedDuringMysqlOutageAndCanBeRetriedAfterRecovery() throws Exception {
+        insertSelectedCartLine(SKU_VALID_ID, 1, true);
+        String previewToken = createPreviewToken();
+        DockerClientFactory.instance().client().pauseContainerCmd(MYSQL.getContainerId()).exec();
+        try {
+            mockMvc.perform(post("/api/v1/orders")
+                            .with(customer(OWNER_ID))
+                            .header("Idempotency-Key", "checkout-mysql-outage-no-partial")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(orderRequest(previewToken, ADDRESS_ID, null)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string(HttpHeaders.RETRY_AFTER, "1"))
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                    .andExpect(jsonPath("$.code").value("ERR-009"));
+        } finally {
+            DockerClientFactory.instance().client().unpauseContainerCmd(MYSQL.getContainerId()).exec();
+            awaitMysqlRecovery();
+        }
+
+        assertNoPartialOrder();
+        assertOrderCreationIsIdempotent(previewToken, "checkout-mysql-outage-no-partial");
+    }
+
+    private void assertNoPartialOrder() {
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_order WHERE user_id = ?", Integer.class, OWNER_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT reserved_qty FROM mall_inventory WHERE sku_id = ?", Integer.class, SKU_VALID_ID))
+                .isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_order_item", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_inventory_log WHERE sku_id = ?", Integer.class, SKU_VALID_ID))
+                .isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM ops_outbox_event WHERE aggregate_type = 'ORDER'", Integer.class))
+                .isZero();
+    }
+
+    private void assertOrderCreationIsIdempotent(String previewToken, String key) throws Exception {
+        String request = orderRequest(previewToken, ADDRESS_ID, null);
+        String orderId = objectMapper.readTree(mockMvc.perform(post("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsByteArray())
+                .path("data").path("id").asText();
+        mockMvc.perform(post("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(orderId));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_order WHERE user_id = ?", Integer.class, OWNER_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT reserved_qty FROM mall_inventory WHERE sku_id = ?", Integer.class, SKU_VALID_ID))
+                .isEqualTo(1);
+    }
 
     @BeforeEach
     void resetState() {
@@ -394,6 +809,37 @@ class CheckoutPreviewIT {
                 Integer.class)).isZero();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"price", "sku-disabled", "sku-deleted", "product-off-sale", "category-disabled", "binding"})
+    @Order(9)
+    void rejectsChangedSkuFactsWithoutPartialOrder(String change) throws Exception {
+        insertSelectedCartLines(List.of(
+                new CartItemFixture(SKU_VALID_ID, 1), new CartItemFixture(SKU_LIMITED_ID, 1)));
+        String previewToken = createPreviewToken();
+        switch (change) {
+            case "price" -> jdbcTemplate.update("UPDATE mall_sku SET sale_price = sale_price + 1 WHERE id = ?", SKU_LIMITED_ID);
+            case "sku-disabled" -> jdbcTemplate.update("UPDATE mall_sku SET status = 'DISABLED' WHERE id = ?", SKU_LIMITED_ID);
+            case "sku-deleted" -> jdbcTemplate.update("UPDATE mall_sku SET deleted_at = CURRENT_TIMESTAMP(3) WHERE id = ?", SKU_LIMITED_ID);
+            case "product-off-sale" -> jdbcTemplate.update("UPDATE mall_product SET status = 'OFF_SALE' WHERE id = ?", PRODUCT_ID);
+            case "category-disabled" -> jdbcTemplate.update("UPDATE mall_category SET status = 'DISABLED' WHERE id = ?", CATEGORY_ID);
+            case "binding" -> jdbcTemplate.update("UPDATE mall_sku SET product_id = ? WHERE id = ?", OFF_SALE_PRODUCT_ID, SKU_LIMITED_ID);
+            default -> throw new IllegalArgumentException(change);
+        }
+        mockMvc.perform(post("/api/v1/orders")
+                        .with(customer(OWNER_ID))
+                        .header("Idempotency-Key", "checkout-changed-facts-" + change)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(orderRequest(previewToken, ADDRESS_ID, null)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ERR-006"));
+        assertNoPartialOrder();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT reserved_qty FROM mall_inventory WHERE sku_id = ?", Integer.class, SKU_LIMITED_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM mall_cart_item WHERE cart_id = ?", Integer.class, CART_ID)).isEqualTo(2);
+        assertThat(checkoutPreviewStore.find(previewToken)).isPresent();
+    }
+
     @Test
     @Order(9)
     void rejectsAddressChangedAfterPreviewBeforeCreatingOrder() throws Exception {
@@ -474,7 +920,7 @@ class CheckoutPreviewIT {
     }
 
     @Test
-    @Order(99)
+    @Order(101)
     void returnsServiceUnavailableWhenRedisCannotStorePreview() throws Exception {
         insertSelectedCartLine(SKU_VALID_ID, 1, true);
         REDIS.stop();
@@ -507,6 +953,36 @@ class CheckoutPreviewIT {
             body.put("remark", remark);
         }
         return objectMapper.writeValueAsString(body);
+    }
+
+    private void awaitRedisRecovery() throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        RuntimeException lastFailure = null;
+        while (System.nanoTime() < deadline) {
+            try {
+                redisTemplate.getConnectionFactory().getConnection().ping();
+                return;
+            } catch (RuntimeException exception) {
+                lastFailure = exception;
+                Thread.sleep(100L);
+            }
+        }
+        throw new AssertionError("Redis did not recover after the outage test", lastFailure);
+    }
+
+    private void awaitMysqlRecovery() throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        RuntimeException lastFailure = null;
+        while (System.nanoTime() < deadline) {
+            try {
+                jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+                return;
+            } catch (RuntimeException exception) {
+                lastFailure = exception;
+                Thread.sleep(100L);
+            }
+        }
+        throw new AssertionError("MySQL did not recover after the outage test", lastFailure);
     }
 
     private void insertCatalogFixtures() {
@@ -679,6 +1155,9 @@ class CheckoutPreviewIT {
     }
 
     private void deleteTestData() {
+        jdbcTemplate.update("DELETE FROM ops_index_job WHERE knowledge_version_id IN (SELECT id FROM ai_knowledge_version WHERE source_id = ?)", KNOWLEDGE_SOURCE_ID);
+        jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE source_id = ?", KNOWLEDGE_SOURCE_ID);
+        jdbcTemplate.update("DELETE FROM ai_knowledge_source WHERE id = ?", KNOWLEDGE_SOURCE_ID);
         List<Long> orderIds = jdbcTemplate.queryForList(
                 "SELECT id FROM mall_order WHERE user_id IN (?, ?)", Long.class,
                 OWNER_ID, OTHER_OWNER_ID);
@@ -700,6 +1179,7 @@ class CheckoutPreviewIT {
         jdbcTemplate.update("DELETE FROM mall_warehouse WHERE id = ?", WAREHOUSE_ID);
         jdbcTemplate.update("DELETE FROM mall_product_media WHERE id = ?", MEDIA_ID);
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
+        jdbcTemplate.update("DELETE FROM sys_file_object WHERE created_by = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM mall_sku_spec WHERE sku_id IN (?, ?)",
                 SKU_VALID_ID, SKU_DISABLED_ID);
         jdbcTemplate.update("DELETE FROM mall_sku_spec WHERE sku_id IN (?, ?, ?)",

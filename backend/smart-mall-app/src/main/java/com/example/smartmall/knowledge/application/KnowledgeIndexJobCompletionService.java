@@ -4,6 +4,7 @@ import com.example.smartmall.knowledge.domain.KnowledgeChunkWriteRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobClaim;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobResultRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexedChunk;
+import com.example.smartmall.knowledge.domain.KnowledgeIndexRetryPolicy;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.time.Clock;
@@ -41,6 +42,18 @@ public class KnowledgeIndexJobCompletionService {
         if (indexVersion < 1 || !results.succeed(claim.id(), claim.versionId(), workerId, indexVersion, now())) {
             throw conflict();
         }
+    }
+
+    @Transactional
+    public boolean retryAfterDependencyFailure(KnowledgeIndexJobClaim claim, String workerId, String errorCode) {
+        var now = now();
+        String message = "Knowledge indexing dependency is temporarily unavailable. Retry is limited by the job budget.";
+        if (results.scheduleDependencyRetry(claim.id(), claim.versionId(), workerId, claim.retryCount(),
+                errorCode, message, now, now.plus(KnowledgeIndexRetryPolicy.delayBeforeRetry(claim.retryCount())))) {
+            return true;
+        }
+        // Exhausted budgets become terminal; lease checks also fence late workers in this fallback.
+        return results.fail(claim.id(), claim.versionId(), workerId, errorCode, message, now);
     }
 
     @Transactional

@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-10-24T18:42:13.266572Z",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "PASSING_DEPENDENCY_BASELINE_WITH_CURRENT_ADMIN_OVERLAY",
+  "unit": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.439,
+        "className": "com.example.smartmall.admin.DashboardTasksServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.012,
+        "className": "com.example.smartmall.admin.DashboardShortcutsServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.058,
+        "className": "com.example.smartmall.admin.DashboardHealthServiceTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.03,
+        "className": "com.example.smartmall.admin.DashboardServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 9.71,
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests"
+      }
+    ]
+  },
+  "unitCases": [
+    "DashboardTasksServiceTests.databaseFailureIs503WithoutInventingAnEmptyPage",
+    "DashboardTasksServiceTests.unauthorizedActorsNeverReachTheTaskRepository",
+    "DashboardTasksServiceTests.indexFailureRoutesRemainBoundedAndDoNotAuthorizeRetry",
+    "DashboardTasksServiceTests.invalidProjectionFailsClosedRatherThanLeakingForeignOrUnsafeRows",
+    "DashboardTasksServiceTests.productReviewProjectsOnlyIdentifiersStatusAndFixedLocalRoute",
+    "DashboardTasksServiceTests.queryBoundsAndBeyondLastPageAreExplicit",
+    "DashboardTasksServiceTests.eachMetricRequiresItsOwnCompletePermissionSet",
+    "DashboardShortcutsServiceTests.destinationsAreFixedLocalPathsAndP1CapabilitiesAreNotSuggested",
+    "DashboardShortcutsServiceTests.multipleRolesHaveStableUniqueUnionAndPermissionRemovalTakesEffectOnNextProjection",
+    "DashboardShortcutsServiceTests.platformRoleDoesNotImplicitlyTakeOtherWorkRoleShortcuts",
+    "DashboardShortcutsServiceTests.supportAndFulfillmentShowOnlyIndividuallyAuthorizedLinks",
+    "DashboardShortcutsServiceTests.missingIdentityAndRolesWithoutAnyAuthorizedWorkAreaAreDenied",
+    "DashboardShortcutsServiceTests.productIndexNeedsBothPermissionsAndKnowledgeDoesNotBorrowCatalogAuthority",
+    "DashboardHealthServiceTests.modelConfigurationDoesNotClaimRuntimeProviderVerification",
+    "DashboardHealthServiceTests.onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+    "DashboardHealthServiceTests.bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+    "DashboardHealthServiceTests.aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+    "DashboardHealthServiceTests.snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+    "DashboardHealthServiceTests.missingDisabledOrUnrecognizedIndicatorsRemainUnknown",
+    "DashboardServiceTests.explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+    "DashboardServiceTests.requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+    "DashboardServiceTests.customerOrRevokedWorkPermissionCannotReadAnyCounts",
+    "DashboardServiceTests.databaseFailureIsExplicitlyUnknownAndNeverZero",
+    "ModuleBoundaryTests.sharedKernelIsFrameworkAgnostic",
+    "ModuleBoundaryTests.domainDoesNotDependOnOuterLayersOrAdapters",
+    "ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer",
+    "ModuleBoundaryTests.sharedKernelDoesNotDependOnBusinessModules",
+    "ModuleBoundaryTests.apiDoesNotReachIntoInfrastructure"
+  ],
+  "newUnitTests": 7,
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 27.013,
+    "cases": [
+      "productOperationsTaskPagesMatchCountsAndFailClosedOnRevokedPermissionOrDatabaseFailure"
+    ],
+    "httpRequests": 46
+  },
+  "facts": {
+    "chatMessageRows": 0,
+    "reviewTotal": 3,
+    "permissionChangeSameJwt": true,
+    "countListPredicateAgreement": true,
+    "productFailureTotal": 2,
+    "knowledgeFailureTotal": 2,
+    "stableTieBreak": true,
+    "unknownErrorCode": "INDEX_JOB_FAILED",
+    "warmAndColdDbFailureStatus": 503
+  },
+  "scope": "Real HTTP/login/JWT/RBAC, actual MySQL count and page projections with repeatable-read transaction, Redis authorization cache and synthetic permission-change fixture",
+  "limitations": "Product operations only; no support/fulfillment/platform task detail, business action or retry execution, frontend integration, capacity or full system gate acceptance",
+  "notFullSuite": true,
+  "currentOwnedSourceFilesMatchTestedBaseline": 9,
+  "currentWorkspaceBuild": "BLOCKED_BY_PRE_EXISTING_PARALLEL_GUIDE_HISTORY_COMPILATION_ERRORS",
+  "currentCompileErrors": [
+    "rag/domain/GuidePlanSnapshot.java: Card.id(String) resolves to zero-argument record accessor",
+    "rag/infrastructure/JdbcRagConversationRepository.java: seven-argument RagMessageView constructor does not match current eight-argument record"
+  ],
+  "attempts": [
+    {
+      "log": "/private/tmp/backend-dashboard-product-tasks-20261025/verification.log",
+      "sha256": "77a275f14bd682a8503908aa5f4caf0f7b635d7c4f1c84e753d6d1a5068eb22f",
+      "result": "CURRENT_SOURCE_COMPILE_FAILED_NO_TESTS_EXECUTED"
+    },
+    {
+      "log": "/private/tmp/backend-dashboard-product-tasks-20261025/baseline-verification.log",
+      "sha256": "dfd8ba3d5a16bd73cecc19f721c510b5e71c1145d90c1c69de515b1398ac68a9",
+      "result": "ISOLATED_BASELINE_COMPATIBILITY_BUILD_SUCCESS"
+    }
+  ],
+  "authorizationFixture": "In isolated synthetic DB, index-job:manage temporarily renamed and restored; user 936007 RBAC key explicitly invalidated. Not a production permission-definition API or global immediate revocation acceptance.",
+  "logRetention": "Raw temporary logs/hash only establish availability at archive; sanitized JUnit names/counts and HTTP observations retained separately."
+}

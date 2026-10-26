@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-10-26T03:46:08.096962+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "First-pass targeted module boundary and actual servlet multipart upload of owned synthetic JPEG/WebP/PDF/MP4, no production changes or shared target",
+  "checks": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.061,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ],
+        "sha256": "06d785bbb38500d8fc56beb6d649f832d0e10418a81217691306f04c0823fdd8"
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ProductMediaFormatsHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 16.251,
+        "cases": [
+          "syntheticRealFormatsAreStoredExactlyAndSignatureMismatchesHaveNoPersistence"
+        ],
+        "sha256": "f5db694193757d38fe9a2bc0ff5f71e37b1e86b1632cadfb8e230e4378bfbe51"
+      }
+    ],
+    "mavenSeconds": 26.196,
+    "finishedAt": "2026-10-26T11:44:35+08:00"
+  },
+  "applicationHttpRequests": 18,
+  "directStorageGetRequests": 5,
+  "internalStorageOperations": {
+    "stat": 5,
+    "recursiveList": 14,
+    "notApplicationHttp": true
+  },
+  "facts": {
+    "acceptedFiles": 5,
+    "rejectedRequests": 12,
+    "activeFiles": 5,
+    "nonActiveFiles": 0,
+    "storedObjects": 5,
+    "products": 0,
+    "messages": 0,
+    "indexJobs": 0
+  },
+  "fixtureGeneration": {
+    "scope": "Owned synthetic blue 16x16 image and one-frame video, stdin/stdout encoding and decoding, no external input/network/manual deletion",
+    "ffmpegVersion": "8.1.2",
+    "cwebpVersion": "1.6.0",
+    "fixtures": [
+      {
+        "format": "webp",
+        "sizeBytes": 36,
+        "sha256": "97af2d80d44efc42dd053f7ea4984a746094c082c8d18619138022724e2250af",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "webp",
+              "width": 16,
+              "height": 16
+            }
+          ],
+          "format": {
+            "format_name": "webp_pipe"
+          }
+        },
+        "decodeToNullSucceeded": true
+      },
+      {
+        "format": "mp4",
+        "sizeBytes": 1687,
+        "sha256": "9783e79c64cd8c932634bc364457471a0aac728d78559c914a3a30bca14c2f41",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "width": 16,
+              "height": 16
+            }
+          ],
+          "format": {
+            "format_name": "mov,mp4,m4a,3gp,3g2,mj2"
+          }
+        },
+        "decodeToNullSucceeded": true
+      }
+    ]
+  },
+  "fixtureGenerationNotes": [
+    "WebP/MP4 embedded directly in helper Java; FFmpeg/cwebp/ffprobe not required by Maven tests",
+    "JPEG ImageIO encode/decode and single-page PDFBox create/load happen in test memory; hashes recorded by actual upload/readback",
+    "Only owned plain blue 16x16 WebP and one-frame H264 MP4; no external files/input/provider/network"
+  ],
+  "temporaryLogs": [
+    {
+      "path": "/private/tmp/backend-product-media-types-20261026/verification.log",
+      "sha256": "6b4fdbebc17a016210a46f235258a82158d9689adf6f5a1faf5d544589dca9eb",
+      "meaning": "Present at archival time only, temporary survival not guaranteed"
+    }
+  ],
+  "limitations": [
+    "Signature consistency and exact bytes, not full format parsing/codec coverage, malware scanning or content safety",
+    "No product binding, per-type publication/preview, public access policy, capacity/concurrency, orphan reconciliation, real activation compensation, formal data/provider, UI or global Gate acceptance",
+    "Authorization and PNG size evidence is historical and not recounted in this slice"
+  ]
+}

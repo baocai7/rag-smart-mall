@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T09:10:52.658139+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Only declared hashes; no system gate decision",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/retrying-product-guide-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "dfe16b98067f97a8f64cf4729ceb518e019db895dca8990b849d1351794558f4",
+    "sourceCount": 1158,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

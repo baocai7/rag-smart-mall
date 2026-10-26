@@ -1,0 +1,527 @@
+{
+  "schemaVersion" : 1,
+  "generatedAt" : "2026-10-22T02:25:10.670523Z",
+  "scope" : "Actual loopback POST preview/create/replay with JWT, MySQL and Redis; repository spy delegates all work and counts SKU fact reads.",
+  "limitations" : "Warm-cache local sequential observation; cart refill outside timings. Includes spy/validation overhead. No payment/provider/production SLA claim.",
+  "dataset" : {
+    "existingOrders" : 1000,
+    "samplesPerScenario" : 30,
+    "warmupPerScenario" : 5,
+    "products" : 10000,
+    "skus" : 30000
+  },
+  "scenarios" : [ {
+    "lines" : 1,
+    "samples" : [ {
+      "previewMs" : 5.500833,
+      "createMs" : 14.552958,
+      "replayMs" : 5.439125,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.129458,
+      "createMs" : 13.927208,
+      "replayMs" : 4.263,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.79475,
+      "createMs" : 13.363083,
+      "replayMs" : 4.732125,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.196875,
+      "createMs" : 12.988291,
+      "replayMs" : 4.880208,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.471959,
+      "createMs" : 14.799,
+      "replayMs" : 5.324875,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.554958,
+      "createMs" : 15.213958,
+      "replayMs" : 5.66075,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 8.340292,
+      "createMs" : 19.549459,
+      "replayMs" : 5.688166,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.096667,
+      "createMs" : 13.446041,
+      "replayMs" : 5.432583,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.024416,
+      "createMs" : 14.615125,
+      "replayMs" : 5.2455,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.001667,
+      "createMs" : 15.831292,
+      "replayMs" : 4.879917,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.749375,
+      "createMs" : 14.086917,
+      "replayMs" : 4.287417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.66775,
+      "createMs" : 12.759417,
+      "replayMs" : 4.234583,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.959833,
+      "createMs" : 12.726167,
+      "replayMs" : 4.645458,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.981167,
+      "createMs" : 13.808875,
+      "replayMs" : 4.811709,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.839791,
+      "createMs" : 15.471417,
+      "replayMs" : 5.395,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.361583,
+      "createMs" : 18.962042,
+      "replayMs" : 6.97825,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.910291,
+      "createMs" : 16.799125,
+      "replayMs" : 6.387167,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 9.285083,
+      "createMs" : 25.806041,
+      "replayMs" : 6.129125,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 11.471833,
+      "createMs" : 25.23025,
+      "replayMs" : 6.160333,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 11.936333,
+      "createMs" : 29.415667,
+      "replayMs" : 7.428,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 18.657,
+      "createMs" : 42.081584,
+      "replayMs" : 8.714667,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 7.925,
+      "createMs" : 17.819833,
+      "replayMs" : 9.84,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 6.720292,
+      "createMs" : 38.475583,
+      "replayMs" : 8.715958,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 8.540708,
+      "createMs" : 23.525208,
+      "replayMs" : 15.150792,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 11.841167,
+      "createMs" : 54.924625,
+      "replayMs" : 12.782166,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 11.303542,
+      "createMs" : 25.108625,
+      "replayMs" : 5.771583,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 10.302875,
+      "createMs" : 14.709959,
+      "replayMs" : 5.053417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 9.617208,
+      "createMs" : 18.478292,
+      "replayMs" : 5.566125,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 6.100917,
+      "createMs" : 22.41575,
+      "replayMs" : 4.901792,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.184416,
+      "createMs" : 12.330083,
+      "replayMs" : 9.784167,
+      "skuFactReads" : 1
+    } ],
+    "preview" : {
+      "p95Ms" : 11.936333,
+      "p50Ms" : 5.554958
+    },
+    "create" : {
+      "p95Ms" : 42.081584,
+      "p50Ms" : 15.471417
+    },
+    "replay" : {
+      "p95Ms" : 12.782166,
+      "p50Ms" : 5.439125
+    },
+    "skuFactReadCalls" : [ 1 ]
+  }, {
+    "lines" : 20,
+    "samples" : [ {
+      "previewMs" : 3.96975,
+      "createMs" : 27.070583,
+      "replayMs" : 5.002208,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 6.697542,
+      "createMs" : 34.494708,
+      "replayMs" : 3.887708,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.847708,
+      "createMs" : 27.708709,
+      "replayMs" : 3.909417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.188708,
+      "createMs" : 27.734167,
+      "replayMs" : 4.195417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.657417,
+      "createMs" : 27.593,
+      "replayMs" : 4.522208,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.593709,
+      "createMs" : 34.039334,
+      "replayMs" : 4.473792,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.579875,
+      "createMs" : 29.954292,
+      "replayMs" : 4.122583,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.490125,
+      "createMs" : 32.573541,
+      "replayMs" : 4.813,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.309333,
+      "createMs" : 28.662875,
+      "replayMs" : 3.689,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.897625,
+      "createMs" : 35.218958,
+      "replayMs" : 5.313083,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.432291,
+      "createMs" : 28.785167,
+      "replayMs" : 3.499458,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.272334,
+      "createMs" : 29.327125,
+      "replayMs" : 3.970417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.145875,
+      "createMs" : 27.316375,
+      "replayMs" : 3.66225,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.665916,
+      "createMs" : 29.401,
+      "replayMs" : 3.50725,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.212875,
+      "createMs" : 27.385375,
+      "replayMs" : 3.931,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.178875,
+      "createMs" : 26.400459,
+      "replayMs" : 3.728792,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.945292,
+      "createMs" : 29.211583,
+      "replayMs" : 3.725042,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.463833,
+      "createMs" : 26.156209,
+      "replayMs" : 3.59425,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.654666,
+      "createMs" : 28.130791,
+      "replayMs" : 4.303208,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 8.174917,
+      "createMs" : 33.172583,
+      "replayMs" : 3.363375,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.949375,
+      "createMs" : 27.482334,
+      "replayMs" : 3.6285,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.003333,
+      "createMs" : 27.026583,
+      "replayMs" : 4.017,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.9575,
+      "createMs" : 25.566625,
+      "replayMs" : 3.982625,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.931042,
+      "createMs" : 25.649333,
+      "replayMs" : 4.211625,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.470916,
+      "createMs" : 24.721833,
+      "replayMs" : 3.404042,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.383958,
+      "createMs" : 26.71125,
+      "replayMs" : 3.390542,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.735792,
+      "createMs" : 25.358584,
+      "replayMs" : 3.515959,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.505792,
+      "createMs" : 24.483,
+      "replayMs" : 3.288584,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.365833,
+      "createMs" : 24.727166,
+      "replayMs" : 3.059833,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.5145,
+      "createMs" : 27.036834,
+      "replayMs" : 3.202792,
+      "skuFactReads" : 1
+    } ],
+    "preview" : {
+      "p95Ms" : 6.697542,
+      "p50Ms" : 3.96975
+    },
+    "create" : {
+      "p95Ms" : 34.494708,
+      "p50Ms" : 27.482334
+    },
+    "replay" : {
+      "p95Ms" : 5.002208,
+      "p50Ms" : 3.728792
+    },
+    "skuFactReadCalls" : [ 1 ]
+  }, {
+    "lines" : 100,
+    "samples" : [ {
+      "previewMs" : 7.216917,
+      "createMs" : 142.159209,
+      "replayMs" : 8.813291,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 7.447542,
+      "createMs" : 98.848125,
+      "replayMs" : 4.189375,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 5.124459,
+      "createMs" : 91.417041,
+      "replayMs" : 3.828292,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.700792,
+      "createMs" : 80.363083,
+      "replayMs" : 3.836791,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.193583,
+      "createMs" : 83.9875,
+      "replayMs" : 3.771917,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.228791,
+      "createMs" : 76.140875,
+      "replayMs" : 4.059417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.093666,
+      "createMs" : 75.276,
+      "replayMs" : 3.610875,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.313125,
+      "createMs" : 84.091458,
+      "replayMs" : 3.729916,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.253084,
+      "createMs" : 73.383625,
+      "replayMs" : 3.563375,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.022541,
+      "createMs" : 64.029917,
+      "replayMs" : 3.157959,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.094708,
+      "createMs" : 89.551875,
+      "replayMs" : 2.915542,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.016541,
+      "createMs" : 69.616459,
+      "replayMs" : 3.856958,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.738875,
+      "createMs" : 88.843833,
+      "replayMs" : 5.508708,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 8.588542,
+      "createMs" : 99.163166,
+      "replayMs" : 3.740959,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.6625,
+      "createMs" : 81.891833,
+      "replayMs" : 3.410792,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.076333,
+      "createMs" : 67.314917,
+      "replayMs" : 3.334458,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.146667,
+      "createMs" : 66.714792,
+      "replayMs" : 3.528334,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.095333,
+      "createMs" : 72.883542,
+      "replayMs" : 3.19075,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.693958,
+      "createMs" : 66.366792,
+      "replayMs" : 3.555417,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.759875,
+      "createMs" : 67.202333,
+      "replayMs" : 3.028833,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 7.93075,
+      "createMs" : 73.493166,
+      "replayMs" : 3.693,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.318,
+      "createMs" : 89.230792,
+      "replayMs" : 3.700791,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.929458,
+      "createMs" : 72.978667,
+      "replayMs" : 3.605375,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.977167,
+      "createMs" : 73.44575,
+      "replayMs" : 3.231458,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.241916,
+      "createMs" : 72.113917,
+      "replayMs" : 3.569833,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.139792,
+      "createMs" : 76.82875,
+      "replayMs" : 3.882167,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 3.899417,
+      "createMs" : 75.646541,
+      "replayMs" : 3.573208,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.117375,
+      "createMs" : 73.507708,
+      "replayMs" : 3.262167,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.052625,
+      "createMs" : 77.5195,
+      "replayMs" : 3.49325,
+      "skuFactReads" : 1
+    }, {
+      "previewMs" : 4.510458,
+      "createMs" : 79.435792,
+      "replayMs" : 4.351791,
+      "skuFactReads" : 1
+    } ],
+    "preview" : {
+      "p95Ms" : 7.93075,
+      "p50Ms" : 4.193583
+    },
+    "create" : {
+      "p95Ms" : 99.163166,
+      "p50Ms" : 75.646541
+    },
+    "replay" : {
+      "p95Ms" : 5.508708,
+      "p50Ms" : 3.605375
+    },
+    "skuFactReadCalls" : [ 1 ]
+  } ],
+  "concurrentSameKey" : {
+    "statuses" : [ 200, 201, 200, 200, 200, 200, 200, 200 ],
+    "distinctOrderIds" : 1,
+    "requests" : 8,
+    "created" : 1,
+    "replayed" : 7
+  },
+  "committedFacts" : {
+    "orders" : 106,
+    "orderLines" : 4335,
+    "reservationLogs" : 4335,
+    "reservedQuantity" : 4335,
+    "orderOutbox" : 106,
+    "remainingCartLines" : 0
+  }
+}

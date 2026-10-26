@@ -1,0 +1,23 @@
+{
+  "unitTests": 507,
+  "integrationTests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "Real MySQL/Redis/MinIO and HTTP export workflow; worker/recovery explicitly invoked; stale start time controlled in synthetic database. No real process crash or production scheduler timing claim.",
+  "durationSeconds": "18.612",
+  "testCases": [
+    "queriesRedactedPagesAndExportsWithApprovalDownloadExpiryAndStorageFailure"
+  ],
+  "observations": 27,
+  "logs": [
+    {
+      "path": "/private/tmp/backend-audit-recovery-20261024.log",
+      "sha256": "a9e5a3935c427ee9824cbdc120db7288d6a6b8120284dccd97f09f8b87b2610d"
+    },
+    {
+      "path": "/private/tmp/backend-audit-recovery-scope-20261024.log",
+      "sha256": "bf8875a8c6588783ff280c6d3e4b96cf09a582ccf38d020a9aab78c36203010e"
+    }
+  ]
+}

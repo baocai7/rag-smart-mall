@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,10 +29,17 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+@SpringBootTest(properties = {"smart-mall.rag.recovery.enabled=false",
+        "smart-mall.knowledge.index-worker.enabled=false", "smart-mall.search.product-worker.enabled=false",
+        "spring.data.redis.host=127.0.0.1", "spring.data.redis.port=1"})
 @AutoConfigureMockMvc
 @Testcontainers
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PaymentIT {
+
+    @Autowired private javax.sql.DataSource faultDataSource;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.example.smartmall.trade.infrastructure.JdbcPaymentRepository faultRepository;
 
     private static final long OWNER_ID = 9_820_000_000_000_001L;
     private static final long OTHER_OWNER_ID = 9_820_000_000_000_002L;
@@ -154,6 +162,41 @@ class PaymentIT {
                         .with(customer(OTHER_OWNER_ID, "order:read-own")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ERR-005"));
+    }
+
+    @Test
+    void disconnectAfterPaymentAndOrderWritesRollsBackAndSameKeyCanRecover() throws Exception {
+        insertOrder(ORDER_SUCCESS_ID, OWNER_ID, "PENDING_PAYMENT", "99.90");
+        var armed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        org.mockito.Mockito.doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_SUCCESS_ID)).isEqualTo("PAID");
+                assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_payment WHERE order_id = ?", Integer.class, ORDER_SUCCESS_ID)).isEqualTo(1);
+                com.example.smartmall.test.MySqlTransactionDisconnect.killCurrentTransaction(jdbcTemplate, faultDataSource);
+            }
+            return call.callRealMethod();
+        }).when(faultRepository).insertStatusLog(org.mockito.ArgumentMatchers.any());
+        var response = mockMvc.perform(post("/api/v1/payments/mock-pay")
+                        .with(customer(OWNER_ID, "order:pay-own")).header("Idempotency-Key", "payment-disconnect")
+                        .contentType(MediaType.APPLICATION_JSON).content(paymentRequest(ORDER_SUCCESS_ID, "SUCCESS")))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(header().string("Retry-After", "1")).andExpect(header().string("Cache-Control", "no-store"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(response).doesNotContain("jdbc:mysql", "smart_mall_test", "Communications link", "HikariPool");
+        assertThat(armed).isFalse();
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_order WHERE id = ?", String.class, ORDER_SUCCESS_ID)).isEqualTo("PENDING_PAYMENT");
+        assertThat(jdbcTemplate.queryForObject("SELECT paid_amount FROM mall_order WHERE id = ?", java.math.BigDecimal.class, ORDER_SUCCESS_ID)).isEqualByComparingTo("0");
+        assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_order WHERE id = ?", Integer.class, ORDER_SUCCESS_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_payment WHERE order_id = ?", Integer.class, ORDER_SUCCESS_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_order_status_log WHERE order_id = ?", Integer.class, ORDER_SUCCESS_ID)).isZero();
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/v1/payments/mock-pay").with(customer(OWNER_ID, "order:pay-own"))
+                            .header("Idempotency-Key", "payment-disconnect").contentType(MediaType.APPLICATION_JSON)
+                            .content(paymentRequest(ORDER_SUCCESS_ID, "SUCCESS")))
+                    .andExpect(i == 0 ? status().isCreated() : status().isOk());
+        }
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_payment WHERE order_id = ?", Integer.class, ORDER_SUCCESS_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_order_status_log WHERE order_id = ?", Integer.class, ORDER_SUCCESS_ID)).isEqualTo(1);
     }
 
     @Test

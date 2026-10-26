@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-10-25T12:31:51.201667+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "CAPTURED_CURRENT_MAIN_SOURCES_WITH_OWNED_CONTROLLER_FIXES",
+  "unit": {
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardHealthServiceTests.xml",
+        "sha256": "19e136883ad2514a4075e84c5fd93825ecfe7fb88478ef1272b4947cd4232d47",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardHealthServiceTests",
+          "time": "0.018",
+          "tests": "6",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "modelConfigurationDoesNotClaimRuntimeProviderVerification",
+          "onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+          "bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+          "aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+          "snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+          "missingDisabledOrUnrecognizedIndicatorsRemainUnknown"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardServiceTests.xml",
+        "sha256": "ebcb976ef4f3ec7f8721cfd3823cc53f39ff904faf6ae124ba5df4ff9482517d",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardServiceTests",
+          "time": "0.014",
+          "tests": "4",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+          "requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+          "customerOrRevokedWorkPermissionCannotReadAnyCounts",
+          "databaseFailureIsExplicitlyUnknownAndNeverZero"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.architecture.ModuleBoundaryTests.xml",
+        "sha256": "0c4836e296b3443fc28ab5abaf9a2c36b4a04019c644c6d20e516b3a64488bda",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "5.195",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests.xml",
+        "sha256": "faf35441901426ed352e29af9a36ee527a8d7d90d3d177e58250d7dcacf1d1e9",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests",
+          "time": "0.376",
+          "tests": "4",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "mapsTaskQueuesAndSanitizesFailedTaskErrors",
+          "mapsNullActuatorComponentStatusToUnknown",
+          "mapsActuatorComponentsAndOnlyNonSecretModelConfiguration",
+          "mapsDeadOutboxEventsIntoFailedTaskDetails"
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardQueryContractHttpIT.xml",
+        "sha256": "9c0a2afc99d6fd2221160d06e835cfcfdb9db7f13526aaf602b1b91508c21f68",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardQueryContractHttpIT",
+          "time": "15.252",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "validViewsKeepTheirContractsAndMalformedQueriesAreRejected"
+        ]
+      }
+    ],
+    "acceptanceHttp": 32,
+    "invalidCases": 19
+  },
+  "beforeDiagnostic": {
+    "requests": 32,
+    "contractViolations": 15,
+    "unexpectedStatus": 200,
+    "notAcceptance": true,
+    "junit": [
+      {
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardQueryContractHttpIT",
+          "time": "14.885",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "validViewsKeepTheirContractsAndMalformedQueriesAreRejected"
+        ],
+        "sha256": "b525285329be500f0157721d8d434eb35fb7638fe869ab1a881e38674df6a644"
+      }
+    ]
+  },
+  "mainChangedPaths": [
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminDashboardController.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminDashboardHealthController.java"
+  ],
+  "priorGuideCompileErrorsObservedFixed": true,
+  "capturedMainCompilation": "PASS",
+  "sharedWorkspaceMutable": true,
+  "buildFinishedAt": "2026-10-25T20:30:35+08:00",
+  "buildTime": "25.630 s",
+  "logs": [
+    {
+      "path": "/private/tmp/backend-dashboard-query-contract-20261025/before-diagnostic.log",
+      "sha256AtArchive": "180656edb38b0385390fcfdd1851eca6913f7a07f7830b6fa15c00415571c44d"
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-query-contract-20261025/final-contract.log",
+      "sha256AtArchive": "3b0d2f6e53af5a20bdba5fe4b02bd090f3554557cc2bbebe0a8c773eafe7bf11"
+    }
+  ],
+  "preparationNote": "First preparation referenced a removed historical tmp snapshot list and aborted before build process started. Used persistent archived input list to select current files; did not recreate old evidence or execute that failed launch.",
+  "limitations": [
+    "Before diagnostic is not a passing contract test; no aggregate 64-request acceptance claim.",
+    "Current ordinary source snapshot compiled, but parallel workspace remains mutable and only targeted tests ran.",
+    "No shared security chain/role permission/database migration changes; not a system Gate.",
+    "Temporary log hash records archive-time existence, not future availability."
+  ]
+}

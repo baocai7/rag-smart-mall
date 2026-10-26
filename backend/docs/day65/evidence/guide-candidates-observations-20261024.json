@@ -1,0 +1,51 @@
+{
+  "embeddingHttpCalls": 10,
+  "finalCandidates": 2,
+  "limitations": "No guide HTTP, extraction, Redis state, multi-turn, RAG reasons, formal provider/index or UI acceptance",
+  "syntheticProducts": 12,
+  "checks": [
+    {
+      "case": "unpublished-alias",
+      "result": "DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "case": "same-sku-price-spec-and-current-catalog",
+      "indexStale": true,
+      "count": 2
+    },
+    {
+      "count": 0,
+      "case": "hard-filter-no-matching-sku"
+    },
+    {
+      "case": "off-sale-before-index-update",
+      "indexStale": true,
+      "count": 1
+    },
+    {
+      "case": "excluded-brand-before-index-update",
+      "indexStale": true,
+      "count": 0
+    },
+    {
+      "case": "embedding-http-503",
+      "result": "DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "case": "embedding-dimension-mismatch",
+      "result": "DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "case": "es-paused-no-sql-search-fallback",
+      "result": "DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "case": "dependencies-recovered",
+      "indexStale": true,
+      "count": 2
+    }
+  ],
+  "candidateCountSemantics": "Revalidated bounded kNN top-100 window, never a whole-catalog total",
+  "generatedAt": "2026-10-23T21:34:09.239328Z",
+  "scope": "Production guide application service, real local synthetic Embedding HTTP, ES/IK published alias and MySQL current-catalog validation"
+}

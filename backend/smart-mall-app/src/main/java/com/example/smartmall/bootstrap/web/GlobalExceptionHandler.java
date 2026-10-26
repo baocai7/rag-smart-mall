@@ -9,6 +9,10 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -78,6 +82,15 @@ public class GlobalExceptionHandler {
         return response(exception.errorCode(), exception.getMessage(), List.of());
     }
 
+    @ExceptionHandler({DataAccessResourceFailureException.class, RecoverableDataAccessException.class,
+            CannotCreateTransactionException.class})
+    public ResponseEntity<ApiErrorResponse> handleDataSourceUnavailable(
+            Exception exception) {
+        log.warn("database_dependency_unavailable type={}", exception.getClass().getSimpleName());
+        return response(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                "Database is temporarily unavailable. Please retry shortly.", List.of());
+    }
+
     @ExceptionHandler(RateLimitException.class)
     public ResponseEntity<ApiErrorResponse> handleRateLimit(RateLimitException exception) {
         return ResponseEntity
@@ -85,6 +98,31 @@ public class GlobalExceptionHandler {
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.retryAfterSeconds()))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(ApiErrorResponse.of(exception.errorCode(), exception.getMessage(), List.of()));
+    }
+
+    @ExceptionHandler(TransactionSystemException.class)
+    public ResponseEntity<ApiErrorResponse> handleTransactionSystemException(TransactionSystemException exception) {
+        // Rollback on a disconnected JDBC connection can mask the original data-access failure.
+        var pending = new java.util.ArrayDeque<Throwable>();
+        var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+        pending.add(exception);
+        while (!pending.isEmpty()) {
+            Throwable failure = pending.removeFirst();
+            if (!seen.add(failure)) continue;
+            if (failure instanceof DataAccessResourceFailureException
+                    || failure instanceof RecoverableDataAccessException
+                    || failure instanceof CannotCreateTransactionException
+                    || (failure instanceof java.sql.SQLException sql
+                        && sql.getSQLState() != null && sql.getSQLState().startsWith("08"))) {
+                return handleDataSourceUnavailable(exception);
+            }
+            if (failure.getCause() != null) pending.add(failure.getCause());
+            if (failure instanceof TransactionSystemException transaction
+                    && transaction.getApplicationException() != null) {
+                pending.add(transaction.getApplicationException());
+            }
+        }
+        return handleUnexpectedException(exception);
     }
 
     @ExceptionHandler(AuthorizationDeniedException.class)
@@ -100,7 +138,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception) {
-        log.error("Unhandled application exception", exception);
+        // Exception messages and stack traces may contain request data or upstream credentials.
+        log.error("Unhandled application exception type={}", exception.getClass().getSimpleName());
         return response(ErrorCode.INTERNAL_ERROR, "Unexpected server error.", List.of());
     }
 
@@ -113,8 +152,11 @@ public class GlobalExceptionHandler {
             ErrorCode errorCode,
             String message,
             List<FieldViolation> violations) {
-        return ResponseEntity
-                .status(statusMapper.status(errorCode))
-                .body(ApiErrorResponse.of(errorCode, message, violations));
+        var response = ResponseEntity.status(statusMapper.status(errorCode));
+        if (errorCode == ErrorCode.DEPENDENCY_UNAVAILABLE) {
+            response.header(HttpHeaders.RETRY_AFTER, "1")
+                    .header(HttpHeaders.CACHE_CONTROL, "no-store");
+        }
+        return response.body(ApiErrorResponse.of(errorCode, message, violations));
     }
 }

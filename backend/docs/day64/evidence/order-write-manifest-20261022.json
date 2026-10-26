@@ -1,0 +1,24 @@
+{
+  "scope": "Final verified HTTP write baseline, synthetic fixtures only",
+  "sources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/domain/OrderRepository.java": "6031c348ea4ec865e721d6a75cd58611ddca5fd0ad5507e75513feca399373d8",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/application/OrderCreateService.java": "fc9e76be2a5a966edb9b3ac7515a8432cee3d04d6764622b0e95395a6a162fbe",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/infrastructure/JdbcOrderRepository.java": "923e65394614600e77b42066877cf89949f8e95ea23e3ff9ae5fe9a4c650d391",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/CheckoutPreviewIT.java": "993d8b9446d6d952d183b29baa49097a087fcec573226894bcf749b29f3c3c5d",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/performance/OrderWriteHttpBaselineIT.java": "003aa10ea16090f8fafee801ae16e5a540dcea3a839f7fdc56897a12e8285a92",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/performance/CorePerformanceDataset.java": "b7a42ee1b220a0aaa1ac153c0411595ec2331da3c5796fea138d4675fe15aea8"
+  },
+  "evidence": {
+    "order-write-test-summary-20261022.json": "f6b11f58d92801f02144809d8e4cec5e9b6515ec6ee3c96ed6d527eb9d5c819c",
+    "order-write-before-source-manifest-20261022.json": "4b09a52868b2d28e26ccc0305c56883f16ad26748da7b114a3bb79efe7a273b8",
+    "order-write-after-20261022.json": "cfdff4e9b20e9afcc4ca8e10aa92a5dfea39b4370ee562b2c6768bac2adfca07",
+    "order-write-before-20261022.json": "5c598a1b5e382c167b9b717c6051c815c8b56822c8c491215741f5e386b43fba",
+    "order-write-after-mixed-context-20261022.json": "f4017f2d1f090368e41070088c8a4b6855a98057845dd61170ef1217f9ad5fc8"
+  },
+  "checks": {
+    "unit": 496,
+    "checkoutIT": 23,
+    "writeHttpIT": 1,
+    "measuredHttpRequestsPerRun": 278
+  }
+}

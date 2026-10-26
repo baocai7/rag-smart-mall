@@ -1,0 +1,391 @@
+{
+  "generatedAt": "2026-10-24T20:40:26.265485+00:00",
+  "reason": "Shared task repository/count helper extended for support fixed-time filtering; previous product and platform semantics checked once on the new build.",
+  "product": {
+    "limitations": "Product operations only; no support/fulfillment/platform task detail, business action or retry execution, frontend integration, capacity or full system gate acceptance",
+    "generatedAt": "2026-10-24T20:39:00.248598Z",
+    "scope": "Real HTTP/login/JWT/RBAC, actual MySQL count and page projections with repeatable-read transaction, Redis authorization cache and synthetic permission-change fixture",
+    "facts": {
+      "productFailureTotal": 2,
+      "knowledgeFailureTotal": 2,
+      "stableTieBreak": true,
+      "unknownErrorCode": "INDEX_JOB_FAILED",
+      "warmAndColdDbFailureStatus": 503,
+      "chatMessageRows": 0,
+      "reviewTotal": 3,
+      "permissionChangeSameJwt": true,
+      "countListPredicateAgreement": true
+    },
+    "requests": [
+      {
+        "status": 200,
+        "case": "login-1"
+      },
+      {
+        "status": 200,
+        "case": "login-2"
+      },
+      {
+        "status": 200,
+        "case": "login-3"
+      },
+      {
+        "status": 200,
+        "case": "login-4"
+      },
+      {
+        "status": 200,
+        "case": "login-5"
+      },
+      {
+        "status": 200,
+        "case": "login-6"
+      },
+      {
+        "status": 200,
+        "case": "login-7"
+      },
+      {
+        "status": 401,
+        "case": "anonymous-denied"
+      },
+      {
+        "status": 403,
+        "case": "support-cannot-read-product-tasks"
+      },
+      {
+        "status": 403,
+        "case": "fulfillment-cannot-read-product-tasks"
+      },
+      {
+        "status": 403,
+        "case": "admin-without-product-work-role-denied"
+      },
+      {
+        "status": 403,
+        "case": "customer-denied"
+      },
+      {
+        "status": 403,
+        "case": "signed-high-role-claim-denied"
+      },
+      {
+        "status": 200,
+        "case": "review-page-one"
+      },
+      {
+        "status": 200,
+        "case": "review-page-two"
+      },
+      {
+        "status": 200,
+        "case": "beyond-last-page-preserves-total"
+      },
+      {
+        "status": 200,
+        "case": "product-failure-page-one"
+      },
+      {
+        "status": 200,
+        "case": "product-failure-page-two"
+      },
+      {
+        "status": 200,
+        "case": "knowledge-failures-only"
+      },
+      {
+        "status": 200,
+        "case": "explicit-admin-product-combined-role"
+      },
+      {
+        "status": 200,
+        "case": "count-and-list-predicates-agree"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-21"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-22"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-23"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-24"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-25"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-26"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-27"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-28"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-29"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-30"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-31"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-32"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-33"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-34"
+      },
+      {
+        "status": 200,
+        "case": "maximum-bounded-page"
+      },
+      {
+        "status": 200,
+        "case": "index-permission-before-change"
+      },
+      {
+        "status": 200,
+        "case": "same-jwt-review-permission-still-valid"
+      },
+      {
+        "status": 403,
+        "case": "same-jwt-product-index-permission-revoked"
+      },
+      {
+        "status": 403,
+        "case": "same-jwt-knowledge-index-permission-revoked"
+      },
+      {
+        "status": 200,
+        "case": "same-jwt-index-permission-restored"
+      },
+      {
+        "status": 503,
+        "case": "warm-authorization-query-db-failure-is-503"
+      },
+      {
+        "status": 200,
+        "case": "query-db-recovery"
+      },
+      {
+        "status": 503,
+        "case": "cold-authorization-db-failure-is-503"
+      },
+      {
+        "status": 200,
+        "case": "cold-authorization-db-recovery"
+      },
+      {
+        "status": 200,
+        "case": "shortcut-view-unaffected"
+      }
+    ]
+  },
+  "platform": {
+    "limitations": "Preserved passing dependency baseline; no current root compile, alert business action, production permission mutation, UI integration or full system acceptance",
+    "generatedAt": "2026-10-24T20:39:34.337383Z",
+    "scope": "Real local HTTP/login/JWT/RBAC, isolated MySQL count/page and Redis authorization cache; explicit synthetic permission and closure fixtures",
+    "facts": {
+      "metadataFields": [
+        "id",
+        "resourceId",
+        "taskType",
+        "status",
+        "updatedAt",
+        "route"
+      ],
+      "closedExcluded": true,
+      "sameJwtExplicitCacheInvalidation": true,
+      "stableTieBreak": true,
+      "chatMessageRows": 0,
+      "initialActiveAlerts": 3,
+      "dbFailureStatus": 503,
+      "bothPermissionsRequired": true,
+      "countListPredicateAgreement": true
+    },
+    "requests": [
+      {
+        "status": 200,
+        "case": "login-1"
+      },
+      {
+        "status": 200,
+        "case": "login-2"
+      },
+      {
+        "status": 200,
+        "case": "login-3"
+      },
+      {
+        "status": 200,
+        "case": "login-4"
+      },
+      {
+        "status": 200,
+        "case": "login-5"
+      },
+      {
+        "status": 200,
+        "case": "login-6"
+      },
+      {
+        "status": 200,
+        "case": "login-7"
+      },
+      {
+        "status": 401,
+        "case": "anonymous-denied"
+      },
+      {
+        "status": 403,
+        "case": "other-work-role-denied-1"
+      },
+      {
+        "status": 403,
+        "case": "other-work-role-denied-2"
+      },
+      {
+        "status": 403,
+        "case": "other-work-role-denied-3"
+      },
+      {
+        "status": 403,
+        "case": "other-work-role-denied-4"
+      },
+      {
+        "status": 403,
+        "case": "signed-high-role-claim-denied"
+      },
+      {
+        "status": 200,
+        "case": "alert-page-one"
+      },
+      {
+        "status": 200,
+        "case": "alert-page-two"
+      },
+      {
+        "status": 200,
+        "case": "alert-beyond-last-page"
+      },
+      {
+        "status": 200,
+        "case": "count-and-list-predicates-agree"
+      },
+      {
+        "status": 200,
+        "case": "explicit-multiple-work-roles"
+      },
+      {
+        "status": 403,
+        "case": "admin-cannot-read-product-work-area"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-19"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-20"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-21"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-22"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-23"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-24"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-25"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-26"
+      },
+      {
+        "status": 400,
+        "case": "strict-query-27"
+      },
+      {
+        "status": 200,
+        "case": "maximum-bounded-page"
+      },
+      {
+        "status": 200,
+        "case": "both-permissions-present"
+      },
+      {
+        "status": 403,
+        "case": "same-jwt-missing-alert:manage"
+      },
+      {
+        "status": 200,
+        "case": "same-jwt-restored-alert:manage"
+      },
+      {
+        "status": 403,
+        "case": "same-jwt-missing-health:read"
+      },
+      {
+        "status": 200,
+        "case": "same-jwt-restored-health:read"
+      },
+      {
+        "status": 200,
+        "case": "closed-fixture-disappears"
+      },
+      {
+        "status": 200,
+        "case": "count-and-list-predicates-agree"
+      },
+      {
+        "status": 503,
+        "case": "warm-authorization-query-db-failure"
+      },
+      {
+        "status": 200,
+        "case": "query-db-recovery"
+      },
+      {
+        "status": 503,
+        "case": "cold-authorization-db-failure"
+      },
+      {
+        "status": 200,
+        "case": "cold-authorization-db-recovery"
+      }
+    ]
+  }
+}

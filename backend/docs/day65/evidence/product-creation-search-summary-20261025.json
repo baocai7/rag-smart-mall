@@ -1,0 +1,192 @@
+{
+  "generatedAt": "2026-10-25T14:24:09.595262+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "CAPTURED_CURRENT_APPLICATION_MAIN_SOURCES",
+  "unit": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.architecture.ModuleBoundaryTests.xml",
+        "sha256": "237f6690bfed049151eb56c8d8db10deb9b611516dcc09ec89d6870756314786",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "6.915",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "sharedKernelIsFrameworkAgnostic",
+            "failure": null
+          },
+          {
+            "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+            "failure": null
+          },
+          {
+            "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+            "failure": null
+          },
+          {
+            "name": "sharedKernelDoesNotDependOnBusinessModules",
+            "failure": null
+          },
+          {
+            "name": "apiDoesNotReachIntoInfrastructure",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.search.ProductIndexAssemblerTests.xml",
+        "sha256": "2dbccbee3f8b7628c06611056ff0fad04ce2532b5e52edcbcc6ef1b849296520",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.search.ProductIndexAssemblerTests",
+          "time": "0.315",
+          "tests": "3",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "rejectsUnexpectedEmbeddingBatchOrDimension",
+            "failure": null
+          },
+          {
+            "name": "rejectsDraftBeforeCallingEmbeddingProvider",
+            "failure": null
+          },
+          {
+            "name": "assemblesOnlyPublicOnSaleFieldsAndStableSkuSummary",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.search.ProductOutboxWorkerServiceTests.xml",
+        "sha256": "e1cf35fb6c99ae28f23e8cc26d48d94dd1bf3ea5c133b04062c171319fac7f21",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.search.ProductOutboxWorkerServiceTests",
+          "time": "0.073",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          {
+            "name": "lostLeaseDuringCompletionPropagatesWithoutFalseFailureAcknowledgement",
+            "failure": null
+          },
+          {
+            "name": "projectsCurrentCatalogVersionInsteadOfStaleEventPayload",
+            "failure": null
+          },
+          {
+            "name": "quotaFailureRecordsOnlyTypedFailureAndNeverConfirmsSuccess",
+            "failure": null
+          },
+          {
+            "name": "lostLeaseAfterEsReadBackPreventsMysqlConfirmation",
+            "failure": null
+          },
+          {
+            "name": "missingOrOlderCatalogStateNeverWritesEs",
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "repeated": false
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "result": {
+      "suite": {
+        "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+        "version": "3.0.2",
+        "name": "com.example.smartmall.integration.ProductCreationSearchHttpIT",
+        "time": "36.947",
+        "tests": "1",
+        "errors": "0",
+        "skipped": "0",
+        "failures": "0"
+      },
+      "cases": [
+        "actualCreatedProductMediaAndSkuReachVerifiedSearchAliasAndOffSaleFiltering"
+      ],
+      "sha256": "8c766c6c38a9f4c32a290bed5d5b1d1745801bd239e2220970d7bccdd97113cb"
+    },
+    "applicationHttp": 19,
+    "signedLocalStorageHttp": 1,
+    "localSyntheticEmbeddingHttp": 1,
+    "internalWorkerProjections": 3,
+    "aliasPublication": "Explicit isolated fixture after successful read-back"
+  },
+  "firstFailedAttempt": {
+    "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.ProductCreationSearchHttpIT.xml",
+    "sha256": "98907c1a981d13a082fa47d6c6f3d4c72f8fed642d679bea7662bdd162384fa1",
+    "suite": {
+      "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+      "version": "3.0.2",
+      "name": "com.example.smartmall.integration.ProductCreationSearchHttpIT",
+      "time": "26.317",
+      "tests": "1",
+      "errors": "0",
+      "skipped": "0",
+      "failures": "1"
+    },
+    "cases": [
+      {
+        "name": "actualCreatedProductMediaAndSkuReachVerifiedSearchAliasAndOffSaleFiltering",
+        "failure": "\nexpected: \"2114361051206504450\"\n but was: \"\""
+      }
+    ]
+  },
+  "failureResolution": "With no inventory fixture, current catalog deliberately returns empty defaultSkuId for zero-stock card. Fixed only test expectation, asserted stockAvailable=false, and added real SKU identity checks in ES source and public detail. Did not change production behavior or add inventory to hide it. Failed attempt retained, only new IT recompiled/rerun.",
+  "facts": {
+    "finalSearchVersion": 5,
+    "succeededIndexJobs": 3,
+    "aliasPublication": "EXPLICIT_ISOLATED_FIXTURE",
+    "offSaleFilteredBeforeProjection": true,
+    "finalMysqlVersion": 5,
+    "uploadedMediaActive": 1,
+    "publishedOutbox": 3,
+    "embeddingBudgetUsed": 1,
+    "embeddingHttpCalls": 1,
+    "chatBudgetUsed": 0
+  },
+  "buildFinishedAt": "2026-10-25T22:22:20+08:00",
+  "buildTime": "39.356 s",
+  "rawLogs": [
+    {
+      "path": "/private/tmp/backend-product-creation-search-20261025/verification.log",
+      "sha256AtArchive": "6b47cad0f8a3a47cc142d8e07566a8a15ed7d24e4b4720230875c79c9db8278b"
+    },
+    {
+      "path": "/private/tmp/backend-product-creation-search-20261025/final-verification.log",
+      "sha256AtArchive": "20260a7025abe2f2cccec7d56776f723700ef5b18c925c507b0bf6c040159357"
+    }
+  ],
+  "limitations": [
+    "No main code changes, formal provider/index data, semantic ranking quality, stock availability workflow or UI/system Gate.",
+    "Worker and alias step explicit; not periodic scheduler, real deployment or multi-process acceptance.",
+    "Temporary logs are archival-time evidence only; source declaration is not a lock on mutable parallel workspace."
+  ]
+}

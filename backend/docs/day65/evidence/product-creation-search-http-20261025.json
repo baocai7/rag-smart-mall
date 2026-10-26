@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-10-25T14:24:09.595262+00:00",
+  "applicationRequests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "create-product-through-http",
+      "status": 201
+    },
+    {
+      "case": "real-multipart-cover-upload",
+      "status": 201
+    },
+    {
+      "case": "bind-uploaded-main-image",
+      "status": 201
+    },
+    {
+      "case": "create-sku-through-http",
+      "status": 201
+    },
+    {
+      "case": "submit-created-product-for-review",
+      "status": 200
+    },
+    {
+      "case": "no-alias-before-projection",
+      "status": 503
+    },
+    {
+      "case": "review-worker-did-not-publish-alias",
+      "status": 503
+    },
+    {
+      "case": "publish-created-product",
+      "status": 200
+    },
+    {
+      "case": "mysql-on-sale-without-published-alias",
+      "status": 503
+    },
+    {
+      "case": "complete-worker-snapshot-still-no-read-alias",
+      "status": 503
+    },
+    {
+      "case": "created-product-search-visible",
+      "status": 200
+    },
+    {
+      "case": "search-card-real-media-redirect",
+      "status": 307
+    },
+    {
+      "case": "current-public-detail",
+      "status": 200
+    },
+    {
+      "case": "take-created-product-off-sale",
+      "status": 200
+    },
+    {
+      "case": "off-sale-hidden-before-es-catches-up",
+      "status": 200
+    },
+    {
+      "case": "new-public-cover-denied-immediately",
+      "status": 404
+    },
+    {
+      "case": "off-sale-alias-result-empty",
+      "status": 200
+    },
+    {
+      "case": "final-admin-product-state",
+      "status": 200
+    }
+  ],
+  "signedStorageRequests": [
+    {
+      "case": "search-card-signed-image-bytes",
+      "scope": "synthetic MinIO signed GET; no URL recorded",
+      "status": 200
+    }
+  ],
+  "localEmbeddingHttpRequests": 1,
+  "internalProjections": [
+    {
+      "embeddingHttpCalls": 0,
+      "version": 3,
+      "phase": "review-tombstone",
+      "processedClaims": 1
+    },
+    {
+      "embeddingHttpCalls": 1,
+      "version": 4,
+      "phase": "on-sale-full-document",
+      "processedClaims": 1
+    },
+    {
+      "embeddingHttpCalls": 1,
+      "version": 5,
+      "phase": "off-sale-tombstone",
+      "processedClaims": 1
+    }
+  ],
+  "facts": {
+    "finalSearchVersion": 5,
+    "succeededIndexJobs": 3,
+    "aliasPublication": "EXPLICIT_ISOLATED_FIXTURE",
+    "offSaleFilteredBeforeProjection": true,
+    "finalMysqlVersion": 5,
+    "uploadedMediaActive": 1,
+    "publishedOutbox": 3,
+    "embeddingBudgetUsed": 1,
+    "embeddingHttpCalls": 1,
+    "chatBudgetUsed": 0
+  },
+  "scope": "Actual login/product/media/SKU/status/search/file HTTP, production lease/worker/assembler, local synthetic Embedding HTTP, real MySQL/Redis/MinIO/ES-IK",
+  "limitations": "Worker and alias publication explicitly invoked; synthetic 2D vector and namespace, no production provider/formal data, semantic ranking quality, UI or scheduler/multi-process acceptance",
+  "privacy": "No bearer, presigned URL, uploaded image bytes, model request content or lease tokens archived."
+}

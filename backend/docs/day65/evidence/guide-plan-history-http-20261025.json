@@ -1,0 +1,102 @@
+{
+  "requests": [
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 401,
+      "case": "missing-owner"
+    },
+    {
+      "status": 200,
+      "case": "foreign-or-admin-cannot-read-guest"
+    },
+    {
+      "status": 200,
+      "case": "foreign-or-admin-cannot-read-guest"
+    },
+    {
+      "status": 200,
+      "case": "guest-bounded-page"
+    },
+    {
+      "status": 200,
+      "case": "full-owned-history-with-bad-records"
+    },
+    {
+      "status": 400,
+      "case": "limit-rejected"
+    },
+    {
+      "status": 409,
+      "case": "expired-replay"
+    },
+    {
+      "status": 200,
+      "case": "history-survives-replay-expiry"
+    },
+    {
+      "status": 200,
+      "case": "current-catalog-does-not-rewrite-snapshot"
+    },
+    {
+      "status": 200,
+      "case": "guest-history-works-with-redis-paused"
+    },
+    {
+      "status": 503,
+      "case": "database-failure-not-empty-success"
+    },
+    {
+      "status": 200,
+      "case": "database-recovered-history"
+    },
+    {
+      "status": 200,
+      "case": "claim-session"
+    },
+    {
+      "status": 200,
+      "case": "old-guest-after-claim"
+    },
+    {
+      "status": 200,
+      "case": "claim-owner-inherits-history-only"
+    },
+    {
+      "status": 200,
+      "case": "other-user-denied"
+    },
+    {
+      "status": 200,
+      "case": "admin-owner-boundary"
+    },
+    {
+      "status": 200,
+      "case": "history-does-not-initialize-guide-state"
+    },
+    {
+      "status": 200,
+      "case": "expired-session-hidden"
+    },
+    {
+      "status": 200,
+      "case": "closed-session-hidden"
+    },
+    {
+      "status": 200,
+      "case": "deleted-session-hidden"
+    }
+  ],
+  "scope": "Real owner HTTP/JWT/MySQL projection, synthetic stored plans, Redis expiry/pause and SQL pool fault; no model/search calls",
+  "limitations": "Read projection fixture, not generation or frontend/retention/performance acceptance; historical cards do not authorize current purchase; first-page limit retained",
+  "facts": {
+    "unavailable": 4,
+    "messages": 13,
+    "guideStateKeys": 0,
+    "citationsRetained": 2,
+    "none": 6,
+    "available": 3
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "manifest": "backend/docs/day65/evidence/published-product-guide-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "96f7f5ce71174c17d62adfa4306cdb1bbfe682c7f0b1339852940a720ed47183",
+  "sourceCount": 1144,
+  "evidenceCount": 2,
+  "sourceOnly": false
+}

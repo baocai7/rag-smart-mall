@@ -64,7 +64,7 @@ class RagChatOrchestrationServiceTests {
         RagAnswerCompletionService completion = mock(RagAnswerCompletionService.class);
         RagChatOrchestrationService service = new RagChatOrchestrationService(router, retrieval, prompts, chat,
                 conversations, () -> new RagPromptVersion(12L, RagPromptVersion.SHOPPING_RAG_TEMPLATE, 3,
-                        "Approved active prompt."), completion);
+                        "Approved active prompt."), completion, mock(com.example.smartmall.rag.application.GuideConversationOrchestrationService.class));
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000031", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000031", "messageId", "01K80000000000000000000032")));
@@ -102,7 +102,7 @@ class RagChatOrchestrationServiceTests {
                         RagKnowledgeRetrievalPort.DecisionType.REFUSED, List.of(), "No evidence")));
         RagChatOrchestrationService service = new RagChatOrchestrationService(new RagIntentRouter(), retrieval,
                 new RagPromptAssembler(), chat, conversations, RagPromptVersion::fallback,
-                mock(RagAnswerCompletionService.class));
+                mock(RagAnswerCompletionService.class),mock(com.example.smartmall.rag.application.GuideConversationOrchestrationService.class));
         RagSseEmitterBridge bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         bridge.send(event("01K80000000000000000000041", RagSseEventType.ACCEPTED, 0,
                 Map.of("sessionId", "01K80000000000000000000041", "messageId", "01K80000000000000000000042")));
@@ -218,7 +218,7 @@ class RagChatOrchestrationServiceTests {
                         RagKnowledgeRetrievalPort.DecisionType.ALLOW, List.of(candidate), "matched")));
         var completion = mock(RagAnswerCompletionService.class);
         var service = new RagChatOrchestrationService(new RagIntentRouter(), retrieval,
-                new RagPromptAssembler(), chat, conversations, RagPromptVersion::fallback, completion);
+                new RagPromptAssembler(), chat, conversations, RagPromptVersion::fallback, completion,mock(com.example.smartmall.rag.application.GuideConversationOrchestrationService.class));
         var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
         ChatMessage assistant = message("01K80000000000000000000032");
         bridge.send(event("01K80000000000000000000033", RagSseEventType.ACCEPTED, 0,

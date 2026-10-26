@@ -1,0 +1,23 @@
+{
+  "connectionTimeoutMs" : 3000,
+  "scope" : "Actual loopback application HTTP, MySQL and Redis; only search retrieval is mocked.",
+  "poolMaximum" : 3,
+  "observations" : [ {
+    "status" : 503,
+    "elapsedMs" : 3083.405083,
+    "case" : "catalog_saturated_pool"
+  }, {
+    "case" : "concurrent_search_rate_limit",
+    "limited" : 15,
+    "requests" : 20,
+    "admitted" : 5
+  }, {
+    "status" : 503,
+    "elapsedMs" : 3010.152167,
+    "case" : "dictionary_cache_hit_saturated_pool"
+  }, {
+    "status" : 401,
+    "elapsedMs" : 3027.069417,
+    "case" : "rbac_cache_hit_saturated_pool"
+  } ]
+}

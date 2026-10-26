@@ -1,0 +1,44 @@
+{
+  "manifest": "backend/docs/day65/evidence/failed-media-recovery-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "7631151030364fb9837051d70e7b765ce14eff149b90326d324080ef3333a928",
+  "sourceCount": 903,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "checkedAt": "2026-10-26T05:40:53.540371+00:00",
+  "ownedFiles": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/application/FailedProductMediaRecoveryService.java",
+      "snapshotSha256": "4ca2752c851ee46de2be7e11004647489ee9a4488f39d5e2738e51d84ba20059",
+      "currentSha256": "4ca2752c851ee46de2be7e11004647489ee9a4488f39d5e2738e51d84ba20059",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/domain/FailedProductMediaRepository.java",
+      "snapshotSha256": "db3cb48f2ae43ea108608d04843e108af6dae5bacf992be758185da1c9dd7a3b",
+      "currentSha256": "db3cb48f2ae43ea108608d04843e108af6dae5bacf992be758185da1c9dd7a3b",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/infrastructure/JdbcFailedProductMediaRepository.java",
+      "snapshotSha256": "9cc518c46432255e80df9729b533a921ad5f071b5db27c5712bc118ff989ab03",
+      "currentSha256": "9cc518c46432255e80df9729b533a921ad5f071b5db27c5712bc118ff989ab03",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/file/FailedProductMediaRecoveryServiceTests.java",
+      "snapshotSha256": "0cd6592c466c227e15960d618f9c25c8d51e363dd7190595b297744ca8e71916",
+      "currentSha256": "0cd6592c466c227e15960d618f9c25c8d51e363dd7190595b297744ca8e71916",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/FailedProductMediaRecoveryIT.java",
+      "snapshotSha256": "fd16dcf353208e35edcc75671abb5a140e0c2a64c2dee5316390dee154aad069",
+      "currentSha256": "fd16dcf353208e35edcc75671abb5a140e0c2a64c2dee5316390dee154aad069",
+      "matches": true
+    }
+  ],
+  "defaultConfigurationMatches": true
+}

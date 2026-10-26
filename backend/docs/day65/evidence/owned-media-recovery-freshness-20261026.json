@@ -1,0 +1,62 @@
+{
+  "manifest": "backend/docs/day65/evidence/owned-media-recovery-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "4566f1b2812ba9e9e1dc532b4a93c444ec67a83d79f983ae1316de0b277cf134",
+  "sourceCount": 907,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "checkedAt": "2026-10-26T08:24:49.285712+00:00",
+  "ownedFiles": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/domain/FailedProductMediaRepository.java",
+      "snapshotSha256": "c32ce9528868ba472537bfe806983db58fdaf5e5b6e55852d968bb55188e38d5",
+      "currentSha256": "c32ce9528868ba472537bfe806983db58fdaf5e5b6e55852d968bb55188e38d5",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/infrastructure/JdbcFailedProductMediaRepository.java",
+      "snapshotSha256": "1aa212c8adcd1d77bbbd9aba68a72224f7b3ab64dfc4c8d42391d2da1075192f",
+      "currentSha256": "1aa212c8adcd1d77bbbd9aba68a72224f7b3ab64dfc4c8d42391d2da1075192f",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/application/OwnedFailedMediaRecoveryService.java",
+      "snapshotSha256": "1f52d95ab2dccf120f9a6769bddcefb7c201ea7f8fdca42d563d7b2c241718e4",
+      "currentSha256": "1f52d95ab2dccf120f9a6769bddcefb7c201ea7f8fdca42d563d7b2c241718e4",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/api/AdminFailedMediaRecoveryController.java",
+      "snapshotSha256": "a23e8d6bd91d4b34eda5dc7643890aae477eca1fbc2e3883d187e10c7e93bbc4",
+      "currentSha256": "a23e8d6bd91d4b34eda5dc7643890aae477eca1fbc2e3883d187e10c7e93bbc4",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java",
+      "snapshotSha256": "f0498ba80b98d2cff8dce62b67768bf1bc830769a45f120298c57522b5bb7f06",
+      "currentSha256": "f0498ba80b98d2cff8dce62b67768bf1bc830769a45f120298c57522b5bb7f06",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/file/OwnedFailedMediaRecoveryServiceTests.java",
+      "snapshotSha256": "f495948bc2e1afe7a284c74ef57bbcdeb40272eec6360ccffefb365da091f93e",
+      "currentSha256": "f495948bc2e1afe7a284c74ef57bbcdeb40272eec6360ccffefb365da091f93e",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/file/AdminFailedMediaRecoveryControllerTests.java",
+      "snapshotSha256": "4e507fc1fbf13ae5b3f42a6baf10a009b4b09c79bea56f77c08d3ac0dc75aff7",
+      "currentSha256": "4e507fc1fbf13ae5b3f42a6baf10a009b4b09c79bea56f77c08d3ac0dc75aff7",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/OwnedFailedMediaRecoveryHttpIT.java",
+      "snapshotSha256": "8fe0359196fee26b8df6db3002471b7a1d1e605b5b606c3bdfd8c528c2ca7094",
+      "currentSha256": "8fe0359196fee26b8df6db3002471b7a1d1e605b5b606c3bdfd8c528c2ca7094",
+      "matches": true
+    }
+  ],
+  "defaultConfigurationMatches": true
+}

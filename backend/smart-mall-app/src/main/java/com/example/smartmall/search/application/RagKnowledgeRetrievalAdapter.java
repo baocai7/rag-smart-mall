@@ -43,28 +43,42 @@ public class RagKnowledgeRetrievalAdapter implements RagKnowledgeRetrievalPort {
         Map<String, RagKnowledgeSourceMetadataPort.SourceMetadata> metadata = sourceMetadata
                 .findActiveByVersionIds(decision.selected().stream()
                         .map(KnowledgeEvidenceService.Candidate::versionId).toList());
+        Map<String, RagKnowledgeSourceMetadataPort.ChunkMetadata> chunks = sourceMetadata
+                .findActiveChunksByDocumentIds(decision.selected().stream()
+                        .map(KnowledgeEvidenceService.Candidate::chunkId).toList());
         Map<String, KnowledgeSearchHit> projections = new HashMap<>();
         result.keywordHits().forEach(hit -> projections.put(hit.chunkId(), hit));
         result.semanticHits().forEach(hit -> projections.putIfAbsent(hit.chunkId(), hit));
         return new RetrievalResult(result.candidateCount(), result.totalMillis(), new Decision(
                 DecisionType.valueOf(decision.type().name()), decision.selected().stream()
                         .map(candidate -> toPortCandidate(candidate, projections.get(candidate.chunkId()),
-                                metadata.get(candidate.versionId())))
+                                metadata.get(candidate.versionId()), chunks.get(candidate.chunkId())))
                         .toList(), decision.reason()));
     }
 
     private Candidate toPortCandidate(KnowledgeEvidenceService.Candidate candidate,
-            KnowledgeSearchHit projection, RagKnowledgeSourceMetadataPort.SourceMetadata metadata) {
+            KnowledgeSearchHit projection, RagKnowledgeSourceMetadataPort.SourceMetadata metadata,
+            RagKnowledgeSourceMetadataPort.ChunkMetadata chunk) {
         if (projection == null) {
             throw new IllegalArgumentException("Selected knowledge evidence has no content projection.");
         }
         if (metadata == null) {
             throw new IllegalArgumentException("Selected knowledge evidence has no active source metadata.");
         }
-        if (!candidate.sourceId().equals(metadata.sourceId())) {
+        if (!candidate.sourceId().equals(metadata.sourceId()) || !candidate.versionId().equals(metadata.versionId())) {
             throw new IllegalArgumentException("Selected knowledge evidence source metadata does not match.");
         }
-        return new Candidate(candidate.sourceId(), candidate.versionId(), candidate.chunkId(),
+        if (!java.util.Objects.equals(projection.productId(), metadata.productId())) {
+            throw new IllegalArgumentException("Selected knowledge evidence product binding does not match MySQL.");
+        }
+        if (chunk == null || !candidate.chunkId().equals(chunk.documentId())
+                || !candidate.sourceId().equals(chunk.sourceId()) || !candidate.versionId().equals(chunk.versionId())
+                || !candidate.contentHash().equals(chunk.contentHash())
+                || !java.util.Objects.equals(candidate.pageFrom(), chunk.pageFrom())
+                || !java.util.Objects.equals(candidate.pageTo(), chunk.pageTo())) {
+            throw new IllegalArgumentException("Selected knowledge evidence has no matching active chunk registration.");
+        }
+        return new Candidate(candidate.sourceId(), candidate.versionId(), Long.toUnsignedString(chunk.chunkId()),
                 candidate.pageFrom(), candidate.pageTo(), candidate.contentHash(), candidate.quote(),
                 candidate.score(), candidate.activeAndVerified(), projection.productId(), projection.content(),
                 metadata.sourceTitle(), metadata.sourceVersion());

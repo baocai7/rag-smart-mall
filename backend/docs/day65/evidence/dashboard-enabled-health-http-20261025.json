@@ -1,0 +1,115 @@
+{
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "product-role-denied",
+      "status": 403
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "signed-high-role-claim-denied",
+      "status": 403
+    },
+    {
+      "case": "enabled-minio-missing-bucket-is-down",
+      "status": 200
+    },
+    {
+      "case": "all-four-infrastructure-probes-up",
+      "status": 200
+    },
+    {
+      "case": "red-es-cluster-is-out-of-service-not-healthy-http-200",
+      "status": 200
+    },
+    {
+      "case": "red-cluster-allocation-recovered",
+      "status": 200
+    },
+    {
+      "case": "paused-es-transport-is-down",
+      "status": 200
+    },
+    {
+      "case": "denied-role-during-es-outage",
+      "status": 403
+    },
+    {
+      "case": "es-transport-recovered",
+      "status": 200
+    },
+    {
+      "case": "paused-minio-is-down",
+      "status": 200
+    },
+    {
+      "case": "minio-transport-recovered",
+      "status": 200
+    }
+  ],
+  "fixtureRequests": [
+    {
+      "status": 200,
+      "method": "PUT",
+      "path": "/_cluster/settings"
+    },
+    {
+      "status": 200,
+      "method": "PUT",
+      "path": "/synthetic-private-health-index?wait_for_active_shards=0"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/_cluster/health"
+    },
+    {
+      "status": 200,
+      "method": "PUT",
+      "path": "/_cluster/settings"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/_cluster/health?wait_for_status=green&timeout=10s"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/synthetic-private-health-index/_count"
+    }
+  ],
+  "limitations": "Preserved dependency compatibility baseline, synthetic empty bucket/index and configuration, not current-root build, provider quality, search data quality, uploads, capacity or system acceptance",
+  "scope": "Actual local HTTP/login/database RBAC, production Actuator/ES/MinIO clients and isolated MySQL/Redis/ES/MinIO; no mocked health indicators",
+  "generatedAt": "2026-10-24T22:37:52.423712Z",
+  "facts": {
+    "missingBucket": "DOWN",
+    "recovery": "UP",
+    "modelProbeStatus": "NOT_PROBED",
+    "redEsCluster": "OUT_OF_SERVICE",
+    "pausedMinio": "DOWN",
+    "chatAndEmbeddingUsed": 0,
+    "bucketObjectCount": 0,
+    "indexDocumentCount": 0,
+    "pausedEs": "DOWN",
+    "enabledInfrastructureBaseline": "UP"
+  }
+}

@@ -30,18 +30,31 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+@SpringBootTest(properties = {"smart-mall.rag.recovery.enabled=false",
+        "smart-mall.knowledge.index-worker.enabled=false", "smart-mall.search.product-worker.enabled=false",
+        "spring.data.redis.host=127.0.0.1", "spring.data.redis.port=1"})
 @AutoConfigureMockMvc
 @Testcontainers
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class FulfillmentQueueIT {
+
+    @Autowired private javax.sql.DataSource faultDataSource;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.example.smartmall.fulfillment.infrastructure.JdbcFulfillmentShipmentRepository faultRepository;
+
+    @Autowired private org.springframework.context.ApplicationContext tokenContext;
+    @Container private static final GenericContainer<?> REDIS =
+            new GenericContainer<>("redis:7.2.14-alpine").withExposedPorts(6379);
 
     private static final long OPERATOR_ID = 9_829_100_000_000_001L;
     private static final long VIEWER_ID = 9_829_100_000_000_002L;
@@ -72,6 +85,9 @@ class FulfillmentQueueIT {
 
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
+        registry.add("spring.data.redis.password", () -> "");
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
@@ -434,6 +450,107 @@ class FulfillmentQueueIT {
                 SELECT COUNT(*) FROM mall_inventory_log
                 WHERE order_id = ? AND biz_type = 'SHIP_DEDUCT'
                 """, Integer.class, ORDER_ONE_ID)).isEqualTo(2);
+    }
+
+    @Test
+    void signedCustomerAndStaffTokensCompletePaymentToReceiptAcrossTwoWarehouses() throws Exception {
+        // Start from synthetic persisted order/reservations, not a fabricated paid order transition.
+        jdbcTemplate.update("UPDATE mall_order SET status = 'PENDING_PAYMENT', paid_amount = 0, paid_at = NULL, version = 0 WHERE id = ?", ORDER_ONE_ID);
+        for (var role : Map.of(CUSTOMER_ID, "CUSTOMER", VIEWER_ID, "CUSTOMER",
+                OPERATOR_ID, "FULFILLMENT_OPERATOR", ADMIN_ID, "PLATFORM_ADMIN").entrySet()) {
+            jdbcTemplate.update("INSERT INTO sys_user_role (user_id, role_id) SELECT ?, id FROM sys_role WHERE role_code = ?", role.getKey(), role.getValue());
+        }
+        String buyer = signedBearer(CUSTOMER_ID);
+        String otherBuyer = signedBearer(VIEWER_ID);
+        String staff = signedBearer(OPERATOR_ID);
+        String admin = signedBearer(ADMIN_ID);
+        String payment = objectMapper.writeValueAsString(Map.of("orderId", Long.toString(ORDER_ONE_ID), "result", "SUCCESS"));
+        mockMvc.perform(post("/api/v1/payments/mock-pay").header("Authorization", otherBuyer)
+                        .header("Idempotency-Key", "fq-journey-foreign").contentType(MediaType.APPLICATION_JSON).content(payment))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/payments/mock-pay").header("Authorization", buyer)
+                        .header("Idempotency-Key", "fq-journey-pay").contentType(MediaType.APPLICATION_JSON).content(payment))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.amount").value("100.00"));
+        mockMvc.perform(post("/api/v1/payments/mock-pay").header("Authorization", buyer)
+                        .header("Idempotency-Key", "fq-journey-pay").contentType(MediaType.APPLICATION_JSON).content(payment))
+                .andExpect(status().isOk());
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID)).header("Authorization", buyer))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_TWO_ID)).header("Authorization", staff))
+                .andExpect(status().isForbidden());
+        String first = mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_ONE_ID)).header("Authorization", staff))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long shipmentOne = Long.parseLong(objectMapper.readTree(first).path("data").path("shipmentId").asText());
+        mockMvc.perform(post(shipUrl(shipmentOne)).header("Authorization", staff).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("JOURNEY-A", 0)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.orderStatus").value("PICKING"));
+        mockMvc.perform(post("/api/v1/orders/{orderId}/confirm", ORDER_ONE_ID).header("Authorization", buyer))
+                .andExpect(status().isConflict());
+        String second = mockMvc.perform(post(claimUrl(ORDER_ONE_ID, WAREHOUSE_TWO_ID)).header("Authorization", admin))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long shipmentTwo = Long.parseLong(objectMapper.readTree(second).path("data").path("shipmentId").asText());
+        mockMvc.perform(post(shipUrl(shipmentTwo)).header("Authorization", staff).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("JOURNEY-B", 0)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(shipUrl(shipmentTwo)).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("JOURNEY-B", 0)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.orderStatus").value("SHIPPED"));
+        mockMvc.perform(post("/api/v1/orders/{orderId}/confirm", ORDER_ONE_ID).header("Authorization", otherBuyer))
+                .andExpect(status().isNotFound());
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/v1/orders/{orderId}/confirm", ORDER_ONE_ID).header("Authorization", buyer))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"));
+        }
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_payment WHERE order_id = ? AND status = 'SUCCESS'", Integer.class, ORDER_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_order_status_log WHERE order_id = ? AND to_status = 'COMPLETED' AND accepted = 1", Integer.class, ORDER_ONE_ID)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE order_id = ? AND biz_type = 'SHIP_DEDUCT'", Integer.class, ORDER_ONE_ID)).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("SELECT on_hand_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isEqualTo(8);
+        assertThat(jdbcTemplate.queryForObject("SELECT on_hand_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_TWO_ID)).isEqualTo(9);
+        assertThat(jdbcTemplate.queryForObject("SELECT SUM(reserved_qty) FROM mall_inventory WHERE id IN (?, ?)", Integer.class, INVENTORY_ONE_ID, INVENTORY_TWO_ID)).isEqualTo(2);
+    }
+
+    private String signedBearer(long userId) {
+        // Deliberately omit role claims: the real converter must load persisted RBAC assignments.
+        return com.example.smartmall.test.TestAccessTokens.bearerWithoutRoleClaims(tokenContext, userId);
+    }
+
+    @Test
+    void disconnectAfterStockDeductionRollsBackShipmentAndCanRecover() throws Exception {
+        long shipment = claim(ORDER_ONE_ID, WAREHOUSE_ONE_ID, fulfillmentOperator());
+        int orderVersion = jdbcTemplate.queryForObject("SELECT version FROM mall_order WHERE id = ?", Integer.class, ORDER_ONE_ID);
+        var armed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        org.mockito.Mockito.doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(jdbcTemplate.queryForObject("SELECT on_hand_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isEqualTo(8);
+                com.example.smartmall.test.MySqlTransactionDisconnect.killCurrentTransaction(jdbcTemplate, faultDataSource);
+            }
+            return call.callRealMethod();
+        }).when(faultRepository).insertInventoryDeduction(org.mockito.ArgumentMatchers.any());
+        var response = mockMvc.perform(post(shipUrl(shipment)).with(fulfillmentOperator()).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("DISCONNECT-RECOVERY", 0)))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Retry-After", "1"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(response).doesNotContain("jdbc:mysql", "smart_mall_test", "Communications link", "HikariPool");
+        assertThat(armed).isFalse();
+        assertThat(jdbcTemplate.queryForObject("SELECT on_hand_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isEqualTo(10);
+        assertThat(jdbcTemplate.queryForObject("SELECT reserved_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isEqualTo(3);
+        assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT SUM(shipped_qty) FROM mall_order_item WHERE order_id = ?", Integer.class, ORDER_ONE_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_shipment WHERE id = ?", String.class, shipment)).isEqualTo("PICKING");
+        assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_shipment WHERE id = ?", Integer.class, shipment)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_order WHERE id = ?", Integer.class, ORDER_ONE_ID)).isEqualTo(orderVersion);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE order_id = ? AND biz_type = 'SHIP_DEDUCT'", Integer.class, ORDER_ONE_ID)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_shipment_event WHERE shipment_id = ?", Integer.class, shipment)).isZero();
+        mockMvc.perform(post(shipUrl(shipment)).with(fulfillmentOperator()).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("DISCONNECT-RECOVERY", 0)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.shipmentStatus").value("SHIPPED"));
+        mockMvc.perform(post(shipUrl(shipment)).with(fulfillmentOperator()).contentType(MediaType.APPLICATION_JSON)
+                        .content(shippingBody("DISCONNECT-RECOVERY", 0)))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT on_hand_qty FROM mall_inventory WHERE id = ?", Integer.class, INVENTORY_ONE_ID)).isEqualTo(8);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE order_id = ? AND biz_type = 'SHIP_DEDUCT'", Integer.class, ORDER_ONE_ID)).isEqualTo(1);
     }
 
     @Test
@@ -879,6 +996,7 @@ class FulfillmentQueueIT {
     }
 
     private void deleteFixtures() {
+        jdbcTemplate.update("DELETE FROM mall_payment WHERE order_id IN (?, ?, ?)", ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
         jdbcTemplate.update("""
                 DELETE e FROM mall_shipment_event e
                 JOIN mall_shipment s ON s.id = e.shipment_id

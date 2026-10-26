@@ -1,0 +1,75 @@
+{
+  "facts" : {
+    "exportedRows" : 3,
+    "singleDownloadWinners" : 1,
+    "storageFailureJob" : "FAILED",
+    "expiredObjectDeleted" : true,
+    "downloadAudits" : 1,
+    "recoveredNewJob" : "SUCCEEDED"
+  },
+  "observations" : [ {
+    "status" : 401,
+    "case" : "anonymous-denied"
+  }, {
+    "status" : 403,
+    "case" : "customer-denied"
+  }, {
+    "status" : 200,
+    "case" : "reader-page-one"
+  }, {
+    "status" : 200,
+    "case" : "reader-page-two"
+  }, {
+    "status" : 202,
+    "case" : "export-request"
+  }, {
+    "status" : 422,
+    "case" : "self-approval-denied"
+  }, {
+    "status" : 403,
+    "case" : "reader-approval-denied"
+  }, {
+    "status" : 409,
+    "case" : "pending-download-denied"
+  }, {
+    "status" : 200,
+    "case" : "independent-approval"
+  }, {
+    "status" : 200,
+    "case" : "export-status"
+  }, {
+    "status" : 403,
+    "case" : "reader-download-denied"
+  }, {
+    "statuses" : [ 409, 200 ],
+    "case" : "concurrent-download"
+  }, {
+    "status" : 409,
+    "case" : "download-replay-denied"
+  }, {
+    "status" : 202,
+    "case" : "export-request"
+  }, {
+    "status" : 200,
+    "case" : "independent-approval"
+  }, {
+    "status" : 409,
+    "case" : "expired-download-denied"
+  }, {
+    "status" : 202,
+    "case" : "export-request"
+  }, {
+    "status" : 200,
+    "case" : "independent-approval"
+  }, {
+    "status" : 409,
+    "case" : "failed-download-denied"
+  }, {
+    "status" : 202,
+    "case" : "export-request"
+  }, {
+    "status" : 200,
+    "case" : "independent-approval"
+  } ],
+  "scope" : "Actual application HTTP/JWT/RBAC/MySQL/Redis/MinIO; production worker invoked explicitly, synthetic audit content only"
+}

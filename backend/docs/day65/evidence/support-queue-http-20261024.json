@@ -1,0 +1,97 @@
+{
+  "storedSessions" : 8,
+  "requests" : [ {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "anonymous-denied",
+    "status" : 401
+  }, {
+    "case" : "customer-denied",
+    "status" : 403
+  }, {
+    "case" : "operator-without-queue-permission-denied",
+    "status" : 403
+  }, {
+    "case" : "customer-service-queue",
+    "status" : 200
+  }, {
+    "case" : "platform-admin-queue",
+    "status" : 200
+  }, {
+    "case" : "first-page",
+    "status" : 200
+  }, {
+    "case" : "second-page",
+    "status" : 200
+  }, {
+    "case" : "knowledge-positive",
+    "status" : 200
+  }, {
+    "case" : "tool-failure",
+    "status" : 200
+  }, {
+    "case" : "known-no-hit",
+    "status" : 200
+  }, {
+    "case" : "unknown-not-false",
+    "status" : 200
+  }, {
+    "case" : "latest-attempt-not-old-feedback",
+    "status" : 200
+  }, {
+    "case" : "tool-audit-failure-without-trace-error-code",
+    "status" : 200
+  }, {
+    "case" : "unknown-or-failed-never-counted-as-tool-success",
+    "status" : 200
+  }, {
+    "case" : "time-range-empty",
+    "status" : 200
+  }, {
+    "case" : "out-of-range-page",
+    "status" : 200
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "queue-database-pool-unavailable",
+    "status" : 503
+  }, {
+    "case" : "database-recovered",
+    "status" : 200
+  } ],
+  "scope" : "Real login/HTTP/JWT/database RBAC/MySQL/Redis; synthetic queue fixtures; no business mocks or raw conversation fields",
+  "generatedAt" : "2026-10-23T18:36:04.237434Z",
+  "visibleSessions" : 5
+}

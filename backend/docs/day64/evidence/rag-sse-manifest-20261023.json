@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-10-23T15:18:14.933643Z",
+  "scope": "Temporary MySQL 8.0.36 and Redis 7.2-alpine; real application HTTP/SSE; local synthetic chat provider; mocked retrieval fixture; no production credentials or database",
+  "tests": {
+    "RagHttpStreamIT": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "samples": {
+    "warmup": 5,
+    "measured": 30,
+    "errors": 0
+  },
+  "sources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/RagChatOrchestrationService.java": "d3ef9727edf5a13708e439760a9978c687a89f97f3cf31d15e8caf2b14780e89",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/RagStreamTiming.java": "159eb4279cfaf96e5968b9feb381f0b094eaae71019145675e74c65de1c48f91",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/rag/application/RagStreamTimingTests.java": "f13cca509a6aacd7d2e4b1ad1edd373a84317fd8fc4ccdfaf9e96f01caa70e59",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/RagHttpStreamIT.java": "6fac64aad89c7fa8b557b8bb456650305d40b9cc7124cdb16c00ddd4048354e0",
+    "backend/smart-mall-app/pom.xml": "78231202fd211215a41a2acbefcb0943d9f253421cf28b98476359f2ddd46c3a",
+    "backend/pom.xml": "6f63465e7063d52a8e53f75200cb3e64ee14211b60c20472327f53f11477cbd5"
+  },
+  "evidence": {
+    "rag-sse-http-20261023.json": "229f4e196a8122ac7f5de51d84d18fa53efa1582029f462b6cbf802c2cecd979",
+    "rag-sse-test-summary-20261023.json": "34e0eacd4504072bb4e9df1c4a65641cbea610a63c9ddf0032315ff25f215234"
+  },
+  "limitations": "Warm-cache sequential local observation; provider delays 80ms before first content token and 80ms before DONE. No real provider latency, cost, throughput or production SLA claim."
+}

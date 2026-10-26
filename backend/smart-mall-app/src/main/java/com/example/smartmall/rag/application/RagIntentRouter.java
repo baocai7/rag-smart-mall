@@ -66,6 +66,15 @@ public class RagIntentRouter {
         return new RagRouteDecision(intent, risk, productId, requiresAuthentication, requiresRealtimeTool, allowed);
     }
 
+    /** Explicit guide admission keeps short preference answers on the guide path; factual questions retain RAG. */
+    public boolean plansGuide(String message,RagRouteDecision route) {
+        if(!route.allowed())return false;
+        if(route.intent()==RagIntent.SEARCH)return true;
+        if(route.intent()!=RagIntent.KNOWLEDGE)return false;
+        String normalized=normalizeMessage(message);
+        return !containsAny(normalized,"怎么用","如何使用","说明书","保修","退货","售后","区别","是什么");
+    }
+
     private String normalizeMessage(String message) {
         if (message == null || message.isBlank() || message.strip().length() > MAX_MESSAGE_LENGTH) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,

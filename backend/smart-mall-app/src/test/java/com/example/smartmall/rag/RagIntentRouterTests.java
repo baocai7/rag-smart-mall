@@ -21,6 +21,12 @@ class RagIntentRouterTests {
     }
 
     @Test
+    void guidePreferenceContinuationsDoNotRequireARepeatedSearchKeywordOrBypassSensitiveRoutes() {
+        for(String text:java.util.List.of("预算80到120元，通勤","继续","颜色黑色"))assertThat(router.plansGuide(text,router.route(text,null,false))).isTrue();
+        for(String text:java.util.List.of("保修是什么","如何使用说明书","取消订单","我的订单","现在库存多少"))assertThat(router.plansGuide(text,router.route(text,null,true))).isFalse();
+    }
+
+    @Test
     void routesKnowledgeAndExtractsProductIdWithoutProvider() {
         var result = router.route("商品编号：00042 的保修期和参数是什么？", null, false);
 

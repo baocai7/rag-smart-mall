@@ -1,0 +1,66 @@
+{
+  "counts": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "durationSeconds": "30.149",
+  "testCases": [
+    {
+      "name": "databaseRolesControlNormalAndForbiddenHttpDespiteConflictingTokenClaims(String, String, String)[1]",
+      "timeSeconds": "0.486"
+    },
+    {
+      "name": "databaseRolesControlNormalAndForbiddenHttpDespiteConflictingTokenClaims(String, String, String)[2]",
+      "timeSeconds": "0.04"
+    },
+    {
+      "name": "databaseRolesControlNormalAndForbiddenHttpDespiteConflictingTokenClaims(String, String, String)[3]",
+      "timeSeconds": "0.038"
+    },
+    {
+      "name": "databaseRolesControlNormalAndForbiddenHttpDespiteConflictingTokenClaims(String, String, String)[4]",
+      "timeSeconds": "0.035"
+    },
+    {
+      "name": "databaseRolesControlNormalAndForbiddenHttpDespiteConflictingTokenClaims(String, String, String)[5]",
+      "timeSeconds": "0.051"
+    },
+    {
+      "name": "coldAuthorizationFailsClosedForEachRoleWhenDatabasePoolIsUnavailable(String, String)[1]",
+      "timeSeconds": "3.043"
+    },
+    {
+      "name": "coldAuthorizationFailsClosedForEachRoleWhenDatabasePoolIsUnavailable(String, String)[2]",
+      "timeSeconds": "3.046"
+    },
+    {
+      "name": "coldAuthorizationFailsClosedForEachRoleWhenDatabasePoolIsUnavailable(String, String)[3]",
+      "timeSeconds": "3.068"
+    },
+    {
+      "name": "coldAuthorizationFailsClosedForEachRoleWhenDatabasePoolIsUnavailable(String, String)[4]",
+      "timeSeconds": "3.055"
+    },
+    {
+      "name": "coldAuthorizationFailsClosedForEachRoleWhenDatabasePoolIsUnavailable(String, String)[5]",
+      "timeSeconds": "3.044"
+    },
+    {
+      "name": "guestCanBrowseButCannotEnterCartOrAdmin",
+      "timeSeconds": "0.033"
+    },
+    {
+      "name": "customerCannotReadOrDeleteOtherCustomersAddress",
+      "timeSeconds": "0.073"
+    },
+    {
+      "name": "disabledAccountCannotUseStillValidSignedTokenAfterCacheInvalidation",
+      "timeSeconds": "0.035"
+    }
+  ],
+  "log": "/private/tmp/backend-role-gate-r3-20261023.log",
+  "logSha256": "cdc8e6cfc436cd44fca6a1dee0860ea8923397e43e37c9026ce632494713bc57",
+  "limitations": "Entry permissions and cold RBAC failure, not complete role business journeys; synthetic data only"
+}

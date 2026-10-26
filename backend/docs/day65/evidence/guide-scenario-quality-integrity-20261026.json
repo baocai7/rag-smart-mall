@@ -1,0 +1,16 @@
+{
+  "manifest": "backend/docs/day65/evidence/guide-scenario-quality-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "35947fd5bde83e14dc01168992a55310927efd6304b0045adf3bbb8037a03018",
+  "sourceCount": 1136,
+  "evidenceCount": 5,
+  "sourceOnly": false,
+  "datasetBinding": {
+    "resource": "backend/smart-mall-app/src/test/resources/rag/guide-scenario-quality-v1.json",
+    "archived": "guide-scenario-quality-corpus-20261026.json",
+    "sha256": "9209164293a982ea1e0f70dee9c86c16f355cf89383aac934b6c885782bacf07",
+    "status": "HASHES_MATCH",
+    "beforeAndAfterUseSameInput": true
+  }
+}

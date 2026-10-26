@@ -193,7 +193,7 @@ public class RagTracePersistenceService {
                     && citation.chunkId() == null && citation.productId() == null) {
                 throw invalid("citation must contain a locating field");
             }
-            if (!matchesCandidate(citation, candidates)) {
+            if (!matchesCandidate(trace, citation, candidates)) {
                 throw invalid("citation is not present in the current retrieval candidates");
             }
         }
@@ -204,17 +204,22 @@ public class RagTracePersistenceService {
         }
     }
 
-    private boolean matchesCandidate(CitationSnapshot citation, List<RagRetrievalCandidate> candidates) {
-        return candidates.stream().anyMatch(candidate -> candidate.hit().selectedForPrompt()
+    private boolean matchesCandidate(TraceSnapshot trace, CitationSnapshot citation, List<RagRetrievalCandidate> candidates) {
+        return candidates.stream().anyMatch(candidate -> selectedForAnswer(trace,candidate.hit())
                 && candidate.content().contains(citation.quoteSnapshot().strip())
                 && java.util.Objects.equals(citation.sourceTitleSnapshot(), candidate.sourceTitle())
                 && java.util.Objects.equals(citation.sourceVersionSnapshot(), candidate.sourceVersion())
                 && candidateMatches(citation, candidate.hit()));
     }
 
+    private boolean selectedForAnswer(TraceSnapshot trace,RetrievalHitSnapshot hit) {
+        // Extractive guide answers never inject a model prompt. Keep that fact separate from citation eligibility.
+        return hit.selectedForPrompt() || ("SEARCH".equals(trace.route()) && hit.productId()!=null && hit.sourceId()!=null
+                && hit.knowledgeVersionId()!=null && hit.chunkId()!=null && "{\"usage\":\"EXTRACTIVE_GUIDE\"}".equals(hit.metadataJson()));
+    }
+
     private boolean candidateMatches(CitationSnapshot citation, RetrievalHitSnapshot hit) {
-        return hit.selectedForPrompt()
-                && (citation.chunkId() == null || citation.chunkId().equals(hit.chunkId()))
+        return (citation.chunkId() == null || citation.chunkId().equals(hit.chunkId()))
                 && (citation.sourceId() == null || citation.sourceId().equals(hit.sourceId()))
                 && (citation.knowledgeVersionId() == null
                         || citation.knowledgeVersionId().equals(hit.knowledgeVersionId()))

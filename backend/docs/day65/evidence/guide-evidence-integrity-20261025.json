@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-10-25T14:24:46.951791+00:00",
+  "gate": "NOT_EVALUATED",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/guide-evidence-manifest-20261025.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "5973eff648f3670a1d09f8b2493b8f13a1691ed1eff6ff68d066c3e82ca1db49",
+    "sourceCount": 1121,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  }
+}

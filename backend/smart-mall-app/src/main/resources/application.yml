@@ -48,6 +48,10 @@ springdoc:
 server:
   port: ${SMART_MALL_APP_PORT:8080}
   shutdown: graceful
+  tomcat:
+    # Drain near-limit rejected multipart bodies so clients receive the error envelope.
+    # Keep this bounded; accepted file/request limits remain 10/11 MiB above.
+    max-swallow-size: 12MB
 
 management:
   endpoints:
@@ -185,6 +189,9 @@ smart-mall:
       access-key: ${MINIO_ACCESS_KEY:}
       secret-key: ${MINIO_SECRET_KEY:}
       bucket: ${MINIO_BUCKET:smart-mall-dev}
+      connect-timeout: ${MINIO_CONNECT_TIMEOUT:2s}
+      write-timeout: ${MINIO_WRITE_TIMEOUT:5s}
+      read-timeout: ${MINIO_READ_TIMEOUT:5s}
 
 mybatis-plus:
   configuration:

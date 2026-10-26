@@ -58,4 +58,12 @@ public class FileObjectLifecycleService {
     public void fail(long id) {
         repository.markFailed(id);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void delete(long id) {
+        if (!repository.markDeleted(id)) {
+            throw new ApiException(ErrorCode.STATE_CONFLICT,
+                    "File object state changed before deletion.");
+        }
+    }
 }

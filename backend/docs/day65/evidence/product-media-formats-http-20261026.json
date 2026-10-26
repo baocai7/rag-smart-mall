@@ -1,0 +1,168 @@
+{
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "jpeg-jpg-accepted",
+      "errorCode": "0",
+      "sizeBytes": 632,
+      "status": 201
+    },
+    {
+      "sizeBytes": 632,
+      "sha256": "18f0a9f4669fd20bb1a27e92afdd0bf522121c84a46c94b1e6d1379d482b5236",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "jpeg-jpg-storage-get",
+      "contentType": "image/jpeg"
+    },
+    {
+      "case": "jpeg-normalized-accepted",
+      "errorCode": "0",
+      "sizeBytes": 632,
+      "status": 201
+    },
+    {
+      "sizeBytes": 632,
+      "sha256": "18f0a9f4669fd20bb1a27e92afdd0bf522121c84a46c94b1e6d1379d482b5236",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "jpeg-normalized-storage-get",
+      "contentType": "image/jpeg"
+    },
+    {
+      "case": "webp-accepted",
+      "errorCode": "0",
+      "sizeBytes": 36,
+      "status": 201
+    },
+    {
+      "sizeBytes": 36,
+      "sha256": "97af2d80d44efc42dd053f7ea4984a746094c082c8d18619138022724e2250af",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "webp-storage-get",
+      "contentType": "image/webp"
+    },
+    {
+      "case": "pdf-accepted",
+      "errorCode": "0",
+      "sizeBytes": 586,
+      "status": 201
+    },
+    {
+      "sizeBytes": 586,
+      "sha256": "79cf14943939ddf8652dafcc183d82d8adbcc0ef1141de33bb2ba09b64a06378",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "pdf-storage-get",
+      "contentType": "application/pdf"
+    },
+    {
+      "case": "mp4-accepted",
+      "errorCode": "0",
+      "sizeBytes": 1687,
+      "status": 201
+    },
+    {
+      "sizeBytes": 1687,
+      "sha256": "9783e79c64cd8c932634bc364457471a0aac728d78559c914a3a30bca14c2f41",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "mp4-storage-get",
+      "contentType": "video/mp4"
+    },
+    {
+      "case": "jpeg-jpg-unrecognized-header",
+      "errorCode": "ERR-007",
+      "sizeBytes": 632,
+      "status": 422
+    },
+    {
+      "case": "jpeg-jpg-declared-mime-mismatch",
+      "errorCode": "ERR-007",
+      "sizeBytes": 632,
+      "status": 422
+    },
+    {
+      "case": "jpeg-jpg-other-recognized-format",
+      "errorCode": "ERR-007",
+      "sizeBytes": 36,
+      "status": 422
+    },
+    {
+      "case": "webp-unrecognized-header",
+      "errorCode": "ERR-007",
+      "sizeBytes": 36,
+      "status": 422
+    },
+    {
+      "case": "webp-declared-mime-mismatch",
+      "errorCode": "ERR-007",
+      "sizeBytes": 36,
+      "status": 422
+    },
+    {
+      "case": "webp-other-recognized-format",
+      "errorCode": "ERR-007",
+      "sizeBytes": 586,
+      "status": 422
+    },
+    {
+      "case": "pdf-unrecognized-header",
+      "errorCode": "ERR-007",
+      "sizeBytes": 586,
+      "status": 422
+    },
+    {
+      "case": "pdf-declared-mime-mismatch",
+      "errorCode": "ERR-007",
+      "sizeBytes": 586,
+      "status": 422
+    },
+    {
+      "case": "pdf-other-recognized-format",
+      "errorCode": "ERR-007",
+      "sizeBytes": 1687,
+      "status": 422
+    },
+    {
+      "case": "mp4-unrecognized-header",
+      "errorCode": "ERR-007",
+      "sizeBytes": 1687,
+      "status": 422
+    },
+    {
+      "case": "mp4-declared-mime-mismatch",
+      "errorCode": "ERR-007",
+      "sizeBytes": 1687,
+      "status": 422
+    },
+    {
+      "case": "mp4-other-recognized-format",
+      "errorCode": "ERR-007",
+      "sizeBytes": 632,
+      "status": 422
+    },
+    {
+      "storedObjects": 5,
+      "activeFiles": 5,
+      "case": "final-persistence",
+      "messages": 0,
+      "indexJobs": 0,
+      "products": 0,
+      "nonActiveFiles": 0,
+      "scope": "internal SQL/list, not application HTTP"
+    }
+  ],
+  "scope": "Actual login/servlet/multipart/MySQL/Redis/MinIO; owned JPEG/PDF generated+decoded in Java, WebP/MP4 generated+decoded offline and embedded in Java",
+  "gate": "NOT_EVALUATED",
+  "generatedAt": "2026-10-26T03:44:31.921613Z",
+  "limitations": "Signature contract and exact storage only, not full content validation, malware scanning, type exhaustiveness, format attachment/publication, provider, UI or system acceptance",
+  "applicationHttpRequests": 18,
+  "directStorageGetRequests": 5,
+  "storageStatOperations": 5,
+  "recursiveListOperations": 14
+}

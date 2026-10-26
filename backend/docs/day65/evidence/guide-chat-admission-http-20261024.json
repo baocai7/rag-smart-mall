@@ -1,0 +1,477 @@
+{
+  "scope": "Real HTTP/JWT/MySQL ownership and durable generation claim, Redis state/replay and local synthetic Chat; registered synthetic retrieval fixture",
+  "requests": [
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-inflight-replay",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-inflight-original",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-race-one",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-race-two",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-reset",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-reset-during-provider",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-reset-cancelled-replay",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-claim-while-generating",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-claimed-during-provider",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token"
+      ]
+    },
+    {
+      "status": 404,
+      "case": "guide-old-owner-after-claim",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-new-owner-cannot-import-guest-turn",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 503,
+      "case": "guide-redis-outage-after-sql-admission",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-exact-retry-after-redis-recovery",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-claimed-before-stream-no-automatic-regeneration",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-failed-claim-with-no-replay-stays-conflict",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-reset",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-pending-generation-fenced-by-reset",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "guide-create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 401,
+      "case": "guide-missing-owner",
+      "events": []
+    },
+    {
+      "status": 403,
+      "case": "guide-guest-origin-required",
+      "events": []
+    },
+    {
+      "status": 404,
+      "case": "guide-foreign-owner",
+      "events": []
+    },
+    {
+      "status": 400,
+      "case": "guide-client-round-rejected",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-first-completion",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-idempotent-replay",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 409,
+      "case": "guide-same-id-different-message",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-same-id-different-constraints",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-same-id-different-productId",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-reset",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-historical-replay-after-reset",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-initialize-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-round-1",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-round-2",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-round-3",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-round-4",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "guide-round-5",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "guide-current-state",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "guide-sixth-turn-conflict",
+      "events": []
+    }
+  ],
+  "limitations": "No actual ES candidate retrieval, guide prompt slots, questions/Top-3/reasons, browser, live provider, real process crash, multi-instance or exactly-once provider request guarantee"
+}

@@ -24,7 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -140,10 +139,20 @@ public class OrderCreateService {
             throw conflict("Shipping address changed after checkout preview.");
         }
 
-        List<SkuSellableFacts> skuFacts = new ArrayList<>();
+        List<Long> skuIds = snapshot.items().stream()
+                .map(CheckoutPreviewSnapshot.Item::skuId)
+                .sorted()
+                .distinct()
+                .toList();
+        Map<Long, SkuSellableFacts> factsBySku = new LinkedHashMap<>();
+        for (SkuSellableFacts facts : orderRepository.findSkuSellableFacts(skuIds)) {
+            factsBySku.put(facts.skuId(), facts);
+        }
         for (CheckoutPreviewSnapshot.Item item : snapshot.items()) {
-            SkuSellableFacts facts = orderRepository.findSkuSellableFacts(item.skuId())
-                    .orElseThrow(() -> conflict("SKU is no longer available for order creation."));
+            SkuSellableFacts facts = factsBySku.get(item.skuId());
+            if (facts == null) {
+                throw conflict("SKU is no longer available for order creation.");
+            }
             if (facts.productId() != item.productId()) {
                 throw conflict("SKU product binding changed after checkout preview.");
             }
@@ -156,7 +165,6 @@ public class OrderCreateService {
             if (facts.availableQuantity() < item.quantity()) {
                 throw conflict("Requested quantity exceeds currently available stock.");
             }
-            skuFacts.add(facts);
         }
 
         long orderId = idGenerator.nextId();
@@ -174,11 +182,6 @@ public class OrderCreateService {
                 sha256(previewToken.getBytes(StandardCharsets.US_ASCII)),
                 remark));
 
-        List<Long> skuIds = snapshot.items().stream()
-                .map(CheckoutPreviewSnapshot.Item::skuId)
-                .sorted()
-                .distinct()
-                .toList();
         List<InventoryRow> lockedRows = orderRepository.lockInventoryRows(skuIds);
 
         Map<Long, Integer> remainingBySku = new LinkedHashMap<>();
@@ -218,10 +221,6 @@ public class OrderCreateService {
             }
         }
 
-        Map<Long, SkuSellableFacts> factsBySku = new LinkedHashMap<>();
-        for (SkuSellableFacts facts : skuFacts) {
-            factsBySku.put(facts.skuId(), facts);
-        }
         for (CheckoutPreviewSnapshot.Item item : snapshot.items()) {
             SkuSellableFacts facts = factsBySku.get(item.skuId());
             BigDecimal lineAmount = item.unitPrice().multiply(BigDecimal.valueOf(item.quantity()));
@@ -285,7 +284,8 @@ public class OrderCreateService {
                 try {
                     previewStore.delete(previewToken);
                 } catch (RuntimeException exception) {
-                    LOG.warn("checkout_preview_post_commit_delete_failed", exception);
+                    LOG.warn("checkout_preview_post_commit_delete_failed exceptionType={}",
+                            exception.getClass().getSimpleName());
                 }
             }
         });
@@ -304,7 +304,7 @@ public class OrderCreateService {
                     .setIfAbsent(lockKey, "1", LOCK_TTL);
             return Boolean.TRUE.equals(acquired);
         } catch (RuntimeException exception) {
-            LOG.warn("order_create_lock_failed", exception);
+            LOG.warn("order_create_lock_failed exceptionType={}", exception.getClass().getSimpleName());
             return false;
         }
     }
@@ -313,7 +313,7 @@ public class OrderCreateService {
         try {
             redisTemplate.delete(lockKey);
         } catch (RuntimeException exception) {
-            LOG.warn("order_create_lock_release_failed", exception);
+            LOG.warn("order_create_lock_release_failed exceptionType={}", exception.getClass().getSimpleName());
         }
     }
 

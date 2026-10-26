@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-10-26T07:56:47.607999+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Post-archive concurrent-source revalidation; preserve original passing-time snapshot, do not overwrite historical manifests/evidence or attribute parallel media recovery work",
+  "manifestVerification": {
+    "manifest": "backend/docs/day65/evidence/scheduled-product-guide-manifest-20261026.json",
+    "status": "SOURCE_CHANGED",
+    "issues": [
+      {
+        "kind": "source",
+        "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/domain/FailedProductMediaRepository.java",
+        "reason": "hash_mismatch",
+        "expected": "db3cb48f2ae43ea108608d04843e108af6dae5bacf992be758185da1c9dd7a3b",
+        "actual": "c32ce9528868ba472537bfe806983db58fdaf5e5b6e55852d968bb55188e38d5"
+      },
+      {
+        "kind": "source",
+        "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/file/infrastructure/JdbcFailedProductMediaRepository.java",
+        "reason": "hash_mismatch",
+        "expected": "9cc518c46432255e80df9729b533a921ad5f071b5db27c5712bc118ff989ab03",
+        "actual": "1aa212c8adcd1d77bbbd9aba68a72224f7b3ab64dfc4c8d42391d2da1075192f"
+      }
+    ],
+    "manifestSha256": "49736822842ded50b8b0170b1dd20ddff20b4787e0625a573f1f736243afe94d",
+    "sourceCount": 1147,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  },
+  "ownTest": {
+    "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ScheduledProductGuideHttpIT.java",
+    "sha256": "8b801024334489b3f44b1d307c54422567c863a459b3bf69f4c01f1eb91465c9",
+    "status": "HASHES_MATCH"
+  },
+  "evidenceUnchanged": {
+    "scheduled-product-guide-http-20261026.json": true,
+    "scheduled-product-guide-summary-20261026.json": true
+  },
+  "interpretation": "Initial integrity result was HASHES_MATCH when archived; later only two unrelated parallel recovery repository files changed. Current global snapshot is SOURCE_CHANGED; own scheduler test and declared evidence remain unchanged. No whole-workspace current build or recovery acceptance claim."
+}

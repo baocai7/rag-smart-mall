@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-10-26T09:00:02.142045+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual owned FAILED discovery HTTP -> existing confirmed recovery HTTP, smallest user-delegated exact GET rule, metadata-only read during MinIO outage",
+  "priorUnit": {
+    "file": "owned-media-discovery-unit-summary-20261026.json",
+    "sha256": "eda51278c19ec719acc76ecf555bebbe448a5fe48c4f55ea9e6abce108d96266",
+    "tests": 32,
+    "newTests": 12,
+    "notRerun": true,
+    "note": "Unit stage route was still pending at its archive time; immutable phase retained"
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.OwnedFailedMediaDiscoveryHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 24.29,
+        "cases": [
+          "discoverActualFailedUploadByHttpThenExplicitlyRecoverWithoutDatabaseIdLookup"
+        ],
+        "sha256": "5012d766fcfdbc60e0df4497ec94fa56ccd0b707fb2758f42ca40640ea871f90"
+      }
+    ],
+    "firstAttemptPassed": true,
+    "mavenSeconds": 28.859,
+    "finishedAt": "2026-10-26T16:56:30+08:00"
+  },
+  "applicationHttpRequests": 27,
+  "successfulStorageGets": 2,
+  "explicitMissingObjectHeadChecks": 1,
+  "routeDecision": {
+    "humanReply": "帮我决定，要安全，不改动整体的核心逻辑就行",
+    "context": "Specific reviewable GET two-line route proposal; delegate narrow safe decision, not blanket shared security permission",
+    "decision": "Apply only exact GET failed-list authenticated matcher; retain method permission/current DB/creator gates and existing core",
+    "addedLines": 2,
+    "beforeSha256": "f0498ba80b98d2cff8dce62b67768bf1bc830769a45f120298c57522b5bb7f06",
+    "afterSha256": "68646a444197aa263b21c4aff11b006d20fc6d790c38bf625ded848531727a8e"
+  },
+  "routePatch": {
+    "path": "backend/docs/day65/failed-media-discovery-route-proposal.patch",
+    "sha256": "8cfad0302d9e978b88f542b7aa4bd9ae91b451b006fb71faa75f45b1a961b339",
+    "status": "Applied exactly two GET matcher lines after user delegated narrow safe decision; no recovery/upload/core change"
+  },
+  "facts": {
+    "orphanCreatedThroughActualUpload": true,
+    "operationFileIdSource": "New GET first item, not SQL lookup; storage count only coordinates fault",
+    "ownerFailedTotalBeforeRecovery": 3,
+    "ownerFailedTotalAfterRecovery": 2,
+    "foreignOwnerFixtureRemainsFailed": true,
+    "scopeExcludesOtherBucketKnowledgeActiveUploadingDeletedAndSoftDeleted": true,
+    "equalCreatedAtSortedByIdDescending": true,
+    "unknownMimeNormalized": true,
+    "minioPausedListStill200": true,
+    "freshDatabasePermissionDeniesSameWarmCachedJwt": true,
+    "databasePoolFailure503NotEmpty": true,
+    "recoveryRecent409Storage503ThenDeleted": true,
+    "finalStoredObjects": 1,
+    "activeBaselineBytesPreserved": true
+  },
+  "fixtures": {
+    "identityRows": 3,
+    "metadataOnlyRows": 8,
+    "metadataOnlyPurpose": "Foreign/status/bucket/business/deleted/tied pagination/MIME, no storage objects and not represented as API-generated uploads",
+    "actualUploads": 2,
+    "ageQualification": "Actual discovered id then synthetic created_at moved six minutes old, not elapsed wait or FAILED quiet time",
+    "permissionRevocation": "Isolated code rename/restore with cached grant asserted, not production role API or global immediate revocation"
+  },
+  "temporaryLog": {
+    "path": "/private/tmp/backend-owned-media-discovery-20261026/http-verification.log",
+    "sha256": "4b66fc9dc6a6461f0d81c3918646b388d814705cd26f5984a3c662bd8913d431",
+    "meaning": "Present at archive time only"
+  },
+  "limitations": [
+    "No frontend, batch, auto cleanup/scanner or storage existence/eligibility statement in listing",
+    "Read snapshot consistency by real RR service, no concurrent mutation timing experiment this slice",
+    "No capacity, pagination over page200, arbitrary late PUT/multiprocess/unknown commit, content-safety or formal provider/data/system Gate acceptance"
+  ]
+}

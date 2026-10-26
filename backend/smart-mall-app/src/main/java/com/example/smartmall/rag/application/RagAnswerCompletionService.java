@@ -29,6 +29,29 @@ public class RagAnswerCompletionService {
     @Transactional
     public void complete(ChatMessage assistant, ConversationOwner owner, String answer, TraceSnapshot trace,
             List<RagRetrievalCandidate> candidates, List<CitationSnapshot> citations, Runnable checkCancelled) {
+        completeLocked(assistant,owner,answer,trace,candidates,citations,checkCancelled,()->{},null);
+    }
+
+    @Transactional
+    public void completeFenced(ChatMessage assistant, ConversationOwner owner, String answer, TraceSnapshot trace,
+            List<RagRetrievalCandidate> candidates, List<CitationSnapshot> citations, Runnable checkCancelled,Runnable checkGuide) {
+        completeLocked(assistant,owner,answer,trace,candidates,citations,checkCancelled,Objects.requireNonNull(checkGuide),null);
+    }
+
+    @Transactional
+    public void completeGuidePlan(ChatMessage assistant,ConversationOwner owner,String answer,TraceSnapshot trace,
+            String metadata,Runnable checkCancelled,Runnable checkGuide) {
+        completeLocked(assistant,owner,answer,trace,List.of(),List.of(),checkCancelled,Objects.requireNonNull(checkGuide),metadata);
+    }
+
+    @Transactional
+    public void completeGuidePlanWithEvidence(ChatMessage assistant,ConversationOwner owner,String answer,TraceSnapshot trace,
+            List<RagRetrievalCandidate> candidates,List<CitationSnapshot> citations,String metadata,Runnable checkCancelled,Runnable checkGuide) {
+        completeLocked(assistant,owner,answer,trace,candidates,citations,checkCancelled,Objects.requireNonNull(checkGuide),metadata);
+    }
+
+    private void completeLocked(ChatMessage assistant, ConversationOwner owner, String answer, TraceSnapshot trace,
+            List<RagRetrievalCandidate> candidates, List<CitationSnapshot> citations, Runnable checkCancelled,Runnable checkGuide,String metadata) {
         if (assistant == null || owner == null || trace == null || checkCancelled == null
                 || assistant.senderType() != ChatSenderType.ASSISTANT
                 || !Objects.equals(trace.assistantMessageId(), assistant.id())
@@ -43,8 +66,10 @@ public class RagAnswerCompletionService {
                 LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC));
         if (session.isEmpty()) throw new CancellationException("Conversation is no longer active for this owner.");
         checkCancelled.run();
+        // Current ownership/state is fenced before the status changes, while reset/claim writers are excluded.
+        checkGuide.run();
         conversations.transitionAssistantMessage(assistant.messageNo(), ChatMessageStatus.STREAMING,
-                ChatMessageStatus.COMPLETED, answer, trace.outputTokens(), null);
+                ChatMessageStatus.COMPLETED, answer, trace.outputTokens(), metadata);
         traces.persist(trace, candidates, citations);
         checkCancelled.run();
     }

@@ -16,7 +16,7 @@ public interface OrderRepository {
 
     Optional<CheckoutAddressRevision> lockOwnedAddress(long userId, long addressId);
 
-    Optional<SkuSellableFacts> findSkuSellableFacts(long skuId);
+    List<SkuSellableFacts> findSkuSellableFacts(List<Long> skuIds);
 
     List<InventoryRow> lockInventoryRows(List<Long> skuIds);
 

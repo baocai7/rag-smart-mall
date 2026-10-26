@@ -1,0 +1,12 @@
+{
+  "gate": "NOT_EVALUATED",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/guide-turn-commit-manifest-20261024.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "4810008fdd25f4876c9cc762e767e0f4fbfc530d4ce878fc3be07b8d2bdb7561",
+    "sourceCount": 1073,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  }
+}

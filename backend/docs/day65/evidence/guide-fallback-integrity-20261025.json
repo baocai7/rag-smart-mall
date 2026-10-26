@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-10-25T14:38:59.795544+00:00",
+  "gate": "NOT_EVALUATED",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/guide-fallback-manifest-20261025.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "c90c8247151fb8e527d06afc632f97b8bf9601053e83245b2a6ad0edbe0fa662",
+    "sourceCount": 1125,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

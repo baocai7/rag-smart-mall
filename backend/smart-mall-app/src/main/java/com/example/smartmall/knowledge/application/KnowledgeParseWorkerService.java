@@ -49,8 +49,14 @@ public class KnowledgeParseWorkerService {
             recordFailure(claim, normalizedWorkerId, exception.code(), safeMessage(exception));
             return new ParseWorkerResult("FAILED", 0, 0);
         } catch (RuntimeException exception) {
-            LOG.warn("knowledge_parse_worker_failed jobId={} versionId={}",
-                    Long.toUnsignedString(claim.id()), Long.toUnsignedString(claim.versionId()), exception);
+            if (exception instanceof ApiException apiException
+                    && apiException.errorCode() == ErrorCode.DEPENDENCY_UNAVAILABLE) {
+                // The executor owns bounded dependency retries; corrupt documents still fail below.
+                throw apiException;
+            }
+            LOG.warn("knowledge_parse_worker_failed jobId={} versionId={} exceptionType={}",
+                    Long.toUnsignedString(claim.id()), Long.toUnsignedString(claim.versionId()),
+                    exception.getClass().getSimpleName());
             recordFailure(claim, normalizedWorkerId, "DOCUMENT_PARSE_FAILED", "Knowledge document could not be parsed.");
             return new ParseWorkerResult("FAILED", 0, 0);
         }

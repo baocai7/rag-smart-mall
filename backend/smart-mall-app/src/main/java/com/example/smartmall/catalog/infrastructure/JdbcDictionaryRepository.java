@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class JdbcDictionaryRepository implements DictionaryRepository {
@@ -18,6 +19,7 @@ public class JdbcDictionaryRepository implements DictionaryRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<DictionaryDefinition> findEnabledByTypeCode(String typeCode) {
         List<DictionaryTypeRow> types = jdbcTemplate.query("""
                 SELECT id, type_code, type_name, description

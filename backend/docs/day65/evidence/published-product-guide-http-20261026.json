@@ -1,0 +1,206 @@
+{
+  "scope": "Actual login/product/media/SKU/status/knowledge TXT upload/publication/proposal/confirmation/guide SSE/replay/history APIs; production product and parse/embedding index workers, real MySQL/Redis/MinIO/ES-IK",
+  "generatedAt": "2026-10-26T05:26:20.748723Z",
+  "facts": {
+    "chatHttpCalls": 3,
+    "newOffSaleGuideCandidates": 0,
+    "registeredChunks": 1,
+    "persistedCitations": 2,
+    "knowledgeSources": 1,
+    "embeddingHttpCalls": 10,
+    "products": 1,
+    "skus": 1,
+    "historyPreserved": true,
+    "rounds": 5
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 200,
+      "case": "login-1"
+    },
+    {
+      "status": 201,
+      "case": "create-product"
+    },
+    {
+      "status": 201,
+      "case": "upload-main-image"
+    },
+    {
+      "status": 201,
+      "case": "bind-main-image"
+    },
+    {
+      "status": 201,
+      "case": "create-sku"
+    },
+    {
+      "status": 200,
+      "case": "submit-review"
+    },
+    {
+      "status": 200,
+      "case": "publish-product"
+    },
+    {
+      "status": 200,
+      "case": "created-product-search"
+    },
+    {
+      "status": 307,
+      "case": "public-created-cover"
+    },
+    {
+      "case": "signed-created-cover-bytes",
+      "scope": "local synthetic storage GET; URL omitted",
+      "status": 200
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 201,
+      "case": "create-product-knowledge"
+    },
+    {
+      "status": 202,
+      "case": "upload-real-txt"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 403,
+      "case": "customer-cannot-publish"
+    },
+    {
+      "status": 200,
+      "case": "publish-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "disable-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "rollback-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 409,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "off-sale-product"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "published-guide-history"
+    },
+    {
+      "status": 404,
+      "case": "off-sale-image-denied"
+    }
+  ],
+  "work": [
+    {
+      "version": 3,
+      "stage": "product-review",
+      "claims": 1
+    },
+    {
+      "version": 4,
+      "stage": "product-on-sale",
+      "claims": 1
+    },
+    {
+      "stage": "knowledge-executor",
+      "claims": 1,
+      "status": "SUCCEEDED"
+    },
+    {
+      "version": 5,
+      "stage": "product-off-sale",
+      "claims": 1
+    }
+  ],
+  "limitations": "SQL only seeds identities/category/prompts; workers and product alias explicitly invoked, no scheduler/multi-instance proof; zero stock intentionally allowed, synthetic 2D local models/data, no formal provider/UI/semantic quality/capacity acceptance"
+}

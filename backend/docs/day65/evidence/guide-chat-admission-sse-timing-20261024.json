@@ -1,0 +1,300 @@
+{
+  "generatedAt": "2026-10-24T14:16:41.394398Z",
+  "scope": "Real loopback application SSE, MySQL, Redis and local synthetic provider HTTP. Retrieval is a verified synthetic fixture, not a real ES/embedding measurement.",
+  "limitations": "Warm-cache sequential local observation; provider delays 80ms before first content token and 80ms before DONE. Client receive gaps can coalesce due to buffering/scheduling; server timing verifies the injected delays. No real provider latency, cost, throughput or production SLA claim.",
+  "warmup": 5,
+  "measured": 30,
+  "errors": 0,
+  "samples": [
+    {
+      "clientFirstTokenMs": 100.40825,
+      "clientDoneMs": 188.2475,
+      "clientEofMs": 189.449375,
+      "serverFirstTokenMs": 84,
+      "serverGenerationMs": 162,
+      "serverTotalMs": 164,
+      "doneDurationMs": 172
+    },
+    {
+      "clientFirstTokenMs": 106.701625,
+      "clientDoneMs": 199.674167,
+      "clientEofMs": 201.057208,
+      "serverFirstTokenMs": 85,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 168,
+      "doneDurationMs": 178
+    },
+    {
+      "clientFirstTokenMs": 100.460834,
+      "clientDoneMs": 192.456042,
+      "clientEofMs": 193.422084,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 168,
+      "serverTotalMs": 171,
+      "doneDurationMs": 178
+    },
+    {
+      "clientFirstTokenMs": 101.401333,
+      "clientDoneMs": 191.960583,
+      "clientEofMs": 193.556416,
+      "serverFirstTokenMs": 87,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 167,
+      "doneDurationMs": 178
+    },
+    {
+      "clientFirstTokenMs": 109.952417,
+      "clientDoneMs": 205.817625,
+      "clientEofMs": 208.720542,
+      "serverFirstTokenMs": 89,
+      "serverGenerationMs": 168,
+      "serverTotalMs": 171,
+      "doneDurationMs": 186
+    },
+    {
+      "clientFirstTokenMs": 122.630375,
+      "clientDoneMs": 216.927125,
+      "clientEofMs": 218.155125,
+      "serverFirstTokenMs": 95,
+      "serverGenerationMs": 171,
+      "serverTotalMs": 179,
+      "doneDurationMs": 190
+    },
+    {
+      "clientFirstTokenMs": 106.367125,
+      "clientDoneMs": 197.554416,
+      "clientEofMs": 198.5325,
+      "serverFirstTokenMs": 88,
+      "serverGenerationMs": 167,
+      "serverTotalMs": 170,
+      "doneDurationMs": 180
+    },
+    {
+      "clientFirstTokenMs": 113.204375,
+      "clientDoneMs": 211.102708,
+      "clientEofMs": 212.753417,
+      "serverFirstTokenMs": 85,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 168,
+      "doneDurationMs": 183
+    },
+    {
+      "clientFirstTokenMs": 103.917209,
+      "clientDoneMs": 192.426417,
+      "clientEofMs": 193.637875,
+      "serverFirstTokenMs": 85,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 168,
+      "doneDurationMs": 174
+    },
+    {
+      "clientFirstTokenMs": 102.869833,
+      "clientDoneMs": 189.302,
+      "clientEofMs": 190.250958,
+      "serverFirstTokenMs": 85,
+      "serverGenerationMs": 163,
+      "serverTotalMs": 166,
+      "doneDurationMs": 172
+    },
+    {
+      "clientFirstTokenMs": 100.420916,
+      "clientDoneMs": 201.222666,
+      "clientEofMs": 203.539375,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 169,
+      "serverTotalMs": 171,
+      "doneDurationMs": 187
+    },
+    {
+      "clientFirstTokenMs": 112.745292,
+      "clientDoneMs": 201.443584,
+      "clientEofMs": 202.721459,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 164,
+      "serverTotalMs": 168,
+      "doneDurationMs": 176
+    },
+    {
+      "clientFirstTokenMs": 100.226292,
+      "clientDoneMs": 193.560167,
+      "clientEofMs": 195.578333,
+      "serverFirstTokenMs": 88,
+      "serverGenerationMs": 166,
+      "serverTotalMs": 168,
+      "doneDurationMs": 182
+    },
+    {
+      "clientFirstTokenMs": 128.2955,
+      "clientDoneMs": 221.98275,
+      "clientEofMs": 223.310542,
+      "serverFirstTokenMs": 95,
+      "serverGenerationMs": 168,
+      "serverTotalMs": 176,
+      "doneDurationMs": 189
+    },
+    {
+      "clientFirstTokenMs": 104.444959,
+      "clientDoneMs": 201.244209,
+      "clientEofMs": 204.091959,
+      "serverFirstTokenMs": 88,
+      "serverGenerationMs": 171,
+      "serverTotalMs": 174,
+      "doneDurationMs": 185
+    },
+    {
+      "clientFirstTokenMs": 116.156875,
+      "clientDoneMs": 209.071042,
+      "clientEofMs": 211.096709,
+      "serverFirstTokenMs": 90,
+      "serverGenerationMs": 169,
+      "serverTotalMs": 172,
+      "doneDurationMs": 184
+    },
+    {
+      "clientFirstTokenMs": 119.3575,
+      "clientDoneMs": 217.03075,
+      "clientEofMs": 218.986042,
+      "serverFirstTokenMs": 93,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 174,
+      "doneDurationMs": 190
+    },
+    {
+      "clientFirstTokenMs": 105.638833,
+      "clientDoneMs": 195.765125,
+      "clientEofMs": 196.551417,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 164,
+      "serverTotalMs": 167,
+      "doneDurationMs": 177
+    },
+    {
+      "clientFirstTokenMs": 101.256,
+      "clientDoneMs": 191.669875,
+      "clientEofMs": 192.5035,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 166,
+      "serverTotalMs": 167,
+      "doneDurationMs": 177
+    },
+    {
+      "clientFirstTokenMs": 104.516166,
+      "clientDoneMs": 211.858416,
+      "clientEofMs": 213.859291,
+      "serverFirstTokenMs": 84,
+      "serverGenerationMs": 166,
+      "serverTotalMs": 169,
+      "doneDurationMs": 191
+    },
+    {
+      "clientFirstTokenMs": 116.762875,
+      "clientDoneMs": 213.339,
+      "clientEofMs": 214.41925,
+      "serverFirstTokenMs": 91,
+      "serverGenerationMs": 172,
+      "serverTotalMs": 176,
+      "doneDurationMs": 188
+    },
+    {
+      "clientFirstTokenMs": 102.248958,
+      "clientDoneMs": 195.916375,
+      "clientEofMs": 198.348583,
+      "serverFirstTokenMs": 85,
+      "serverGenerationMs": 164,
+      "serverTotalMs": 167,
+      "doneDurationMs": 179
+    },
+    {
+      "clientFirstTokenMs": 116.851333,
+      "clientDoneMs": 213.776583,
+      "clientEofMs": 215.708292,
+      "serverFirstTokenMs": 90,
+      "serverGenerationMs": 172,
+      "serverTotalMs": 175,
+      "doneDurationMs": 188
+    },
+    {
+      "clientFirstTokenMs": 123.071458,
+      "clientDoneMs": 213.260125,
+      "clientEofMs": 214.020292,
+      "serverFirstTokenMs": 90,
+      "serverGenerationMs": 166,
+      "serverTotalMs": 171,
+      "doneDurationMs": 182
+    },
+    {
+      "clientFirstTokenMs": 101.521541,
+      "clientDoneMs": 195.095916,
+      "clientEofMs": 195.822541,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 170,
+      "serverTotalMs": 172,
+      "doneDurationMs": 181
+    },
+    {
+      "clientFirstTokenMs": 99.160417,
+      "clientDoneMs": 196.797958,
+      "clientEofMs": 198.87025,
+      "serverFirstTokenMs": 84,
+      "serverGenerationMs": 166,
+      "serverTotalMs": 168,
+      "doneDurationMs": 181
+    },
+    {
+      "clientFirstTokenMs": 103.361458,
+      "clientDoneMs": 198.295875,
+      "clientEofMs": 200.036833,
+      "serverFirstTokenMs": 88,
+      "serverGenerationMs": 170,
+      "serverTotalMs": 172,
+      "doneDurationMs": 183
+    },
+    {
+      "clientFirstTokenMs": 120.506083,
+      "clientDoneMs": 210.41775,
+      "clientEofMs": 211.3445,
+      "serverFirstTokenMs": 88,
+      "serverGenerationMs": 165,
+      "serverTotalMs": 169,
+      "doneDurationMs": 179
+    },
+    {
+      "clientFirstTokenMs": 100.847541,
+      "clientDoneMs": 196.272708,
+      "clientEofMs": 197.110833,
+      "serverFirstTokenMs": 86,
+      "serverGenerationMs": 169,
+      "serverTotalMs": 171,
+      "doneDurationMs": 182
+    },
+    {
+      "clientFirstTokenMs": 101.353667,
+      "clientDoneMs": 195.219583,
+      "clientEofMs": 195.960375,
+      "serverFirstTokenMs": 84,
+      "serverGenerationMs": 167,
+      "serverTotalMs": 169,
+      "doneDurationMs": 179
+    }
+  ],
+  "clientFirstToken": {
+    "p95Ms": 123.071458,
+    "p50Ms": 104.444959
+  },
+  "clientDone": {
+    "p95Ms": 217.03075,
+    "p50Ms": 198.295875
+  },
+  "clientEof": {
+    "p95Ms": 218.986042,
+    "p50Ms": 200.036833
+  },
+  "serverFirstToken": {
+    "p95Ms": 95.0,
+    "p50Ms": 86.0
+  },
+  "serverGeneration": {
+    "p95Ms": 172.0,
+    "p50Ms": 166.0
+  }
+}

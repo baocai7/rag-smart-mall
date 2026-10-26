@@ -6,6 +6,7 @@ import com.example.smartmall.shared.api.ApiResponse;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,6 +28,10 @@ public class AdminHealthController {
     @PreAuthorize("hasAuthority('health:read')")
     public ResponseEntity<ApiResponse<AdminHealthResponse>> health() {
         AdminHealthSnapshotPort.AdminHealthSnapshot snapshot = healthSnapshotPort.snapshot();
+        AdminHealthSnapshotPort.AdminTaskSnapshot taskSnapshot = healthSnapshotPort.taskSnapshot();
+        if (taskSnapshot == null) {
+            taskSnapshot = new AdminHealthSnapshotPort.AdminTaskSnapshot(List.of(), List.of());
+        }
         Map<String, AdminHealthResponse.ComponentStatus> components = snapshot.components().entrySet().stream()
                 .collect(java.util.stream.Collectors.toUnmodifiableMap(
                         Map.Entry::getKey,
@@ -38,6 +43,15 @@ public class AdminHealthController {
                 snapshot.status(),
                 Map.copyOf(components),
                 Map.copyOf(models),
+                taskSnapshot.queues().stream()
+                        .map(queue -> new AdminHealthResponse.QueueStatus(
+                                queue.name(), queue.pending(), queue.failed()))
+                        .toList(),
+                taskSnapshot.failedTasks().stream()
+                        .map(task -> new AdminHealthResponse.FailedTask(
+                                task.id(), task.type(), task.target(), task.error(),
+                                task.retries(), task.failedAt()))
+                        .toList(),
                 OffsetDateTime.now(ZoneOffset.UTC));
         return ResponseEntity.ok(ApiResponse.ok(response));
     }

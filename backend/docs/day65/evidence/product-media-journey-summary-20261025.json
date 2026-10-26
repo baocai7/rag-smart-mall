@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-10-25T13:24:26.386549+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "CAPTURED_CURRENT_APPLICATION_MAIN_SOURCES",
+  "unit": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.architecture.ModuleBoundaryTests.xml",
+        "sha256": "d879b7fd173070e5c968f433e4858c6bd0b879ace297a41cd47dd8b075390a93",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "5.69",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.file.ProductMediaUploadServiceTests.xml",
+        "sha256": "2ddb18dee3c4122075873f33b78258ef7c3943d90a813f1fce98d7e82792aa6b",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+          "time": "0.269",
+          "tests": "2",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "storageFailureMarksMetadataFailed",
+          "activationFailureDeletesUploadedObjectAndMarksMetadataFailed"
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.ProductMediaJourneyHttpIT.xml",
+        "sha256": "f301324b97cc07fe0d9fbf653fc2e91912f15250947b14151c47d313a79be937",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.ProductMediaJourneyHttpIT",
+          "time": "17.81",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "productAndPrivateMediaAreCreatedThroughHttpAndPublicationControlsNewPublicUrls"
+        ]
+      }
+    ],
+    "applicationHttp": 36,
+    "signedLocalStorageHttp": 3,
+    "attempts": 1
+  },
+  "facts": {
+    "outboxRows": 3,
+    "skuRows": 1,
+    "pngSha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+    "finalProductVersion": 5,
+    "failedFileRows": 1,
+    "storedObjects": 1,
+    "mediaLinks": 1,
+    "productRows": 1,
+    "activeFileRows": 1,
+    "previouslySignedUrlStillValid": true
+  },
+  "buildFinishedAt": "2026-10-25T21:20:58+08:00",
+  "buildTime": "28.736 s",
+  "rawLog": {
+    "path": "/private/tmp/backend-product-media-journey-20261025/verification.log",
+    "sha256AtArchive": "9f80daae4e25f0b94f5590100ba1699748dd2f682aaa28ec1862ad5bc0ebca7a"
+  },
+  "approvedSideEffects": "Isolated synthetic MySQL/Redis/MinIO; newly generated 1px PNG uploaded to task bucket; pause/unpause; service-owned temporary upload cleanup and any necessary new-object compensation; automatic Testcontainers cleanup. No real secrets, remote/production service or existing data deletion.",
+  "limitations": [
+    "No production main code changes; new actual HTTP journey closes a verification gap.",
+    "Initial identity/category/bucket seeded; product, file, media, SKU and status via actual API.",
+    "No ES/Embedding/worker/provider or UI/system acceptance; Outbox 3 remains unprocessed.",
+    "Existing presigned URL can remain usable within its five-minute expiry after off-sale; only new public issuance revoked. Expiry wait/multi-process late-write cleanup not tested.",
+    "Temporary raw-log hash indicates archival-time availability, not future existence."
+  ]
+}

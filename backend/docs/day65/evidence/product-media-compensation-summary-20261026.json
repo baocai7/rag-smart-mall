@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-10-26T04:42:58.323829+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Real SQL-trigger activation denial after successful PUT and observed stored bytes, production DELETE compensation and fresh upload recovery; isolated synthetic test only",
+  "unitTests": "Not run this slice; only new integration test source, old mock/unit/architecture evidence not recounted",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ProductMediaCompensationHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 28.697,
+        "cases": [
+          "realActivationFailureDeletesOnlyItsNewObjectAndRetryCreatesANewActiveFile"
+        ],
+        "sha256": "8778f6c5f4a3493822c2ac32e8f2a038d0ac042185a19c4d7373d1e7743ab25f"
+      }
+    ],
+    "mavenSeconds": 34.602,
+    "finishedAt": "2026-10-26T12:41:43+08:00",
+    "firstAttemptPassed": true
+  },
+  "applicationHttpRequests": 4,
+  "successfulDirectStorageGets": 4,
+  "explicitMissingObjectHeadChecks": 1,
+  "storageProbeNote": "Bounded observer may issue unrecorded NoSuchKey probes before PUT completion; successful GET count is not total MinIO network traffic",
+  "facts": {
+    "newFailedObjectObservedWithUploadingMetadata": true,
+    "storedBytesAndShaVerifiedBeforeFailure": true,
+    "failedNewObjectAbsentAfterCompensation": true,
+    "baselineSuccessfulObjectPreserved": true,
+    "freshRetryUsesNewFileIdAndObjectKey": true,
+    "finalActiveFiles": 2,
+    "finalFailedFiles": 1,
+    "finalUploadingFiles": 0,
+    "finalStoredObjects": 2,
+    "products": 0,
+    "messages": 0,
+    "indexJobs": 0
+  },
+  "faultFixture": {
+    "scope": "Only fresh database, created_by 946001, PRODUCT_MEDIA, activation-failure.png, ACTIVE transition, explicit control row",
+    "mode": "4 second trigger delay followed by SQLSTATE 45000 rejection; control toggled, no DROP trigger/table or manual file/object cleanup",
+    "response": "500/ERR-017 with no SQL trigger name/message; not outage/commit ambiguity simulation",
+    "testMysqlFlag": "--log-bin-trust-function-creators=1, scoped fresh container only"
+  },
+  "temporaryLog": {
+    "path": "/private/tmp/backend-product-media-compensation-20261026/verification.log",
+    "sha256": "1b4b73f18961e48453b4324859d888cdc06d9f701ed851f8b17ec39b280d2643",
+    "meaning": "Present at archive time only; temporary survival not guaranteed"
+  },
+  "limitations": [
+    "Production main/config unchanged, targeted independent snapshot not full/shared-root/system acceptance",
+    "Only successful compensation DELETE, not delete failure/retry, orphan repair or reconciliation, process crash or multi-instance cleanup",
+    "Not database disconnect, transaction commit ambiguity or provider outage",
+    "Baseline and recovery are control/recovery for this fault, not new repeat of historical product creation/publication acceptance"
+  ]
+}

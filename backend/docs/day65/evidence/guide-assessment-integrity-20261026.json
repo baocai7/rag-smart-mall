@@ -1,0 +1,9 @@
+{
+  "manifest": "backend/docs/day65/evidence/guide-assessment-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "31cce1f80d70f2b49eb3b587996561abb14da2ae4ab3e6152ddc81deb65277cb",
+  "sourceCount": 1133,
+  "evidenceCount": 2,
+  "sourceOnly": false
+}

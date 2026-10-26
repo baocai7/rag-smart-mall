@@ -156,6 +156,11 @@ public class RagConversationService {
     /** Creates the empty PENDING assistant row used by the asynchronous stream worker. */
     @Transactional
     public ChatMessage appendPendingAssistant(String sessionId, ConversationOwner owner, String traceId) {
+        return appendPendingAssistant(sessionId, owner, traceId, null);
+    }
+
+    @Transactional
+    public ChatMessage appendPendingAssistant(String sessionId, ConversationOwner owner, String traceId, String metadataJson) {
         requireOwner(owner);
         String parsedSessionNo = parseSessionNo(sessionId);
         String normalizedTraceId = normalizeTraceId(traceId);
@@ -165,7 +170,7 @@ public class RagConversationService {
                         "Conversation session was not found."));
         String messageNo = idGenerator.next();
         return repository.appendMessage(IdWorker.getId(), messageNo, session, ChatSenderType.ASSISTANT,
-                null, "", sha256(""), ChatMessageStatus.PENDING, normalizedTraceId, 0, null, now);
+                null, "", sha256(""), ChatMessageStatus.PENDING, normalizedTraceId, 0, normalizeMetadata(metadataJson), now);
     }
 
     /** Performs a guarded state transition for a worker-owned assistant message. */

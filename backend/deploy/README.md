@@ -17,6 +17,13 @@
 
 所有宿主端口只绑定 `127.0.0.1`。MySQL、Redis、Elasticsearch 和 MinIO 使用独立命名卷；`minio-init` 幂等创建私有桶并关闭匿名访问。
 
+MinIO 客户端的连接、写入、读取超时分别默认 `2s`、`5s`、`5s`，可通过
+`MINIO_CONNECT_TIMEOUT`、`MINIO_WRITE_TIMEOUT`、`MINIO_READ_TIMEOUT` 调整，最小为 1 毫秒。
+这些值约束网络操作，不表示整个上传请求的总时限。服务失联时上传返回 503，文件元数据为
+`FAILED`；无附件下单继续可用。知识索引读取文件或 Embedding 暂时不可用时进入
+`RETRY_WAIT`，沿用任务的 `max_retry` 与 30 秒指数退避（最高 15 分钟）；次数耗尽后保留
+`FAILED`。额度耗尽、维度错误和损坏文档仍需处理原因后按已有管理流程决定是否重试。
+
 ## 启动
 
 ```bash

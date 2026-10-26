@@ -1,0 +1,9 @@
+{
+  "manifest": "backend/docs/day65/evidence/guide-incremental-shopping-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "8d60f6cd04dea23be71b851da8ebcd62a113c22f541a3cc9333bc246112f318d",
+  "sourceCount": 1130,
+  "evidenceCount": 2,
+  "sourceOnly": false
+}

@@ -324,6 +324,36 @@ class PublicProductListIT {
     }
 
     @Test
+    void catalogPagingPreservesEligibilityFiltersMinimumPriceAndStableOrder() throws Exception {
+        jdbcTemplate.update("UPDATE mall_product SET updated_at = '2026-10-01 00:00:00.000' WHERE id = ?", ROOT_PRODUCT_ID);
+        jdbcTemplate.update("UPDATE mall_product SET updated_at = '2026-10-02 00:00:00.000' WHERE id = ?", CHILD_PRODUCT_ID);
+        jdbcTemplate.update("UPDATE mall_product SET updated_at = '2026-10-03 00:00:00.000' WHERE id = ?", OTHER_PRODUCT_ID);
+        mockMvc.perform(get("/api/v1/products").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(3))
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(OTHER_PRODUCT_ID)));
+        mockMvc.perform(get("/api/v1/products")
+                        .param("categoryId", Long.toString(ROOT_CATEGORY_ID)).param("brand", "Alpha brand")
+                        .param("page", "2").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(ROOT_PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.items[0].price").value("199.00"));
+        mockMvc.perform(get("/api/v1/products")
+                        .param("minPrice", "200.00").param("maxPrice", "900.00")
+                        .param("page", "2").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(CHILD_PRODUCT_ID)))
+                .andExpect(jsonPath("$.data.items[0].price").value("899.00"));
+        mockMvc.perform(get("/api/v1/products").param("page", "5").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(3))
+                .andExpect(jsonPath("$.data.items.length()").value(0));
+    }
+
+    @Test
     void listRejectsSearchAndInvalidFilters() throws Exception {
         assertBadRequest("q", "headphones");
         assertBadRequest("categoryId", "not-an-id");

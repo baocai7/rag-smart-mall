@@ -1,0 +1,32 @@
+{
+  "integrationTests": 1,
+  "architectureTests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "httpRequests": 19,
+  "durationSeconds": "27.207",
+  "testCases": [
+    "publishesCurrentCatalogThenHidesOffSaleAndRecoversProjectionAfterEsOutage"
+  ],
+  "scope": "Actual product status HTTP/JWT/MySQL outbox, production indexing worker, real ES/IK and local synthetic embedding HTTP",
+  "limitations": "Prepared synthetic draft/SKU/media metadata; alias publication and worker execution explicit. No real model, media upload/download, formal index or production capacity claim",
+  "logs": [
+    {
+      "path": "/private/tmp/backend-product-publication-20261024.log",
+      "sha256": "2199f8ad0bf79dea71205b5203ff70a867f9cd71132c90d16efd8593846716c7",
+      "result": "Initial test incorrectly expected OFF_SALE -> ON_SALE; API correctly rejected 422"
+    },
+    {
+      "path": "/private/tmp/backend-product-publication-r2-20261024.log",
+      "sha256": "f926f48b0b24b9b707487eb05c6b0c02785ff1248a16cb9d6c2e6adccb6841af",
+      "result": "Full lifecycle, outage and recovery passed"
+    },
+    {
+      "path": "/private/tmp/backend-product-publication-final-20261024.log",
+      "sha256": "8e41df63691cffc79813091b2cd203fbab090106a0a2f3934e609cd51aa62813",
+      "result": "Additional ES read-back and exact five published events assertions passed"
+    }
+  ],
+  "fullUnitSuite": "Not rerun this turn; previous 507 suite result remains historical"
+}

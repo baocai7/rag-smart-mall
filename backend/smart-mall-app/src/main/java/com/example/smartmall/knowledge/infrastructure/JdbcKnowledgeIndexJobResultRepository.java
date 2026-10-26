@@ -63,12 +63,32 @@ public class JdbcKnowledgeIndexJobResultRepository implements KnowledgeIndexJobR
                 JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
                 SET j.status = 'FAILED', j.error_code = ?, j.error_message = ?,
                     j.finished_at = ?, j.updated_at = ?, j.lease_owner = NULL, j.lease_until = NULL,
+                    j.next_retry_at = NULL,
                     v.status = 'FAILED', v.error_code = ?, v.error_message = ?, v.updated_at = ?
                 WHERE j.id = ? AND v.id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
                   AND j.status = 'RUNNING' AND j.lease_owner = ? AND j.lease_until > ?
                   AND j.finished_at IS NULL AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
                 """, errorCode, message, now, now, errorCode, message, now,
                 jobId, versionId, workerId, now) > 0;
+    }
+
+    @Override
+    public boolean scheduleDependencyRetry(long jobId, long versionId, String workerId, int expectedRetryCount,
+            String errorCode, String message, LocalDateTime now, LocalDateTime nextRetryAt) {
+        if (!lockSourceForVersion(versionId, null, true)) return false;
+        return jdbc.update("""
+                UPDATE ops_index_job j
+                JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                SET j.status = 'RETRY_WAIT', j.retry_count = ?, j.next_retry_at = ?,
+                    j.error_code = ?, j.error_message = ?, j.finished_at = NULL,
+                    j.updated_at = ?, j.lease_owner = NULL, j.lease_until = NULL,
+                    v.status = 'FAILED', v.error_code = ?, v.error_message = ?, v.updated_at = ?
+                WHERE j.id = ? AND v.id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
+                  AND j.status = 'RUNNING' AND j.lease_owner = ? AND j.lease_until > ?
+                  AND j.finished_at IS NULL AND j.retry_count = ? AND j.retry_count < j.max_retry
+                  AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
+                """, expectedRetryCount + 1, nextRetryAt, errorCode, message, now,
+                errorCode, message, now, jobId, versionId, workerId, now, expectedRetryCount) > 0;
     }
 
     private boolean lockSourceForVersion(long versionId, Long expectedSourceId, boolean requireEnabled) {

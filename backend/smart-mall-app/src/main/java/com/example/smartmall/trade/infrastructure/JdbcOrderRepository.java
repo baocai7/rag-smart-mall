@@ -28,6 +28,7 @@ public class JdbcOrderRepository implements OrderRepository {
 
     private static final String PENDING_PAYMENT = "PENDING_PAYMENT";
     private static final String PENDING_PAYMENT_LABEL = "订单已创建，待支付";
+    private static final int SKU_FACT_BATCH_SIZE = 500;
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
@@ -140,8 +141,19 @@ public class JdbcOrderRepository implements OrderRepository {
     }
 
     @Override
-    public Optional<SkuSellableFacts> findSkuSellableFacts(long skuId) {
-        List<SkuSellableFacts> rows = jdbcTemplate.query("""
+    public List<SkuSellableFacts> findSkuSellableFacts(List<Long> skuIds) {
+        List<Long> distinctIds = skuIds.stream().distinct().sorted().toList();
+        List<SkuSellableFacts> facts = new ArrayList<>();
+        for (int start = 0; start < distinctIds.size(); start += SKU_FACT_BATCH_SIZE) {
+            facts.addAll(findSkuFactsBatch(distinctIds.subList(
+                    start, Math.min(start + SKU_FACT_BATCH_SIZE, distinctIds.size()))));
+        }
+        return facts;
+    }
+
+    private List<SkuSellableFacts> findSkuFactsBatch(List<Long> skuIds) {
+        String placeholders = skuIds.stream().map(ignored -> "?").collect(Collectors.joining(", "));
+        return jdbcTemplate.query("""
                 SELECT s.id AS sku_id,
                        s.product_id,
                        p.product_no,
@@ -189,8 +201,8 @@ public class JdbcOrderRepository implements OrderRepository {
                 FROM mall_sku s
                 JOIN mall_product p ON p.id = s.product_id
                 JOIN mall_category c ON c.id = p.category_id
-                WHERE s.id = ?
-                """, (resultSet, rowNumber) -> {
+                WHERE s.id IN (%s)
+                """.formatted(placeholders), (resultSet, rowNumber) -> {
             long coverFileId = resultSet.getLong("cover_file_id");
             Long nullableCover = resultSet.wasNull() ? null : coverFileId;
             boolean productOnSale = "ON_SALE".equals(resultSet.getString("product_status"))
@@ -212,8 +224,7 @@ public class JdbcOrderRepository implements OrderRepository {
                     productOnSale,
                     skuEnabled,
                     resultSet.getLong("available_quantity"));
-        }, skuId);
-        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.getFirst());
+        }, skuIds.toArray());
     }
 
     @Override

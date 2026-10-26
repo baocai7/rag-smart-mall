@@ -1,0 +1,12 @@
+{
+  "manifest": "backend/docs/day65/evidence/product-media-journey-manifest-20261025.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "eed298173dd24b2839516dd23b22b6cc79f8bc2d08ff1ed5e8b5f4add170c04a",
+  "sourceCount": 891,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentOwnedFilesMatch": 1,
+  "scope": "One comparison of new evidence/source declaration only, no historical hash polling. Workspace remains mutable."
+}

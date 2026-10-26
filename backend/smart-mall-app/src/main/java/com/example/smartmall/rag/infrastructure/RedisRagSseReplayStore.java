@@ -5,6 +5,8 @@ import com.example.smartmall.rag.application.RagSseReplayStore;
 import com.example.smartmall.rag.application.RagSseReplayWindowExpiredException;
 import com.example.smartmall.rag.domain.RagSseEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,12 +31,14 @@ public class RedisRagSseReplayStore implements RagSseReplayStore {
 
     private final StringRedisTemplate redis;
     private final ObjectMapper mapper;
+    private final ObjectReader eventReader;
     private final RagSseProperties properties;
 
     public RedisRagSseReplayStore(StringRedisTemplate redis, ObjectMapper mapper,
             RagSseProperties properties) {
         this.redis = redis;
         this.mapper = mapper;
+        this.eventReader = mapper.readerFor(RagSseEvent.class).with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
         this.properties = properties;
     }
 
@@ -67,7 +71,7 @@ public class RedisRagSseReplayStore implements RagSseReplayStore {
             List<RagSseEvent> events = new ArrayList<>();
             boolean found = lastEventId == null || lastEventId.isBlank();
             for (String value : encoded) {
-                RagSseEvent event = mapper.readValue(value, RagSseEvent.class);
+                RagSseEvent event = eventReader.readValue(value);
                 if (!traceId.equals(event.traceId())) {
                     throw new IllegalStateException("RAG SSE replay event trace does not match.");
                 }

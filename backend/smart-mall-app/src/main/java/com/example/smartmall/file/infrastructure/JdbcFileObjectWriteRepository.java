@@ -47,4 +47,12 @@ public class JdbcFileObjectWriteRepository implements FileObjectWriteRepository 
                 WHERE id = ? AND status = 'UPLOADING' AND deleted_at IS NULL
                 """, id) == 1;
     }
+
+    @Override
+    public boolean markDeleted(long id) {
+        return jdbcTemplate.update("""
+                UPDATE sys_file_object SET status='DELETED', deleted_at=CURRENT_TIMESTAMP(3)
+                 WHERE id=? AND status='ACTIVE' AND deleted_at IS NULL
+                """, id) == 1;
+    }
 }

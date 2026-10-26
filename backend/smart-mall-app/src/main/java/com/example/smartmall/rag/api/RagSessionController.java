@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,7 +59,7 @@ public class RagSessionController {
             HttpServletRequest httpRequest) {
         var messages = conversationService.listMessages(sessionId,
                 ownerResolver.resolveExisting(httpRequest), limit);
-        return ResponseEntity.ok(ApiResponse.ok(RagMessagePageResponse.from(messages, limit)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(RagMessagePageResponse.from(messages, limit)));
     }
 
     @DeleteMapping("/{sessionId}")

@@ -1,0 +1,27 @@
+{
+  "poolMaximum" : 3,
+  "observations" : [ {
+    "case" : "catalog_saturated_pool",
+    "status" : 503,
+    "elapsedMs" : 3278.328208
+  }, {
+    "admitted" : 5,
+    "case" : "concurrent_search_rate_limit",
+    "limited" : 15,
+    "requests" : 20
+  }, {
+    "case" : "dictionary_cache_hit_saturated_pool",
+    "status" : 200,
+    "elapsedMs" : 37.703541
+  }, {
+    "case" : "rbac_cache_miss_saturated_pool",
+    "status" : 503,
+    "elapsedMs" : 3196.281125
+  }, {
+    "case" : "rbac_cache_hit_saturated_pool",
+    "status" : 200,
+    "elapsedMs" : 10.630417
+  } ],
+  "connectionTimeoutMs" : 3000,
+  "scope" : "Actual loopback application HTTP, MySQL and Redis; only search retrieval is mocked."
+}

@@ -1,0 +1,355 @@
+{
+  "generatedAt": "2026-10-26T03:18:15.972961+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Isolated current ordinary application input snapshot; targeted checks and actual multipart servlet HTTP with synthetic data, not full/shared-root/system acceptance",
+  "checks": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "executedIn": "first run before configuration fix, Java unchanged thereafter; not repeated",
+    "classes": [
+      {
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 7.69,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ],
+        "reportSha256": "2821ebbcaf1f3374cb7475cfeb447e0ebfaa3dd82d66916f0846c17edf23692e"
+      },
+      {
+        "className": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.416,
+        "cases": [
+          "storageFailureMarksMetadataFailed",
+          "activationFailureDeletesUploadedObjectAndMarksMetadataFailed"
+        ],
+        "reportSha256": "197313615b05368b5389f326d4d3bafd905f106bf5a54bbccb411cd638645751"
+      }
+    ]
+  },
+  "finalIntegration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ProductMultipartBoundaryHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 17.602,
+        "cases": [
+          "realServletHonorsFileAndRequestLimitsWithoutPersistingRejectedUploads"
+        ],
+        "reportSha256": "44127b2a67a89041d6529c023a24f11128a156cbb341131bba52c93a0f0b9b1f"
+      }
+    ],
+    "mavenSeconds": 19.944,
+    "finishedAt": "2026-10-26T11:14:35+08:00"
+  },
+  "applicationHttpRequests": 8,
+  "storageReadbacks": 3,
+  "facts": {
+    "fileLimitBytes": 10485760,
+    "requestLimitBytes": 11534336,
+    "actualConnectorMaxSwallowSizeBytes": 12582912,
+    "acceptedUploads": 3,
+    "rejectedUploads": 4,
+    "fileRows": 3,
+    "activeRows": 3,
+    "nonActiveRows": 0,
+    "storedObjects": 3,
+    "productRows": 0,
+    "messageRows": 0
+  },
+  "attempts": [
+    {
+      "name": "first run",
+      "result": "FAILED_NOT_ACCEPTANCE",
+      "junit": [
+        {
+          "kind": "surefire-reports",
+          "attributes": {
+            "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+            "version": "3.0.2",
+            "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+            "time": "7.69",
+            "tests": "5",
+            "errors": "0",
+            "skipped": "0",
+            "failures": "0"
+          },
+          "cases": [
+            {
+              "name": "sharedKernelIsFrameworkAgnostic",
+              "classname": "com.example.smartmall.architecture.ModuleBoundaryTests",
+              "time": "2.309"
+            },
+            {
+              "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+              "classname": "com.example.smartmall.architecture.ModuleBoundaryTests",
+              "time": "1.54"
+            },
+            {
+              "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+              "classname": "com.example.smartmall.architecture.ModuleBoundaryTests",
+              "time": "1.333"
+            },
+            {
+              "name": "sharedKernelDoesNotDependOnBusinessModules",
+              "classname": "com.example.smartmall.architecture.ModuleBoundaryTests",
+              "time": "1.437"
+            },
+            {
+              "name": "apiDoesNotReachIntoInfrastructure",
+              "classname": "com.example.smartmall.architecture.ModuleBoundaryTests",
+              "time": "1.063"
+            }
+          ],
+          "sha256": "2821ebbcaf1f3374cb7475cfeb447e0ebfaa3dd82d66916f0846c17edf23692e"
+        },
+        {
+          "kind": "surefire-reports",
+          "attributes": {
+            "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+            "version": "3.0.2",
+            "name": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+            "time": "0.416",
+            "tests": "2",
+            "errors": "0",
+            "skipped": "0",
+            "failures": "0"
+          },
+          "cases": [
+            {
+              "name": "storageFailureMarksMetadataFailed",
+              "classname": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+              "time": "0.075"
+            },
+            {
+              "name": "activationFailureDeletesUploadedObjectAndMarksMetadataFailed",
+              "classname": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+              "time": "0.005"
+            }
+          ],
+          "sha256": "197313615b05368b5389f326d4d3bafd905f106bf5a54bbccb411cd638645751"
+        },
+        {
+          "kind": "failsafe-reports",
+          "attributes": {
+            "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+            "version": "3.0.2",
+            "name": "com.example.smartmall.integration.ProductMultipartBoundaryHttpIT",
+            "time": "20.054",
+            "tests": "1",
+            "errors": "0",
+            "skipped": "0",
+            "failures": "1"
+          },
+          "cases": [
+            {
+              "name": "realServletHonorsFileAndRequestLimitsWithoutPersistingRejectedUploads",
+              "classname": "com.example.smartmall.integration.ProductMultipartBoundaryHttpIT",
+              "time": "1.767"
+            }
+          ],
+          "sha256": "873a329695339e8599a14a8ebb5fc2fc5ffdfd8905d25785e031e22dae55f639"
+        }
+      ],
+      "http": {
+        "scope": "Real embedded servlet/HTTP and isolated MySQL/Redis/MinIO; PNG private ancillary chunk padding with CRC; no production multipart override",
+        "generatedAt": "2026-10-26T02:38:48.755731Z",
+        "requests": [
+          {
+            "status": 200,
+            "case": "login"
+          },
+          {
+            "requestBytes": 161,
+            "errorCode": "ERR-007",
+            "fileBytes": 0,
+            "status": 422,
+            "case": "empty-file"
+          },
+          {
+            "requestBytes": 10485920,
+            "errorCode": "0",
+            "fileBytes": 10485759,
+            "status": 201,
+            "case": "file-limit-minus-one"
+          },
+          {
+            "sha256": "61e90c4c3366a3b6bf6cba614e961948eb4eb61df3a26a33fd250c8b9357e6e9",
+            "scope": "direct synthetic MinIO GET, not application HTTP",
+            "status": 200,
+            "bytes": 10485759,
+            "case": "file-limit-minus-one-storage-readback"
+          },
+          {
+            "requestBytes": 10485921,
+            "errorCode": "0",
+            "fileBytes": 10485760,
+            "status": 201,
+            "case": "file-limit-exact"
+          },
+          {
+            "sha256": "dfec41fe722e890878aaed892e5587f12ef5de27e7a12fa87b36e1f0e4b4d826",
+            "scope": "direct synthetic MinIO GET, not application HTTP",
+            "status": 200,
+            "bytes": 10485760,
+            "case": "file-limit-exact-storage-readback"
+          },
+          {
+            "requestBytes": 10485922,
+            "errorCode": "ERR-007",
+            "fileBytes": 10485761,
+            "status": 422,
+            "case": "file-limit-plus-one"
+          }
+        ],
+        "fileLimitBytes": 10485760,
+        "requestLimitBytes": 11534336,
+        "gate": "NOT_EVALUATED"
+      },
+      "cause": "Nonrecursive MinIO listing counted common directory as one item; only IT changed to recursive listing, no production object loss observed."
+    },
+    {
+      "name": "second run",
+      "result": "FAILED_NOT_ACCEPTANCE",
+      "junit": [
+        {
+          "attributes": {
+            "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+            "version": "3.0.2",
+            "name": "com.example.smartmall.integration.ProductMultipartBoundaryHttpIT",
+            "time": "17.908",
+            "tests": "1",
+            "errors": "1",
+            "skipped": "0",
+            "failures": "0"
+          },
+          "cases": [
+            {
+              "name": "realServletHonorsFileAndRequestLimitsWithoutPersistingRejectedUploads",
+              "classname": "com.example.smartmall.integration.ProductMultipartBoundaryHttpIT",
+              "time": "2.547"
+            }
+          ],
+          "errorTypes": [
+            "java.io.IOException"
+          ],
+          "sha256": "d6ccfc8ff1d7863291dba7ab66b4b4bbfbb762abd17547aa6e67fe5bd2861554"
+        }
+      ],
+      "http": {
+        "scope": "Real embedded servlet/HTTP and isolated MySQL/Redis/MinIO; PNG private ancillary chunk padding with CRC; no production multipart override",
+        "gate": "NOT_EVALUATED",
+        "requestLimitBytes": 11534336,
+        "fileLimitBytes": 10485760,
+        "requests": [
+          {
+            "case": "login",
+            "status": 200
+          },
+          {
+            "case": "empty-file",
+            "status": 422,
+            "fileBytes": 0,
+            "errorCode": "ERR-007",
+            "requestBytes": 161
+          },
+          {
+            "case": "file-limit-minus-one",
+            "status": 201,
+            "fileBytes": 10485759,
+            "errorCode": "0",
+            "requestBytes": 10485920
+          },
+          {
+            "case": "file-limit-minus-one-storage-readback",
+            "bytes": 10485759,
+            "status": 200,
+            "scope": "direct synthetic MinIO GET, not application HTTP",
+            "sha256": "61e90c4c3366a3b6bf6cba614e961948eb4eb61df3a26a33fd250c8b9357e6e9"
+          },
+          {
+            "case": "file-limit-exact",
+            "status": 201,
+            "fileBytes": 10485760,
+            "errorCode": "0",
+            "requestBytes": 10485921
+          },
+          {
+            "case": "file-limit-exact-storage-readback",
+            "bytes": 10485760,
+            "status": 200,
+            "scope": "direct synthetic MinIO GET, not application HTTP",
+            "sha256": "dfec41fe722e890878aaed892e5587f12ef5de27e7a12fa87b36e1f0e4b4d826"
+          },
+          {
+            "case": "file-limit-plus-one",
+            "status": 422,
+            "fileBytes": 10485761,
+            "errorCode": "ERR-007",
+            "requestBytes": 10485922
+          },
+          {
+            "case": "request-limit-exact",
+            "status": 201,
+            "fileBytes": 10485760,
+            "errorCode": "0",
+            "requestBytes": 11534336
+          },
+          {
+            "case": "request-limit-exact-storage-readback",
+            "bytes": 10485760,
+            "status": 200,
+            "scope": "direct synthetic MinIO GET, not application HTTP",
+            "sha256": "dfec41fe722e890878aaed892e5587f12ef5de27e7a12fa87b36e1f0e4b4d826"
+          }
+        ],
+        "generatedAt": "2026-10-26T02:58:19.546838Z"
+      },
+      "cause": "Real request of 11MiB+1 caused truncated chunked error response / Broken pipe. Cached Spring Boot 3.4.5 metadata declares default Tomcat max-swallow-size 2MB. Multipart receiver limits unchanged; default bounded swallow raised to 12MB."
+    }
+  ],
+  "temporaryLogs": {
+    "verification.log": {
+      "path": "/private/tmp/backend-product-multipart-boundary-20261026/verification.log",
+      "sha256": "8a7d42f06656bdd5906d52c11974fba1cef4c303b63eacab490017a636642425",
+      "meaning": "Present at archival time only; temporary persistence not guaranteed"
+    },
+    "second-verification.log": {
+      "path": "/private/tmp/backend-product-multipart-boundary-20261026/second-verification.log",
+      "sha256": "632eaf0db6f0e268ddc83aa668c5275c9e62130beb4be416455909994644f4a9",
+      "meaning": "Present at archival time only; temporary persistence not guaranteed"
+    },
+    "final-verification.log": {
+      "path": "/private/tmp/backend-product-multipart-boundary-20261026/final-verification.log",
+      "sha256": "9c819f529c1ac5bf95445fdee655e68ec31da0edef99ae6d982703ab45ec6d25",
+      "meaning": "Present at archival time only; temporary persistence not guaranteed"
+    }
+  },
+  "limitations": [
+    "Only synthetic 1x1 PNG with valid private ancillary padding/CRC, no full file type/content validation",
+    "12MiB bounded swallow verifies near-limit requests here, not arbitrary oversized/chunked/Expect/slow client/proxy response guarantees",
+    "Not throughput, concurrency, capacity, cleanup reconciliation, formal model/data, frontend or global P0 acceptance",
+    "Existing shared error handler uses file-limit wording for request-total rejection as well; status/code verified without editing parallel shared handler",
+    "Actual storage compensation is not triggered; existing failure unit uses mock storage"
+  ]
+}

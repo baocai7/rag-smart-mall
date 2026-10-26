@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-10-26T09:19:13.481160Z",
+  "facts": {
+    "chatHttpCalls": 4,
+    "persistedCitations": 0,
+    "terminalJobs": 2,
+    "injectedProvider503": 8,
+    "embeddingHttpCalls": 12,
+    "newSuccessfulJobs": 2,
+    "manualWorkerCalls": 0,
+    "knowledgeFailedAttempts": 4,
+    "productFailedAttempts": 4,
+    "jobRetries": 6
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 201,
+      "case": "create-product"
+    },
+    {
+      "status": 201,
+      "case": "upload-main-image"
+    },
+    {
+      "status": 201,
+      "case": "bind-main-image"
+    },
+    {
+      "status": 201,
+      "case": "create-sku"
+    },
+    {
+      "status": 200,
+      "case": "submit-review"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "publish-product"
+    },
+    {
+      "status": 201,
+      "case": "create-product-knowledge"
+    },
+    {
+      "status": 202,
+      "case": "upload-first-txt"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-1"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-1"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 409,
+      "case": "pending-failure-not-publishable"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-2"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-2"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-3"
+    },
+    {
+      "status": 200,
+      "case": "job-RETRY_WAIT-3"
+    },
+    {
+      "status": 200,
+      "case": "job-FAILED-3"
+    },
+    {
+      "status": 200,
+      "case": "job-FAILED-3"
+    },
+    {
+      "status": 409,
+      "case": "exhausted-product-retry-rejected"
+    },
+    {
+      "status": 409,
+      "case": "exhausted-knowledge-retry-rejected"
+    },
+    {
+      "status": 409,
+      "case": "exhausted-knowledge-not-publishable"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "off-sale-new-event"
+    },
+    {
+      "status": 202,
+      "case": "upload-new-version-after-provider-recovery"
+    },
+    {
+      "status": 200,
+      "case": "publish-new-verified-version"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    }
+  ],
+  "observations": [
+    {
+      "elapsedMs": 1262,
+      "stage": "review-auto-projected",
+      "polls": 13
+    },
+    {
+      "sameJobs": true,
+      "freshOwners": true,
+      "afterStoredDeadlines": true,
+      "attempt": 1,
+      "stage": "automatic-attempt"
+    },
+    {
+      "elapsedMs": 106,
+      "stage": "product-after-attempt-1",
+      "polls": 2
+    },
+    {
+      "elapsedMs": 0,
+      "stage": "knowledge-after-attempt-1",
+      "polls": 1
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 30
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 30
+    },
+    {
+      "sameJobs": true,
+      "freshOwners": true,
+      "afterStoredDeadlines": true,
+      "attempt": 2,
+      "stage": "automatic-attempt"
+    },
+    {
+      "elapsedMs": 105,
+      "stage": "product-after-attempt-2",
+      "polls": 2
+    },
+    {
+      "elapsedMs": 0,
+      "stage": "knowledge-after-attempt-2",
+      "polls": 1
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 60
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 60
+    },
+    {
+      "sameJobs": true,
+      "freshOwners": true,
+      "afterStoredDeadlines": true,
+      "attempt": 3,
+      "stage": "automatic-attempt"
+    },
+    {
+      "elapsedMs": 101,
+      "stage": "product-after-attempt-3",
+      "polls": 2
+    },
+    {
+      "elapsedMs": 0,
+      "stage": "knowledge-after-attempt-3",
+      "polls": 1
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 120
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 120
+    },
+    {
+      "sameJobs": true,
+      "freshOwners": true,
+      "afterStoredDeadlines": true,
+      "attempt": 4,
+      "stage": "automatic-attempt"
+    },
+    {
+      "elapsedMs": 102,
+      "stage": "product-after-attempt-4",
+      "polls": 2
+    },
+    {
+      "elapsedMs": 0,
+      "stage": "knowledge-after-attempt-4",
+      "polls": 1
+    },
+    {
+      "elapsedMs": 1594,
+      "stage": "new-product-event-succeeded",
+      "polls": 16
+    },
+    {
+      "elapsedMs": 629,
+      "stage": "new-knowledge-job-succeeded",
+      "polls": 7
+    },
+    {
+      "newKnowledgeJobSucceeded": true,
+      "stage": "terminal-observation-after-recovery",
+      "observations": 87,
+      "oldJobsResumed": false,
+      "minimumSeconds": 10,
+      "newProductEventSucceeded": true
+    }
+  ],
+  "limitations": "Single JVM, 1s scan, local synthetic models and 10s post-recovery observation, no default latency/capacity/crash/lease-stealing/multi-instance or real-provider acceptance",
+  "scope": "Automatic retry exhaustion under unchanged 30/60/120s backoff; provider recovery does not restart old jobs; actual new API work confirms schedulers remain operational"
+}

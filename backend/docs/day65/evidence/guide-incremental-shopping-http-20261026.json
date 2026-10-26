@@ -1,0 +1,761 @@
+{
+  "limitations": "Synthetic catalog/alias and provider; questions are model-selected topics with server-rendered text; extractive product evidence only, no generated suitability/ranking reasons, bounded BM25 fallback rather than complete catalog search, UI, production semantic quality or capacity",
+  "facts": {
+    "chatHttpCalls": 13,
+    "incrementalJourney": {
+      "userMessageSnapshots": [
+        "UNSET",
+        "UNSET",
+        "black",
+        "blue"
+      ],
+      "blackConfirmedCandidates": 3,
+      "historicalPlanPreserved": true,
+      "staleProposalAfterChatRejected": true,
+      "extractionHttpCalls": 4,
+      "blueConfirmedCandidates": 19,
+      "rounds": 4,
+      "beforeConfirmationCandidates": 22
+    },
+    "embeddingHttpCalls": 27,
+    "syntheticProducts": 25,
+    "firstSessionRounds": 5,
+    "atomicCitationRollback": true,
+    "persistedCitations": 2,
+    "finalMatchingCandidates": 3,
+    "knowledgeDocuments": 4
+  },
+  "requests": [
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 409,
+      "case": "shopping-turn",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "generated-plans-history",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "error"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "disabled-source-history",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "citation-mismatch-history",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "ordinary-search-history",
+      "events": []
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "reset-during-followup",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status"
+      ]
+    },
+    {
+      "status": 201,
+      "case": "create-session",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "explicit-preferences",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-preview",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-confirm",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-preview",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 409,
+      "case": "incremental-confirm",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-preview",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-confirm",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "citation",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-preview",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-confirm",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "incremental-history-before-next-turn",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    },
+    {
+      "status": 200,
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ]
+    },
+    {
+      "status": 200,
+      "case": "current-state",
+      "events": []
+    }
+  ],
+  "scope": "Real guide HTTP, MySQL/Redis, ES/IK vector and current SKU facts; local synthetic production Chat/Embedding clients; no business mocks"
+}

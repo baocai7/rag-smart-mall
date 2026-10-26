@@ -1,0 +1,101 @@
+{
+  "scope": "Real MySQL active prompt/hash gate, production Chat HTTP adapter and Redis call budget, local synthetic completions; internal extraction only",
+  "checks": [
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "PROMPT_UNAVAILABLE",
+      "case": "missing-prompt"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "PROMPT_UNAVAILABLE",
+      "case": "draft-prompt"
+    },
+    {
+      "promptVersion": 1,
+      "outcome": "PROPOSED",
+      "case": "active-v1"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INVALID_OUTPUT",
+      "case": "malformed"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INVALID_OUTPUT",
+      "case": "unknown"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INVALID_OUTPUT",
+      "case": "duplicate"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INVALID_OUTPUT",
+      "case": "trailing"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INVALID_OUTPUT",
+      "case": "fabricated"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "INCOMPLETE_OUTPUT",
+      "case": "incomplete-finish"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "NO_EXPLICIT_SLOTS",
+      "case": "empty-proposal"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "MODEL_QUOTA_EXHAUSTED",
+      "case": "provider-quota"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "MODEL_UNAVAILABLE",
+      "case": "provider-unavailable"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "MODEL_UNAVAILABLE",
+      "case": "provider-timeout"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "PROMPT_UNAVAILABLE",
+      "case": "disabled-template"
+    },
+    {
+      "outcome": "SEARCH_FALLBACK",
+      "reason": "PROMPT_UNAVAILABLE",
+      "case": "prompt-hash-mismatch"
+    },
+    {
+      "promptVersion": 2,
+      "outcome": "PROPOSED",
+      "case": "active-v2"
+    },
+    {
+      "retryAfterPresent": true,
+      "outcome": "RATE_LIMITED",
+      "case": "daily-call-limit"
+    }
+  ],
+  "facts": {
+    "chatBudgetUsed": 12,
+    "traceRows": 0,
+    "guideStateKeys": 0,
+    "dailyLimitBlockedBeforeHttp": true,
+    "localChatHttpCalls": 12,
+    "messageRows": 0,
+    "requestRoleAndMessageContractValid": true
+  },
+  "limitations": "No business guide HTTP, actual search fallback execution, state/message mutation, catalog mapping or semantic entailment/negation quality, formal provider or UI acceptance",
+  "generatedAt": "2026-10-23T23:31:42.918177Z"
+}

@@ -1,0 +1,142 @@
+{
+  "facts": {
+    "chatMessageRows": 0,
+    "sameJwtRevocationAndRestore": true,
+    "platformLinks": 3,
+    "combinedUniqueLinks": 11,
+    "coldAuthFailureStatus": 503,
+    "catalogLinks": 4,
+    "fulfillmentLinks": 2,
+    "supportLinks": 2
+  },
+  "generatedAt": "2026-10-24T15:36:07.746985Z",
+  "scope": "Real login/HTTP/JWT/database work roles and per-link permissions; existing synthetic role replacement API and cache invalidation; static local navigation only",
+  "limitations": "No frontend navigation/UI integration or business task details; returning a route does not authorize destination actions or widen warehouse scope; no P1 handoff/quality/MCP execution acceptance",
+  "routes": [
+    "/catalog/products",
+    "/cs/faq",
+    "/cs/inbox",
+    "/fulfillment/inventory",
+    "/fulfillment/queue",
+    "/governance/audit",
+    "/governance/health",
+    "/index-sync",
+    "/knowledge/jobs",
+    "/knowledge/sources",
+    "/system/user-roles"
+  ],
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "login-5",
+      "status": 200
+    },
+    {
+      "case": "login-6",
+      "status": 200
+    },
+    {
+      "case": "login-7",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "product",
+      "status": 200
+    },
+    {
+      "case": "support",
+      "status": 200
+    },
+    {
+      "case": "fulfillment",
+      "status": 200
+    },
+    {
+      "case": "single-admin-does-not-borrow-other-work-roles",
+      "status": 200
+    },
+    {
+      "case": "multi-role-unique-union",
+      "status": 200
+    },
+    {
+      "case": "signed-high-role-claim-cannot-expand",
+      "status": 403
+    },
+    {
+      "case": "client-role-is-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "client-user-scope-is-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "client-warehouse-scope-is-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "duplicate-view-is-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "target-before-revocation",
+      "status": 200
+    },
+    {
+      "case": "revoke-via-real-role-api",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-after-revocation",
+      "status": 403
+    },
+    {
+      "case": "restore-via-real-role-api",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-after-restoration",
+      "status": 200
+    },
+    {
+      "case": "cold-role-lookup-db-failure-is-503",
+      "status": 503
+    },
+    {
+      "case": "authorization-db-recovered",
+      "status": 200
+    },
+    {
+      "case": "default-count-view-still-selected",
+      "status": 200
+    },
+    {
+      "case": "health-view-still-selected",
+      "status": 200
+    }
+  ]
+}

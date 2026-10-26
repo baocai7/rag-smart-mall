@@ -1,0 +1,30 @@
+{
+  "scope": "Python standard-library evidence integrity verifier only; does not close G6",
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "names": [
+    "test_matching_files_do_not_claim_system_gate",
+    "test_changed_source_is_not_current_evidence",
+    "test_corrupt_artifact_takes_priority_over_changed_source",
+    "test_missing_artifact_is_not_a_success",
+    "test_missing_and_malformed_sections_fail_closed",
+    "test_source_only_snapshot_is_not_test_evidence",
+    "test_path_traversal_and_secret_path_are_rejected",
+    "test_symlink_is_rejected_even_if_hash_matches",
+    "test_duplicate_json_keys_and_ambiguous_schemas_are_rejected",
+    "test_legacy_src_paths_resolve_within_application",
+    "test_symlinked_parent_directory_cannot_redirect_manifest_reads",
+    "test_report_output_never_overwrites_existing_evidence"
+  ],
+  "sources": {
+    "backend/tools/p0-gate/verify_evidence.py": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+    "backend/tools/p0-gate/test_verify_evidence.py": "8ea79c7be682da21de45cbcd6cd97a7ba80b91d11741518a56c33830c90e894c"
+  },
+  "evidence": {
+    "evidence-freshness-20261024.json": "ce7639e64630fbbfaa3102f12011ca725507c71bd075bd481c9b29a2a2529342",
+    "evidence-freshness-final-20261024.json": "b0c37d7d5b54cb85a56b1b54a2d29f7f69e79976a550bd0dac13e86feda800c8"
+  },
+  "testExecution": "python3 -m unittest discover -s backend/tools/p0-gate -p test_*.py -v; actual result: Ran 12 tests, OK",
+  "auditAttempt": "Maven architecture gate 5 passed; parallel-rewritten AuditExportHttpIT fixture failed on sys_role.name. Not counted as audit acceptance."
+}

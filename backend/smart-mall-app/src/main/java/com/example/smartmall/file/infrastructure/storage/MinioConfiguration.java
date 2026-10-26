@@ -16,10 +16,13 @@ public class MinioConfiguration {
 
     @Bean
     MinioClient minioClient(MinioProperties properties) {
-        return MinioClient.builder()
+        MinioClient client = MinioClient.builder()
                 .endpoint(properties.endpoint())
                 .credentials(properties.accessKey(), properties.secretKey())
                 .build();
+        client.setTimeout(properties.connectTimeout().toMillis(), properties.writeTimeout().toMillis(),
+                properties.readTimeout().toMillis());
+        return client;
     }
 
     @Bean("minioHealthIndicator")

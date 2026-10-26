@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-10-24T14:36:43.440083Z",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "ISOLATED_TEMP_SOURCE_SNAPSHOT",
+  "scope": "Real HTTP/login/JWT/current DB roles and permissions, production Actuator adapter, isolated MySQL/Redis probes and recovery",
+  "unit": {
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.389,
+        "className": "com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.019,
+        "className": "com.example.smartmall.admin.DashboardHealthServiceTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.014,
+        "className": "com.example.smartmall.admin.DashboardServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.686,
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests"
+      }
+    ]
+  },
+  "unitCases": [
+    "ActuatorAdminHealthSnapshotAdapterTests.mapsTaskQueuesAndSanitizesFailedTaskErrors",
+    "ActuatorAdminHealthSnapshotAdapterTests.mapsNullActuatorComponentStatusToUnknown",
+    "ActuatorAdminHealthSnapshotAdapterTests.mapsActuatorComponentsAndOnlyNonSecretModelConfiguration",
+    "ActuatorAdminHealthSnapshotAdapterTests.mapsDeadOutboxEventsIntoFailedTaskDetails",
+    "DashboardHealthServiceTests.modelConfigurationDoesNotClaimRuntimeProviderVerification",
+    "DashboardHealthServiceTests.onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+    "DashboardHealthServiceTests.bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+    "DashboardHealthServiceTests.aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+    "DashboardHealthServiceTests.snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+    "DashboardHealthServiceTests.missingDisabledOrUnrecognizedIndicatorsRemainUnknown",
+    "DashboardServiceTests.explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+    "DashboardServiceTests.requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+    "DashboardServiceTests.customerOrRevokedWorkPermissionCannotReadAnyCounts",
+    "DashboardServiceTests.databaseFailureIsExplicitlyUnknownAndNeverZero",
+    "ModuleBoundaryTests.sharedKernelIsFrameworkAgnostic",
+    "ModuleBoundaryTests.domainDoesNotDependOnOuterLayersOrAdapters",
+    "ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer",
+    "ModuleBoundaryTests.sharedKernelDoesNotDependOnBusinessModules",
+    "ModuleBoundaryTests.apiDoesNotReachIntoInfrastructure"
+  ],
+  "newUnitTests": 6,
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 20.839,
+    "cases": [
+      "databaseRolesRealDependencyProbesAndUnprobedModelsRemainDistinct"
+    ],
+    "httpRequests": 15
+  },
+  "facts": {
+    "pausedRedisProbe": "DOWN",
+    "saturatedDatabaseProbe": "DOWN",
+    "modelProbeStatus": "NOT_PROBED",
+    "chatBudgetUsed": 0,
+    "redisProbeBaseline": "UP",
+    "databaseProbeBaseline": "UP",
+    "embeddingBudgetUsed": 0,
+    "disabledSearchAndStorage": "UNKNOWN"
+  },
+  "limitations": "B01 health projection only; ES/MinIO disabled and remain UNKNOWN, models deliberately not configured or probed, no business capacity, model/provider quality, UI or system gate acceptance",
+  "notFullSuite": true,
+  "currentNewSliceSourcesMatchTestedSnapshot": true,
+  "logs": [
+    {
+      "path": "/private/tmp/backend-dashboard-health-20261024/verification.log",
+      "sha256": "a588aedee3555d8684a652fd1e547869346c90812071af0cf21f2f6ca0062ed0",
+      "result": "UNIT_FIXTURE_ERROR",
+      "availableAtArchive": true
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-health-20261024/verification-retry1.log",
+      "sha256": "a5702d061ed28389ccf2c80902d5c2b9517ba8360492f747761e111a09b6a426",
+      "result": "UNITS_PASSED_19_HTTP_ROUTE_DENIED",
+      "availableAtArchive": true
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-health-20261024/integration-retry2.log",
+      "sha256": "dc87234f97d2e91b222019b534392bd6dc12bf39328be2d351e4b34cc98b517a",
+      "result": "HTTP_PASSED_BEFORE_EXTRA_DEFAULT_VIEW_CHECK",
+      "availableAtArchive": true
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-health-20261024/integration-final.log",
+      "sha256": "7e94d129228a4bd9e46d1c84cba1764b6b77ce6f1baad9700a5998235b884479",
+      "result": "FINAL_HTTP_PASSED",
+      "availableAtArchive": true
+    }
+  ],
+  "failures": "Initial Mockito exception-stub reset failed; corrected to doReturn. First HTTP route denied by existing default-deny chain; changed only owned controller to authenticated dashboard?view=health. Failures not counted as successes.",
+  "sanitizedRetainedEvidence": "JUnit case names/counts and HTTP observations are saved here; raw temporary-log hashes do not assert long-term raw-log availability."
+}

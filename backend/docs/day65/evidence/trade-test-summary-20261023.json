@@ -1,0 +1,221 @@
+{
+  "scope": "MySQL business transactions and Spring MockMvc; new payment-to-receipt journey uses real signed JWT/RBAC/Redis, not a real HTTP socket or complete checkout creation",
+  "tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "suite": "PaymentIT",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "13.951",
+      "testCases": [
+        {
+          "name": "sameRequestReplaysAndDifferentPayloadConflicts",
+          "seconds": "0.278"
+        },
+        {
+          "name": "rejectsForeignOrderIllegalStateInvalidResultAndMissingPayment",
+          "seconds": "0.035"
+        },
+        {
+          "name": "failedAndCancelledAttemptsRemainAuditableWithoutPayingOrder",
+          "seconds": "0.028"
+        },
+        {
+          "name": "successfulPaymentTransitionsOwnedOrderAndCanBeRead",
+          "seconds": "0.031"
+        },
+        {
+          "name": "requiresAuthenticationPermissionAndIdempotencyKey",
+          "seconds": "0.017"
+        }
+      ]
+    },
+    {
+      "suite": "OrderLifecycleIT",
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "8.613",
+      "testCases": [
+        {
+          "name": "cancelsExpiredPendingOrderAsSystemActor",
+          "seconds": "0.057"
+        },
+        {
+          "name": "firstCommittedPaymentOrCancellationWinsWithoutInventoryCorruption",
+          "seconds": "0.064"
+        },
+        {
+          "name": "cancelsPendingOrderAndReleasesEachReservationExactlyOnce",
+          "seconds": "0.038"
+        },
+        {
+          "name": "hidesForeignOrdersAndRejectsIllegalStatesAndReasons",
+          "seconds": "0.038"
+        },
+        {
+          "name": "realConcurrentPaymentAndTimeoutHaveOneCommittedWinner",
+          "seconds": "0.031"
+        },
+        {
+          "name": "confirmsShippedOrderExactlyOnce",
+          "seconds": "0.028"
+        },
+        {
+          "name": "requiresAuthenticationAndActionPermissions",
+          "seconds": "0.027"
+        }
+      ]
+    },
+    {
+      "suite": "FulfillmentQueueIT",
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "13.631",
+      "testCases": [
+        {
+          "name": "appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes",
+          "seconds": "0.363"
+        },
+        {
+          "name": "rejectsDuplicateClaimForTheSameOrderAndWarehouse",
+          "seconds": "0.056"
+        },
+        {
+          "name": "shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup",
+          "seconds": "0.078"
+        },
+        {
+          "name": "rejectsWarehouseOutsideCurrentScopeWithoutChangingOrder",
+          "seconds": "0.045"
+        },
+        {
+          "name": "filtersByWarehouseStatusPaidRangeAndPaginatesInFixedOrder",
+          "seconds": "0.053"
+        },
+        {
+          "name": "administratorCanClaimDifferentWarehousesWithOneOrderTransition",
+          "seconds": "0.058"
+        },
+        {
+          "name": "rejectsDuplicateShippingWithoutDoubleDeduction",
+          "seconds": "0.077"
+        },
+        {
+          "name": "claimsAuthorizedGroupAndMovesItOutOfTheUnclaimedQueue",
+          "seconds": "0.069"
+        },
+        {
+          "name": "acceptsMockLogisticsEventOnlyFromPlatformAdministrator",
+          "seconds": "0.098"
+        },
+        {
+          "name": "returnsOnlyAuthorizedWarehouseGroupsWithMaskedRecipientData",
+          "seconds": "0.073"
+        },
+        {
+          "name": "requiresAuthenticationAndBothFulfillmentPermissions",
+          "seconds": "0.11"
+        },
+        {
+          "name": "concurrentClaimsHaveExactlyOneWinner",
+          "seconds": "0.101"
+        },
+        {
+          "name": "rejectsShippingOutsideWarehouseScope",
+          "seconds": "0.094"
+        },
+        {
+          "name": "signedCustomerAndStaffTokensCompletePaymentToReceiptAcrossTwoWarehouses",
+          "seconds": "0.304"
+        },
+        {
+          "name": "validatesFiltersWithoutExpandingWarehouseScope",
+          "seconds": "0.056"
+        },
+        {
+          "name": "administratorCanReadAllWarehouseGroups",
+          "seconds": "0.059"
+        },
+        {
+          "name": "concurrentShippingHasExactlyOneWinner",
+          "seconds": "0.045"
+        },
+        {
+          "name": "rejectsShipmentEventOutsideWarehouseScope",
+          "seconds": "0.039"
+        },
+        {
+          "name": "validatesShippingRequestBeforeChangingFacts",
+          "seconds": "0.054"
+        },
+        {
+          "name": "rejectsOrderOutsidePaidOrPickingState",
+          "seconds": "0.04"
+        }
+      ]
+    },
+    {
+      "suite": "InventoryAdjustmentIT",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "7.916",
+      "testCases": [
+        {
+          "name": "rejectsStaleVersionAndQuantityBelowReservedWithoutPartialWrite",
+          "seconds": "0.051"
+        },
+        {
+          "name": "adjustsOnHandWithOptimisticVersionAndWritesLedger",
+          "seconds": "0.028"
+        },
+        {
+          "name": "validatesRequiredFieldsAndAllowsAdministratorGlobalScope",
+          "seconds": "0.035"
+        },
+        {
+          "name": "replaysSameRequestAndRejectsKeyReuseWithDifferentPayload",
+          "seconds": "0.031"
+        },
+        {
+          "name": "replayStillRequiresCurrentWarehouseAccess",
+          "seconds": "0.029"
+        },
+        {
+          "name": "requiresAuthenticationPermissionAndWarehouseScope",
+          "seconds": "0.022"
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "log": "/private/tmp/backend-trade-gate-20261023.log",
+      "result": "Payment 5, lifecycle 7, inventory 6 passed; fulfillment new test had wrong 404 expectation, existing warehouse contract is 403",
+      "logSha256": "60117ae8502c6b3e7ab78a5a78efaec08780cfee6e9049ac79a1e4309ae5fec8"
+    },
+    {
+      "log": "/private/tmp/backend-trade-gate-fulfillment-r2-20261023.log",
+      "result": "Fulfillment 20 passed after test-only expectation correction",
+      "logSha256": "107563ee978bc9e220082f0b241f1acd4ac878bf2b4edef031ce0ce92cd560de"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-10-23T16:06:55.465709+00:00",
+  "unitTests": 505,
+  "integrationTests": 27,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "Real MySQL connection termination during uncommitted payment/shipping writes; a delegating repository spy only selects fault timing. MockMvc authentication injected in fault cases; the separate signed JWT journey also reruns.",
+  "suites": [
+    {
+      "suite": "PaymentIT",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "12.203",
+      "cases": [
+        {
+          "name": "sameRequestReplaysAndDifferentPayloadConflicts",
+          "seconds": "0.205"
+        },
+        {
+          "name": "rejectsForeignOrderIllegalStateInvalidResultAndMissingPayment",
+          "seconds": "0.049"
+        },
+        {
+          "name": "disconnectAfterPaymentAndOrderWritesRollsBackAndSameKeyCanRecover",
+          "seconds": "0.079"
+        },
+        {
+          "name": "failedAndCancelledAttemptsRemainAuditableWithoutPayingOrder",
+          "seconds": "0.039"
+        },
+        {
+          "name": "successfulPaymentTransitionsOwnedOrderAndCanBeRead",
+          "seconds": "0.04"
+        },
+        {
+          "name": "requiresAuthenticationPermissionAndIdempotencyKey",
+          "seconds": "0.03"
+        }
+      ]
+    },
+    {
+      "suite": "FulfillmentQueueIT",
+      "counts": {
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "10.24",
+      "cases": [
+        {
+          "name": "appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes",
+          "seconds": "0.129"
+        },
+        {
+          "name": "rejectsDuplicateClaimForTheSameOrderAndWarehouse",
+          "seconds": "0.05"
+        },
+        {
+          "name": "disconnectAfterStockDeductionRollsBackShipmentAndCanRecover",
+          "seconds": "0.079"
+        },
+        {
+          "name": "shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup",
+          "seconds": "0.136"
+        },
+        {
+          "name": "rejectsWarehouseOutsideCurrentScopeWithoutChangingOrder",
+          "seconds": "0.046"
+        },
+        {
+          "name": "filtersByWarehouseStatusPaidRangeAndPaginatesInFixedOrder",
+          "seconds": "0.055"
+        },
+        {
+          "name": "administratorCanClaimDifferentWarehousesWithOneOrderTransition",
+          "seconds": "0.048"
+        },
+        {
+          "name": "rejectsDuplicateShippingWithoutDoubleDeduction",
+          "seconds": "0.055"
+        },
+        {
+          "name": "claimsAuthorizedGroupAndMovesItOutOfTheUnclaimedQueue",
+          "seconds": "0.047"
+        },
+        {
+          "name": "acceptsMockLogisticsEventOnlyFromPlatformAdministrator",
+          "seconds": "0.055"
+        },
+        {
+          "name": "returnsOnlyAuthorizedWarehouseGroupsWithMaskedRecipientData",
+          "seconds": "0.044"
+        },
+        {
+          "name": "requiresAuthenticationAndBothFulfillmentPermissions",
+          "seconds": "0.048"
+        },
+        {
+          "name": "concurrentClaimsHaveExactlyOneWinner",
+          "seconds": "0.049"
+        },
+        {
+          "name": "rejectsShippingOutsideWarehouseScope",
+          "seconds": "0.045"
+        },
+        {
+          "name": "signedCustomerAndStaffTokensCompletePaymentToReceiptAcrossTwoWarehouses",
+          "seconds": "0.3"
+        },
+        {
+          "name": "validatesFiltersWithoutExpandingWarehouseScope",
+          "seconds": "0.048"
+        },
+        {
+          "name": "administratorCanReadAllWarehouseGroups",
+          "seconds": "0.037"
+        },
+        {
+          "name": "concurrentShippingHasExactlyOneWinner",
+          "seconds": "0.045"
+        },
+        {
+          "name": "rejectsShipmentEventOutsideWarehouseScope",
+          "seconds": "0.056"
+        },
+        {
+          "name": "validatesShippingRequestBeforeChangingFacts",
+          "seconds": "0.079"
+        },
+        {
+          "name": "rejectsOrderOutsidePaidOrPickingState",
+          "seconds": "0.057"
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "log": "/private/tmp/backend-transaction-disconnect-before-20261023.log",
+      "sha256": "f8ffe4a5c3255001d08abf9f45be507052f3d049531527055fc3b8ad8da32b91",
+      "outcome": "Two fault cases reproduced HTTP 500 instead of 503 from TransactionSystemException; assertions stopped before rollback/recovery checks"
+    },
+    {
+      "log": "/private/tmp/backend-transaction-disconnect-after-20261024.log",
+      "sha256": "fdbc2ed2cdb3739a2b67dc5f9d859eaaa447143f512c72e33339d86da734ed01",
+      "outcome": "505 unit tests: one architecture failure from prior fulfillment test auth-domain dependency; integration not started"
+    },
+    {
+      "log": "/private/tmp/backend-transaction-disconnect-final-20261024.log",
+      "sha256": "78ec4cc1714c016b69e2100b0e08b823927ecafd64a94405f7a8551c5f9871b6",
+      "outcome": "505 unit and 27 integration passed, including rollback and recovery checks"
+    }
+  ]
+}

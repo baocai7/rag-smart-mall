@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-10-26T09:20:00.191765+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Automatic retry exhaustion under unchanged 30/60/120s backoff; provider recovery does not restart old jobs; actual new API work confirms schedulers remain operational",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ExhaustedIndexJobsHttpIT",
+        "seconds": 251.171,
+        "cases": [
+          "repeatedProviderFailuresExhaustRealBudgetsAndStayTerminalAfterRecovery"
+        ],
+        "reportSha256": "f1d1d4c618c649a258bcc4853568e08c3c3c536b50772790076d3eb75a201c27"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 33,
+    "statuses": {
+      "200": 21,
+      "201": 6,
+      "202": 2,
+      "409": 4
+    },
+    "facts": {
+      "chatHttpCalls": 4,
+      "persistedCitations": 0,
+      "terminalJobs": 2,
+      "injectedProvider503": 8,
+      "embeddingHttpCalls": 12,
+      "newSuccessfulJobs": 2,
+      "manualWorkerCalls": 0,
+      "knowledgeFailedAttempts": 4,
+      "productFailedAttempts": 4,
+      "jobRetries": 6
+    },
+    "observations": [
+      {
+        "elapsedMs": 1262,
+        "stage": "review-auto-projected",
+        "polls": 13
+      },
+      {
+        "sameJobs": true,
+        "freshOwners": true,
+        "afterStoredDeadlines": true,
+        "attempt": 1,
+        "stage": "automatic-attempt"
+      },
+      {
+        "elapsedMs": 106,
+        "stage": "product-after-attempt-1",
+        "polls": 2
+      },
+      {
+        "elapsedMs": 0,
+        "stage": "knowledge-after-attempt-1",
+        "polls": 1
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 30
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 30
+      },
+      {
+        "sameJobs": true,
+        "freshOwners": true,
+        "afterStoredDeadlines": true,
+        "attempt": 2,
+        "stage": "automatic-attempt"
+      },
+      {
+        "elapsedMs": 105,
+        "stage": "product-after-attempt-2",
+        "polls": 2
+      },
+      {
+        "elapsedMs": 0,
+        "stage": "knowledge-after-attempt-2",
+        "polls": 1
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 60
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 60
+      },
+      {
+        "sameJobs": true,
+        "freshOwners": true,
+        "afterStoredDeadlines": true,
+        "attempt": 3,
+        "stage": "automatic-attempt"
+      },
+      {
+        "elapsedMs": 101,
+        "stage": "product-after-attempt-3",
+        "polls": 2
+      },
+      {
+        "elapsedMs": 0,
+        "stage": "knowledge-after-attempt-3",
+        "polls": 1
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 120
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 120
+      },
+      {
+        "sameJobs": true,
+        "freshOwners": true,
+        "afterStoredDeadlines": true,
+        "attempt": 4,
+        "stage": "automatic-attempt"
+      },
+      {
+        "elapsedMs": 102,
+        "stage": "product-after-attempt-4",
+        "polls": 2
+      },
+      {
+        "elapsedMs": 0,
+        "stage": "knowledge-after-attempt-4",
+        "polls": 1
+      },
+      {
+        "elapsedMs": 1594,
+        "stage": "new-product-event-succeeded",
+        "polls": 16
+      },
+      {
+        "elapsedMs": 629,
+        "stage": "new-knowledge-job-succeeded",
+        "polls": 7
+      },
+      {
+        "newKnowledgeJobSucceeded": true,
+        "stage": "terminal-observation-after-recovery",
+        "observations": 87,
+        "oldJobsResumed": false,
+        "minimumSeconds": 10,
+        "newProductEventSucceeded": true
+      }
+    ]
+  },
+  "assertions": [
+    "Production product/knowledge schedulers enabled; no direct lease/worker invocation, retry deadline or counter mutation",
+    "Initial plus three retries for each worker; eight targeted local HTTP503 failures and exact same two job IDs",
+    "Stored 30/60/120 second backoffs; each attempt after stored UTC deadline with fresh scheduler owner and expected retry count",
+    "Both jobs RETRY_WAIT then FAILED with retry_count=max_retry=3; product outbox DEAD; no owner/lease/next retry and completion timestamps retained",
+    "No partial knowledge chunks, no guide candidates from failed product projection, no persisted citations; knowledge publish rejected",
+    "Actual GET job APIs expose expected safe fixed code; exhausted manual retries return409 for both pipelines",
+    "After provider recovery, new product off-sale event and new uploaded knowledge version complete automatically; new knowledge published, old version has zero chunks",
+    "During ten-second observation after recovery, no additional old product requests; knowledge has exactly one new successful request, terminal state and finished_at unchanged",
+    "Final five jobs: three succeeded (initial product review plus two recovery controls), two failed, retry sum six; exactly one new-version SQL chunk/ES document"
+  ],
+  "execution": {
+    "result": "BUILD_SUCCESS",
+    "finishedAt": "2026-10-26T17:19:16+08:00",
+    "logSha256": "9f9db30d126b95a865e0b56eb08c5c7295de79ef67c56e44eeb4e5b65d3adcf2",
+    "testSourceSha256": "cf8052c1a6610db523f36801a991b9da9b2fb1460bc3183073cf20145ca33de8",
+    "sourceUnchangedFromRunningCapture": true,
+    "oneDistinctCaseOneExecution": true
+  },
+  "baselineReference": {
+    "summary": "published-product-guide-summary-20261026.json",
+    "unitTests": 697,
+    "note": "Historical only; full units and prior integration not repeated for this test-only addition"
+  },
+  "limitations": [
+    "Single JVM, 1s scan, local synthetic models and 10s post-recovery observation, no default latency/capacity/crash/lease-stealing/multi-instance or real-provider acceptance",
+    "Finite 10s post-recovery observation is not proof of indefinite temporal behavior; query excludes FAILED and product DEAD by source review",
+    "No production/default configuration/migration changes, real provider/deployment or G4/P0 acceptance",
+    "Declared current snapshot includes parallel media work; not its acceptance"
+  ]
+}

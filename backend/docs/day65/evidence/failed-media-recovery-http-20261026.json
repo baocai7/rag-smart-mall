@@ -1,0 +1,124 @@
+{
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual HTTP generates orphan, internal recovery application+real SQL/MinIO faults; synthetic age eligibility",
+  "requests": [
+    {
+      "case": "login",
+      "status": 200,
+      "errorCode": "0"
+    },
+    {
+      "case": "baseline-upload",
+      "status": 201,
+      "errorCode": "0"
+    },
+    {
+      "metadataStatus": "UPLOADING",
+      "sizeBytes": 69,
+      "case": "new-object-observed-before-activation-denial",
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4"
+    },
+    {
+      "case": "activation-and-compensation-storage-failure",
+      "status": 500,
+      "errorCode": "ERR-017"
+    },
+    {
+      "case": "quiet-period-refused",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-006"
+    },
+    {
+      "case": "paused-storage-recovery-fails-closed",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-009"
+    },
+    {
+      "metadataStatus": "FAILED",
+      "sizeBytes": 69,
+      "case": "orphan-remains-after-storage-delete-failure",
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4"
+    },
+    {
+      "case": "creator-mismatch",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-005"
+    },
+    {
+      "case": "object-key-mismatch",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-006"
+    },
+    {
+      "case": "active-file-protected",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-006"
+    },
+    {
+      "case": "other-business-protected",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-005"
+    },
+    {
+      "case": "other-bucket-protected",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-005"
+    },
+    {
+      "case": "existing-business-reference-protected",
+      "scope": "internal recovery application call",
+      "errorCode": "ERR-006"
+    },
+    {
+      "metadataStatus": "FAILED",
+      "sizeBytes": 69,
+      "case": "orphan-preserved-by-all-eligibility-guards",
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4"
+    },
+    {
+      "objectMissing": true,
+      "case": "metadata-write-failure-after-real-delete",
+      "metadataStatus": "FAILED",
+      "scope": "internal recovery application call"
+    },
+    {
+      "case": "retry-deletes-already-absent-object-and-marks-deleted",
+      "scope": "internal recovery application call",
+      "result": "DELETED"
+    },
+    {
+      "case": "idempotent-metadata-result",
+      "scope": "internal recovery application call",
+      "result": "ALREADY_MARKED_DELETED"
+    },
+    {
+      "metadataStatus": "ACTIVE",
+      "sizeBytes": 69,
+      "case": "active-baseline-object-preserved",
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4"
+    },
+    {
+      "failedFiles": 0,
+      "deletedFiles": 1,
+      "case": "final-persistence",
+      "scope": "internal SQL/list",
+      "activeFiles": 1,
+      "storedObjects": 1
+    }
+  ],
+  "limitations": "No recovery HTTP/RBAC/job/scanner, no multi-process or arbitrary late PUT cleanup guarantee; successful GETs are not total storage probes",
+  "generatedAt": "2026-10-26T05:38:46.394843Z",
+  "applicationHttpRequests": 3,
+  "internalRecoveryCalls": 11,
+  "successfulStorageGets": 4,
+  "explicitMissingHeadChecks": 1,
+  "probeNote": "PUT observation can include unrecorded missing-key probes; successful GET count is not total storage traffic"
+}

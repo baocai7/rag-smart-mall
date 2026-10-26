@@ -28,10 +28,17 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+@SpringBootTest(properties = {"smart-mall.rag.recovery.enabled=false",
+        "smart-mall.knowledge.index-worker.enabled=false", "smart-mall.search.product-worker.enabled=false"})
 @AutoConfigureMockMvc
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class AdminFaqIT {
+
+    @Autowired private org.springframework.context.ApplicationContext tokenContext;
+    @Autowired private javax.sql.DataSource faultDataSource;
+    @Container private static final org.testcontainers.containers.GenericContainer<?> REDIS =
+            new org.testcontainers.containers.GenericContainer<>("redis:7.2.14-alpine").withExposedPorts(6379);
 
     private static final long AUTHOR_ID = 99610001L;
     private static final long REVIEWER_ID = 99610002L;
@@ -50,8 +57,9 @@ class AdminFaqIT {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
-        registry.add("spring.data.redis.host", () -> "127.0.0.1");
-        registry.add("spring.data.redis.port", () -> 1);
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
+        registry.add("spring.data.redis.password", () -> "");
         registry.add("smart-mall.knowledge.index-worker.enabled", () -> false);
         registry.add("smart-mall.security.secrets.pii-encryption-key",
                 () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
@@ -66,7 +74,7 @@ class AdminFaqIT {
     }
 
     @Autowired MockMvc mvc;
-    @Autowired JdbcTemplate jdbc;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean JdbcTemplate jdbc;
     @Autowired ObjectMapper json;
     @Autowired KnowledgeVersionDocumentService documents;
 
@@ -81,12 +89,17 @@ class AdminFaqIT {
         jdbc.update("DELETE FROM ai_faq WHERE created_by = ?", AUTHOR_ID);
         jdbc.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
         jdbc.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+        jdbc.update("DELETE FROM sys_user_role WHERE user_id IN (?, ?)", AUTHOR_ID, REVIEWER_ID);
         jdbc.update("DELETE FROM sys_user WHERE id IN (?, ?)", AUTHOR_ID, REVIEWER_ID);
         jdbc.update("""
                 INSERT INTO sys_user (id, username, password_hash, nickname, status) VALUES
                   (?, 'faq_author_it', 'not-a-login-secret', 'FAQ Author', 'ACTIVE'),
                   (?, 'faq_reviewer_it', 'not-a-login-secret', 'FAQ Reviewer', 'ACTIVE')
                 """, AUTHOR_ID, REVIEWER_ID);
+        for (long userId : new long[] {AUTHOR_ID, REVIEWER_ID}) {
+            jdbc.update("INSERT INTO sys_user_role (user_id, role_id) SELECT ?, id FROM sys_role WHERE role_code = 'CUSTOMER_SERVICE'", userId);
+            com.example.smartmall.test.TestAccessTokens.invalidateAuthorization(tokenContext, userId);
+        }
         jdbc.update("INSERT INTO mall_category (id, category_code, name) VALUES (?, 'FAQ-IT-CAT', 'FAQ IT')",
                 CATEGORY_ID);
         jdbc.update("""
@@ -173,8 +186,54 @@ class AdminFaqIT {
                 .andExpect(status().isBadRequest());
     }
 
-    private static org.springframework.test.web.servlet.request.RequestPostProcessor actor(long userId) {
-        return jwt().jwt(token -> token.subject(Long.toString(userId)))
-                .authorities(new SimpleGrantedAuthority("faq:manage"));
+    private org.springframework.test.web.servlet.request.RequestPostProcessor actor(long userId) {
+        String bearer = com.example.smartmall.test.TestAccessTokens.bearerWithoutRoleClaims(tokenContext, userId);
+        return request -> { request.addHeader("Authorization", bearer); return request; };
+    }
+
+    @Test
+    void connectionLostBeforeApprovalAuditRollsBackKnowledgeAndAllowsVersionedRetry() throws Exception {
+        String created = mvc.perform(post("/api/v1/admin/cs/faqs").with(actor(AUTHOR_ID))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"productId":"%d","title":"Synthetic rollback FAQ","question":"Synthetic question?","answer":"Synthetic answer."}
+                        """.formatted(PRODUCT_ID)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        var data = json.readTree(created).path("data");
+        String faq = data.path("faq").path("id").asText();
+        String version = data.path("versions").get(0).path("id").asText();
+        mvc.perform(post("/api/v1/admin/cs/faqs/{id}/versions/{version}/submit", faq, version)
+                        .with(actor(AUTHOR_ID)).contentType(MediaType.APPLICATION_JSON).content("{\"expectedFaqVersion\":0}"))
+                .andExpect(status().isOk());
+        var armed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        org.mockito.Mockito.doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(jdbc.queryForObject("SELECT version FROM ai_faq WHERE id = ?", Integer.class, faq)).isEqualTo(2);
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ops_index_job WHERE requested_by = ?", Integer.class, REVIEWER_ID)).isEqualTo(1);
+                assertThat(jdbc.queryForObject("SELECT knowledge_version_id IS NOT NULL FROM ai_faq_version WHERE id = ?", Boolean.class, version)).isTrue();
+                com.example.smartmall.test.MySqlTransactionDisconnect.killCurrentTransaction(jdbc, faultDataSource);
+            }
+            return call.callRealMethod();
+        }).when(jdbc).update(org.mockito.ArgumentMatchers.contains("INSERT INTO sys_audit_log"), org.mockito.ArgumentMatchers.any(Object[].class));
+        var response = mvc.perform(post("/api/v1/admin/cs/faqs/{id}/versions/{version}/approve", faq, version)
+                        .with(actor(REVIEWER_ID)).contentType(MediaType.APPLICATION_JSON).content("{\"expectedFaqVersion\":1}"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Retry-After", "1"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(armed).isFalse();
+        assertThat(response).doesNotContain("jdbc:mysql", "smart_mall_test", "Synthetic question", "Synthetic answer");
+        assertThat(jdbc.queryForObject("SELECT version FROM ai_faq WHERE id = ?", Integer.class, faq)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT approved_by IS NULL AND knowledge_version_id IS NULL AND status = 'PENDING_REVIEW' FROM ai_faq_version WHERE id = ?", Boolean.class, version)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_knowledge_source WHERE created_by = ?", Integer.class, REVIEWER_ID)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ops_index_job WHERE requested_by = ?", Integer.class, REVIEWER_ID)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE action_code = 'FAQ_REVIEW_APPROVED' AND actor_user_id = ?", Integer.class, REVIEWER_ID)).isZero();
+        mvc.perform(post("/api/v1/admin/cs/faqs/{id}/versions/{version}/approve", faq, version)
+                        .with(actor(REVIEWER_ID)).contentType(MediaType.APPLICATION_JSON).content("{\"expectedFaqVersion\":1}"))
+                .andExpect(status().isAccepted());
+        mvc.perform(post("/api/v1/admin/cs/faqs/{id}/versions/{version}/approve", faq, version)
+                        .with(actor(REVIEWER_ID)).contentType(MediaType.APPLICATION_JSON).content("{\"expectedFaqVersion\":1}"))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_knowledge_source WHERE created_by = ?", Integer.class, REVIEWER_ID)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ops_index_job WHERE requested_by = ?", Integer.class, REVIEWER_ID)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE action_code = 'FAQ_REVIEW_APPROVED' AND actor_user_id = ?", Integer.class, REVIEWER_ID)).isEqualTo(1);
     }
 }

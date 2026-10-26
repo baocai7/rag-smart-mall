@@ -110,7 +110,11 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/files/product-media/failed")
+                        .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/files/product-media")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/files/*/recovery")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products/*/skus")
                         .authenticated()
@@ -189,6 +193,10 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers("/api/v1/admin/cs/faqs", "/api/v1/admin/cs/faqs/**")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/cs/conversations")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/dashboard")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs/**")
@@ -222,6 +230,15 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/assistant/feedback")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assistant/sessions/*/guide-state")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/assistant/sessions/*/guide-state")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assistant/sessions/*/guide-state/reset")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assistant/sessions/*/guide-proposals",
+                                "/api/v1/assistant/sessions/*/guide-proposals/confirm")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/assistant/sessions",
                                 "/api/v1/assistant/sessions/*/messages")
@@ -237,6 +254,18 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/health")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/model-budget")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/mcp/tools")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/admin/catalog/search-analytics",
+                                "/api/v1/admin/catalog/search-analytics/**")
+                        .authenticated()
+                        .requestMatchers("/api/v1/admin/platform/audit-logs", "/api/v1/admin/platform/audit-logs/**")
+                        .authenticated()
+                        .requestMatchers("/api/v1/admin/platform/alerts", "/api/v1/admin/platform/alerts/**")
                         .authenticated()
                         .anyRequest()
                         .denyAll())
@@ -258,6 +287,8 @@ public class SecurityConfiguration {
         configuration.setExposedHeaders(List.of(
                 TraceContext.HEADER_NAME,
                 ApiHeaders.IDEMPOTENT_REPLAYED,
+                "X-Assistant-Message-Id",
+                "X-Assistant-Trace-Id",
                 "Retry-After"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);

@@ -71,7 +71,8 @@ public class KnowledgeVersionDocumentService {
             try {
                 Files.deleteIfExists(temporary);
             } catch (IOException exception) {
-                LOG.warn("knowledge_temporary_read_cleanup_failed versionId={}", versionId, exception);
+                LOG.warn("knowledge_temporary_read_cleanup_failed versionId={} exceptionType={}",
+                        versionId, exception.getClass().getSimpleName());
             }
         }
     }

@@ -1,0 +1,9 @@
+{
+  "manifest": "backend/docs/day65/evidence/guide-incremental-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "bf3ae3ec450e5bb95ebbc1bac2444c3b032cdb0782ccd56fd1ca10a0c491ef53",
+  "sourceCount": 1128,
+  "evidenceCount": 2,
+  "sourceOnly": false
+}

@@ -1,0 +1,11 @@
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
+@@ -110,6 +110,8 @@
+                         .authenticated()
+                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/products")
+                         .authenticated()
++                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/files/product-media/failed")
++                        .authenticated()
+                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/files/product-media")
+                         .authenticated()
+                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/files/*/recovery")

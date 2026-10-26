@@ -59,4 +59,8 @@ public class FileObjectStorageService {
     public void delete(String objectKey) {
         storage.delete(properties.bucket(), objectKey);
     }
+
+    public void deleteMetadata(long id) {
+        lifecycle.delete(id);
+    }
 }

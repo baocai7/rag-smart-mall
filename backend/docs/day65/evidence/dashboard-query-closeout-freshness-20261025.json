@@ -1,0 +1,12 @@
+{
+  "manifest": "backend/docs/day65/evidence/dashboard-query-closeout-manifest-20261025.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "bb05ff9e508d29febb466c3c1222f958174640cb7796c03a7f147d77c557a725",
+  "sourceCount": 905,
+  "evidenceCount": 8,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentOwnedFilesMatch": 4,
+  "scope": "One verification of expanded closeout manifest with added count regression path/evidence; no old hashes rewritten. Snapshot is not a lock on parallel workspace."
+}

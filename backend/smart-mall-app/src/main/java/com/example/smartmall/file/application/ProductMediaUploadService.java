@@ -253,7 +253,7 @@ public class ProductMediaUploadService {
             objectStorage.delete(minioProperties.bucket(), objectKey);
         } catch (RuntimeException compensationFailure) {
             log.error("product_media_upload_compensation_failed fileId={}",
-                    Long.toUnsignedString(fileId), compensationFailure);
+                    Long.toUnsignedString(fileId));
         }
     }
 
@@ -262,7 +262,7 @@ public class ProductMediaUploadService {
             lifecycleService.fail(fileId);
         } catch (RuntimeException stateFailure) {
             log.error("product_media_upload_fail_state_update_failed fileId={}",
-                    Long.toUnsignedString(fileId), stateFailure);
+                    Long.toUnsignedString(fileId));
         }
     }
 

@@ -1,0 +1,253 @@
+{
+  "scope": "Historical local report inventory only; not a fresh system gate or execution/source attestation",
+  "suites": [
+    {
+      "suite": "UserAddressIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/auth/UserAddressIT.java",
+      "sourceSha256AtInventory": "a6b3d6bf45f0e5247460c2019a2a17e1bcb7c6993fbd2ffd1d3f687a3587b5d1",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "d3421e90000b8a3331e323a4f1938a50242fd71ed1f8651d519010ffa91a5734",
+      "reportModifiedAt": "2026-10-18T05:45:42.982392+00:00",
+      "counts": {
+        "tests": "8",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "concurrentDefaultChangesRemainSerializedAndUnique",
+        "switchesDefaultAndPromotesRemainingAddressWhenDefaultIsDeleted",
+        "listsUpdatesAndSoftDeletesOnlyCurrentUsersAddresses",
+        "addressEndpointsRequireAuthenticationAndCustomerRole",
+        "rejectsInvalidAddressInputBeforeWriting",
+        "failedDefaultWriteRollsBackClearedDefault",
+        "hidesOtherOwnersAddressAcrossMutationEndpoints",
+        "createsFirstAddressAsDefaultAndStoresOnlyProtectedPii"
+      ]
+    },
+    {
+      "suite": "FulfillmentQueueIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueIT.java",
+      "sourceSha256AtInventory": "45915af596143eec2245dfb54beb9dff1e75d23f935a0b3ab457165640c16ac9",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "3f9e2c8e117690ffc44b404876ff0930a8a6a02e18cd58f1fa4f484a92dee481",
+      "reportModifiedAt": "2026-10-18T05:49:32.957110+00:00",
+      "counts": {
+        "tests": "19",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes",
+        "rejectsDuplicateClaimForTheSameOrderAndWarehouse",
+        "shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup",
+        "rejectsWarehouseOutsideCurrentScopeWithoutChangingOrder",
+        "filtersByWarehouseStatusPaidRangeAndPaginatesInFixedOrder",
+        "administratorCanClaimDifferentWarehousesWithOneOrderTransition",
+        "rejectsDuplicateShippingWithoutDoubleDeduction",
+        "claimsAuthorizedGroupAndMovesItOutOfTheUnclaimedQueue",
+        "acceptsMockLogisticsEventOnlyFromPlatformAdministrator",
+        "returnsOnlyAuthorizedWarehouseGroupsWithMaskedRecipientData",
+        "requiresAuthenticationAndBothFulfillmentPermissions",
+        "concurrentClaimsHaveExactlyOneWinner",
+        "rejectsShippingOutsideWarehouseScope",
+        "validatesFiltersWithoutExpandingWarehouseScope",
+        "administratorCanReadAllWarehouseGroups",
+        "concurrentShippingHasExactlyOneWinner",
+        "rejectsShipmentEventOutsideWarehouseScope",
+        "validatesShippingRequestBeforeChangingFacts",
+        "rejectsOrderOutsidePaidOrPickingState"
+      ]
+    },
+    {
+      "suite": "AdminRoleManagementIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/auth/AdminRoleManagementIT.java",
+      "sourceSha256AtInventory": "b696267309936758dc16d22597676b622c931ef809d87ad0ebbf582469420f8d",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "eb531229d73bb9ec852d6fc083bac0a95788e318015a7be5f9286e07e62d57c7",
+      "reportModifiedAt": "2026-10-21T16:32:42.632531+00:00",
+      "counts": {
+        "tests": "8",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "userWithoutRbacPermissionIsDeniedWithoutWriting",
+        "concurrentMutualDemotionAllowsOnlyOneSuccess",
+        "invalidRoleRollsBackWithoutRevokingSessionOrWritingAudit",
+        "missingUserReturnsNotFound",
+        "auditWriteFailureRollsBackRolesAndSessionRevocation",
+        "lastActivePlatformAdministratorCannotBeDemoted",
+        "replacingRolesWithSameSetIsIdempotent",
+        "administratorReplacesRolesRevokesSessionsInvalidatesCacheAndWritesRedactedAudit"
+      ]
+    },
+    {
+      "suite": "AdminFaqIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/faq/AdminFaqIT.java",
+      "sourceSha256AtInventory": "69642d645a9a341ae86c5c0f8bdb598f66febb8429bf546be655cb915d16396c",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "report": "MISSING"
+    },
+    {
+      "suite": "AdminKnowledgeSourceIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/knowledge/AdminKnowledgeSourceIT.java",
+      "sourceSha256AtInventory": "946aec93f809fac518caff31bc8de2ebb38e232c45ffc9591327919740ee3f48",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "75597c2167358d4f6b0d8c753cdc196721676cf9545fd5bc3efc740c73d0a3b3",
+      "reportModifiedAt": "2026-10-18T05:52:27.080876+00:00",
+      "counts": {
+        "tests": "17",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "invalidFilterIsRejectedBeforeQuery",
+        "productBindingRequiresPermissionAndExplicitProductField",
+        "rejectsMissingProductAndInvalidFields",
+        "productBindingRejectsSourceWithReceivedVersion",
+        "productBindingUsesOptimisticVersionAndSupportsUnbinding",
+        "knowledgeFileReceptionRequiresAuthentication",
+        "listIsDenyByDefaultAndRequiresKnowledgePermission",
+        "metadataUpdateIsBlockedAfterVersionAndRejectsInvalidPayload",
+        "productBindingRejectsMissingProduct",
+        "detailRequiresPermissionAndReturnsVersionFacts",
+        "metadataUpdateUsesVersionAndNormalizesValuesBeforeFirstVersion",
+        "detailHidesSoftDeletedSourceAndRejectsInvalidId",
+        "createsSourceBoundToExistingProductAndRecordsActor",
+        "createRequiresAuthenticationAndPermission",
+        "duplicateCodeIsConflictEvenAfterSoftDelete",
+        "versionListRequiresPermissionAndReturnsActiveVersionFacts",
+        "metadataUpdateRequiresPermissionAndExplicitDescription"
+      ]
+    },
+    {
+      "suite": "PaymentIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/PaymentIT.java",
+      "sourceSha256AtInventory": "4b11f8381e75d3c742637cc1a341b095f36f27de3fb817c744e5f9691dbeb0d0",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "438b60891fd2df3017863a4e17a95586c47bdecdd1bf0afe376e7fa91f9be605",
+      "reportModifiedAt": "2026-10-18T05:46:39.987592+00:00",
+      "counts": {
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "sameRequestReplaysAndDifferentPayloadConflicts",
+        "rejectsForeignOrderIllegalStateInvalidResultAndMissingPayment",
+        "failedAndCancelledAttemptsRemainAuditableWithoutPayingOrder",
+        "successfulPaymentTransitionsOwnedOrderAndCanBeRead",
+        "requiresAuthenticationPermissionAndIdempotencyKey"
+      ]
+    },
+    {
+      "suite": "InventoryAdjustmentIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryAdjustmentIT.java",
+      "sourceSha256AtInventory": "418f195d68cfee8e4f0fa245edb782e6eaac82579f04a332e0c2ace921d5375d",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "ecbf102dc51314a442ae89b2bee26f310a6f872ad9435781c3a6a73888b4a6cb",
+      "reportModifiedAt": "2026-10-18T05:49:55.595360+00:00",
+      "counts": {
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "rejectsStaleVersionAndQuantityBelowReservedWithoutPartialWrite",
+        "adjustsOnHandWithOptimisticVersionAndWritesLedger",
+        "validatesRequiredFieldsAndAllowsAdministratorGlobalScope",
+        "replaysSameRequestAndRejectsKeyReuseWithDifferentPayload",
+        "replayStillRequiresCurrentWarehouseAccess",
+        "requiresAuthenticationPermissionAndWarehouseScope"
+      ]
+    },
+    {
+      "suite": "OrderLifecycleIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/OrderLifecycleIT.java",
+      "sourceSha256AtInventory": "e44b3fbe6e0b4a3867ac92e828fe2dea8a0ac36c914757ec63a98319d8e5117f",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "85a4a1abba1723c7278ca71e843ec6cff5b86b22bf5af41e4dcfc109300f438f",
+      "reportModifiedAt": "2026-10-18T05:47:18.578384+00:00",
+      "counts": {
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "cancelsExpiredPendingOrderAsSystemActor",
+        "firstCommittedPaymentOrCancellationWinsWithoutInventoryCorruption",
+        "cancelsPendingOrderAndReleasesEachReservationExactlyOnce",
+        "hidesForeignOrdersAndRejectsIllegalStatesAndReasons",
+        "realConcurrentPaymentAndTimeoutHaveOneCommittedWinner",
+        "confirmsShippedOrderExactlyOnce",
+        "requiresAuthenticationAndActionPermissions"
+      ]
+    },
+    {
+      "suite": "CheckoutPreviewIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/CheckoutPreviewIT.java",
+      "sourceSha256AtInventory": "993d8b9446d6d952d183b29baa49097a087fcec573226894bcf749b29f3c3c5d",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "f749994250f2730fbb2330d2ed3890bb4682420263efb198e78ea3012d49d970",
+      "reportModifiedAt": "2026-10-22T02:24:50.521637+00:00",
+      "counts": {
+        "tests": "23",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "checkoutPreviewRequiresAuthenticationAndOrderCreateAuthority",
+        "createsReadyPreviewWithTokenAndStoresSnapshotInRedis",
+        "rejectsMissingAddressEmptySelectionAndUnknownFields",
+        "returnsNotReadyWhenSelectedLinesAreInvalidAndDoesNotIssueToken",
+        "requireValidRejectsForeignBlankOrExpiredTokens",
+        "createsOrderAndReplaysSameIdempotentRequestAfterPreviewIsConsumed",
+        "rejectsReuseOfIdempotencyKeyWithDifferentRequestHash",
+        "rechecksStockAndRollsBackAllReservationsWhenOneSkuBecomesUnavailable",
+        "rejectsAddressChangedAfterPreviewBeforeCreatingOrder",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[1]",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[2]",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[3]",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[4]",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[5]",
+        "rejectsChangedSkuFactsWithoutPartialOrder(String)[6]",
+        "listsAndReadsOnlyOwnedOrdersWithStatusFiltering",
+        "modelOutageDegradesHybridSearchWithoutBlockingOrdersAndModelsRecover",
+        "searchFailsClosedDuringEsOutageWhileProductAndOrderApisContinueAndSearchRecovers",
+        "minioReadOutageSchedulesBoundedKnowledgeRetryAndParsingRecovers",
+        "minioOutageLeavesUploadFailedWhileOrdersContinueAndUploadsRecover",
+        "checkoutPreviewApiFailsClosedWhenRedisIsUnavailableWithoutCreatingOrder",
+        "orderSubmissionFailsClosedDuringMysqlOutageAndCanBeRetriedAfterRecovery",
+        "returnsServiceUnavailableWhenRedisCannotStorePreview"
+      ]
+    },
+    {
+      "suite": "AdminProductWriteIT",
+      "source": "backend/smart-mall-app/src/test/java/com/example/smartmall/catalog/AdminProductWriteIT.java",
+      "sourceSha256AtInventory": "c9f6f30c99a22b6a8a5ff6d2d0ca0621ae1ae4ab08f044d2c5393a420046d4b2",
+      "executionSourceBinding": "UNKNOWN: historical report does not bind current source SHA; not a current rerun",
+      "reportSha256": "25076f5946fb4986b2d5d98a036aed7bf801b07dedbda9ae38d37a304815d778",
+      "reportModifiedAt": "2026-10-18T05:48:59.179577+00:00",
+      "counts": {
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      "testCases": [
+        "createRequiresCatalogManageAndCreatesDraftWithNormalizedFields",
+        "duplicateNumberAndHtmlDescriptionAreRejected",
+        "updateUsesVersionCasAndPreservesDataOnConflict",
+        "updateRejectsMissingCategoryAndSoftDeletedProduct"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package com.example.smartmall.embedding.infrastructure;
 
+import com.example.smartmall.embedding.domain.EmbeddingUnavailableException;
+
 import com.example.smartmall.embedding.domain.EmbeddingClient;
 import com.example.smartmall.embedding.domain.EmbeddingDimensionMismatchException;
 import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
@@ -59,19 +61,16 @@ public class OpenAiCompatibleEmbeddingClient implements EmbeddingClient {
 
     private List<EmbeddingVector> requestWithRetry(List<String> texts) {
         URI endpoint = endpoint();
-        RuntimeException lastFailure = null;
         for (int attempt = 0; attempt <= properties.maxRetries(); attempt++) {
             try {
                 return request(texts, endpoint);
             } catch (RetryableEmbeddingException exception) {
-                lastFailure = exception;
                 if (attempt < properties.maxRetries()) {
                     sleep(attempt);
                 }
             }
         }
-        throw lastFailure == null
-                ? new IllegalStateException("Embedding request failed.") : lastFailure;
+        throw new EmbeddingUnavailableException();
     }
 
     private List<EmbeddingVector> request(List<String> texts, URI endpoint) {

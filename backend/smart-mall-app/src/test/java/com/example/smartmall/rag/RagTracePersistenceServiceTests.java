@@ -90,6 +90,14 @@ class RagTracePersistenceServiceTests {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void extractiveGuideEvidenceIsCitableWithoutPretendingItWasInjectedIntoAModelPrompt() {
+        var c=candidate(false,"Synthetic excerpt");var h=c.hit();
+        var extractive=new RagRetrievalCandidate(new RetrievalHitSnapshot(h.retrieverType(),h.rankNo(),h.chunkId(),h.sourceId(),h.knowledgeVersionId(),h.productId(),h.score(),false,h.pageNo(),h.contentHash(),"{\"usage\":\"EXTRACTIVE_GUIDE\"}"),c.content(),c.sourceTitle(),c.sourceVersion());
+        assertThat(service.persist(trace("q","SEARCH","COMPLETED"),List.of(extractive),List.of(citation("Synthetic excerpt"))).citationCount()).isEqualTo(1);
+        assertThatThrownBy(()->service.persist(trace("q","KNOWLEDGE","COMPLETED"),List.of(extractive),List.of(citation("Synthetic excerpt")))).isInstanceOf(IllegalArgumentException.class);
+    }
+
     private TraceSnapshot trace(String query, String route, String status) {
         return new TraceSnapshot("01KDM0TRACE000000000000002", query, 88051001L, 88000001L, 88052001L,
                 88052003L, route, status, null, null, null, "knowledge-v2", 5, 1, 0,

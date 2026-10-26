@@ -1,0 +1,95 @@
+{
+  "fileLimitBytes": 10485760,
+  "requestLimitBytes": 11534336,
+  "gate": "NOT_EVALUATED",
+  "scope": "Real embedded servlet/HTTP and isolated MySQL/Redis/MinIO; PNG private ancillary chunk padding with CRC; no production multipart override",
+  "generatedAt": "2026-10-26T03:14:32.297916Z",
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "fileBytes": 0,
+      "status": 422,
+      "case": "empty-file",
+      "requestBytes": 161,
+      "errorCode": "ERR-007"
+    },
+    {
+      "fileBytes": 10485759,
+      "status": 201,
+      "case": "file-limit-minus-one",
+      "requestBytes": 10485920,
+      "errorCode": "0"
+    },
+    {
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "bytes": 10485759,
+      "case": "file-limit-minus-one-storage-readback",
+      "sha256": "61e90c4c3366a3b6bf6cba614e961948eb4eb61df3a26a33fd250c8b9357e6e9"
+    },
+    {
+      "fileBytes": 10485760,
+      "status": 201,
+      "case": "file-limit-exact",
+      "requestBytes": 10485921,
+      "errorCode": "0"
+    },
+    {
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "bytes": 10485760,
+      "case": "file-limit-exact-storage-readback",
+      "sha256": "dfec41fe722e890878aaed892e5587f12ef5de27e7a12fa87b36e1f0e4b4d826"
+    },
+    {
+      "fileBytes": 10485761,
+      "status": 422,
+      "case": "file-limit-plus-one",
+      "requestBytes": 10485922,
+      "errorCode": "ERR-007"
+    },
+    {
+      "fileBytes": 10485760,
+      "status": 201,
+      "case": "request-limit-exact",
+      "requestBytes": 11534336,
+      "errorCode": "0"
+    },
+    {
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "status": 200,
+      "bytes": 10485760,
+      "case": "request-limit-exact-storage-readback",
+      "sha256": "dfec41fe722e890878aaed892e5587f12ef5de27e7a12fa87b36e1f0e4b4d826"
+    },
+    {
+      "fileBytes": 10485760,
+      "status": 422,
+      "case": "request-limit-plus-one",
+      "requestBytes": 11534337,
+      "errorCode": "ERR-007"
+    },
+    {
+      "fileBytes": 11534337,
+      "status": 422,
+      "case": "oversized-file-and-request",
+      "requestBytes": 11534498,
+      "errorCode": "ERR-007"
+    },
+    {
+      "activeRows": 3,
+      "case": "final-persistence",
+      "messageRows": 0,
+      "scope": "internal SQL and recursive object listing; not HTTP",
+      "fileRows": 3,
+      "objects": 3,
+      "productRows": 0,
+      "otherStatusRows": 0
+    }
+  ],
+  "applicationHttpRequests": 8,
+  "directSyntheticStorageGetRequests": 3
+}

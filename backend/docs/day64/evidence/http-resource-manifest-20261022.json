@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual loopback read HTTP performance plus resource/cache/auth boundaries; search retrieval only is mocked in rate-limit boundary tests.",
+  "verification": {
+    "unitTests": 496,
+    "unitFailures": 0,
+    "httpResourceBoundaryTests": 7,
+    "roleAndDictionaryRegressionTests": 12,
+    "httpBaselineRequests": 340,
+    "httpBaselineFailures": 0
+  },
+  "sourceSha256": {
+    "src/main/java/com/example/smartmall/auth/application/RbacService.java": "94a845723d524b18327a6241af1b80ad5b5052c34d86c0fd2ba52e5c3f3ecdb5",
+    "src/main/java/com/example/smartmall/auth/infrastructure/MybatisRbacRepository.java": "021f1bfc1ceca87787b4e43f63e602b454f9d55ccdd3b04bd42c7a258bf4ba79",
+    "src/main/java/com/example/smartmall/catalog/application/DictionaryService.java": "b744e5f7c8be9da6cdbfa160e9fdcedbdca7663a79d8dff2aea755fb8cb9120d",
+    "src/main/java/com/example/smartmall/catalog/infrastructure/JdbcDictionaryRepository.java": "a616caeec1c98f22abc8ab5e11293949b7aef310adfb6b035870398e2fea5c05",
+    "src/main/java/com/example/smartmall/bootstrap/security/AuthorizationDependencyUnavailableException.java": "afb165aa74496c73a3ac639699680373e5b343b8803997fbec19b516f1914c21",
+    "src/main/java/com/example/smartmall/bootstrap/security/RbacJwtAuthenticationConverter.java": "fb0f41e97270e11a93b0111701d0ac792f144d6f2e4f766ede86fc2082713af2",
+    "src/main/java/com/example/smartmall/bootstrap/security/RestAuthenticationEntryPoint.java": "ce7d5c004529157f2a9ed80acbf0c5c3726af33aefbaeff141aae1fef402e1f7",
+    "src/test/java/com/example/smartmall/performance/CorePerformanceDataset.java": "b7a42ee1b220a0aaa1ac153c0411595ec2331da3c5796fea138d4675fe15aea8",
+    "src/test/java/com/example/smartmall/performance/CoreHttpBaselineIT.java": "4334de9cc2fe664ccc6726b07b54b3bf454ba8556d48cee1c3b644f2dbaa9092",
+    "src/test/java/com/example/smartmall/performance/HttpResourceBoundariesIT.java": "2a890ea4548ca5691e2f77c6fa0f03a20907d45067d992a78d73555f23bc7e68"
+  },
+  "evidenceSha256": {
+    "core-http-baseline-20261022.json": "4f7fe845d53ea37b34479d32ca396448fd5f358f58de6cc065486a7b8ba68300",
+    "http-resource-boundaries-before-20261022.json": "2567582acc69fc7fa9ef883aef67feb166e7d075cc2b8bf291c49ce6f6e9c574",
+    "http-resource-boundaries-after-20261022.json": "495804d39e5e7daebfdd29cb652bac651dae67ed046fb94a711becf4bb6c6505",
+    "CoreHttpBaselineIT-20261022.txt": "14544412a2d7644d895b922a8b17475916d4defbd21e718e99af1ffad82fb30a",
+    "HttpResourceBoundariesIT-20261022.txt": "190c339db7f27fa75337460a83d825c34a3a49007717fb21773d883ca1720703",
+    "AdminRoleManagementIT-20261022.txt": "c07338dd221b3bf9cdf34f1e34ddb6914368d3a5ba9cf8a99dc0105ac342d94f",
+    "DictionaryIT-20261022.txt": "a4e3b59c1109dcec7932c179a5ec78d4dfd2e3b242eb5fb2aaf6f22782b2dec0"
+  }
+}

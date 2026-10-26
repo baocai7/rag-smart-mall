@@ -1,0 +1,1525 @@
+{
+  "schemaVersion" : 1,
+  "generatedAt" : "2026-10-21T16:11:21.833301Z",
+  "boundary" : "Single-thread repository/JDBC invocation, HikariCP to disposable Docker MySQL; excludes HTTP, auth, Redis, ES and providers.",
+  "limitations" : "Local warm-cache observation with JDBC capture overhead; no production SLA or concurrent capacity claim.",
+  "runtime" : {
+    "warmupPerCase" : 5,
+    "database" : "mysql:8.0.36",
+    "samplesPerCase" : 30,
+    "java" : "21.0.9",
+    "poolMinimumIdle" : 2,
+    "poolMaximum" : 10
+  },
+  "dataset" : {
+    "orders" : 1000,
+    "orderItems" : 3000,
+    "products" : 10000,
+    "skus" : 30000,
+    "inventoryRows" : 30000,
+    "productMedia" : 10000,
+    "cartLines" : 100
+  },
+  "results" : [ {
+    "name" : "catalog_page_20",
+    "expectedRows" : 20,
+    "samples" : 30,
+    "p50Ms" : 39.33875,
+    "p95Ms" : 51.743333,
+    "maxMs" : 53.357834,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "failureTypes" : [ ],
+    "durationsMs" : [ 46.493333, 46.876, 45.752583, 44.928333, 51.743333, 53.357834, 43.420291, 40.084458, 39.147875, 38.543375, 40.384541, 38.654833, 39.536458, 38.250667, 38.922875, 41.388375, 39.015208, 38.271916, 38.715792, 37.383375, 37.920542, 38.467125, 37.900208, 38.292834, 37.926291, 40.641084, 41.199, 41.740792, 39.33875, 44.688542 ],
+    "sqlBudget" : 2,
+    "sqlCounts" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+    "explain" : [ {
+      "analyze" : "-> Aggregate: count(0)  (cost=2100 rows=1) (actual time=25.2..25.2 rows=1 loops=1)\n    -> Nested loop semijoin  (cost=2097 rows=25.1) (actual time=0.0738..24.8 rows=10000 loops=1)\n        -> Nested loop left join  (cost=1260 rows=503) (actual time=0.0699..7.73 rows=10000 loops=1)\n            -> Nested loop inner join  (cost=707 rows=503) (actual time=0.0681..6.42 rows=10000 loops=1)\n                -> Filter: ((c.`status` = 'ENABLED') and (c.deleted_at is null))  (cost=0.35 rows=1) (actual time=0.00729..0.009 rows=1 loops=1)\n                    -> Table scan on c  (cost=0.35 rows=1) (actual time=0.00525..0.00654 rows=1 loops=1)\n                -> Filter: ((p.category_id = c.id) and (p.deleted_at is null))  (cost=254 rows=503) (actual time=0.0602..6.05 rows=10000 loops=1)\n                    -> Index lookup on p using idx_mall_product_status_updated (status='ON_SALE')  (cost=254 rows=5026) (actual time=0.0595..5.44 rows=10000 loops=1)\n            -> Single-row covering index lookup on b using PRIMARY (id=p.brand_id)  (cost=1 rows=1) (actual time=50.6e-6..50.6e-6 rows=0 loops=10000)\n        -> Filter: ((enabled_sku.`status` = 'ENABLED') and (enabled_sku.deleted_at is null))  (cost=0.0689 rows=0.05) (actual time=0.00164..0.00164 rows=1 loops=10000)\n            -> Index lookup on enabled_sku using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.0689 rows=2.88) (actual time=0.0015..0.0015 rows=1 loops=10000)\n",
+      "sql" : "SELECT COUNT(*) FROM mall_product p\nJOIN mall_category c\n  ON c.id = p.category_id\n AND c.status = 'ENABLED'\n AND c.deleted_at IS NULL\nLEFT JOIN mall_brand b ON b.id = p.brand_id\nWHERE p.status = 'ON_SALE'\n  AND p.deleted_at IS NULL\n  AND EXISTS (\n    SELECT 1 FROM mall_sku enabled_sku\n    WHERE enabled_sku.product_id = p.id\n      AND enabled_sku.status = 'ENABLED' AND enabled_sku.deleted_at IS NULL\n  )\n",
+      "arguments" : [ ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "2097.21"
+          },
+          "nested_loop" : [ {
+            "table" : {
+              "table_name" : "c",
+              "access_type" : "ALL",
+              "possible_keys" : [ "PRIMARY" ],
+              "rows_examined_per_scan" : 1,
+              "rows_produced_per_join" : 1,
+              "filtered" : "100.00",
+              "cost_info" : {
+                "read_cost" : "0.25",
+                "eval_cost" : "0.10",
+                "prefix_cost" : "0.35",
+                "data_read_per_join" : "2K"
+              },
+              "used_columns" : [ "id", "status", "deleted_at" ],
+              "attached_condition" : "((`core_read_baseline_it`.`c`.`status` = 'ENABLED') and (`core_read_baseline_it`.`c`.`deleted_at` is null))"
+            }
+          }, {
+            "table" : {
+              "table_name" : "p",
+              "access_type" : "ref",
+              "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status", "idx_mall_product_status_updated" ],
+              "key" : "idx_mall_product_status_updated",
+              "used_key_parts" : [ "status" ],
+              "key_length" : "130",
+              "ref" : [ "const" ],
+              "rows_examined_per_scan" : 5026,
+              "rows_produced_per_join" : 502,
+              "filtered" : "10.00",
+              "cost_info" : {
+                "read_cost" : "204.17",
+                "eval_cost" : "50.26",
+                "prefix_cost" : "707.12",
+                "data_read_per_join" : "1M"
+              },
+              "used_columns" : [ "id", "category_id", "brand_id", "status", "deleted_at" ],
+              "attached_condition" : "((`core_read_baseline_it`.`p`.`category_id` = `core_read_baseline_it`.`c`.`id`) and (`core_read_baseline_it`.`p`.`deleted_at` is null))"
+            }
+          }, {
+            "table" : {
+              "table_name" : "b",
+              "access_type" : "eq_ref",
+              "possible_keys" : [ "PRIMARY" ],
+              "key" : "PRIMARY",
+              "used_key_parts" : [ "id" ],
+              "key_length" : "8",
+              "ref" : [ "core_read_baseline_it.p.brand_id" ],
+              "rows_examined_per_scan" : 1,
+              "rows_produced_per_join" : 502,
+              "filtered" : "100.00",
+              "using_index" : true,
+              "cost_info" : {
+                "read_cost" : "502.60",
+                "eval_cost" : "50.26",
+                "prefix_cost" : "1259.98",
+                "data_read_per_join" : "2M"
+              },
+              "used_columns" : [ "id" ]
+            }
+          }, {
+            "table" : {
+              "table_name" : "enabled_sku",
+              "access_type" : "ref",
+              "possible_keys" : [ "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+              "key" : "uk_mall_sku_product_spec",
+              "used_key_parts" : [ "product_id" ],
+              "key_length" : "8",
+              "ref" : [ "core_read_baseline_it.p.id" ],
+              "rows_examined_per_scan" : 2,
+              "rows_produced_per_join" : 502,
+              "filtered" : "1.74",
+              "first_match" : "b",
+              "cost_info" : {
+                "read_cost" : "692.53",
+                "eval_cost" : "50.26",
+                "prefix_cost" : "2097.21",
+                "data_read_per_join" : "369K"
+              },
+              "used_columns" : [ "product_id", "status", "deleted_at" ],
+              "attached_condition" : "((`core_read_baseline_it`.`enabled_sku`.`status` = 'ENABLED') and (`core_read_baseline_it`.`enabled_sku`.`deleted_at` is null))"
+            }
+          } ]
+        }
+      }
+    }, {
+      "analyze" : "-> Sort: p.updated_at DESC, p.id DESC  (actual time=27.9..27.9 rows=20 loops=1)\n    -> Stream results  (cost=28.1 rows=0) (actual time=27.7..27.9 rows=20 loops=1)\n        -> Nested loop left join  (cost=28.1 rows=0) (actual time=27.6..27.6 rows=20 loops=1)\n            -> Nested loop inner join  (cost=8.11 rows=0) (actual time=27.6..27.6 rows=20 loops=1)\n                -> Inner hash join (no condition)  (cost=3.11 rows=0) (actual time=27.6..27.6 rows=20 loops=1)\n                    -> Table scan on page_ids  (cost=2.5..2.5 rows=0) (actual time=27.6..27.6 rows=20 loops=1)\n                        -> Materialize  (cost=0..0 rows=0) (actual time=27.6..27.6 rows=20 loops=1)\n                            -> Limit: 20 row(s)  (actual time=27.6..27.6 rows=20 loops=1)\n                                -> Sort: p.updated_at DESC, p.id DESC, limit input to 20 row(s) per chunk  (actual time=27.6..27.6 rows=20 loops=1)\n                                    -> Stream results  (cost=708 rows=25.1) (actual time=5.38..26.7 rows=10000 loops=1)\n                                        -> Nested loop left join  (cost=708 rows=25.1) (actual time=5.38..25.7 rows=10000 loops=1)\n                                            -> Nested loop semijoin  (cost=680 rows=25.1) (actual time=5.38..24.3 rows=10000 loops=1)\n                                                -> Inner hash join (c.id = p.category_id)  (cost=174 rows=503) (actual time=5.38..6.98 rows=10000 loops=1)\n                                                    -> Filter: ((c.`status` = 'ENABLED') and (c.deleted_at is null))  (cost=857e-6 rows=1) (actual time=0.00529..0.0101 rows=1 loops=1)\n                                                        -> Table scan on c  (cost=857e-6 rows=1) (actual time=0.00404..0.00542 rows=1 loops=1)\n                                                    -> Hash\n                                                        -> Filter: (p.deleted_at is null)  (cost=123 rows=503) (actual time=0.0388..4.32 rows=10000 loops=1)\n                                                            -> Index lookup on p using idx_mall_product_status_updated (status='ON_SALE')  (cost=123 rows=5026) (actual time=0.0386..3.98 rows=10000 loops=1)\n                                                -> Filter: ((enabled_sku.`status` = 'ENABLED') and (enabled_sku.deleted_at is null))  (cost=0.036 rows=0.05) (actual time=0.00165..0.00165 rows=1 loops=10000)\n                                                    -> Index lookup on enabled_sku using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.036 rows=2.88) (actual time=0.0015..0.0015 rows=1 loops=10000)\n                                            -> Single-row covering index lookup on b using PRIMARY (id=p.brand_id)  (cost=0.0502 rows=1) (actual time=52.6e-6..52.6e-6 rows=0 loops=10000)\n                    -> Hash\n                        -> Table scan on c  (cost=0.35 rows=1) (actual time=0.00462..0.00508 rows=1 loops=1)\n                -> Filter: (p.category_id = c.id)  (cost=0.255 rows=1) (actual time=0.00123..0.00129 rows=1 loops=20)\n                    -> Single-row index lookup on p using PRIMARY (id=page_ids.id)  (cost=0.255 rows=1) (actual time=0.00112..0.00113 rows=1 loops=20)\n            -> Single-row index lookup on b using PRIMARY (id=p.brand_id)  (cost=1.01 rows=1) (actual time=136e-6..136e-6 rows=0 loops=20)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: min(price_sku.sale_price)  (cost=0.73 rows=1) (actual time=0.0033..0.00332 rows=1 loops=20)\n        -> Filter: ((price_sku.`status` = 'ENABLED') and (price_sku.deleted_at is null))  (cost=0.725 rows=0.05) (actual time=0.00228..0.00277 rows=3 loops=20)\n            -> Index lookup on price_sku using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.725 rows=2.88) (actual time=0.0021..0.0024 rows=3 loops=20)\n-> Select #3 (subquery in projection; dependent)\n    -> Limit: 1 row(s)  (cost=1.21 rows=0.0512) (actual time=0.00335..0.00337 rows=1 loops=20)\n        -> Nested loop inner join  (cost=1.21 rows=0.0512) (actual time=0.00329..0.00329 rows=1 loops=20)\n            -> Sort: pm.is_main DESC, pm.sort_order, pm.id  (cost=1 rows=1.02) (actual time=0.00206..0.00206 rows=1 loops=20)\n                -> Filter: (pm.media_type = 'IMAGE')  (cost=1 rows=1.02) (actual time=0.0014..0.00158 rows=1 loops=20)\n                    -> Index lookup on pm using uk_mall_product_media_file (product_id=p.id)  (cost=1 rows=1.02) (actual time=0.00128..0.00142 rows=1 loops=20)\n            -> Filter: ((f.`status` = 'ACTIVE') and (f.biz_type = 'PRODUCT_MEDIA') and (f.deleted_at is null))  (cost=1.03 rows=0.05) (actual time=0.00109..0.00109 rows=1 loops=20)\n                -> Single-row index lookup on f using PRIMARY (id=pm.file_id)  (cost=1.03 rows=1) (actual time=867e-6..867e-6 rows=1 loops=20)\n-> Select #4 (subquery in projection; dependent)\n    -> Limit: 1 row(s)  (cost=1.06 rows=0.96) (actual time=0.0053..0.00531 rows=1 loops=20)\n        -> Nested loop semijoin  (cost=1.06 rows=0.96) (actual time=0.00523..0.00523 rows=1 loops=20)\n            -> Sort: s.sort_order, s.id  (cost=0.725 rows=2.88) (actual time=0.00273..0.00273 rows=1 loops=20)\n                -> Filter: ((s.`status` = 'ENABLED') and (s.deleted_at is null))  (cost=0.725 rows=2.88) (actual time=0.00178..0.00223 rows=3 loops=20)\n                    -> Index lookup on s using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.725 rows=2.88) (actual time=0.00161..0.00188 rows=3 loops=20)\n            -> Nested loop inner join  (cost=1.69 rows=0.333) (actual time=0.00237..0.00237 rows=1 loops=20)\n                -> Filter: (i.available_qty > 0)  (cost=1.66 rows=0.333) (actual time=0.00156..0.00156 rows=1 loops=20)\n                    -> Index lookup on i using idx_mall_inventory_sku_warehouse (sku_id=s.id)  (cost=1.66 rows=1) (actual time=0.00145..0.00145 rows=1 loops=20)\n                -> Filter: (w.`status` = 'ENABLED')  (cost=2.08 rows=1) (actual time=721e-6..721e-6 rows=1 loops=20)\n                    -> Single-row index lookup on w using PRIMARY (id=i.warehouse_id)  (cost=2.08 rows=1) (actual time=582e-6..582e-6 rows=1 loops=20)\n",
+      "sql" : "SELECT p.id,\n       p.title,\n       COALESCE(b.name, '') AS brand_name,\n       (SELECT MIN(price_sku.sale_price) FROM mall_sku price_sku\n WHERE price_sku.product_id = p.id AND price_sku.status = 'ENABLED'\n   AND price_sku.deleted_at IS NULL)\n AS min_price,\n       p.category_id,\n       c.name AS category_name,\n       COALESCE(p.subtitle, '') AS subtitle,\n       (SELECT pm.file_id\n        FROM mall_product_media pm\n        JOIN sys_file_object f ON f.id = pm.file_id\n        WHERE pm.product_id = p.id\n          AND pm.media_type = 'IMAGE'\n          AND f.biz_type = 'PRODUCT_MEDIA'\n          AND f.status = 'ACTIVE'\n          AND f.deleted_at IS NULL\n        ORDER BY pm.is_main DESC, pm.sort_order, pm.id\n        LIMIT 1) AS cover_file_id,\n       (SELECT s.id\n        FROM mall_sku s\n        WHERE s.product_id = p.id\n          AND s.status = 'ENABLED'\n          AND s.deleted_at IS NULL\n          AND EXISTS (\n            SELECT 1\n            FROM mall_inventory i\n            JOIN mall_warehouse w\n              ON w.id = i.warehouse_id AND w.status = 'ENABLED'\n            WHERE i.sku_id = s.id AND i.available_qty > 0\n          )\n        ORDER BY s.sort_order, s.id\n        LIMIT 1) AS default_sku_id\nFROM (SELECT p.id FROM mall_product p\nJOIN mall_category c\n  ON c.id = p.category_id\n AND c.status = 'ENABLED'\n AND c.deleted_at IS NULL\nLEFT JOIN mall_brand b ON b.id = p.brand_id\nWHERE p.status = 'ON_SALE'\n  AND p.deleted_at IS NULL\n  AND EXISTS (\n    SELECT 1 FROM mall_sku enabled_sku\n    WHERE enabled_sku.product_id = p.id\n      AND enabled_sku.status = 'ENABLED' AND enabled_sku.deleted_at IS NULL\n  )\n ORDER BY p.updated_at DESC, p.id DESC LIMIT ? OFFSET ?) page_ids\nJOIN mall_product p ON p.id = page_ids.id\nJOIN mall_category c ON c.id = p.category_id\nLEFT JOIN mall_brand b ON b.id = p.brand_id\n ORDER BY p.updated_at DESC, p.id DESC",
+      "arguments" : [ 20, 0 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "54.10"
+          },
+          "ordering_operation" : {
+            "using_temporary_table" : true,
+            "using_filesort" : true,
+            "cost_info" : {
+              "sort_cost" : "20.00"
+            },
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "c",
+                "access_type" : "ALL",
+                "possible_keys" : [ "PRIMARY" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 1,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "0.10",
+                  "prefix_cost" : "0.35",
+                  "data_read_per_join" : "2K"
+                },
+                "used_columns" : [ "id", "name" ]
+              }
+            }, {
+              "table" : {
+                "table_name" : "page_ids",
+                "access_type" : "ALL",
+                "rows_examined_per_scan" : 20,
+                "rows_produced_per_join" : 20,
+                "filtered" : "100.00",
+                "using_join_buffer" : "hash join",
+                "cost_info" : {
+                  "read_cost" : "2.76",
+                  "eval_cost" : "2.00",
+                  "prefix_cost" : "5.11",
+                  "data_read_per_join" : "320"
+                },
+                "used_columns" : [ "id" ],
+                "materialized_from_subquery" : {
+                  "using_temporary_table" : true,
+                  "dependent" : false,
+                  "cacheable" : true,
+                  "query_block" : {
+                    "select_id" : 6,
+                    "cost_info" : {
+                      "query_cost" : "1207.78"
+                    },
+                    "ordering_operation" : {
+                      "using_temporary_table" : true,
+                      "using_filesort" : true,
+                      "nested_loop" : [ {
+                        "table" : {
+                          "table_name" : "p",
+                          "access_type" : "ref",
+                          "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status", "idx_mall_product_status_updated" ],
+                          "key" : "idx_mall_product_status_updated",
+                          "used_key_parts" : [ "status" ],
+                          "key_length" : "130",
+                          "ref" : [ "const" ],
+                          "rows_examined_per_scan" : 5026,
+                          "rows_produced_per_join" : 502,
+                          "filtered" : "10.00",
+                          "cost_info" : {
+                            "read_cost" : "72.75",
+                            "eval_cost" : "50.26",
+                            "prefix_cost" : "575.35",
+                            "data_read_per_join" : "1M"
+                          },
+                          "used_columns" : [ "id", "category_id", "brand_id", "status", "updated_at", "deleted_at" ],
+                          "attached_condition" : "(`core_read_baseline_it`.`p`.`deleted_at` is null)"
+                        }
+                      }, {
+                        "table" : {
+                          "table_name" : "c",
+                          "access_type" : "ALL",
+                          "possible_keys" : [ "PRIMARY" ],
+                          "rows_examined_per_scan" : 1,
+                          "rows_produced_per_join" : 502,
+                          "filtered" : "100.00",
+                          "using_join_buffer" : "hash join",
+                          "cost_info" : {
+                            "read_cost" : "0.33",
+                            "eval_cost" : "50.26",
+                            "prefix_cost" : "625.94",
+                            "data_read_per_join" : "1M"
+                          },
+                          "used_columns" : [ "id", "status", "deleted_at" ],
+                          "attached_condition" : "((`core_read_baseline_it`.`c`.`status` = 'ENABLED') and (`core_read_baseline_it`.`c`.`id` = `core_read_baseline_it`.`p`.`category_id`) and (`core_read_baseline_it`.`c`.`deleted_at` is null))"
+                        }
+                      }, {
+                        "table" : {
+                          "table_name" : "enabled_sku",
+                          "access_type" : "ref",
+                          "possible_keys" : [ "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                          "key" : "uk_mall_sku_product_spec",
+                          "used_key_parts" : [ "product_id" ],
+                          "key_length" : "8",
+                          "ref" : [ "core_read_baseline_it.p.id" ],
+                          "rows_examined_per_scan" : 2,
+                          "rows_produced_per_join" : 502,
+                          "filtered" : "1.74",
+                          "first_match" : "c",
+                          "cost_info" : {
+                            "read_cost" : "361.75",
+                            "eval_cost" : "50.26",
+                            "prefix_cost" : "1132.39",
+                            "data_read_per_join" : "369K"
+                          },
+                          "used_columns" : [ "id", "product_id", "status", "deleted_at" ],
+                          "attached_condition" : "((`core_read_baseline_it`.`enabled_sku`.`status` = 'ENABLED') and (`core_read_baseline_it`.`enabled_sku`.`deleted_at` is null))"
+                        }
+                      }, {
+                        "table" : {
+                          "table_name" : "b",
+                          "access_type" : "eq_ref",
+                          "possible_keys" : [ "PRIMARY" ],
+                          "key" : "PRIMARY",
+                          "used_key_parts" : [ "id" ],
+                          "key_length" : "8",
+                          "ref" : [ "core_read_baseline_it.p.brand_id" ],
+                          "rows_examined_per_scan" : 1,
+                          "rows_produced_per_join" : 502,
+                          "filtered" : "100.00",
+                          "using_index" : true,
+                          "cost_info" : {
+                            "read_cost" : "25.13",
+                            "eval_cost" : "50.26",
+                            "prefix_cost" : "1207.78",
+                            "data_read_per_join" : "2M"
+                          },
+                          "used_columns" : [ "id" ]
+                        }
+                      } ]
+                    }
+                  }
+                }
+              }
+            }, {
+              "table" : {
+                "table_name" : "p",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "page_ids.id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 20,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "5.00",
+                  "eval_cost" : "2.00",
+                  "prefix_cost" : "12.11",
+                  "data_read_per_join" : "42K"
+                },
+                "used_columns" : [ "id", "category_id", "brand_id", "title", "subtitle", "updated_at" ],
+                "attached_condition" : "(`core_read_baseline_it`.`p`.`category_id` = `core_read_baseline_it`.`c`.`id`)"
+              }
+            }, {
+              "table" : {
+                "table_name" : "b",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.p.brand_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 20,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "20.00",
+                  "eval_cost" : "2.00",
+                  "prefix_cost" : "34.11",
+                  "data_read_per_join" : "96K"
+                },
+                "used_columns" : [ "id", "name" ]
+              }
+            } ],
+            "select_list_subqueries" : [ {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 4,
+                "cost_info" : {
+                  "query_cost" : "1.07"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : true,
+                  "nested_loop" : [ {
+                    "table" : {
+                      "table_name" : "s",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "PRIMARY", "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                      "key" : "uk_mall_sku_product_spec",
+                      "used_key_parts" : [ "product_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.p.id" ],
+                      "rows_examined_per_scan" : 2,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "1.74",
+                      "cost_info" : {
+                        "read_cost" : "0.72",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.01",
+                        "data_read_per_join" : "37"
+                      },
+                      "used_columns" : [ "id", "product_id", "status", "sort_order", "deleted_at" ],
+                      "attached_condition" : "((`core_read_baseline_it`.`s`.`status` = 'ENABLED') and (`core_read_baseline_it`.`s`.`deleted_at` is null))"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "i",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "uk_mall_inventory_warehouse_sku", "idx_mall_inventory_sku_warehouse", "idx_mall_inventory_available" ],
+                      "key" : "idx_mall_inventory_sku_warehouse",
+                      "used_key_parts" : [ "sku_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.s.id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "33.33",
+                      "cost_info" : {
+                        "read_cost" : "0.05",
+                        "eval_cost" : "0.00",
+                        "prefix_cost" : "1.06",
+                        "data_read_per_join" : "0"
+                      },
+                      "used_columns" : [ "id", "warehouse_id", "sku_id", "available_qty" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`i`.`available_qty` > 0)"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "w",
+                      "access_type" : "eq_ref",
+                      "possible_keys" : [ "PRIMARY" ],
+                      "key" : "PRIMARY",
+                      "used_key_parts" : [ "id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.i.warehouse_id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "100.00",
+                      "first_match" : "s",
+                      "cost_info" : {
+                        "read_cost" : "0.00",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.07",
+                        "data_read_per_join" : "94"
+                      },
+                      "used_columns" : [ "id", "status" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`w`.`status` = 'ENABLED')"
+                    }
+                  } ]
+                }
+              }
+            }, {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 3,
+                "cost_info" : {
+                  "query_cost" : "1.20"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : true,
+                  "nested_loop" : [ {
+                    "table" : {
+                      "table_name" : "pm",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "uk_mall_product_media_file", "idx_mall_product_media_list", "fk_mall_product_media_file" ],
+                      "key" : "uk_mall_product_media_file",
+                      "used_key_parts" : [ "product_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.p.id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "10.00",
+                      "cost_info" : {
+                        "read_cost" : "0.99",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.09",
+                        "data_read_per_join" : "116"
+                      },
+                      "used_columns" : [ "id", "product_id", "file_id", "media_type", "is_main", "sort_order" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`pm`.`media_type` = 'IMAGE')"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "f",
+                      "access_type" : "eq_ref",
+                      "possible_keys" : [ "PRIMARY" ],
+                      "key" : "PRIMARY",
+                      "used_key_parts" : [ "id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.pm.file_id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "5.00",
+                      "cost_info" : {
+                        "read_cost" : "0.10",
+                        "eval_cost" : "0.00",
+                        "prefix_cost" : "1.21",
+                        "data_read_per_join" : "21"
+                      },
+                      "used_columns" : [ "id", "biz_type", "status", "deleted_at" ],
+                      "attached_condition" : "((`core_read_baseline_it`.`f`.`status` = 'ACTIVE') and (`core_read_baseline_it`.`f`.`biz_type` = 'PRODUCT_MEDIA') and (`core_read_baseline_it`.`f`.`deleted_at` is null))"
+                    }
+                  } ]
+                }
+              }
+            }, {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 2,
+                "cost_info" : {
+                  "query_cost" : "1.01"
+                },
+                "table" : {
+                  "table_name" : "price_sku",
+                  "access_type" : "ref",
+                  "possible_keys" : [ "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                  "key" : "uk_mall_sku_product_spec",
+                  "used_key_parts" : [ "product_id" ],
+                  "key_length" : "8",
+                  "ref" : [ "core_read_baseline_it.p.id" ],
+                  "rows_examined_per_scan" : 2,
+                  "rows_produced_per_join" : 0,
+                  "filtered" : "1.74",
+                  "cost_info" : {
+                    "read_cost" : "0.72",
+                    "eval_cost" : "0.01",
+                    "prefix_cost" : "1.01",
+                    "data_read_per_join" : "37"
+                  },
+                  "used_columns" : [ "product_id", "sale_price", "status", "deleted_at" ],
+                  "attached_condition" : "((`core_read_baseline_it`.`price_sku`.`status` = 'ENABLED') and (`core_read_baseline_it`.`price_sku`.`deleted_at` is null))"
+                }
+              }
+            } ]
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "search_cards_100",
+    "expectedRows" : 100,
+    "samples" : 30,
+    "p50Ms" : 3.708708,
+    "p95Ms" : 8.103708,
+    "maxMs" : 8.121916,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "failureTypes" : [ ],
+    "durationsMs" : [ 3.646042, 3.581667, 3.693458, 3.649875, 3.123667, 3.046209, 2.994917, 3.234958, 4.441458, 3.338792, 8.121916, 7.100667, 4.807958, 4.088959, 7.24275, 6.122125, 4.516792, 4.455291, 4.686959, 4.841833, 8.103708, 4.075625, 3.545125, 2.964167, 3.708708, 3.908625, 2.879416, 2.723666, 2.587584, 4.212791 ],
+    "sqlBudget" : 1,
+    "sqlCounts" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+    "explain" : [ {
+      "analyze" : "-> Table scan on <temporary>  (actual time=1.45..1.46 rows=100 loops=1)\n    -> Aggregate using temporary table  (actual time=1.45..1.45 rows=100 loops=1)\n        -> Nested loop left join  (cost=48.8 rows=125e-6) (actual time=0.0289..0.463 rows=300 loops=1)\n            -> Nested loop inner join  (cost=48.6 rows=125e-6) (actual time=0.0274..0.404 rows=300 loops=1)\n                -> Inner hash join (p.category_id = c.id)  (cost=45 rows=0.0025) (actual time=0.0211..0.138 rows=100 loops=1)\n                    -> Filter: ((p.`status` = 'ON_SALE') and (p.deleted_at is null) and (p.id in (1000000,1000001,1000002,1000003,1000004,1000005,1000006,1000007,1000008,1000009,1000010,1000011,1000012,1000013,1000014,1000015,1000016,1000017,1000018,1000019,1000020,1000021,1000022,1000023,1000024,1000025,1000026,1000027,1000028,1000029,1000030,1000031,1000032,1000033,1000034,1000035,1000036,1000037,1000038,1000039,1000040,1000041,1000042,1000043,1000044,1000045,1000046,1000047,1000048,1000049,1000050,1000051,1000052,1000053,1000054,1000055,1000056,1000057,1000058,1000059,1000060,1000061,1000062,1000063,1000064,1000065,1000066,1000067,1000068,1000069,1000070,1000071,1000072,1000073,1000074,1000075,1000076,1000077,1000078,1000079,1000080,1000081,1000082,1000083,1000084,1000085,1000086,1000087,1000088,1000089,1000090,1000091,1000092,1000093,1000094,1000095,1000096,1000097,1000098,1000099)))  (cost=4.46 rows=0.5) (actual time=0.006..0.112 rows=100 loops=1)\n                        -> Index range scan on p using PRIMARY over (id = 1000000) OR (id = 1000001) OR (98 more)  (cost=4.46 rows=100) (actual time=0.00513..0.0965 rows=100 loops=1)\n                    -> Hash\n                        -> Filter: ((c.`status` = 'ENABLED') and (c.deleted_at is null))  (cost=0.35 rows=1) (actual time=0.00883..0.00967 rows=1 loops=1)\n                            -> Table scan on c  (cost=0.35 rows=1) (actual time=0.00704..0.00783 rows=1 loops=1)\n                -> Filter: ((valid_sku.`status` = 'ENABLED') and (valid_sku.deleted_at is null))  (cost=0.721 rows=0.05) (actual time=0.00199..0.0025 rows=3 loops=100)\n                    -> Index lookup on valid_sku using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.721 rows=2.88) (actual time=0.00186..0.00217 rows=3 loops=100)\n            -> Filter: ((b.`status` = 'ENABLED') and (b.deleted_at is null))  (cost=1.4 rows=1) (actual time=120e-6..120e-6 rows=0 loops=300)\n                -> Single-row index lookup on b using PRIMARY (id=p.brand_id)  (cost=1.4 rows=1) (actual time=55.5e-6..55.5e-6 rows=0 loops=300)\n    -> Select #2 (subquery in projection; dependent)\n        -> Limit: 1 row(s)  (cost=1.19 rows=0.0512) (actual time=0.00293..0.00295 rows=1 loops=100)\n            -> Nested loop inner join  (cost=1.19 rows=0.0512) (actual time=0.00286..0.00286 rows=1 loops=100)\n                -> Sort: pm.is_main DESC, pm.sort_order, pm.id  (cost=0.986 rows=1.02) (actual time=0.0018..0.0018 rows=1 loops=100)\n                    -> Filter: (pm.media_type = 'IMAGE')  (cost=0.986 rows=1.02) (actual time=0.00123..0.00141 rows=1 loops=100)\n                        -> Index lookup on pm using uk_mall_product_media_file (product_id=p.id)  (cost=0.986 rows=1.02) (actual time=0.00113..0.00128 rows=1 loops=100)\n                -> Filter: ((f.`status` = 'ACTIVE') and (f.biz_type = 'PRODUCT_MEDIA') and (f.deleted_at is null))  (cost=1.02 rows=0.05) (actual time=951e-6..951e-6 rows=1 loops=100)\n                    -> Single-row index lookup on f using PRIMARY (id=pm.file_id)  (cost=1.02 rows=1) (actual time=766e-6..766e-6 rows=1 loops=100)\n    -> Select #3 (subquery in projection; dependent)\n        -> Limit: 1 row(s)  (cost=1.06 rows=0.96) (actual time=0.00451..0.00452 rows=1 loops=100)\n            -> Nested loop semijoin  (cost=1.06 rows=0.96) (actual time=0.00443..0.00443 rows=1 loops=100)\n                -> Sort: s.sort_order, s.id  (cost=0.725 rows=2.88) (actual time=0.00246..0.00246 rows=1 loops=100)\n                    -> Filter: ((s.`status` = 'ENABLED') and (s.deleted_at is null))  (cost=0.725 rows=2.88) (actual time=0.00163..0.00203 rows=3 loops=100)\n                        -> Index lookup on s using uk_mall_sku_product_spec (product_id=p.id)  (cost=0.725 rows=2.88) (actual time=0.00149..0.00173 rows=3 loops=100)\n                -> Nested loop inner join  (cost=1.68 rows=0.333) (actual time=0.00186..0.00186 rows=1 loops=100)\n                    -> Filter: (i.available_qty > 0)  (cost=1.65 rows=0.333) (actual time=0.00119..0.00119 rows=1 loops=100)\n                        -> Index lookup on i using idx_mall_inventory_sku_warehouse (sku_id=s.id)  (cost=1.65 rows=1) (actual time=0.0011..0.0011 rows=1 loops=100)\n                    -> Filter: (w.`status` = 'ENABLED')  (cost=2.08 rows=1) (actual time=570e-6..570e-6 rows=1 loops=100)\n                        -> Single-row index lookup on w using PRIMARY (id=i.warehouse_id)  (cost=2.08 rows=1) (actual time=463e-6..463e-6 rows=1 loops=100)\n",
+      "sql" : "SELECT p.id, p.title, COALESCE(b.name, '') AS brand_name,\n       MIN(valid_sku.sale_price) AS min_price, p.category_id, c.name AS category_name,\n       COALESCE(p.subtitle, '') AS subtitle,\n       (SELECT pm.file_id FROM mall_product_media pm\n        JOIN sys_file_object f ON f.id = pm.file_id\n        WHERE pm.product_id = p.id AND pm.media_type = 'IMAGE'\n          AND f.biz_type = 'PRODUCT_MEDIA' AND f.status = 'ACTIVE' AND f.deleted_at IS NULL\n        ORDER BY pm.is_main DESC, pm.sort_order, pm.id LIMIT 1) AS cover_file_id,\n       (SELECT s.id FROM mall_sku s\n        WHERE s.product_id = p.id AND s.status = 'ENABLED' AND s.deleted_at IS NULL\n          AND EXISTS (SELECT 1 FROM mall_inventory i\n            JOIN mall_warehouse w ON w.id = i.warehouse_id AND w.status = 'ENABLED'\n            WHERE i.sku_id = s.id AND i.available_qty > 0)\n        ORDER BY s.sort_order, s.id LIMIT 1) AS default_sku_id\nFROM mall_product p\nJOIN mall_category c ON c.id = p.category_id AND c.status = 'ENABLED' AND c.deleted_at IS NULL\nLEFT JOIN mall_brand b ON b.id = p.brand_id AND b.status = 'ENABLED' AND b.deleted_at IS NULL\nJOIN mall_sku valid_sku ON valid_sku.product_id = p.id\n  AND valid_sku.status = 'ENABLED' AND valid_sku.deleted_at IS NULL\nWHERE p.status = 'ON_SALE' AND p.deleted_at IS NULL AND p.id IN (\n?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) GROUP BY p.id, p.title, b.name, p.category_id, c.name, p.subtitle",
+      "arguments" : [ 1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 1000065, 1000066, 1000067, 1000068, 1000069, 1000070, 1000071, 1000072, 1000073, 1000074, 1000075, 1000076, 1000077, 1000078, 1000079, 1000080, 1000081, 1000082, 1000083, 1000084, 1000085, 1000086, 1000087, 1000088, 1000089, 1000090, 1000091, 1000092, 1000093, 1000094, 1000095, 1000096, 1000097, 1000098, 1000099 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "50.76"
+          },
+          "grouping_operation" : {
+            "using_temporary_table" : true,
+            "using_filesort" : false,
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "c",
+                "access_type" : "ALL",
+                "possible_keys" : [ "PRIMARY" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 1,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "0.10",
+                  "prefix_cost" : "0.35",
+                  "data_read_per_join" : "2K"
+                },
+                "used_columns" : [ "id", "name", "status", "deleted_at" ],
+                "attached_condition" : "((`core_read_baseline_it`.`c`.`status` = 'ENABLED') and (`core_read_baseline_it`.`c`.`deleted_at` is null))"
+              }
+            }, {
+              "table" : {
+                "table_name" : "p",
+                "access_type" : "range",
+                "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status", "idx_mall_product_status_updated" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "rows_examined_per_scan" : 100,
+                "rows_produced_per_join" : 4,
+                "filtered" : "0.50",
+                "using_join_buffer" : "hash join",
+                "cost_info" : {
+                  "read_cost" : "44.60",
+                  "eval_cost" : "0.50",
+                  "prefix_cost" : "45.45",
+                  "data_read_per_join" : "10K"
+                },
+                "used_columns" : [ "id", "category_id", "brand_id", "title", "subtitle", "status", "deleted_at" ],
+                "attached_condition" : "((`core_read_baseline_it`.`p`.`category_id` = `core_read_baseline_it`.`c`.`id`) and (`core_read_baseline_it`.`p`.`status` = 'ON_SALE') and (`core_read_baseline_it`.`p`.`deleted_at` is null) and (`core_read_baseline_it`.`p`.`id` in (1000000,1000001,1000002,1000003,1000004,1000005,1000006,1000007,1000008,1000009,1000010,1000011,1000012,1000013,1000014,1000015,1000016,1000017,1000018,1000019,1000020,1000021,1000022,1000023,1000024,1000025,1000026,1000027,1000028,1000029,1000030,1000031,1000032,1000033,1000034,1000035,1000036,1000037,1000038,1000039,1000040,1000041,1000042,1000043,1000044,1000045,1000046,1000047,1000048,1000049,1000050,1000051,1000052,1000053,1000054,1000055,1000056,1000057,1000058,1000059,1000060,1000061,1000062,1000063,1000064,1000065,1000066,1000067,1000068,1000069,1000070,1000071,1000072,1000073,1000074,1000075,1000076,1000077,1000078,1000079,1000080,1000081,1000082,1000083,1000084,1000085,1000086,1000087,1000088,1000089,1000090,1000091,1000092,1000093,1000094,1000095,1000096,1000097,1000098,1000099)))"
+              }
+            }, {
+              "table" : {
+                "table_name" : "valid_sku",
+                "access_type" : "ref",
+                "possible_keys" : [ "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                "key" : "uk_mall_sku_product_spec",
+                "used_key_parts" : [ "product_id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.p.id" ],
+                "rows_examined_per_scan" : 2,
+                "rows_produced_per_join" : 0,
+                "filtered" : "1.74",
+                "cost_info" : {
+                  "read_cost" : "3.60",
+                  "eval_cost" : "0.02",
+                  "prefix_cost" : "50.49",
+                  "data_read_per_join" : "187"
+                },
+                "used_columns" : [ "id", "product_id", "sale_price", "status", "deleted_at" ],
+                "attached_condition" : "((`core_read_baseline_it`.`valid_sku`.`status` = 'ENABLED') and (`core_read_baseline_it`.`valid_sku`.`deleted_at` is null))"
+              }
+            }, {
+              "table" : {
+                "table_name" : "b",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY", "idx_mall_brand_status_sort" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.p.brand_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 0,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "0.02",
+                  "prefix_cost" : "50.76",
+                  "data_read_per_join" : "1K"
+                },
+                "used_columns" : [ "id", "name", "status", "deleted_at" ],
+                "attached_condition" : "<if>(is_not_null_compl(b), ((`core_read_baseline_it`.`b`.`status` = 'ENABLED') and (`core_read_baseline_it`.`b`.`deleted_at` is null)), true)"
+              }
+            } ],
+            "select_list_subqueries" : [ {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 3,
+                "cost_info" : {
+                  "query_cost" : "1.07"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : true,
+                  "nested_loop" : [ {
+                    "table" : {
+                      "table_name" : "s",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "PRIMARY", "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                      "key" : "uk_mall_sku_product_spec",
+                      "used_key_parts" : [ "product_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "func" ],
+                      "rows_examined_per_scan" : 2,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "1.74",
+                      "cost_info" : {
+                        "read_cost" : "0.72",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.01",
+                        "data_read_per_join" : "37"
+                      },
+                      "used_columns" : [ "id", "product_id", "status", "sort_order", "deleted_at" ],
+                      "attached_condition" : "((`core_read_baseline_it`.`s`.`status` = 'ENABLED') and (`core_read_baseline_it`.`s`.`deleted_at` is null))"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "i",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "uk_mall_inventory_warehouse_sku", "idx_mall_inventory_sku_warehouse", "idx_mall_inventory_available" ],
+                      "key" : "idx_mall_inventory_sku_warehouse",
+                      "used_key_parts" : [ "sku_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.s.id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "33.33",
+                      "cost_info" : {
+                        "read_cost" : "0.05",
+                        "eval_cost" : "0.00",
+                        "prefix_cost" : "1.06",
+                        "data_read_per_join" : "0"
+                      },
+                      "used_columns" : [ "id", "warehouse_id", "sku_id", "available_qty" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`i`.`available_qty` > 0)"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "w",
+                      "access_type" : "eq_ref",
+                      "possible_keys" : [ "PRIMARY" ],
+                      "key" : "PRIMARY",
+                      "used_key_parts" : [ "id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.i.warehouse_id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "100.00",
+                      "first_match" : "s",
+                      "cost_info" : {
+                        "read_cost" : "0.00",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.07",
+                        "data_read_per_join" : "94"
+                      },
+                      "used_columns" : [ "id", "status" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`w`.`status` = 'ENABLED')"
+                    }
+                  } ]
+                }
+              }
+            }, {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 2,
+                "cost_info" : {
+                  "query_cost" : "1.19"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : true,
+                  "nested_loop" : [ {
+                    "table" : {
+                      "table_name" : "pm",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "uk_mall_product_media_file", "idx_mall_product_media_list", "fk_mall_product_media_file" ],
+                      "key" : "uk_mall_product_media_file",
+                      "used_key_parts" : [ "product_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "func" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "10.00",
+                      "cost_info" : {
+                        "read_cost" : "0.98",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.08",
+                        "data_read_per_join" : "116"
+                      },
+                      "used_columns" : [ "id", "product_id", "file_id", "media_type", "is_main", "sort_order" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`pm`.`media_type` = 'IMAGE')"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "f",
+                      "access_type" : "eq_ref",
+                      "possible_keys" : [ "PRIMARY" ],
+                      "key" : "PRIMARY",
+                      "used_key_parts" : [ "id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.pm.file_id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "5.00",
+                      "cost_info" : {
+                        "read_cost" : "0.10",
+                        "eval_cost" : "0.00",
+                        "prefix_cost" : "1.19",
+                        "data_read_per_join" : "21"
+                      },
+                      "used_columns" : [ "id", "biz_type", "status", "deleted_at" ],
+                      "attached_condition" : "((`core_read_baseline_it`.`f`.`status` = 'ACTIVE') and (`core_read_baseline_it`.`f`.`biz_type` = 'PRODUCT_MEDIA') and (`core_read_baseline_it`.`f`.`deleted_at` is null))"
+                    }
+                  } ]
+                }
+              }
+            } ]
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "product_detail_3_skus",
+    "expectedRows" : 3,
+    "samples" : 30,
+    "p50Ms" : 2.567167,
+    "p95Ms" : 10.726166,
+    "maxMs" : 12.237375,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "failureTypes" : [ ],
+    "durationsMs" : [ 2.213875, 1.840416, 1.67475, 1.999625, 3.093875, 10.726166, 3.685208, 3.1995, 3.5295, 4.241333, 8.849667, 12.237375, 6.201041, 6.414958, 4.9325, 2.409208, 1.90375, 2.545167, 2.953, 1.893375, 1.863042, 2.567167, 1.937334, 1.82, 1.75225, 2.10225, 2.513875, 3.907333, 7.809916, 2.646042 ],
+    "sqlBudget" : 5,
+    "sqlCounts" : [ 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5 ],
+    "explain" : [ {
+      "analyze" : "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=41e-6..83e-6 rows=1 loops=1)\n",
+      "sql" : "SELECT p.id,\n       p.title,\n       p.subtitle,\n       p.selling_points,\n       p.detail_html,\n       p.service_policy,\n       p.category_id,\n       c.name AS category_name,\n       COALESCE(b.name, '') AS brand_name\nFROM mall_product p\nJOIN mall_category c ON c.id = p.category_id\nLEFT JOIN mall_brand b ON b.id = p.brand_id\nWHERE p.id = ?\n  AND p.status = 'ON_SALE'\n  AND p.deleted_at IS NULL\n",
+      "arguments" : [ 1000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "1.00"
+          },
+          "nested_loop" : [ {
+            "table" : {
+              "table_name" : "p",
+              "access_type" : "const",
+              "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status", "idx_mall_product_status_updated" ],
+              "key" : "PRIMARY",
+              "used_key_parts" : [ "id" ],
+              "key_length" : "8",
+              "ref" : [ "const" ],
+              "rows_examined_per_scan" : 1,
+              "rows_produced_per_join" : 1,
+              "filtered" : "100.00",
+              "cost_info" : {
+                "read_cost" : "0.00",
+                "eval_cost" : "0.10",
+                "prefix_cost" : "0.00",
+                "data_read_per_join" : "2K"
+              },
+              "used_columns" : [ "id", "category_id", "brand_id", "title", "subtitle", "selling_points", "detail_html", "service_policy", "status", "deleted_at" ]
+            }
+          }, {
+            "table" : {
+              "table_name" : "c",
+              "access_type" : "const",
+              "possible_keys" : [ "PRIMARY" ],
+              "key" : "PRIMARY",
+              "used_key_parts" : [ "id" ],
+              "key_length" : "8",
+              "ref" : [ "const" ],
+              "rows_examined_per_scan" : 1,
+              "rows_produced_per_join" : 1,
+              "filtered" : "100.00",
+              "cost_info" : {
+                "read_cost" : "0.00",
+                "eval_cost" : "0.10",
+                "prefix_cost" : "0.00",
+                "data_read_per_join" : "2K"
+              },
+              "used_columns" : [ "id", "name" ]
+            }
+          }, {
+            "table" : {
+              "table_name" : "b",
+              "access_type" : "const",
+              "possible_keys" : [ "PRIMARY" ],
+              "rows_examined_per_scan" : 1,
+              "rows_produced_per_join" : 1,
+              "filtered" : "100.00",
+              "impossible_on_condition" : true,
+              "cost_info" : {
+                "read_cost" : "0.00",
+                "eval_cost" : "0.10",
+                "prefix_cost" : "0.00",
+                "data_read_per_join" : "4K"
+              },
+              "used_columns" : [ "id", "name" ]
+            }
+          } ]
+        }
+      }
+    }, {
+      "analyze" : "-> Nested loop inner join  (cost=1.16 rows=0.05) (actual time=0.0126..0.0127 rows=1 loops=1)\n    -> Sort: pm.is_main DESC, pm.sort_order, pm.id  (cost=0.962 rows=1) (actual time=0.00904..0.00904 rows=1 loops=1)\n        -> Filter: (pm.media_type = 'IMAGE')  (cost=0.962 rows=1) (actual time=0.00567..0.00613 rows=1 loops=1)\n            -> Index lookup on pm using uk_mall_product_media_file (product_id=1000000)  (cost=0.962 rows=1) (actual time=0.00487..0.00525 rows=1 loops=1)\n    -> Filter: ((f.`status` = 'ACTIVE') and (f.biz_type = 'PRODUCT_MEDIA') and (f.deleted_at is null))  (cost=1.02 rows=0.05) (actual time=0.003..0.00304 rows=1 loops=1)\n        -> Single-row index lookup on f using PRIMARY (id=pm.file_id)  (cost=1.02 rows=1) (actual time=0.00246..0.0025 rows=1 loops=1)\n",
+      "sql" : "SELECT pm.file_id\nFROM mall_product_media pm\nJOIN sys_file_object f ON f.id = pm.file_id\nWHERE pm.product_id = ?\n  AND pm.media_type = 'IMAGE'\n  AND f.biz_type = 'PRODUCT_MEDIA'\n  AND f.status = 'ACTIVE'\n  AND f.deleted_at IS NULL\nORDER BY pm.is_main DESC, pm.sort_order, pm.id\n",
+      "arguments" : [ 1000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "1.16"
+          },
+          "ordering_operation" : {
+            "using_filesort" : true,
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "pm",
+                "access_type" : "ref",
+                "possible_keys" : [ "uk_mall_product_media_file", "idx_mall_product_media_list", "fk_mall_product_media_file" ],
+                "key" : "uk_mall_product_media_file",
+                "used_key_parts" : [ "product_id" ],
+                "key_length" : "8",
+                "ref" : [ "const" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 0,
+                "filtered" : "10.00",
+                "cost_info" : {
+                  "read_cost" : "0.95",
+                  "eval_cost" : "0.01",
+                  "prefix_cost" : "1.05",
+                  "data_read_per_join" : "113"
+                },
+                "used_columns" : [ "id", "product_id", "file_id", "media_type", "is_main", "sort_order" ],
+                "attached_condition" : "(`core_read_baseline_it`.`pm`.`media_type` = 'IMAGE')"
+              }
+            }, {
+              "table" : {
+                "table_name" : "f",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.pm.file_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 0,
+                "filtered" : "5.00",
+                "cost_info" : {
+                  "read_cost" : "0.10",
+                  "eval_cost" : "0.00",
+                  "prefix_cost" : "1.16",
+                  "data_read_per_join" : "20"
+                },
+                "used_columns" : [ "id", "biz_type", "status", "deleted_at" ],
+                "attached_condition" : "((`core_read_baseline_it`.`f`.`status` = 'ACTIVE') and (`core_read_baseline_it`.`f`.`biz_type` = 'PRODUCT_MEDIA') and (`core_read_baseline_it`.`f`.`deleted_at` is null))"
+              }
+            } ]
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Sort: s.sort_order, s.id  (actual time=0.0356..0.0357 rows=3 loops=1)\n    -> Table scan on <temporary>  (actual time=0.0318..0.0321 rows=3 loops=1)\n        -> Aggregate using temporary table  (actual time=0.0309..0.0309 rows=3 loops=1)\n            -> Nested loop left join  (cost=0.826 rows=0.05) (actual time=0.0155..0.0198 rows=3 loops=1)\n                -> Nested loop left join  (cost=0.809 rows=0.05) (actual time=0.0133..0.017 rows=3 loops=1)\n                    -> Filter: ((s.`status` = 'ENABLED') and (s.deleted_at is null))  (cost=0.755 rows=0.05) (actual time=0.00954..0.0102 rows=3 loops=1)\n                        -> Index lookup on s using uk_mall_sku_product_spec (product_id=1000000)  (cost=0.755 rows=3) (actual time=0.00829..0.00867 rows=3 loops=1)\n                    -> Index lookup on i using idx_mall_inventory_sku_warehouse (sku_id=s.id)  (cost=2.98 rows=1) (actual time=0.00176..0.00207 rows=1 loops=3)\n                -> Single-row index lookup on w using PRIMARY (id=i.warehouse_id)  (cost=2.25 rows=1) (actual time=653e-6..681e-6 rows=1 loops=3)\n",
+      "sql" : "SELECT s.id,\n       s.sku_code,\n       s.sale_price,\n       COALESCE(SUM(CASE\n         WHEN w.status = 'ENABLED' THEN i.available_qty\n         ELSE 0\n       END), 0) AS stock_hint\nFROM mall_sku s\nLEFT JOIN mall_inventory i ON i.sku_id = s.id\nLEFT JOIN mall_warehouse w ON w.id = i.warehouse_id\nWHERE s.product_id = ?\n  AND s.status = 'ENABLED'\n  AND s.deleted_at IS NULL\nGROUP BY s.id, s.sku_code, s.sale_price, s.sort_order\nORDER BY s.sort_order, s.id\n",
+      "arguments" : [ 1000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "1.12"
+          },
+          "ordering_operation" : {
+            "using_filesort" : true,
+            "grouping_operation" : {
+              "using_temporary_table" : true,
+              "using_filesort" : false,
+              "nested_loop" : [ {
+                "table" : {
+                  "table_name" : "s",
+                  "access_type" : "ref",
+                  "possible_keys" : [ "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                  "key" : "uk_mall_sku_product_spec",
+                  "used_key_parts" : [ "product_id" ],
+                  "key_length" : "8",
+                  "ref" : [ "const" ],
+                  "rows_examined_per_scan" : 3,
+                  "rows_produced_per_join" : 0,
+                  "filtered" : "1.67",
+                  "cost_info" : {
+                    "read_cost" : "0.75",
+                    "eval_cost" : "0.01",
+                    "prefix_cost" : "1.05",
+                    "data_read_per_join" : "37"
+                  },
+                  "used_columns" : [ "id", "product_id", "sku_code", "sale_price", "status", "sort_order", "deleted_at" ],
+                  "attached_condition" : "((`core_read_baseline_it`.`s`.`status` = 'ENABLED') and (`core_read_baseline_it`.`s`.`deleted_at` is null))"
+                }
+              }, {
+                "table" : {
+                  "table_name" : "i",
+                  "access_type" : "ref",
+                  "possible_keys" : [ "idx_mall_inventory_sku_warehouse" ],
+                  "key" : "idx_mall_inventory_sku_warehouse",
+                  "used_key_parts" : [ "sku_id" ],
+                  "key_length" : "8",
+                  "ref" : [ "core_read_baseline_it.s.id" ],
+                  "rows_examined_per_scan" : 1,
+                  "rows_produced_per_join" : 0,
+                  "filtered" : "100.00",
+                  "cost_info" : {
+                    "read_cost" : "0.05",
+                    "eval_cost" : "0.01",
+                    "prefix_cost" : "1.10",
+                    "data_read_per_join" : "2"
+                  },
+                  "used_columns" : [ "id", "warehouse_id", "sku_id", "available_qty" ]
+                }
+              }, {
+                "table" : {
+                  "table_name" : "w",
+                  "access_type" : "eq_ref",
+                  "possible_keys" : [ "PRIMARY" ],
+                  "key" : "PRIMARY",
+                  "used_key_parts" : [ "id" ],
+                  "key_length" : "8",
+                  "ref" : [ "core_read_baseline_it.i.warehouse_id" ],
+                  "rows_examined_per_scan" : 1,
+                  "rows_produced_per_join" : 0,
+                  "filtered" : "100.00",
+                  "cost_info" : {
+                    "read_cost" : "0.01",
+                    "eval_cost" : "0.01",
+                    "prefix_cost" : "1.12",
+                    "data_read_per_join" : "94"
+                  },
+                  "used_columns" : [ "id", "status" ]
+                }
+              } ]
+            }
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Sort: ss.sort_order, a.`name`, a.attribute_code, ss.attribute_id, ss.sku_id  (actual time=0.019..0.0192 rows=3 loops=1)\n    -> Stream results  (cost=0.827 rows=0.05) (actual time=0.0111..0.015 rows=3 loops=1)\n        -> Nested loop inner join  (cost=0.827 rows=0.05) (actual time=0.0101..0.0136 rows=3 loops=1)\n            -> Nested loop inner join  (cost=0.809 rows=0.05) (actual time=0.00858..0.0115 rows=3 loops=1)\n                -> Filter: ((s.`status` = 'ENABLED') and (s.deleted_at is null))  (cost=0.755 rows=0.05) (actual time=0.00554..0.00613 rows=3 loops=1)\n                    -> Index lookup on s using uk_mall_sku_product_spec (product_id=1000000)  (cost=0.755 rows=3) (actual time=0.00513..0.0055 rows=3 loops=1)\n                -> Index lookup on ss using PRIMARY (sku_id=s.id)  (cost=2.99 rows=1) (actual time=0.00142..0.00162 rows=1 loops=3)\n            -> Single-row index lookup on a using PRIMARY (id=ss.attribute_id)  (cost=2.25 rows=1) (actual time=514e-6..514e-6 rows=1 loops=3)\n",
+      "sql" : "SELECT ss.sku_id, a.name AS attribute_name, ss.value_text\nFROM mall_sku_spec ss\nJOIN mall_sku s ON s.id = ss.sku_id\nJOIN mall_attribute a ON a.id = ss.attribute_id\nWHERE s.product_id = ?\n  AND s.status = 'ENABLED'\n  AND s.deleted_at IS NULL\nORDER BY ss.sort_order, a.name, a.attribute_code, ss.attribute_id, ss.sku_id\n",
+      "arguments" : [ 1000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "1.12"
+          },
+          "ordering_operation" : {
+            "using_temporary_table" : true,
+            "using_filesort" : true,
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "s",
+                "access_type" : "ref",
+                "possible_keys" : [ "PRIMARY", "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                "key" : "uk_mall_sku_product_spec",
+                "used_key_parts" : [ "product_id" ],
+                "key_length" : "8",
+                "ref" : [ "const" ],
+                "rows_examined_per_scan" : 3,
+                "rows_produced_per_join" : 0,
+                "filtered" : "1.67",
+                "cost_info" : {
+                  "read_cost" : "0.75",
+                  "eval_cost" : "0.01",
+                  "prefix_cost" : "1.05",
+                  "data_read_per_join" : "37"
+                },
+                "used_columns" : [ "id", "product_id", "status", "deleted_at" ],
+                "attached_condition" : "((`core_read_baseline_it`.`s`.`status` = 'ENABLED') and (`core_read_baseline_it`.`s`.`deleted_at` is null))"
+              }
+            }, {
+              "table" : {
+                "table_name" : "ss",
+                "access_type" : "ref",
+                "possible_keys" : [ "PRIMARY", "idx_mall_sku_spec_attribute" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "sku_id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.s.id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 0,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.05",
+                  "eval_cost" : "0.01",
+                  "prefix_cost" : "1.10",
+                  "data_read_per_join" : "65"
+                },
+                "used_columns" : [ "sku_id", "attribute_id", "value_text", "sort_order" ]
+              }
+            }, {
+              "table" : {
+                "table_name" : "a",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.ss.attribute_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 0,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.01",
+                  "eval_cost" : "0.01",
+                  "prefix_cost" : "1.12",
+                  "data_read_per_join" : "56"
+                },
+                "used_columns" : [ "id", "attribute_code", "name" ]
+              }
+            } ]
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Sort: pa.sort_order, a.`name`, a.attribute_code, a.id, pa.id  (actual time=0.00446..0.00446 rows=0 loops=1)\n    -> Stream results  (cost=1.45 rows=1) (actual time=0.00325..0.00325 rows=0 loops=1)\n        -> Nested loop inner join  (cost=1.45 rows=1) (actual time=0.00283..0.00283 rows=0 loops=1)\n            -> Index lookup on pa using idx_mall_product_attr_product (product_id=1000000)  (cost=1.1 rows=1) (actual time=0.00267..0.00267 rows=0 loops=1)\n            -> Filter: (a.`status` = 'ENABLED')  (cost=0.35 rows=1) (never executed)\n                -> Single-row index lookup on a using PRIMARY (id=pa.attribute_id)  (cost=0.35 rows=1) (never executed)\n",
+      "sql" : "SELECT a.name,\n       a.value_type,\n       a.unit,\n       pa.value_text,\n       pa.value_num,\n       pa.value_bool,\n       pa.option_code\nFROM mall_product_attribute pa\nJOIN mall_attribute a ON a.id = pa.attribute_id\nWHERE pa.product_id = ?\n  AND a.status = 'ENABLED'\nORDER BY pa.sort_order, a.name, a.attribute_code, a.id, pa.id\n",
+      "arguments" : [ 1000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "1.45"
+          },
+          "ordering_operation" : {
+            "using_temporary_table" : true,
+            "using_filesort" : true,
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "pa",
+                "access_type" : "ref",
+                "possible_keys" : [ "idx_mall_product_attr_product", "idx_mall_product_attr_attribute" ],
+                "key" : "idx_mall_product_attr_product",
+                "used_key_parts" : [ "product_id" ],
+                "key_length" : "8",
+                "ref" : [ "const" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 1,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "1.00",
+                  "eval_cost" : "0.10",
+                  "prefix_cost" : "1.10",
+                  "data_read_per_join" : "2K"
+                },
+                "used_columns" : [ "id", "product_id", "attribute_id", "value_text", "value_num", "value_bool", "option_code", "sort_order" ]
+              }
+            }, {
+              "table" : {
+                "table_name" : "a",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.pa.attribute_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 1,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "0.10",
+                  "prefix_cost" : "1.45",
+                  "data_read_per_join" : "1K"
+                },
+                "used_columns" : [ "id", "attribute_code", "name", "value_type", "unit", "status" ],
+                "attached_condition" : "(`core_read_baseline_it`.`a`.`status` = 'ENABLED')"
+              }
+            } ]
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "cart_100_lines",
+    "expectedRows" : 100,
+    "samples" : 30,
+    "p50Ms" : 4.391417,
+    "p95Ms" : 18.611291,
+    "maxMs" : 23.391375,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "failureTypes" : [ ],
+    "durationsMs" : [ 2.777459, 3.637583, 2.866167, 2.511625, 2.683459, 2.18475, 2.161333, 2.596709, 2.72075, 2.343083, 2.282792, 18.611291, 23.391375, 11.029833, 6.983042, 11.940417, 11.731625, 9.802917, 12.518291, 4.888667, 6.836541, 6.454625, 4.961959, 5.466208, 4.464625, 2.292167, 3.7505, 2.355625, 4.391417, 8.638084 ],
+    "sqlBudget" : 2,
+    "sqlCounts" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+    "explain" : [ {
+      "analyze" : "-> Covering index lookup on mall_cart using idx_mall_cart_user_status (user_id=910001, status='ACTIVE')  (cost=0.35 rows=1) (actual time=0.00817..0.00942 rows=1 loops=1)\n",
+      "sql" : "SELECT id FROM mall_cart\nWHERE user_id = ? AND status = 'ACTIVE'\n",
+      "arguments" : [ 910001 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "0.35"
+          },
+          "table" : {
+            "table_name" : "mall_cart",
+            "access_type" : "ref",
+            "possible_keys" : [ "idx_mall_cart_user_status" ],
+            "key" : "idx_mall_cart_user_status",
+            "used_key_parts" : [ "user_id", "status" ],
+            "key_length" : "138",
+            "ref" : [ "const", "const" ],
+            "rows_examined_per_scan" : 1,
+            "rows_produced_per_join" : 1,
+            "filtered" : "100.00",
+            "using_index" : true,
+            "cost_info" : {
+              "read_cost" : "0.25",
+              "eval_cost" : "0.10",
+              "prefix_cost" : "0.35",
+              "data_read_per_join" : "184"
+            },
+            "used_columns" : [ "id", "user_id", "status" ]
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Sort: ci.updated_at DESC, ci.id DESC  (actual time=1.05..1.06 rows=100 loops=1)\n    -> Stream results  (cost=80.6 rows=100) (actual time=0.0703..1.03 rows=100 loops=1)\n        -> Nested loop inner join  (cost=80.6 rows=100) (actual time=0.0307..0.195 rows=100 loops=1)\n            -> Nested loop inner join  (cost=45.6 rows=100) (actual time=0.0273..0.12 rows=100 loops=1)\n                -> Inner hash join (no condition)  (cost=10.6 rows=100) (actual time=0.0226..0.0434 rows=100 loops=1)\n                    -> Filter: (ci.cart_id = 6000000)  (cost=10.3 rows=100) (actual time=0.011..0.0239 rows=100 loops=1)\n                        -> Table scan on ci  (cost=10.3 rows=100) (actual time=0.0105..0.0178 rows=100 loops=1)\n                    -> Hash\n                        -> Table scan on c  (cost=0.35 rows=1) (actual time=0.00658..0.00737 rows=1 loops=1)\n                -> Filter: (s.product_id is not null)  (cost=0.251 rows=1) (actual time=616e-6..671e-6 rows=1 loops=100)\n                    -> Single-row index lookup on s using PRIMARY (id=ci.sku_id)  (cost=0.251 rows=1) (actual time=531e-6..548e-6 rows=1 loops=100)\n            -> Filter: (p.category_id = c.id)  (cost=0.251 rows=1) (actual time=509e-6..560e-6 rows=1 loops=100)\n                -> Single-row index lookup on p using PRIMARY (id=s.product_id)  (cost=0.251 rows=1) (actual time=422e-6..438e-6 rows=1 loops=100)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: sum(i.available_qty)  (cost=1.53 rows=1) (actual time=0.00228..0.00229 rows=1 loops=100)\n        -> Nested loop inner join  (cost=1.43 rows=1) (actual time=0.00177..0.00203 rows=1 loops=100)\n            -> Filter: (w.`status` = 'ENABLED')  (cost=0.35 rows=1) (actual time=555e-6..746e-6 rows=1 loops=100)\n                -> Covering index scan on w using idx_mall_warehouse_region_status  (cost=0.35 rows=1) (actual time=428e-6..589e-6 rows=1 loops=100)\n            -> Single-row index lookup on i using uk_mall_inventory_warehouse_sku (warehouse_id=w.id, sku_id=s.id)  (cost=1.08 rows=1) (actual time=0.00111..0.00112 rows=1 loops=100)\n-> Select #3 (subquery in projection; dependent)\n    -> Limit: 1 row(s)  (cost=1.19 rows=0.0512) (actual time=0.00279..0.0028 rows=1 loops=100)\n        -> Nested loop inner join  (cost=1.19 rows=0.0512) (actual time=0.00272..0.00272 rows=1 loops=100)\n            -> Sort: pm.is_main DESC, pm.sort_order, pm.id  (cost=0.986 rows=1.02) (actual time=0.0017..0.0017 rows=1 loops=100)\n                -> Filter: (pm.media_type = 'IMAGE')  (cost=0.986 rows=1.02) (actual time=0.00113..0.00132 rows=1 loops=100)\n                    -> Index lookup on pm using uk_mall_product_media_file (product_id=p.id)  (cost=0.986 rows=1.02) (actual time=0.00101..0.00117 rows=1 loops=100)\n            -> Filter: ((f.`status` = 'ACTIVE') and (f.biz_type = 'PRODUCT_MEDIA') and (f.deleted_at is null))  (cost=1.02 rows=0.05) (actual time=918e-6..918e-6 rows=1 loops=100)\n                -> Single-row index lookup on f using PRIMARY (id=pm.file_id)  (cost=1.02 rows=1) (actual time=720e-6..720e-6 rows=1 loops=100)\n-> Select #4 (subquery in projection; dependent)\n    -> Aggregate: json_objectagg(a.`name`,ss.value_text)  (cost=1.54 rows=1) (actual time=0.00176..0.00178 rows=1 loops=100)\n        -> Nested loop inner join  (cost=1.44 rows=1) (actual time=0.00121..0.00145 rows=1 loops=100)\n            -> Table scan on a  (cost=0.35 rows=1) (actual time=526e-6..691e-6 rows=1 loops=100)\n            -> Single-row index lookup on ss using PRIMARY (sku_id=s.id, attribute_id=a.id)  (cost=1.09 rows=1) (actual time=578e-6..596e-6 rows=1 loops=100)\n",
+      "sql" : "SELECT s.product_id,\n       ci.sku_id,\n       p.title,\n       s.sku_code,\n       s.sale_price,\n       ci.quantity,\n       ci.selected,\n       s.status AS sku_status,\n       s.deleted_at AS sku_deleted_at,\n       p.status AS product_status,\n       p.deleted_at AS product_deleted_at,\n       c.status AS category_status,\n       c.deleted_at AS category_deleted_at,\n       COALESCE((\n         SELECT SUM(i.available_qty)\n         FROM mall_inventory i\n         JOIN mall_warehouse w\n           ON w.id = i.warehouse_id AND w.status = 'ENABLED'\n         WHERE i.sku_id = s.id\n       ), 0) AS available_quantity,\n       CASE WHEN p.status = 'ON_SALE' AND p.deleted_at IS NULL THEN (\n         SELECT pm.file_id\n         FROM mall_product_media pm\n         JOIN sys_file_object f ON f.id = pm.file_id\n         WHERE pm.product_id = p.id\n           AND pm.media_type = 'IMAGE'\n           AND f.biz_type = 'PRODUCT_MEDIA'\n           AND f.status = 'ACTIVE'\n           AND f.deleted_at IS NULL\n         ORDER BY pm.is_main DESC, pm.sort_order, pm.id\n         LIMIT 1\n       ) END AS cover_file_id,\n       COALESCE((\n         SELECT JSON_OBJECTAGG(a.name, ss.value_text)\n         FROM mall_sku_spec ss\n         JOIN mall_attribute a ON a.id = ss.attribute_id\n         WHERE ss.sku_id = s.id\n       ), JSON_OBJECT()) AS specs_json\nFROM mall_cart_item ci\nJOIN mall_sku s ON s.id = ci.sku_id\nJOIN mall_product p ON p.id = s.product_id\nJOIN mall_category c ON c.id = p.category_id\nWHERE ci.cart_id = ?\nORDER BY ci.updated_at DESC, ci.id DESC\n",
+      "arguments" : [ 6000000 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "180.60"
+          },
+          "ordering_operation" : {
+            "using_temporary_table" : true,
+            "using_filesort" : true,
+            "cost_info" : {
+              "sort_cost" : "100.00"
+            },
+            "nested_loop" : [ {
+              "table" : {
+                "table_name" : "c",
+                "access_type" : "ALL",
+                "possible_keys" : [ "PRIMARY" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 1,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "0.10",
+                  "prefix_cost" : "0.35",
+                  "data_read_per_join" : "2K"
+                },
+                "used_columns" : [ "id", "status", "deleted_at" ]
+              }
+            }, {
+              "table" : {
+                "table_name" : "ci",
+                "access_type" : "ALL",
+                "possible_keys" : [ "uk_mall_cart_item_sku", "idx_mall_cart_item_selected", "idx_mall_cart_item_sku" ],
+                "rows_examined_per_scan" : 100,
+                "rows_produced_per_join" : 100,
+                "filtered" : "100.00",
+                "using_join_buffer" : "hash join",
+                "cost_info" : {
+                  "read_cost" : "0.25",
+                  "eval_cost" : "10.00",
+                  "prefix_cost" : "10.60",
+                  "data_read_per_join" : "4K"
+                },
+                "used_columns" : [ "id", "cart_id", "sku_id", "quantity", "selected", "updated_at" ],
+                "attached_condition" : "(`core_read_baseline_it`.`ci`.`cart_id` = 6000000)"
+              }
+            }, {
+              "table" : {
+                "table_name" : "s",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY", "uk_mall_sku_product_spec", "idx_mall_sku_product_status" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.ci.sku_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 100,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "25.00",
+                  "eval_cost" : "10.00",
+                  "prefix_cost" : "45.60",
+                  "data_read_per_join" : "73K"
+                },
+                "used_columns" : [ "id", "product_id", "sku_code", "sale_price", "status", "deleted_at" ],
+                "attached_condition" : "(`core_read_baseline_it`.`s`.`product_id` is not null)"
+              }
+            }, {
+              "table" : {
+                "table_name" : "p",
+                "access_type" : "eq_ref",
+                "possible_keys" : [ "PRIMARY", "idx_mall_product_category_status" ],
+                "key" : "PRIMARY",
+                "used_key_parts" : [ "id" ],
+                "key_length" : "8",
+                "ref" : [ "core_read_baseline_it.s.product_id" ],
+                "rows_examined_per_scan" : 1,
+                "rows_produced_per_join" : 100,
+                "filtered" : "100.00",
+                "cost_info" : {
+                  "read_cost" : "25.00",
+                  "eval_cost" : "10.00",
+                  "prefix_cost" : "80.60",
+                  "data_read_per_join" : "214K"
+                },
+                "used_columns" : [ "id", "category_id", "title", "status", "deleted_at" ],
+                "attached_condition" : "(`core_read_baseline_it`.`p`.`category_id` = `core_read_baseline_it`.`c`.`id`)"
+              }
+            } ],
+            "select_list_subqueries" : [ {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 4,
+                "cost_info" : {
+                  "query_cost" : "1.44"
+                },
+                "nested_loop" : [ {
+                  "table" : {
+                    "table_name" : "a",
+                    "access_type" : "ALL",
+                    "possible_keys" : [ "PRIMARY" ],
+                    "rows_examined_per_scan" : 1,
+                    "rows_produced_per_join" : 1,
+                    "filtered" : "100.00",
+                    "cost_info" : {
+                      "read_cost" : "0.25",
+                      "eval_cost" : "0.10",
+                      "prefix_cost" : "0.35",
+                      "data_read_per_join" : "1K"
+                    },
+                    "used_columns" : [ "id", "name" ]
+                  }
+                }, {
+                  "table" : {
+                    "table_name" : "ss",
+                    "access_type" : "eq_ref",
+                    "possible_keys" : [ "PRIMARY", "idx_mall_sku_spec_attribute" ],
+                    "key" : "PRIMARY",
+                    "used_key_parts" : [ "sku_id", "attribute_id" ],
+                    "key_length" : "16",
+                    "ref" : [ "core_read_baseline_it.s.id", "core_read_baseline_it.a.id" ],
+                    "rows_examined_per_scan" : 1,
+                    "rows_produced_per_join" : 1,
+                    "filtered" : "100.00",
+                    "cost_info" : {
+                      "read_cost" : "0.99",
+                      "eval_cost" : "0.10",
+                      "prefix_cost" : "1.44",
+                      "data_read_per_join" : "1K"
+                    },
+                    "used_columns" : [ "sku_id", "attribute_id", "value_text" ]
+                  }
+                } ]
+              }
+            }, {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 3,
+                "cost_info" : {
+                  "query_cost" : "1.19"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : true,
+                  "nested_loop" : [ {
+                    "table" : {
+                      "table_name" : "pm",
+                      "access_type" : "ref",
+                      "possible_keys" : [ "uk_mall_product_media_file", "idx_mall_product_media_list", "fk_mall_product_media_file" ],
+                      "key" : "uk_mall_product_media_file",
+                      "used_key_parts" : [ "product_id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.p.id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "10.00",
+                      "cost_info" : {
+                        "read_cost" : "0.98",
+                        "eval_cost" : "0.01",
+                        "prefix_cost" : "1.08",
+                        "data_read_per_join" : "116"
+                      },
+                      "used_columns" : [ "id", "product_id", "file_id", "media_type", "is_main", "sort_order" ],
+                      "attached_condition" : "(`core_read_baseline_it`.`pm`.`media_type` = 'IMAGE')"
+                    }
+                  }, {
+                    "table" : {
+                      "table_name" : "f",
+                      "access_type" : "eq_ref",
+                      "possible_keys" : [ "PRIMARY" ],
+                      "key" : "PRIMARY",
+                      "used_key_parts" : [ "id" ],
+                      "key_length" : "8",
+                      "ref" : [ "core_read_baseline_it.pm.file_id" ],
+                      "rows_examined_per_scan" : 1,
+                      "rows_produced_per_join" : 0,
+                      "filtered" : "5.00",
+                      "cost_info" : {
+                        "read_cost" : "0.10",
+                        "eval_cost" : "0.00",
+                        "prefix_cost" : "1.19",
+                        "data_read_per_join" : "21"
+                      },
+                      "used_columns" : [ "id", "biz_type", "status", "deleted_at" ],
+                      "attached_condition" : "((`core_read_baseline_it`.`f`.`status` = 'ACTIVE') and (`core_read_baseline_it`.`f`.`biz_type` = 'PRODUCT_MEDIA') and (`core_read_baseline_it`.`f`.`deleted_at` is null))"
+                    }
+                  } ]
+                }
+              }
+            }, {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 2,
+                "cost_info" : {
+                  "query_cost" : "1.43"
+                },
+                "nested_loop" : [ {
+                  "table" : {
+                    "table_name" : "w",
+                    "access_type" : "index",
+                    "possible_keys" : [ "PRIMARY" ],
+                    "key" : "idx_mall_warehouse_region_status",
+                    "used_key_parts" : [ "region_code", "status" ],
+                    "key_length" : "197",
+                    "rows_examined_per_scan" : 1,
+                    "rows_produced_per_join" : 1,
+                    "filtered" : "100.00",
+                    "using_index" : true,
+                    "cost_info" : {
+                      "read_cost" : "0.25",
+                      "eval_cost" : "0.10",
+                      "prefix_cost" : "0.35",
+                      "data_read_per_join" : "1K"
+                    },
+                    "used_columns" : [ "id", "status" ],
+                    "attached_condition" : "(`core_read_baseline_it`.`w`.`status` = 'ENABLED')"
+                  }
+                }, {
+                  "table" : {
+                    "table_name" : "i",
+                    "access_type" : "eq_ref",
+                    "possible_keys" : [ "uk_mall_inventory_warehouse_sku", "idx_mall_inventory_sku_warehouse", "idx_mall_inventory_available" ],
+                    "key" : "uk_mall_inventory_warehouse_sku",
+                    "used_key_parts" : [ "warehouse_id", "sku_id" ],
+                    "key_length" : "16",
+                    "ref" : [ "core_read_baseline_it.w.id", "core_read_baseline_it.s.id" ],
+                    "rows_examined_per_scan" : 1,
+                    "rows_produced_per_join" : 1,
+                    "filtered" : "100.00",
+                    "cost_info" : {
+                      "read_cost" : "0.98",
+                      "eval_cost" : "0.10",
+                      "prefix_cost" : "1.43",
+                      "data_read_per_join" : "56"
+                    },
+                    "used_columns" : [ "warehouse_id", "sku_id", "available_qty" ]
+                  }
+                } ]
+              }
+            } ]
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "orders_page_20",
+    "expectedRows" : 20,
+    "samples" : 30,
+    "p50Ms" : 25.255583,
+    "p95Ms" : 27.410292,
+    "maxMs" : 29.4885,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "failureTypes" : [ ],
+    "durationsMs" : [ 27.3345, 25.800958, 25.995791, 26.184125, 26.464334, 27.022542, 26.701125, 27.130209, 27.410292, 26.594167, 29.4885, 25.750042, 26.097708, 25.255583, 24.882625, 26.343958, 24.587709, 24.120708, 24.129875, 25.29375, 24.382042, 24.516125, 24.361709, 24.591792, 24.820708, 25.064458, 24.612917, 23.285167, 23.094334, 23.896125 ],
+    "sqlBudget" : 3,
+    "sqlCounts" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+    "explain" : [ {
+      "analyze" : "-> Aggregate: count(0)  (cost=205 rows=1) (actual time=0.09..0.09 rows=1 loops=1)\n    -> Covering index lookup on mall_order using idx_mall_order_user_status_time (user_id=910001)  (cost=105 rows=1000) (actual time=0.00662..0.0676 rows=1000 loops=1)\n",
+      "sql" : "SELECT COUNT(*) FROM mall_order WHERE user_id = ?",
+      "arguments" : [ 910001 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "105.15"
+          },
+          "table" : {
+            "table_name" : "mall_order",
+            "access_type" : "ref",
+            "possible_keys" : [ "uk_mall_order_user_idempotency", "idx_mall_order_user_status_time" ],
+            "key" : "idx_mall_order_user_status_time",
+            "used_key_parts" : [ "user_id" ],
+            "key_length" : "8",
+            "ref" : [ "const" ],
+            "rows_examined_per_scan" : 1000,
+            "rows_produced_per_join" : 1000,
+            "filtered" : "100.00",
+            "using_index" : true,
+            "cost_info" : {
+              "read_cost" : "5.15",
+              "eval_cost" : "100.00",
+              "prefix_cost" : "105.15",
+              "data_read_per_join" : "2M"
+            },
+            "used_columns" : [ "user_id" ]
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Limit: 20 row(s)  (cost=104 rows=20) (actual time=0.319..0.321 rows=20 loops=1)\n    -> Sort: mall_order.created_at DESC, mall_order.id DESC, limit input to 20 row(s) per chunk  (cost=104 rows=1000) (actual time=0.319..0.32 rows=20 loops=1)\n        -> Filter: (mall_order.user_id = 910001)  (cost=104 rows=1000) (actual time=0.0193..0.218 rows=1000 loops=1)\n            -> Table scan on mall_order  (cost=104 rows=1000) (actual time=0.0187..0.182 rows=1000 loops=1)\n",
+      "sql" : "SELECT id, order_no, status, created_at, updated_at,\n       subtotal, shipping_fee, payable_amount\nFROM mall_order\nWHERE user_id = ?\nORDER BY created_at DESC, id DESC\nLIMIT ? OFFSET ?\n",
+      "arguments" : [ 910001, 20, 0 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "103.75"
+          },
+          "ordering_operation" : {
+            "using_filesort" : true,
+            "table" : {
+              "table_name" : "mall_order",
+              "access_type" : "ALL",
+              "possible_keys" : [ "uk_mall_order_user_idempotency", "idx_mall_order_user_status_time" ],
+              "rows_examined_per_scan" : 1000,
+              "rows_produced_per_join" : 1000,
+              "filtered" : "100.00",
+              "cost_info" : {
+                "read_cost" : "3.75",
+                "eval_cost" : "100.00",
+                "prefix_cost" : "103.75",
+                "data_read_per_join" : "2M"
+              },
+              "used_columns" : [ "id", "order_no", "user_id", "status", "subtotal", "shipping_fee", "payable_amount", "created_at", "updated_at" ],
+              "attached_condition" : "(`core_read_baseline_it`.`mall_order`.`user_id` = 910001)"
+            }
+          }
+        }
+      }
+    }, {
+      "analyze" : "-> Index range scan on oi using idx_mall_order_item_order over (order_id = 7000980) OR (order_id = 7000981) OR (18 more), with index condition: (oi.order_id in (7000999,7000998,7000997,7000996,7000995,7000994,7000993,7000992,7000991,7000990,7000989,7000988,7000987,7000986,7000985,7000984,7000983,7000982,7000981,7000980))  (cost=88.6 rows=60) (actual time=0.00521..0.0724 rows=60 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Limit: 1 row(s)  (cost=0.511 rows=0.05) (actual time=0.455..0.455 rows=1 loops=60)\n        -> Filter: ((f.object_key = oi.image_object_key_snapshot) and (f.deleted_at is null))  (cost=0.511 rows=0.05) (actual time=0.455..0.455 rows=1 loops=60)\n            -> Index scan on f using PRIMARY  (cost=0.511 rows=1) (actual time=760e-6..0.308 rows=2970 loops=60)\n",
+      "sql" : "SELECT order_id, product_id, sku_id, title_snapshot, image_object_key_snapshot,\n       CAST(spec_snapshot AS CHAR) AS spec_snapshot, unit_price, quantity, line_amount,\n       (\n         SELECT f.id\n         FROM sys_file_object f\n         WHERE f.object_key = oi.image_object_key_snapshot\n           AND f.deleted_at IS NULL\n         ORDER BY f.id\n         LIMIT 1\n       ) AS cover_file_id\nFROM mall_order_item oi\nWHERE order_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\nORDER BY order_id, id\n",
+      "arguments" : [ 7000999, 7000998, 7000997, 7000996, 7000995, 7000994, 7000993, 7000992, 7000991, 7000990, 7000989, 7000988, 7000987, 7000986, 7000985, 7000984, 7000983, 7000982, 7000981, 7000980 ],
+      "plan" : {
+        "query_block" : {
+          "select_id" : 1,
+          "cost_info" : {
+            "query_cost" : "88.58"
+          },
+          "ordering_operation" : {
+            "using_filesort" : false,
+            "table" : {
+              "table_name" : "oi",
+              "access_type" : "range",
+              "possible_keys" : [ "idx_mall_order_item_order" ],
+              "key" : "idx_mall_order_item_order",
+              "used_key_parts" : [ "order_id" ],
+              "key_length" : "8",
+              "rows_examined_per_scan" : 60,
+              "rows_produced_per_join" : 60,
+              "filtered" : "100.00",
+              "index_condition" : "(`core_read_baseline_it`.`oi`.`order_id` in (7000999,7000998,7000997,7000996,7000995,7000994,7000993,7000992,7000991,7000990,7000989,7000988,7000987,7000986,7000985,7000984,7000983,7000982,7000981,7000980))",
+              "cost_info" : {
+                "read_cost" : "82.58",
+                "eval_cost" : "6.00",
+                "prefix_cost" : "88.58",
+                "data_read_per_join" : "195K"
+              },
+              "used_columns" : [ "id", "order_id", "product_id", "sku_id", "title_snapshot", "spec_snapshot", "image_object_key_snapshot", "unit_price", "quantity", "line_amount" ]
+            },
+            "select_list_subqueries" : [ {
+              "dependent" : true,
+              "cacheable" : false,
+              "query_block" : {
+                "select_id" : 2,
+                "cost_info" : {
+                  "query_cost" : "1119.92"
+                },
+                "ordering_operation" : {
+                  "using_filesort" : false,
+                  "table" : {
+                    "table_name" : "f",
+                    "access_type" : "index",
+                    "key" : "PRIMARY",
+                    "used_key_parts" : [ "id" ],
+                    "key_length" : "8",
+                    "rows_examined_per_scan" : 1,
+                    "rows_produced_per_join" : 99,
+                    "filtered" : "5.00",
+                    "cost_info" : {
+                      "read_cost" : "1020.08",
+                      "eval_cost" : "9.98",
+                      "prefix_cost" : "1119.92",
+                      "data_read_per_join" : "407K"
+                    },
+                    "used_columns" : [ "id", "object_key", "deleted_at" ],
+                    "attached_condition" : "((`core_read_baseline_it`.`f`.`object_key` = `core_read_baseline_it`.`oi`.`image_object_key_snapshot`) and (`core_read_baseline_it`.`f`.`deleted_at` is null))"
+                  }
+                }
+              }
+            } ]
+          }
+        }
+      }
+    } ]
+  } ]
+}

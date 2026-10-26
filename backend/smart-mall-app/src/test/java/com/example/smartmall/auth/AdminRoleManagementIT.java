@@ -38,10 +38,16 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+@SpringBootTest(properties = {"smart-mall.rag.recovery.enabled=false",
+        "smart-mall.knowledge.index-worker.enabled=false", "smart-mall.search.product-worker.enabled=false"})
 @AutoConfigureMockMvc
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class AdminRoleManagementIT {
+
+    @Autowired private javax.sql.DataSource faultDataSource;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.example.smartmall.auth.infrastructure.JdbcUserRoleAdministrationRepository faultRepository;
 
     private static final long ADMIN_A_ID = 9_100_000_000_000_001L;
     private static final long ADMIN_B_ID = 9_100_000_000_000_002L;
@@ -274,6 +280,42 @@ class AdminRoleManagementIT {
 
         assertThat(sessionStatus(401L)).isEqualTo("ACTIVE");
         assertThat(auditCount(CUSTOMER_ID)).isZero();
+    }
+
+    @Test
+    void connectionLostBeforeAuditRollsBackRolesSessionsAndCacheThenRecovers() throws Exception {
+        insertSession(501L, CUSTOMER_ID, "01TESTFAMILYE0000000000000", "disconnect", "ACTIVE");
+        String target = token(CUSTOMER_ID, "role_customer_a");
+        mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(target)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"));
+        var armed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        org.mockito.Mockito.doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(roleCodes(CUSTOMER_ID)).containsExactly("CUSTOMER_SERVICE");
+                assertThat(sessionStatus(501L)).isEqualTo("REVOKED");
+                com.example.smartmall.test.MySqlTransactionDisconnect.killCurrentTransaction(jdbcTemplate, faultDataSource);
+            }
+            return call.callRealMethod();
+        }).when(faultRepository).appendRoleChangeAudit(org.mockito.ArgumentMatchers.any());
+        var response = mockMvc.perform(replaceRoles(CUSTOMER_ID, token(ADMIN_A_ID, "admin_role_a"), "CUSTOMER_SERVICE"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("ERR-009"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Retry-After", "1"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(armed).isFalse();
+        assertThat(response).doesNotContain("jdbc:mysql", "smart_mall_test", "Communications link");
+        assertThat(roleCodes(CUSTOMER_ID)).containsExactly("CUSTOMER");
+        assertThat(sessionStatus(501L)).isEqualTo("ACTIVE");
+        assertThat(auditCount(CUSTOMER_ID)).isZero();
+        mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(target)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"));
+        mockMvc.perform(replaceRoles(CUSTOMER_ID, token(ADMIN_A_ID, "admin_role_a"), "CUSTOMER_SERVICE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.changed").value(true));
+        mockMvc.perform(replaceRoles(CUSTOMER_ID, token(ADMIN_A_ID, "admin_role_a"), "CUSTOMER_SERVICE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.changed").value(false));
+        assertThat(sessionStatus(501L)).isEqualTo("REVOKED");
+        assertThat(auditCount(CUSTOMER_ID)).isEqualTo(1);
+        mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(target)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER_SERVICE"));
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder replaceRoles(

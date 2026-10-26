@@ -1,0 +1,71 @@
+{
+  "limitations" : "Prepared synthetic draft/SKU/media metadata; alias publication and worker execution explicit. No real model, media upload/download, formal index or production capacity claim",
+  "facts" : {
+    "publishedOutbox" : 5,
+    "embeddingHttpCalls" : 3,
+    "oldLeaseRejected" : true,
+    "searchVersion" : 5,
+    "retryCount" : 1,
+    "offSaleFilteredBeforeProjection" : true,
+    "mysqlVersion" : 5
+  },
+  "requests" : [ {
+    "case" : "anonymous-status-denied",
+    "status" : 401
+  }, {
+    "case" : "customer-status-denied",
+    "status" : 403
+  }, {
+    "case" : "submit-review",
+    "status" : 200
+  }, {
+    "case" : "stale-version-denied",
+    "status" : 409
+  }, {
+    "case" : "on-sale",
+    "status" : 200
+  }, {
+    "case" : "mysql-detail-before-index",
+    "status" : 200
+  }, {
+    "case" : "missing-alias-search-unavailable",
+    "status" : 503
+  }, {
+    "case" : "worker-did-not-publish-alias",
+    "status" : 503
+  }, {
+    "case" : "published-search",
+    "status" : 200
+  }, {
+    "case" : "off-sale",
+    "status" : 200
+  }, {
+    "case" : "off-sale-detail-hidden",
+    "status" : 404
+  }, {
+    "case" : "stale-index-cannot-expose-off-sale",
+    "status" : 200
+  }, {
+    "case" : "off-sale-search-empty",
+    "status" : 200
+  }, {
+    "case" : "republish-without-review-denied",
+    "status" : 422
+  }, {
+    "case" : "republish-review",
+    "status" : 200
+  }, {
+    "case" : "republish",
+    "status" : 200
+  }, {
+    "case" : "es-outage-search-fails-closed",
+    "status" : 503
+  }, {
+    "case" : "es-outage-mysql-detail-available",
+    "status" : 200
+  }, {
+    "case" : "recovered-search",
+    "status" : 200
+  } ],
+  "scope" : "Actual product status HTTP/JWT/MySQL outbox, production indexing worker, real ES/IK and local synthetic embedding HTTP"
+}

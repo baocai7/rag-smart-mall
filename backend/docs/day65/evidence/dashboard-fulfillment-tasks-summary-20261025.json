@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2026-10-24T21:41:00.252127+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "PASSING_DEPENDENCY_BASELINE_WITH_CURRENT_B01_FULFILLMENT_OVERLAY",
+  "unit": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 7,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardFulfillmentTasksServiceTests.xml",
+        "sha256": "2ea523f959d9474a7a475b1c492f202d1542ffd109ba5b051f9314cc36f0ddfa",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardFulfillmentTasksServiceTests",
+          "time": "0.014",
+          "tests": "7",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "currentActorIdIsAlwaysUsedForTheWarehouseScope",
+          "invalidGroupWarehouseStatusOrErrorFailsClosed",
+          "dependencyFailureCannotBecomeAnEmptyWarehouseQueue",
+          "fulfillmentWorkRoleIsRequiredEvenForAnAdministrator",
+          "splitOrderGroupsHaveUniqueIdsAndExplicitWarehouseMetadata",
+          "onlyAnExplicitAdminFulfillmentCombinationGetsAllWarehouses",
+          "workRoleRequiresItsOwnFulfillmentPermission"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardPlatformTasksServiceTests.xml",
+        "sha256": "1bce24e3474b7ca691852a104886d756e0837224fc353cda58cbb4539092eeaf",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardPlatformTasksServiceTests",
+          "time": "0.005",
+          "tests": "6",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "closedUnknownOrUnsafeAlertProjectionsFailClosed",
+          "dependencyFailureDoesNotBecomeAZeroAlertTotal",
+          "openAndAcknowledgedAlertsExposeOnlyTheFixedProjection",
+          "countPermissionAloneCannotBypassExistingAlertReadPermission",
+          "platformWorkRoleIsRequiredEvenWithBothPermissions",
+          "explicitCombinedWorkRolesRetainThePlatformSlice"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardServiceTests.xml",
+        "sha256": "2e380728a5687656d671669863ded4abe16adb768a82889c0274803792e9027e",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardServiceTests",
+          "time": "0.017",
+          "tests": "4",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+          "requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+          "customerOrRevokedWorkPermissionCannotReadAnyCounts",
+          "databaseFailureIsExplicitlyUnknownAndNeverZero"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardSupportTasksServiceTests.xml",
+        "sha256": "c54abbc45296781aa0f8c3cb589a582e3e277c96c8dea0003f10e2590ba2f529",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardSupportTasksServiceTests",
+          "time": "0.253",
+          "tests": "6",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "customerServiceWorkRoleIsRequiredDespiteAReadPermission",
+          "dependencyFailureDoesNotBecomeAnEmptySupportQueue",
+          "activeSessionsExposeOnlyTheFixedInboxProjection",
+          "theWorkRoleAloneCannotReadConversations",
+          "closedDeletedOrUnsafeSessionProjectionsFailClosed",
+          "explicitAdminCustomerServiceCombinationCanReadTheQueue"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.admin.DashboardTasksServiceTests.xml",
+        "sha256": "2a8e3d01cb033e02dabc909e730de8441ecd2fca312ff726f6fb5199fa5cb56d",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.admin.DashboardTasksServiceTests",
+          "time": "0.013",
+          "tests": "7",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "databaseFailureIs503WithoutInventingAnEmptyPage",
+          "unauthorizedActorsNeverReachTheTaskRepository",
+          "indexFailureRoutesRemainBoundedAndDoNotAuthorizeRetry",
+          "invalidProjectionFailsClosedRatherThanLeakingForeignOrUnsafeRows",
+          "productReviewProjectsOnlyIdentifiersStatusAndFixedLocalRoute",
+          "queryBoundsAndBeyondLastPageAreExplicit",
+          "eachMetricRequiresItsOwnCompletePermissionSet"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/surefire-reports/TEST-com.example.smartmall.architecture.ModuleBoundaryTests.xml",
+        "sha256": "05d5d3b9835e9dbb474e2428b033f247725d666d8fd2ea03a0815e7bee30536e",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "time": "5.766",
+          "tests": "5",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardFulfillmentTasksHttpIT.xml",
+        "sha256": "a1fa9705caa991da92ccb335d0268779d37300a15029483de1280eb8256b0212",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardFulfillmentTasksHttpIT",
+          "time": "22.858",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "fulfillmentGroupsFollowCurrentWarehouseAssignmentsAndExplicitCombinedRole"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardPlatformTasksHttpIT.xml",
+        "sha256": "0214169468074a1266badd402237fc86a65ae66fe47314d699df0545f6cbd63b",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardPlatformTasksHttpIT",
+          "time": "16.878",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "platformAlertPagesRespectWorkRolePermissionsAndCurrentOpenState"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardProductTasksHttpIT.xml",
+        "sha256": "85cac479f131ebe767c4634fe858a4941a57dab295ffa7a4bab8d2e004fa0daa",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardProductTasksHttpIT",
+          "time": "16.679",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "productOperationsTaskPagesMatchCountsAndFailClosedOnRevokedPermissionOrDatabaseFailure"
+        ]
+      },
+      {
+        "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardSupportTasksHttpIT.xml",
+        "sha256": "373671c303500b89e1e69f4e2ff3fb2da82b2df33112df7a1faa37a1fd29e9ad",
+        "suite": {
+          "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+          "version": "3.0.2",
+          "name": "com.example.smartmall.integration.DashboardSupportTasksHttpIT",
+          "time": "18.692",
+          "tests": "1",
+          "errors": "0",
+          "skipped": "0",
+          "failures": "0"
+        },
+        "cases": [
+          "supportWorkAreaShowsActiveUserAndGuestMetadataWithoutPrivateContent"
+        ]
+      }
+    ],
+    "newFulfillmentHttp": 52,
+    "productRegressionHttp": 46,
+    "platformRegressionHttp": 40,
+    "supportRegressionHttp": 42
+  },
+  "facts": {
+    "dbFailureStatus": 503,
+    "initialWarehouseB": 2,
+    "initialWarehouseA": 2,
+    "sameJwtAssignmentWithoutInvalidation": true,
+    "afterClaimCombinedAdmin": 3,
+    "excludedFixtures": [
+      "disabled warehouse",
+      "existing shipment",
+      "missing address snapshot",
+      "zero reserved sum",
+      "cancelled",
+      "unpaid",
+      "missing paid_at"
+    ],
+    "privateFieldsNotSelected": true,
+    "initialCombinedAdmin": 4,
+    "afterClaimA": 1,
+    "splitOrderGroupIdsUnique": true
+  },
+  "attempts": 1,
+  "buildFinishedAt": "2026-10-25T05:40:31+08:00",
+  "buildTime": "01:26 min",
+  "logs": [
+    {
+      "path": "/private/tmp/backend-dashboard-fulfillment-tasks-20261025/verification.log",
+      "sha256AtArchive": "64c49a8845c219f9e05791bb2acd53f7f4fdeb7b34b15c127151f16f6d41be29"
+    }
+  ],
+  "scope": "First-run targeted unit/architecture and actual local HTTP with isolated MySQL/Redis; current warehouse assignments read live by production SQL.",
+  "limitations": [
+    "Not a current shared root build or full unit suite; guide-history compile errors unchanged.",
+    "Warehouse reassignment and shipment claim are isolated SQL fixtures, not action API acceptance.",
+    "Permission fixture explicitly invalidates synthetic cache; not production instantaneous revocation.",
+    "Metadata only; no PII reads/decryption, shipping actions or frontend acceptance.",
+    "Temporary log hash describes archival time, not future availability."
+  ]
+}

@@ -36,6 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -155,6 +156,20 @@ class LoginIT {
         assertThat(rateKeys).isNotNull().isNotEmpty();
         assertThat(rateKeys).allSatisfy(key -> assertThat(key)
                 .doesNotContain(USERNAME, PHONE, "127.0.0.1"));
+    }
+
+    @Test
+    void loginFailsClosedWithSanitized503WhenRedisRateLimiterIsUnavailable() throws Exception {
+        DockerClientFactory.instance().client().pauseContainerCmd(REDIS.getContainerId()).exec();
+        try {
+            mockMvc.perform(login(USERNAME, PASSWORD))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.code").value("ERR-009"))
+                    .andExpect(jsonPath("$.message").value(
+                            "Authentication service is temporarily unavailable."));
+        } finally {
+            DockerClientFactory.instance().client().unpauseContainerCmd(REDIS.getContainerId()).exec();
+        }
     }
 
     @Test

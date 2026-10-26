@@ -11,6 +11,6 @@
 | TR-KNOWLEDGE-001 | 文件上传、解析、版本发布 | B06-B08 | `/api/v1/admin/knowledge/**` | 文件、知识源、版本、分块、任务 | 私有桶；只有验证通过版本可 ACTIVE | TC-KB-UPLOAD/RETRY/PUBLISH | G3 |
 | TR-RAG-001 | RAG/SSE/引用/拒答 | C11-C12、B14-B19 | `/api/v1/assistant/chat/stream` | 会话、消息、citation、trace、retrieval、ES knowledge index | POST SSE；单终态；引用来自本次候选；无证据拒答 | TC-RAG-SSE/CITATION/REFUSAL | G4 |
 | TR-ADMIN-001 | 用户角色与最后管理员保护 | B20 | `/api/v1/admin/users/**`、`roles/**` | 用户、角色、授权、审计 | `@PreAuthorize`；锁角色行；至少保留一个管理员 | TC-ADMIN-RBAC/LAST-ADMIN | G5 |
-| TR-OPS-001 | 健康、任务、审计 | B24-B25 | `/api/v1/admin/platform/health`、`jobs`、`audit` | 任务、告警、审计 + Actuator | 敏感值不回显；审计追加写 | TC-OPS-HEALTH/RETRY/REDACTION | G5 |
+| TR-OPS-001 | 健康、任务、审计 | B24-B25 | `/api/v1/admin/platform/health`、`/api/v1/admin/platform/audit-logs` | 任务、告警、审计 + Actuator | 敏感值不回显；审计追加写；导出先申请并留痕 | TC-OPS-HEALTH/RETRY/REDACTION | G5 |
 
 这些编号是实现前的追踪种子，不替代 `prd-handoff-智能购物商城-v1/traceability-matrix.md`。后续 DTO、OpenAPI 和测试类落地时，应将实际标识回填，禁止只保留抽象占位。

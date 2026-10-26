@@ -1,0 +1,12 @@
+{
+  "manifest": "backend/docs/day65/evidence/dashboard-shortcuts-manifest-20261024.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "8b579c18e68d42a014c53c0a18d157c6cf5b8f4b925f2e9e280d7a373e849489",
+  "sourceCount": 884,
+  "evidenceCount": 4,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentNewSliceSourceFilesMatch": 4,
+  "scope": "Single comparison after isolated tests. Parallel source mismatches are preserved; no repeated polling or old-hash rewriting."
+}

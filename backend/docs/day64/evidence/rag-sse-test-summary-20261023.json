@@ -1,0 +1,67 @@
+{
+  "runAt": "2026-10-23T15:18:14.933643Z",
+  "suite": "com.example.smartmall.integration.RagHttpStreamIT",
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 28.15,
+  "methods": [
+    {
+      "name": "browserPreflightAllowsLastEventIdOnlyFromConfiguredOrigin",
+      "seconds": 0.144
+    },
+    {
+      "name": "measuresFirstContentTokenAndCompletionWithPersistedTimingFacts",
+      "seconds": 7.823
+    },
+    {
+      "name": "stalledBodyDeadlineCancelsMessageAndNextRequestCanUseSameOwnerAndWorker",
+      "seconds": 4.071
+    },
+    {
+      "name": "cancellationAfterTraceWritesRollsBackEntireSqlCompletion",
+      "seconds": 0.028
+    },
+    {
+      "name": "providerEofAfterTokenProducesOneFailedTerminalAndReleasesPermit",
+      "seconds": 0.029
+    },
+    {
+      "name": "providerQuotaIsTypedAndDoesNotInviteAutomaticRetry",
+      "seconds": 0.039
+    },
+    {
+      "name": "retrievalDependencyFailureStopsBeforeProviderAndMarksFailed",
+      "seconds": 0.023
+    },
+    {
+      "name": "completedStreamPersistsCitationsAndReplaysOnlyToOwnerWithoutRegeneration",
+      "seconds": 0.058
+    },
+    {
+      "name": "citationForeignKeyFailureRollsBackCompletedMessageAndAllSuccessFacts",
+      "seconds": 0.029
+    },
+    {
+      "name": "closingRealHttpConnectionCancelsMessageAndReleasesPermit",
+      "seconds": 0.131
+    },
+    {
+      "name": "redisReplayCorruptionFailsClosedWithoutCompletingAnswerOrLeakingPermit",
+      "seconds": 0.039
+    },
+    {
+      "name": "deletingSessionDuringGenerationPreventsLateAnswerAndSuccessFacts",
+      "seconds": 0.033
+    }
+  ],
+  "build": "SUCCESS",
+  "scope": "Temporary MySQL 8.0.36 and Redis 7.2-alpine; real application HTTP/SSE; local synthetic chat provider; mocked retrieval fixture; no production credentials or database",
+  "logNotes": [
+    "Integer display width warnings during Flyway migration",
+    "Tomcat acceptor AsynchronousCloseException at teardown before passing suite summary; not a request failure"
+  ],
+  "command": "mvn -o -B -ntp -pl smart-mall-app test-compile failsafe:integration-test failsafe:verify -Dit.test=RagHttpStreamIT -Dsmartmall.perf.rag-output=<temporary-output>",
+  "rawLogSha256": "af5d4df5894083621e1b90c9048b90527e195520994e0379b75cd2dc701bb304"
+}

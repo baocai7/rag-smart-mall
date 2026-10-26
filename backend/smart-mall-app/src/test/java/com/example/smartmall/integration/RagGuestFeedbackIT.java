@@ -38,7 +38,7 @@ class RagGuestFeedbackIT {
                 .locations("classpath:db/migration").placeholderReplacement(false).cleanDisabled(true).load().migrate();
         var ds = new DriverManagerDataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
         jdbc = new JdbcTemplate(ds);
-        repository = new JdbcRagConversationRepository(jdbc);
+        repository = new JdbcRagConversationRepository(jdbc,new com.example.smartmall.rag.infrastructure.GuidePlanSnapshotReader());
         tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
     }
 

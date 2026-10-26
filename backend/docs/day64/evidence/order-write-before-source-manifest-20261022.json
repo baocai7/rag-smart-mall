@@ -1,0 +1,10 @@
+{
+  "scope": "Source hashes at successful pre-optimization HTTP write baseline",
+  "sources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/domain/OrderRepository.java": "2eb3787d851e32b33865927df4e744f8a20991b5669557ebb25c20ec37bcadaa",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/application/OrderCreateService.java": "7ff31b31f621fadef6c6254308c0618a81597af9e5a5172bba15ea0790ec268e",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/trade/infrastructure/JdbcOrderRepository.java": "738687a2f0e5fb86839c0f4ea2db8f9c34562564c7e84532c521959cf976d4aa",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/performance/OrderWriteHttpBaselineIT.java": "ea8d4138c0c850a15b3ec2ceb161e55138eb00b59ae7e725924c9d862a87ba88",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/performance/CorePerformanceDataset.java": "b7a42ee1b220a0aaa1ac153c0411595ec2331da3c5796fea138d4675fe15aea8"
+  }
+}

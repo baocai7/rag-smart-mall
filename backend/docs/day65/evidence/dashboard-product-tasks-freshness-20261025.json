@@ -1,0 +1,35 @@
+{
+  "manifest": "backend/docs/day65/evidence/dashboard-product-tasks-manifest-20261025.json",
+  "status": "SOURCE_CHANGED",
+  "issues": [
+    {
+      "kind": "source",
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagMessageResponse.java",
+      "reason": "hash_mismatch",
+      "expected": "1dc90685456e1a20781b6550dcbd20e2d0f0c46803e914292b315ebcf012541d",
+      "actual": "f98a445a9f4465ed3aef9d5b4756d157cb0c20c16b2801e362759b01303a1413"
+    },
+    {
+      "kind": "source",
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagSessionController.java",
+      "reason": "hash_mismatch",
+      "expected": "0e04dd6211de87a2d3ceaacae737d3c0da56dc8af07f6bbc77b6518055a5db24",
+      "actual": "557d44432f98db7cb15846bbe6197255fd4dc00a59be5407e95924bd5855cb2e"
+    },
+    {
+      "kind": "source",
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/domain/RagMessageView.java",
+      "reason": "hash_mismatch",
+      "expected": "0bfed7a88b24d7b401ebc764e2083b39f951f58525516ed2e8fd6681a5f3453e",
+      "actual": "fbb52fb8b9fc76980c6003b6f28e105dec0319e150e4f2dd5d11b37f9c1aa91d"
+    }
+  ],
+  "manifestSha256": "d0e7c31c5e95fdcf0f0ca812523073c55f464816f2954b985c6ad6be9857c9ad",
+  "sourceCount": 892,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentOwnedSourceFilesMatch": 9,
+  "currentWorkspaceCompileBlocked": true,
+  "scope": "Single comparison of declared passing dependency baseline to root; mismatch expected for unfinished parallel guide-history work. No old hashes rewritten."
+}

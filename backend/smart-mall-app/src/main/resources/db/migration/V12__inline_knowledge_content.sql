@@ -5,11 +5,9 @@ ALTER TABLE ai_knowledge_version
   ALGORITHM=INSTANT;
 
 ALTER TABLE ai_knowledge_version
-  MODIFY COLUMN file_id BIGINT UNSIGNED NULL,
-  ALGORITHM=INPLACE, LOCK=NONE;
+  MODIFY COLUMN file_id BIGINT UNSIGNED NULL;
 
 ALTER TABLE ai_knowledge_version
   ADD CONSTRAINT ck_ai_knowledge_version_content_origin CHECK
     ((file_id IS NOT NULL AND inline_content IS NULL) OR
-     (file_id IS NULL AND inline_content IS NOT NULL)),
-  ALGORITHM=INPLACE, LOCK=NONE;
+     (file_id IS NULL AND inline_content IS NOT NULL));

@@ -9,4 +9,7 @@ public interface KnowledgeIndexJobResultRepository {
     boolean succeed(long jobId, long versionId, String workerId, int indexVersion, LocalDateTime now);
 
     boolean fail(long jobId, long versionId, String workerId, String errorCode, String message, LocalDateTime now);
+
+    boolean scheduleDependencyRetry(long jobId, long versionId, String workerId, int expectedRetryCount,
+            String errorCode, String message, LocalDateTime now, LocalDateTime nextRetryAt);
 }

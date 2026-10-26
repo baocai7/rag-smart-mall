@@ -29,4 +29,6 @@ public interface FileObjectWriteRepository {
     boolean markActive(long id);
 
     boolean markFailed(long id);
+
+    boolean markDeleted(long id);
 }

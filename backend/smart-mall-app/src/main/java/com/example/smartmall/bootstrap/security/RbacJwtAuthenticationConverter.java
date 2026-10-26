@@ -11,6 +11,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 @Component
 public class RbacJwtAuthenticationConverter implements Converter<Jwt, JwtAuthenticationToken> {
@@ -24,8 +27,16 @@ public class RbacJwtAuthenticationConverter implements Converter<Jwt, JwtAuthent
     @Override
     public JwtAuthenticationToken convert(Jwt jwt) {
         long userId = parseUserId(jwt.getSubject());
-        AuthorizationSnapshot snapshot = rbacService.findActiveAuthorization(userId)
-                .orElseThrow(() -> new BadCredentialsException("Account is unavailable"));
+        AuthorizationSnapshot snapshot;
+        try {
+            snapshot = rbacService.findActiveAuthorization(userId)
+                    .orElseThrow(() -> new BadCredentialsException("Account is unavailable"));
+        } catch (DataAccessResourceFailureException | RecoverableDataAccessException
+                | CannotCreateTransactionException unavailable) {
+            // Security failures bypass MVC advice. Do not turn a DB outage into invalid credentials,
+            // or retain driver messages/causes containing connection details in the auth failure.
+            throw new AuthorizationDependencyUnavailableException();
+        }
 
         Set<GrantedAuthority> authorities = new LinkedHashSet<>();
         snapshot.roles().stream()

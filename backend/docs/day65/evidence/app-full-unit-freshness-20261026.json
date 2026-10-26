@@ -1,0 +1,37 @@
+{
+  "manifest": "backend/docs/day65/evidence/app-full-unit-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "35e1827bacf0cb750988cbf525051abc8522b94f01d8332f495366f5cdd314df",
+  "sourceCount": 1052,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "checkedAt": "2026-10-26T10:01:31.852949+00:00",
+  "ordinaryResources": [
+    {
+      "path": "backend/smart-mall-app/src/main/resources/application.yml",
+      "matches": true,
+      "snapshotSha256": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "currentSha256": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/resources/application-test.yml",
+      "matches": true,
+      "snapshotSha256": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40",
+      "currentSha256": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/resources/rag/guide-scenario-quality-v1.json",
+      "matches": true,
+      "snapshotSha256": "9209164293a982ea1e0f70dee9c86c16f355cf89383aac934b6c885782bacf07",
+      "currentSha256": "9209164293a982ea1e0f70dee9c86c16f355cf89383aac934b6c885782bacf07"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/resources/application-dev.yml",
+      "matches": true,
+      "snapshotSha256": "4b78644f2de961af8c2abf4c5a66244e4941a0a458bb6d13ae0a6c7ae4021179",
+      "currentSha256": "4b78644f2de961af8c2abf4c5a66244e4941a0a458bb6d13ae0a6c7ae4021179"
+    }
+  ]
+}

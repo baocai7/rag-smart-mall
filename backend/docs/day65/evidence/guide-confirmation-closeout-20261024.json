@@ -1,0 +1,89 @@
+{
+  "capturedAt": "2026-10-24T13:24:52.907236+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Closeout of the interrupted 09:33 confirmation slice; no test rerun at closeout.",
+  "boundManifest": "guide-confirmation-manifest-20261024.json",
+  "boundManifestSha256": "f749e06ba0571b270059b0f31312f4e9a9980bae380ff43b195ab46c6c973f5c",
+  "archivedSummarySha256": "1a763a93182237a5662c7ee042e387e27208a997757faccb202d0330633a7b3a",
+  "originalTemporaryLogs": [
+    {
+      "path": "/private/tmp/backend-guide-confirmation-20261024/verification.log",
+      "availableAtCloseout": false,
+      "declaredSha256": "d1f141a2bc1006d34c1e12d3b2232a7f30460bcd5df794baa2a905aca21c70c6",
+      "historicalResult": "TEST_COMPILATION_FAILED"
+    },
+    {
+      "path": "/private/tmp/backend-guide-confirmation-20261024/verification-retry1.log",
+      "availableAtCloseout": false,
+      "declaredSha256": "2d4ac36050e84fefc94761154e14796823033bc63ee7a8a2054efd3338d3eeab",
+      "historicalResult": "BUILD_SUCCESS"
+    }
+  ],
+  "retainedJUnitExcerpt": [
+    {
+      "kind": "integration",
+      "suite": "com.example.smartmall.integration.GuideProposalHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 19.397,
+      "cases": [
+        "previewConfirmationOwnersRevisionsExpiryAndFaultsUseRealHttp"
+      ]
+    },
+    {
+      "kind": "unit",
+      "suite": "com.example.smartmall.catalog.GuideCatalogConfirmationServiceTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.019,
+      "cases": [
+        "bindsCanonicalDefinitionsAndBrandIdentity",
+        "disabledAmbiguousOrNonCanonicalDefinitionsHaveNoProof",
+        "emptyCatalogSlotsCanStillConfirmExplicitBudgetOrScenario",
+        "changedOptionsInvalidateProofEvenIfSelectedValueRemainsValid"
+      ]
+    },
+    {
+      "kind": "unit",
+      "suite": "com.example.smartmall.rag.GuideProposalTransactionServiceTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.03,
+      "cases": [
+        "validConfirmationUsesServerSlotsAndSessionCappedTtlWithoutAdvancingRound",
+        "directoryChangeOrStaleStateRejectsBeforeRedisMutation",
+        "confirmationMustBeExplicitAndBoundToExactRevision",
+        "lostResponseRetryReturnsSameStateButNeverRestoresAfterReset",
+        "foreignOrInvalidSessionCannotReadProposalsOrState",
+        "proposalAndSnapshotDomainRejectMalformedConfirmationData"
+      ]
+    },
+    {
+      "kind": "unit",
+      "suite": "com.example.smartmall.rag.GuideProposalServiceTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.019,
+      "cases": [
+        "fallbackDoesNotIssueProposalButStillRechecksOwner",
+        "invalidMessageAndOwnerRejectionCannotCallProvider",
+        "checksOwnerBeforeAndAfterModelAndIssuesOnlyServerMappedSlots"
+      ]
+    }
+  ],
+  "sourceEvidenceVerification": {
+    "status": "HASHES_MATCH",
+    "sourceCount": 1065,
+    "evidenceCount": 2,
+    "meaning": "One-time declared-file consistency check only; does not freeze parallel workspace or evaluate system gate."
+  },
+  "limitations": "Temporary raw logs absent; their historical hashes do not prove present raw-log availability. Retained JUnit excerpt and archived observations/summary are available. No new success counts."
+}

@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-10-25T12:38:14.736342Z",
+  "scope": "Real login/HTTP/JWT/database RBAC/MySQL/Redis, synthetic role and business fixtures, signed inflated role claim checked against database roles",
+  "facts": {
+    "openOrAcknowledgedAlerts": 2,
+    "warehouseA": 1,
+    "warehouseB": 2,
+    "catalogReview": 1,
+    "globalWarehouseGroups": 3,
+    "supportActive": 2,
+    "knowledgeFailures": 1,
+    "productFailures": 2
+  },
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous-denied",
+      "status": 401
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "support",
+      "status": 200
+    },
+    {
+      "case": "product",
+      "status": 200
+    },
+    {
+      "case": "warehouse-a",
+      "status": 200
+    },
+    {
+      "case": "warehouse-b",
+      "status": 200
+    },
+    {
+      "case": "platform",
+      "status": 200
+    },
+    {
+      "case": "no-warehouse-grant",
+      "status": 200
+    },
+    {
+      "case": "explicit-admin-fulfillment",
+      "status": 200
+    },
+    {
+      "case": "signed-token-admin-claim-cannot-widen-warehouse",
+      "status": 200
+    },
+    {
+      "case": "client-scope-rejected",
+      "status": 400
+    },
+    {
+      "case": "same-jwt-current-warehouse-grant",
+      "status": 200
+    },
+    {
+      "case": "business-database-unavailable",
+      "status": 200
+    },
+    {
+      "case": "database-recovered",
+      "status": 200
+    }
+  ],
+  "limitations": "Count projection only; no UI/live health probes, workflow creation or production capacity acceptance"
+}

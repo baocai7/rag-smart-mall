@@ -1,0 +1,26 @@
+{
+  "manifest": "backend/docs/day65/evidence/product-media-formats-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "9546b007ce7a37519bb86bbf73d3ec3c8c9e5bc156f135347b251f1c47616f35",
+  "sourceCount": 895,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "checkedAt": "2026-10-26T03:46:08.096962+00:00",
+  "ownedFiles": [
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ProductMediaFormatsHttpIT.java",
+      "snapshotSha256": "423a3c7e1cef25efe6faed70d97daa44d95eef8b3e5ebb66e765bdd9ca0bd296",
+      "currentSha256": "423a3c7e1cef25efe6faed70d97daa44d95eef8b3e5ebb66e765bdd9ca0bd296",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/test/SyntheticProductMediaFormats.java",
+      "snapshotSha256": "8207bbed88ceaf11a471a47d40f99ab8645da37c5ac32564c2696ce1f20f7688",
+      "currentSha256": "8207bbed88ceaf11a471a47d40f99ab8645da37c5ac32564c2696ce1f20f7688",
+      "matches": true
+    }
+  ],
+  "defaultConfigurationMatches": true
+}

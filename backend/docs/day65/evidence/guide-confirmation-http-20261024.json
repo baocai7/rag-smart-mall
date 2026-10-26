@@ -1,0 +1,249 @@
+{
+  "facts": {
+    "guideRoundAfterConfirmation": 0,
+    "messageRows": 0,
+    "serverOwnedSlotsOnly": true,
+    "modelCallHoldsNoOwnerLock": true,
+    "responseLossRetrySameRevision": true,
+    "chatBudgetUsed": 11,
+    "localSyntheticChatHttpCalls": 11,
+    "traceRows": 0
+  },
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "primary-guest",
+      "status": 201
+    },
+    {
+      "case": "other-guest",
+      "status": 201
+    },
+    {
+      "case": "missing-owner",
+      "status": 401
+    },
+    {
+      "case": "guest-origin-required",
+      "status": 403
+    },
+    {
+      "case": "untrusted-origin",
+      "status": 403
+    },
+    {
+      "case": "other-guest-denied",
+      "status": 404
+    },
+    {
+      "case": "admin-nonowner-denied",
+      "status": 404
+    },
+    {
+      "case": "preview-with-empty-revision-fence",
+      "status": 200
+    },
+    {
+      "case": "preview-does-not-apply-slots",
+      "status": 200
+    },
+    {
+      "case": "not-confirmed",
+      "status": 400
+    },
+    {
+      "case": "string-true-is-not-explicit-boolean",
+      "status": 400
+    },
+    {
+      "case": "client-slots-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "client-round-not-accepted",
+      "status": 400
+    },
+    {
+      "case": "revision-binding",
+      "status": 409
+    },
+    {
+      "case": "opaque-token-binding",
+      "status": 404
+    },
+    {
+      "case": "other-session-token-denied",
+      "status": 404
+    },
+    {
+      "case": "other-owner-confirm-denied",
+      "status": 404
+    },
+    {
+      "case": "concurrent-pending-confirm-one",
+      "status": 200
+    },
+    {
+      "case": "concurrent-pending-confirm-two",
+      "status": 200
+    },
+    {
+      "case": "lost-response-idempotent-retry",
+      "status": 200
+    },
+    {
+      "case": "reset-after-confirm",
+      "status": 200
+    },
+    {
+      "case": "applied-token-cannot-resurrect-after-reset",
+      "status": 409
+    },
+    {
+      "case": "preview-before-directory-change",
+      "status": 200
+    },
+    {
+      "case": "confirm-revalidates-current-directory",
+      "status": 409
+    },
+    {
+      "case": "changed-definition-fingerprint",
+      "status": 409
+    },
+    {
+      "case": "new-preview-replaces-previous",
+      "status": 200
+    },
+    {
+      "case": "superseded-token-denied",
+      "status": 404
+    },
+    {
+      "case": "expired-proposal-denied",
+      "status": 404
+    },
+    {
+      "case": "preview-before-state-expiry",
+      "status": 200
+    },
+    {
+      "case": "expired-base-state-not-recreated",
+      "status": 409
+    },
+    {
+      "case": "ttl-guest",
+      "status": 201
+    },
+    {
+      "case": "ttl-initial-fence",
+      "status": 200
+    },
+    {
+      "case": "preview-capped-by-base-state-expiry",
+      "status": 200
+    },
+    {
+      "case": "fault-guest",
+      "status": 201
+    },
+    {
+      "case": "fault-preview",
+      "status": 200
+    },
+    {
+      "case": "bad-proposal-cache-is-503",
+      "status": 503
+    },
+    {
+      "case": "redis-outage-no-success",
+      "status": 503
+    },
+    {
+      "case": "owner-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "dependencies-recovered-confirm",
+      "status": 200
+    },
+    {
+      "case": "claim-pending-guest",
+      "status": 201
+    },
+    {
+      "case": "claim-pending-preview",
+      "status": 200
+    },
+    {
+      "case": "claim-before-confirm",
+      "status": 200
+    },
+    {
+      "case": "old-owner-after-claim",
+      "status": 404
+    },
+    {
+      "case": "new-owner-does-not-import-preview",
+      "status": 404
+    },
+    {
+      "case": "claimed-owner-empty-state",
+      "status": 200
+    },
+    {
+      "case": "model-race-guest",
+      "status": 201
+    },
+    {
+      "case": "claim-not-blocked-by-model-transaction",
+      "status": 200
+    },
+    {
+      "case": "owner-changed-during-model",
+      "status": 404
+    },
+    {
+      "case": "reset-race-guest",
+      "status": 201
+    },
+    {
+      "case": "reset-race-initial-preview",
+      "status": 200
+    },
+    {
+      "case": "reset-not-blocked-by-model-transaction",
+      "status": 200
+    },
+    {
+      "case": "revision-changed-during-model",
+      "status": 409
+    },
+    {
+      "case": "expired-owner-session",
+      "status": 404
+    },
+    {
+      "case": "disabled-prompt-guest",
+      "status": 201
+    },
+    {
+      "case": "fallback-without-token",
+      "status": 200
+    }
+  ],
+  "limitations": "Confirmation changes explicit short-term slots only; no chat turn advancement, message metadata, candidate chat, generated questions, formal provider or UI acceptance; no distributed MySQL/Redis transaction",
+  "generatedAt": "2026-10-24T01:33:49.241424Z",
+  "scope": "Real HTTP/login/JWT/guest Origin/MySQL ownership and current catalog/Redis two-key Lua confirmation with local synthetic Chat"
+}

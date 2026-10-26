@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-10-26T07:31:58.887052+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Production Spring scheduled product and knowledge index pipelines, leases/heartbeats and actual guide/history visibility with API-created data; no direct worker invocation or production/default configuration changes",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ScheduledProductGuideHttpIT",
+        "seconds": 37.336,
+        "cases": [
+          "schedulersRenewRealLeasesAndExposeOnlyCompletedPublishedWork"
+        ],
+        "reportSha256": "8883c7562df0f3c69ef6f9c76026d82ba30b13cdd127f282cc3ccc574821c081"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 34,
+    "statuses": {
+      "200": 25,
+      "201": 7,
+      "202": 1,
+      "409": 1
+    },
+    "facts": {
+      "heartbeatRenewalsObserved": 2,
+      "embeddingHttpCalls": 9,
+      "persistedCitations": 1,
+      "earlyPublicationRejected": true,
+      "chatHttpCalls": 4,
+      "productPublishedEvents": 3,
+      "productAliasFixtureCalls": 1,
+      "manualWorkerCalls": 0,
+      "providerBarriers": 2,
+      "succeededIndexJobs": 4
+    },
+    "observations": [
+      {
+        "elapsedMs": 1249,
+        "polls": 13,
+        "stage": "review-auto-projected"
+      },
+      {
+        "elapsedMs": 1054,
+        "polls": 11,
+        "stage": "product-heartbeat-renewed"
+      },
+      {
+        "guideCandidates": 0,
+        "heartbeatRenewed": true,
+        "stage": "product-blocked",
+        "ownerPrefix": "product-"
+      },
+      {
+        "elapsedMs": 636,
+        "polls": 7,
+        "stage": "product-auto-projected"
+      },
+      {
+        "elapsedMs": 640,
+        "polls": 7,
+        "stage": "knowledge-heartbeat-renewed"
+      },
+      {
+        "heartbeatRenewed": true,
+        "publishedEvidence": false,
+        "stage": "knowledge-blocked",
+        "ownerPrefix": "knowledge-"
+      },
+      {
+        "elapsedMs": 204,
+        "polls": 3,
+        "stage": "knowledge-auto-completed"
+      },
+      {
+        "elapsedMs": 1358,
+        "polls": 14,
+        "stage": "off-sale-auto-projected"
+      },
+      {
+        "indexJobRetryTotal": 0,
+        "releasedBarriers": 2,
+        "stage": "barriers-and-retries-verified"
+      }
+    ]
+  },
+  "assertions": [
+    "Both actual scheduler beans enabled, 1000ms scan/heartbeat intervals bound, startup scheduling active",
+    "Product review/on-sale/off-sale events progress automatically through leases/executor into current index projection",
+    "While one product Embedding call is held, scheduler-generated product owner stays identical, heartbeat_at and lease_until advance; APIs respond and no premature guide candidates appear",
+    "Knowledge upload/parser reaches held Embedding under scheduler-generated knowledge owner, both lease timestamps advance, job API remains RUNNING and publication returns 409",
+    "After automatic job success source remains INDEXING until explicit authorized publication; no guide product citation before publication",
+    "Publication creates exact product guide citation, replay/history retain plan without added model calls, automatic off-sale projection removes new guide candidates",
+    "Two provider barriers each explicitly released, all four index jobs succeeded, total retry_count=0 so provider timeout/retry cannot masquerade as success",
+    "Test source has no poll/claim/execute/process invocation; only initial product index/alias provision is explicit deployment fixture"
+  ],
+  "baselineReference": {
+    "summary": "published-product-guide-summary-20261026.json",
+    "sha256": "4a8d7847cfdcc68e4fadacccf5813afeee370ca5dfdf2e6ddf3bdd35a2e3ed77",
+    "unitTests": 697,
+    "note": "Historical baseline only; no units or prior integration suites repeated for this test-only addition. Parallel recovery changes are not attributed here."
+  },
+  "attempts": {
+    "initial": {
+      "tests": 1,
+      "result": "BUILD_SUCCESS",
+      "logSha256": "86a9aaaf92edd26e285db368dd37abe5fae17484331dd9a6cb3f4e2897eedea9"
+    },
+    "strengthened": {
+      "tests": 1,
+      "result": "BUILD_SUCCESS",
+      "logSha256": "68790fe82ffa424f5374c314b389a1e745c514aa13e7483df4b3c2886739223d",
+      "change": "Test only: require lease_until as well as heartbeat_at advancement, explicit provider gate release counters and zero job retries."
+    },
+    "counting": "One distinct JUnit case, executed twice after strengthening; no duplicate passing count."
+  },
+  "limitations": [
+    "Single product/source/version, one JVM and local synthetic 2D Chat/Embedding; not real provider/data/semantic quality acceptance",
+    "1000ms test intervals and 30s worker run bounds, controlled successful provider delays; not default production cadence/latency SLA/capacity or dependency-failure/retry/crash/multi-instance proof",
+    "Initial product read alias is explicitly initialized once before business writes; no claim of automatic deployment alias publication",
+    "SQL only seeds identities/category/prompts; zero-stock product with onlyInStock=false is not purchase authorization",
+    "No production code/configuration, external deployment, UI or overall G4/P0 acceptance; current declared source snapshot may include unrelated parallel work"
+  ]
+}

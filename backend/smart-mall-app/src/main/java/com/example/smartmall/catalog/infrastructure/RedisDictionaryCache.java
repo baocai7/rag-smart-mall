@@ -43,7 +43,8 @@ public class RedisDictionaryCache implements DictionaryCache {
             }
             return Optional.of(dictionary);
         } catch (Exception exception) {
-            LOG.warn("dictionary_cache_read_failed typeCode={}", typeCode, exception);
+            LOG.warn("dictionary_cache_read_failed typeCode={} exceptionType={}",
+                    typeCode, exception.getClass().getSimpleName());
             safeDelete(key);
             return Optional.empty();
         }
@@ -57,7 +58,8 @@ public class RedisDictionaryCache implements DictionaryCache {
                     objectMapper.writeValueAsString(dictionary),
                     properties.cacheTtl());
         } catch (Exception exception) {
-            LOG.warn("dictionary_cache_write_failed typeCode={}", dictionary.typeCode(), exception);
+            LOG.warn("dictionary_cache_write_failed typeCode={} exceptionType={}",
+                    dictionary.typeCode(), exception.getClass().getSimpleName());
         }
     }
 
@@ -70,7 +72,7 @@ public class RedisDictionaryCache implements DictionaryCache {
         try {
             redisTemplate.delete(key);
         } catch (RuntimeException exception) {
-            LOG.warn("dictionary_cache_cleanup_failed", exception);
+            LOG.warn("dictionary_cache_cleanup_failed exceptionType={}", exception.getClass().getSimpleName());
         }
     }
 

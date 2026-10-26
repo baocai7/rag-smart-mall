@@ -1,0 +1,32 @@
+{
+  "observations": [
+    {
+      "round": 1,
+      "messages": 2,
+      "case": "Redis written before SQL acknowledgement fault; durable replay applies once without TTL renewal"
+    },
+    {
+      "round": 5,
+      "messages": 10,
+      "case": "same request concurrent replay, immutable snapshots and five-round cap"
+    },
+    {
+      "retryMessages": 2,
+      "case": "SQL trigger fault after two inserts rolls back SQL and leaves Redis unchanged; exact retry succeeds"
+    },
+    {
+      "raceMessages": 2,
+      "case": "concurrent different requests admit one; guest claim does not transfer pending intent or state"
+    },
+    {
+      "resurrected": false,
+      "case": "expired Redis state and expired intent both superseded without rewriting cache"
+    },
+    {
+      "messages": 2,
+      "case": "paused Redis fails closed; state read/reset reconcile; historical retry cannot restore state after reset"
+    }
+  ],
+  "scope": "Internal SQL message admission, immutable guide snapshot and post-commit Redis projection; synthetic MySQL/Redis only",
+  "limitations": "No public guide chat admission, generation, answer completion, candidate search, HTTP idempotency or background projection scheduler; rounds count admitted user turns including failed/cancelled work"
+}

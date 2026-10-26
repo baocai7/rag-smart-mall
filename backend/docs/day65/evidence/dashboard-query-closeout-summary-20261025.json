@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-10-25T12:41:11.822966+00:00",
+  "gate": "NOT_EVALUATED",
+  "mode": "CURRENT_SOURCE_CAPTURE_WITH_TWO_CONTROLLER_FIXES_AND_AFFECTED_COUNT_TEST",
+  "unit": {
+    "tests": 19,
+    "sourceEvidence": "dashboard-query-contract-summary-20261025.json",
+    "repeated": false
+  },
+  "queryAcceptance": {
+    "tests": 1,
+    "http": 32,
+    "invalidCasesRejected": 19,
+    "beforeInvalidAccepted": 15,
+    "result": {
+      "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardQueryContractHttpIT.xml",
+      "sha256": "9c0a2afc99d6fd2221160d06e835cfcfdb9db7f13526aaf602b1b91508c21f68",
+      "suite": {
+        "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+        "version": "3.0.2",
+        "name": "com.example.smartmall.integration.DashboardQueryContractHttpIT",
+        "time": "15.252",
+        "tests": "1",
+        "errors": "0",
+        "skipped": "0",
+        "failures": "0"
+      },
+      "cases": [
+        "validViewsKeepTheirContractsAndMalformedQueriesAreRejected"
+      ]
+    }
+  },
+  "countRegression": {
+    "tests": 1,
+    "http": 22,
+    "result": {
+      "suite": {
+        "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+        "version": "3.0.2",
+        "name": "com.example.smartmall.integration.DashboardRoleCountsHttpIT",
+        "time": "21.156",
+        "tests": "1",
+        "errors": "0",
+        "skipped": "0",
+        "failures": "0"
+      },
+      "cases": [
+        "realDatabaseRolesOnlySeeTheirCountsAndWarehouseRevocationAppliesToSameToken"
+      ],
+      "sha256": "bb6fcab434fdc3fdcea4fc6e5294022ae7125e70fd401f5a7f7c772aab26216c"
+    },
+    "oldFixtureUpdated": "Client role/warehouse query changed from ignored 200 to explicit 400. Database role, same-JWT assignment, degradation and recovery assertions retained."
+  },
+  "scope": "Before diagnostic is not acceptance. Final query acceptance and affected count regression are distinct, no duplicate pass counting. Count-only test addition did not change previously tested main inputs.",
+  "capturedMainCompilation": "PASS",
+  "priorGuideCompileErrorsObservedFixed": true,
+  "sharedWorkspaceMutable": true,
+  "countBuildFinishedAt": "2026-10-25T20:38:17+08:00",
+  "countBuildTime": "23.887 s",
+  "rawLog": {
+    "path": "/private/tmp/backend-dashboard-query-contract-20261025/count-regression.log",
+    "sha256AtArchive": "a3048a286dad2453e40ff2b87eb5fca42c8f9b76a44047a17e08f2388d7cdf65"
+  },
+  "limitations": [
+    "Not a full unit suite/system Gate or perpetual shared-root build claim.",
+    "Old query-specific manifest remains immutable and is referenced here; historical evidence not rewritten.",
+    "Temporary logs may disappear; structured evidence persists."
+  ]
+}

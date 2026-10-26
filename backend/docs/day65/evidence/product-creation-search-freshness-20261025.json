@@ -1,0 +1,20 @@
+{
+  "manifest": "backend/docs/day65/evidence/product-creation-search-manifest-20261025.json",
+  "status": "SOURCE_CHANGED",
+  "issues": [
+    {
+      "kind": "source",
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/GuideConversationOrchestrationService.java",
+      "reason": "hash_mismatch",
+      "expected": "e5086e96e4d45c601f007bfc21a97cabe144f8a638d49f0ec9e2aa8304f37a11",
+      "actual": "64ebf77d110c532cda987afb318add5b89cc7e000782d920fad248d2cc560843"
+    }
+  ],
+  "manifestSha256": "2bc37225875def8a1be6b00b17efdfa69aa002069d28ad94aa99505ff8da7c71",
+  "sourceCount": 893,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "currentOwnedFilesMatch": 1,
+  "scope": "One comparison of this new final manifest, no historical hash polling or rewriting; parallel source can change."
+}

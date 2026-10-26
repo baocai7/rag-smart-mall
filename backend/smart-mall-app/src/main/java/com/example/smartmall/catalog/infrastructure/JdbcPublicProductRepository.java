@@ -27,6 +27,22 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JdbcPublicProductRepository implements PublicProductRepository {
 
+    private static final String PUBLIC_LIST_ELIGIBLE_FROM = """
+            FROM mall_product p
+            JOIN mall_category c
+              ON c.id = p.category_id
+             AND c.status = 'ENABLED'
+             AND c.deleted_at IS NULL
+            LEFT JOIN mall_brand b ON b.id = p.brand_id
+            WHERE p.status = 'ON_SALE'
+              AND p.deleted_at IS NULL
+              AND EXISTS (
+                SELECT 1 FROM mall_sku enabled_sku
+                WHERE enabled_sku.product_id = p.id
+                  AND enabled_sku.status = 'ENABLED' AND enabled_sku.deleted_at IS NULL
+              )
+            """;
+
     private static final String PUBLIC_LIST_FROM = """
             FROM mall_product p
             JOIN mall_category c
@@ -55,16 +71,29 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
     @Override
     public PublicProductPage findPage(PublicProductQuery query) {
         SqlFilter filter = buildListFilter(query);
+        boolean priceFiltered = query.minPrice() != null || query.maxPrice() != null;
+        boolean priceOrdered = query.sort() != PublicProductQuery.Sort.CATALOG;
+        boolean needsPriceBeforePaging = priceFiltered || priceOrdered;
         Long total = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) " + PUBLIC_LIST_FROM + filter.sql(),
+                "SELECT COUNT(*) " + (priceFiltered ? PUBLIC_LIST_FROM : PUBLIC_LIST_ELIGIBLE_FROM) + filter.sql(),
                 Long.class,
                 filter.arguments().toArray());
 
+        // Materialize the bounded page before cover/default-SKU projections. Price filters
+        // and ordering still use the minimum over every enabled SKU in the whole match set.
+        String pageSelection = "SELECT p.id" + (needsPriceBeforePaging ? ", sku_price.min_price" : "")
+                + " " + (needsPriceBeforePaging ? PUBLIC_LIST_FROM : PUBLIC_LIST_ELIGIBLE_FROM)
+                + filter.sql() + orderBy(query.sort(), "sku_price.min_price") + " LIMIT ? OFFSET ?";
+        String minimumPrice = needsPriceBeforePaging ? "page_ids.min_price" : """
+                (SELECT MIN(price_sku.sale_price) FROM mall_sku price_sku
+                 WHERE price_sku.product_id = p.id AND price_sku.status = 'ENABLED'
+                   AND price_sku.deleted_at IS NULL)
+                """;
         String listSql = """
                 SELECT p.id,
                        p.title,
                        COALESCE(b.name, '') AS brand_name,
-                       sku_price.min_price,
+                       %s AS min_price,
                        p.category_id,
                        c.name AS category_name,
                        COALESCE(p.subtitle, '') AS subtitle,
@@ -92,7 +121,11 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
                           )
                         ORDER BY s.sort_order, s.id
                         LIMIT 1) AS default_sku_id
-                """ + PUBLIC_LIST_FROM + filter.sql() + orderBy(query.sort()) + " LIMIT ? OFFSET ?";
+                FROM (%s) page_ids
+                JOIN mall_product p ON p.id = page_ids.id
+                JOIN mall_category c ON c.id = p.category_id
+                LEFT JOIN mall_brand b ON b.id = p.brand_id
+                """.formatted(minimumPrice, pageSelection) + orderBy(query.sort(), "page_ids.min_price");
         List<Object> listArguments = new ArrayList<>(filter.arguments());
         listArguments.add(query.size());
         listArguments.add((long) (query.page() - 1) * query.size());
@@ -134,6 +167,58 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
                 WHERE p.status = 'ON_SALE' AND p.deleted_at IS NULL AND p.id IN (
                 """ + placeholders + ") GROUP BY p.id, p.title, b.name, p.category_id, c.name, p.subtitle",
                 (resultSet, rowNumber) -> toSummary(resultSet), productIds.toArray());
+    }
+
+    @Override
+    public List<PublicProductSummary> findGuideEligibleByIds(List<Long> productIds, String categoryId,
+            BigDecimal budgetMin, BigDecimal budgetMax, Map<String, String> specs,
+            List<String> excludeBrands, boolean onlyInStock) {
+        if (productIds.isEmpty()) return List.of();
+        if (productIds.size() > 100 || productIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new IllegalArgumentException("Guide eligibility must use bounded candidate IDs.");
+        }
+        List<Object> args = new ArrayList<>(productIds);
+        StringBuilder sku = new StringBuilder("s.product_id IN ("
+                + String.join(",", Collections.nCopies(productIds.size(), "?"))
+                + ") AND s.status='ENABLED' AND s.deleted_at IS NULL");
+        if (budgetMin != null) { sku.append(" AND s.sale_price>=?"); args.add(budgetMin); }
+        if (budgetMax != null) { sku.append(" AND s.sale_price<=?"); args.add(budgetMax); }
+        specs.forEach((code, value) -> {
+            sku.append(" AND BINARY JSON_UNQUOTE(JSON_EXTRACT(s.spec_json,?))=BINARY ?");
+            args.add("$.\"" + code + "\""); args.add(value);
+        });
+        if (onlyInStock) sku.append("""
+                 AND EXISTS (SELECT 1 FROM mall_inventory i JOIN mall_warehouse w ON w.id=i.warehouse_id
+                   WHERE i.sku_id=s.id AND i.available_qty>0 AND w.status='ENABLED')
+                """);
+        StringBuilder product = new StringBuilder("p.status='ON_SALE' AND p.deleted_at IS NULL"
+                + " AND (p.brand_id IS NULL OR (b.status='ENABLED' AND b.deleted_at IS NULL))");
+        if (categoryId != null) { product.append(" AND p.category_id=?"); args.add(Long.parseLong(categoryId)); }
+        if (!excludeBrands.isEmpty()) {
+            product.append(" AND (b.id IS NULL OR BINARY b.name NOT IN (")
+                    .append(String.join(",", Collections.nCopies(excludeBrands.size(), "?"))).append("))");
+            args.addAll(excludeBrands);
+        }
+        // All hard constraints apply to the same SKU. No keyword/whole-catalog fallback is possible.
+        return jdbcTemplate.query("""
+                WITH eligible_skus AS (
+                  SELECT s.id,s.product_id,s.sale_price,
+                    ROW_NUMBER() OVER (PARTITION BY s.product_id ORDER BY s.sale_price,s.sort_order,s.id) AS rn
+                  FROM mall_sku s WHERE
+                """ + sku + """
+                ) SELECT p.id,p.title,COALESCE(b.name,'') AS brand_name,s.sale_price AS min_price,
+                    p.category_id,c.name AS category_name,COALESCE(p.subtitle,'') AS subtitle,
+                    (SELECT pm.file_id FROM mall_product_media pm
+                     JOIN sys_file_object f ON f.id=pm.file_id
+                     WHERE pm.product_id=p.id AND pm.media_type='IMAGE'
+                       AND f.biz_type='PRODUCT_MEDIA' AND f.status='ACTIVE' AND f.deleted_at IS NULL
+                     ORDER BY pm.is_main DESC,pm.sort_order,pm.id LIMIT 1) AS cover_file_id,
+                    s.id AS default_sku_id
+                  FROM eligible_skus s JOIN mall_product p ON p.id=s.product_id
+                  JOIN mall_category c ON c.id=p.category_id AND c.status='ENABLED' AND c.deleted_at IS NULL
+                  LEFT JOIN mall_brand b ON b.id=p.brand_id
+                  WHERE s.rn=1 AND
+                """ + product, (rs, row) -> toSummary(rs), args.toArray());
     }
 
     @Override
@@ -311,10 +396,10 @@ public class JdbcPublicProductRepository implements PublicProductRepository {
         return new SqlFilter(sql.toString(), List.copyOf(arguments));
     }
 
-    private String orderBy(PublicProductQuery.Sort sort) {
+    private String orderBy(PublicProductQuery.Sort sort, String minimumPrice) {
         return switch (sort) {
-            case PRICE_ASC -> " ORDER BY sku_price.min_price ASC, p.id DESC";
-            case PRICE_DESC -> " ORDER BY sku_price.min_price DESC, p.id DESC";
+            case PRICE_ASC -> " ORDER BY " + minimumPrice + " ASC, p.id DESC";
+            case PRICE_DESC -> " ORDER BY " + minimumPrice + " DESC, p.id DESC";
             case CATALOG -> " ORDER BY p.updated_at DESC, p.id DESC";
         };
     }

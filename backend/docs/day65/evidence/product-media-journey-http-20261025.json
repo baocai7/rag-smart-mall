@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-10-25T13:24:26.386549+00:00",
+  "applicationRequests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "create-anonymous",
+      "status": 401
+    },
+    {
+      "case": "create-customer-denied",
+      "status": 403
+    },
+    {
+      "case": "create-draft-through-http",
+      "status": 201
+    },
+    {
+      "case": "duplicate-number-conflict",
+      "status": 409
+    },
+    {
+      "case": "draft-not-public",
+      "status": 404
+    },
+    {
+      "case": "upload-anonymous",
+      "status": 401
+    },
+    {
+      "case": "upload-customer-denied",
+      "status": 403
+    },
+    {
+      "case": "upload-support-denied",
+      "status": 403
+    },
+    {
+      "case": "mime-extension-mismatch",
+      "status": 422
+    },
+    {
+      "case": "invalid-content-signature",
+      "status": 422
+    },
+    {
+      "case": "storage-outage-is-503",
+      "status": 503
+    },
+    {
+      "case": "storage-recovered-upload-active",
+      "status": 201
+    },
+    {
+      "case": "active-but-unbound-is-not-previewable",
+      "status": 404
+    },
+    {
+      "case": "binding-customer-denied",
+      "status": 403
+    },
+    {
+      "case": "bind-real-upload-as-main",
+      "status": 201
+    },
+    {
+      "case": "stale-media-version-conflict",
+      "status": 409
+    },
+    {
+      "case": "duplicate-file-binding-conflict",
+      "status": 409
+    },
+    {
+      "case": "managed-preview-needs-auth",
+      "status": 401
+    },
+    {
+      "case": "managed-preview-customer-denied",
+      "status": 403
+    },
+    {
+      "case": "managed-preview-real-bytes",
+      "status": 307
+    },
+    {
+      "case": "draft-media-not-public",
+      "status": 404
+    },
+    {
+      "case": "create-sku-through-http",
+      "status": 201
+    },
+    {
+      "case": "submit-for-review",
+      "status": 200
+    },
+    {
+      "case": "review-media-still-not-public",
+      "status": 404
+    },
+    {
+      "case": "publish-stale-version-conflict",
+      "status": 409
+    },
+    {
+      "case": "publish-with-real-main-image-and-sku",
+      "status": 200
+    },
+    {
+      "case": "public-product-real-media-link",
+      "status": 200
+    },
+    {
+      "case": "on-sale-public-file-redirect",
+      "status": 307
+    },
+    {
+      "case": "take-off-sale",
+      "status": 200
+    },
+    {
+      "case": "off-sale-product-not-public",
+      "status": 404
+    },
+    {
+      "case": "off-sale-new-public-url-denied",
+      "status": 404
+    },
+    {
+      "case": "off-sale-managed-preview-remains-authorized",
+      "status": 307
+    },
+    {
+      "case": "final-managed-product",
+      "status": 200
+    }
+  ],
+  "signedStorageRequests": [
+    {
+      "status": 200,
+      "scope": "synthetic MinIO signed GET; no URL recorded",
+      "case": "managed-signed-object"
+    },
+    {
+      "status": 200,
+      "scope": "synthetic MinIO signed GET; no URL recorded",
+      "case": "public-signed-object"
+    },
+    {
+      "status": 200,
+      "scope": "synthetic MinIO signed GET; no URL recorded",
+      "case": "previously-issued-url-remains-valid-within-ttl"
+    }
+  ],
+  "facts": {
+    "outboxRows": 3,
+    "skuRows": 1,
+    "pngSha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+    "finalProductVersion": 5,
+    "failedFileRows": 1,
+    "storedObjects": 1,
+    "mediaLinks": 1,
+    "productRows": 1,
+    "activeFileRows": 1,
+    "previouslySignedUrlStillValid": true
+  },
+  "scope": "Actual login/HTTP/multipart/MySQL/Redis/MinIO; product/media/SKU/status mutations all through API, only category/identity/bucket seeded",
+  "limitations": "Synthetic PNG and isolated storage, no ES/Embedding/index worker, no formal data/provider, multi-process cleanup, expiry waiting, UI or full system acceptance; signed URLs are not revoked by off-sale until expiry",
+  "privacy": "No bearer, presigned URL, credentials, uploaded bytes, source object key or raw business response archived."
+}

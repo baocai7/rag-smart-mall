@@ -21,6 +21,13 @@ import com.example.smartmall.auth.infrastructure.MybatisRbacRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserRoleAdministrationRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserAddressRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserProfileRepository;
+import com.example.smartmall.admin.domain.AuditLogRepository;
+import com.example.smartmall.admin.domain.AlertEventRepository;
+import com.example.smartmall.bootstrap.model.RedisModelCallBudget;
+import com.example.smartmall.mcp.application.McpToolRegistryService;
+import com.example.smartmall.search.application.SearchAnalyticsQueryService;
+import com.example.smartmall.search.application.SearchAnalyticsTrendService;
+import com.example.smartmall.shared.model.ModelCallBudgetSnapshot;
 import com.example.smartmall.auth.infrastructure.RedisRbacCache;
 import com.example.smartmall.bootstrap.config.FeatureProperties;
 import com.example.smartmall.catalog.infrastructure.JdbcCategoryRepository;
@@ -107,6 +114,24 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private JdbcUserProfileRepository userProfileRepository;
+
+    @MockitoBean
+    private AuditLogRepository auditLogRepository;
+
+    @MockitoBean
+    private AlertEventRepository alertEventRepository;
+
+    @MockitoBean
+    private RedisModelCallBudget modelCallBudgetStatusPort;
+
+    @MockitoBean
+    private McpToolRegistryService mcpToolRegistryService;
+
+    @MockitoBean
+    private SearchAnalyticsQueryService searchAnalyticsQueryService;
+
+    @MockitoBean
+    private SearchAnalyticsTrendService searchAnalyticsTrendService;
 
     @MockitoBean
     private JdbcDictionaryRepository dictionaryRepository;
@@ -371,7 +396,7 @@ class SmartMallApplicationTests {
         RagMessageView message = new RagMessageView("01K80000000000000000000033", 0,
                 ChatSenderType.ASSISTANT, "answer", ChatMessageStatus.COMPLETED,
                 LocalDateTime.of(2026, 10, 17, 12, 0), List.of(new RagMessageCitation(7401L, 1,
-                        "Returns policy", 2, 3, "Seven days", null)));
+                        "Returns policy", 2, 3, "Seven days", null)),null);
         when(ragConversationOwnerResolver.requireAuthenticatedOwner()).thenReturn(owner);
         when(ragConversationOwnerResolver.resolveExisting(any())).thenReturn(owner);
         when(ragConversationService.listMessages("01K80000000000000000000031", owner, 50))
@@ -433,6 +458,72 @@ class SmartMallApplicationTests {
                 .andExpect(jsonPath("$.data.models.chat.status").exists())
                 .andExpect(jsonPath("$.data.models.chat.apiKey").doesNotExist())
                 .andExpect(jsonPath("$.data.checkedAt").exists());
+    }
+
+    @Test
+    void auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest() throws Exception {
+        when(auditLogRepository.find(any())).thenReturn(List.of());
+        mockMvc.perform(get("/api/v1/admin/platform/audit-logs"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/platform/audit-logs").with(jwt()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/platform/audit-logs")
+                        .with(jwt().jwt(token -> token.subject("7"))
+                                .authorities(new SimpleGrantedAuthority("audit:read"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items").isArray())
+                .andExpect(jsonPath("$.data.hasMore").value(false));
+        mockMvc.perform(post("/api/v1/admin/platform/audit-logs/export-requests")
+                        .with(jwt().jwt(token -> token.subject("7"))
+                                .authorities(new SimpleGrantedAuthority("audit:read")))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"reason\":\"Quarterly security review evidence collection\",\"confirmationText\":\"EXPORT AUDIT LOGS\"}"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.data.status").value("PENDING"));
+    }
+
+    @Test
+    void alertEndpointsRequireAlertManage() throws Exception {
+        when(alertEventRepository.find(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(List.of());
+        mockMvc.perform(get("/api/v1/admin/platform/alerts"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/platform/alerts").with(jwt()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/platform/alerts")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("alert:manage"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
+    }
+
+    @Test
+    void governanceReadEndpointsPassUrlAndMethodAuthorization() throws Exception {
+        when(modelCallBudgetStatusPort.snapshot()).thenReturn(
+                new ModelCallBudgetSnapshot(100, 5, 200, 10, java.time.Instant.parse("2026-10-22T00:00:00Z")));
+        when(mcpToolRegistryService.list(null)).thenReturn(List.of());
+        when(searchAnalyticsQueryService.list(null, null, null, null, null, null, null))
+                .thenReturn(new com.example.smartmall.search.domain.SearchAnalyticsPage(
+                        List.of(), 0, 1, 20));
+        when(searchAnalyticsTrendService.daily("2026-10-20", "2026-10-21"))
+                .thenReturn(List.of());
+
+        assertGovernanceReadRequiresAuthority(
+                "/api/v1/admin/platform/model-budget", "config:manage");
+        assertGovernanceReadRequiresAuthority("/api/v1/admin/mcp/tools", "config:manage");
+        assertGovernanceReadRequiresAuthority(
+                "/api/v1/admin/catalog/search-analytics", "catalog:manage");
+        mockMvc.perform(get("/api/v1/admin/catalog/search-analytics/trends")
+                        .param("from", "2026-10-20")
+                        .param("to", "2026-10-21")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                .andExpect(status().isOk());
+    }
+
+    private void assertGovernanceReadRequiresAuthority(String path, String authority) throws Exception {
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(path).with(jwt())).andExpect(status().isForbidden());
+        mockMvc.perform(get(path).with(jwt().authorities(new SimpleGrantedAuthority(authority))))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -37,11 +37,12 @@ public class RagChatOrchestrationService {
     private final RagConversationService conversations;
     private final RagPromptVersionProvider promptVersions;
     private final RagAnswerCompletionService completion;
+    private final GuideConversationOrchestrationService guide;
 
     public RagChatOrchestrationService(RagIntentRouter router,
             RagKnowledgeRetrievalPort retrieval, RagPromptAssembler prompts, ChatClient chat,
             RagConversationService conversations, RagPromptVersionProvider promptVersions,
-            RagAnswerCompletionService completion) {
+            RagAnswerCompletionService completion,GuideConversationOrchestrationService guide) {
         this.router = router;
         this.retrieval = retrieval;
         this.prompts = prompts;
@@ -49,14 +50,24 @@ public class RagChatOrchestrationService {
         this.conversations = conversations;
         this.promptVersions = java.util.Objects.requireNonNull(promptVersions, "promptVersions");
         this.completion = java.util.Objects.requireNonNull(completion, "completion");
+        this.guide = java.util.Objects.requireNonNull(guide,"guide");
     }
 
     public void run(ChatStreamRequest request, ConversationOwner owner, String traceId,
             ChatMessage assistant, RagStreamExecutionService.CancellationToken token,
             Consumer<RagSseEvent> sink, RagSseEmitterBridge bridge, EventFactory events) {
+        run(request,owner,traceId,assistant,token,sink,bridge,events,()->{});
+    }
+    public void run(ChatStreamRequest request, ConversationOwner owner, String traceId,
+            ChatMessage assistant, RagStreamExecutionService.CancellationToken token,
+            Consumer<RagSseEvent> sink, RagSseEmitterBridge bridge, EventFactory events,Runnable checkGeneration) {
+        RagStreamTiming timing = new RagStreamTiming();
         AtomicLong sequence = new AtomicLong(1);
         try {
             var route = router.route(request.message(), request.productId(), !owner.isGuest());
+            if(request.guideTurn()!=null && router.plansGuide(request.message(),route)) {
+                guide.run(request,owner,traceId,assistant,token,sink,bridge,events,checkGeneration);return;
+            }
             if (!route.allowed()) {
                 fail(assistant, ChatMessageStatus.COMPLETED, "Login is required for this assistant request.",
                         "RAG_AUTHENTICATION_REQUIRED", traceId, sequence.getAndIncrement(), sink, bridge, events, false);
@@ -95,23 +106,27 @@ public class RagChatOrchestrationService {
             var prompt = prompts.assemble(request.message(), promptEvidence, List.of(), request.constraints(),
                     promptVersion);
             StringBuilder answer = new StringBuilder();
+            timing.startGeneration();
+            checkGeneration.run();
             chat.stream(new ChatClient.ChatRequest(
                     List.of(new ChatClient.Message("user", prompt.text())), MAX_OUTPUT_TOKENS, TEMPERATURE), delta -> {
                         token.throwIfCancelled();
                         if (!delta.text().isEmpty()) {
+                            timing.recordFirstToken();
                             answer.append(delta.text());
                             long eventSequence = sequence.getAndIncrement();
                             sink.accept(events.create(traceId, RagSseEventType.TOKEN,
                                     eventSequence, Map.of("sequence", eventSequence, "text", delta.text())));
                         }
                     });
+            timing.finishGeneration();
             token.throwIfCancelled();
             if (answer.isEmpty()) {
                 throw new IllegalStateException("Chat provider returned an empty completion.");
             }
             List<CitationSnapshot> citations = citations(decision.selected());
             completeAnswer(request, owner, traceId, assistant, route, result, decision, promptVersion, citations,
-                    answer.toString(), token::throwIfCancelled);
+                    answer.toString(), timing, token::throwIfCancelled,checkGeneration);
             for (CitationSnapshot citation : citations) {
                 Map<String, Object> citationData = new LinkedHashMap<>();
                 citationData.put("index", citation.ordinal());
@@ -136,7 +151,7 @@ public class RagChatOrchestrationService {
                 sink.accept(events.create(traceId, RagSseEventType.CITATION, sequence.getAndIncrement(), citationData));
             }
             sink.accept(events.create(traceId, RagSseEventType.DONE, sequence.getAndIncrement(), Map.of(
-                    "status", "COMPLETED", "messageId", assistant.messageNo(), "durationMs", 0,
+                    "status", "COMPLETED", "messageId", assistant.messageNo(), "durationMs", timing.totalMs(),
                     "traceId", traceId)));
         } catch (CancellationException exception) {
             try {
@@ -171,7 +186,7 @@ public class RagChatOrchestrationService {
             ChatMessage assistant, com.example.smartmall.rag.domain.RagRouteDecision route,
             RagKnowledgeRetrievalPort.RetrievalResult result,
             RagKnowledgeRetrievalPort.Decision decision, RagPromptVersion promptVersion,
-            List<CitationSnapshot> citations, String answer, Runnable checkCancelled) {
+            List<CitationSnapshot> citations, String answer, RagStreamTiming timing, Runnable checkCancelled,Runnable checkGeneration) {
         List<RagRetrievalCandidate> candidates = new java.util.ArrayList<>();
         int rank = 1;
         for (RagKnowledgeRetrievalPort.Candidate candidate : decision.selected()) {
@@ -183,11 +198,13 @@ public class RagChatOrchestrationService {
                     candidate.content() == null ? candidate.quote() : candidate.content(), candidate.sourceTitle(),
                     candidate.sourceVersion()));
         }
-        completion.complete(assistant, owner, answer, new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
+        var trace=new TraceSnapshot(traceId, request.message(), assistant.sessionId(),
                 owner.userId(), null, assistant.id(), route.intent().name(), "COMPLETED", null, null,
                 promptVersion.id(), "knowledge_active", decision.selected().size(), decision.selected().size(), 0,
-                boundedMillis(result.durationMs()), 0, 0, 0, boundedMillis(result.durationMs()), 0, 0,
-                null, null, null), candidates, citations, checkCancelled);
+                boundedMillis(result.durationMs()), 0, timing.firstTokenMs(), timing.generationMs(), timing.totalMs(), 0, 0,
+                null, null, null);
+        if (request.guideTurn()==null) completion.complete(assistant,owner,answer,trace,candidates,citations,checkCancelled);
+        else completion.completeFenced(assistant,owner,answer,trace,candidates,citations,checkCancelled,checkGeneration);
     }
 
     private List<CitationSnapshot> citations(List<RagKnowledgeRetrievalPort.Candidate> selected) {

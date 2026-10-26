@@ -1,0 +1,437 @@
+{
+  "requests": [
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [],
+      "status": 409
+    },
+    {
+      "case": "generated-plans-history",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "error"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status",
+        "token",
+        "done"
+      ],
+      "status": 200
+    },
+    {
+      "case": "create-session",
+      "events": [],
+      "status": 201
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "explicit-preferences",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "current-state",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "reset-during-followup",
+      "events": [],
+      "status": 200
+    },
+    {
+      "case": "shopping-turn",
+      "events": [
+        "accepted",
+        "status",
+        "retrieval",
+        "status"
+      ],
+      "status": 200
+    }
+  ],
+  "scope": "Real guide HTTP, MySQL/Redis, ES/IK vector and current SKU facts; local synthetic production Chat/Embedding clients; no business mocks",
+  "limitations": "Synthetic catalog/alias and provider; questions are model-selected topics with server-rendered text; no RAG reasons, actual ordinary-search execution, UI, production semantic quality or capacity",
+  "facts": {
+    "chatHttpCalls": 5,
+    "syntheticProducts": 25,
+    "firstSessionRounds": 5,
+    "finalMatchingCandidates": 3,
+    "embeddingHttpCalls": 6
+  }
+}

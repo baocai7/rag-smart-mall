@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import com.example.smartmall.knowledge.application.KnowledgeParseWorkerService;
 import com.example.smartmall.knowledge.application.KnowledgeVersionDocumentService;
@@ -66,6 +67,18 @@ class KnowledgeParseWorkerServiceTests {
 
         assertThat(service.process(claim(KnowledgeIndexStage.PARSE), "worker-a").versionStatus())
                 .isEqualTo("FAILED");
+    }
+
+    @Test
+    void storageOutageIsPropagatedForBoundedDependencyRetry() {
+        when(repository.markParsing(eq(11L), eq(22L), eq("worker-a"), any())).thenReturn(true);
+        var failure = new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "private-provider-diagnostic");
+        when(documents.parseVersion(22L)).thenThrow(failure);
+
+        assertThatThrownBy(() -> service.process(claim(KnowledgeIndexStage.PARSE), "worker-a"))
+                .isSameAs(failure);
+        verify(repository).markParsing(eq(11L), eq(22L), eq("worker-a"), any());
+        verifyNoMoreInteractions(repository);
     }
 
     @Test

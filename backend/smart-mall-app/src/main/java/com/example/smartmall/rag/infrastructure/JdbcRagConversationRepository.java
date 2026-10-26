@@ -11,6 +11,7 @@ import com.example.smartmall.rag.domain.RagMessageFeedback;
 import com.example.smartmall.rag.domain.RagMessageCitation;
 import com.example.smartmall.rag.domain.RagMessageView;
 import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
+import com.example.smartmall.rag.domain.GuidePlanProjection;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -26,10 +27,23 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 public class JdbcRagConversationRepository implements RagConversationRepository {
 
-    private final JdbcTemplate jdbc;
+    // Worker status/error updates replace their own metadata but cannot erase or rewrite the admitted guide snapshot.
+    private static final String TRANSITION_METADATA = """
+            CASE WHEN JSON_CONTAINS_PATH(metadata_json,'one','$.guideTurnId') THEN
+              JSON_SET(COALESCE(CAST(? AS JSON),JSON_OBJECT()),
+                '$.guideTurnId',JSON_EXTRACT(metadata_json,'$.guideTurnId'),
+                '$.guideSlots',JSON_EXTRACT(metadata_json,'$.guideSlots'),
+                '$.guideRound',JSON_EXTRACT(metadata_json,'$.guideRound'),
+                '$.guideRevision',JSON_EXTRACT(metadata_json,'$.guideRevision'))
+            ELSE CAST(? AS JSON) END
+            """;
 
-    public JdbcRagConversationRepository(JdbcTemplate jdbc) {
+    private final JdbcTemplate jdbc;
+    private final GuidePlanSnapshotReader guidePlans;
+
+    public JdbcRagConversationRepository(JdbcTemplate jdbc,GuidePlanSnapshotReader guidePlans) {
         this.jdbc = jdbc;
+        this.guidePlans = guidePlans;
     }
 
     @Override
@@ -162,11 +176,17 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
                 ? "s.user_id = ? AND s.guest_key_hash IS NULL"
                 : "s.user_id IS NULL AND s.guest_key_hash = ?";
         String sql = """
-                SELECT m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at,
+                SELECT m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at, m.guide_plan_json, m.guide_round,
                        c.id AS citation_id, c.ordinal AS citation_ordinal, c.source_title_snapshot,
                        c.source_version_snapshot, c.page_no, c.quote_snapshot, c.product_id
                   FROM (
-                       SELECT m.id, m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at
+                       SELECT m.id, m.message_no, m.sequence_no, m.sender_type, m.content, m.status, m.created_at,
+                              CASE WHEN m.sender_type='ASSISTANT' AND m.status='COMPLETED' THEN
+                                CASE WHEN CHAR_LENGTH(CAST(JSON_EXTRACT(m.metadata_json,'$.guidePlan') AS CHAR))>16000 THEN '!'
+                                     ELSE CAST(JSON_EXTRACT(m.metadata_json,'$.guidePlan') AS CHAR) END
+                              END AS guide_plan_json,
+                              CASE WHEN m.sender_type='ASSISTANT' AND m.status='COMPLETED'
+                                   THEN CAST(JSON_EXTRACT(m.metadata_json,'$.guideRound') AS CHAR) END AS guide_round
                          FROM ai_chat_message m
                          JOIN ai_chat_session s ON s.id = m.session_id
                         WHERE s.session_no = ? AND s.status = 'ACTIVE' AND s.deleted_at IS NULL
@@ -189,8 +209,9 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
             String content = resultSet.getString("content");
             ChatMessageStatus status = ChatMessageStatus.valueOf(resultSet.getString("status"));
             LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+            String guidePlan=resultSet.getString("guide_plan_json"),guideRound=resultSet.getString("guide_round");
             MessageViewBuilder builder = views.computeIfAbsent(messageNo, ignored -> new MessageViewBuilder(
-                    messageNo, sequenceNo, senderType, content, status, createdAt));
+                    messageNo, sequenceNo, senderType, content, status, createdAt,guidePlans.read(guidePlan,guideRound)));
             long citationId = resultSet.getLong("citation_id");
             if (!resultSet.wasNull()) {
                 builder.citations.add(new RagMessageCitation(citationId, resultSet.getInt("citation_ordinal"),
@@ -307,9 +328,9 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
         return jdbc.update("""
                 UPDATE ai_chat_message
                    SET content = ?, content_hash = ?, status = ?, token_count = ?,
-                       metadata_json = CAST(? AS JSON)
+                       metadata_json = %s
                  WHERE message_no = ? AND status = ? AND deleted_at IS NULL
-                """, content, contentHash, nextStatus.name(), tokenCount, metadataJson,
+                """.formatted(TRANSITION_METADATA), content, contentHash, nextStatus.name(), tokenCount, metadataJson, metadataJson,
                 messageNo, expectedStatus.name()) == 1;
     }
 
@@ -319,13 +340,25 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
         return jdbc.update("""
                 UPDATE ai_chat_message
                    SET content = ?, content_hash = ?, status = 'FAILED', token_count = 0,
-                       metadata_json = CAST(? AS JSON)
+                       metadata_json = %s
                  WHERE sender_type = 'ASSISTANT'
                    AND status IN ('PENDING', 'STREAMING')
                    AND created_at < ? AND deleted_at IS NULL
                  ORDER BY created_at, id
                  LIMIT ?
-                """, content, contentHash, metadataJson, Timestamp.valueOf(createdBefore), limit);
+                """.formatted(TRANSITION_METADATA), content, contentHash, metadataJson, metadataJson, Timestamp.valueOf(createdBefore), limit);
+    }
+
+    @Override
+    public Optional<ChatMessage> findGuideAssistant(long sessionId,String messageNo) {
+        return jdbc.query("""
+                SELECT id,message_no,session_id,sequence_no,sender_type,sender_user_id,content,status,
+                       trace_id,token_count,metadata_json,created_at
+                  FROM ai_chat_message WHERE session_id=? AND message_no=? AND sender_type='ASSISTANT' AND deleted_at IS NULL
+                """,(rs,row)->new ChatMessage(rs.getLong("id"),rs.getString("message_no"),rs.getLong("session_id"),
+                rs.getInt("sequence_no"),ChatSenderType.valueOf(rs.getString("sender_type")),nullableLong(rs.getObject("sender_user_id")),
+                rs.getString("content"),ChatMessageStatus.valueOf(rs.getString("status")),rs.getString("trace_id"),rs.getInt("token_count"),
+                rs.getString("metadata_json"),toLocalDateTime(rs.getTimestamp("created_at"))),sessionId,messageNo).stream().findFirst();
     }
 
     private Optional<ChatSession> findById(long id) {
@@ -362,20 +395,22 @@ public class JdbcRagConversationRepository implements RagConversationRepository 
         private final String content;
         private final ChatMessageStatus status;
         private final LocalDateTime createdAt;
+        private final GuidePlanProjection guidePlan;
         private final List<RagMessageCitation> citations = new ArrayList<>();
 
         private MessageViewBuilder(String messageNo, int sequenceNo, ChatSenderType senderType, String content,
-                ChatMessageStatus status, LocalDateTime createdAt) {
+                ChatMessageStatus status, LocalDateTime createdAt,GuidePlanProjection guidePlan) {
             this.messageNo = messageNo;
             this.sequenceNo = sequenceNo;
             this.senderType = senderType;
             this.content = content;
             this.status = status;
             this.createdAt = createdAt;
+            this.guidePlan = guidePlan;
         }
 
         private RagMessageView build() {
-            return new RagMessageView(messageNo, sequenceNo, senderType, content, status, createdAt, citations);
+            return new RagMessageView(messageNo, sequenceNo, senderType, content, status, createdAt, citations,guidePlan);
         }
     }
 

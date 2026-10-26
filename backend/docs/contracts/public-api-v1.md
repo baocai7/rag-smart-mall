@@ -70,6 +70,18 @@
 
 商品、库存、订单、RAG 和 MCP 的细分错误在实现相应垂直切片时追加，但不得改变以上含义或复用已有 code 表达另一种语义。
 
+Bearer JWT 校验通过后，若 RBAC 缓存未命中且数据库连接不可用或连接池耗尽，鉴权过滤链返回
+`503 / ERR-009`、固定消息 `Authorization is temporarily unavailable. Please retry shortly.`、
+`Retry-After: 1` 和 `Cache-Control: no-store`。客户端按依赖故障重试，无需因此清除已有 access token。
+令牌缺失/无效保持 `401 / ERR-004`，已认证但权限不足保持 `403 / ERR-003`。
+RBAC 和字典缓存命中时不申请数据库连接；需要读取业务数据库的请求仍受数据库可用性约束。
+
+业务事务中的连接故障即使被回滚异常包装为 `TransactionSystemException`，仍返回脱敏
+`503 / ERR-009`、`Retry-After: 1` 和 `Cache-Control: no-store`。识别保留的连接资源异常或
+SQLState `08` 类故障；普通事务、完整性约束和序列化异常不因此统一变成依赖不可用。
+503 本身不承诺事务未提交，尤其提交阶段断连时结果可能未知；交易重试沿用原幂等键，
+或先查询订单/发货事实，不进行服务端盲目自动重放。
+
 ### 知识源创建
 
 `POST /api/v1/admin/knowledge/sources` 要求 Bearer token 具有 `knowledge:manage` 权限。
@@ -1824,6 +1836,15 @@ POST /api/v1/admin/fulfillment/shipments/{shipmentId}/ship
 不存在、类型不匹配或所属知识源已删除时返回 `404 / ERR-005`；非法 `jobId` 返回
 `400 / ERR-001`。该查询只读 `ops_index_job`，不触发解析、Embedding、Elasticsearch 写入或重试。
 
+知识 Worker 遇到 MinIO 文件读取暂不可用或 Embedding 的网络/429/5xx 瞬时错误时，在请求级
+重试耗尽后，按任务预算进入 `RETRY_WAIT`。每次任务重试原子增加 `retryCount`，从 30 秒开始
+指数退避，最多 15 分钟；保留当前阶段并释放租约，未到期不得被领取。`retryCount` 达到
+`maxRetry` 后进入 `FAILED`；租约过期或已转交的 Worker 无权安排重试或写失败结果。
+任务错误码分别为 `KNOWLEDGE_DEPENDENCY_UNAVAILABLE`、`EMBEDDING_UNAVAILABLE`，错误消息
+使用固定本地文本。等待期间知识版本保持 `FAILED`，不会被检索；领取后解析/索引重新进入
+`PARSING`/`INDEXING`，仍须通过既有验证与发布门禁才能成为 `ACTIVE`。
+额度耗尽、每日调用上限、向量维度错误、文档损坏不触发此自动重试路径。
+
 ### 5.43 公开商品关键词与混合搜索
 
 `GET /api/v1/search/products` 匿名可访问，复用 C 端商品卡字段。该接口只读已发布的
@@ -1947,10 +1968,14 @@ hybrid 使用前 100 个关键词候选降级，返回 `BM25_FALLBACK / EMBEDDIN
 - `sequence` 从 `0` 开始且只能单调递增；
 - `data` 不得为 `null`；
 - 同一次流只能产生一个终态：`done` 或 `error`；
+- 成功流的 `done.data.durationMs` 为 RAG worker 开始执行至完成答案持久化后的实际单调时钟耗时，单位毫秒；排队、HTTP admission 和网络耗时应由客户端另测。小于 1ms 可为 0，超过 `Integer.MAX_VALUE` 时截断。
+- 成功 trace 的 `first_token_ms` 从 worker 开始到首个非空内容 delta（不计 role/空 delta），`generation_ms` 为 provider 流调用起止耗时，`total_ms` 为进入完成持久化前的 worker 总耗时；因此 trace 总耗时不包含完成事务提交，`done.durationMs` 则包含。服务端数值不代替客户端首内容 token/完成事件延迟。
 - RAG 重连使用 `GET /api/v1/assistant/chat/stream/{traceId}/replay` 和 `Last-Event-ID`；服务端先校验当前 owner，再返回该事件之后仍保留的事件，且不会重新生成回答或把重放事件再次写回 Redis；
 - `Last-Event-ID` 必须是合法 ULID，否则返回 `400 / ERR-001`；owner 已授权但该 ID 已被 200 条窗口裁剪、5 分钟 TTL 淘汰或从未属于当前窗口时，返回 `409 / ERR-006`，客户端应重新加载 MySQL 会话事实；Redis 不可用或窗口数据损坏返回 `503 / ERR-009`；
 - SSE comment 心跳默认 10 秒；生成 timeout、客户端断开和取消会结束上游工作，Redis 仅保留最多 5 分钟或 200 条事件；
 - SSE 不返回向量、密钥、完整 Prompt 或未脱敏工具参数。
+
+引用中的知识分块身份使用真实数据库 `ai_knowledge_chunk.id`。检索层的 ES 文档 ID（例如 `versionId:chunkNo`）是索引定位符，不能直接当作数据库 ID 或从冒号片段猜测分块 ID。候选须按文档 ID 查回当前 ACTIVE 版本、ENABLED 来源和 INDEXED 分块，并验证来源/版本/hash/页码后再进入 Prompt 与引用链；缺失或不匹配时 fail-closed。知识索引任务成功不等于 ACTIVE 发布，停用后的旧 ES 文档不能恢复检索权限。
 
 ## 7. CORS 与安全响应头
 
@@ -1960,6 +1985,120 @@ hybrid 使用前 100 个关键词候选降级，返回 `BM25_FALLBACK / EMBEDDIN
 - 对外暴露响应头仅包含 `X-Trace-Id`、`Idempotent-Replayed` 和 `Retry-After`；
 - 响应启用 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY` 和 `Referrer-Policy: no-referrer`；
 - staging/prod 的 CORS origin 必须使用 HTTPS 且不能包含 path、query 或 fragment。
+
+### 7.5 客服只读咨询队列（CS-01）
+
+`GET /api/v1/admin/cs/conversations` 由 JWT 与 `cs-conversation:read` 保护，返回脱敏结构化会话摘要及 `items/total/page/size`。支持 `from/to`、`intent`、`satisfaction`、`knowledgeHit`、`toolFailed`、`status` 和有界分页；成功响应 `Cache-Control: no-store`。已删除/过期会话隐藏，最近一次可见 assistant 消息决定 trace 与反馈，未知布尔字段省略，不能当作 false；不读取/输出标题、原文、用户身份或游客凭据。
+
+完整字段、筛选与错误语义见 `backend/docs/day65/support-queue-contract.md`。本接口为 P0 只读会话队列；前端现有 `/admin/cs/tickets` 接管 Mock 尚未接入，P1 工单创建/接管/回复不在本接口范围。
+
+### 7.6 角色化工作台待办计数（B01切片）
+
+`GET /api/v1/admin/dashboard` 使用JWT与数据库RBAC，按工作角色及各项权限返回 `generatedAt/degraded/metrics`。每项包含 `code/count/status/errorCode`，空值省略；成功响应 `Cache-Control: no-store`。多工作角色取授权指标并集，履约计数按当前仓库授权，客户端角色/仓库参数不能扩权。无授权工作区域403；计数查询故障时相应指标 `UNAVAILABLE/ERR-009`、省略 `count` 且 `degraded=true`，不能作为零待办处理。
+
+完整角色权限表与计数口径见 `backend/docs/day65/dashboard-counts-contract.md`。这是只读计数投影；活跃会话不等于未解决工单，未关闭告警不等于实时健康，完整B01与前端接入仍待补齐。
+
+### 7.7 会话下的显式短期导购状态（Day54切片）
+
+`GET/PUT /api/v1/assistant/sessions/{sessionId}/guide-state`及`POST`同路径`/reset`使用当前登录JWT或已有游客cookie，每次核验MySQL当前会话归属/有效期。非owner（含管理员）404，缺owner401；游客写入必须有配置允许的Origin，否则403。成功200、no-store，返回 `revision/guideRound/guideSlots/initialized`。PUT完整替换显式槽位，body为`expectedRevision`与`guideSlots`；reset仅接受`expectedRevision`，写新revision的空状态和轮次0。客户端不能传guideRound，未知字段按既有严格JSON契约400拒绝。
+
+Redis缺失/过期返回initialized=false及空槽位/轮次0，revision省略；reset后为initialized=true的空记录。当前revision不匹配409，坏缓存/依赖失败503且不伪装空成功。默认TTL30分钟，读不续期、写受会话剩余寿命限制；认领后不自动导入旧游客状态。完整Schema、内部轮次上限与未知写入结果重试语义见`backend/docs/day65/guide-state-contract.md`。后续消息快照、幂等聊天及槽位候选/选题式追问已有独立接线，见后续契约；RAG理由、实际搜索回退和完整导购仍待验。
+
+### 7.8 导购预览与明确确认（Day54切片）
+
+`POST /api/v1/assistant/sessions/{sessionId}/guide-proposals`接收`message/expectedRevision`；成功返回服务器保存的待确认槽位、opaque proposalToken、用于确认的expectedRevision及有效毫秒数，或无令牌的SEARCH_FALLBACK决策。初次成功预览会建立空revision屏障，不应用提案槽位；后续成功预览替换旧令牌。模型调用前后均核验当前owner/revision，模型调用不持有归属锁。
+
+同路径`POST /confirm`仅接收`proposalToken/expectedRevision/confirmed`，confirmed必须为JSON布尔true，未知guideSlots/guideRound等字段400。重新核对当前目录指纹后，由Redis双key Lua应用服务端槽位、消费提案并保留当前轮次；重复确认在状态未变化时返回同一revision，重置/编辑/过期后不得重放恢复。提案最长3分钟且受当前状态/会话寿命约束，不读续期。缺owner401、游客缺可信Origin403、非owner/令牌失效404、状态或目录变化409、坏缓存/依赖故障503，成功200/no-store。
+
+完整协议与未知应用结果的重试语义见`backend/docs/day65/guide-confirmation-contract.md`。没有聊天轮次递增、消息metadata或完整导购验收；目录一致性视图、MySQL/Redis分布式边界及后续候选当前事实复核仍须按契约处理。
+
+2026-10-24接续：已实现独立SQL轮次提交/消息快照及post-commit Redis协调，见`backend/docs/day65/guide-turn-commit-contract.md`。现有guide-state/提案操作会先协调当前owner已提交待投影记录，协调故障503而不返回旧轮次；确认本身仍保持guideRound且不写消息。
+
+`POST /api/v1/assistant/chat/stream`现增加可选`guideTurn: {"requestId":"<小写UUID>","expectedRevision":"<当前已初始化revision>"}`。使用已存在owner，游客需可信Origin；客户端不能传槽位或轮次。该模式原子接收消息/快照并推进轮次，再以SQL助手消息PENDING→STREAMING领取唯一逻辑生成启动权。幂等域为session+owner，完整message/revision/productId/constraints相同才回放当前有限事件窗口，不重复启动；同ID不同输入409。缺owner401、非owner404、游客缺可信Origin403、旧状态/上限/无可回放事件409、依赖503。正常流/回放200，返回no-store及CORS可读的X-Assistant-Message-Id/X-Assistant-Trace-Id；领取已完成但尚无事件或窗口已过时409且保留这两项标识。
+
+生成前及答案完成事务持锁期间复核当前归属/状态；reset/认领使旧轮次取消，已发送token不可撤回。领取后的不确定启动不会自动重领，stale恢复可将其FAILED。轮次按已接收用户请求计，失败也占轮；无guideTurn的原路径保留。购物候选/追问现已接线，仍不能解释为完整导购或provider HTTP恰好一次。详细重试、回放、限流与崩溃边界见`backend/docs/day65/guide-chat-admission-contract.md`。
+
+### 7.9 槽位候选与模型选题式追问
+
+带有效guideTurn的购物搜索及简短偏好续答使用已接收的服务端槽位快照，明确保修/说明书等知识问题仍走RAG。聊天文字不会直接应用槽位，须先完成现有明确确认或完整PUT。候选保留预算、同SKU规格、排除品牌与库存条件，经真实Embedding/ES及当前SQL事实复核；count只计重验后的top-100窗口，不是全目录总数。缺品类不查询；缺项/>20项/满窗口最多问2题，第5轮不再追问，充分时返回前3卡片。
+
+正常SSE序列仍为accepted/status/retrieval/status/token/done，候选计划不发citation。retrieval增加queryPerformed/countScope。done.guide含outcome、reason、guideRound、candidateCount、queryPerformed、countScope、windowFull、indexStale、questions及products；产品项为`{product: PublicProductCard, matchingPrice: decimal}`，价格与defaultSkuId是同一匹配SKU。CLARIFY的问题只由模型从允许主题选择，服务器渲染固定文案，Prompt须ENABLED/ACTIVE/hash有效；非法输出不显示自由文本。
+
+SEARCH_FALLBACK追加fallbackAction=ORDINARY_SEARCH且done.status=DEGRADED，目前仅返回动作、未执行普通搜索。缺alias/ES/Embedding/SQL依赖故障发GUIDE_DEPENDENCY_UNAVAILABLE；目录已变更发GUIDE_PREFERENCES_STALE、retryable=false，不冒充0候选。当前候选模式查询最多200字符，超长或另传productId/constraints时明确回退，不静默截断或丢弃范围。金额回放按BigDecimal保留精度与scale。
+
+计划保存在消息metadata.guidePlan，成功事务持锁校验后再输出；后续消息列表已有owner限定的历史投影，见7.10。商品专属摘录引用及实际BM25回退已接入，见7.11–7.12；增量自然语言槽位合并见7.13，有界场景依据/展示价格比较见7.14。开放语义适配、综合优劣理由与UI仍待。完整决策、边界和证据见`backend/docs/day65/guide-shopping-orchestration-contract.md`。
+
+### 7.10 导购计划历史读取
+
+`GET /api/v1/assistant/sessions/{sessionId}/messages`新增每条消息的guidePlanState：合法完成助手计划为AVAILABLE，附guidePlan及guidePlanHistorical=true；无计划/非完成助手为NONE；声明过但坏/超界/未知/不一致的计划为UNAVAILABLE，不返回原始内容或解析错误，原消息及citations保留。成功no-store，limit仍1–100及原有lookahead/hasMore，无新cursor。
+
+SQL只选计划子路径和轮次，16000字符上限，解析有深度/数字/严格类型及字段白名单；最多2题/3推荐卡片，独立ordinarySearch最多10卡片；金额BigDecimal统一两位且不舍入。不会返回raw metadata、guideSlots或额外认证/Prompt字段。卡片是历史事实，不随当前改价下架重写，也不恢复Redis状态或调用模型。
+
+沿用消息接口归属语义：缺已有owner401；非owner（包括管理员）、无此或失效会话200空items/hasMore=false，不能据此判断资源存在。认领后新owner可读已认领历史、旧游客为空；不迁移游客槽位。坏单行明确UNAVAILABLE，SQL资源故障仍503而非空成功。回放窗口过期不影响有效会话历史读取；完整规则见`backend/docs/day65/guide-plan-history-contract.md`。
+
+### 7.11 导购商品资料摘录依据
+
+CANDIDATES 的 products 每项新增可选 recommendation：AVAILABLE/EXACT_PRODUCT_QUOTE 包含最多500字符的原样 quote 和连续 citationOrdinal；UNAVAILABLE 包含 NO_PRODUCT_EVIDENCE、INVALID_EVIDENCE 或 RETRIEVAL_UNAVAILABLE 原因，不含摘录/序号。只使用已发布、已登记、通过hash/页码/分数验证且 MySQL 与 ES 商品归属一致的商品专属资料；通用资料不会作为该商品的理由。不调用 Chat 生成适配性或优劣结论，不改变向量商品顺序。
+
+回答、计划、trace、hits、citations 同事务落库后按 token→citation→done 发送；失败回滚并 error。历史摘录还须匹配同消息已持久化引用的商品、序号和原文，否则计划标记 UNAVAILABLE，保留正文/正常引用。旧历史没有 recommendation 时仍兼容；历史来源后续停用不改写原快照。详细边界及证据见 [guide-recommendation-evidence-contract.md](../day65/guide-recommendation-evidence-contract.md)。
+
+### 7.12 实际普通搜索回退
+
+SEARCH_FALLBACK 新增可选 ordinarySearch，保留原fallbackAction和向量窗口计数。EXECUTED/RESULTS或NO_CANDIDATES_IN_WINDOW为实际BM25＋同SKU MySQL条件复核，最多显示10项；candidateCount只统计前100召回窗口，countScope=REVALIDATED_BM25_TOP_100_WINDOW，filtered表示复核移除，windowFull表示召回窗口受限。每项含商品卡片和两位matchingPrice，不包含摘录理由。
+
+NOT_EXECUTED 表示 UNSUPPORTED_QUERY_LENGTH 或 UNSUPPORTED_REQUEST_SCOPE，未执行搜索；UNAVAILABLE/DEPENDENCY_UNAVAILABLE 表示依赖失败，不是成功的空结果。两者无产品，计数/耗时0为占位。回退不新增模型调用、不放宽已确认预算/规格/排除品牌/库存条件，长查询不截断，未确认productId/constraints不忽略。done仍DEGRADED，实际搜索事实与历史一起持久化；旧动作型历史兼容。详见 [guide-ordinary-search-fallback-contract.md](../day65/guide-ordinary-search-fallback-contract.md)。
+
+### 7.13 自然语言增量提案与明确确认
+
+guide-proposals预览新增可选updateMode=REPLACE|MERGE，缺省/null保持REPLACE，非字符串/未知/大小写错误400。响应附updateMode。MERGE从当前owner/revision读取基线，模型V1路径只提取当前消息，服务端保留未提及条件、分别更新预算边界、按规格code更新/新增并追加排除品牌；该模型路径的onlyInStock保留，显式清空/删除/库存命令另见7.15。成功仍返回完整proposedSlots供审阅，必须JSON布尔true确认，预览不推进轮次或写消息。
+
+预算/数量冲突MERGED_SLOTS_INVALID、继承目录不合法MERGED_CATALOG_REVIEW_REQUIRED、无语义变化NO_SLOT_CHANGES均不签发token；空值不代表清除，模糊取消仍阻断。模型调用期间不持owner锁，签发前/确认时重验归属、revision和目录，不能覆盖并发编辑。原REPLACE语义、确认幂等、过期/reset/claim边界保持。完整规则见 [guide-incremental-confirmation-contract.md](../day65/guide-incremental-confirmation-contract.md)。
+
+确认不会推进guideRound；公开导购聊天接收会推进revision，即使槽位未变也使先前尚未确认的提案失效409，调用端须根据当前状态重新预览。之后确认的槽位仅影响未来聊天，messages中的历史计划保留原结果与引用，不重新搜索。真实HTTP整链及边界见 [guide-incremental-shopping-journey-contract.md](../day65/guide-incremental-shopping-journey-contract.md)。
+
+### 7.14 导购候选的证据约束说明与展示价格比较
+
+CANDIDATES可附assessment：basis=CURRENT_CATALOG_SAME_SKU，constraints包含确认分类/预算、已匹配规格和排除品牌数量、有货要求；scenario为当前明确场景。scenarioMatches与展示商品同序，只有精确商品引用的原文具有明确肯定场景表述、且无已知否定/疑问/条件/指令特征时AVAILABLE并复用citationOrdinal；其他为UNAVAILABLE且无序号，reason区分NO_PRODUCT_EVIDENCE、NO_EXPLICIT_SCENARIO_STATEMENT、AMBIGUOUS_SOURCE_STATEMENT。否定/不确定资料提示需核对，不渲染为肯定适配。
+
+priceComparisons按展示顺序输出全部唯一配对，comparisonScope=DISPLAYED_MATCHING_SKUS；leftProductId/rightProductId、LESS/EQUAL/GREATER及两位difference由本轮目录复核的匹配SKU价格计算，不采用旧索引最低价或改变排序。说明正文固定模板生成，无新模型调用；这是有界来源归因和展示价格比较，不证明开放场景语义、综合排名或性价比。
+
+旧历史无assessment仍兼容；新字段严格校验并复算场景状态/引用和全部价格配对，缺失primitive/未知结论/跨商品引用/差额不符均使计划UNAVAILABLE，正文与已有引用保留。CLARIFY/SEARCH_FALLBACK不能携带assessment。完整规则见 [guide-candidate-assessment-contract.md](../day65/guide-candidate-assessment-contract.md)。
+
+assessment.scenarioPolicy新增生成规则版本，新结果GUIDE_SCENARIO_LITERAL_V2；缺省/null旧历史归一为GUIDE_SCENARIO_LITERAL_V1，未知版本不可用。V2增加语句边界/当前商品主体及不确定、条件、转述/广告、指令阻断。历史无论声明哪个版本都按当前规则复核，旧误判不能借V1标签继续成为肯定依据；若不成立则计划UNAVAILABLE，历史正文和引用保留且不重新生成。68条合成开发参考样本及规则局限见 [guide-scenario-quality-contract.md](../day65/guide-scenario-quality-contract.md)，不据此宣称开放语义准确率或正式推荐质量。
+
+### 7.15 导购偏好的显式清空、删除与库存开关
+
+既有guide-proposals的MERGE支持最多10条完整受控中文命令，以逗号/分号组合。例如message="取消预算上限，删除规格「颜色」，不限库存"。也支持清空预算/下限/场景/分类/规格/排除品牌/全部偏好、取消排除品牌「品牌A」、明确删除规格代码「color」、仅看有货等，完整语法见契约。整条消息先解析，未知/否定/模糊或混合赋值与编辑为SEMANTIC_REVIEW_REQUIRED；重复/相反/重叠操作CONFLICTING_EXPLICIT_EDITS；均不签发部分提案。
+
+响应新增服务器只读proposalSource=MODEL_SLOT_EXTRACTION|EXPLICIT_SLOT_EDIT。显式操作无promptVersionId/promptVersion、不调用Chat或要求抽取模板启用；成功仍为REVIEW_REQUIRED、完整proposedSlots和requiresConfirmation=true。客户端不能提交proposalSource，仍返回未知字段400。归属/Origin/revision、当前完整目录指纹、token确认幂等/TTL/reset边界不变。
+
+清空分类不推断清空规格；可明确组合“清空分类，清空规格”。规格名称/别名须唯一，明确代码才可移除失效旧轴；剩余结果仍通过目录复核。未提及字段保留，无变化NO_SLOT_CHANGES且不续TTL。清空全部偏好只清槽位，不重置guideRound；新聊天才按原流程推进轮次。关闭库存限制允许缺货候选参与检索，不代表可下单。
+
+旧模型提案缓存JSON字节保持兼容；新显式提案保存来源且不能借用模型Prompt元数据，旧二进制消费新格式/多版本发布未验收。本轮未部署。契约与证据见 [guide-explicit-slot-edit-contract.md](../day65/guide-explicit-slot-edit-contract.md)。
+
+### 7.16 导购商品主图与真实发布链路
+
+导购向量候选和普通回退的同SKU当前目录投影现在保留有效主图，媒体筛选与公开卡片一致：IMAGE、ACTIVE/PRODUCT_MEDIA且未删除，按主图/排序/ID选择。计划与历史的cover只允许空值/空串或规范`/api/v1/files/{positive-signed-long}/content`；拒绝外部/协议相对/签名查询或fragment、遍历、编码及非法ID。保存的是受控站内入口，当前文件ACL继续生效，下架后可404，历史不保存存储签名或对象元数据。
+
+真实商品/主图/SKU创建、知识TXT上传→生产解析/分块/索引→发布→导购引用/历史已有实际HTTP补证。任务worker及商品alias在隔离测试中显式驱动，不证明调度、正式provider/语义质量或系统Gate。范围与失败修复记录见 [published-product-guide-contract.md](../day65/published-product-guide-contract.md)。
+
+### 7.17 自动索引任务与导购可见性
+
+启用生产商品/知识定时任务后，商品投影和知识解析索引由调度器自动领取推进。商品索引未完成时不会提前出现新导购候选；知识任务RUNNING时publish返回409，任务SUCCEEDED后的版本仍为INDEXING，须已有授权publish接口复核后才作为新导购引用。后台I/O等待期间任务心跳和租约到期时间持续延长，查询API可响应。
+
+上述时序已在单JVM、1s扫描/心跳和本地受控模型阻塞下经真实HTTP验证；测试仅显式初始化一次商品alias部署前置条件，不手动推进worker。默认生产时序/故障重试/抢占/多实例/容量仍独立待验。详见 [scheduled-product-guide-contract.md](../day65/scheduled-product-guide-contract.md)。
+
+### 7.18 自动依赖失败、退避与恢复可见性
+
+商品/知识索引依赖临时不可用时，任务进入RETRY_WAIT并释放租约；自动领取遵守存储的next_retry_at，第一轮退避30秒。失败商品保留旧投影，未完成知识不得发布或成为引用；恢复成功不替代明确知识publish。重试不创建新业务任务或重复分块/引用，成功清除任务错误码。
+
+两类生产调度器各一次503→真实30秒退避→新owner重试恢复已有HTTP补证，无时间改写或手动worker。单JVM/本机合成模型测试不代表重试耗尽、崩溃抢占、多实例或正式provider验收。见 [retrying-product-guide-contract.md](../day65/retrying-product-guide-contract.md)。
+
+### 7.19 索引自动重试预算耗尽
+
+两类索引任务默认允许初次尝试加三次重试，依赖503连续失败按30/60/120秒退避；耗尽后job为FAILED、retryCount=maxRetry=3，商品outbox为DEAD，清空租约/nextRetryAt并保留完成时间。现有人工retry接口对耗尽任务返回409，不扩大预算。provider恢复不隐式重启旧终态任务，新的正常商品事件或知识版本仍可处理；知识成功索引仍须明确publish。
+
+实际双调度器/HTTP与完整退避已有单JVM补证，恢复后观察10秒旧任务不再运行，不能代替无限期或进程死亡/租约抢占/多实例验收。见 [exhausted-index-jobs-contract.md](../day65/exhausted-index-jobs-contract.md)。
 
 ## 8. 变更规则
 

@@ -1,0 +1,88 @@
+{
+  "scope" : "Real HTTP/JWT/MySQL/Redis; synthetic users only; no business mocks",
+  "observations" : [ {
+    "case" : "CUSTOMER:normal",
+    "status" : 200
+  }, {
+    "case" : "CUSTOMER:vertical",
+    "status" : 403
+  }, {
+    "case" : "CUSTOMER_SERVICE:normal",
+    "status" : 200
+  }, {
+    "case" : "CUSTOMER_SERVICE:vertical",
+    "status" : 403
+  }, {
+    "case" : "PRODUCT_OPERATOR:normal",
+    "status" : 200
+  }, {
+    "case" : "PRODUCT_OPERATOR:vertical",
+    "status" : 403
+  }, {
+    "case" : "FULFILLMENT_OPERATOR:normal",
+    "status" : 200
+  }, {
+    "case" : "FULFILLMENT_OPERATOR:vertical",
+    "status" : 403
+  }, {
+    "case" : "PLATFORM_ADMIN:normal",
+    "status" : 200
+  }, {
+    "case" : "PLATFORM_ADMIN:vertical",
+    "status" : 403
+  }, {
+    "case" : "CUSTOMER:dependency",
+    "status" : 503
+  }, {
+    "case" : "CUSTOMER:recovery",
+    "status" : 200
+  }, {
+    "case" : "CUSTOMER_SERVICE:dependency",
+    "status" : 503
+  }, {
+    "case" : "CUSTOMER_SERVICE:recovery",
+    "status" : 200
+  }, {
+    "case" : "PRODUCT_OPERATOR:dependency",
+    "status" : 503
+  }, {
+    "case" : "PRODUCT_OPERATOR:recovery",
+    "status" : 200
+  }, {
+    "case" : "FULFILLMENT_OPERATOR:dependency",
+    "status" : 503
+  }, {
+    "case" : "FULFILLMENT_OPERATOR:recovery",
+    "status" : 200
+  }, {
+    "case" : "PLATFORM_ADMIN:dependency",
+    "status" : 503
+  }, {
+    "case" : "PLATFORM_ADMIN:recovery",
+    "status" : 200
+  }, {
+    "case" : "guest:normal",
+    "status" : 200
+  }, {
+    "case" : "guest:customer-denied",
+    "status" : 401
+  }, {
+    "case" : "guest:admin-denied",
+    "status" : 401
+  }, {
+    "case" : "owner:created",
+    "status" : 201
+  }, {
+    "case" : "owner:filtered",
+    "status" : 200
+  }, {
+    "case" : "owner:foreign-delete",
+    "status" : 404
+  }, {
+    "case" : "disabled:warm",
+    "status" : 200
+  }, {
+    "case" : "disabled:denied",
+    "status" : 401
+  } ]
+}

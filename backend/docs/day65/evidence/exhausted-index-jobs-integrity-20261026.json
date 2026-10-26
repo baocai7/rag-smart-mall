@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T09:20:00.495073+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Declared hashes only; not system acceptance",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/exhausted-index-jobs-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "d1a3ba6c4ceb8445589ab53119acdfe149c352b53ad73e77cbea83bedd89481a",
+    "sourceCount": 1159,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

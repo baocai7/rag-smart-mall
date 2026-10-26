@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-10-26T09:10:52.374335+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Automatic real-backoff retries of product and knowledge jobs after local provider HTTP 503; API-created data and actual guide/citation/history",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.RetryingProductGuideHttpIT",
+        "seconds": 90.524,
+        "cases": [
+          "scheduledRetriesHonorRealBackoffAndRecoverWithoutPartialPublication"
+        ],
+        "reportSha256": "1d8fb8eed5c16dc7178f0e2355396c4dc2eb27aff8ed33cab7b0cd9ef0973003"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 27,
+    "statuses": {
+      "200": 19,
+      "201": 6,
+      "202": 1,
+      "409": 1
+    },
+    "facts": {
+      "jobRetries": 2,
+      "chatHttpCalls": 2,
+      "persistedCitations": 1,
+      "embeddingHttpCalls": 10,
+      "injectedProvider503": 2,
+      "knowledgeWorkerAttempts": 2,
+      "succeededIndexJobs": 4,
+      "manualWorkerCalls": 0,
+      "productWorkerAttempts": 2,
+      "backoffSecondsPerJob": 30
+    },
+    "observations": [
+      {
+        "polls": 4,
+        "elapsedMs": 309,
+        "stage": "review-auto-projected"
+      },
+      {
+        "polls": 2,
+        "elapsedMs": 107,
+        "stage": "product-retry-wait"
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 30
+      },
+      {
+        "stage": "product-new-owner-retry",
+        "retryAfterStoredDeadline": true,
+        "attempts": 2,
+        "newOwner": true,
+        "sameJob": true
+      },
+      {
+        "polls": 9,
+        "elapsedMs": 840,
+        "stage": "product-recovered"
+      },
+      {
+        "polls": 2,
+        "elapsedMs": 105,
+        "stage": "knowledge-retry-wait"
+      },
+      {
+        "stage": "stored-backoff",
+        "seconds": 30
+      },
+      {
+        "stage": "knowledge-new-owner-retry",
+        "retryAfterStoredDeadline": true,
+        "attempts": 2,
+        "newOwner": true,
+        "sameJob": true
+      },
+      {
+        "polls": 4,
+        "elapsedMs": 315,
+        "stage": "knowledge-recovered"
+      },
+      {
+        "polls": 15,
+        "elapsedMs": 1492,
+        "stage": "off-sale-projected"
+      }
+    ]
+  },
+  "assertions": [
+    "Both production schedulers active; no direct worker/lease invocation and no retry deadline mutation",
+    "Local provider responds 503 once per targeted product/knowledge job; client retries disabled",
+    "Each RETRY_WAIT releases job owner/lease, retry_count=1 and static EMBEDDING_UNAVAILABLE; no upstream text in API/knowledge error",
+    "Stored due-updated interval exactly 30s; next provider attempt no earlier than stored UTC deadline; same job and fresh scheduler owner",
+    "Product retains prior search version and no guide candidates while failed projection waits",
+    "Knowledge failed embedding leaves zero chunks; publication rejected and no guide quote; successful retry creates exactly one SQL chunk/ES document",
+    "Successful index still requires explicit publication before guide quote/citation; replay/history add no model calls",
+    "Final three published product events, four succeeded jobs, retry sum two, exactly one citation and cleared job error codes"
+  ],
+  "execution": {
+    "result": "BUILD_SUCCESS",
+    "finishedAt": "2026-10-26T17:08:55+08:00",
+    "logSha256": "9beee7d07f173b0b133b42edd540b23da95556fba5afdab26e0596856213ebfa",
+    "oneDistinctCaseOneExecution": true
+  },
+  "baselineReference": {
+    "summary": "published-product-guide-summary-20261026.json",
+    "unitTests": 697,
+    "note": "Historical only; no full unit or prior integration rerun for this test-only addition"
+  },
+  "limitations": [
+    "One transient failure per job, one JVM, 1s scan, real unchanged 30s backoff and explicit initial product alias; not retry exhaustion, crash/lease stealing, multi-instance, real provider, UI or capacity acceptance",
+    "No production/default configuration/migration changes, external provider, deployment or full G4/P0 acceptance",
+    "Declared current Java/build/migration snapshot may include unrelated parallel recovery work; not its acceptance"
+  ]
+}

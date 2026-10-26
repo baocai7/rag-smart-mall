@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class MybatisRbacRepository implements RbacRepository {
@@ -18,6 +19,7 @@ public class MybatisRbacRepository implements RbacRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<AuthorizationSnapshot> findActiveAuthorization(long userId) {
         List<RbacMapper.AuthorizationRow> rows = mapper.findActiveAuthorization(userId);
         if (rows.isEmpty()) {

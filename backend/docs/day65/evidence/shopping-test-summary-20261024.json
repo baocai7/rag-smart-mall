@@ -1,0 +1,16 @@
+{
+  "integrationTests": 1,
+  "architectureTests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "httpRequests": 32,
+  "durationSeconds": "15.832",
+  "testCases": [
+    "registeredBuyerChecksOutPaysReceivesTwoWarehousesAndReplaysWithoutDuplicateFacts"
+  ],
+  "log": "/private/tmp/backend-shopping-journey-20261024.log",
+  "logSha256": "b565963e6d8f3bbbd8b01510cbe0827c98ab6279fbc12417008bcfcc369067b6",
+  "limitations": "Synthetic catalog, stock and staff assignments; no real gateway, carrier callback, ES, provider or production capacity acceptance",
+  "fullUnitSuite": "Not rerun; previous 505 full-suite result remains historical"
+}

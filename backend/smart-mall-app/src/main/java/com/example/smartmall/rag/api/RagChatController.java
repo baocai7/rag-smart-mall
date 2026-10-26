@@ -2,6 +2,7 @@ package com.example.smartmall.rag.api;
 
 import com.example.smartmall.rag.application.RagChatStreamService;
 import com.example.smartmall.rag.application.RagConversationOwnerResolver;
+import com.example.smartmall.rag.application.GuideChatStreamService;
 import com.example.smartmall.shared.api.ApiPaths;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,18 +24,21 @@ public class RagChatController {
 
     private final RagChatStreamService chatStreamService;
     private final RagConversationOwnerResolver ownerResolver;
+    private final GuideChatStreamService guideStreams;
 
     public RagChatController(RagChatStreamService chatStreamService,
-            RagConversationOwnerResolver ownerResolver) {
+            RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams) {
         this.chatStreamService = chatStreamService;
         this.ownerResolver = ownerResolver;
+        this.guideStreams = guideStreams;
     }
 
     @PostMapping(value = "/chat/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(@Valid @RequestBody ChatStreamRequest request,
             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-        return chatStreamService.open(request, httpRequest, httpResponse);
+        return request.guideTurn()==null ? chatStreamService.open(request, httpRequest, httpResponse)
+                : guideStreams.open(request,httpRequest,httpResponse);
     }
 
     @GetMapping(value = "/chat/stream/{traceId}/replay", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

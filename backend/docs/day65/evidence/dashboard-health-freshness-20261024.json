@@ -1,0 +1,17 @@
+{
+  "capturedAt": "2026-10-24T14:41:55.374891+00:00",
+  "gate": "NOT_EVALUATED",
+  "manifest": "dashboard-health-manifest-20261024.json",
+  "manifestSha256": "c6bd22a8490b5abe20eeb229147f009864265419c40816f0703bcc32a8744493",
+  "observedStatus": "SOURCE_CHANGED",
+  "sourceCount": 875,
+  "evidenceCount": 3,
+  "newSliceSourceFilesMatch": 4,
+  "changedSourcePaths": [
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/GuideTurnTransactionService.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/RagAnswerCompletionService.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/application/RagChatOrchestrationService.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/search/application/GuideCandidateService.java"
+  ],
+  "interpretation": "One-time comparison after isolated testing; concurrent guide changes are outside this slice. No old hashes rewritten and no unrelated tests rerun. This record summarizes the observed comparison, not a second poll."
+}

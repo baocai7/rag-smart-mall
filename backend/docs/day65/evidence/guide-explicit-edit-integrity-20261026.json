@@ -1,0 +1,9 @@
+{
+  "manifest": "backend/docs/day65/evidence/guide-explicit-edit-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "32b12fcbe2d870e7538b9acca9bca6b7363397a6bacedf6f470775c3d84df13c",
+  "sourceCount": 1140,
+  "evidenceCount": 3,
+  "sourceOnly": false
+}

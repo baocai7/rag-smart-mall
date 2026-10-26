@@ -1,0 +1,12 @@
+{
+  "gate": "NOT_EVALUATED",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/guide-plan-history-manifest-20261025.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "a5f87d4a79bf61c7e81476e02db474a0ec3229ca55b2342dbedcc4792ac52dc6",
+    "sourceCount": 1118,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  }
+}

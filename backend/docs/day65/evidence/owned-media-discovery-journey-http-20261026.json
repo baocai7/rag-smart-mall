@@ -1,0 +1,181 @@
+{
+  "scope": "Real owned upload failure -> read-only HTTP discovery -> confirmed recovery. Foreign/filter/pagination metadata is synthetic SQL fixture without stored objects; only actual new orphan is deleted",
+  "requests": [
+    {
+      "case": "login",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "login-media_other",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "login-media_customer",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "baseline-upload",
+      "errorCode": "0",
+      "status": 201
+    },
+    {
+      "case": "actual-upload-orphan-generated",
+      "errorCode": "ERR-017",
+      "status": 500
+    },
+    {
+      "case": "anonymous",
+      "errorCode": "ERR-004",
+      "status": 401
+    },
+    {
+      "case": "customer-denied",
+      "errorCode": "ERR-003",
+      "status": 403
+    },
+    {
+      "case": "owner-list-while-storage-paused",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "discover-id-over-http",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "stable-tie-page-two",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "stable-tie-page-three",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "other-operator-own-scope",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "past-end-bounded",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "invalid-query-?creatorId=949002",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?status=FAILED",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=1&page=1",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?size=51",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=201",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=0",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?size=",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?%6fwner=949002",
+      "errorCode": "ERR-001",
+      "status": 400
+    },
+    {
+      "case": "recent-listed-is-not-eligible",
+      "errorCode": "ERR-006",
+      "status": 409
+    },
+    {
+      "case": "listed-file-storage-outage",
+      "errorCode": "ERR-009",
+      "status": 503
+    },
+    {
+      "case": "same-jwt-current-permission-denial",
+      "errorCode": "ERR-003",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "errorCode": "ERR-009",
+      "status": 503
+    },
+    {
+      "metadataStatus": "FAILED",
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "discovered-orphan-before-explicit-recovery",
+      "sizeBytes": 69
+    },
+    {
+      "case": "recover-http-discovered-id",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "case": "after-recovery-list-excludes-deleted",
+      "errorCode": "0",
+      "status": 200
+    },
+    {
+      "metadataStatus": "ACTIVE",
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "status": 200,
+      "scope": "direct synthetic MinIO GET, not application HTTP",
+      "case": "baseline-object-preserved",
+      "sizeBytes": 69
+    },
+    {
+      "foreignFailedPreserved": true,
+      "idSource": "GET failed page1 item; no SQL lookup",
+      "ownerVisibleFailed": 2,
+      "case": "final-scoped-facts",
+      "storedObjects": 1,
+      "recoveredDeleted": 1,
+      "scope": "internal SQL/storage checks"
+    }
+  ],
+  "gate": "NOT_EVALUATED",
+  "generatedAt": "2026-10-26T08:56:27.189113Z",
+  "applicationHttpRequests": 27,
+  "successfulStorageGets": 2,
+  "explicitMissingObjectHeadChecks": 1,
+  "statusCounts": {
+    "200": 11,
+    "201": 1,
+    "500": 1,
+    "401": 1,
+    "403": 2,
+    "400": 8,
+    "409": 1,
+    "503": 2
+  },
+  "probeNote": "Fault coordination uses storage list polling; not total storage traffic"
+}

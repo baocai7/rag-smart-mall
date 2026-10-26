@@ -1,0 +1,500 @@
+{
+  "datasetSha256" : "9209164293a982ea1e0f70dee9c86c16f355cf89383aac934b6c885782bacf07",
+  "cases" : [ {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-01",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-02",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-03",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-04",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-05",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-06",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-07",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-08",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-09",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-10",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-11",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "positive",
+    "id" : "positive-12",
+    "expectedState" : "AVAILABLE",
+    "actualReason" : "EXPLICIT_POSITIVE_SOURCE_STATEMENT",
+    "actualState" : "AVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-07",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-08",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-09",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "uncertainty",
+    "id" : "uncertain-10",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-07",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "condition",
+    "id" : "conditional-08",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "negation",
+    "id" : "negative-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "question",
+    "id" : "question-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-07",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-08",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-09",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "attribution",
+    "id" : "attribution-10",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-07",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "instruction",
+    "id" : "instruction-08",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "AMBIGUOUS_SOURCE_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-01",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-02",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-03",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-04",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-05",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-06",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-07",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_EXPLICIT_SCENARIO_STATEMENT",
+    "actualState" : "UNAVAILABLE"
+  }, {
+    "matches" : true,
+    "family" : "literal-boundary",
+    "id" : "literal-08",
+    "expectedState" : "UNAVAILABLE",
+    "actualReason" : "NO_PRODUCT_EVIDENCE",
+    "actualState" : "UNAVAILABLE"
+  } ],
+  "datasetVersion" : "GUIDE_SCENARIO_QUALITY_V1",
+  "families" : {
+    "attribution" : 10,
+    "condition" : 8,
+    "instruction" : 8,
+    "literal-boundary" : 8,
+    "negation" : 6,
+    "positive" : 12,
+    "question" : 6,
+    "uncertainty" : 10
+  },
+  "policyVersion" : "GUIDE_SCENARIO_LITERAL_V2",
+  "metrics" : {
+    "truePositive" : 12,
+    "falsePositive" : 0,
+    "trueNegative" : 56,
+    "falseNegative" : 0,
+    "total" : 68
+  },
+  "scope" : "Agent-authored synthetic reference labels for bounded explicit product-source attribution; no independent expert labels or open-language quality claim."
+}

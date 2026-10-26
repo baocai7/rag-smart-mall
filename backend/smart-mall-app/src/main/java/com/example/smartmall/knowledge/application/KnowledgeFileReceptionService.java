@@ -165,8 +165,8 @@ public class KnowledgeFileReceptionService {
             fileStorage.fail(fileId);
             fileStorage.delete(objectKey);
         } catch (RuntimeException compensationFailure) {
-            LOG.error("knowledge_file_reception_compensation_failed fileId={}",
-                    Long.toUnsignedString(fileId), compensationFailure);
+            LOG.error("knowledge_file_reception_compensation_failed fileId={} exceptionType={}",
+                    Long.toUnsignedString(fileId), compensationFailure.getClass().getSimpleName());
         }
     }
 

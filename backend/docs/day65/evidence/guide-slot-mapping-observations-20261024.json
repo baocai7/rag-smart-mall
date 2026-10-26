@@ -1,0 +1,105 @@
+{
+  "checks": [
+    {
+      "case": "exact-current-definitions",
+      "outcome": "REVIEW_REQUIRED",
+      "requiresConfirmation": true
+    },
+    {
+      "case": "duplicate-leaf-label",
+      "reason": "AMBIGUOUS_CATEGORY",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "soft-deleted-duplicate-hidden",
+      "outcome": "REVIEW_REQUIRED",
+      "requiresConfirmation": true
+    },
+    {
+      "case": "disabled-ancestor",
+      "reason": "UNKNOWN_CATEGORY",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "disabled-axis",
+      "reason": "UNKNOWN_SPEC",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "removed-option",
+      "reason": "UNKNOWN_SPEC_VALUE",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "duplicate-axis-label",
+      "reason": "AMBIGUOUS_SPEC",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "non-sku-axis",
+      "reason": "UNKNOWN_SPEC",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "duplicate-brand-label",
+      "reason": "AMBIGUOUS_BRAND",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "soft-deleted-brand",
+      "reason": "UNKNOWN_BRAND",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "case-is-not-an-alias",
+      "reason": "UNKNOWN_BRAND",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "mention-does-not-mean-exclude",
+      "reason": "SEMANTIC_REVIEW_REQUIRED",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "negated-category",
+      "reason": "SEMANTIC_REVIEW_REQUIRED",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "name-and-code-axis-conflict",
+      "reason": "CONFLICTING_SPEC",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "free-text-axis-needs-explicit-contract",
+      "reason": "UNCONTROLLED_SPEC",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "category-is-no-longer-leaf",
+      "reason": "UNKNOWN_CATEGORY",
+      "outcome": "SEARCH_FALLBACK"
+    },
+    {
+      "case": "definitions-restored",
+      "outcome": "REVIEW_REQUIRED",
+      "requiresConfirmation": true
+    },
+    {
+      "case": "disabled-prompt-blocks-whole-pipeline",
+      "reason": "PROMPT_UNAVAILABLE",
+      "outcome": "SEARCH_FALLBACK"
+    }
+  ],
+  "scope": "Real MySQL active prompt and exact current catalog lookup; production Chat HTTP adapter with local synthetic completions and Redis budget",
+  "generatedAt": "2026-10-24T00:36:47.080686Z",
+  "limitations": "Internal confirmation preview only; no confirmation HTTP, automatic slot application, search fallback execution, semantic entailment/quality, full guide chat or formal provider acceptance",
+  "facts": {
+    "allSuccessfulMappingsRequireConfirmation": true,
+    "traceRows": 0,
+    "chatBudgetUsed": 17,
+    "messageRows": 0,
+    "localChatHttpCalls": 17,
+    "guideStateKeys": 0
+  }
+}

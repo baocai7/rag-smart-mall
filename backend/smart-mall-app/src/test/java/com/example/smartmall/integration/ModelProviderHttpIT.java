@@ -3,6 +3,7 @@ package com.example.smartmall.integration;
 import static org.assertj.core.api.Assertions.*;
 
 import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
+import com.example.smartmall.embedding.domain.EmbeddingUnavailableException;
 import com.example.smartmall.embedding.infrastructure.*;
 import com.example.smartmall.rag.application.*;
 import com.example.smartmall.rag.domain.*;
@@ -83,6 +84,17 @@ class ModelProviderHttpIT {
         context("/v1/embeddings", exchange -> reply(exchange, calls.get() < 3 ? 503 : 200,
                 "application/json", calls.get() < 3 ? "{}" : "{\"data\":[{\"index\":0,\"embedding\":[1,2]}]}"));
         assertThat(embeddings(2).embed(List.of("synthetic"))).hasSize(1);
+        assertThat(calls.get()).isEqualTo(3);
+        assertThat(reservations.get()).isEqualTo(3);
+    }
+
+    @Test
+    void exhaustedTransientEmbeddingRetriesExposeTypedSafeFailure() {
+        context("/v1/embeddings", exchange -> reply(exchange, 503, "application/json", "private-body"));
+        assertThatThrownBy(() -> embeddings(2).embed(List.of("synthetic")))
+                .isInstanceOf(EmbeddingUnavailableException.class)
+                .hasMessage("Embedding provider is temporarily unavailable.")
+                .hasNoCause();
         assertThat(calls.get()).isEqualTo(3);
         assertThat(reservations.get()).isEqualTo(3);
     }

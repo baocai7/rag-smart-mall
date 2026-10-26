@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-10-23T16:12:19.975156+00:00",
+  "scope": "MockMvc application filtering, actual signed JWT/RBAC, MySQL/Redis; local synthetic FAQ data and sessions only. Delegating spies select the timing of real MySQL transaction connection termination. No ES/embedding activation or audit-export acceptance.",
+  "architectureTests": 5,
+  "integrationTests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "suite": "AdminFaqIT",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "8.207",
+      "cases": [
+        {
+          "name": "enforcesReviewSeparationAndAtomicallyEnqueuesInlineKnowledge",
+          "seconds": "0.141"
+        },
+        {
+          "name": "connectionLostBeforeApprovalAuditRollsBackKnowledgeAndAllowsVersionedRetry",
+          "seconds": "0.082"
+        },
+        {
+          "name": "endpointsAreDenyByDefaultAndValidateFilters",
+          "seconds": "0.028"
+        }
+      ]
+    },
+    {
+      "suite": "AdminRoleManagementIT",
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": "12.578",
+      "cases": [
+        {
+          "name": "connectionLostBeforeAuditRollsBackRolesSessionsAndCacheThenRecovers",
+          "seconds": "0.381"
+        },
+        {
+          "name": "userWithoutRbacPermissionIsDeniedWithoutWriting",
+          "seconds": "0.045"
+        },
+        {
+          "name": "concurrentMutualDemotionAllowsOnlyOneSuccess",
+          "seconds": "0.052"
+        },
+        {
+          "name": "invalidRoleRollsBackWithoutRevokingSessionOrWritingAudit",
+          "seconds": "0.044"
+        },
+        {
+          "name": "missingUserReturnsNotFound",
+          "seconds": "0.04"
+        },
+        {
+          "name": "auditWriteFailureRollsBackRolesAndSessionRevocation",
+          "seconds": "0.043"
+        },
+        {
+          "name": "lastActivePlatformAdministratorCannotBeDemoted",
+          "seconds": "0.037"
+        },
+        {
+          "name": "replacingRolesWithSameSetIsIdempotent",
+          "seconds": "0.04"
+        },
+        {
+          "name": "administratorReplacesRolesRevokesSessionsInvalidatesCacheAndWritesRedactedAudit",
+          "seconds": "0.058"
+        }
+      ]
+    }
+  ],
+  "log": "/private/tmp/backend-faq-rbac-gate-20261024.log",
+  "logSha256": "067e1caa6e904f4396c53c943790ef44da234dbf1af42b3e565aa4f61bbd7b02",
+  "fullUnitSuite": "Not rerun this turn; previous full suite 505/505 is historical"
+}

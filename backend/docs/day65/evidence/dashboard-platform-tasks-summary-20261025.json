@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-10-24T19:40:39.562367+00:00",
+  "gate": "NOT_EVALUATED",
+  "buildMode": "PASSING_DEPENDENCY_BASELINE_WITH_CURRENT_B01_OVERLAY",
+  "unit": {
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 6,
+    "classes": [
+      {
+        "className": "com.example.smartmall.admin.DashboardPlatformTasksServiceTests",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.262,
+        "cases": [
+          "closedUnknownOrUnsafeAlertProjectionsFailClosed",
+          "dependencyFailureDoesNotBecomeAZeroAlertTotal",
+          "openAndAcknowledgedAlertsExposeOnlyTheFixedProjection",
+          "countPermissionAloneCannotBypassExistingAlertReadPermission",
+          "platformWorkRoleIsRequiredEvenWithBothPermissions",
+          "explicitCombinedWorkRolesRetainThePlatformSlice"
+        ]
+      },
+      {
+        "className": "com.example.smartmall.admin.DashboardServiceTests",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.019,
+        "cases": [
+          "explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+          "requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+          "customerOrRevokedWorkPermissionCannotReadAnyCounts",
+          "databaseFailureIsExplicitlyUnknownAndNeverZero"
+        ]
+      },
+      {
+        "className": "com.example.smartmall.admin.DashboardTasksServiceTests",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.013,
+        "cases": [
+          "databaseFailureIs503WithoutInventingAnEmptyPage",
+          "unauthorizedActorsNeverReachTheTaskRepository",
+          "indexFailureRoutesRemainBoundedAndDoNotAuthorizeRetry",
+          "invalidProjectionFailsClosedRatherThanLeakingForeignOrUnsafeRows",
+          "productReviewProjectsOnlyIdentifiersStatusAndFixedLocalRoute",
+          "queryBoundsAndBeyondLastPageAreExplicit",
+          "eachMetricRequiresItsOwnCompletePermissionSet"
+        ]
+      },
+      {
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 6.011,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      }
+    ]
+  },
+  "platformIntegration": {
+    "suite": {
+      "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+      "version": "3.0.2",
+      "name": "com.example.smartmall.integration.DashboardPlatformTasksHttpIT",
+      "time": "21.112",
+      "tests": "1",
+      "errors": "0",
+      "skipped": "0",
+      "failures": "0"
+    },
+    "cases": [
+      "platformAlertPagesRespectWorkRolePermissionsAndCurrentOpenState"
+    ],
+    "junitSha256": "7cce8c17301e85ea75b49913b49c2552772bc29f6df2977c15fe8f0c0080ae48",
+    "httpRequests": 40
+  },
+  "productRegression": {
+    "file": "workspace/backend/smart-mall-app/target/failsafe-reports/TEST-com.example.smartmall.integration.DashboardProductTasksHttpIT.xml",
+    "sha256": "c130db8908d824df60889767afa5186604b9d8528edf936fd52f2cc3839a0780",
+    "suite": {
+      "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+      "version": "3.0.2",
+      "name": "com.example.smartmall.integration.DashboardProductTasksHttpIT",
+      "time": "21.445",
+      "tests": "1",
+      "errors": "0",
+      "skipped": "0",
+      "failures": "0"
+    },
+    "cases": [
+      {
+        "name": "productOperationsTaskPagesMatchCountsAndFailClosedOnRevokedPermissionOrDatabaseFailure",
+        "className": "com.example.smartmall.integration.DashboardProductTasksHttpIT",
+        "failure": null
+      }
+    ],
+    "httpRequests": 46
+  },
+  "firstPlatformFailure": {
+    "suite": {
+      "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd",
+      "version": "3.0.2",
+      "name": "com.example.smartmall.integration.DashboardPlatformTasksHttpIT",
+      "time": "15.254",
+      "tests": "1",
+      "errors": "0",
+      "skipped": "0",
+      "failures": "1"
+    },
+    "cases": [
+      {
+        "name": "platformAlertPagesRespectWorkRolePermissionsAndCurrentOpenState",
+        "className": "com.example.smartmall.integration.DashboardPlatformTasksHttpIT",
+        "failure": "\nExpecting actual:\n  \"{\"code\":\"ERR-004\",\"message\":\"Authentication is required.\",\"fieldErrors\":[],\"traceId\":\"01M5QPPK5JSCZBM331MCGD6H5W\",\"timestamp\":\"2026-10-24T19:37:45.394986Z\"}\"\nnot to contain:\n  [\"synthetic-private\",\n    \"credential=\",\n    \"error_message\",\n    \"job_no\",\n    \"created_by\",\n    \"source_code\",\n    \"title\",\n    \"summary\",\n    \"traceId\",\n    \"acknowledgedBy\",\n    \"jdbc:\"]\nbut found:\n  [\"traceId\"]\n"
+      }
+    ],
+    "explanation": "Test assertion incorrectly rejected common error-envelope request traceId. Corrected only the test assertion; business projection field whitelist remains exact. Failed attempt not counted as pass.",
+    "testInputSha256": "284e71995d8ac3b0b8315216427d9ed72b21cc69be2ebae74c8e3549882a9e48"
+  },
+  "facts": {
+    "bothPermissionsRequired": true,
+    "countListPredicateAgreement": true,
+    "metadataFields": [
+      "id",
+      "resourceId",
+      "taskType",
+      "status",
+      "updatedAt",
+      "route"
+    ],
+    "closedExcluded": true,
+    "sameJwtExplicitCacheInvalidation": true,
+    "stableTieBreak": true,
+    "chatMessageRows": 0,
+    "initialActiveAlerts": 3,
+    "dbFailureStatus": 503
+  },
+  "logs": [
+    {
+      "path": "/private/tmp/backend-dashboard-platform-tasks-20261025/verification.log",
+      "sha256AtArchive": "8e99875b27ca81cb719c8044501765b0a9bfe837bb6a0be5a82b29311da9a21d"
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-platform-tasks-20261025/test-compile.log",
+      "sha256AtArchive": "6c26f1cbb2e87e738432bd0af69b4ecd2007f920960fa9b36ca0053d0cb6add3"
+    },
+    {
+      "path": "/private/tmp/backend-dashboard-platform-tasks-20261025/platform-final.log",
+      "sha256AtArchive": "12da21d931d80dc007852f84c90cdf96f783f1656288d2c9764bae476f82d6b1"
+    }
+  ],
+  "scope": "22 targeted unit/architecture tests and product regression passed in first run; only platform HTTP test was recompiled and rerun after assertion correction. No unrelated retest or duplicate pass counting.",
+  "limitations": [
+    "Current shared root guide-history compile blocker unchanged; no current-root passing build asserted.",
+    "Preserved 02:42 compatibility dependency baseline; current B01 owned overlay matches tested final inputs.",
+    "Permission changes explicitly invalidate only synthetic user caches; not production instantaneous revocation acceptance.",
+    "Closed-status transition is an isolated SQL fixture, not an alert action API acceptance.",
+    "Temporary log hashes describe archival time, not future file availability. No environment properties or credentials copied."
+  ]
+}

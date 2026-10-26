@@ -1,0 +1,881 @@
+{
+  "generatedAt": "2026-10-23T18:36:04.237434Z",
+  "unit": {
+    "tests": 510,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.448,
+        "suite": "com.example.smartmall.bootstrap.RedisModelCallBudgetTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.007,
+        "suite": "com.example.smartmall.bootstrap.config.DeploymentSafetyValidatorTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.242,
+        "suite": "com.example.smartmall.bootstrap.security.AuthorizationDependencyFailureTests"
+      },
+      {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.021,
+        "suite": "com.example.smartmall.bootstrap.web.GlobalExceptionHandlerTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.287,
+        "suite": "com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.276,
+        "suite": "com.example.smartmall.bootstrap.WorkerSchedulingConfigurationTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.292,
+        "suite": "com.example.smartmall.bootstrap.ApiVersionContractTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.314,
+        "suite": "com.example.smartmall.bootstrap.ModelAndWorkerPropertyBindingTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.024,
+        "suite": "com.example.smartmall.file.FileObjectLifecycleServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.056,
+        "suite": "com.example.smartmall.file.ProductMediaUploadServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.006,
+        "suite": "com.example.smartmall.file.MinioPropertiesTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.auth.AccountNormalizerTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.auth.DevLoggingConfigurationTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.036,
+        "suite": "com.example.smartmall.auth.infrastructure.AesGcmSensitiveTextProtectorTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.auth.infrastructure.AesGcmMobileProtectorTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.075,
+        "suite": "com.example.smartmall.auth.RbacServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.trade.OrderStateMachineTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.03,
+        "suite": "com.example.smartmall.catalog.CategoryTreeServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.05,
+        "suite": "com.example.smartmall.catalog.DictionaryServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.108,
+        "suite": "com.example.smartmall.embedding.EmbeddingContractTests"
+      },
+      {
+        "tests": 49,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.963,
+        "suite": "com.example.smartmall.embedding.OpenAiCompatibleEmbeddingClientTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.033,
+        "suite": "com.example.smartmall.admin.AuditExportWorkerServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.admin.AuditLogRedactorTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.018,
+        "suite": "com.example.smartmall.admin.AdminHealthControllerTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.021,
+        "suite": "com.example.smartmall.admin.AuditLogServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.025,
+        "suite": "com.example.smartmall.admin.AdminModelBudgetControllerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.015,
+        "suite": "com.example.smartmall.admin.AlertEventServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.042,
+        "suite": "com.example.smartmall.admin.AdminAuditControllerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.015,
+        "suite": "com.example.smartmall.mcp.McpToolRegistryServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.mcp.DeliveryEstimateServiceTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.mcp.JdbcMcpToolRegistryRepositoryTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.0,
+        "suite": "com.example.smartmall.shared.trace.TraceIdGeneratorTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.shared.api.SseReplayWindowTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.shared.api.ApiContractTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.shared.api.SseStreamStateTests"
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.042,
+        "suite": "com.example.smartmall.rag.RagConversationServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.rag.RagConcurrencyPropertiesTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.rag.RagStreamRecoveryServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.018,
+        "suite": "com.example.smartmall.rag.RagTracePersistenceServiceTests"
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.752,
+        "suite": "com.example.smartmall.rag.OpenAiCompatibleChatClientTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.105,
+        "suite": "com.example.smartmall.rag.RagChatOrchestrationServiceTests"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.02,
+        "suite": "com.example.smartmall.rag.RagConversationOwnerResolverTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.rag.RagPromptAssemblerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.049,
+        "suite": "com.example.smartmall.rag.RedisRagSseReplayStoreTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.018,
+        "suite": "com.example.smartmall.rag.RagPromptVersionServiceTests"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.462,
+        "suite": "com.example.smartmall.rag.RagChatStreamServiceTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.rag.JdbcRagPromptVersionRepositoryTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.02,
+        "suite": "com.example.smartmall.rag.RagGenerationExecutionServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.rag.KnowledgeEvidenceServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.105,
+        "suite": "com.example.smartmall.rag.RagStreamExecutionServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.rag.application.RagStreamTimingTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.004,
+        "suite": "com.example.smartmall.rag.EvidencePolicyTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.009,
+        "suite": "com.example.smartmall.rag.RagSseEmitterBridgeTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.004,
+        "suite": "com.example.smartmall.rag.RagSseStreamTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.rag.RagIntentRouterTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.108,
+        "suite": "com.example.smartmall.search.ProductSearchStoreTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.037,
+        "suite": "com.example.smartmall.search.KnowledgePublishServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.022,
+        "suite": "com.example.smartmall.search.ProductIndexAssemblerTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.search.JdbcSearchAnalyticsTrendRepositoryTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.033,
+        "suite": "com.example.smartmall.search.ProductOutboxJobSchedulerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.search.KnowledgeSearchIndexContractTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.037,
+        "suite": "com.example.smartmall.search.KnowledgeHybridSearchServiceTests"
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.097,
+        "suite": "com.example.smartmall.search.PublicProductSearchServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.047,
+        "suite": "com.example.smartmall.search.ProductOutboxWorkerServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.041,
+        "suite": "com.example.smartmall.search.ProductOutboxWorkerConfigurationTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.033,
+        "suite": "com.example.smartmall.search.AdminSearchAnalyticsControllerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.search.ProductSearchIndexContractTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.004,
+        "suite": "com.example.smartmall.search.KnowledgeIndexingServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.05,
+        "suite": "com.example.smartmall.search.RagKnowledgeRetrievalAdapterTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.063,
+        "suite": "com.example.smartmall.search.KnowledgeSearchIndexProvisionerTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.search.HybridSearchRankerTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.03,
+        "suite": "com.example.smartmall.search.ProductOutboxLeaseServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.02,
+        "suite": "com.example.smartmall.search.SearchAnalyticsQueryServiceTests"
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.516,
+        "suite": "com.example.smartmall.search.HybridProductSearchServiceTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.045,
+        "suite": "com.example.smartmall.search.ProductSearchQueryTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.107,
+        "suite": "com.example.smartmall.search.PublicProductSearchTelemetryRecorderTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.063,
+        "suite": "com.example.smartmall.search.ProductOutboxJobExecutorTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.026,
+        "suite": "com.example.smartmall.search.ProductOutboxCompletionServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.003,
+        "suite": "com.example.smartmall.search.ProductSearchIndexProvisionerTests"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002,
+        "suite": "com.example.smartmall.search.JdbcSearchAnalyticsRepositoryTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.005,
+        "suite": "com.example.smartmall.search.KnowledgeHybridEvidenceServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.239,
+        "suite": "com.example.smartmall.search.PublicSearchRateLimiterTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.055,
+        "suite": "com.example.smartmall.search.ProductIndexJobQueryServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.03,
+        "suite": "com.example.smartmall.search.SearchAnalyticsTrendServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 17.48,
+        "suite": "com.example.smartmall.architecture.ModuleBoundaryTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.058,
+        "suite": "com.example.smartmall.support.SupportConversationQueryServiceTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.173,
+        "suite": "com.example.smartmall.knowledge.KnowledgeEmbeddingWorkerServiceTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.035,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexJobStageServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.066,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexJobSchedulerTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.14,
+        "suite": "com.example.smartmall.knowledge.KnowledgeChunkPreviewServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.031,
+        "suite": "com.example.smartmall.knowledge.KnowledgeSourceStatusServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.0,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexRetryPolicyTests"
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.124,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexJobExecutorTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.033,
+        "suite": "com.example.smartmall.knowledge.KnowledgeParseWorkerServiceTests"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.004,
+        "suite": "com.example.smartmall.knowledge.KnowledgeChunkingServiceTests"
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.062,
+        "suite": "com.example.smartmall.knowledge.KnowledgeFileReceptionServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.knowledge.KnowledgeSourceQueryServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexStagePolicyTests"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.051,
+        "suite": "com.example.smartmall.knowledge.KnowledgeVersionPublicationServiceTests"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.001,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexJobWorkerServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.075,
+        "suite": "com.example.smartmall.knowledge.KnowledgeVersionDocumentServiceTests"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.006,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexJobQueryServiceTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.026,
+        "suite": "com.example.smartmall.knowledge.KnowledgeIndexWorkerConfigurationTests"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.143,
+        "suite": "com.example.smartmall.knowledge.TikaKnowledgeDocumentParserTests"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.048,
+        "suite": "com.example.smartmall.ai.PromptManagementServiceTests"
+      },
+      {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 10.46,
+        "suite": "com.example.smartmall.SmartMallApplicationTests"
+      }
+    ]
+  },
+  "finalIntegration": {
+    "suite": "com.example.smartmall.integration.SupportQueueHttpAcceptanceIT",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 36.346,
+    "methods": [
+      "queueUsesLatestVisibleFactsProtectsPrivacyAndFailsClosedOnDatabaseOutage"
+    ],
+    "httpAssertions": 30
+  },
+  "scope": "Synthetic isolated MySQL/Redis; actual loopback HTTP, login and database RBAC; no business mocks. Full unit run preceded final IT-only fixture enhancement; production source was unchanged.",
+  "logNotes": [
+    "Expected exception-handler unit scenarios log injected errors",
+    "Flyway integer display width warnings",
+    "Tomcat acceptor asynchronous close logged during teardown; both builds succeeded"
+  ],
+  "logsSha256": {
+    "verification.log": "fed6c52ebbf6a1d453910f307eb29a8d560d25c4cf58932072b9b59dcae68c23",
+    "integration-final.log": "49631b144a4ba71d7c1f0e9c7775f9a83a90baa92e1a45346a63c876fd3b89b4"
+  }
+}

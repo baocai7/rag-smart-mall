@@ -1,0 +1,25 @@
+{
+  "manifest": "backend/docs/day65/evidence/product-multipart-boundary-manifest-20261026.json",
+  "status": "HASHES_MATCH",
+  "issues": [],
+  "manifestSha256": "5c2cf118305a7194ce21ee573c73a93c14a1faaa7f4a763fe264429af2f84385",
+  "sourceCount": 895,
+  "evidenceCount": 3,
+  "sourceOnly": false,
+  "gate": "NOT_EVALUATED",
+  "checkedAt": "2026-10-26T03:18:15.972961+00:00",
+  "ownedFiles": [
+    {
+      "path": "backend/smart-mall-app/src/main/resources/application.yml",
+      "snapshotSha256": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "currentSha256": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "matches": true
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ProductMultipartBoundaryHttpIT.java",
+      "snapshotSha256": "b1368d5b718a3f4f36cfcca7711bbb59a1116e032c15b04fd64b57448db7d769",
+      "currentSha256": "b1368d5b718a3f4f36cfcca7711bbb59a1116e032c15b04fd64b57448db7d769",
+      "matches": true
+    }
+  ]
+}

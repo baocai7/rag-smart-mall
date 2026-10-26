@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-10-26T08:47:20.494547+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Prepared owner-only FAILED metadata discovery API, exact GET shared route still awaiting human approval at archive time; no new discovery HTTP acceptance claimed",
+  "checks": {
+    "tests": 32,
+    "newTests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 5.396,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ],
+        "sha256": "a5e268dd4bdbb4485fa2357b09a8f9387ddf5205e6f8d259a57d5e9f1cf9380a"
+      },
+      {
+        "className": "com.example.smartmall.file.AdminOwnedFailedMediaControllerTests",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.249,
+        "cases": [
+          "defaultPageIsBoundedAndNoStore",
+          "maximumExplicitBoundsAreForwarded",
+          "arbitraryScopeCannotBeSelected",
+          "duplicateEmptyNonCanonicalAndOverLimitAreRejected"
+        ],
+        "sha256": "6aa531ad4e0b53ad84be7ded5f9de1d3c95eb1274c5a251e67b59d65254e5e61"
+      },
+      {
+        "className": "com.example.smartmall.file.FailedProductMediaRecoveryServiceTests",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.017,
+        "cases": [
+          "failedStorageLeavesMetadataRetryable",
+          "activeUploadingRecentAndInconsistentDeletedRecordsAreProtected",
+          "exactObjectKeyIsRequired",
+          "scopeMissNeverTouchesStorage",
+          "referencesPreventIrreversibleDeletion",
+          "metadataConflictCanRetryIdempotentStorageDelete",
+          "refusesInvalidIdentityAndUnsafeKeysBeforeRepositoryOrStorage",
+          "matchingDeletedMetadataDoesNotIssueAnotherDelete",
+          "successfulDeletePrecedesMetadataAndExactQuietBoundaryIsEligible"
+        ],
+        "sha256": "41e5944760667f257daed923f020d9607ad60ab3841f4b6c626864c8563a1e6f"
+      },
+      {
+        "className": "com.example.smartmall.file.OwnedFailedMediaQueryServiceTests",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.009,
+        "cases": [
+          "invalidBoundsDoNotTouchIdentityOrDatabase",
+          "pageFailureCannotBecomeEmptySuccess",
+          "currentDatabaseGrantOverridesCachedClaim",
+          "projectionIsMetadataOnlyAndUnknownMimeDoesNotLeak",
+          "missingBucketScopeIsUnavailable",
+          "maximumBoundedPageIsAllowedWithoutStorage",
+          "countFailureCannotBecomeZero",
+          "authenticationIsRequired"
+        ],
+        "sha256": "2bdcca934c5e6f47384e2995edecedac02807021d980e4ab34932c41a1cc3074"
+      },
+      {
+        "className": "com.example.smartmall.file.OwnedFailedMediaRecoveryServiceTests",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.042,
+        "cases": [
+          "anotherCreatorIsHidden",
+          "explicitConfirmationIsRequiredBeforeLookup",
+          "forgedPermissionsCannotReplaceFreshDatabaseGrant",
+          "coreFailureNeverBecomesSuccess",
+          "scopeAlwaysComesFromPrincipalAndStoredKey",
+          "missingPrincipalIsUnauthorized"
+        ],
+        "sha256": "a0f7882653cf3ff151fcaa14da142f6486b3bec956865d6110b9301508f184dc"
+      }
+    ],
+    "mavenSeconds": 9.852,
+    "finishedAt": "2026-10-26T16:41:59+08:00"
+  },
+  "http": "NOT_RUN; IT compiled only",
+  "sharedRoute": "GET /api/v1/admin/files/product-media/failed, exact authenticated matcher proposed, previous approval applies only to POST recovery",
+  "routePatch": {
+    "path": "backend/docs/day65/failed-media-discovery-route-proposal.patch",
+    "sha256": "8cfad0302d9e978b88f542b7aa4bd9ae91b451b006fb71faa75f45b1a961b339"
+  },
+  "temporaryLog": {
+    "path": "/private/tmp/backend-owned-media-discovery-20261026/unit-verification.log",
+    "sha256": "13f88f60f30e108b31349e88c5d4731e3d84997c650c92f95a82ca95e9465fff",
+    "meaning": "Present at archive time only"
+  },
+  "limitations": [
+    "Mocks validate parsing/application guards; no new actual JWT/current SQL/readonly snapshot/MinIO behavior claimed",
+    "No qualification/existence promise or deletion in listing",
+    "Not full unit/shared root/system Gate acceptance"
+  ]
+}

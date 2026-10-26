@@ -1,0 +1,2124 @@
+{
+  "schemaVersion" : 1,
+  "generatedAt" : "2026-10-21T16:30:43.729119Z",
+  "boundary" : "Loopback TCP HTTP through embedded Tomcat, real JWT validation, MySQL and Redis. No mocked business path.",
+  "limitations" : "Local warm-cache finite closed-loop run; no production SLA, open-loop throughput or provider/search claim.",
+  "dataset" : {
+    "orderItems" : 3000,
+    "orders" : 1000,
+    "products" : 10000,
+    "cartLines" : 100,
+    "skus" : 30000
+  },
+  "runtime" : {
+    "redis" : "redis:7.2.14-alpine",
+    "java" : "21.0.9",
+    "poolMaximum" : 10,
+    "connectionTimeoutMs" : 3000,
+    "warmupPerCase" : 5,
+    "database" : "mysql:8.0.36"
+  },
+  "sequential" : [ {
+    "name" : "catalog_page_20",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 49.56275,
+    "p95Ms" : 70.646083,
+    "samples" : [ {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 52.420791,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 53.653625,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 54.797292,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 51.666834,
+      "responseBytes" : 4563,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 49.56275,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 67.25575,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 53.224833,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 52.820416,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 63.670416,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 49.617167,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 70.646083,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 76.425708,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 58.81225,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 54.10475,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 62.691416,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 48.982625,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 51.604917,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 44.893208,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 44.047791,
+      "responseBytes" : 4563,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 43.686292,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 43.59125,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 42.544167,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 42.532334,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 41.774542,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 42.06875,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 41.596792,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 45.092417,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 44.652125,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 42.523917,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 43.926583,
+      "responseBytes" : 4564,
+      "failure" : null
+    } ]
+  }, {
+    "name" : "product_detail_3_skus",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 4.725083,
+    "p95Ms" : 10.083416,
+    "samples" : [ {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.677292,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 5.61275,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.796917,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.996417,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.847,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.563333,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.1245,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.143458,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.517167,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.184667,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.14525,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.181333,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 5.045334,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.812291,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.497375,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 5.276167,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 5.220375,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.39725,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.260334,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.96675,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.083416,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.991541,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.640875,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.725083,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.156791,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.618333,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 3.6945,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 3.708458,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.117542,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.773834,
+      "responseBytes" : 889,
+      "failure" : null
+    } ]
+  }, {
+    "name" : "cart_100_lines",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 5.985667,
+    "p95Ms" : 7.3375,
+    "samples" : [ {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.3375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.093583,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.005792,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.218,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.96625,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.959458,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.882791,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.985667,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.647125,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.561583,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.601833,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.462375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.862083,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.838291,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.015416,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.259209,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.484708,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.376916,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.15475,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.20825,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.443208,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.197333,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.6635,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.110625,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.285833,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 6.3895,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.649792,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.293292,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.364292,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 5.81825,
+      "responseBytes" : 30723,
+      "failure" : null
+    } ]
+  }, {
+    "name" : "orders_page_20",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 4.389625,
+    "p95Ms" : 5.470042,
+    "samples" : [ {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.261875,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.470042,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.464625,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.10525,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.702083,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.161917,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.163875,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.835625,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.744167,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.839125,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.703709,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.57,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.389625,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.122209,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.260791,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.102667,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.857375,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.878792,
+      "responseBytes" : 16327,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.507541,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.197208,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.24325,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 3.907958,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.058375,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.3085,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.379959,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.18275,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.178917,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.050125,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.018792,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 4.09175,
+      "responseBytes" : 16328,
+      "failure" : null
+    } ]
+  }, {
+    "name" : "dictionary_cache_hit",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 1.212666,
+    "p95Ms" : 1.726417,
+    "samples" : [ {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.20425,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.212666,
+      "responseBytes" : 402,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.172875,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.219625,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.33025,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.172625,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.100958,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.108625,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.116625,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.064208,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.14925,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.096958,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.726417,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.402708,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.317334,
+      "responseBytes" : 403,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.346792,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.174667,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.152666,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.208416,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.720292,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.996,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.642125,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.460458,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.445583,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.291875,
+      "responseBytes" : 403,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.238459,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.448583,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.269417,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.11225,
+      "responseBytes" : 404,
+      "failure" : null
+    }, {
+      "endpoint" : "dictionary_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.032292,
+      "responseBytes" : 404,
+      "failure" : null
+    } ]
+  }, {
+    "name" : "admin_budget_cache_hit",
+    "requests" : 30,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 1.842709,
+    "p95Ms" : 2.093333,
+    "samples" : [ {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.968333,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.986791,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.015208,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.861708,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.790292,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.001541,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.492041,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.988792,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.9295,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.834458,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.88125,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.093333,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.035875,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.851916,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.831417,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.801625,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.805667,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.72225,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.765625,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.842709,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 2.038833,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.786542,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.790667,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.960958,
+      "responseBytes" : 224,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.931292,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.728125,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.711333,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.7995,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.7415,
+      "responseBytes" : 225,
+      "failure" : null
+    }, {
+      "endpoint" : "admin_budget_cache_hit",
+      "status" : 200,
+      "elapsedMs" : 1.749667,
+      "responseBytes" : 225,
+      "failure" : null
+    } ]
+  } ],
+  "concurrent" : {
+    "name" : "mixed_catalog_detail_cart_orders",
+    "requests" : 160,
+    "failures" : 0,
+    "errorRate" : 0.0,
+    "p50Ms" : 12.413042,
+    "p95Ms" : 178.975708,
+    "samples" : [ {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 119.587375,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 15.599917,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 25.607583,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 20.617792,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 117.244167,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.840125,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 24.211125,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 18.132167,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 105.775792,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 15.233583,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 16.933209,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 18.643208,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 125.651791,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 41.75725,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 42.973667,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 43.572375,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 220.491166,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 38.936,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 37.944875,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 37.857625,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 144.378208,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.520833,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 12.870375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 8.879166,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 147.4755,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.768666,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 14.092042,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 10.466667,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 156.143167,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 12.413042,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 14.051292,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 13.771042,
+      "responseBytes" : 16327,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 142.232791,
+      "responseBytes" : 4563,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.640833,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 15.087,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.76725,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 180.1965,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.230917,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 11.406375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 13.203292,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 176.46575,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.773458,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.961167,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 8.487625,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 212.079167,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 23.230291,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 15.782916,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 15.944792,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 178.975708,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 13.70275,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 14.417459,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 14.800708,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 165.459875,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.555667,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 12.21125,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 11.673417,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 148.524292,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 26.794667,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 28.350416,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 11.270375,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 158.269833,
+      "responseBytes" : 4563,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 10.60125,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.608625,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.25825,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 146.385292,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.9425,
+      "responseBytes" : 888,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 8.171958,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 8.241875,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 158.794958,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 5.645417,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 9.987125,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.31975,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 156.122584,
+      "responseBytes" : 4564,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.404916,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.209208,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.201042,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 159.8265,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.648166,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 12.578917,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 11.591083,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 163.361458,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.959625,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.545542,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.271625,
+      "responseBytes" : 16327,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 157.91275,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.632583,
+      "responseBytes" : 887,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.038458,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.447333,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 152.1885,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.560042,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 16.102458,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 13.943958,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 191.272916,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.906625,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.999375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 10.356542,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 164.806625,
+      "responseBytes" : 4564,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.915833,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 11.111791,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 10.5765,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 154.717833,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.271042,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 35.52775,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 12.449541,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 215.111,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.060959,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 15.12275,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 12.129167,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 181.826958,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 14.006583,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.580083,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 7.976958,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 155.600417,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.774458,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 15.698375,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 13.786083,
+      "responseBytes" : 16327,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 152.643708,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.554083,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.980875,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 7.5675,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 140.983667,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 6.046208,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.950834,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.07275,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 259.259209,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.339917,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 9.15075,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 5.687,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 201.835875,
+      "responseBytes" : 4563,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 4.92725,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 9.395375,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 6.934583,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 155.773875,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.413667,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.7555,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 8.676208,
+      "responseBytes" : 16327,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 148.46925,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 9.57975,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 9.221625,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 8.522209,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 154.217,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.10925,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 7.850667,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 7.628583,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 164.639625,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.175,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 10.408583,
+      "responseBytes" : 30722,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.395,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 155.335125,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 7.931833,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 11.195792,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 19.287875,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 131.290875,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.517625,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 14.974458,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 11.059333,
+      "responseBytes" : 16328,
+      "failure" : null
+    }, {
+      "endpoint" : "catalog_page_20",
+      "status" : 200,
+      "elapsedMs" : 106.217625,
+      "responseBytes" : 4565,
+      "failure" : null
+    }, {
+      "endpoint" : "product_detail_3_skus",
+      "status" : 200,
+      "elapsedMs" : 8.661208,
+      "responseBytes" : 889,
+      "failure" : null
+    }, {
+      "endpoint" : "cart_100_lines",
+      "status" : 200,
+      "elapsedMs" : 26.344458,
+      "responseBytes" : 30723,
+      "failure" : null
+    }, {
+      "endpoint" : "orders_page_20",
+      "status" : 200,
+      "elapsedMs" : 9.902084,
+      "responseBytes" : 16328,
+      "failure" : null
+    } ],
+    "concurrency" : 8,
+    "elapsedSeconds" : 1.039529458,
+    "completedRequestsPerSecond" : 153.91579215834014,
+    "peakActiveConnections" : 8,
+    "peakWaitingForConnection" : 5
+  }
+}

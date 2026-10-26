@@ -1,0 +1,12 @@
+{
+  "gate": "NOT_EVALUATED",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/guide-chat-admission-manifest-20261024.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "98401e7f08f62e24c9468e7b76d043cd947eccca290e37b4900ed5c2876a607f",
+    "sourceCount": 1076,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  }
+}

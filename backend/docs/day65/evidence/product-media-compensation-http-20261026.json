@@ -1,0 +1,81 @@
+{
+  "limitations": "Successful compensation only, not delete failure/retry, orphan reconciliation, process death, commit ambiguity, capacity, provider, frontend or global acceptance",
+  "generatedAt": "2026-10-26T04:41:39.984715Z",
+  "gate": "NOT_EVALUATED",
+  "scope": "Real login/HTTP/MySQL/Redis/MinIO; SQL trigger activation failure, stored bytes observed during bounded delay then production compensation DELETE; no mock/spy",
+  "requests": [
+    {
+      "errorCode": "0",
+      "case": "login",
+      "status": 200
+    },
+    {
+      "errorCode": "0",
+      "case": "baseline-upload",
+      "status": 201
+    },
+    {
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "metadataStatus": "ACTIVE",
+      "sizeBytes": 69,
+      "case": "baseline-object-before-fault",
+      "scope": "direct synthetic MinIO GET, not application HTTP"
+    },
+    {
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "metadataStatus": "UPLOADING",
+      "sizeBytes": 69,
+      "case": "new-object-observed-before-activation-denial",
+      "scope": "direct synthetic MinIO GET, not application HTTP"
+    },
+    {
+      "errorCode": "ERR-017",
+      "case": "activation-failure-compensated",
+      "status": 500
+    },
+    {
+      "case": "new-object-absent-after-compensation",
+      "scope": "direct MinIO HEAD, not application HTTP",
+      "storageErrorCode": "NoSuchKey"
+    },
+    {
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "metadataStatus": "ACTIVE",
+      "sizeBytes": 69,
+      "case": "baseline-object-preserved-after-fault",
+      "scope": "direct synthetic MinIO GET, not application HTTP"
+    },
+    {
+      "errorCode": "0",
+      "case": "retry-after-fixture-disabled",
+      "status": 201
+    },
+    {
+      "status": 200,
+      "sha256": "b434475f99603b91e1c556166baafe9955fe3375df3a7a1855182ccf7d63b4d4",
+      "metadataStatus": "ACTIVE",
+      "sizeBytes": 69,
+      "case": "recovered-new-object",
+      "scope": "direct synthetic MinIO GET, not application HTTP"
+    },
+    {
+      "activeFiles": 2,
+      "case": "final-persistence",
+      "uploadingFiles": 0,
+      "products": 0,
+      "messages": 0,
+      "scope": "internal SQL/recursive list, not HTTP",
+      "failedFiles": 1,
+      "storedObjects": 2,
+      "indexJobs": 0
+    }
+  ],
+  "applicationHttpRequests": 4,
+  "successfulDirectStorageGets": 4,
+  "explicitMissingObjectHeadChecks": 1,
+  "recursiveListChecks": 3,
+  "storageProbeNote": "Bounded observer may issue unrecorded NoSuchKey probes before PUT completion; successful GET count is not total MinIO network traffic"
+}

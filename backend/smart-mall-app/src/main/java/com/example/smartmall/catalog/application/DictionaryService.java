@@ -7,7 +7,6 @@ import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DictionaryService {
@@ -22,7 +21,6 @@ public class DictionaryService {
         this.cache = cache;
     }
 
-    @Transactional(readOnly = true)
     public DictionaryDefinition get(String rawTypeCode) {
         String typeCode = normalize(rawTypeCode);
         return cache.find(typeCode).orElseGet(() -> loadAndCache(typeCode));

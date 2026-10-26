@@ -1,0 +1,41 @@
+{
+  "unitTests": 505,
+  "integrationTests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "httpObservations": 21,
+  "durationSeconds": "17.361",
+  "testCases": [
+    "queriesRedactedPagesAndExportsWithApprovalDownloadExpiryAndStorageFailure"
+  ],
+  "attempts": [
+    {
+      "log": "/private/tmp/backend-audit-export-before-20261024.log",
+      "sha256": "9dfe4312007059846baf9b045e58c46dedd0e80a060ab6f7fc6a54d76a531a9b",
+      "result": "Fixture role column name wrong; no business verification"
+    },
+    {
+      "log": "/private/tmp/backend-audit-export-r2-20261024.log",
+      "sha256": "3727dae00a34af18c32cde51e6eccad347e8f9560410e7d2efc8a4a0c253e36c",
+      "result": "Actual audit list returned 500 with ClassCastException before mapping fix"
+    },
+    {
+      "log": "/private/tmp/backend-audit-export-after-20261024.log",
+      "sha256": "aa0ac1b121112d9a532a369e5a6ff796ecbfaebdb4c2b5fa9b14f5fc4386fc25",
+      "result": "505 unit tests passed; HTTP test then failed on omitted null-field expectation"
+    },
+    {
+      "log": "/private/tmp/backend-audit-export-r4-20261024.log",
+      "sha256": "154b53f9d92fe2d86486f35c5ad6ecf5e09ec1de68a45f35fb30f73eba763825",
+      "result": "Approval, CSV, one-time concurrency and expiry passed; restart recovery probe failed"
+    },
+    {
+      "log": "/private/tmp/backend-audit-export-final-20261024.log",
+      "sha256": "fcee9aa50717866dbb80a0a8fd13722ab2882f7710c51c2eb152148bc2f9e8c7",
+      "result": "Full audit export HTTP journey passed, including pause/unpause outage and new request recovery"
+    }
+  ],
+  "scope": "Actual application HTTP/JWT/RBAC/MySQL/Redis/MinIO; production worker invoked explicitly, synthetic audit content only",
+  "limitations": "Production worker invoked explicitly; scheduling/lease recovery and complete admin system gate not claimed. CSV generated and downloaded against real MinIO, synthetic records only."
+}
