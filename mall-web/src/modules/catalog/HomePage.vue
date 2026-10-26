@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
-import { fetchHomeProducts } from '@/api/domains/catalog/catalog.api'
+import { fetchCategoryTree, fetchHomeProducts } from '@/api/domains/catalog/catalog.api'
 import { fetchHomeRecommendations, type RecommendItem } from '@/api/domains/recommend/recommend.api'
 import { useAddToCart } from '@/composables/useAddToCart'
 import { useAsyncTask } from '@/composables/useAsyncTask'
@@ -11,6 +11,42 @@ import { formatRmb } from '@/utils/money'
 
 const { addingId, addProduct } = useAddToCart()
 const featureRail = ref<HTMLElement | null>(null)
+
+const {
+  data: categoriesData,
+  execute: loadCategories,
+} = useAsyncTask((signal) => fetchCategoryTree(signal))
+
+const categoryImages: Record<string, string> = {
+  '影音娱乐': '/products/speaker.jpg',
+  '耳机': '/products/headphones.jpg',
+  '办公设备': '/products/keyboard.jpg',
+  '智能家居': '/products/lamp.jpg',
+  '可穿戴': '/products/smartwatch.jpg',
+  '智能穿戴': '/products/smartwatch.jpg',
+  '厨房电器': '/products/lamp.jpg',
+  '出行户外': '/products/backpack.jpg',
+  '数码配件': '/products/earbuds.jpg',
+}
+
+function getCategoryImage(name: string): string {
+  for (const [key, img] of Object.entries(categoryImages)) {
+    if (name.includes(key) || key.includes(name)) return img
+  }
+  return '/products/headphones-silver.jpg'
+}
+
+/** 动态分类列表：优先从后端加载全部分类，后端未响应时兜底使用 CATEGORY_RAIL */
+const displayCategories = computed(() => {
+  if (categoriesData.value && categoriesData.value.length > 0) {
+    return categoriesData.value.map((node) => ({
+      to: `/category?categoryId=${node.id}`,
+      label: node.name,
+      image: getCategoryImage(node.name),
+    }))
+  }
+  return CATEGORY_RAIL
+})
 
 const {
   data: homeProducts,
@@ -25,15 +61,19 @@ const {
 } = useAsyncTask((signal) => fetchHomeRecommendations(signal))
 
 const newArrivals = computed(() => {
+  // 优先展示真实接口返回的最新在售商品（包含后台新上架的商品）
+  if (homeProducts.value && homeProducts.value.length > 0) {
+    return homeProducts.value.slice(0, 4).map(
+      (product): RecommendItem => ({
+        product,
+        reason: product.subtitle || product.categoryName || '最新上架',
+        channel: 'NEW',
+      }),
+    )
+  }
   const fromChannel = (recommendations.value || []).filter((item) => item.channel === 'NEW')
   if (fromChannel.length) return fromChannel
-  return (homeProducts.value || []).slice(0, 4).map(
-    (product): RecommendItem => ({
-      product,
-      reason: product.subtitle || product.categoryName,
-      channel: 'NEW',
-    }),
-  )
+  return []
 })
 
 const selected = computed(() => recommendations.value || [])
@@ -44,6 +84,7 @@ const featureStatus = computed(() => {
 })
 
 onMounted(() => {
+  void loadCategories()
   void loadProducts()
   void loadRecommendations()
 })
@@ -72,7 +113,7 @@ function scrollRail(step: number) {
         </div>
 
         <nav class="store-category-rail" aria-label="商品分类">
-          <RouterLink v-for="item in CATEGORY_RAIL" :key="item.label" :to="item.to">
+          <RouterLink v-for="item in displayCategories" :key="item.label" :to="item.to">
             <span><img :src="item.image" :alt="''" width="132" height="92" /></span>
             <strong>{{ item.label }}</strong>
           </RouterLink>
@@ -104,7 +145,7 @@ function scrollRail(step: number) {
                 <p>{{ item.reason }}</p>
                 <small>{{ formatRmb(item.product.price) }}</small>
               </div>
-              <img :src="item.product.cover" :alt="item.product.title" width="382" height="272" />
+              <img :src="item.product.cover || '/products/headphones-silver.jpg'" :alt="item.product.title" width="382" height="272" />
             </RouterLink>
           </div>
         </AsyncState>
@@ -127,7 +168,7 @@ function scrollRail(step: number) {
           <div class="store-product-rail">
             <article v-for="item in selected" :key="item.product.id" class="store-product-card">
               <RouterLink class="store-product-card__media" :to="`/product/${item.product.id}`">
-                <img :src="item.product.cover" :alt="item.product.title" width="274" height="286" loading="lazy" />
+                <img :src="item.product.cover || '/products/headphones-silver.jpg'" :alt="item.product.title" width="274" height="286" loading="lazy" />
               </RouterLink>
               <div class="store-product-card__body">
                 <span>{{ CHANNEL_LABEL[item.channel] }}</span>
