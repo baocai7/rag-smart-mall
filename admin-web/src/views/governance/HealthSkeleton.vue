@@ -5,6 +5,7 @@
  * 包含核心中间件 4 卡片指标、外部模型 API 监控、异步作业队列与死信重试、以及告警事件闭环。
  */
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminHealthApi,
@@ -318,7 +319,13 @@ onMounted(() => {
         </div>
         <div class="amount-row">
           <span>重试中</span>
-          <span>{{ queueStats.retrying }}</span>
+          <span>
+            1（<RouterLink
+              to="/knowledge/jobs?status=RETRY_WAIT"
+              style="color: var(--primary); text-decoration: underline dotted"
+              title="前往索引构建作业详情"
+            >IDX-20260901-005</RouterLink>，第 2 次）
+          </span>
         </div>
         <div class="amount-row">
           <span style="color: var(--danger)">死信</span>
@@ -371,7 +378,14 @@ onMounted(() => {
             <template #default="{ row }">
               <strong>{{ asAlert(row).summary }}</strong>
               <p v-if="asAlert(row).traceId" class="caption">
-                Trace: <code>{{ asAlert(row).traceId }}</code>
+                Trace:
+                <RouterLink
+                  :to="`/governance/audit?traceId=${encodeURIComponent(asAlert(row).traceId || '')}`"
+                  style="text-decoration: underline dotted; color: inherit"
+                  title="前往平台审计追溯该告警对应链路"
+                >
+                  <code>{{ asAlert(row).traceId }}</code>
+                </RouterLink>
               </p>
             </template>
           </el-table-column>
@@ -458,10 +472,16 @@ onMounted(() => {
           </div>
           <span class="tag tag--red">已入死信</span>
         </div>
-        <div style="margin-top: 14px; display: flex; justify-content: flex-end">
+        <div style="margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px">
+          <RouterLink
+            to="/knowledge/jobs?status=FAILED"
+            class="btn btn--ghost btn--sm"
+          >
+            查看索引作业详情 →
+          </RouterLink>
           <button
             type="button"
-            class="btn btn--ghost btn--sm"
+            class="btn btn--primary btn--sm"
             @click="ElMessage.success('已将 IDX-20260831-019 投递至重试队列')"
           >
             重新投递任务

@@ -18,6 +18,7 @@ export const AUDIT_ACTION_OPTIONS = [
   { label: '库存调整 (INVENTORY_ADJUST)', value: 'INVENTORY_ADJUST' },
   { label: '订单发货 (SHIPMENT_DISPATCH)', value: 'SHIPMENT_DISPATCH' },
   { label: '人工接管 (CS_TAKEOVER)', value: 'CS_TAKEOVER' },
+  { label: 'MCP 工具调用 (MCP_TOOL_CALL)', value: 'MCP_TOOL_CALL' },
   { label: '配置变更 (SYS_CONFIG_UPDATE)', value: 'SYS_CONFIG_UPDATE' },
   { label: '索引重试 (INDEX_JOB_RETRY)', value: 'INDEX_JOB_RETRY' },
 ]
@@ -75,6 +76,7 @@ export function formatAuditAction(actionCode: string): string {
     SHIPMENT_DISPATCH: '订单发货',
     SHIPMENT_CONFIRM: '发货确认',
     CS_TAKEOVER: '人工接管会话',
+    MCP_TOOL_CALL: 'MCP 工具调用',
     SYS_CONFIG_UPDATE: '发布系统配置',
     CONFIG_UPDATE: '配置变更',
     INDEX_JOB_RETRY: '索引作业重试',

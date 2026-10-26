@@ -38,7 +38,9 @@ const selectedAction = ref('')
 const selectedResult = ref('')
 const dateRange = ref<[string, string] | null>(null)
 
-const isFocused = computed(() => Boolean(route.query.traceId || route.query.kw || route.query.action))
+const isFocused = computed(() =>
+  Boolean(route.query.traceId || route.query.kw || route.query.targetType || route.query.action || route.query.actionCode),
+)
 
 function handleClearFocus() {
   keyword.value = ''
@@ -186,8 +188,15 @@ function formatJson(str: string | null): string {
 onMounted(() => {
   const qTrace = typeof route.query.traceId === 'string' ? route.query.traceId : ''
   const qKw = typeof route.query.kw === 'string' ? route.query.kw : ''
-  const qAction = typeof route.query.action === 'string' ? route.query.action : ''
+  const qTarget = typeof route.query.targetType === 'string' ? route.query.targetType : ''
+  const qAction =
+    typeof route.query.action === 'string'
+      ? route.query.action
+      : typeof route.query.actionCode === 'string'
+        ? route.query.actionCode
+        : ''
   if (qTrace) keyword.value = qTrace
+  else if (qTarget) keyword.value = qTarget
   else if (qKw) keyword.value = qKw
   if (qAction) selectedAction.value = qAction
   void loadAuditLogs(false)

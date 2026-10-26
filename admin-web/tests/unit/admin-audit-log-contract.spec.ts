@@ -50,6 +50,7 @@ describe('B25 审计日志 (audit.html) 领域模型与高风险导出安全门�
     expect(formatAuditAction('INVENTORY_ADJUST')).toBe('库存调整')
     expect(formatAuditAction('SHIPMENT_DISPATCH')).toBe('订单发货')
     expect(formatAuditAction('CS_TAKEOVER')).toBe('人工接管会话')
+    expect(formatAuditAction('MCP_TOOL_CALL')).toBe('MCP 工具调用')
     expect(formatAuditAction('SYS_CONFIG_UPDATE')).toBe('发布系统配置')
     expect(formatAuditAction('INDEX_JOB_RETRY')).toBe('索引作业重试')
     expect(formatAuditAction('UNKNOWN_CUSTOM_ACTION')).toBe('UNKNOWN_CUSTOM_ACTION')
@@ -92,6 +93,7 @@ describe('B25 审计日志 (audit.html) 领域模型与高风险导出安全门�
     expect(MASKING_POLICIES.length).toBeGreaterThanOrEqual(2)
     expect(MASKING_POLICIES.some((p) => p.value === 'PHONE_EMAIL')).toBe(true)
     expect(AUDIT_ACTION_OPTIONS.some((o) => o.value === 'PRODUCT_PUBLISH')).toBe(true)
+    expect(AUDIT_ACTION_OPTIONS.some((o) => o.value === 'MCP_TOOL_CALL')).toBe(true)
   })
 
   it('adminAuditApi 导出接口完整暴露', () => {
