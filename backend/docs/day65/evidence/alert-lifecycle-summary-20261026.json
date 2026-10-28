@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-10-26T11:47:01.665079+00:00",
+  "gate": "NOT_EVALUATED",
+  "productionChanges": false,
+  "newFiles": [
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/AlertLifecycleHttpIT.java"
+  ],
+  "unitAndArchitecture": {
+    "passed": 8,
+    "run": "attempt 1 only",
+    "junit": [
+      {
+        "name": "com.example.smartmall.admin.AlertEventServiceTests",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.298",
+        "cases": [
+          {
+            "name": "normalizesAndBoundsAlertListFilters",
+            "failure": null
+          },
+          {
+            "name": "acknowledgesOnlyOpenAlertsAndAuditsTheTransition",
+            "failure": null
+          },
+          {
+            "name": "onlyAcknowledgedAlertsCanBeClosed",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "5.153",
+        "cases": [
+          {
+            "name": "sharedKernelIsFrameworkAgnostic",
+            "failure": null
+          },
+          {
+            "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+            "failure": null
+          },
+          {
+            "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+            "failure": null
+          },
+          {
+            "name": "sharedKernelDoesNotDependOnBusinessModules",
+            "failure": null
+          },
+          {
+            "name": "apiDoesNotReachIntoInfrastructure",
+            "failure": null
+          }
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "final": {
+      "class": "com.example.smartmall.integration.AlertLifecycleHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 17.177,
+      "cases": [
+        "realActionsAreAtomicAuditedAndReflectedInDashboard"
+      ]
+    },
+    "firstFailure": [
+      {
+        "name": "com.example.smartmall.integration.AlertLifecycleHttpIT",
+        "tests": "1",
+        "failures": "1",
+        "errors": "0",
+        "skipped": "0",
+        "time": "16.146",
+        "cases": [
+          {
+            "name": "realActionsAreAtomicAuditedAndReflectedInDashboard",
+            "failure": "[invalid-filter {\"code\":\"ERR-001\",\"message\":\"Alert filters or limit are invalid.\",\"fieldErrors\":[],\"traceId\":\"01M5W0BJHJQ4808TV1KGTC7WMP\",\"timestamp\":\"2026-10-26T11:43:27.803455Z\"}] \nexpected: 422\n but was: 400"
+          }
+        ]
+      }
+    ],
+    "secondFailure": {
+      "name": "com.example.smartmall.integration.AlertLifecycleHttpIT",
+      "tests": "1",
+      "failures": "1",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.442",
+      "cases": [
+        {
+          "name": "realActionsAreAtomicAuditedAndReflectedInDashboard",
+          "failure": "\nExpecting map:\n  {\"actor_role_code\"=\"PLATFORM_ADMIN\", \"actor_user_id\"=948001, \"result_code\"=\"SUCCESS\", \"resulting_status\"=\"ACKNOWLEDGED\", \"trace_id\"=\"01M5W0DP9J65RDPD8YYC984C6C\"}\nto contain entries:\n  [\"actor_user_id\"=948001L]\nbut the following map entries had different values:\n  [\"actor_user_id\"=948001 (expected: 948001L)]"
+        }
+      ]
+    },
+    "corrections": [
+      "Test expected 422 for VALIDATION_FAILED although existing contract maps it to 400; changed invalid-filter and zero-id expectations only",
+      "MySQL unsigned BIGINT maps to a Number other than Long; compare exact longValue against 948001 instead of Java object type equality"
+    ],
+    "notFirstRunGreen": true,
+    "mavenSeconds": 19.33,
+    "finishedAtClientTimezone": "2026-10-26T19:45:47+08:00"
+  },
+  "http": {
+    "final": 36,
+    "initialFailedAttempts": [
+      11,
+      16
+    ],
+    "initialAttemptsNotCountedAsAcceptance": true,
+    "statusCounts": {
+      "200": 19,
+      "401": 2,
+      "403": 4,
+      "400": 2,
+      "409": 5,
+      "404": 1,
+      "500": 2,
+      "503": 1
+    }
+  },
+  "verifiedFacts": {
+    "users": 3,
+    "alerts": 3,
+    "finalAlertStatuses": {
+      "CLOSED": 3
+    },
+    "successfulAlertAuditRows": 6,
+    "actorUserId": 948001,
+    "auditActorRole": "PLATFORM_ADMIN",
+    "auditTraceMatchesResponseHeader": true,
+    "auditAfterJsonMatchesTransition": true,
+    "concurrentAcknowledgeStatuses": [
+      200,
+      409
+    ],
+    "concurrentSuccessAuditRows": 1,
+    "failedAuditInsertionRollsBackAcknowledgementAndClosure": true,
+    "failedAcknowledgementPreservesNullActorAndTimestamp": true,
+    "failedClosurePreservesAcknowledgementAndNullClosedAt": true,
+    "duplicateActionsNoExtraAudit": true,
+    "warmDbPoolExhaustion": 503,
+    "dbRecoveryClose": 200,
+    "dashboardPendingCountsInOrder": [
+      3,
+      3,
+      2,
+      1,
+      0
+    ],
+    "dashboardFinalTasks": 0,
+    "chatMessageRows": 0,
+    "traceRows": 0,
+    "indexJobRows": 0,
+    "formalProviderCalls": 0
+  },
+  "faultScope": {
+    "isolatedControlTable": "synthetic_alert_fault",
+    "triggerTargetAlert": "948103",
+    "triggerActions": [
+      "ALERT_ACKNOWLEDGED",
+      "ALERT_CLOSED"
+    ],
+    "fault": "controlled SQLSTATE 45000 audit insertion rejection after alert state write",
+    "noDbDisconnectionOrUnknownCommitClaim": true
+  },
+  "sideEffectsApproval": "Specific runtime approvals covered each new isolated MySQL/Redis run, three synthetic users and alerts, target-only audit rejection trigger/control table, HTTP transitions and automatic deletion of only those new test containers/synthetic data. Cached images pull-disabled; no existing data/file/storage deletion, formal service or credential use.",
+  "scopeLimitations": [
+    "No automatic monitoring or alert generation",
+    "Synthetic SQL rejection and full connection pool do not prove real disconnect, crash, unknown commit or multi-instance behavior",
+    "No production authorization mutation, frontend or system Gate acceptance",
+    "728-case historical app snapshot and other chats knowledge SQL results are separate"
+  ],
+  "inputs": {
+    "ordinaryFiles": 908,
+    "defaultYamlSeparatelyBound": true
+  },
+  "logs": {
+    "attempt-1.log": {
+      "sha256": "17f5af3a387838ca0f921b983ae114b1728eff6dee0ba38ad5a04b2767e361ba",
+      "existsAtArchiveOnly": true
+    },
+    "attempt-2.log": {
+      "sha256": "f37c008eecb1291259f018100a1af6ebf1737c3609244927b1a167bb54ab1dad",
+      "existsAtArchiveOnly": true
+    },
+    "attempt-3.log": {
+      "sha256": "8d69c2a686b9c7c7dd1c17acb828ffb8d705a9e5f8ca3e55c20552aca44ca70c",
+      "existsAtArchiveOnly": true
+    }
+  }
+}

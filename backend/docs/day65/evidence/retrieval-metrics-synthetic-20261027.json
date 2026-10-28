@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "gate": "NOT_EVALUATED",
+  "bindingSha256": "b586283999592ea62662214d584a34fb057142c3e5b2e6d304d627f85cf198a4",
+  "k": 5,
+  "scope": "Offline source-level binary judgments; supplied rankings only; no generation/refusal/quality acceptance",
+  "datasetCaseCount": 2,
+  "judgedCaseCount": 1,
+  "warmupRuns": 1,
+  "measuredRuns": 3,
+  "repetitionProtocol": "SATISFIED",
+  "formalDatasetReview": "NOT_EVALUATED",
+  "aggregateMeasured": {
+    "successfulJudgedMacro": {
+      "recallAt5": {
+        "contributingRuns": 2,
+        "median": 0.5,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "mrrObserved": {
+        "contributingRuns": 2,
+        "median": 0.25,
+        "min": 0.0,
+        "max": 0.5
+      },
+      "ndcgAtK": {
+        "contributingRuns": 2,
+        "median": 0.3254604649035663,
+        "min": 0.0,
+        "max": 0.6509209298071326
+      }
+    },
+    "serviceAdjustedJudgedMacro": {
+      "recallAt5": {
+        "contributingRuns": 3,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "mrrObserved": {
+        "contributingRuns": 3,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.5
+      },
+      "ndcgAtK": {
+        "contributingRuns": 3,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.6509209298071326
+      }
+    },
+    "errorRate": {
+      "contributingRuns": 3,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.5
+    },
+    "noResultRateAmongSuccesses": {
+      "contributingRuns": 3,
+      "median": 1.0,
+      "min": 0.5,
+      "max": 1.0
+    }
+  },
+  "runs": [
+    {
+      "runId": "run-0",
+      "phase": "WARMUP",
+      "caseCount": 2,
+      "successCount": 2,
+      "dependencyFailureCount": 0,
+      "successfulEmptyCount": 1,
+      "errorRate": 0.0,
+      "noResultRateAmongSuccesses": 0.5,
+      "judgedSuccessCount": 1,
+      "judgedTotalCount": 1,
+      "successfulJudgedMacro": {
+        "recallAt5": 1.0,
+        "mrrObserved": 0.5,
+        "ndcgAtK": 0.6509209298071326
+      },
+      "serviceAdjustedJudgedMacro": {
+        "recallAt5": 1.0,
+        "mrrObserved": 0.5,
+        "ndcgAtK": 0.6509209298071326
+      },
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-0-fact",
+          "status": "SUCCESS",
+          "rankedHitCount": 4,
+          "uniqueSourceCount": 3,
+          "judgmentCount": 2,
+          "recallAt5": 1.0,
+          "mrrObserved": 0.5,
+          "ndcgAtK": 0.6509209298071326
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-0-none",
+          "status": "SUCCESS",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 0,
+          "recallAt5": null,
+          "mrrObserved": null,
+          "ndcgAtK": null
+        }
+      ]
+    },
+    {
+      "runId": "run-1",
+      "phase": "MEASURED",
+      "caseCount": 2,
+      "successCount": 2,
+      "dependencyFailureCount": 0,
+      "successfulEmptyCount": 2,
+      "errorRate": 0.0,
+      "noResultRateAmongSuccesses": 1.0,
+      "judgedSuccessCount": 1,
+      "judgedTotalCount": 1,
+      "successfulJudgedMacro": {
+        "recallAt5": 0.0,
+        "mrrObserved": 0.0,
+        "ndcgAtK": 0.0
+      },
+      "serviceAdjustedJudgedMacro": {
+        "recallAt5": 0.0,
+        "mrrObserved": 0.0,
+        "ndcgAtK": 0.0
+      },
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-1-fact",
+          "status": "SUCCESS",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 2,
+          "recallAt5": 0.0,
+          "mrrObserved": 0.0,
+          "ndcgAtK": 0.0
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-1-none",
+          "status": "SUCCESS",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 0,
+          "recallAt5": null,
+          "mrrObserved": null,
+          "ndcgAtK": null
+        }
+      ]
+    },
+    {
+      "runId": "run-2",
+      "phase": "MEASURED",
+      "caseCount": 2,
+      "successCount": 1,
+      "dependencyFailureCount": 1,
+      "successfulEmptyCount": 1,
+      "errorRate": 0.5,
+      "noResultRateAmongSuccesses": 1.0,
+      "judgedSuccessCount": 0,
+      "judgedTotalCount": 1,
+      "successfulJudgedMacro": {
+        "recallAt5": null,
+        "mrrObserved": null,
+        "ndcgAtK": null
+      },
+      "serviceAdjustedJudgedMacro": {
+        "recallAt5": 0.0,
+        "mrrObserved": 0.0,
+        "ndcgAtK": 0.0
+      },
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-2-fact",
+          "status": "DEPENDENCY_FAILURE",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 2,
+          "recallAt5": null,
+          "mrrObserved": null,
+          "ndcgAtK": null
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-2-none",
+          "status": "SUCCESS",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 0,
+          "recallAt5": null,
+          "mrrObserved": null,
+          "ndcgAtK": null
+        }
+      ]
+    },
+    {
+      "runId": "run-3",
+      "phase": "MEASURED",
+      "caseCount": 2,
+      "successCount": 2,
+      "dependencyFailureCount": 0,
+      "successfulEmptyCount": 1,
+      "errorRate": 0.0,
+      "noResultRateAmongSuccesses": 0.5,
+      "judgedSuccessCount": 1,
+      "judgedTotalCount": 1,
+      "successfulJudgedMacro": {
+        "recallAt5": 1.0,
+        "mrrObserved": 0.5,
+        "ndcgAtK": 0.6509209298071326
+      },
+      "serviceAdjustedJudgedMacro": {
+        "recallAt5": 1.0,
+        "mrrObserved": 0.5,
+        "ndcgAtK": 0.6509209298071326
+      },
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-3-fact",
+          "status": "SUCCESS",
+          "rankedHitCount": 4,
+          "uniqueSourceCount": 3,
+          "judgmentCount": 2,
+          "recallAt5": 1.0,
+          "mrrObserved": 0.5,
+          "ndcgAtK": 0.6509209298071326
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-3-none",
+          "status": "SUCCESS",
+          "rankedHitCount": 0,
+          "uniqueSourceCount": 0,
+          "judgmentCount": 0,
+          "recallAt5": null,
+          "mrrObserved": null,
+          "ndcgAtK": null
+        }
+      ]
+    }
+  ],
+  "inputSha256": "93a24278bdff807469f2f8b50b75b8b0894d870d9a9ae956b8f65e6566cf142f"
+}

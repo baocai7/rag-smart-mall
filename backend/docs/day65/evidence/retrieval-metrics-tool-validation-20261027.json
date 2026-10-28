@@ -1,0 +1,96 @@
+{
+  "archivedAt": "2026-10-27T10:09:29.399748+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Offline synthetic calculation tool only; no formal dataset or real retrieval execution",
+  "tests": {
+    "command": "python3 -B -m unittest discover -s backend/tools/retrieval-eval -p test_score_retrieval.py -v",
+    "initialPassed": 23,
+    "changeAfterInitial": "Freeze BM25/KNN/RRF retriever and add two contract tests",
+    "finalPassed": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSecondsReported": 0.008,
+    "distinctFinalTests": [
+      "RetainedFileTests.test_input_symlink_and_parent_symlink_rejected",
+      "RetainedFileTests.test_ordinary_input_and_exclusive_output",
+      "RetainedFileTests.test_output_boundary_name_and_symlink_rejected",
+      "RetainedFileTests.test_paths_cannot_read_auth_files_or_escape_inputs",
+      "RetrievalMetricsTests.test_all_failures_do_not_masquerade_as_empty_success_or_nan",
+      "RetrievalMetricsTests.test_case_order_does_not_affect_macro_scores",
+      "RetrievalMetricsTests.test_dependency_failure_is_separate_and_reduces_adjusted_scores",
+      "RetrievalMetricsTests.test_duplicate_chunks_preserve_original_rank_and_never_double_credit",
+      "RetrievalMetricsTests.test_duplicate_dataset_cases_cannot_inflate_judgment_denominators",
+      "RetrievalMetricsTests.test_duplicate_json_nonfinite_trailing_malformed_and_oversize_rejected",
+      "RetrievalMetricsTests.test_failure_with_hits_and_unknown_status_are_rejected",
+      "RetrievalMetricsTests.test_frozen_parameters_dataset_or_expected_sources_cannot_silently_drift",
+      "RetrievalMetricsTests.test_insufficient_repetitions_never_claim_formal_protocol_completion",
+      "RetrievalMetricsTests.test_known_ranking_has_hand_calculated_metrics",
+      "RetrievalMetricsTests.test_late_warmup_is_rejected",
+      "RetrievalMetricsTests.test_missing_and_perfect_rankings",
+      "RetrievalMetricsTests.test_missing_extra_or_repeated_cases_rejected",
+      "RetrievalMetricsTests.test_mrr_is_limited_to_observed_window_and_not_ndcg_cutoff",
+      "RetrievalMetricsTests.test_no_expected_evidence_is_undefined_not_a_perfect_retrieval_score",
+      "RetrievalMetricsTests.test_noncanonical_source_ids_and_duplicate_judgments_are_rejected",
+      "RetrievalMetricsTests.test_recall_denominator_is_all_judgments_not_the_cutoff",
+      "RetrievalMetricsTests.test_reused_runs_or_traces_cannot_inflate_repetitions",
+      "RetrievalMetricsTests.test_single_retriever_is_frozen_and_mixed_or_changed_retriever_rejected",
+      "RetrievalMetricsTests.test_unknown_fields_missing_fields_and_boolean_integers_are_rejected",
+      "RetrievalMetricsTests.test_warmup_excluded_and_three_repetitions_report_median_range"
+    ],
+    "countsAreNotAdditive": true,
+    "recordSource": "Observed unittest tool output; test names cross-checked against final source AST; raw terminal log not separately captured"
+  },
+  "cli": {
+    "exitCode": 0,
+    "k": 5,
+    "syntheticCases": 2,
+    "warmupRuns": 1,
+    "measuredRuns": 3,
+    "requestCount": 0,
+    "formalDatasetReview": "NOT_EVALUATED",
+    "inputSha256": "f2a6d1a58cf8a2ce668c3ab98673fcf82b3bc374f805c3c3e604a7dc226d84e9",
+    "bindingSha256": "175e65bec7189bc5983701b7cc898fc309c50e681ccd669ff9998099a640c793",
+    "finalOutput": "retrieval-metrics-synthetic-final-20261027.json",
+    "initialOutput": "retrieval-metrics-synthetic-20261027.json",
+    "initialOutputIsHistoricalPreRetrieverBinding": true
+  },
+  "executionReview": {
+    "imports": [
+      "argparse",
+      "hashlib",
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "statistics"
+    ],
+    "network": false,
+    "database": false,
+    "maven": false,
+    "docker": false,
+    "environmentOrAuthenticationReads": false,
+    "fileDeletion": false,
+    "writes": "New scoped input/evidence JSON; unittest retains new synthetic temp fixtures; -B avoids bytecode",
+    "protectedEmbeddingAndSecurityEdits": false
+  },
+  "sourceSha256AtArchive": {
+    "backend/tools/retrieval-eval/score_retrieval.py": "62cb5848143721d3ed74578354215e00dade848076be1187d2e575b9319d592b",
+    "backend/tools/retrieval-eval/test_score_retrieval.py": "01a571ef1bba8350597129c900383ff9e71554eed09d39a1b6fa03f120e2e2f8",
+    "backend/tools/retrieval-eval/README.md": "0a7f76b7b93cb7f1c9c4c9217a26a6b414b5110e0afc0434d71eb7aef9e47351",
+    "backend/tools/retrieval-eval/inputs/synthetic-source-rankings-final-20261027.json": "f2a6d1a58cf8a2ce668c3ab98673fcf82b3bc374f805c3c3e604a7dc226d84e9",
+    "backend/docs/day65/retrieval-metrics-contract.md": "8c82f0edc91ac160c2d9bf4fa363ddde40edbe791d72233efa8e32165384b1ae"
+  },
+  "evidenceSha256": {
+    "retrieval-metrics-synthetic-20261027.json": "d73d7468c5073af322405bd005b3da6c8c3fd7cea087c6fd7d98c54e91b17456",
+    "retrieval-metrics-synthetic-final-20261027.json": "fe8cb5e206df11224cfae4674db5aae99028211d8548c88ea16c59bd46927c6a"
+  },
+  "limits": [
+    "No independently reviewed 80-case dataset",
+    "No real trace/export/version attestation",
+    "No quality/refusal/generation acceptance",
+    "No HTTP/DB evaluation runner or P1 MCP executor",
+    "Hashes captured at archive; no isolated pre-run build snapshot was created for this Python-only tool"
+  ],
+  "next": "Obtain separately authorized formal data/model evidence and reviewed judgments; keep pending Embedding patch approval separate"
+}

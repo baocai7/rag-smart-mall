@@ -5,6 +5,7 @@ import com.example.smartmall.rag.application.*;
 import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import com.example.smartmall.shared.model.AssistantEntryGate;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,18 +20,26 @@ public class RagGuideProposalController {
     private final GuideProposalTransactionService transactions;
     private final RagConversationOwnerResolver owners;
     private final CorsProperties cors;
+    private final AssistantEntryGate entries;
     public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
             RagConversationOwnerResolver owners,CorsProperties cors) {
-        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;
+        this(service,transactions,owners,cors,AssistantEntryGate.allowAll());
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
+            RagConversationOwnerResolver owners,CorsProperties cors,AssistantEntryGate entries) {
+        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;this.entries=entries;
     }
     @PostMapping public ResponseEntity<?> preview(@PathVariable String sessionId,@RequestBody PreviewRequest body,HttpServletRequest request) {
         var mode=body.updateMode();
         if(mode!=null && !mode.isNull() && !mode.isTextual())throw new ApiException(ErrorCode.VALIDATION_FAILED,"updateMode must be REPLACE or MERGE.");
-        return response(service.preview(sessionId,writer(request),body.expectedRevision(),body.message(),mode==null || mode.isNull()?null:mode.textValue()));
+        var owner=writer(request);entries.check(true);
+        return response(service.preview(sessionId,owner,body.expectedRevision(),body.message(),mode==null || mode.isNull()?null:mode.textValue()));
     }
     @PostMapping("/confirm") public ResponseEntity<?> confirm(@PathVariable String sessionId,@RequestBody ConfirmRequest body,HttpServletRequest request) {
         boolean confirmed=body.confirmed()!=null && body.confirmed().isBoolean() && body.confirmed().booleanValue();
-        return response(transactions.confirm(sessionId,writer(request),body.proposalToken(),body.expectedRevision(),confirmed));
+        var owner=writer(request);entries.check(true);
+        return response(transactions.confirm(sessionId,owner,body.proposalToken(),body.expectedRevision(),confirmed));
     }
     private ConversationOwner writer(HttpServletRequest request) {
         var owner=owners.resolveExisting(request);

@@ -1,0 +1,100 @@
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagChatController.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagChatController.java
+@@ -4,6 +4,7 @@
+ import com.example.smartmall.rag.application.RagConversationOwnerResolver;
+ import com.example.smartmall.rag.application.GuideChatStreamService;
+ import com.example.smartmall.shared.api.ApiPaths;
++import com.example.smartmall.shared.model.AssistantEntryGate;
+ import jakarta.servlet.http.HttpServletRequest;
+ import jakarta.servlet.http.HttpServletResponse;
+ import jakarta.validation.Valid;
+@@ -25,18 +26,27 @@
+     private final RagChatStreamService chatStreamService;
+     private final RagConversationOwnerResolver ownerResolver;
+     private final GuideChatStreamService guideStreams;
++    private final AssistantEntryGate entries;
+ 
+     public RagChatController(RagChatStreamService chatStreamService,
+             RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams) {
++        this(chatStreamService,ownerResolver,guideStreams,AssistantEntryGate.allowAll());
++    }
++
++    @org.springframework.beans.factory.annotation.Autowired
++    public RagChatController(RagChatStreamService chatStreamService,
++            RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams,AssistantEntryGate entries) {
+         this.chatStreamService = chatStreamService;
+         this.ownerResolver = ownerResolver;
+         this.guideStreams = guideStreams;
++        this.entries = entries;
+     }
+ 
+     @PostMapping(value = "/chat/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
+             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+     public SseEmitter stream(@Valid @RequestBody ChatStreamRequest request,
+             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
++        entries.check(request.guideTurn()!=null);
+         return request.guideTurn()==null ? chatStreamService.open(request, httpRequest, httpResponse)
+                 : guideStreams.open(request,httpRequest,httpResponse);
+     }
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagGuideProposalController.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagGuideProposalController.java
+@@ -5,6 +5,7 @@
+ import com.example.smartmall.rag.domain.ConversationOwner;
+ import com.example.smartmall.shared.api.ApiPaths;
+ import com.example.smartmall.shared.api.ApiResponse;
++import com.example.smartmall.shared.model.AssistantEntryGate;
+ import com.example.smartmall.shared.error.ApiException;
+ import com.example.smartmall.shared.error.ErrorCode;
+ import jakarta.servlet.http.HttpServletRequest;
+@@ -19,18 +20,26 @@
+     private final GuideProposalTransactionService transactions;
+     private final RagConversationOwnerResolver owners;
+     private final CorsProperties cors;
++    private final AssistantEntryGate entries;
+     public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
+             RagConversationOwnerResolver owners,CorsProperties cors) {
+-        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;
++        this(service,transactions,owners,cors,AssistantEntryGate.allowAll());
++    }
++    @org.springframework.beans.factory.annotation.Autowired
++    public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
++            RagConversationOwnerResolver owners,CorsProperties cors,AssistantEntryGate entries) {
++        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;this.entries=entries;
+     }
+     @PostMapping public ResponseEntity<?> preview(@PathVariable String sessionId,@RequestBody PreviewRequest body,HttpServletRequest request) {
+         var mode=body.updateMode();
+         if(mode!=null && !mode.isNull() && !mode.isTextual())throw new ApiException(ErrorCode.VALIDATION_FAILED,"updateMode must be REPLACE or MERGE.");
+-        return response(service.preview(sessionId,writer(request),body.expectedRevision(),body.message(),mode==null || mode.isNull()?null:mode.textValue()));
++        var owner=writer(request);entries.check(true);
++        return response(service.preview(sessionId,owner,body.expectedRevision(),body.message(),mode==null || mode.isNull()?null:mode.textValue()));
+     }
+     @PostMapping("/confirm") public ResponseEntity<?> confirm(@PathVariable String sessionId,@RequestBody ConfirmRequest body,HttpServletRequest request) {
+         boolean confirmed=body.confirmed()!=null && body.confirmed().isBoolean() && body.confirmed().booleanValue();
+-        return response(transactions.confirm(sessionId,writer(request),body.proposalToken(),body.expectedRevision(),confirmed));
++        var owner=writer(request);entries.check(true);
++        return response(transactions.confirm(sessionId,owner,body.proposalToken(),body.expectedRevision(),confirmed));
+     }
+     private ConversationOwner writer(HttpServletRequest request) {
+         var owner=owners.resolveExisting(request);
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
+@@ -249,6 +249,8 @@
+                                 .permitAll()
+                         .requestMatchers(HttpMethod.GET, "/api/v1/assistant/chat/stream/*/replay")
+                                 .permitAll()
++                        .requestMatchers(HttpMethod.GET, "/api/v1/assistant/capabilities")
++                        .permitAll()
+                         .requestMatchers("/api/v1/assistant/**")
+                         .authenticated()
+                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
+@@ -264,6 +266,10 @@
+                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/chat-timeout-settings")
+                         .authenticated()
+                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/chat-timeout-settings")
++                        .authenticated()
++                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/assistant-entry-settings")
++                        .authenticated()
++                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/assistant-entry-settings")
+                         .authenticated()
+                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/mcp/tools")
+                         .authenticated()

@@ -1,0 +1,20 @@
+{
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/alert-lifecycle-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "5708b310b1d02c35ea499a588fbe1f3a32f7dbf5e4cb17ace3c231ddc7376b1e",
+    "sourceCount": 907,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  },
+  "resources": {
+    "backend/smart-mall-app/src/main/resources/application.yml": {
+      "expected": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "actual": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea"
+    }
+  },
+  "allResourcesMatch": true,
+  "newTestMatchesCapturedInput": true
+}

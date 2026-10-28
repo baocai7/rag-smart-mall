@@ -1,0 +1,287 @@
+{
+  "generatedAt": "2026-10-27T12:49:13.266798+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "B21 assistant entry flags consumer/management HTTP with synthetic SQL/Redis/retrieval and loopback Chat; staged targeted regression, not whole backend/system gate",
+  "sourceChanges": {
+    "newMain": 7,
+    "protectedControllerConsumersApplied": 2,
+    "approvedSecurityLines": 6,
+    "securityMatchAlreadyPresentOnApply": true,
+    "parallelSecurityRulePreserved": "/api/v1/admin/ai/**",
+    "newTests": 4,
+    "testOnlyRebuildSchedulerDisabled": true,
+    "productionMigrationEdits": 0,
+    "frontendEdits": 0
+  },
+  "units": {
+    "distinctDirectedCasesAcrossStages": 48,
+    "priorCandidateDistinctLogicalCases": 30,
+    "currentStartupDistinctCases": 18,
+    "firstCandidate": {
+      "tests": 30,
+      "passed": 29,
+      "architectureFailure": 1,
+      "reason": "Cross-module wiring test placed in admin package; moved to bootstrap without weakening rules."
+    },
+    "followupOnly": 11,
+    "notSingleFirstGreenRun": true,
+    "candidateFinalByClass": [
+      {
+        "class": "com.example.smartmall.admin.AssistantEntrySettingsControllerTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeSeconds": 0.312,
+        "cases": [
+          "publicProjectionExposesOnlyTheThreeFlagsWithoutManagement",
+          "wrongTypesDuplicatesTrailingAndExtraFieldsAreRejected",
+          "bothPublicAndPrivateQueriesAreRejected",
+          "explicitBooleansPublishWithNoStore",
+          "managementNeedsConfigPermission"
+        ]
+      },
+      {
+        "class": "com.example.smartmall.admin.AssistantEntrySettingsServiceTests",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeSeconds": 0.05,
+        "cases": [
+          "staleOrRacedVersionDoesNotInsert",
+          "managementUsesFreshDatabasePermission",
+          "gateAndPublicProjectionUseIndependentCurrentReads",
+          "publicationRetiresAndAuditsExactBooleans",
+          "chatAndGuideAreIndependent",
+          "defaultPreservesExistingChatGuideAndGuestEntry",
+          "anonymousCannotManageButCanReadPublicProjection",
+          "concurrentFirstVersionConflictIs409",
+          "databaseFailureDoesNotBecomeDefaultsOrFalseSuccess",
+          "invalidExpectedVersionIsRejectedBeforeDatabase",
+          "allFalsePublicCapabilitiesAreValidNotUnknown",
+          "malformedSensitiveAndWrongTypesFailClosed",
+          "administrationReturnsImmutableHistory",
+          "guestGateCoversBothKindsWithoutBlockingAuthenticatedUser"
+        ]
+      },
+      {
+        "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeSeconds": 6.117,
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      },
+      {
+        "class": "com.example.smartmall.bootstrap.AssistantEntryControllerGateTests",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timeSeconds": 0.381,
+        "cases": [
+          "proposalAndConfirmationCheckBeforeMutation",
+          "getReplayDoesNotCheckSwitches",
+          "disabledPostDoesNotEnterEitherStreamService",
+          "normalAndGuideUseSeparateGateKinds",
+          "legacyExplicitControllerConstructorPreservesOldBehavior",
+          "guestOriginStillCheckedBeforeProposalGate"
+        ]
+      }
+    ],
+    "currentStartup": {
+      "name": "com.example.smartmall.SmartMallApplicationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 6.07,
+      "cases": [
+        {
+          "name": "configuredDevelopmentOriginPassesCorsPreflight",
+          "status": "PASS",
+          "timeSeconds": 0.028
+        },
+        {
+          "name": "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+          "status": "PASS",
+          "timeSeconds": 0.085
+        },
+        {
+          "name": "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+          "status": "PASS",
+          "timeSeconds": 0.012
+        },
+        {
+          "name": "openApiGroupsAreAvailableInTestProfile",
+          "status": "PASS",
+          "timeSeconds": 1.255
+        },
+        {
+          "name": "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+          "status": "PASS",
+          "timeSeconds": 0.011
+        },
+        {
+          "name": "alertEndpointsRequireAlertManage",
+          "status": "PASS",
+          "timeSeconds": 0.008
+        },
+        {
+          "name": "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+          "status": "PASS",
+          "timeSeconds": 0.005
+        },
+        {
+          "name": "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+          "status": "PASS",
+          "timeSeconds": 0.011
+        },
+        {
+          "name": "unknownApplicationRouteIsDeniedByDefault",
+          "status": "PASS",
+          "timeSeconds": 0.004
+        },
+        {
+          "name": "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+          "status": "PASS",
+          "timeSeconds": 0.013
+        },
+        {
+          "name": "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+          "status": "PASS",
+          "timeSeconds": 0.027
+        },
+        {
+          "name": "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+          "status": "PASS",
+          "timeSeconds": 0.007
+        },
+        {
+          "name": "contextLoads",
+          "status": "PASS",
+          "timeSeconds": 0.023
+        },
+        {
+          "name": "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+          "status": "PASS",
+          "timeSeconds": 0.006
+        },
+        {
+          "name": "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+          "status": "PASS",
+          "timeSeconds": 0.008
+        },
+        {
+          "name": "governanceReadEndpointsPassUrlAndMethodAuthorization",
+          "status": "PASS",
+          "timeSeconds": 0.01
+        },
+        {
+          "name": "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+          "status": "PASS",
+          "timeSeconds": 0.007
+        },
+        {
+          "name": "shallowHealthIsPublicAndTraced",
+          "status": "PASS",
+          "timeSeconds": 0.009
+        }
+      ]
+    },
+    "currentStartupMavenSeconds": 10.986,
+    "currentStartupFinishedAt": "2026-10-27T12:46:07+08:00"
+  },
+  "integration": {
+    "suite": {
+      "name": "com.example.smartmall.integration.AssistantEntrySettingsHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 23.422,
+      "cases": [
+        {
+          "name": "entrySwitchesGateNewPostsWhileAcceptedStreamsAndOwnedReadsSurvive",
+          "status": "PASS",
+          "timeSeconds": 3.79
+        }
+      ]
+    },
+    "mavenSeconds": 24.871,
+    "finishedAt": "2026-10-27T12:47:26+08:00",
+    "firstActualExecutionPassed": true,
+    "applicationHttp": 61,
+    "applicationHttpStatusCounts": {
+      "200": 28,
+      "201": 2,
+      "400": 9,
+      "401": 1,
+      "403": 5,
+      "404": 2,
+      "409": 1,
+      "503": 13
+    },
+    "logins": 5,
+    "loopbackChatHttp": 3,
+    "formalProviderHttp": 0,
+    "retrievalIsMockFixture": true,
+    "liveMySQLRedis": true
+  },
+  "verifiedFacts": [
+    "Three independent flags with compatibility defaults true/true/true and public three-boolean projection.",
+    "A production Chat stream accepted before disabling Q&A completed token/citation/done after successful setting publication.",
+    "New disabled user/guest Q&A POSTs return 503 without new messages/traces/citations/Chat budget use.",
+    "Guide preview/confirmation for explicit budget clearing succeeds while Q&A disabled, retaining round zero and no additional model call.",
+    "Authenticated Q&A succeeds while guide and guest flags disabled; guideTurn/proposal/confirmation retry and guest Q&A denied.",
+    "Owner user/guest history and GET replay remain accessible while all flags disabled; other-owner replay remains 404; explicit state reset allowed.",
+    "Strict malformed/query bodies, operator/customer/forged higher JWT and current DB config permission fixture revocation denied.",
+    "Audit refusal rolls back publication; malformed settings and full DB pool fail 503 rather than default-on; repairs restore reads.",
+    "Concurrent expected-version publications yield 200/409; four successful versions, four audits and one ACTIVE; public projection matches winning flags.",
+    "Final asserted messages6/traces3/citations3/guideTurnCommits0, ChatUsed3/EmbeddingUsed0; replay/history/reset/blocked attempts add no generation."
+  ],
+  "authorization": {
+    "humanReply": "允许这份限定补丁",
+    "proposal": "backend/docs/day65/assistant-entry-consumer-route-proposal.patch",
+    "proposalSha256": "d2c89febde2de483198079850df26b83e8f4c6f6c92e59ca3155a222392b1913",
+    "approvedProtectedScope": "RagChatController POST, RagGuideProposalController preview/confirm gate; public capabilities GET two lines and management GET/POST authenticated four lines only.",
+    "notGeneralPermission": true,
+    "noRealProviderOrExistingDbAuthorization": true
+  },
+  "runtimeApproval": {
+    "specificApprovedScope": "New isolated MySQL/Redis and synthetic data automatic cleanup; five synthetic identities, fixed boolean settings/audit, limited audit-refusal trigger, temporary permission/config fixture changes and restoration; own loopback Chat server/threads; normal deletion/expiry/reset of only new session/proposal/replay Redis state. No existing data/real credentials/provider; image pull disabled.",
+    "previousRequest": "Interrupted before any available result; original temporary directory disappeared. No historical runtime log or result recreated.",
+    "actualExecutionDate": "2026-10-27"
+  },
+  "limitations": [
+    "Current 948-input snapshot and selected 18+1 tests do not assert a continuous shared-root or whole reactor build.",
+    "Prior 30 candidate cases use the preserved historical input maps; new B05/V18 behavior not accepted by those cases or this ingress IT.",
+    "Retrieval candidate/knowledge metadata and responses are synthetic; not ES recall, formal model, document truth, independent quality, capacity, multi-instance or UI acceptance.",
+    "Entry check uses independent READ_COMMITTED; following business actions are not one atomic switch transaction and already-admitted work is not cancelled.",
+    "HTTP guideTurn presence classifies guide entry; normal Q&A about products may remain enabled. This is not a global model/worker/MCP kill switch.",
+    "Closed-entry 503 may precede subsequent business resource/version checks; guide guest Origin still checked first.",
+    "History limit20 is implemented; this key runtime fixture publishes four versions only.",
+    "No automatic code commit/push; P0 not closed."
+  ],
+  "logs": {
+    "application-startup.log": {
+      "sha256": "3ca9d5c94dde82abd2e6c8e5ced005255fbaa60ec5beaabcda10ea55220f264b",
+      "bytes": 9396,
+      "meaning": "Existed when archived; hash does not guarantee later temporary file persistence."
+    },
+    "http-attempt-1.log": {
+      "sha256": "c97561efe9f2dd3cbea386936bc7202af050359c963f2526eeb2c6873e96f6e0",
+      "bytes": 10670,
+      "meaning": "Existed when archived; hash does not guarantee later temporary file persistence."
+    }
+  },
+  "finalRuntimeInputCount": 948
+}

@@ -1,0 +1,179 @@
+{
+  "limitations": "No formal provider, fees, UI or whole-stream deadline; startup connect timeout unchanged; in-flight requests keep built request timeout",
+  "transport": [
+    {
+      "result": "SUCCESS",
+      "elapsedMillis": 3422,
+      "case": "deployment-6s-accepts-3.4s-header-delay"
+    },
+    {
+      "result": "TYPED_UNAVAILABLE",
+      "elapsedMillis": 3017,
+      "case": "published-3s-rejects-3.4s-header-delay"
+    },
+    {
+      "result": "SUCCESS",
+      "elapsedMillis": 3410,
+      "case": "published-4-or-5s-accepts-same-3.4s-header-delay"
+    },
+    {
+      "elapsedMillis": 3309,
+      "notWholeSseDeadline": true,
+      "case": "headers-immediate-body-after-3.3s-is-not-cut-off-by-request-timeout",
+      "result": "STREAM_DONE"
+    }
+  ],
+  "syntheticChatHttpCount": 4,
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "anonymous",
+      "status": 401
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "operator-publish-denied",
+      "status": 403
+    },
+    {
+      "case": "high-jwt-claim-denied",
+      "status": 403
+    },
+    {
+      "case": "deployment-timeout",
+      "status": 200
+    },
+    {
+      "case": "publish-3s",
+      "status": 200
+    },
+    {
+      "case": "stale-version",
+      "status": 409
+    },
+    {
+      "case": "strict-body-11",
+      "status": 400
+    },
+    {
+      "case": "strict-body-12",
+      "status": 400
+    },
+    {
+      "case": "strict-body-13",
+      "status": 400
+    },
+    {
+      "case": "strict-body-14",
+      "status": 400
+    },
+    {
+      "case": "strict-body-15",
+      "status": 400
+    },
+    {
+      "case": "strict-body-16",
+      "status": 400
+    },
+    {
+      "case": "strict-body-17",
+      "status": 400
+    },
+    {
+      "case": "strict-body-18",
+      "status": 400
+    },
+    {
+      "case": "strict-body-19",
+      "status": 400
+    },
+    {
+      "case": "strict-body-20",
+      "status": 400
+    },
+    {
+      "case": "read-query",
+      "status": 400
+    },
+    {
+      "case": "publish-query",
+      "status": 400
+    },
+    {
+      "case": "concurrent-publication-a",
+      "status": 200
+    },
+    {
+      "case": "concurrent-publication-b",
+      "status": 409
+    },
+    {
+      "case": "audit-refusal-rolls-back-publication",
+      "status": 503
+    },
+    {
+      "case": "audit-recovery",
+      "status": 200
+    },
+    {
+      "case": "same-jwt-db-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "same-jwt-db-publish-revoked",
+      "status": 403
+    },
+    {
+      "case": "permission-restored",
+      "status": 200
+    },
+    {
+      "case": "corrupt-settings",
+      "status": 503
+    },
+    {
+      "case": "corrupt-settings-repair",
+      "status": 200
+    },
+    {
+      "case": "database-pool-unavailable",
+      "status": 503
+    },
+    {
+      "case": "database-recovery-history",
+      "status": 200
+    }
+  ],
+  "generatedAt": "2026-10-26T14:01:46.545006Z",
+  "scope": "Real local application settings HTTP, MySQL/Redis and production Chat adapter against local synthetic HTTP/SSE server",
+  "gate": "NOT_EVALUATED",
+  "acceptance": true,
+  "applicationHttpCount": 34,
+  "statusCounts": {
+    "200": 11,
+    "401": 1,
+    "403": 5,
+    "409": 2,
+    "400": 12,
+    "503": 3
+  },
+  "formalProviderCalls": 0
+}

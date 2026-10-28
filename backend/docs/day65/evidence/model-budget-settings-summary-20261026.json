@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-10-26T13:27:38.224350+00:00",
+  "gate": "NOT_EVALUATED",
+  "newSourceFiles": 7,
+  "modifiedMainFiles": 2,
+  "newTestFiles": 4,
+  "ownedJavaFiles": [
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimits.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimitsProvider.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/ModelBudgetSettingsRepository.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/ModelBudgetSettingsService.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcModelBudgetSettingsRepository.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminModelBudgetSettingsController.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/ModelBudgetSettingsConfiguration.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/RedisModelCallBudget.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/ModelBudgetSettingsServiceTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AdminModelBudgetSettingsControllerTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/DynamicModelBudgetLimitsTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ModelBudgetSettingsHttpIT.java"
+  ],
+  "unitStages": {
+    "firstSelected": {
+      "tests": 33,
+      "newTests": 18,
+      "regressions": 15,
+      "mavenSeconds": 9.865,
+      "finishedAt": "2026-10-26T21:15:38+08:00"
+    },
+    "applicationRegression": {
+      "tests": 18,
+      "mockMvcNotRealHttp": true,
+      "mavenSeconds": 8.615,
+      "finishedAt": "2026-10-26T21:24:23+08:00"
+    },
+    "totalDistinct": 51,
+    "noRepeatOf33OrHistorical728": true
+  },
+  "integration": {
+    "firstRunPass": true,
+    "tests": 1,
+    "timeSeconds": 30.616,
+    "mavenSeconds": 35.427,
+    "finishedAt": "2026-10-26T21:22:21+08:00",
+    "realApplicationHttp": 64,
+    "logins": 4,
+    "statusCounts": {
+      "200": 39,
+      "401": 1,
+      "403": 5,
+      "400": 12,
+      "409": 2,
+      "503": 5
+    }
+  },
+  "junit": [
+    {
+      "class": "com.example.smartmall.SmartMallApplicationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 6.122,
+      "cases": [
+        "configuredDevelopmentOriginPassesCorsPreflight",
+        "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+        "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+        "openApiGroupsAreAvailableInTestProfile",
+        "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+        "alertEndpointsRequireAlertManage",
+        "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+        "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+        "unknownApplicationRouteIsDeniedByDefault",
+        "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+        "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+        "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+        "contextLoads",
+        "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+        "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+        "governanceReadEndpointsPassUrlAndMethodAuthorization",
+        "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+        "shallowHealthIsPublicAndTraced"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.AdminModelBudgetControllerTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.026,
+      "cases": [
+        "mapsCountersAndResetBoundaryWithoutProviderConfiguration",
+        "controllerRequiresConfigManageAuthority"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.AdminModelBudgetSettingsControllerTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.018,
+      "cases": [
+        "exactConfirmedTypedBodyCallsServiceAndDisablesCaching",
+        "readIsNoStoreAndMethodPermissionIsConfigManage",
+        "queryScopesAreNeverAccepted",
+        "malformedDuplicateExtraAndNonIntegerBodiesAreRejected"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.ModelBudgetSettingsServiceTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.09,
+      "cases": [
+        "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+        "malformedOrSensitiveActiveValuesFailClosed",
+        "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+        "databaseFaultCannotBeDisguisedAsDefaults",
+        "staleVersionAndLostCasCannotPublish",
+        "concurrentFirstVersionConstraintConflictIsReportedAs409",
+        "anonymousCannotReadOrPublish",
+        "readsTypedEffectiveAndBoundedHistory",
+        "invalidExpectedVersionAndLimitsAreRejected",
+        "databaseAuthorizationIsRequiredEvenWithHighClaims",
+        "absenceUsesDeploymentDefaultsWithoutWriting"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 5.191,
+      "cases": [
+        "sharedKernelIsFrameworkAgnostic",
+        "domainDoesNotDependOnOuterLayersOrAdapters",
+        "modulesOnlyReachOtherModulesThroughApplicationLayer",
+        "sharedKernelDoesNotDependOnBusinessModules",
+        "apiDoesNotReachIntoInfrastructure"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.bootstrap.DynamicModelBudgetLimitsTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.025,
+      "cases": [
+        "snapshotUsesCurrentLimitsAndPreservesObservedUsedValues",
+        "settingsOutageDoesNotReachRedisOrBypassTheGate",
+        "everyAttemptReadsCurrentLimitsWithoutReplacingCounterKeys"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.bootstrap.ModelAndWorkerPropertyBindingTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.248,
+      "cases": [
+        "bothWorkerBeansBindNondefaultSchedulingBounds",
+        "absentProvidersStayUnconfiguredAndWorkersStayDisabledWithSafeDefaults",
+        "invalidValuesFailStartupInsteadOfSilentlyUsingNoArgDefaults",
+        "applicationYamlResolvesDocumentedEnvironmentNamesIntoClientBeans",
+        "actualSpringBeansReceiveProviderSettingsAndExplicitZeroRetryAndBudget"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.bootstrap.RedisModelCallBudgetTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.291,
+      "cases": [
+        "missingCounterFailsClosedWithoutLeakingRedisDetails",
+        "malformedOrInconsistentRedisStateFailsClosed",
+        "snapshotMapsBothCountersToOneUtcResetBoundary"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.integration.ModelBudgetSettingsHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 30.616,
+      "cases": [
+        "publishesVersionedLimitsWithLiveAdmissionAndAtomicAudit"
+      ]
+    }
+  ],
+  "verifiedFacts": {
+    "configKey": "model.daily-call-budget",
+    "versionZero": "DEPLOYMENT_DEFAULT",
+    "deploymentLimits": {
+      "chatCalls": 2,
+      "embeddingCalls": 3
+    },
+    "successfulPublications": 24,
+    "activeVersions": 1,
+    "retiredVersions": 23,
+    "successfulAuditRows": 24,
+    "historyLimit": 20,
+    "historyFirstVersion": 24,
+    "historyLastVersion": 5,
+    "finalChatUsed": 1,
+    "finalEmbeddingUsed": 2,
+    "dailyWindowUnchangedByPublication": true,
+    "chatZeroBlocksNewAdmission": true,
+    "embeddingZeroBlocksNewAdmission": true,
+    "internalBudgetCallsNotProviderTraffic": true,
+    "concurrentPublicationStatuses": [
+      200,
+      409
+    ],
+    "auditRejectionRollsBackOldRetirementAndNewInsert": true,
+    "freshDatabasePermissionAfterWarmJwt": true,
+    "permissionMutationIsSyntheticFixtureNotProductionApi": true,
+    "malformedActiveSettingsFailClosed": true,
+    "databaseOutageNotDefaults": true,
+    "redisPauseFailsClosed": true,
+    "unrelatedConfigNotReturned": true,
+    "chatMessageRows": 0,
+    "traceRows": 0,
+    "indexJobRows": 0,
+    "formalProviderCalls": 0
+  },
+  "behaviorBoundaries": [
+    "Only a fixed integer-only daily HTTP-attempt budget document; no arbitrary config keys, value_cipher, provider URLs, API keys or fees",
+    "Other B21 feature toggles, timeouts and retrieval settings still require implementation and actual consumer wiring",
+    "One database read in an independent READ_COMMITTED transaction per budget admission/snapshot; no persistent settings cache",
+    "Limits read and Redis admission are not one distributed transaction; already-read or in-flight attempts are not retroactively cancelled",
+    "Settings and audit publication share a transaction; no reset or deletion of Redis counters/day/TTL",
+    "MySQL/Redis failures fail closed; deployment fallback only when no ACTIVE document exists",
+    "No frontend/full-system or production capacity/multi-instance acceptance"
+  ],
+  "routeAuthorization": {
+    "proposal": "backend/docs/day65/model-budget-settings-route-proposal.patch",
+    "humanReply": "帮我决定，怎么安全怎么来，",
+    "decision": "Apply only the four proposed authenticated GET/POST lines for /api/v1/admin/platform/model-call-budget-settings, preserve method permission, fresh database PLATFORM_ADMIN/config permission, expected version and literal confirmation gates",
+    "status": "APPLIED",
+    "notGeneralSecurityCredentialProductionDbOrProviderAuthorization": true
+  },
+  "runtimeApproval": "New isolated MySQL/Redis and four synthetic users; non-sensitive fixed-key versions, unrelated marker config, target-only audit refusal control/trigger, permissions/config fault and repair fixtures, Redis pause/resume and automatic cleanup of only these new containers/synthetic data. No existing DB/Docker/file data deletion or actual provider traffic.",
+  "logs": {
+    "unit-attempt-1.log": {
+      "sha256": "20a1f1781040fb2c20d36be6a00b4ba3052194ab8261f74dc7102daa8c8b3960",
+      "existsAtArchiveOnly": true
+    },
+    "http-attempt-1.log": {
+      "sha256": "81a0d89747034a7feae75073e2e4ae250e2e4b1a8d808d0bbd103e298219a6cd",
+      "existsAtArchiveOnly": true
+    },
+    "application-regression.log": {
+      "sha256": "72bdbc13a1a281af153bf304cfd8b84cefd3c9ebe6602975ac4a652c232110b0",
+      "existsAtArchiveOnly": true
+    }
+  },
+  "finalInputCount": 922
+}

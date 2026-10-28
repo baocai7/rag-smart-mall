@@ -4,6 +4,7 @@ import com.example.smartmall.rag.application.RagChatStreamService;
 import com.example.smartmall.rag.application.RagConversationOwnerResolver;
 import com.example.smartmall.rag.application.GuideChatStreamService;
 import com.example.smartmall.shared.api.ApiPaths;
+import com.example.smartmall.shared.model.AssistantEntryGate;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -25,18 +26,27 @@ public class RagChatController {
     private final RagChatStreamService chatStreamService;
     private final RagConversationOwnerResolver ownerResolver;
     private final GuideChatStreamService guideStreams;
+    private final AssistantEntryGate entries;
 
     public RagChatController(RagChatStreamService chatStreamService,
             RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams) {
+        this(chatStreamService,ownerResolver,guideStreams,AssistantEntryGate.allowAll());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagChatController(RagChatStreamService chatStreamService,
+            RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams,AssistantEntryGate entries) {
         this.chatStreamService = chatStreamService;
         this.ownerResolver = ownerResolver;
         this.guideStreams = guideStreams;
+        this.entries = entries;
     }
 
     @PostMapping(value = "/chat/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(@Valid @RequestBody ChatStreamRequest request,
             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        entries.check(request.guideTurn()!=null);
         return request.guideTurn()==null ? chatStreamService.open(request, httpRequest, httpResponse)
                 : guideStreams.open(request,httpRequest,httpResponse);
     }

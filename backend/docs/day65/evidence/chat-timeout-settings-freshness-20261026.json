@@ -1,0 +1,54 @@
+{
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/chat-timeout-settings-manifest-20261026.json",
+    "status": "SOURCE_CHANGED",
+    "issues": [
+      {
+        "kind": "source",
+        "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/search/application/ProductIndexingService.java",
+        "reason": "hash_mismatch",
+        "expected": "455be05a63f1cb3fe6ad002752b40009f62a9eb03cf5eb65468eb12367accb0d",
+        "actual": "de26d86472e2825d30d130b2c111c21967614502216659592995a0897206c57e"
+      },
+      {
+        "kind": "source",
+        "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/search/infrastructure/ProductSearchIndexProvisioner.java",
+        "reason": "hash_mismatch",
+        "expected": "5e79b4cbb71dbae35b92d5a11cbbe624e1ce4dfc9e4e79f067aa71016ce06630",
+        "actual": "9e600fb416ebb5e061ce3824094c51a8fa97e9090df72aa7a25ab59c3b95846a"
+      }
+    ],
+    "manifestSha256": "9090080f1b47a5271a5ae300be1661d92836844fb681b64798d08f2d5b8d94f6",
+    "sourceCount": 932,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  },
+  "resources": {
+    "backend/smart-mall-app/src/main/resources/application.yml": {
+      "expected": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "actual": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea"
+    },
+    "backend/smart-mall-app/src/test/resources/application-test.yml": {
+      "expected": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40",
+      "actual": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40"
+    }
+  },
+  "allResourcesMatch": true,
+  "ownedJavaInputMatches": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ChatRequestTimeoutDefaults.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ChatRequestTimeoutProvider.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/ChatTimeoutSettingsRepository.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/ChatTimeoutSettingsService.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcChatTimeoutSettingsRepository.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminChatTimeoutSettingsController.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/ChatTimeoutSettingsConfiguration.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/infrastructure/OpenAiCompatibleChatClient.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/ChatTimeoutSettingsServiceTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AdminChatTimeoutSettingsControllerTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/DynamicChatRequestTimeoutTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ChatTimeoutSettingsHttpIT.java": true
+  },
+  "undeclaredRootB05AdditionsNotEvaluated": true
+}

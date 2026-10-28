@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "datasetId": "synthetic",
+    "version": "v1",
+    "cases": [
+      {
+        "caseId": "fact",
+        "relevantSourceIds": [
+          "11",
+          "12"
+        ]
+      },
+      {
+        "caseId": "no-evidence",
+        "relevantSourceIds": []
+      }
+    ]
+  },
+  "frozen": {
+    "dataVersion": "demo-v1",
+    "indexVersion": "index-v1",
+    "chatModelProfile": "synthetic-chat-v1",
+    "embeddingModelProfile": "synthetic-embedding-v1",
+    "promptVersion": "prompt-v1",
+    "parametersSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "retriever": "RRF"
+  },
+  "runs": [
+    {
+      "runId": "run-0",
+      "phase": "WARMUP",
+      "bindingSha256": "175e65bec7189bc5983701b7cc898fc309c50e681ccd669ff9998099a640c793",
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-0-fact",
+          "status": "SUCCESS",
+          "sourceIds": [
+            "99",
+            "11",
+            "11",
+            "12"
+          ],
+          "latencyMs": 10
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-0-none",
+          "status": "SUCCESS",
+          "sourceIds": [],
+          "latencyMs": 9
+        }
+      ]
+    },
+    {
+      "runId": "run-1",
+      "phase": "MEASURED",
+      "bindingSha256": "175e65bec7189bc5983701b7cc898fc309c50e681ccd669ff9998099a640c793",
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-1-fact",
+          "status": "SUCCESS",
+          "sourceIds": [],
+          "latencyMs": 10
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-1-none",
+          "status": "SUCCESS",
+          "sourceIds": [],
+          "latencyMs": 9
+        }
+      ]
+    },
+    {
+      "runId": "run-2",
+      "phase": "MEASURED",
+      "bindingSha256": "175e65bec7189bc5983701b7cc898fc309c50e681ccd669ff9998099a640c793",
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-2-fact",
+          "status": "DEPENDENCY_FAILURE",
+          "sourceIds": [],
+          "latencyMs": 10
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-2-none",
+          "status": "SUCCESS",
+          "sourceIds": [],
+          "latencyMs": 9
+        }
+      ]
+    },
+    {
+      "runId": "run-3",
+      "phase": "MEASURED",
+      "bindingSha256": "175e65bec7189bc5983701b7cc898fc309c50e681ccd669ff9998099a640c793",
+      "cases": [
+        {
+          "caseId": "fact",
+          "traceId": "trace-3-fact",
+          "status": "SUCCESS",
+          "sourceIds": [
+            "99",
+            "11",
+            "11",
+            "12"
+          ],
+          "latencyMs": 10
+        },
+        {
+          "caseId": "no-evidence",
+          "traceId": "trace-3-none",
+          "status": "SUCCESS",
+          "sourceIds": [],
+          "latencyMs": 9
+        }
+      ]
+    }
+  ]
+}

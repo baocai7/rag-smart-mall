@@ -1,0 +1,38 @@
+{
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/model-budget-settings-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "5fe6fd73a8640aef84bff04082d385742f4d2b60ecdac66907d4ca64641a183e",
+    "sourceCount": 920,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  },
+  "resources": {
+    "backend/smart-mall-app/src/main/resources/application.yml": {
+      "expected": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea",
+      "actual": "7b5a018c6fb0ff1b62b5a979818efd974eef2b0ad7b2fb481e856fe8478df0ea"
+    },
+    "backend/smart-mall-app/src/test/resources/application-test.yml": {
+      "expected": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40",
+      "actual": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40"
+    }
+  },
+  "allResourcesMatch": true,
+  "ownedJavaInputMatches": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimits.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimitsProvider.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/ModelBudgetSettingsRepository.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/ModelBudgetSettingsService.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcModelBudgetSettingsRepository.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminModelBudgetSettingsController.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/ModelBudgetSettingsConfiguration.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/RedisModelCallBudget.java": true,
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/ModelBudgetSettingsServiceTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AdminModelBudgetSettingsControllerTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/DynamicModelBudgetLimitsTests.java": true,
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ModelBudgetSettingsHttpIT.java": true
+  }
+}

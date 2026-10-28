@@ -4,6 +4,7 @@ import com.example.smartmall.rag.domain.ChatClient;
 import com.example.smartmall.rag.domain.ChatProviderQuotaExhaustedException;
 import com.example.smartmall.rag.domain.ChatProviderUnavailableException;
 import com.example.smartmall.shared.model.ModelCallBudget;
+import com.example.smartmall.shared.model.ChatRequestTimeoutProvider;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -31,19 +32,32 @@ public class OpenAiCompatibleChatClient implements ChatClient {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
     private final ModelCallBudget budget;
+    private final ChatRequestTimeoutProvider timeouts;
 
-    @Autowired
     public OpenAiCompatibleChatClient(ChatProperties properties, ObjectMapper objectMapper, ModelCallBudget budget) {
         this(properties, objectMapper, HttpClient.newBuilder()
                 .connectTimeout(properties.requestTimeout()).build(), budget);
     }
 
+    @Autowired
+    public OpenAiCompatibleChatClient(ChatProperties properties, ObjectMapper objectMapper,
+            ModelCallBudget budget, ChatRequestTimeoutProvider timeouts) {
+        this(properties, objectMapper, HttpClient.newBuilder()
+                .connectTimeout(properties.requestTimeout()).build(), budget, timeouts);
+    }
+
     public OpenAiCompatibleChatClient(ChatProperties properties, ObjectMapper objectMapper,
             HttpClient httpClient, ModelCallBudget budget) {
+        this(properties, objectMapper, httpClient, budget, properties::requestTimeout);
+    }
+
+    public OpenAiCompatibleChatClient(ChatProperties properties, ObjectMapper objectMapper,
+            HttpClient httpClient, ModelCallBudget budget, ChatRequestTimeoutProvider timeouts) {
         this.properties = Objects.requireNonNull(properties, "properties");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
         this.httpClient = Objects.requireNonNull(httpClient, "httpClient");
         this.budget = Objects.requireNonNull(budget, "budget");
+        this.timeouts = Objects.requireNonNull(timeouts, "timeouts");
     }
 
     @Override
@@ -138,7 +152,7 @@ public class OpenAiCompatibleChatClient implements ChatClient {
                         .toList()))
                 .toString();
         return HttpRequest.newBuilder(endpoint())
-                .timeout(properties.requestTimeout())
+                .timeout(timeouts.current())
                 .header("Authorization", "Bearer " + properties.apiKey())
                 .header("Content-Type", "application/json")
                 .header("Accept", stream ? "text/event-stream" : "application/json")

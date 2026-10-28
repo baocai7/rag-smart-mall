@@ -1,0 +1,567 @@
+{
+  "generatedAt": "2026-10-26T14:07:02.623588+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "B21 Chat HTTP request timeout version publication and consumer wiring only; not connect-timeout change or whole SSE deadline",
+  "sourceChanges": {
+    "newMain": 7,
+    "modifiedProtectedMain": 2,
+    "newTests": 4,
+    "ownedJavaFiles": [
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ChatRequestTimeoutDefaults.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ChatRequestTimeoutProvider.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/ChatTimeoutSettingsRepository.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/ChatTimeoutSettingsService.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcChatTimeoutSettingsRepository.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminChatTimeoutSettingsController.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/ChatTimeoutSettingsConfiguration.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/infrastructure/OpenAiCompatibleChatClient.java",
+      "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java",
+      "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/ChatTimeoutSettingsServiceTests.java",
+      "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AdminChatTimeoutSettingsControllerTests.java",
+      "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/DynamicChatRequestTimeoutTests.java",
+      "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ChatTimeoutSettingsHttpIT.java"
+    ]
+  },
+  "units": {
+    "distinctTotal": 66,
+    "selected48": {
+      "firstAttempt": {
+        "tests": 48,
+        "passed": 44,
+        "failures": 1,
+        "errors": 3,
+        "mavenSeconds": 11.551,
+        "finishedAt": "2026-10-26T21:53:43+08:00"
+      },
+      "reason": "New synthetic transport test URL used non-loopback plain HTTP; existing HTTPS/loopback policy correctly rejected it. Only fixture changed to HTTPS for mocked transport; no real DNS/HTTPS request.",
+      "correctedFollowupOnly": {
+        "tests": 4,
+        "passed": 4,
+        "mavenSeconds": 2.54,
+        "finishedAt": "2026-10-26T21:55:07+08:00"
+      },
+      "newDifferentCases": 19,
+      "existingDifferentCases": 29,
+      "aggregateNotSingleGreenRun": true
+    },
+    "applicationStartupSecurity": {
+      "tests": 18,
+      "passed": 18,
+      "mockMvcNotRealHttp": true,
+      "mavenSeconds": 7.745,
+      "finishedAt": "2026-10-26T22:03:04+08:00"
+    },
+    "historical728AndPrior48NotRepeated": true
+  },
+  "junitFinalByClass": [
+    {
+      "class": "com.example.smartmall.SmartMallApplicationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 6.116,
+      "cases": [
+        "configuredDevelopmentOriginPassesCorsPreflight",
+        "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+        "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+        "openApiGroupsAreAvailableInTestProfile",
+        "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+        "alertEndpointsRequireAlertManage",
+        "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+        "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+        "unknownApplicationRouteIsDeniedByDefault",
+        "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+        "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+        "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+        "contextLoads",
+        "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+        "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+        "governanceReadEndpointsPassUrlAndMethodAuthorization",
+        "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+        "shallowHealthIsPublicAndTraced"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.AdminChatTimeoutSettingsControllerTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.031,
+      "cases": [
+        "queryScopesAreRejected",
+        "readIsNoStoreAndConfigManageIsRequired",
+        "exactConfirmedIntegerBodyCallsService",
+        "duplicatesTrailingUnknownAndWrongTypesAreRejected"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.ChatTimeoutSettingsServiceTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.032,
+      "cases": [
+        "malformedAndSensitiveActiveDocumentsFailClosed",
+        "initialUniqueActiveConflictIs409",
+        "absencePreservesPreciseDeploymentTimeoutWithoutWrites",
+        "highCachedClaimsDoNotReplaceCurrentDatabasePermission",
+        "typedActiveDocumentAndHistoryAreExposedWithoutRawJson",
+        "publicationBoundsAreStrictAndDeploymentPrecisionIsPreserved",
+        "publicationChangesOneVersionAndAuditsTypedDurations",
+        "staleVersionAndLostRetireCasCannotInsert",
+        "currentReadIsIndependentAndPublicationIsTransactional",
+        "anonymousCannotReadOrPublish",
+        "databaseFaultDoesNotBecomeDeploymentDefault"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 5.626,
+      "cases": [
+        "sharedKernelIsFrameworkAgnostic",
+        "domainDoesNotDependOnOuterLayersOrAdapters",
+        "modulesOnlyReachOtherModulesThroughApplicationLayer",
+        "sharedKernelDoesNotDependOnBusinessModules",
+        "apiDoesNotReachIntoInfrastructure"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.bootstrap.DynamicChatRequestTimeoutTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.338,
+      "cases": [
+        "eachCompleteAttemptReadsNewTimeout",
+        "streamBuildsRequestWithDynamicTimeout",
+        "invalidSettingsDoNotChargeBudgetOrReachTransport",
+        "legacyExplicitTransportConstructorPreservesDeploymentTimeout"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.bootstrap.ModelAndWorkerPropertyBindingTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.3,
+      "cases": [
+        "bothWorkerBeansBindNondefaultSchedulingBounds",
+        "absentProvidersStayUnconfiguredAndWorkersStayDisabledWithSafeDefaults",
+        "invalidValuesFailStartupInsteadOfSilentlyUsingNoArgDefaults",
+        "applicationYamlResolvesDocumentedEnvironmentNamesIntoClientBeans",
+        "actualSpringBeansReceiveProviderSettingsAndExplicitZeroRetryAndBudget"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.rag.OpenAiCompatibleChatClientTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.806,
+      "cases": [
+        "streamConsumesOnlySseDataAndRequiresDoneMarker",
+        "quotaResponseIsTypedWithoutRetainingProviderBody",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[1]",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[2]",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[3]",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[4]",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[5]",
+        "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[6]",
+        "streamWithoutDoneIsUnavailableAndDoesNotExposeBody",
+        "retriesTransientCompletionResponses(int)[1]",
+        "retriesTransientCompletionResponses(int)[2]",
+        "retriesTransientCompletionResponses(int)[3]",
+        "sendsSafeCompletionPayloadAndParsesUsage",
+        "malformedSuccessIsRejectedWithoutRawBody",
+        "timeoutRetriesThenRecovers",
+        "transportFailuresAreBoundedAndDoNotLeakCause",
+        "unconfiguredProviderFailsClearlyWithoutTransport",
+        "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport(boolean)[1]",
+        "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport(boolean)[2]"
+      ]
+    },
+    {
+      "class": "com.example.smartmall.integration.ChatTimeoutSettingsHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 33.636,
+      "cases": [
+        "publishesTimeoutAndDemonstratesTheActualHttpBoundary"
+      ]
+    }
+  ],
+  "initialUnitFailureDetails": [
+    {
+      "name": "com.example.smartmall.admin.AdminChatTimeoutSettingsControllerTests",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.031",
+      "cases": [
+        {
+          "name": "queryScopesAreRejected",
+          "issue": null
+        },
+        {
+          "name": "readIsNoStoreAndConfigManageIsRequired",
+          "issue": null
+        },
+        {
+          "name": "exactConfirmedIntegerBodyCallsService",
+          "issue": null
+        },
+        {
+          "name": "duplicatesTrailingUnknownAndWrongTypesAreRejected",
+          "issue": null
+        }
+      ]
+    },
+    {
+      "name": "com.example.smartmall.admin.ChatTimeoutSettingsServiceTests",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.032",
+      "cases": [
+        {
+          "name": "malformedAndSensitiveActiveDocumentsFailClosed",
+          "issue": null
+        },
+        {
+          "name": "initialUniqueActiveConflictIs409",
+          "issue": null
+        },
+        {
+          "name": "absencePreservesPreciseDeploymentTimeoutWithoutWrites",
+          "issue": null
+        },
+        {
+          "name": "highCachedClaimsDoNotReplaceCurrentDatabasePermission",
+          "issue": null
+        },
+        {
+          "name": "typedActiveDocumentAndHistoryAreExposedWithoutRawJson",
+          "issue": null
+        },
+        {
+          "name": "publicationBoundsAreStrictAndDeploymentPrecisionIsPreserved",
+          "issue": null
+        },
+        {
+          "name": "publicationChangesOneVersionAndAuditsTypedDurations",
+          "issue": null
+        },
+        {
+          "name": "staleVersionAndLostRetireCasCannotInsert",
+          "issue": null
+        },
+        {
+          "name": "currentReadIsIndependentAndPublicationIsTransactional",
+          "issue": null
+        },
+        {
+          "name": "anonymousCannotReadOrPublish",
+          "issue": null
+        },
+        {
+          "name": "databaseFaultDoesNotBecomeDeploymentDefault",
+          "issue": null
+        }
+      ]
+    },
+    {
+      "name": "com.example.smartmall.architecture.ModuleBoundaryTests",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.626",
+      "cases": [
+        {
+          "name": "sharedKernelIsFrameworkAgnostic",
+          "issue": null
+        },
+        {
+          "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+          "issue": null
+        },
+        {
+          "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "issue": null
+        },
+        {
+          "name": "sharedKernelDoesNotDependOnBusinessModules",
+          "issue": null
+        },
+        {
+          "name": "apiDoesNotReachIntoInfrastructure",
+          "issue": null
+        }
+      ]
+    },
+    {
+      "name": "com.example.smartmall.bootstrap.DynamicChatRequestTimeoutTests",
+      "tests": "4",
+      "failures": "1",
+      "errors": "3",
+      "skipped": "0",
+      "time": "0.392",
+      "cases": [
+        {
+          "name": "eachCompleteAttemptReadsNewTimeout",
+          "issue": "CHAT_PROVIDER_UNAVAILABLE: Chat provider requires HTTPS or loopback HTTP."
+        },
+        {
+          "name": "streamBuildsRequestWithDynamicTimeout",
+          "issue": "CHAT_PROVIDER_UNAVAILABLE: Chat provider requires HTTPS or loopback HTTP."
+        },
+        {
+          "name": "invalidSettingsDoNotChargeBudgetOrReachTransport",
+          "issue": "\nExpecting actual throwable to be an instance of:\n  com.example.smartmall.shared.error.ApiException\nbut was:\n  com.example.smartmall.rag.domain.ChatProviderUnavailableException: CHAT_PROVIDER_UNAVAILABLE: Chat provider requires HTTPS or loopback HTTP.\n at com.example.smartmall.rag.infrastructure.OpenAiCompatibleChatClient.endpoint(OpenAiCompatibleChatClient.java:345)\n at com.example.smartmall.rag.infrastructure.OpenAiCompatibleChatClient.buildRequest(OpenAiCompatibleChatClient.java:154)\n at com.example.smartmall.rag.infrastructure.OpenAiCompatibleChatClient.sendCompletion(OpenAiCompatibleChatClient.java:119)\n ...(76 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)"
+        },
+        {
+          "name": "legacyExplicitTransportConstructorPreservesDeploymentTimeout",
+          "issue": "CHAT_PROVIDER_UNAVAILABLE: Chat provider requires HTTPS or loopback HTTP."
+        }
+      ]
+    },
+    {
+      "name": "com.example.smartmall.bootstrap.ModelAndWorkerPropertyBindingTests",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.3",
+      "cases": [
+        {
+          "name": "bothWorkerBeansBindNondefaultSchedulingBounds",
+          "issue": null
+        },
+        {
+          "name": "absentProvidersStayUnconfiguredAndWorkersStayDisabledWithSafeDefaults",
+          "issue": null
+        },
+        {
+          "name": "invalidValuesFailStartupInsteadOfSilentlyUsingNoArgDefaults",
+          "issue": null
+        },
+        {
+          "name": "applicationYamlResolvesDocumentedEnvironmentNamesIntoClientBeans",
+          "issue": null
+        },
+        {
+          "name": "actualSpringBeansReceiveProviderSettingsAndExplicitZeroRetryAndBudget",
+          "issue": null
+        }
+      ]
+    },
+    {
+      "name": "com.example.smartmall.rag.OpenAiCompatibleChatClientTests",
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.806",
+      "cases": [
+        {
+          "name": "streamConsumesOnlySseDataAndRequiresDoneMarker",
+          "issue": null
+        },
+        {
+          "name": "quotaResponseIsTypedWithoutRetainingProviderBody",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[1]",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[2]",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[3]",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[4]",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[5]",
+          "issue": null
+        },
+        {
+          "name": "rejectsUnsafeBaseUrlsBeforeSendingCredentials(String)[6]",
+          "issue": null
+        },
+        {
+          "name": "streamWithoutDoneIsUnavailableAndDoesNotExposeBody",
+          "issue": null
+        },
+        {
+          "name": "retriesTransientCompletionResponses(int)[1]",
+          "issue": null
+        },
+        {
+          "name": "retriesTransientCompletionResponses(int)[2]",
+          "issue": null
+        },
+        {
+          "name": "retriesTransientCompletionResponses(int)[3]",
+          "issue": null
+        },
+        {
+          "name": "sendsSafeCompletionPayloadAndParsesUsage",
+          "issue": null
+        },
+        {
+          "name": "malformedSuccessIsRejectedWithoutRawBody",
+          "issue": null
+        },
+        {
+          "name": "timeoutRetriesThenRecovers",
+          "issue": null
+        },
+        {
+          "name": "transportFailuresAreBoundedAndDoNotLeakCause",
+          "issue": null
+        },
+        {
+          "name": "unconfiguredProviderFailsClearlyWithoutTransport",
+          "issue": null
+        },
+        {
+          "name": "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport(boolean)[1]",
+          "issue": null
+        },
+        {
+          "name": "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport(boolean)[2]",
+          "issue": null
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "firstRunPassed": true,
+    "tests": 1,
+    "itSeconds": 33.636,
+    "mavenSeconds": 36.154,
+    "finishedAt": "2026-10-26T22:01:49+08:00",
+    "applicationHttp": 34,
+    "applicationLogins": 4,
+    "syntheticLocalChatHttp": 4,
+    "formalProviderCalls": 0,
+    "statusCounts": {
+      "200": 11,
+      "401": 1,
+      "403": 5,
+      "409": 2,
+      "400": 12,
+      "503": 3
+    }
+  },
+  "transportObservations": [
+    {
+      "result": "SUCCESS",
+      "elapsedMillis": 3422,
+      "case": "deployment-6s-accepts-3.4s-header-delay"
+    },
+    {
+      "result": "TYPED_UNAVAILABLE",
+      "elapsedMillis": 3017,
+      "case": "published-3s-rejects-3.4s-header-delay"
+    },
+    {
+      "result": "SUCCESS",
+      "elapsedMillis": 3410,
+      "case": "published-4-or-5s-accepts-same-3.4s-header-delay"
+    },
+    {
+      "elapsedMillis": 3309,
+      "notWholeSseDeadline": true,
+      "case": "headers-immediate-body-after-3.3s-is-not-cut-off-by-request-timeout",
+      "result": "STREAM_DONE"
+    }
+  ],
+  "verifiedFacts": {
+    "key": "model.chat-request-timeout",
+    "deploymentTimeout": "PT6S",
+    "publishedVersions": 3,
+    "active": 1,
+    "retired": 2,
+    "successfulAuditRows": 3,
+    "lastPublishedTimeout": "PT3S",
+    "version2ChoicesSeconds": [
+      4,
+      5
+    ],
+    "concurrentPublicationStatuses": [
+      200,
+      409
+    ],
+    "auditRefusalRollsBackRetirementAndInsertion": true,
+    "currentDatabasePermissionsChecked": true,
+    "permissionMutationIsFixtureNotProductionApi": true,
+    "corruptActiveBlocksBeforeBudgetOrTransport": true,
+    "dbPoolFailure": 503,
+    "chatUsed": 4,
+    "embeddingUsed": 0,
+    "timedOutAttemptStillCharged": true,
+    "chatMessageRows": 0,
+    "traceRows": 0,
+    "indexJobRows": 0,
+    "sseBodyCrossesConfiguredRequestTimeout": true,
+    "defaultPreciseTimeoutPreservedWhenNoDocument": true
+  },
+  "authorization": {
+    "proposal": "backend/docs/day65/chat-timeout-consumer-route-proposal.patch",
+    "humanReply": "允许这份限定补丁",
+    "status": "APPLIED",
+    "scope": "Only Chat adapter timeout port constructors/request builder and exact GET/POST chat-timeout-settings authenticated four lines; preserve protocol, retries, budgets, stream reader and existing constructors",
+    "notGeneralProtectedSourceProviderOrExistingDbPermission": true
+  },
+  "temporaryTestPreparation": "Before approval, the pending consumer fixture used reflection and a non-default Proposal class name so unrelated shared builds could compile without executing unapproved wiring. Mocked consumer tests ran against proposed code only in the temporary snapshot. After explicit approval the normal DynamicChatRequestTimeoutTests source was restored exactly to tested content; no conditional skips remain.",
+  "runtimeApproval": "New isolated MySQL/Redis and four synthetic users/fixed non-sensitive settings; target-only audit refusal and permission/config fault repair fixtures; local loopback synthetic Chat/SSE delays, shutdown of only its server/threads and automatic cleanup of only these new containers/data. No formal provider, credential or existing database/Docker data operations.",
+  "limitations": [
+    "Request builder captures one timeout for each new HTTP attempt; already-built or in-flight requests retain it",
+    "HttpClient connectTimeout remains the deployment value",
+    "Headers-before-body synthetic SSE completed after 3.3s with request timeout 3s; do not claim full stream/body timeout or end-to-end RAG cancellation",
+    "Read settings and model budget separately from HTTP transport; no distributed transaction, performance/capacity or multi-instance acceptance",
+    "No frontend, Embedding timeout, general feature toggles, fees, formal quality/data or system Gate acceptance",
+    "Validation uses retained passing dependency baseline; concurrent root B05 sources/V17 and undeclared new files are not claimed compiled/tested"
+  ],
+  "logs": {
+    "proposed-unit.log": {
+      "sha256": "36a33418d5ee88c283948da4b9f8aa67812e821308709a4aad4b574c3fc0de08",
+      "existsAtArchiveOnly": true
+    },
+    "proposed-consumer-followup.log": {
+      "sha256": "ca788f7988cb51aa6001fc7f730707f80ffd29ec0aac4cabaa279fb763efe372",
+      "existsAtArchiveOnly": true
+    },
+    "http-attempt-1.log": {
+      "sha256": "ce9c8ab285c08e51ef40ba6b98b7f2622bafc4de5f94080e854d06abf597a8cb",
+      "existsAtArchiveOnly": true
+    },
+    "application-regression.log": {
+      "sha256": "f4e1cacf9b7e4c0212c482faa921a581ddc0656f0e6d889e30e53974690dcb34",
+      "existsAtArchiveOnly": true
+    }
+  },
+  "finalInputCount": 934
+}

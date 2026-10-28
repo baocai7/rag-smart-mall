@@ -1,0 +1,98 @@
+{
+  "checkedAt": "2026-10-27T12:49:13.471545+08:00",
+  "gate": "NOT_EVALUATED",
+  "manifest": {
+    "manifest": "backend/docs/day65/evidence/assistant-entry-settings-manifest-20261027.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "dbe35785674b0fa8bfd05152d5b7019f07439e18cc7b4ef31bc73822d1897250",
+    "sourceCount": 949,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  },
+  "runtimeResources": {
+    "backend/smart-mall-app/src/main/resources/application.yml": {
+      "expected": "29c794fbe6c4871cc18f2d6b7d4c8689ba2bf75ae4c0755cb954f20abb0b4638",
+      "actual": "29c794fbe6c4871cc18f2d6b7d4c8689ba2bf75ae4c0755cb954f20abb0b4638",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/test/resources/application-test.yml": {
+      "expected": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40",
+      "actual": "229242e82e2510c106b65b87aeba415c48b473acbcbfee5b2e13d8376ba5ed40",
+      "matches": true
+    }
+  },
+  "ownedFiles": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java": {
+      "expected": "8545491b375efbc6f590a51cbb2aa455da3162ac59d53b4a95968415f5479975",
+      "actual": "8545491b375efbc6f590a51cbb2aa455da3162ac59d53b4a95968415f5479975",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagChatController.java": {
+      "expected": "8359bca4ecc3da55f8154e85e87a85ff2a03bc4d4772c6432a668704b7aefe32",
+      "actual": "8359bca4ecc3da55f8154e85e87a85ff2a03bc4d4772c6432a668704b7aefe32",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagGuideProposalController.java": {
+      "expected": "327d5d1834aefe9b68a651c6ee8a9235c7180f6810dc23882423ec47c6fe0f10",
+      "actual": "327d5d1834aefe9b68a651c6ee8a9235c7180f6810dc23882423ec47c6fe0f10",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/AssistantEntryFlags.java": {
+      "expected": "da85dfee4fdc94ab689316f71febf5356284f82c6046708cfa34199032dd2172",
+      "actual": "da85dfee4fdc94ab689316f71febf5356284f82c6046708cfa34199032dd2172",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/AssistantEntryGate.java": {
+      "expected": "35d421e421333ad312ee8c7657b6e35f8d5d510d7c9bcf7398817ffc48651b74",
+      "actual": "35d421e421333ad312ee8c7657b6e35f8d5d510d7c9bcf7398817ffc48651b74",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/AssistantEntrySettingsRepository.java": {
+      "expected": "ac210ff8f502c7f66080abb3f2659920b6fb3ded9ee305e61bc6b42695d6e2c6",
+      "actual": "ac210ff8f502c7f66080abb3f2659920b6fb3ded9ee305e61bc6b42695d6e2c6",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/AssistantEntrySettingsService.java": {
+      "expected": "eb805c227e8e1f4e19d6b2f63da894f8db4b28e3b198a5adfb7f1247d6f28733",
+      "actual": "eb805c227e8e1f4e19d6b2f63da894f8db4b28e3b198a5adfb7f1247d6f28733",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcAssistantEntrySettingsRepository.java": {
+      "expected": "360aa6c35b7d1265913bcb9e35f292003ab0f0d29ca821a6fb86fbb2fc7329a1",
+      "actual": "360aa6c35b7d1265913bcb9e35f292003ab0f0d29ca821a6fb86fbb2fc7329a1",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminAssistantEntrySettingsController.java": {
+      "expected": "b552799d78a398cbe05b751efa69119ec83943785da1d77fd08e132175405fbe",
+      "actual": "b552799d78a398cbe05b751efa69119ec83943785da1d77fd08e132175405fbe",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AssistantCapabilitiesController.java": {
+      "expected": "0dabb361ea64bad7bd0420e24cbda8c1fd39296325950ae2a2a9faae36cab5e0",
+      "actual": "0dabb361ea64bad7bd0420e24cbda8c1fd39296325950ae2a2a9faae36cab5e0",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AssistantEntrySettingsServiceTests.java": {
+      "expected": "ba98ca8f292a9ecf29490f5a38e99f2779e6c92db0e219f7e2656aee5d87837e",
+      "actual": "ba98ca8f292a9ecf29490f5a38e99f2779e6c92db0e219f7e2656aee5d87837e",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AssistantEntrySettingsControllerTests.java": {
+      "expected": "44988f83a5f096c76238d55e1426d99affba636f64417e74c8fa468bd5a07c09",
+      "actual": "44988f83a5f096c76238d55e1426d99affba636f64417e74c8fa468bd5a07c09",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/AssistantEntryControllerGateTests.java": {
+      "expected": "b1e3ff30c3741792cd5388afc7cd6c422c2178ff3d85d325bc1a3117fa0f03c5",
+      "actual": "b1e3ff30c3741792cd5388afc7cd6c422c2178ff3d85d325bc1a3117fa0f03c5",
+      "matches": true
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/AssistantEntrySettingsHttpIT.java": {
+      "expected": "8c29e7bf01658c3c35f220c220f8e86e2bae0e171dfc57535ec8e941eeee68c0",
+      "actual": "8c29e7bf01658c3c35f220c220f8e86e2bae0e171dfc57535ec8e941eeee68c0",
+      "matches": true
+    }
+  },
+  "snapshotDoesNotLockConcurrentWorkspace": true
+}

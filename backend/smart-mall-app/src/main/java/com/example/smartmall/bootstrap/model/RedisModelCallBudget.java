@@ -6,6 +6,8 @@ import com.example.smartmall.shared.error.RateLimitException;
 import com.example.smartmall.shared.model.ModelCallBudget;
 import com.example.smartmall.shared.model.ModelCallBudgetSnapshot;
 import com.example.smartmall.shared.model.ModelCallBudgetStatusPort;
+import com.example.smartmall.shared.model.ModelCallBudgetLimits;
+import com.example.smartmall.shared.model.ModelCallBudgetLimitsProvider;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -53,20 +55,26 @@ public class RedisModelCallBudget implements ModelCallBudget, com.example.smartm
             return tostring(now) .. ':' .. tostring(day) .. ':' .. tostring(used)
             """, String.class);
     private final StringRedisTemplate redis;
-    private final ModelCallBudgetProperties properties;
+    private final ModelCallBudgetLimitsProvider limits;
 
     public RedisModelCallBudget(StringRedisTemplate redis, ModelCallBudgetProperties properties) {
+        this(redis, () -> new ModelCallBudgetLimits(properties.chatCalls(), properties.embeddingCalls()));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RedisModelCallBudget(StringRedisTemplate redis, ModelCallBudgetLimitsProvider limits) {
         this.redis = redis;
-        this.properties = properties;
+        this.limits = limits;
     }
 
     @Override
     public void consume(Kind kind) {
         Objects.requireNonNull(kind, "kind");
+        ModelCallBudgetLimits current = limits.current();
         Long retryAfter;
         try {
             retryAfter = redis.execute(CONSUME, List.of(PREFIX + kind.name()),
-                    Integer.toString(kind == Kind.CHAT ? properties.chatCalls() : properties.embeddingCalls()));
+                    Integer.toString(kind == Kind.CHAT ? current.chatCalls() : current.embeddingCalls()));
         } catch (DataAccessException exception) {
             throw unavailable();
         }
@@ -75,12 +83,13 @@ public class RedisModelCallBudget implements ModelCallBudget, com.example.smartm
     }
 
     public ModelCallBudgetSnapshot snapshot() {
+        ModelCallBudgetLimits current = limits.current();
         try {
             long[] chat = readCounter(PREFIX + Kind.CHAT.name());
             long[] embedding = readCounter(PREFIX + Kind.EMBEDDING.name());
             if (chat[1] != embedding[1]) throw new IllegalStateException("Budget day changed during snapshot.");
-            return new ModelCallBudgetSnapshot(properties.chatCalls(), Math.toIntExact(chat[2]),
-                    properties.embeddingCalls(), Math.toIntExact(embedding[2]),
+            return new ModelCallBudgetSnapshot(current.chatCalls(), Math.toIntExact(chat[2]),
+                    current.embeddingCalls(), Math.toIntExact(embedding[2]),
                     Instant.ofEpochSecond(Math.multiplyExact(chat[1] + 1, 86400)));
         } catch (DataAccessException | ArithmeticException | IllegalStateException exception) {
             throw unavailable();
