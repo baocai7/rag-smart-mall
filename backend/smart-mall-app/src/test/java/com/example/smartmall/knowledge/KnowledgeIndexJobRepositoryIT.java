@@ -30,6 +30,7 @@ import org.testcontainers.utility.DockerImageName;
 class KnowledgeIndexJobRepositoryIT {
 
     private static final long JOB_ID = 88146004L;
+    private static final long VERSION_ID = 88146003L;
     private static JdbcTemplate jdbc;
     private static JdbcKnowledgeIndexJobRepository repository;
 
@@ -55,6 +56,11 @@ class KnowledgeIndexJobRepositoryIT {
         jdbc = new JdbcTemplate(new DriverManagerDataSource(
                 MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
         jdbc.update("""
+                INSERT INTO ai_knowledge_version
+                    (id, source_id, version_no, file_id, content_hash, status)
+                VALUES (?, 88041001, 3, 88031002, UNHEX(SHA2('query-it-version', 256)), 'FAILED')
+                """, VERSION_ID);
+        jdbc.update("""
                 INSERT INTO ops_index_job
                     (id, job_no, idempotency_key, job_type, knowledge_version_id,
                      stage, status, progress_percent, retry_count, max_retry, error_code, requested_by)
@@ -62,7 +68,7 @@ class KnowledgeIndexJobRepositoryIT {
                         'DOCUMENT_PARSE_FAILED', ?)
                 """, JOB_ID, "KB-QUERY-IT-004",
                 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-                88042002L, 88000001L);
+                VERSION_ID, 88000001L);
         repository = new JdbcKnowledgeIndexJobRepository(jdbc);
     }
 
@@ -70,6 +76,7 @@ class KnowledgeIndexJobRepositoryIT {
     static void cleanup() {
         if (jdbc != null) {
             jdbc.update("DELETE FROM ops_index_job WHERE id = ?", JOB_ID);
+            jdbc.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
         }
     }
 
@@ -78,23 +85,24 @@ class KnowledgeIndexJobRepositoryIT {
         jdbc.update("""
                 UPDATE ops_index_job
                    SET stage = 'PARSE', status = 'FAILED', progress_percent = 20,
-                       retry_count = 1, next_retry_at = NULL,
+                       knowledge_version_id = ?, retry_count = 1, next_retry_at = NULL,
                        error_code = 'DOCUMENT_PARSE_FAILED', finished_at = NULL,
                        lease_owner = NULL, lease_until = NULL, heartbeat_at = NULL
                  WHERE id = ?
-                """, JOB_ID);
+                """, VERSION_ID, JOB_ID);
+        jdbc.update("UPDATE ai_knowledge_version SET status = 'FAILED' WHERE id = ?", VERSION_ID);
     }
 
     @Test
     void findsKnowledgeIndexJobWithVersionAndStatusFilters() {
         KnowledgeIndexJobPage page = repository.findPage(new KnowledgeIndexJobQuery(
-                88042002L, "FAILED", "PARSE", 1, 20));
+                VERSION_ID, "FAILED", "PARSE", 1, 20));
 
         assertThat(page.total()).isEqualTo(1);
         assertThat(page.items()).singleElement().satisfies(job -> {
             assertThat(job.id()).isEqualTo(JOB_ID);
             assertThat(job.jobNo()).isEqualTo("KB-QUERY-IT-004");
-            assertThat(job.versionId()).isEqualTo(88042002L);
+            assertThat(job.versionId()).isEqualTo(VERSION_ID);
             assertThat(job.progressPercent()).isEqualTo(20);
             assertThat(job.errorCode()).isEqualTo("DOCUMENT_PARSE_FAILED");
         });
@@ -202,9 +210,28 @@ class KnowledgeIndexJobRepositoryIT {
         var claims = repository.claimBatch("worker-b", 1, now, now.plusSeconds(60));
 
         assertThat(claims).singleElement().satisfies(claim ->
-                assertThat(claim.stage()).isEqualTo(KnowledgeIndexStage.SPLIT));
+                {
+                    assertThat(claim.stage()).isEqualTo(KnowledgeIndexStage.SPLIT);
+                    assertThat(claim.retryCount()).isEqualTo(2);
+                });
         assertThat(jdbc.queryForObject("SELECT lease_owner FROM ops_index_job WHERE id = ?",
                 String.class, JOB_ID)).isEqualTo("worker-b");
+    }
+
+    @Test
+    void neverClaimsPublishedActiveVersion() {
+        LocalDateTime now = LocalDateTime.of(2026, 10, 11, 12, 0);
+        // Use the existing published seed as an explicit negative case. Worker
+        // lifecycle tests above use their own unpublished version instead.
+        jdbc.update("""
+                UPDATE ops_index_job SET knowledge_version_id = 88042002,
+                    status = 'PENDING', stage = 'PARSE'
+                WHERE id = ?
+                """, JOB_ID);
+        assertThat(repository.claimBatch("active-version-worker", 10, now, now.plusSeconds(60)))
+                .isEmpty();
+        assertThat(jdbc.queryForObject("SELECT status FROM ai_knowledge_version WHERE id = 88042002",
+                String.class)).isEqualTo("ACTIVE");
     }
 
     @Test

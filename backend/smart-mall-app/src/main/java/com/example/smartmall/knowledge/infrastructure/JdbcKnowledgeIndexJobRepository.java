@@ -83,7 +83,8 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
     public List<KnowledgeIndexJobClaim> claimBatch(String workerId, int limit,
             LocalDateTime now, LocalDateTime leaseUntil) {
         List<ClaimCandidate> candidates = jdbcTemplate.query("""
-                SELECT j.id, j.job_no, j.knowledge_version_id, j.stage, j.retry_count
+                SELECT j.id, j.job_no, j.knowledge_version_id, j.stage, j.status,
+                       j.retry_count, j.max_retry
                   FROM ops_index_job j
                   INNER JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
                   INNER JOIN ai_knowledge_source s ON s.id = v.source_id
@@ -107,13 +108,24 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                 resultSet.getString("job_no"),
                 resultSet.getLong("knowledge_version_id"),
                 KnowledgeIndexStage.valueOf(resultSet.getString("stage")),
-                resultSet.getInt("retry_count")), now, now, limit);
+                resultSet.getString("status"), resultSet.getInt("retry_count"),
+                resultSet.getInt("max_retry")), now, now, limit);
 
         List<KnowledgeIndexJobClaim> claims = new ArrayList<>(candidates.size());
         for (ClaimCandidate candidate : candidates) {
+            int retryCount = candidate.retryCount();
+            // RETRY_WAIT already consumed its retry when it was scheduled. An expired
+            // RUNNING attempt did not report a failure, so reclaim must consume it here.
+            if ("RUNNING".equals(candidate.status())) {
+                if (retryCount >= candidate.maxRetry()) {
+                    terminateExpiredLease(candidate, now);
+                    continue;
+                }
+                retryCount++;
+            }
             int updated = jdbcTemplate.update("""
                     UPDATE ops_index_job
-                       SET status = 'RUNNING',
+                       SET status = 'RUNNING', retry_count = ?, next_retry_at = NULL,
                            lease_owner = ?,
                            lease_until = ?,
                            heartbeat_at = ?,
@@ -124,7 +136,7 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                            updated_at = ?
                      WHERE id = ?
                        AND job_type = 'KNOWLEDGE_INDEX'
-                    """, workerId, leaseUntil, now, now, now, candidate.id());
+                    """, retryCount, workerId, leaseUntil, now, now, now, candidate.id());
             if (updated == 1) {
                 if (candidate.stage() != KnowledgeIndexStage.PENDING
                         && candidate.stage() != KnowledgeIndexStage.PARSE) {
@@ -135,10 +147,33 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
                             """, now, candidate.versionId());
                 }
                 claims.add(new KnowledgeIndexJobClaim(candidate.id(), candidate.jobNo(),
-                        candidate.versionId(), candidate.stage(), candidate.retryCount(), leaseUntil));
+                        candidate.versionId(), candidate.stage(), retryCount, leaseUntil));
             }
         }
         return List.copyOf(claims);
+    }
+
+    private void terminateExpiredLease(ClaimCandidate candidate, LocalDateTime now) {
+        String code = "KNOWLEDGE_LEASE_EXPIRED";
+        String message = "Knowledge index worker lease expired and the retry budget is exhausted.";
+        // The candidate is locked by claimBatch's caller transaction. One joined write
+        // also keeps the terminal job/version consistent if either row rejects a write.
+        int updated = jdbcTemplate.update("""
+                UPDATE ops_index_job j
+                JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                SET j.status = 'FAILED', j.error_code = ?, j.error_message = ?,
+                    j.finished_at = ?, j.updated_at = ?, j.next_retry_at = NULL,
+                    j.lease_owner = NULL, j.lease_until = NULL, j.heartbeat_at = NULL,
+                    v.status = 'FAILED', v.error_code = ?, v.error_message = ?, v.updated_at = ?
+                WHERE j.id = ? AND v.id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
+                  AND j.status = 'RUNNING' AND (j.lease_until IS NULL OR j.lease_until <= ?)
+                  AND j.retry_count >= j.max_retry
+                  AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
+                """, code, message, now, now, code, message, now,
+                candidate.id(), candidate.versionId(), now);
+        if (updated == 0) {
+            throw new IllegalStateException("Expired knowledge index lease could not be terminated.");
+        }
     }
 
     @Override
@@ -230,6 +265,6 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
     }
 
     private record ClaimCandidate(long id, String jobNo, long versionId,
-            KnowledgeIndexStage stage, int retryCount) {
+            KnowledgeIndexStage stage, String status, int retryCount, int maxRetry) {
     }
 }

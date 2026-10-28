@@ -65,9 +65,15 @@ class FlywayMigrationIT {
                     """);
         }
         Flyway latest = configuration().load();
-        assertThat(latest.migrate().migrationsExecuted).isEqualTo(1);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("16");
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(6);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("21");
 
+        try (Connection connection=DriverManager.getConnection(MYSQL.getJdbcUrl(),MYSQL.getUsername(),MYSQL.getPassword());Statement statement=connection.createStatement()){
+            assertThat(queryInt(statement,"SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='ops_product_index_rebuild' AND index_name='idx_product_rebuild_history' AND non_unique=1")).isEqualTo(2);
+            try(var columns=statement.executeQuery("SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='ops_product_index_rebuild' AND index_name='idx_product_repair_product_history' AND non_unique=1")){
+                assertThat(columns.next()).isTrue();assertThat(columns.getString(1)).isEqualTo("namespace,repair_product_id,id");
+            }
+        }
         MigrateResult repeatedResult = latest.migrate();
         assertThat(repeatedResult.migrationsExecuted).isZero();
         latest.validate();
@@ -80,7 +86,7 @@ class FlywayMigrationIT {
                             + "WHERE table_schema = DATABASE() "
                             + "AND table_type = 'BASE TABLE' "
                             + "AND table_name <> 'flyway_schema_history'"))
-                    .isEqualTo(76);
+                    .isEqualTo(80);
             assertThat(queryInt(statement,"SELECT COUNT(*) FROM ai_guide_turn_commit")).isZero();
             assertThat(queryInt(statement,"SELECT COUNT(*) FROM ai_chat_message WHERE id=916002 AND metadata_json IS NULL AND content='Legacy synthetic'")).isEqualTo(1);
             try (ResultSet columns = statement.executeQuery("""

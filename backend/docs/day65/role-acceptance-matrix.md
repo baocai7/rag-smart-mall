@@ -29,6 +29,20 @@
 
 ## 证据强度
 
+2026-10-27 18:07离线检索指标准备：新增独立Python标准库工具，Recall@5/观测窗口MRR/NDCG@K、原排名重复来源首次计分、无标注null、失败与合法空分开、成功与故障计零宏平均、冻结单检索器/参数及完整样本/唯一trace。最终25工具用例通过（初23后补2且随契约变更复验，不相加为48）；CLI仅2合成排名样本/1预热3正式，业务/模型HTTP0。见retrieval-metrics-tool-validation-20261027、synthetic-final结果及契约；源码hash归档时记录，无运行前隔离快照。不是80条黄金集/20%复核/真实检索质量、B19/P1执行、全量或系统Gate。Embedding限定补丁仍待人类答复，未应用/重测；B05并行HTTP最终归档待另一聊天，未接手。
+
+2026-10-27 13:51 B21 Embedding超时候选：管理/版本/审计及读取端口已写，拟议消费者仅临时快照。73不同定向分轮通过（初70/3新桩错误，只补失败3，新19/旧54），新HTTP IT仅编译1.421秒，实际HTTP0。精确客户端/安全四行补丁已请求具体许可、根保护文件未改，不扩展旧Chat/AI入口许可。13:53追加启动/安全18通过，跨阶段91不同定向、969输入，73未重复，实际HTTP仍0；见embedding-timeout-candidate-startup-20261027及原proposal-validation/候选契约/当日待批准报告；不是生效/当前根全量或系统Gate，真实Embedding延迟/数据质量仍待本专项后续，B21其他范围继续独立。
+
+2026-10-27 12:46/12:47 B21 AI入口开关闭环：具体“允许这份限定补丁”后接通RAG消费者，精确六行安全规则保留/不覆盖并行/admin/ai。固定三布尔管理/版本审计与公开投影，问答/导购/游客独立，新POST含幂等重发受控、已接受流和所属历史/GET回放/状态重置保留。当前快照启动18通过、新IT首轮1/1、61应用HTTP含5登录+3本机Chat另列；原候选30只按历史阶段引用，跨阶段48非本轮全量。并发200/409、4版本4审计1ACTIVE、权限夹具403/坏配置满池503/审计回滚、最终消息6/trace3/引用3/ChatUsed3/Embedding0通过。948当前输入/949声明与3证据一次HASHES_MATCH、14自有Java/两YAML匹配；见assistant-entry-settings-*20261027和当日闭环报告。旧待批准阶段保留，当前不是该许可阻塞；检索为合成fixture，非真实ES/正式模型/质量/UI/容量/多实例/B05执行或系统Gate，B21其他参数继续待。
+
+2026-10-26 23:12 AI入口开关候选：管理/公开投影/版本审计及拟议RAG消费者已写；30逻辑用例分轮通过（初1架构失败来自测试包归属，归bootstrap后只重跑接线6/架构5，服务19未重复）。HTTP测试仅编译，真实应用/模型HTTP0；保护Controller及6行路由尚未获具体批准、未应用。见assistant-entry-proposal-validation-20261026/候选契约/待批准报告，不把存在bean、临时拟议代码或编译当开关生效/系统验收；其他工作按最新事实独立推进。
+
+2026-10-26 22:01/22:03 B21 Chat请求超时：新读取/严格确认发布、版本/审计及实际请求消费者，当前DB管理员/config权限；具体保护补丁获明确“允许这份限定补丁”后应用。66不同定向分轮通过（首48中4测试模拟地址失败后仅4修正补跑，另主应用18），新IT首轮1/1、34应用HTTP/4登录+4本机Chat HTTP，3版本/3审计/1ACTIVE+2RETIRED，ChatUsed4/Embedding0。3.4s同头延迟在6s成功、3s超时、4/5s成功；立即头/3.3s后SSE正文在3s请求超时下仍完成，不能称全流期限。并发/回滚/权限/依赖恢复有证据。934兼容输入/932声明对根仅B05两文件漂移，3证据/13自有Java/2YAML匹配；见chat-timeout-settings-*20261026及报告契约。不是当前根/全量/正式模型/UI或系统Gate；其余开关等仍待。
+
+2026-10-26 21:22/21:24 B21限额发布：固定非敏感模型每日尝试数GET/POST已接版本/审计/运行时消费者，当前DB ACTIVE管理员/config权限、严格确认和expectedVersion；仅该精确路径四行获用户委托安全决定后放行。首轮33定向+主应用18分轮51通过，新IT首轮1/1、64真实HTTP含4登录。24成功API版本/24审计/1ACTIVE+23RETIRED、历史20，CHAT/Embedding已用1/2未重置；生产内部consume验证0/降低上限，并发200/409、审计拒写原子回滚、坏配置/满池/Redis故障503及恢复通过。内部调用与MockMvc均不当模型HTTP，正式模型0。922输入/920声明与3证据一次匹配、两YAML/13自有Java匹配，见model-budget-settings-*20261026及契约报告。B21其他开关/超时/检索发布和前端仍待；配置读取/Redis准入不是分布式事务，不替代费用、容量/多实例或系统Gate。
+
+2026-10-26 19:45 平台告警业务操作补证：新AlertLifecycleHttpIT最终1/1、36真实应用HTTP含3登录；首轮告警3/模块5共8检查通过，IT两轮测试预期错误保留不计，后仅该IT通过。实际确认/关闭、重复409、并发200/409仅一审计、操作者/action/after_json/响应trace核验；审计拒写使确认/关闭原子回滚并可恢复，暖DB满池503状态/审计不变。工作台计数3→3→2→1→0/最终待办0，3CLOSED/6成功审计、消息/trace/索引任务0。初始告警为合成夹具，非监控生成；未改生产源码/配置/安全/迁移。908输入、907声明与3证据一次HASHES_MATCH/YAML及新IT匹配，见alert-lifecycle-*20261026、契约及当日Day60报告；不替代UI/自动监控/正式资料provider/容量/多实例与系统Gate。
+
 2026-10-26 17:57 主应用整体单测快照：142类/728不同用例最终全通过，初次727通过/1缺日志资源错误，补入已审application-dev.yml后仅重跑1项；无Java/断言变化，不计729或宣称首轮全绿。149非IT源码/helper全含、142预期类与实际匹配；108 IT及mall-ops-mcp/reactor不在本轮。1056输入/1052声明与3证据一次HASHES_MATCH，4普通配置/合成JSON资源另匹配，临时及字体缓存限定任务目录。见app-full-unit证据/当日回归报告；更新整体单测记录，不是实际依赖/系统角色或全P0 Gate证明，不重复计旧HTTP。另一聊天的知识租约预算真实SQL修复另按其后续证据。
 
 2026-10-26 16:56 本人FAILED发现到恢复：具体GET提案获人类“帮我决定，要安全…”委托，最小两行匹配已加；新1IT首轮27应用HTTP＋2成功GET/1缺失HEAD，前32单测不重复。实际上传孤儿的操作ID来自GET而非SQL，confirmed恢复后total3→2、外人记录/ACTIVE基准保持；只读列表在MinIO暂停200、当前权限撤销403/DB503、参数400、稳定分页/字段白名单验证。911输入/910声明与4证据一次HASHES_MATCH，8本轮/YAML匹配，见owned-media-discovery-journey证据/闭环报告。原待批准阶段是历史，现无此阻塞；不等于前端、自动扫描、当前全量/系统Gate。
@@ -195,3 +209,124 @@ RetryingProductGuideHttpIT以实际双调度器覆盖商品/知识各一次Embed
 实际双调度器并行走完30/60/120秒退避，各初次+三重试=4次本机503，同job/新owner；最终FAILED且retry_count=max_retry=3，商品outbox DEAD，无租约/期限，耗尽retry API各409。失败旧知识0chunk、发布409，商品0候选，无引用。
 
 新1IT/33应用HTTP通过，12Embedding/4Chat本机，8预期503；provider恢复后新商品事件/知识版本正常成功，随后10秒87观察旧终态及完成时间/计数不变。最新1159输入/2证据归档HASHES_MATCH、测试运行中hash一致；此前恢复1IT另计、历史697/旧IT未重跑。契约exhausted-index-jobs/API7.19/证据及当日报告已同步。下一项知识过期重领预算；崩溃/真实多实例、正式provider/资料/UI/独立质量/容量及全角色仍待，不关闭G4/P0。
+
+## 2026-10-26 知识过期重领共享预算
+
+修复RUNNING租约过期重领不计次数：过期重领消费共享预算，耗尽job/version一起FAILED/KNOWLEDGE_LEASE_EXPIRED，清租约/心跳/期限；PENDING/RETRY_WAIT不重复消费，ACTIVE版本仍禁止。默认次数/60s租约/依赖退避不变。
+
+728应用全量单测、Repository9整体成功；最终新租约7/HTTP重试1整体成功，完成13在首轮整体失败命令内通过（两项旧ACTIVE夹具已修正）。最终30不同IT分轮组合，不称单次30整体绿；新方法8、728含并行媒体不归本轮新写。7项覆盖旧owner/并发/触发器回滚/混合预算，HTTP27请求、10Embedding/2Chat本机。1160声明输入/2证据归档HASHES_MATCH，见knowledge-lease-recovery契约/证据/API7.20/报告。
+
+逻辑过期不替代实际OS进程死亡/60s租约后重启抢占；下一项补该链。多实例、迟到ES对账、正式provider/资料/UI/质量/容量/全角色仍待，Day54/G4/P0不关闭。
+
+## 2026-10-26 知识worker实际进程死亡与重启
+
+两独立worker JVM顺序启动，首个Embedding等待中强制终止并确认退出；第二个在原默认60s租约前ready，477次只读检查未提前接手，到期后同job新owner/count1自动成功。API宿主继续服务，真实上传/索引后仍INDEXING、明确发布才1引用，回放/历史无新增模型；最终1知识job/1chunk/1ES文档。
+
+首轮新1IT/25应用HTTP通过，8Embedding/1Chat本机，历史728单测/30分轮IT未重复；1163输入/2证据归档HASHES_MATCH。只新增两测试/支持源，额外并行AlertLifecycleHttpIT不声明验收；子进程清环境、生产classpath、仅自建Process、target内合成配置/日志，无正式秘密/外部提交。见knowledge-process-crash契约/证据/API7.21/报告。
+
+单次知识Embedding前死亡/顺序重启不代表并发多实例/连续崩溃预算/迟到ES或整个API故障。下一项商品worker进程恢复，正式资料/provider/UI/独立质量/容量/全角色仍待，不关闭G4/P0。
+
+## 2026-10-26 商品worker实际死亡与投影恢复
+
+真实商品JVM在Embedding等待中强制终止，第二JVM在旧60s租约前ready，489次检查不提前抢占；到期同Outbox/job换新owner/token，两表retry1，恢复前search_version3。独立知识宿主完成真实资料上传/发布但未投影商品仍0候选；恢复业务4/ES外部5后卡片与1引用/回放/历史成立，随后下架5自动投影、旧历史保持。
+
+初轮仅外部/业务版本错误断言失败，按既有v+1协议修正后同1IT最终通过（不计重复/失败）；26应用HTTP、8Embedding/4Chat本机，3PUBLISHED商品事件/4SUCCEEDED任务/总重试1。1165输入/2证据归档匹配，既有源较上一快照不变，728/30IT及知识进程仅历史。见product-process-crash契约/证据/API7.22/报告；没有生产或默认配置变动。
+
+下一项ES写后SQL确认前死亡的幂等重放；当前不等于多实例/连续崩溃/迟到写入/整个API故障，正式资料/provider/UI/质量/容量及全角色仍待，G4/P0不关闭。
+
+## 2026-10-26 商品ES写后/SQL确认前实际死亡重放
+
+合成商品行锁制造真实ES已写/可搜索业务4外部5、SQL进度3且任务未确认窗口；锁内终止实际worker，rollback释放无业务写改。原60s租约前新JVM ready，506检查不抢占；到期同事件/job新owner/token/count1，SQL成功推进4，ES全部内容、非空序号/任期/外部5保持，支持REPLAYED路径（未独立代理统计409）。有效ES命中+实时SQL资格仍允许确认滞后窗口卡片读取，未发知识仍无引用；发布、回放/历史、下架/旧计划均通过。
+
+首轮新1IT/26应用HTTP通过，8Embedding/2Chat本机；历史728/30及旧进程用例未重复。1177输入/2证据归档匹配，含并行预算改动不声明其验收，收尾仅预算IT变化见closeout，本轮测试/证据保持，原快照不覆盖。见product-postwrite-crash契约/证据/API7.23/报告；本轮仅一测试新增。
+
+接续P0矩阵B05单品/全量重建执行；多实例/任意晚到写入、默认时序/容量、正式provider/资料/UI/独立质量/全角色仍待，G4/P0不关闭。
+
+## 2026-10-27 B05持久代际与双写底座
+
+V17新增重建任务/代际/分项三表，无旧表/历史改写；active持久路由，building先写/active后写且单次向量，tombstone同序。未发布代异常可原子失败/清绑定继续旧代；PUBLISHING不允许弃新代只写旧代。真实ES冲突/坏mapping/SQL拒写回滚及失败代唯一约束均验证，当前代切换仅SQL夹具、没有实际alias发布。
+
+793应用单测/13不同IT分轮通过（新9unit/5IT、旧worker6/迁移1/导购1），目标12unit不重复；155HTTP、45Embedding/15Chat本机。1206输入/2证据归档匹配，11本轮源绑定，793含并行模型设置不归本轮新写。见product-rebuild-routing契约/证据/当日报告、V17迁移登记及完整execution-plan。
+
+仍无重建受理/后台扫描/调用限额执行/明确发布恢复/管理员幂等审计API，不能描述为完整B05；接续上述链后做HTTP和单品修复。混合旧writer不支持、现有库未迁移、无正式provider/秘密/推送部署，G3/P0不关闭。
+
+
+## 2026-10-27 B05内部受理与分批执行到READY
+
+V18前向追加契约及未来发布字段，内部受理/状态/取消复核当前DB ACTIVE平台管理员+maintenance:manage，namespace加锁后二次查幂等键，任务/绑定/审计同事务。默认关闭；全目录含tombstone按主键分页，maxRetries+1调用前持久预留/不退款、每日HTTP预算照常；60s租约/token、独立心跳、期限与游标/分项栅栏，过期owned代失败不自动付费重做，正常批末释放后继续。READY保留旧alias/search_version。
+
+完整830应用单测/157类，23不同IT分轮通过（最终执行10+旧worker6+路由5同命令21，迁移1在此前混合失败命令单独通过，导购1后续通过）。新31unit/10IT；初种子数量及次unsigned Long断言两轮失败保留，仅修测试。新执行47.716s/本机模型HTTP9/每日预算9/应用HTTP0，12行含11tombstone READY、旧_seq_no/alias不变、取消中请求/撤权/超限/真实拒写及并发同键验证。旧导购155应用HTTP、45Embedding/15Chat另列。
+
+product-rebuild-execution-*20261027证据1227源/3证据HASHES_MATCH，25本轮源及YAML hash另列；当前830含并行设置不全归本轮。显式poll、principal/目录/ACL/期限夹具，不是管理员HTTP/JWT或自动调度；未访问真实provider/秘密/现有库或部署。明确发布/alias恢复/覆盖/版本确认、HTTP闭环、单品修复及正式质量/容量继续待，B05/G3/G4/P0不关闭。
+
+
+## 2026-10-27 B05内部明确发布与恢复到PUBLISHED
+
+当前DB平台管理员/maintenance权限及明确PUBLISH/代际/契约确认、自然幂等审计；先PUBLISHING、可恢复发布租约再ES，严格单一alias/filter/路由及目标mapping、manifest逐项/当前目录版本覆盖。remove旧alias mustExist保护晚到切换；未知HTTP/SQL结果不猜失败，按实际target恢复DBactive/清building，独占活动槽保留至search_version分项GREATEST/最终审计。撤权阻止source侧新切换，可明确再授权；target侧安全收尾不受旧actor/provider阻断。
+
+849应用单测/159类和37IT同命令通过（发布13/执行10/增量6/路由5/迁移1/存量升级1/导购1），新增19unit/14IT，早期目标53/初21不累加。发布13场景16本机模型HTTP/16预算含回填及两次增量，应用HTTP0；14任务最终PUBLISHED、旧索引全保留。真实代理1次切换响应丢失、SQL激活/确认拒写、撤权再授权、过期token/并发、第三代后晚到旧请求、新目录行/版本及错误manifest同数校验通过。V17已排队任务真实升级V18后NULL契约固定失败/0成本，旧历史代不复用。
+
+旧执行9/9模型与预算；导购155应用HTTP+45Embedding/15Chat另列。product-rebuild-publication-*20261027证据1240源/4证据HASHES_MATCH，20本轮源另列，849包含并行设置不全归本轮。Tomcat类末AsynchronousCloseException与AFTER_CLASS关停一致、HTTP断言通过，保留日志事实不推生产SLA。
+
+当前仍是显式poll/principal/SQL故障夹具，service重构造不是OS进程死亡；严格管理员HTTP/JWT/自动调度、单品修复及正式质量/容量/UI待。付费回填上限与当前目录10000验证上限分开；混合旧writer和任意手动并发改alias不支持。无真实provider/秘密/既有库迁移/推送部署，B05/G3/G4/P0不关闭。
+
+
+## 2026-10-27 B05管理员HTTP与自动执行发布
+
+新六资源操作、严格闭合/规范输入、限定URL和方法维护授权、当前DB ACTIVE平台管理员、独立JSON/OpenAPI/bearer及no-store。真实JWT即便具maintenance但非平台role仍403，SQL撤权/恢复、池满503/恢复、400/404/409均有HTTP证据。23商品/主图/SKU经HTTP创建，自动构建心跳/取消后新代READY、双并发明确发布、23分项跨20批确认、检索/真实图片/导购/后续编辑下架形成闭环，无手动worker。初始部署alias是明确夹具。
+
+80应用HTTP+1本机存储GET，6Embedding/1Chat，发布额外Embedding0。NULL品牌误读0及上架通用编辑漏Outbox为实际生产缺陷，修复后同事务拒写503回滚、解除后自动写新代5/6而旧seq_no保留；不自动追溯旧编辑计费。新16unit/1IT，当前880应用单测/163类及44IT同命令通过；15并行超时新增不归本轮，其他原商品编辑4/创建搜索/自动知识/155导购回归分列，不混算为一场HTTP。
+
+product-rebuild-http-*20261027证据1254源/10证据HASHES_MATCH、11本轮源；失败attempt2/3/4及日志hash保留，最初无HTTP文件不重造。闭合模型形状断言未放宽；类末AsynchronousCloseException与AFTER_CLASS关闭一致，断言通过不推生产SLA。单JVM/1s测试时序、合成身份/目录/提示模板/初始alias/SQL故障及本机模型；无真实provider/秘密/现有库升级/部署。单品修复、UI/正式质量/容量仍待，B05/G3/G4/P0不关闭。
+
+### 2026-10-27 BE-B05 单品修复与同契约向量复用
+
+- 新增严格/index-repairs预览及REPAIR受理，当前DB ACTIVE平台管理员/维护权限、规范ID/UUID、闭合七字段/独立OpenAPI、幂等跨全量/单品空间；任务详情增加operation/repairProductId，仍独立PUBLISH。
+- 来源必须同契约已PUBLISHED。完整新代仅目标生成向量，其他在售商品核对来源业务/external版本与嵌入文本、合法向量后用当前SQL重组公开元数据，墓碑不调用模型；非目标失败不自动扩大付费范围。复制为O(N)，不是单行操作，目标已经花费不退款。
+- 真实HTTP4件商品含3在售/1草稿，53应用请求（3登录/1OpenAPI）与8本机Embedding/Chat0。全量3调用、目标修复1、非目标损坏失败场景0、取消READY修复1、墓碑修复0；坏目标同版本向量在新代修复，业务4/external5不变，最终代6，旧索引保留、自动worker无手动调用。零调用复制失败特指目标排最后，不能泛化到已调用目标的顺序。
+- V19纯前向DDL范围/来源FK/CHECK/历史索引，V15/V17到19/重复运行通过，旧行NULL保持全量。FK/CHECK可能扫描/锁，不承诺零停机；既有库未迁移、V1-V18未改。真实约束拒绝NULL错配与自引用。
+- 当前同一命令893应用单测/165类及45IT（12类）全通过，新增13unit/1HTTPIT；定向39单测与此前3IT被覆盖，不重复累加。完整输入1264项在执行前后无漂移，29本轮源、8证据由独立校验器HASHES_MATCH绑定。既有并行模型设置用例包含在总数中，不全归本轮新写。
+- 失败轮据实保留：两轮Mockito快照夹具、GetResponse泛型编译，以及新增仓储final导致真实Spring CGLIB启动失败（生产修复，非纯夹具）。完整回归未掩盖失败；参见product-single-repair契约/证据与当日单品修复报告。
+- B05仍部分完成：商品运营角色范围/UI、旧代清理与正式质量/容量/多实例继续待；模型指纹不证明语义质量/同名权重不变，不支持同代混合不同模型或旧worker。无真实provider/秘密/外部提交/部署，G3/G4/P0不关闭。下一步准备旧代保留/清理的只读候选核对，实际删除必须另有具体范围授权。
+
+### 2026-10-27 BE-B05 旧代清理候选与首次部署初始化保护
+
+- 新增GET/index-cleanup-candidates，当前DB ACTIVE平台管理员+maintenance:manage，JSON/no-store、规范keyset、默认10/最大20，仅当前namespace已知任务目标。返回物理索引/UUID、候选指纹和逐项保护原因，不自动创建索引/切alias/改历史/调用模型或删除。
+- 终态至少7天、索引存在且无任何alias，才可能候选；保护当前/配置/上一发布来源/在建目标/未决发布源与目标。SQL短只读快照后在事务外读ES，返回前复核当前授权、route/revision/活动意图和actual alias；变化409、异常/不一致503，不冒充可删。7天与一个上一来源是候选策略，尚非正式保留期批准。
+- 实际清理预览19应用HTTP（含1OpenAPI，无额外登录/模型），与原修复53应用HTTP/8本机Embedding分开；在建READY3已实际保护。8天历史/缺失目标/外namespace等夹具下，2/4候选、3上一来源/5额外alias/6当前保护、7不存在且未创建；索引1..6保留、删除0。SQL revision漂移409、alias过滤故障/满池503、撤权403及恢复，48次spy远程读确认不在SQL事务内。
+- 最终同一命令908应用单测/168类及45IT/12类通过，零失败/错误/跳过。新增15unit（预览11/初始化保护4），扩展既有1个HTTPIT，无新增JUnit集成类/总数；定向11/18和首轮独立HTTP1不累加。1272声明输入执行前后无漂移，14本轮/适配源码及1并行provisioner源码分别标注，9证据由独立校验器HASHES_MATCH绑定。
+- 第一完整尝试904单测2失败、IT未执行：共享新增无条件初始化器强制依赖provisioner。保留首次部署能力，改为initialize-read-alias显式开关/默认关，持久路由或历史存在时不按旧配置初始化；缺少依赖不破坏调度，日志不带上游正文。并行ensureReadAlias helper保留，不归本轮原创；最初枚举导入编译/Mockito重设桩失败也保留。
+- 不新增迁移，V1-V19未改、既有业务库未迁移，无真实provider/秘密/推送部署。实际清理受理/删除/未知结果恢复/审计、正式保留策略/UI/商品运营权限/质量/容量/多实例仍待，B05/G3/G4/P0保持部分完成。下一项继续做严格确认和可恢复的删除工作流，任何实际删除按具体对象范围授权。
+
+### 2026-10-28 BE-B05 明确确认的旧代删除与未知结果恢复
+
+- 新增/index-cleanups受理/历史/详情/取消/重新授权，六字段DELETE_INDEX严格确认一个源任务/物理名/UUID/新预览指纹，当前DB ACTIVE平台管理员+维护权限；请求幂等、对象UUID唯一任务、源/namespace锁与审计同事务，JSON/no-store及独立OpenAPI。执行默认关闭，未知/跨namespace/通配对象均不接受。
+- V20新增持久意图、60s授权人/owner/token租约、独立心跳、3次登记窗口及累计数；SQL与ES分离。当前资格/UUID/所有alias/实际读代重检，源历史与审计保留，只有精确旧对象可删。登记是许可计数，不等于实际HTTP次数，登记后未发出也不退还。
+- 未知响应/超时或删除后的SQL确认故障保持DELETING、30s延期；观测缺失可在旧授权人撤权后确认历史结果，不发新DELETE。新保护/权限/UUID变化或达到上限需REVIEW_REQUIRED；首次登记前取消自然重放一次审计，登记后409，取消任务可用新eligible预览明确重批。
+- 内部13IT真实MySQL/ES，12原执行场景+1实际NULL完成结果/终态时间CHECK拒绝。代理真实转发DELETE后丢响应，观测1次实际DELETE HTTP，重领缺失确认不重复删除；请求/尝试/完成审计触发器、撤权/新管理员重批、UUID替换、旧租约、登记后未发送恢复及上限覆盖。显式principal/历史/alias/poll/租约/延期为夹具，服务重建不等于OS崩溃。
+- 新增实际删除32应用HTTP，无额外模型，生产自动调度完成v2/v4两任务，11审计/3登记/3删除端口调用（一次因新alias保护）/两索引删除；独立心跳、并发同键、取消栅栏/重新确认、当前搜索3卡与1/3/5/6保留均断言。原修复53HTTP/8本机Embedding与只读预览19分列；预览保留事实在后续明确删除前成立，不扩称全流程终态。
+- 最终同一命令931应用单测/173类及58IT/13类全部通过，新增23unit/13内部IT、扩展既有HTTP1类；此前34定向、混合14与补跑2IT不累加。1298声明Java/SQL/build输入执行前后无漂移，32本轮源码与12份证据由独立校验器HASHES_MATCH绑定；继承的其他配置用例包含在总数中，不归本轮新写。
+- 首轮14IT中13通过/1夹具数字类型失败，实际重批任务已完成，JDBC Integer/Long改Number.longValue后补跑2IT通过；新IT Container导入和HTTP复合var两次编译0执行保留。V1-V19不变、V20空库/V15/V17升级到20/重复验证，80业务表，既有库未迁移；DDL/物理删除回滚边界和保留策略仍需正式评审。
+- 下一项明确：REVIEW_REQUIRED遇到目标缺失/替换UUID时，目前resume要求新eligible同对象，仍需无新DELETE的人工核对终结入口。SDK只有按名删除，预读UUID/alias不是原子CAS；不支持并发手工同名重建/任意迟到请求。UI/商品运营角色、正式资料/质量/容量/多实例及B05/G3/G4/P0保持部分完成，无生产删除、真实provider/凭证、推送或部署。
+
+### 2026-10-28 BE-B05 原UUID缺失或替换的人工核对终结
+
+- 新增GET /index-cleanups/{taskId}/reconciliation-preview与POST /{taskId}/reconcile，严格五字段physicalIndex/indexUuid/observedIndexUuid/observationFingerprint/confirmation=CONFIRM_ORIGINAL_ABSENT；observedIndexUuid即使为空也须显式null。当前DB ACTIVE平台管理员+maintenance:manage、JSON/no-store、闭合OpenAPI。
+- REVIEW_REQUIRED或CANCELLED只有原UUID缺失才可确认COMPLETED/ABSENT_CONFIRMED；同名新UUID及其alias保留，关闭的原索引仍算存在。两次ES元数据读取、绑定任务/观察指纹、SQL任务锁与完整快照重检，重新批准可使旧观察409，SQL提交前再次授权阻止读后撤权。
+- 完成和PRODUCT_INDEX_CLEANUP_RECONCILED审计同事务；触发器拒写可回滚后重试，并发相同确认只写一次审计。同证明自然重放先验持久审计，不再依赖ES；不同证明或普通worker完成无该证明409，重放仍复核当前角色。原requester/authorizedBy不改，实际确认人记审计actor。
+- 不新增删除许可、计数、删除端口或模型调用，执行开关关闭也能核对。新增实际HTTP20（两个人工结论/两审计）及独立关闭worker HTTP4（含登录/一次审计）均通过；v5原对象受保护、v8替换且带alias仍保留，v7缺失。原删除32/预览19/修复53按先后阶段分列，旧保留事实不冒充后来夹具终态。
+- 内部原13删除IT+新8观察IT共21通过，覆盖实际UUID替换、closed原索引、审计回滚、并发重放、读后撤权、重新授权竞态、两读之间创建新UUID及取消任务核对；新8项调用删除端口0，模型0/每日预算0，每项源历史3保留。测试会明确直接删除/重建/关闭隔离v2作故障夹具，不是生产核对入口发DELETE或OS进程崩溃。
+- 最终同一命令943应用单测/174类、67IT/14类全部通过，新增12unit、8内部核对IT和1关闭执行开关的HTTP IT，另扩展既有修复HTTP20请求；定向21/33unit、20内部IT与2HTTP IT不累加。1303个声明Java/SQL/build输入执行前后无漂移，14本轮源码和13份证据经独立校验器HASHES_MATCH绑定，V1–V20均未改；YAML/seed仅另记归档时hash。
+- 观察与SQL提交不是分布式原子操作，不保证此后物理名永远缺失、不撤回旧在途DELETE；结论只限原UUID的历史观察。正式保留策略、UI/商品运营角色授权边界、真实资料/provider与独立质量/容量/多实例仍待；B05/G3/G4/P0保持部分完成，无既有库迁移、真实provider/凭证、推送或部署。
+- 下一项补PRD-06实际版本对账：现商品详情esVersion来自MySQL search_version，仅是已确认投影值；应独立读取当前读代ES文档并区分业务版本/外部版本/SQL确认值、缺失与依赖故障，运营只读授权独立核对，不扩大管理员全目录发布/删除权限。保留期限和真实数据验收不自行拍定。
+
+### 2026-10-28 BE-B05 商品实时索引版本对账
+
+- 新增GET /api/v1/admin/catalog/products/{productId}/index-diagnostic，规范正Long、无query/namespace/generation覆盖，JSON/no-store和独立OpenAPI。当前DB ACTIVE商品运营/管理员角色及catalog:manage/index-job:manage双权限；带双grant但角色不符仍403，暖JWT撤权和ES读取后撤权均阻止返回。
+- 独立返回businessVersion、confirmedProjectionVersion、当前ES源/外部版本及状态、活动读代/route revision/物理UUID；原商品详情esVersion继续是SQL确认值，不改旧外层契约。只GET productId/version/status，realtime，严格external=source+1；SQL确认2不冒充ES观察4。
+- 区分VERSION_MATCH、MISSING_DOCUMENT、ABSENT_NOT_INDEXABLE、INVALID_DOCUMENT、VERSION_CONFLICT、ES_BEHIND、ES_AHEAD、STATE_MISMATCH；OFF_SALE墓碑不误算缺失。lastIncrementalSuccessAt仅为该商品跨代增量成功历史最大时间，不等同当前代发布/最后真实同步时间；失败和任务历史沿用index-jobs。
+- 当前SQL/实际单一过滤读alias对齐，GET前后核对index UUID/alias元数据，返回前再次读当前角色/catalog/route。alias/商品/route变化409，依赖故障503与SQL商品不存在404分开；观察非分布式原子，VERSION_MATCH不证明完整内容、向量、刷新可检索或语义质量。
+- 新HTTP28通过，实际读持久代3而非配置代1；明确关闭/重开隔离v3验证503及恢复。16次元数据端口调用断言无实际SQL事务；worker关闭/provider空，outbox/维护意图/审计新增0、SQL确认仍2。合成最小元数据和权限/商品/alias屏障为故障夹具，非正式搜索质量数据。
+- 最终同一命令979应用单测/178类及14相关IT/7类全部通过；新增36unit/4类、1HTTP IT/28应用HTTP（含3登录、1OpenAPI）。36定向与首轮失败1IT不累加，之前67IT属于前一阶段、当前未全数重跑。1315个Java/SQL/build输入执行前后无漂移，13本轮源码/9份证据由独立校验器HASHES_MATCH绑定；V1–V20未改，YAML/seed仅归档时另记hash。
+- 首轮HTTP1失败保留：前27观察符合预期，末尾OpenAPI因测试漏开springdoc开关返回500/NoResourceFoundException；仅补测试配置后随最终命令整链通过。Tomcat上下文关闭异常保留诊断，不宣称停机/生产时序SLA。
+- B05继续部分完成：管理员全量/单品及发布/删除/人工核对已验，运营实时只读对账补齐；运营单商品重建授权/执行与UI、正式保留策略/真实资料与独立质量/容量/多实例/G3/G4/P0仍待。下一项先核对运营单商品修复的范围/版本/预算与既有增量重试语义，保持管理员全目录发布和删除边界；无既有库迁移、真实provider/凭证、推送或部署。

@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-28T04:16:57.951185+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-index-reconciliation-manifest-20261028.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "71af5e5d3d6f2aa27c13945f9a088625346406543651ea60a05d02faec66360b",
+    "sourceCount": 1303,
+    "evidenceCount": 13,
+    "sourceOnly": false
+  }
+}

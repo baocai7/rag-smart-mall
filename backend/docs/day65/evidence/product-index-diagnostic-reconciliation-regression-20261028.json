@@ -1,0 +1,105 @@
+{
+  "facts": {
+    "extraModelCalls": 0,
+    "originalPresentGenerationProtected": 5,
+    "manualConclusions": 2,
+    "replacementGenerationRetained": 8,
+    "activeGeneration": 6,
+    "priorDeletionRemovalCalls": 3,
+    "additionalRemovalCalls": 0,
+    "manualAuditRows": 2,
+    "absentGeneration": 7,
+    "explicitFixtures": [
+      "seeded legacy REVIEW_REQUIRED intents7/8/5",
+      "old synthetic UUIDs7/8 not historical existence claims",
+      "new aliased physical8 retained",
+      "audit rejection trigger and permission revoke/restore"
+    ]
+  },
+  "requests": [
+    {
+      "case": "reconciliation-anonymous",
+      "status": 401
+    },
+    {
+      "case": "reconciliation-operator",
+      "status": 403
+    },
+    {
+      "case": "reconciliation-customer",
+      "status": 403
+    },
+    {
+      "case": "reconciliation-scope-query",
+      "status": 400
+    },
+    {
+      "case": "reconciliation-read-observation",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-duplicate-observation",
+      "status": 400
+    },
+    {
+      "case": "reconciliation-not-deletion-confirmation",
+      "status": 400
+    },
+    {
+      "case": "reconciliation-operator-post",
+      "status": 403
+    },
+    {
+      "case": "reconciliation-audit-rollback",
+      "status": 503
+    },
+    {
+      "case": "reconciliation-concurrent-b",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-concurrent-a",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-natural-replay",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-changed-replay-conflict",
+      "status": 409
+    },
+    {
+      "case": "reconciliation-replay-current-permission",
+      "status": 403
+    },
+    {
+      "case": "reconciliation-read-observation",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-replacement-proof-conflict",
+      "status": 409
+    },
+    {
+      "case": "reconciliation-replacement-retained",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-read-observation",
+      "status": 200
+    },
+    {
+      "case": "reconciliation-present-original-rejected",
+      "status": 409
+    },
+    {
+      "case": "reconciliation-openapi",
+      "status": 200
+    }
+  ],
+  "completed": true,
+  "limitations": "Three synthetic REVIEW_REQUIRED intents for missing7/replaced8/present5 are explicit legacy-state fixtures. Earlier deletion32/preview19/repair53 phases remain separate; not proof of real historical existence for synthetic old UUIDs.",
+  "scope": "Actual JWT metadata-only original UUID reconciliation, concurrent repeat and audit rollback; no additional removal calls",
+  "archiveScopeNote": "Separate phases in the existing repair HTTP fixture: repair53, preview19, deletion32, reconciliation20. Earlier retention observations precede explicit deletion and later synthetic aliased generation8. This is regression coverage, not new diagnostic requests."
+}

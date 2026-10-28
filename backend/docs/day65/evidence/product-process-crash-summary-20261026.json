@@ -1,0 +1,150 @@
+{
+  "generatedAt": "2026-10-26T13:09:40.504041+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual owned product worker JVM death/restart with unchanged 60s SQL lease; same event/job, fresh owner/token and monotonic projection; actual guide/publication/history",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ProductProcessCrashHttpIT",
+        "seconds": 98.4,
+        "cases": [
+          "realProductWorkerDeathReusesEventAndJobWithNewTokenAfterLeaseExpiry"
+        ],
+        "reportSha256": "a26cc84ab38f0c6c5aef4ab2fad66ef25ffc6391e225b58cac6ba50280b2c214"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 26,
+    "statuses": {
+      "200": 19,
+      "201": 6,
+      "202": 1
+    },
+    "facts": {
+      "succeededIndexJobs": 4,
+      "publishedProductEvents": 3,
+      "workerProcessesStarted": 2,
+      "embeddingHttpCalls": 8,
+      "persistedCitations": 1,
+      "workerEmbeddingRequests": 2,
+      "chatHttpCalls": 4,
+      "jobRetries": 1,
+      "forcedWorkerDeaths": 1,
+      "manualWorkerCalls": 0
+    },
+    "observations": [
+      {
+        "stage": "worker-ready",
+        "instance": 1,
+        "environmentCleared": true,
+        "productionClasspathOnly": true
+      },
+      {
+        "stage": "child-review-projected",
+        "elapsedMs": 1057,
+        "polls": 11
+      },
+      {
+        "stage": "child-product-heartbeat-renewed",
+        "elapsedMs": 524,
+        "polls": 6
+      },
+      {
+        "stage": "knowledge-completed-while-product-crashed",
+        "elapsedMs": 1692,
+        "polls": 17
+      },
+      {
+        "stage": "worker-ready",
+        "instance": 2,
+        "environmentCleared": true,
+        "productionClasspathOnly": true
+      },
+      {
+        "leaseSeconds": 60,
+        "sameEventAndJob": true,
+        "newOwnerAndToken": true,
+        "retryCount": 1,
+        "stage": "product-process-reclaimed",
+        "differentProcess": true,
+        "requestAfterStoredExpiry": true,
+        "forcedProcessDeath": true,
+        "beforeExpiryChecks": 489
+      },
+      {
+        "stage": "restarted-product-projected",
+        "elapsedMs": 739,
+        "polls": 8
+      },
+      {
+        "stage": "restart-worker-off-sale-projected",
+        "elapsedMs": 1671,
+        "polls": 17
+      }
+    ]
+  },
+  "execution": {
+    "result": "BUILD_SUCCESS",
+    "finishedAt": "2026-10-26T21:08:53+08:00",
+    "logSha256": "d04822ff9f487b57023058e340e6ab385e5e39a608d8a11bfa7dc7f2d349b6c3",
+    "childLogs": [
+      {
+        "instance": "worker-1.log",
+        "readyMarkers": 1,
+        "sha256": "650cd17777f72f3dd0e17ec9d152e73dde2eab2c84791d95b21acf9b47530e39",
+        "errorLineCount": 0
+      },
+      {
+        "instance": "worker-2.log",
+        "readyMarkers": 1,
+        "sha256": "650cd17777f72f3dd0e17ec9d152e73dde2eab2c84791d95b21acf9b47530e39",
+        "errorLineCount": 0
+      }
+    ],
+    "copiedHelperClassSha256": "b1bb0ddd55e9075656bef79c712ca24dfe54550d030e2d432c52f84df396b096"
+  },
+  "attempts": {
+    "initial": {
+      "result": "BUILD_FAILURE",
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "be673e02cd3a6d06004b768d2af1e49683792ac6c3689198ce0809d3edd2815a",
+      "testSourceSha256": "f3da98a66ffcdc61cf49b3feb0bca148847b5a4f88eccacdca03af9bec9d91c7",
+      "reason": "Test incorrectly equated ES external _version with business version. Production maps external=business+1; observed 5 for business4. No production repair required."
+    },
+    "initialLogSha256": "68b303751bfed47317ccf720e95236e213365f46668e9618342d9114cff00a3a",
+    "counting": "One distinct JUnit case executed twice; initial failure was wrong test expectation for ES external version offset. Only final pass counted."
+  },
+  "assertions": [
+    "API host product scheduler disabled, knowledge scheduler enabled; independent child JVMs run production product scheduler only; all business data via actual HTTP, SQL bootstrap/reference and read-only observation",
+    "Observed heartbeat then forcibly killed owned first child and waited for actual exit; stored final heartbeat to expiry exactly60000ms and job expiry identical; no timestamp rewrite",
+    "Second child ready before original expiry;489 before-expiry checks retain original event/job owner, token and retry0; second provider request not before stored UTC deadline",
+    "After expiry same outbox ID and index job ID reused, new product owner and lease token, retry1 on both; search_version remains3 while write held",
+    "Independent knowledge upload/index/publication succeeds while product worker dead; guide still zero candidates before product projection",
+    "Automatic completion publishes event, succeeds job, clears owner/token, search_version4; ES document business version4 and external _version5 explicitly validated",
+    "Recovered guide has actual SKU/99/main image and product-specific citation; replay/history add no model calls; restarted worker processes new off-sale version5 and history keeps old plan",
+    "Final three PUBLISHED product events, four SUCCEEDED index jobs, retry sum1 and one citation; only two product worker Embedding requests; owned children stopped by JUnit cleanup"
+  ],
+  "baselineReference": {
+    "summary": "knowledge-lease-recovery-summary-20261026.json",
+    "unitTests": 728,
+    "integrationTests": 30,
+    "note": "Historical only; no production changes, only new independent test/support classes. Earlier units/integrations and knowledge crash test not rerun or counted."
+  },
+  "limitations": [
+    "One crash before product ES write, sequential worker JVMs with independent API/knowledge host alive, 1s scan/heartbeat and local synthetic models; not concurrent multi-instance, repeated crash exhaustion, whole-API restart, late ES writes or production latency/capacity acceptance",
+    "Crash before ES write only; post-ES/pre-SQL-ack process loss, late/duplicate ES writes and full API-host restart remain separate",
+    "No production/default configuration/migration changes, real provider/data/deployment or G4/P0 acceptance",
+    "Declared source snapshot may contain parallel work; matching hashes do not prove all configurations/dependencies or acceptance. Config, raw child logs and process identifiers not archived"
+  ]
+}

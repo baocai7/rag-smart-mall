@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T11:50:32.604894+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Declared hashes only",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/knowledge-process-crash-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "7e7d0ef73fd8343e192099b1c0b36be6c53a6f4f917302526d2b88933192ae18",
+    "sourceCount": 1163,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

@@ -2084,7 +2084,7 @@ assessment.scenarioPolicy新增生成规则版本，新结果GUIDE_SCENARIO_LITE
 
 ### 7.17 自动索引任务与导购可见性
 
-启用生产商品/知识定时任务后，商品投影和知识解析索引由调度器自动领取推进。商品索引未完成时不会提前出现新导购候选；知识任务RUNNING时publish返回409，任务SUCCEEDED后的版本仍为INDEXING，须已有授权publish接口复核后才作为新导购引用。后台I/O等待期间任务心跳和租约到期时间持续延长，查询API可响应。
+启用生产商品/知识定时任务后，商品投影和知识解析索引由调度器自动领取推进。商品尚未写出可搜索的有效索引时不会出现新导购候选；知识任务RUNNING时publish返回409，任务SUCCEEDED后的版本仍为INDEXING，须已有授权publish接口复核后才作为新导购引用。后台I/O等待期间任务心跳和租约到期时间持续延长，查询API可响应。
 
 上述时序已在单JVM、1s扫描/心跳和本地受控模型阻塞下经真实HTTP验证；测试仅显式初始化一次商品alias部署前置条件，不手动推进worker。默认生产时序/故障重试/抢占/多实例/容量仍独立待验。详见 [scheduled-product-guide-contract.md](../day65/scheduled-product-guide-contract.md)。
 
@@ -2100,6 +2100,57 @@ assessment.scenarioPolicy新增生成规则版本，新结果GUIDE_SCENARIO_LITE
 
 实际双调度器/HTTP与完整退避已有单JVM补证，恢复后观察10秒旧任务不再运行，不能代替无限期或进程死亡/租约抢占/多实例验收。见 [exhausted-index-jobs-contract.md](../day65/exhausted-index-jobs-contract.md)。
 
+### 7.20 知识任务租约过期重领预算
+
+知识任务RUNNING租约过期后自动重领消耗一次现存retryCount，与依赖失败/人工重试共用maxRetry；PENDING及到期RETRY_WAIT领取保留已消费次数，领取清除nextRetryAt。耗尽的过期任务及知识版本原子变为FAILED，任务错误码KNOWLEDGE_LEASE_EXPIRED、固定本地说明、finishedAt非空，清空owner/租约/心跳/下次重试，现有人工retry接口继续返回409。ACTIVE已发布版本仍不允许领取；不会自动发布知识或重置预算。
+
+默认次数与租约时长不变，无接口或字段新增。MySQL逻辑过期/并发/旧owner/SQL回滚及实际HTTP依赖重试已有补证；OS进程死亡、真实60秒租约过期后重启抢占、多实例和迟到ES写入仍独立待验。见 [knowledge-lease-recovery-contract.md](../day65/knowledge-lease-recovery-contract.md)。
+
+### 7.21 知识worker进程丢失后的恢复
+
+知识worker进程丢失后，已有RUNNING租约保留到期，重启实例不能提前抢占；默认60秒租约到期后，同job由新owner接手并消费一次共享重试预算。恢复索引仍不自动发布知识，明确publish后才进入导购引用；任务/分块/引用不重复，历史及SSE回放不重新生成。
+
+实际独立JVM强制终止/顺序重启与未改写60秒期限已有真实HTTP补证，API宿主仍活着。此证据只覆盖知识Embedding前一次死亡，商品进程、同时多实例、连续崩溃耗尽和迟到ES写入仍独立待验；没有新增接口/字段。见 [knowledge-process-crash-contract.md](../day65/knowledge-process-crash-contract.md)。
+
+### 7.22 商品worker进程丢失后的投影恢复
+
+商品worker进程丢失后，PROCESSING Outbox与RUNNING index job等待原60秒租约到期；新实例复用同一事件/任务，换新owner及token、共同消费一次重试。成功确认后清租约/token并推进search_version，重启后的下架事件仍可自动执行。业务版本v在ES采用外部_version=v+1，源文档version仍为v；后台esVersion是业务投影版本，不是ES内部版本号。
+
+实际独立JVM死亡/顺序重启、到期前不抢占、知识已发布但商品ES写入前无候选，以及恢复导购/下架/历史已有HTTP补证。只覆盖Embedding前一次死亡，不代表ES写入后/SQL确认前死亡、同时多实例或全API故障；没有新接口/字段。见 [product-process-crash-contract.md](../day65/product-process-crash-contract.md)。
+
+### 7.23 ES写入与SQL确认之间的恢复及读取语义
+
+商品ES文档已写入/可搜索但SQL确认未提交时，后台esVersion/search_version可能滞后，Outbox/job仍处理中。它们是确认进度，不是查询可见性或权限门禁；当前导购仍以可搜索ES命中和实时SQL同SKU/上下架/分类/价格等资格复核。符合当前目录的卡片可读取，未发布知识继续不可成为资料依据。
+
+实际JVM在该分界死亡、60秒后同事件/任务新租约重放已有验证：确认推进到业务4，ES源4/外部5、非空序号/任期和文档保持不变，支持既有幂等REPLAYED路径。不是ES/SQL分布式原子提交保证，未覆盖并发多实例和任意晚到请求；没有新增接口/字段或生产读取门禁。见 [product-postwrite-crash-contract.md](../day65/product-postwrite-crash-contract.md)。
+
+### 7.24 管理员完整商品索引重建
+
+基础路径为 /api/v1/admin/catalog/index-rebuilds，成功响应使用既有ApiResponse外层、application/json及Cache-Control: no-store。必须有真实JWT的maintenance:manage权限，并逐次复核当前DB ACTIVE用户、ACTIVE PLATFORM_ADMIN及维护授权；仅缓存/签名权限或普通商品运营角色不足以执行。新请求/执行默认关闭；启用前所有商品writer必须识别持久代际并使用同一模型契约，旧读alias应已正确初始化。
+
+| 方法/后缀 | 成功 | 输入及结果 |
+|---|---:|---|
+| GET /preview | 200 | 无query；当前持久active代、契约指纹、维度、目录行数/可能向量行数、最坏调用预留及确认限额 |
+| GET 基础路径 | 200 | 可选cursor、limit；默认20/上限50，主键倒序keyset，items及可选nextCursor |
+| GET /{jobId} | 200 | 无query；该namespace任务的只读详情 |
+| POST 基础路径 | 202 | requestId、expectedActiveGeneration、expectedContractFingerprint、maxProducts、maxEmbeddingCalls、confirmation=REBUILD |
+| POST /{jobId}/cancel | 200 | 唯一字段confirmed=true；PENDING/BUILDING/READY可取消，自然幂等 |
+| POST /{jobId}/publish | 202 | sourceGeneration、targetGeneration、contractFingerprint、confirmation=PUBLISH；必须与详情一致 |
+
+requestId为规范小写带横线UUID；jobId/cursor为规范正十进制signed-long，无符号前缀、前导零或溢出均400。JSON整数不接受字符串/小数/溢出；maxProducts=1..10000、maxEmbeddingCalls=1..40000。maxProducts约束付费回填行数，调用上限为maxRetries+1的保守预留，tombstone占0、不确定失败/取消不退款；它不是整个系统并发商品更新的总成本。当前目录发布覆盖另有10000行界限。未知/重复字段、尾随JSON、额外query及客户端索引名/namespace/actor/model/lease参数一律拒绝。OpenAPI声明独立闭合请求/响应模型与bearerAuth，不能借通用Page/Preview模型覆盖其他接口。
+
+同管理员/同requestId/规范内容重复返回原任务，不新增成本或审计；更改内容409。失败/取消历史重放仍返回原终态，新明确请求分配未使用的新代。历史/详情/取消及原请求重放仍须当前授权，但可在执行开关或provider不可用时保留安全读取/操作。分页只接受一次cursor和limit；没有更多记录时nextCursor可省略，客户端不能发送空串代替省略。
+
+详情包含id/jobNo/status、sourceGeneration/targetGeneration、dimensions、maxProducts/maxEmbeddingCalls、processedProducts/reservedEmbeddingCalls、contractFingerprint、固定errorCode及可用时间；不暴露namespace、requestHash、owner/token/provider配置或上游正文。reservedEmbeddingCalls是最坏额度预留，不等于实际HTTP次数；当前每日预算仍按模型端口每次尝试独立约束。
+
+生命周期PENDING→BUILDING→READY→PUBLISHING→PUBLISHED，构建也可能FAILED/CANCELLED。READY只表示新代已构建，不移动旧读alias或提前推进search_version。发布须单独明确确认，申请先持久化PUBLISHING/发布者/审计；相同确认自然重放，已发布不重复切换。PUBLISHING不能取消或猜测失败回退；错误结果保留任务，按实际alias恢复，完成分项安全确认后才释放namespace活动槽。发布前旧发布者撤权阻止新的切换，另一当前管理员可明确重新确认并审计；actual alias已target时安全收尾不受旧发布者撤权阻断。
+
+400为输入/确认无效，401为JWT缺失/无效，403为权限/当前DB角色不符，404为任务不存在，409为并发/状态/代际/契约/幂等冲突，503为执行未启用或依赖不可用；后台执行失败以任务固定码表达，不隐式增加预算。202可能返回原终态的幂等重放，不表示重新启动。旧index-jobs查询/人工失败重试接口不被此独立重建资源替代。
+
+上架商品的通用PATCH编辑现在与PRODUCT_UPSERT事件同事务提交；事件写入失败返回503并回滚商品内容与业务版本。保留空品牌为NULL，避免将其变成无效品牌0。后续自动worker读取持久active代；普通编辑的模型调用按正常每日预算计量，不冒充重建任务额外预留。DRAFT/OFF_SALE编辑维持既有策略，重新上架时由状态事件生成当前快照。历史已发生但未投影的编辑不自动追溯消费模型额度，可通过新的明确全量重建修复。
+
+保留旧物理索引、不清空、不自动删除、不SQL模糊回退。全量重建不是模型迁移或单品修复接口；混合旧静态writer、发布后直接回退旧二进制及任意外部并发手动改alias未验收。当前HTTP/自动调度验证进度见 [product-rebuild-http-contract.md](../day65/product-rebuild-http-contract.md)，内部发布与故障边界见 [product-rebuild-publication-contract.md](../day65/product-rebuild-publication-contract.md)。
+
 ## 8. 变更规则
 
 1. 增加可选字段属于兼容变更，但仍需更新 OpenAPI 和契约测试；
@@ -2107,3 +2158,75 @@ assessment.scenarioPolicy新增生成规则版本，新结果GUIDE_SCENARIO_LITE
 3. 破坏性变更必须新增 API 版本，不能静默修改 `/api/v1`；
 4. Controller、前端类型和 Mock 必须以同一份 OpenAPI 契约为准；
 5. 当前文档冻结的是公共外层契约，不代表任何商品、订单、认证或 RAG 业务接口已经完成。
+
+
+### 7.25 管理员单品索引修复
+
+要求 JWT maintenance:manage 与当前数据库 ACTIVE 平台管理员授权，响应 JSON/no-store。商品运营角色即使有维护grant仍不获得全目录发布权限；列表/详情/取消/明确发布沿用7.24。
+
+- GET /api/v1/admin/catalog/index-repairs/preview?productId={id}：唯一规范正Long字符串；返回productId、activeGeneration、contractFingerprint、dimensions、products、targetIndexable、maximumAttemptsPerProduct、maximumCallReservation、maximumProductsLimit=10000、maximumEmbeddingCallLimit=4。模型预留只计目标，products仍计全目录复制。
+- POST /api/v1/admin/catalog/index-repairs：唯一七字段requestId、productId（字符串）、expectedActiveGeneration、expectedContractFingerprint、maxProducts（1..10000）、maxEmbeddingCalls（1..4）、confirmation=REPAIR。UUID规范小写、64位小写hex指纹；重复/缺失/额外字段、尾随JSON、类型转换及额外query拒绝。202返回RebuildView，READY后仍须独立PUBLISH。
+- RebuildView新增operation=FULL_REBUILD|PRODUCT_REPAIR和repairProductId（全量为空或省略）。同actor/UUID与全量受理共用幂等空间；同内容返回原任务，目标/类型/额度改变409；重放仍复核当前授权。
+- 来源必须为同契约PUBLISHED代，否则409并先明确全量重建；目标不存在404，旧代/指纹或活动任务冲突409，预算不足400，依赖故障503。复制核对已有mapping、精确业务/外部版本及嵌入文本，当前SQL重组元数据；非目标缺失/不符不自动付费重算。
+- 详情使用固定码REPAIR_SOURCE_CONTRACT_UNVERIFIED、REPAIR_SOURCE_NOT_CURRENT、REPAIR_SOURCE_UNAVAILABLE、REPAIR_TARGET_DISAPPEARED等白名单。目标预留/调用可能早于后续复制失败，额度不退。每日预算与正常增量独立。
+- 创建完整新代且只目标生成向量，READY保留当前读代，发布后严格external=businessVersion+1、商品业务版本不变、旧索引保留。复制为O(N)；模型配置指纹不证明向量语义质量或同名权重不变，不支持同代混写不同模型或旧writer。
+
+真实MySQL/Redis/ES/MinIO与本机模型HTTP场景通过：4个API创建商品（3在售/1草稿）、53应用HTTP（3登录/1OpenAPI）、8Embedding/Chat0；全量3调用、单品1、非目标损坏失败场景0、墓碑修复0，另取消修复保留1预留，最终代6/业务版本4未改。OpenAPI七字段闭合schema/202、当前DB撤权403、幂等变目标409与V19范围约束有断言。正式UI/provider质量/容量/多实例仍待。
+
+
+### 7.26 管理员旧商品索引代清理候选
+
+GET /api/v1/admin/catalog/index-cleanup-candidates，JSON/no-store，当前DB ACTIVE平台管理员与maintenance:manage。仅cursor（规范正jobId字符串）和limit（1..20，默认10），重复/未知/额外namespace参数400。按当前namespace重建任务id降序返回有限页，不枚举未知物理索引；无删除方法。
+
+响应items/nextCursor、activeGeneration、observedReadGeneration、routingRevision、rollbackGeneration、retentionDays=7、observedAt；候选含jobId、generation、jobStatus、finishedAt、physicalIndex、indexPresent、indexUuid、eligible、protections、candidateFingerprint（仅eligible）。物理名/UUID为后续具体对象复核提供依据；指纹只是观察摘要，不授予删除权限，下一步必须重新检查。
+
+保护码：ACTIVE_GENERATION、CONFIGURED_GENERATION、ROLLBACK_GENERATION、BUILDING_GENERATION、UNRESOLVED_PUBLICATION、TASK_NOT_TERMINAL、COMPLETION_TIME_UNKNOWN、RETENTION_PERIOD、INDEX_HAS_ALIASES。任务终态至少7天、索引存在且无保护原因才eligible；缺失索引不是可删候选。保留上一发布任务的来源代；7天仅为候选策略，正式保留期限/删除批准尚待。
+
+读SQL授权/状态在独立短只读事务内，ES读在事务外，返回前重检授权/route/活动意图与actual read alias。代际变化409，当前授权撤销403，依赖或SQL/alias不一致503；仅未决PUBLISHING从源SQL到目标alias窗口允许并保护源/目标。别名须单一、ON_SALE过滤、nonwrite无routing。此资源不创建/删除索引、切alias、修改历史或调用模型。
+
+另：商品worker的首次部署alias初始化需显式smart-mall.search.product-worker.initialize-read-alias=true（默认关闭），且没有持久路由/任务历史。它不是已发布新代的恢复路径；正常发布恢复仍按7.24。后台删除受理/执行/恢复见7.27；当前预览资源仍不执行删除，实际删除须有具体对象范围授权。
+
+7.26验证补记（2026-10-27）：清理预览19实际应用HTTP（1OpenAPI）通过；原修复53HTTP/8Embedding分列不重计。最终同一命令908应用单测/168类及45IT/12类通过，零失败/错误/跳过。新增15unit（预览11/初始化保护4），扩展既有1个HTTPIT，无新增JUnit集成类/总数；定向11/18和首轮独立HTTP1不累加。1272声明输入执行前后无漂移，14本轮/适配源码及1并行provisioner源码分别标注，9证据由独立校验器HASHES_MATCH绑定。以上为预览归档阶段；后续明确删除与人工核对见7.27/7.28。
+
+
+### 7.27 明确确认的旧商品索引代删除任务
+
+要求JWT maintenance:manage及当前DB ACTIVE平台管理员，响应JSON/no-store。执行开关smart-mall.search.product-cleanup.enabled默认关闭，预览资源7.26继续只读。
+
+- POST /api/v1/admin/catalog/index-cleanups：闭合六字段requestId（规范UUID）、sourceJobId（规范正Long字符串）、physicalIndex、indexUuid、candidateFingerprint（64位小写hex）、confirmation=DELETE_INDEX；只接受当前namespace新预览中的同一个eligible对象，202返回任务。改变同actor/UUID内容409，同对象UUID仅一任务。重复/尾随/未知/缺失/类型转换或额外query拒绝。
+- GET同路径：cursor规范taskId字符串，limit1..20默认10的keyset页；GET /{taskId}详情。
+- POST /{taskId}/cancel：唯一confirmed=true，首次尝试登记之前可取消，已取消自然重放；有任何登记之后409。
+- POST /{taskId}/resume：唯一physicalIndex/indexUuid/candidateFingerprint/confirmation=DELETE_INDEX，只有REVIEW_REQUIRED或CANCELLED可用当前新eligible预览重新明确批准；并发或重复已批准状态409。新authorizedBy审计保留原requester和累计登记。
+- Task状态PENDING/DELETING/COMPLETED/CANCELLED/REVIEW_REQUIRED；返回确切物理名/UUID、sourceJobId、requestedBy/authorizedBy、reservedDeleteAttempts、retryWindowAttempts、outcome、固定errorCode和时间，不暴露owner/token/requestHash。outcome为DELETE_CONFIRMED或ABSENT_CONFIRMED。registered次数不是实际HTTP计数，登记后未发出也保留。
+- 60s fenced lease/心跳、每次授权最多3次登记；未知结果/超时/SQL确认失败保持DELETING、30s延期，观察缺失可在原授权人撤权后完成历史缺失确认，不发新DELETE。新UUID/alias/资格/权限变化进入REVIEW_REQUIRED；无条件自动扩展删除范围被拒。
+- DELETE采用唯一派生物理名，执行前再次检查当前资格/UUID/所有alias/实际读代。物理UUID guard是预读检查，并非ES原子CAS；不支持并发手工同名重建或任意迟到旧请求。REVIEW_REQUIRED对缺失/替换对象的只观察终结见7.28，不通过resume扩大旧UUID删除授权。
+
+V20为新增持久意图/审计关联的纯DDL，业务表80；既有库未迁移。真实MySQL/ES与自动HTTP链及完整回归已通过并归档；无真实provider或生产删除。
+
+7.27验证补记（2026-10-28）：最终同一命令931应用单测/173类及58IT/13类全部通过，新增23unit/13内部IT、扩展既有HTTP1类；此前34定向、混合14与补跑2IT不累加。1298声明Java/SQL/build输入执行前后无漂移，32本轮源码与12份证据由独立校验器HASHES_MATCH绑定；继承的其他配置用例包含在总数中，不归本轮新写。删除32应用HTTP、执行13IT与预览19/原修复53分列，以上为原删除阶段；后续人工只观察终结见7.28。
+
+
+### 7.28 原商品索引UUID缺失或替换的人工核对终结
+
+GET /api/v1/admin/catalog/index-cleanups/{taskId}/reconciliation-preview与POST同任务/reconcile，JSON/no-store，JWT maintenance:manage及当前DB ACTIVE平台管理员。GET不接受query；POST唯一physicalIndex、indexUuid（原）、observedIndexUuid（当前字符串或显式null）、observationFingerprint、confirmation=CONFIRM_ORIGINAL_ABSENT五字段。observedIndexUuid即使预览响应省略空字段，确认请求也必须传null；重复/尾随/未知/缺失/非规范内容或额外query拒绝。
+
+预览区分INDEX_ABSENT/UUID_REPLACED/ORIGINAL_PRESENT，只有REVIEW_REQUIRED/CANCELLED且原UUID缺失才可核对。closed原索引仍算存在；同名替换对象和其alias保留。两次新元数据读及指纹匹配后，SQL锁/完整任务快照和当前角色重检，完成COMPLETED/ABSENT_CONFIRMED与人工核对审计同事务。原requester/authorizedBy、累计和窗口次数不改，实际确认人记审计actor。
+
+200返回TaskView；完全相同确认以既有人工审计证明自然重放，不再访问ES/新增审计，仍须当前授权。不同证明、普通worker已完成但无此人工证明、原对象存在或任务/观察变化409；权限403、依赖503。此动作不依赖执行开关/模型，不增加DELETE许可或调用删除端口；关闭执行开关的真实HTTP已验。元数据与SQL非分布式原子，不能承诺之后物理名永远缺失或撤回任意迟到旧调用。
+
+最终同一命令943应用单测/174类、67IT/14类全部通过，新增12unit、8内部核对IT和1关闭执行开关的HTTP IT，另扩展既有修复HTTP20请求；定向21/33unit、20内部IT与2HTTP IT不累加。1303个声明Java/SQL/build输入执行前后无漂移，14本轮源码和13份证据经独立校验器HASHES_MATCH绑定，V1–V20均未改；YAML/seed仅另记归档时hash。
+详见 [product-index-reconciliation-contract.md](../day65/product-index-reconciliation-contract.md)。7.26/7.27“后续待补”描述为各归档阶段状态；此7.28补齐人工终结，原预览/修复/删除计数保持阶段语义。B05/G3/G4/P0仍部分完成。
+
+
+### 7.29 商品当前读代的实时版本对账
+
+GET /api/v1/admin/catalog/products/{productId}/index-diagnostic，规范正Long且无query，JSON/no-store。当前DB ACTIVE商品运营/平台管理员及catalog:manage/index-job:manage双权限，错误角色即使持有grant也403；读取后再次查库。
+
+返回businessVersion/confirmedProjectionVersion（SQL确认）与独立esSourceVersion/esExternalVersion/esDocumentStatus（可省略空值），版本均十进制字符串；另有productStatus/deleted/expectedSearchable、documentPresent、activeGeneration/routingRevision/physicalIndex/indexUuid和UTC observedAt。lastIncrementalSuccessAt仅该商品跨代增量成功任务时间最大值，可空，非当前读代最后同步/发布时间。
+
+comparison为VERSION_MATCH、MISSING_DOCUMENT、ABSENT_NOT_INDEXABLE、INVALID_DOCUMENT、VERSION_CONFLICT、ES_BEHIND、ES_AHEAD或STATE_MISMATCH，核对external=source+1，正确OFF_SALE墓碑保留。原商品详情esVersion继续表示SQL search_version；SQL确认2和实际ES源4/外部5可同时返回，不能偷换二者。
+
+实际过滤读alias/UUID前后核对、最后SQL权限/catalog/route重检，变更409，SQL商品无404，依赖503不冒充文档缺失。realtime仅GET三个元数据字段，无模型/任何索引或业务写入。VERSION_MATCH不是完整内容/向量/刷新可检索或质量证明，观察非分布式原子。
+
+最终同一命令979应用单测/178类及14相关IT/7类全部通过；新增36unit/4类、1HTTP IT/28应用HTTP（含3登录、1OpenAPI）。36定向与首轮失败1IT不累加，之前67IT属于前一阶段、当前未全数重跑。1315个Java/SQL/build输入执行前后无漂移，13本轮源码/9份证据由独立校验器HASHES_MATCH绑定；V1–V20未改，YAML/seed仅归档时另记hash。
+详见 [product-index-diagnostic-contract.md](../day65/product-index-diagnostic-contract.md)。B05及系统Gate保持部分完成。

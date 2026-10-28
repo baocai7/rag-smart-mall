@@ -1,0 +1,31 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "preview-while-disabled"
+    },
+    {
+      "status": 200,
+      "case": "confirm-while-disabled"
+    },
+    {
+      "status": 200,
+      "case": "replay-while-disabled"
+    }
+  ],
+  "facts": {
+    "cleanupExecutionEnabled": false,
+    "cleanupSchedulerBeans": 0,
+    "manualAuditRows": 1,
+    "removalCalls": 0,
+    "cleanupExecutorBeans": 0,
+    "modelProvidersConfigured": false
+  },
+  "scope": "Actual HTTP login/metadata confirmation/replay with deletion workers disabled and no model endpoints; synthetic review intent and missing physical index",
+  "limitations": "Synthetic legacy scope does not establish historical existence; no actual index deletion in this class",
+  "completed": true
+}

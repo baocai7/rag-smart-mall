@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-10-26T11:50:32.304279+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual owned worker JVM death/restart with unchanged 60s SQL lease; no time rewrites or manual worker calls; real upload and explicit publication to guide/history",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.KnowledgeProcessCrashHttpIT",
+        "seconds": 100.482,
+        "cases": [
+          "realWorkerDeathKeepsLeaseUntilExpiryThenRestartRecoversAndPublishes"
+        ],
+        "reportSha256": "ba1545ddfcdc156503acce8c0fee80b790bd10924186bbd85285d4683844fdd2"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 25,
+    "statuses": {
+      "200": 17,
+      "201": 6,
+      "202": 1,
+      "409": 1
+    },
+    "facts": {
+      "jobRetries": 1,
+      "knowledgeJobs": 1,
+      "forcedWorkerDeaths": 1,
+      "manualWorkerCalls": 0,
+      "workerProcessesStarted": 2,
+      "embeddingHttpCalls": 8,
+      "persistedCitations": 1,
+      "workerEmbeddingRequests": 2,
+      "chatHttpCalls": 1,
+      "persistedChunks": 1
+    },
+    "observations": [
+      {
+        "stage": "review-auto-projected",
+        "elapsedMs": 1255,
+        "polls": 13
+      },
+      {
+        "stage": "product-auto-projected",
+        "elapsedMs": 1995,
+        "polls": 20
+      },
+      {
+        "environmentCleared": true,
+        "productionClasspathOnly": true,
+        "stage": "worker-ready",
+        "instance": 1
+      },
+      {
+        "stage": "child-heartbeat-renewed",
+        "elapsedMs": 319,
+        "polls": 4
+      },
+      {
+        "environmentCleared": true,
+        "productionClasspathOnly": true,
+        "stage": "worker-ready",
+        "instance": 2
+      },
+      {
+        "retryCount": 1,
+        "stage": "real-process-reclaimed",
+        "differentProcess": true,
+        "requestAfterStoredExpiry": true,
+        "forcedProcessDeath": true,
+        "beforeExpiryChecks": 477,
+        "newOwner": true,
+        "leaseSeconds": 60,
+        "sameJob": true
+      },
+      {
+        "stage": "restart-auto-completed",
+        "elapsedMs": 421,
+        "polls": 5
+      }
+    ]
+  },
+  "execution": {
+    "result": "BUILD_SUCCESS",
+    "finishedAt": "2026-10-26T19:49:41+08:00",
+    "logSha256": "4f4dbc6e90416344fc463499496ab3ebda88db3fd18fd03ba6732b6411699611",
+    "childLogs": [
+      {
+        "instance": "worker-1.log",
+        "readyMarkers": 1,
+        "sha256": "c4e652553e0a53243a97f32ab2a31b36d23836e796b601c10dfa7f9d169e2b0b",
+        "errorLineCount": 0
+      },
+      {
+        "instance": "worker-2.log",
+        "readyMarkers": 1,
+        "sha256": "c4e652553e0a53243a97f32ab2a31b36d23836e796b601c10dfa7f9d169e2b0b",
+        "errorLineCount": 0
+      }
+    ],
+    "copiedHelperClassSha256": "da5937580ecae067d007317dc41944c9a2f42c5750cd37edc9f457dc735141f6",
+    "oneDistinctCaseOneExecution": true
+  },
+  "assertions": [
+    "API host knowledge scheduler disabled, product scheduler enabled; all business data created through actual HTTP, SQL only identity/category/prompt bootstrap and read-only observations",
+    "Two actual separate child JVMs launched; only copied launcher plus production classes/dependencies, inherited environment cleared and home/temp/log/config confined to project target fixture",
+    "First child observed renewed heartbeat with RUNNING count0; forced process death confirmed by Process handle wait and not-alive before release of local provider",
+    "Stored final heartbeat/expiry exactly60s, no deadline rewrite; same original owner/count0 during477 before-expiry checks after restart ready",
+    "Second actual provider request not before stored UTC expiry; same job and new knowledge owner, retry_count1, no premature SQL chunks",
+    "Automatic completion produces one SQL chunk/ES document and one knowledge job; version still INDEXING until explicit publish, crashed job publish409",
+    "Explicit publication enables exact product guide citation; replay/history preserve result without additional model calls",
+    "JUnit AfterEach stops owned surviving children and waits for exit; no foreign process selection, real credential files, external providers or task data used"
+  ],
+  "baselineReference": {
+    "summary": "knowledge-lease-recovery-summary-20261026.json",
+    "unitTests": 728,
+    "integrationTests": 30,
+    "note": "Historical only; test/support addition does not rerun or count earlier units/integrations. No production/default configuration or migration changes."
+  },
+  "limitations": [
+    "One crash before ES write, sequential worker JVMs with API host alive, 1s scan/heartbeat and local synthetic models; not concurrent multi-instance, repeated crash exhaustion, whole-API restart, late ES write or default latency/capacity acceptance",
+    "Real OS process death before ES write only; not late writes after WRITE_ES/VERIFY crash or repeated process-death budget exhaustion",
+    "Sequential worker processes, independent HTTP application alive; not whole application failover, concurrent multi-instance or production latency/capacity SLA",
+    "Declared current snapshot may include parallel work; matching hashes are not system G4/P0 acceptance; child config/log contents and process IDs are not archived"
+  ]
+}

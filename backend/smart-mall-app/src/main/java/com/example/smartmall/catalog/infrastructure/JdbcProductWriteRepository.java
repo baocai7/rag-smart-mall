@@ -25,12 +25,12 @@ public class JdbcProductWriteRepository implements ProductWriteRepository {
                 WHERE id = ? AND deleted_at IS NULL
                 FOR UPDATE
                 """, (resultSet, rowNumber) -> {
-            long brandId = resultSet.getLong("brand_id");
+            Long brandId = resultSet.getObject("brand_id", Long.class);
             return new ProductRecord(
                     resultSet.getLong("id"),
                     resultSet.getString("product_no"),
                     resultSet.getLong("category_id"),
-                    resultSet.wasNull() ? null : brandId,
+                    brandId,
                     resultSet.getString("title"),
                     resultSet.getString("subtitle"),
                     resultSet.getString("selling_points"),

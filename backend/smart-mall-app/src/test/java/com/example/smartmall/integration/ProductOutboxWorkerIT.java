@@ -208,7 +208,9 @@ class ProductOutboxWorkerIT {
             assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
             return embeddings.embed(texts);
         });
-        var indexing = transactional(new ProductIndexingService(provisioner, assembler, new ElasticsearchProductIndexStore(es)));
+        var indexing = transactional(new ProductIndexingService(provisioner, assembler, new ElasticsearchProductIndexStore(es),
+                transactional(new com.example.smartmall.search.application.ProductIndexRoutingService(
+                        new com.example.smartmall.search.infrastructure.JdbcProductIndexRoutingRepository(jdbc))), new com.example.smartmall.search.infrastructure.ElasticsearchProductIndexReuseReader(es)));
         return transactional(new ProductOutboxWorkerService(catalog, leases, indexing, completion));
     }
 

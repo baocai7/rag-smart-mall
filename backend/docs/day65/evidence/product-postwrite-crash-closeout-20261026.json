@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-10-26T13:20:34.143481+00:00",
+  "gate": "NOT_EVALUATED",
+  "manifestSha256": "a0a64ea56ef989bdacbd70030993a070a06dab9d95af276e76b93c692696f9d3",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-postwrite-crash-manifest-20261026.json",
+    "status": "SOURCE_CHANGED",
+    "issues": [
+      {
+        "kind": "source",
+        "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ModelBudgetSettingsHttpIT.java",
+        "reason": "hash_mismatch",
+        "expected": "fb59f7bee0950c92be39ec240e3ddb9fdcab2cf1570ba052370f73b73199f9a2",
+        "actual": "e58b05ef9bd0fa8874774ed1122e578e34e367f2f27bce4685df3fedd9664f18"
+      }
+    ],
+    "manifestSha256": "a0a64ea56ef989bdacbd70030993a070a06dab9d95af276e76b93c692696f9d3",
+    "sourceCount": 1177,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  },
+  "ownedAddedSources": [
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ProductPostWriteCrashHttpIT.java"
+  ],
+  "parallelAddedSources": [
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminModelBudgetSettingsController.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/ModelBudgetSettingsService.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/ModelBudgetSettingsRepository.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcModelBudgetSettingsRepository.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/ModelBudgetSettingsConfiguration.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimits.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/model/ModelCallBudgetLimitsProvider.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AdminModelBudgetSettingsControllerTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/ModelBudgetSettingsServiceTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/bootstrap/DynamicModelBudgetLimitsTests.java",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/ModelBudgetSettingsHttpIT.java"
+  ],
+  "parallelChangedSources": [
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/model/RedisModelCallBudget.java",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java"
+  ],
+  "scopeClarification": "Only one owned test added; prior product launcher unchanged. Declared current snapshot includes parallel model-budget production/API/security/test changes, not authored or accepted here. Historical728 units/30IT do not apply as current whole-workspace proof. No owned production/default configuration/migration changes. Original summary/manifest/evidence preserved."
+}

@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-28T03:00:17.110901+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-index-deletion-manifest-20261028.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "9eab23641b7ecd44305893cd10e4f4937e464876581065fa036db5b902c77a90",
+    "sourceCount": 1298,
+    "evidenceCount": 12,
+    "sourceOnly": false
+  }
+}

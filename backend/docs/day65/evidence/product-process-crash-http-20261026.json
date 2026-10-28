@@ -1,0 +1,173 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 201,
+      "case": "create-product"
+    },
+    {
+      "status": 201,
+      "case": "upload-main-image"
+    },
+    {
+      "status": 201,
+      "case": "bind-main-image"
+    },
+    {
+      "status": 201,
+      "case": "create-sku"
+    },
+    {
+      "status": 200,
+      "case": "submit-review"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "publish-product"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 201,
+      "case": "create-product-knowledge"
+    },
+    {
+      "status": 202,
+      "case": "upload-real-txt"
+    },
+    {
+      "status": 200,
+      "case": "publish-product-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "crashed-product-query"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "restarted-product-history"
+    },
+    {
+      "status": 200,
+      "case": "off-sale-after-restart"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "old-plan-retained-after-off-sale"
+    }
+  ],
+  "facts": {
+    "succeededIndexJobs": 4,
+    "publishedProductEvents": 3,
+    "workerProcessesStarted": 2,
+    "embeddingHttpCalls": 8,
+    "persistedCitations": 1,
+    "workerEmbeddingRequests": 2,
+    "chatHttpCalls": 4,
+    "jobRetries": 1,
+    "forcedWorkerDeaths": 1,
+    "manualWorkerCalls": 0
+  },
+  "generatedAt": "2026-10-26T13:08:47.998583Z",
+  "scope": "Actual owned product worker JVM death/restart with unchanged 60s SQL lease; same event/job, fresh owner/token and monotonic projection; actual guide/publication/history",
+  "limitations": "One crash before product ES write, sequential worker JVMs with independent API/knowledge host alive, 1s scan/heartbeat and local synthetic models; not concurrent multi-instance, repeated crash exhaustion, whole-API restart, late ES writes or production latency/capacity acceptance",
+  "observations": [
+    {
+      "stage": "worker-ready",
+      "instance": 1,
+      "environmentCleared": true,
+      "productionClasspathOnly": true
+    },
+    {
+      "stage": "child-review-projected",
+      "elapsedMs": 1057,
+      "polls": 11
+    },
+    {
+      "stage": "child-product-heartbeat-renewed",
+      "elapsedMs": 524,
+      "polls": 6
+    },
+    {
+      "stage": "knowledge-completed-while-product-crashed",
+      "elapsedMs": 1692,
+      "polls": 17
+    },
+    {
+      "stage": "worker-ready",
+      "instance": 2,
+      "environmentCleared": true,
+      "productionClasspathOnly": true
+    },
+    {
+      "leaseSeconds": 60,
+      "sameEventAndJob": true,
+      "newOwnerAndToken": true,
+      "retryCount": 1,
+      "stage": "product-process-reclaimed",
+      "differentProcess": true,
+      "requestAfterStoredExpiry": true,
+      "forcedProcessDeath": true,
+      "beforeExpiryChecks": 489
+    },
+    {
+      "stage": "restarted-product-projected",
+      "elapsedMs": 739,
+      "polls": 8
+    },
+    {
+      "stage": "restart-worker-off-sale-projected",
+      "elapsedMs": 1671,
+      "polls": 17
+    }
+  ]
+}

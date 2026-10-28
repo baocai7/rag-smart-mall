@@ -35,6 +35,32 @@ public class CatalogProductIndexQueryService {
         this.states = states;
     }
 
+    @Transactional(readOnly=true)
+    public java.util.List<Long> scanProductIds(long afterId,int limit){
+        if(afterId<0 || limit<1 || limit>21)throw new IllegalArgumentException("Invalid catalog rebuild page.");
+        return java.util.List.copyOf(states.scanAfter(afterId,limit));
+    }
+    @Transactional(readOnly=true)
+    public Optional<Long> projectionVersion(long productId){
+        if(productId<=0)throw new IllegalArgumentException("Invalid projection identity.");
+        return states.find(productId).map(ProductProjectionStateRepository.State::version);
+    }
+
+    /** Current version/eligibility requirements in one bounded consistent catalog read. */
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ,timeout=5)
+    public java.util.List<PublicationRequirement> publicationRequirements(long afterId,int limit){
+        if(afterId<0||limit<1||limit>20)throw new IllegalArgumentException("Invalid publication catalog page.");
+        return states.scanAfter(afterId,limit).stream().map(id->{
+            var value=snapshot(id).orElseThrow(()->new IllegalStateException("Catalog row disappeared during publication read."));
+            return new PublicationRequirement(id,value.version(),value.product().isPresent());
+        }).toList();
+    }
+    public record PublicationRequirement(long productId,long version,boolean indexable) { }
+
+    @Transactional(readOnly=true)
+    public ProjectionCounts projectionCounts(){var counts=states.counts();return new ProjectionCounts(counts.products(),counts.onSaleProducts());}
+    public record ProjectionCounts(long products,long potentiallySearchableProducts) { }
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<CatalogProductProjectionSnapshot> snapshot(long productId) {
         if (productId <= 0) { throw new IllegalArgumentException("productId must be positive."); }

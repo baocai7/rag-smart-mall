@@ -28,7 +28,17 @@ public class ProductSearchIndexProvisioner {
     }
 
     public ProductSearchIndexContract provision() {
-        ProductSearchIndexContract contract = configuredContract();
+        return provision(configuredContract());
+    }
+
+    /** A rebuild may create a new generation, retaining the configured namespace and dimensions. */
+    public ProductSearchIndexContract provisionVersion(int generation) {
+        var configured = configuredContract();
+        return provision(new ProductSearchIndexContract(configured.indexPrefix(), generation,
+                configured.embeddingDimensions()));
+    }
+
+    private ProductSearchIndexContract provision(ProductSearchIndexContract contract) {
         contract.requireProvisionable();
         var indexOperations = operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
         if (!indexOperations.exists()) {
@@ -41,6 +51,17 @@ public class ProductSearchIndexProvisioner {
             throw new IllegalStateException(
                     "Product index contract mismatch at " + mismatch + "; use a new index version.");
         }
+        return contract;
+    }
+
+    /** Publication verifies an existing built generation; it must never create a missing target. */
+    public ProductSearchIndexContract verifyVersion(int generation) {
+        var configured=configuredContract();
+        var contract=new ProductSearchIndexContract(configured.indexPrefix(),generation,configured.embeddingDimensions());
+        contract.requireProvisionable();
+        var index=operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
+        if(!index.exists()||contractMismatch(index.getMapping(),mapping(contract),"mapping")!=null)
+            throw new IllegalStateException("Built product index is missing or its contract changed.");
         return contract;
     }
 
@@ -64,6 +85,21 @@ public class ProductSearchIndexProvisioner {
         }
         if (!operations.indexOps(IndexCoordinates.of(contract.physicalIndexName())).alias(actions)) {
             throw new IllegalStateException("Product read alias could not be switched.");
+        }
+        return contract;
+    }
+
+    public ProductSearchIndexContract ensureReadAlias() {
+        var contract = configuredContract();
+        var indexOperations = operations.indexOps(IndexCoordinates.of(contract.physicalIndexName()));
+        Map<String, java.util.Set<org.springframework.data.elasticsearch.core.index.AliasData>> aliases;
+        try {
+            aliases = indexOperations.getAliases(contract.readAlias());
+        } catch (org.springframework.data.elasticsearch.ResourceNotFoundException exception) {
+            aliases = Map.of();
+        }
+        if (aliases == null || aliases.isEmpty()) {
+            switchReadAlias(null);
         }
         return contract;
     }

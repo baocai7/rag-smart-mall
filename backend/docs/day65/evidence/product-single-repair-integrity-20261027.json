@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-27T13:31:25.605806+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-single-repair-manifest-20261027.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "173f60cc5f264536930953cae9771a48f66ed462e1260489940c57a53d5a770f",
+    "sourceCount": 1264,
+    "evidenceCount": 8,
+    "sourceOnly": false
+  }
+}

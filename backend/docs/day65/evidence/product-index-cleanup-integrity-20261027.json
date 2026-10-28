@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-27T14:34:25.961895+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-index-cleanup-manifest-20261027.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "6bc639973358bd8e77cad12922df5e3fc6b2f632eff9fff1baae612e1ea3a83e",
+    "sourceCount": 1272,
+    "evidenceCount": 9,
+    "sourceOnly": false
+  }
+}

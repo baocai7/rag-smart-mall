@@ -20,4 +20,11 @@ public class JdbcProductProjectionStateRepository implements ProductProjectionSt
                         rs.getTimestamp("deleted_at") != null), productId);
         return rows.stream().findFirst();
     }
+    @Override public java.util.List<Long> scanAfter(long afterId,int limit){
+        return jdbc.query("SELECT id FROM mall_product WHERE id>? ORDER BY id LIMIT ?",(r,n)->r.getLong(1),afterId,limit);
+    }
+    @Override public Counts counts(){
+        return jdbc.query("SELECT COUNT(*) AS products,COALESCE(SUM(status='ON_SALE' AND deleted_at IS NULL),0) AS on_sale FROM mall_product",r->{r.next();return new Counts(r.getLong("products"),r.getLong("on_sale"));});
+    }
+
 }

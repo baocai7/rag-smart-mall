@@ -1,0 +1,181 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 201,
+      "case": "create-product"
+    },
+    {
+      "status": 201,
+      "case": "upload-main-image"
+    },
+    {
+      "status": 201,
+      "case": "bind-main-image"
+    },
+    {
+      "status": 201,
+      "case": "create-sku"
+    },
+    {
+      "status": 200,
+      "case": "submit-review"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "publish-product"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 201,
+      "case": "create-product-knowledge"
+    },
+    {
+      "status": 202,
+      "case": "upload-real-txt"
+    },
+    {
+      "status": 409,
+      "case": "failed-index-not-publishable"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "publish-recovered-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "retry-recovered-history"
+    },
+    {
+      "status": 200,
+      "case": "off-sale-product"
+    }
+  ],
+  "facts": {
+    "knowledgeWorkerAttempts": 2,
+    "injectedProvider503": 2,
+    "embeddingHttpCalls": 10,
+    "persistedCitations": 1,
+    "chatHttpCalls": 2,
+    "jobRetries": 2,
+    "backoffSecondsPerJob": 30,
+    "productWorkerAttempts": 2,
+    "manualWorkerCalls": 0,
+    "succeededIndexJobs": 4
+  },
+  "generatedAt": "2026-10-26T11:35:22.744915Z",
+  "scope": "Automatic real-backoff retries of product and knowledge jobs after local provider HTTP 503; API-created data and actual guide/citation/history",
+  "limitations": "One transient failure per job, one JVM, 1s scan, real unchanged 30s backoff and explicit initial product alias; not retry exhaustion, crash/lease stealing, multi-instance, real provider, UI or capacity acceptance",
+  "observations": [
+    {
+      "elapsedMs": 1250,
+      "polls": 13,
+      "stage": "review-auto-projected"
+    },
+    {
+      "elapsedMs": 104,
+      "polls": 2,
+      "stage": "product-retry-wait"
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 30
+    },
+    {
+      "attempts": 2,
+      "retryAfterStoredDeadline": true,
+      "stage": "product-new-owner-retry",
+      "sameJob": true,
+      "newOwner": true
+    },
+    {
+      "elapsedMs": 737,
+      "polls": 8,
+      "stage": "product-recovered"
+    },
+    {
+      "elapsedMs": 103,
+      "polls": 2,
+      "stage": "knowledge-retry-wait"
+    },
+    {
+      "stage": "stored-backoff",
+      "seconds": 30
+    },
+    {
+      "attempts": 2,
+      "retryAfterStoredDeadline": true,
+      "stage": "knowledge-new-owner-retry",
+      "sameJob": true,
+      "newOwner": true
+    },
+    {
+      "elapsedMs": 309,
+      "polls": 4,
+      "stage": "knowledge-recovered"
+    },
+    {
+      "elapsedMs": 1362,
+      "polls": 14,
+      "stage": "off-sale-projected"
+    }
+  ]
+}

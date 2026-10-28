@@ -1,0 +1,195 @@
+{
+  "limitations": "One post-ES/pre-SQL crash with fixture row lock, sequential JVMs and API host alive, 1s scan/heartbeat/local models; not concurrent instances, arbitrary late writes, repeated crashes, full API failover or capacity SLA",
+  "observations": [
+    {
+      "environmentCleared": true,
+      "productionClasspathOnly": true,
+      "stage": "worker-ready",
+      "instance": 1
+    },
+    {
+      "stage": "child-review-projected",
+      "elapsedMs": 639,
+      "polls": 7
+    },
+    {
+      "stage": "child-product-heartbeat-renewed",
+      "elapsedMs": 730,
+      "polls": 8
+    },
+    {
+      "stage": "es-written-and-search-visible-with-sql-ack-blocked",
+      "elapsedMs": 1077,
+      "polls": 9
+    },
+    {
+      "catalogRowLockHeld": true,
+      "sqlSearchVersion": 3,
+      "businessVersion": 4,
+      "esSearchVisible": true,
+      "stage": "actual-post-es-pre-sql-death",
+      "processExited": true,
+      "externalVersion": 5
+    },
+    {
+      "environmentCleared": true,
+      "productionClasspathOnly": true,
+      "stage": "worker-ready",
+      "instance": 2
+    },
+    {
+      "stage": "postwrite-process-reclaimed",
+      "differentProcess": true,
+      "requestAfterStoredExpiry": true,
+      "forcedProcessDeath": true,
+      "beforeExpiryChecks": 506,
+      "leaseSeconds": 60,
+      "sameEventAndJob": true,
+      "newOwnerAndToken": true,
+      "retryCount": 1
+    },
+    {
+      "stage": "restarted-product-projected",
+      "elapsedMs": 104,
+      "polls": 2
+    },
+    {
+      "externalVersionUnchanged": true,
+      "sequenceAndTermUnchanged": true,
+      "stage": "same-document-replay-confirmed",
+      "sourceUnchanged": true,
+      "sameEventAndJobCompleted": true,
+      "sqlSearchVersion": 4
+    },
+    {
+      "stage": "knowledge-completed-after-replay",
+      "elapsedMs": 1184,
+      "polls": 12
+    },
+    {
+      "stage": "restart-worker-off-sale-projected",
+      "elapsedMs": 1577,
+      "polls": 16
+    }
+  ],
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "create-product",
+      "status": 201
+    },
+    {
+      "case": "upload-main-image",
+      "status": 201
+    },
+    {
+      "case": "bind-main-image",
+      "status": 201
+    },
+    {
+      "case": "create-sku",
+      "status": 201
+    },
+    {
+      "case": "submit-review",
+      "status": 200
+    },
+    {
+      "case": "create-guest",
+      "status": 201
+    },
+    {
+      "case": "model-preference-preview",
+      "status": 200
+    },
+    {
+      "case": "confirm-preferences",
+      "status": 200
+    },
+    {
+      "case": "publish-product",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "postwrite-unconfirmed-product-query",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "create-product-knowledge",
+      "status": 201
+    },
+    {
+      "case": "upload-real-txt",
+      "status": 202
+    },
+    {
+      "case": "publish-product-knowledge",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "restarted-product-history",
+      "status": 200
+    },
+    {
+      "case": "off-sale-after-restart",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "old-plan-retained-after-off-sale",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "forcedWorkerDeaths": 1,
+    "manualWorkerCalls": 0,
+    "succeededIndexJobs": 4,
+    "publishedProductEvents": 3,
+    "workerProcessesStarted": 2,
+    "embeddingHttpCalls": 8,
+    "persistedCitations": 1,
+    "workerEmbeddingRequests": 2,
+    "chatHttpCalls": 2,
+    "jobRetries": 1
+  },
+  "generatedAt": "2026-10-26T13:17:29.696635Z",
+  "scope": "Actual product JVM death after ES write/search visibility but before SQL acknowledgement; unchanged 60s lease, same document replay and atomic SQL confirmation"
+}

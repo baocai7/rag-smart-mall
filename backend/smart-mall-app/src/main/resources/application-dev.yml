@@ -29,6 +29,16 @@ management:
       show-details: always
 
 smart-mall:
+  search:
+    product-worker:
+      enabled: true
+      jobs-per-poll: 10
+      scan-interval-ms: 2000
+      initial-delay-ms: 2000
+    product-rebuild:
+      enabled: true
+      scan-interval-ms: 3000
+      initial-delay-ms: 3000
   trade:
     order-timeout:
       enabled: ${ORDER_TIMEOUT_ENABLED:true}

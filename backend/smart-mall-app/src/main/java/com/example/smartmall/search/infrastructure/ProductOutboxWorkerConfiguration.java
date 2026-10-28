@@ -33,4 +33,26 @@ public class ProductOutboxWorkerConfiguration {
         return Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform()
                 .daemon().name("product-outbox-heartbeat-", 0).factory());
     }
+
+    /** Optional single-deployment bootstrap; never use static configuration to recover persisted generations. */
+    @Bean
+    @ConditionalOnProperty(prefix="smart-mall.search.product-worker",name="initialize-read-alias",havingValue="true")
+    org.springframework.boot.ApplicationRunner productSearchIndexInitializer(
+            org.springframework.beans.factory.ObjectProvider<ProductSearchIndexProvisioner> provisioners,
+            org.springframework.beans.factory.ObjectProvider<com.example.smartmall.search.domain.ProductIndexRoutingRepository> routes,
+            org.springframework.beans.factory.ObjectProvider<com.example.smartmall.search.domain.ProductRebuildRepository> rebuilds) {
+        return args -> {
+            var provisioner=provisioners.getIfAvailable();var route=routes.getIfAvailable();var history=rebuilds.getIfAvailable();
+            if(provisioner==null||route==null||history==null)return;
+            try {
+                String namespace=provisioner.configuredContract().indexPrefix();
+                if(route.find(namespace).isPresent()||!history.list(namespace,null,1).isEmpty())return;
+                provisioner.ensureReadAlias();
+            } catch (RuntimeException e) {
+                // Upstream bodies and SQL details must not be emitted by bootstrap diagnostics.
+                org.slf4j.LoggerFactory.getLogger(ProductOutboxWorkerConfiguration.class)
+                        .warn("product_index_bootstrap_unavailable; verify deployment prerequisites");
+            }
+        };
+    }
 }

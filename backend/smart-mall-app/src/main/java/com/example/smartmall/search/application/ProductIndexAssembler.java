@@ -43,6 +43,14 @@ public final class ProductIndexAssembler {
             throw new IllegalStateException("Product embedding batch does not match the index contract.");
         }
 
+        return assembleWithVector(product,expectedDimensions,vectors.getFirst().values());
+    }
+
+    /** Reuses an already verified same-contract vector; this method cannot call the model. */
+    public ProductIndexDocument assembleWithVector(CatalogProductIndexView product,int expectedDimensions,List<Double> values){
+        Objects.requireNonNull(product,"product must not be null");
+        if(expectedDimensions<1||values==null||values.size()!=expectedDimensions||!"ON_SALE".equals(product.status())||product.skus().isEmpty())
+            throw new IllegalArgumentException("Product/vector copy does not match its contract.");
         List<CatalogProductIndexView.Sku> skus = product.skus().stream()
                 .sorted(Comparator.comparingLong(CatalogProductIndexView.Sku::id)).toList();
         BigDecimal priceMin = skus.stream().map(CatalogProductIndexView.Sku::price)
@@ -63,6 +71,6 @@ public final class ProductIndexAssembler {
                 Long.toUnsignedString(product.categoryId()), product.categoryPath(),
                 attributes, skuSummaries, priceMin, priceMax,
                 skus.stream().anyMatch(sku -> sku.stockHint() > 0), product.status(), product.version(),
-                product.updatedAt(), vectors.getFirst().values());
+                product.updatedAt(), values);
     }
 }

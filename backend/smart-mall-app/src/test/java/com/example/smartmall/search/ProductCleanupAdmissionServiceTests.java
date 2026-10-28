@@ -1,0 +1,14 @@
+package com.example.smartmall.search;
+import static org.assertj.core.api.Assertions.*;import static org.mockito.Mockito.*;import static com.example.smartmall.search.ProductCleanupTestData.*;
+import com.example.smartmall.search.application.*;import com.example.smartmall.search.domain.*;import com.example.smartmall.search.infrastructure.*;import com.example.smartmall.shared.error.*;
+import java.time.*;import java.util.*;import org.junit.jupiter.api.*;
+class ProductCleanupAdmissionServiceTests{
+ final ProductCleanupTaskService tasks=mock(ProductCleanupTaskService.class);final ProductIndexCleanupService previews=mock(ProductIndexCleanupService.class);final ProductSearchIndexProvisioner indexes=mock(ProductSearchIndexProvisioner.class);
+ ProductCleanupAdmissionService service(boolean enabled){return new ProductCleanupAdmissionService(tasks,previews,new ProductCleanupProperties(enabled,1000,0,1000,Duration.ofSeconds(10)),indexes);}
+ @BeforeEach void setup(){when(indexes.configuredContract()).thenReturn(new ProductSearchIndexContract(NS,1,2));}
+ @Test void replayWorksWithExecutionDisabledWithoutAnotherRemoteReview(){when(tasks.replay(any(),anyString())).thenReturn(Optional.of(task("COMPLETED",1)));assertThat(service(false).request(command()).status()).isEqualTo("COMPLETED");verifyNoInteractions(previews);}
+ @Test void disabledAdmissionDoesNotCreateOrReview(){assertThatThrownBy(()->service(false).request(command())).isInstanceOf(ApiException.class).satisfies(e->assertThat(((ApiException)e).errorCode()).isEqualTo(ErrorCode.DEPENDENCY_UNAVAILABLE));verifyNoInteractions(previews);verify(tasks,never()).create(any(),anyString(),any());}
+ @Test void nonEligibleOrChangedUuidCannotBeAuthorized(){var protectedReview=review(false);when(previews.reviewTarget(20)).thenReturn(protectedReview);assertThatThrownBy(()->service(true).request(command())).isInstanceOf(ApiException.class);when(previews.reviewTarget(20)).thenReturn(review(true));var c=command();assertThatThrownBy(()->service(true).request(new ProductCleanupCommand(c.requestId(),20,c.physicalIndex(),"other-uuid",HASH,"DELETE_INDEX"))).isInstanceOf(ApiException.class);verify(tasks,never()).create(any(),anyString(),any());}
+ @Test void exactConfirmedCandidateIsPassedToAtomicStore(){var r=review(true);when(previews.reviewTarget(20)).thenReturn(r);when(tasks.create(any(),anyString(),eq(r))).thenReturn(task("PENDING",0));assertThat(service(true).request(command()).status()).isEqualTo("PENDING");verify(tasks).create(eq(command()),matches("[a-f0-9]{64}"),eq(r));}
+ @Test void taskViewOmitsPrivateLeaseAndRequestHashes()throws Exception{String value=new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValueAsString(ProductCleanupAdmissionService.view(task("DELETING",1)));assertThat(value).doesNotContain("leaseUntil","requestHash","previewHash","token","owner");assertThat(value).contains("reservedDeleteAttempts");}
+}

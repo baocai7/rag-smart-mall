@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T11:36:19.833118+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Declared hashes only",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/knowledge-lease-recovery-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "c244d3df4d6e85dcd7428ec83956557c67ee818a7de91a543e7370e5aee8507c",
+    "sourceCount": 1160,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

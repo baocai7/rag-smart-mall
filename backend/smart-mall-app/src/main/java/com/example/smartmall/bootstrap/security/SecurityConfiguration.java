@@ -197,6 +197,37 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/dashboard")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/admin/catalog/index-rebuilds",
+                                "/api/v1/admin/catalog/index-rebuilds/preview",
+                                "/api/v1/admin/catalog/index-repairs/preview",
+                                "/api/v1/admin/catalog/index-cleanup-candidates",
+                                "/api/v1/admin/catalog/index-cleanups",
+                                "/api/v1/admin/catalog/index-cleanups/*",
+                                "/api/v1/admin/catalog/index-cleanups/*/reconciliation-preview",
+                                "/api/v1/admin/catalog/index-rebuilds/*")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/admin/catalog/index-rebuilds",
+                                "/api/v1/admin/catalog/index-repairs",
+                                "/api/v1/admin/catalog/index-cleanups",
+                                "/api/v1/admin/catalog/index-cleanups/*/cancel",
+                                "/api/v1/admin/catalog/index-cleanups/*/resume",
+                                "/api/v1/admin/catalog/index-cleanups/*/reconcile",
+                                "/api/v1/admin/catalog/index-rebuilds/*/cancel",
+                                "/api/v1/admin/catalog/index-rebuilds/*/publish")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/products/*/index-diagnostic")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/admin/catalog/products/*/index-repairs",
+                                "/api/v1/admin/catalog/products/*/index-repairs/*")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/admin/catalog/products/*/index-repairs",
+                                "/api/v1/admin/catalog/products/*/index-repairs/*/cancel",
+                                "/api/v1/admin/catalog/products/*/index-repairs/*/publish")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/catalog/index-jobs/**")
@@ -270,6 +301,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/assistant-entry-settings")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/assistant-entry-settings")
+                        .authenticated()
+                        .requestMatchers("/api/v1/admin/ai", "/api/v1/admin/ai/**")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/mcp/tools")
                         .authenticated()

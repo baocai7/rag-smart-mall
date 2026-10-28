@@ -1,0 +1,141 @@
+{
+  "cases": [
+    {
+      "jobs": [
+        {
+          "status": "PENDING",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "concurrentSameRequestCreatesOneJobAndOneAudit",
+      "modelHttpRequests": 0,
+      "dailyBudgetAttempts": 0
+    },
+    {
+      "jobs": [
+        {
+          "status": "FAILED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "currentDatabasePermissionOverridesForgedRoleClaimsAndRevocationStopsCost",
+      "modelHttpRequests": 0,
+      "dailyBudgetAttempts": 0
+    },
+    {
+      "jobs": [
+        {
+          "status": "FAILED",
+          "processed_count": 0,
+          "embedding_call_count": 3
+        },
+        {
+          "status": "PENDING",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "providerFailureKeepsBudgetAndIdempotentFailureButAllocatesFreshNextGeneration",
+      "modelHttpRequests": 3,
+      "dailyBudgetAttempts": 3
+    },
+    {
+      "jobs": [
+        {
+          "status": "CANCELLED",
+          "processed_count": 0,
+          "embedding_call_count": 3
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "cancelDuringActualModelRequestFencesCheckpointAndDoesNotRefundReservation",
+      "modelHttpRequests": 1,
+      "dailyBudgetAttempts": 1
+    },
+    {
+      "jobs": [
+        {
+          "status": "PENDING",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "admissionAuditFailureRollsBackJobBindingAndGeneration",
+      "modelHttpRequests": 0,
+      "dailyBudgetAttempts": 0
+    },
+    {
+      "jobs": [
+        {
+          "status": "FAILED",
+          "processed_count": 0,
+          "embedding_call_count": 3
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "expiredOwnedRebuildFailsWithoutReembeddingAndOldClaimCannotCommit",
+      "modelHttpRequests": 0,
+      "dailyBudgetAttempts": 0
+    },
+    {
+      "jobs": [
+        {
+          "status": "READY",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "fullCatalogReachesReadyWithTombstonesAndNoAliasChange",
+      "modelHttpRequests": 1,
+      "dailyBudgetAttempts": 1
+    },
+    {
+      "jobs": [
+        {
+          "status": "FAILED",
+          "processed_count": 1,
+          "embedding_call_count": 3
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "adapterRetriesFitReservationAndRuntimeCatalogGrowthCannotOverspend",
+      "modelHttpRequests": 3,
+      "dailyBudgetAttempts": 3
+    },
+    {
+      "jobs": [
+        {
+          "status": "PENDING",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "insufficientLimitsAndChangedRequestDoNotCreateAnotherJob",
+      "modelHttpRequests": 0,
+      "dailyBudgetAttempts": 0
+    },
+    {
+      "jobs": [
+        {
+          "status": "FAILED",
+          "processed_count": 0,
+          "embedding_call_count": 3
+        }
+      ],
+      "applicationHttpRequests": 0,
+      "case": "itemCheckpointRejectionCannotAdvanceCursorOrLoseReservedCost",
+      "modelHttpRequests": 1,
+      "dailyBudgetAttempts": 1
+    }
+  ],
+  "limitations": "Explicit poll invocation, direct synthetic catalog/ACL/lease fault fixtures; not operator HTTP/JWT, automatic scheduling, real model or alias publication",
+  "scope": "Internal production admission/lease/scheduler/executor with actual MySQL/ES and local retrying model HTTP; catalog and principal fixtures explicit"
+}

@@ -1,0 +1,804 @@
+{
+  "cases": [
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "expiredClaimCannotDeleteAndRegisteredPreCallCrashIsNotRefunded",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "DELETE_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 2,
+          "retry_attempt_count": 2
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "changedLiveMetadataRejectsOldProofAndReplacementNeedsFreshObservation",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "attemptAuditRejectionCannotReachRemoteDeletion",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "DELETE_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 1,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "exactConfirmationDeletesOnlySelectedOldIncarnationAndReplaysWithoutAnotherCall",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "DELETE_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 1,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "cancellationFencesClaimBeforeAnyAttemptAndNaturallyReplays",
+      "cleanupTasks": [
+        {
+          "status": "CANCELLED",
+          "outcome": null,
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "databaseRejectsNullCompletionOutcomeAndMissingTerminalTime",
+      "cleanupTasks": [
+        {
+          "status": "PENDING",
+          "outcome": null,
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "admissionAuditRejectionRollsBackIntentAndKeepsIndex",
+      "cleanupTasks": [
+        {
+          "status": "PENDING",
+          "outcome": null,
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "completionAuditFailureKeepsUnknownStateAndRecoversAfterRevocation",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 1,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "cancelledMissingOriginalCanBeConcludedWithoutResumingDeletion",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "stalePreviewRevisionAndChangedSameKeyScopeCannotCreateAnotherIntent",
+      "cleanupTasks": [
+        {
+          "status": "PENDING",
+          "outcome": null,
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "permissionRevokedAfterMetadataReadStopsFinalMutationUntilAnotherAdminConfirms",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "manualConclusionAuditFailureRollsBackTaskAndSameConfirmationCanRetry",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "manualReplacementConclusionRetainsAliasedReplacementAndOriginalAuthorization",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "manualAbsentConclusionIsConcurrentIdempotentAndNeverCallsRemoval",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 1,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "closedOriginalIsStillPresentAndCannotBeConcludedAbsent",
+      "cleanupTasks": [
+        {
+          "status": "REVIEW_REQUIRED",
+          "outcome": null,
+          "error_code": "DEPENDENCY_UNAVAILABLE",
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "replacedUuidIsNeverDeletedByOldIntent",
+      "cleanupTasks": [
+        {
+          "status": "REVIEW_REQUIRED",
+          "outcome": null,
+          "error_code": "INDEX_IDENTITY_OR_ALIAS_CHANGED",
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "concurrentReauthorizationCannotBeOverwrittenByOldAbsenceObservation",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "repeatedUnknownAttemptsStopAtThreeUntilFreshExplicitResume",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "DELETE_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 4,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 4,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "signedClaimsDoNotReplaceCurrentDatabasePermissionAndRevocationStopsNewDelete",
+      "cleanupTasks": [
+        {
+          "status": "REVIEW_REQUIRED",
+          "outcome": null,
+          "error_code": "PERMISSION_REVOKED",
+          "delete_attempt_count": 0,
+          "retry_attempt_count": 0
+        }
+      ],
+      "removalPortInvocations": 0,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": true,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "newlyAddedAliasRequiresFreshAuthorizationAndCanUseAnotherCurrentAdmin",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "DELETE_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 1,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 0,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    },
+    {
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 0,
+          "embedding_call_count": 0
+        }
+      ],
+      "dailyBudgetAttempts": 0,
+      "modelHttpRequests": 0,
+      "case": "actualDeleteHttpResponseLossRecoversAbsenceWithoutNewPermissionOrDelete",
+      "cleanupTasks": [
+        {
+          "status": "COMPLETED",
+          "outcome": "ABSENT_CONFIRMED",
+          "error_code": null,
+          "delete_attempt_count": 1,
+          "retry_attempt_count": 1
+        }
+      ],
+      "removalPortInvocations": 1,
+      "actualResponseLossDeleteHttpRequests": 1,
+      "sourceHistoryRetained": 3,
+      "reconciliationAuditRows": 0,
+      "finalTarget2Present": false,
+      "activeGeneration": 6
+    }
+  ],
+  "scope": "Actual MySQL/ES production admission, fenced task store and deletion executor; exact synthetic generation2 only",
+  "limitations": "Explicit current-principal, old terminal history/initial alias, poll, SQL role/trigger/lease/due-time fixtures. Service reconstruction is not OS process failover; one actual ES DELETE response-loss proxy. No admin HTTP here."
+}

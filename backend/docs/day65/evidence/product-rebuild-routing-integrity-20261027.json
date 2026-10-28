@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T17:09:35.115574+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Declared hashes only",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/product-rebuild-routing-manifest-20261027.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "cb3084389109bcc797cfa735eb53aa18cd785558e33aac3fd1c6c7bf73c25cd7",
+    "sourceCount": 1206,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

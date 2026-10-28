@@ -1,0 +1,72 @@
+{
+  "result": "FAILED_OPENAPI_SHAPE_CHECK",
+  "failedStep": "OpenAPI responseData nextCursor assertion",
+  "reason": "Newly extended generated-response assertion did not resolve the expected schema. Raw OpenAPI body was not archived; no exact cause reconstructed. Follow-up uses unique DTO names, explicit JSON production and legacy wildcard-media resolution.",
+  "observations": {
+    "facts": {
+      "observedEmbeddingHttpCalls": 0,
+      "observedChatHttpCalls": 0
+    },
+    "requests": [
+      {
+        "case": "login-0",
+        "status": 200
+      },
+      {
+        "case": "login-1",
+        "status": 200
+      },
+      {
+        "case": "login-2",
+        "status": 200
+      },
+      {
+        "case": "operator-maintenance-grant-without-platform-role",
+        "status": 200
+      },
+      {
+        "case": "anonymous-preview",
+        "status": 401
+      },
+      {
+        "case": "invalid-jwt-preview",
+        "status": 401
+      },
+      {
+        "case": "operator-permission-is-not-platform-role",
+        "status": 403
+      },
+      {
+        "case": "customer-preview",
+        "status": 403
+      },
+      {
+        "case": "initial-empty-preview",
+        "status": 200
+      },
+      {
+        "case": "current-maintenance-revocation",
+        "status": 403
+      },
+      {
+        "case": "restored-maintenance-same-jwt",
+        "status": 200
+      },
+      {
+        "case": "authorization-database-pool-unavailable",
+        "status": 503
+      },
+      {
+        "case": "database-recovered-preview",
+        "status": 200
+      },
+      {
+        "case": "admin-openapi-contract",
+        "status": 200
+      }
+    ],
+    "completed": false,
+    "limitations": "Single JVM, synthetic identities/category/prompts and initial alias deployment fixtures; local synthetic models, 1s scan/heartbeat; SQL grant revocation and connection-pool fault fixtures; not formal provider/UI/capacity or process failover",
+    "scope": "Actual login/JWT, strict rebuild HTTP, automatically scheduled backfill/publication/acknowledgement and normal product worker; API-created catalog/media/SKU reaching search/guide"
+  }
+}

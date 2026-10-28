@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-27T05:02:15.965835+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-rebuild-execution-manifest-20261027.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "6317e4aaee7ab6c55c6eb3f2fbb69399304118d153fdd2434718a12ab21bc2c6",
+    "sourceCount": 1227,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  }
+}

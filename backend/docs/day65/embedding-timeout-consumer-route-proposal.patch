@@ -1,0 +1,67 @@
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/embedding/infrastructure/OpenAiCompatibleEmbeddingClient.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/embedding/infrastructure/OpenAiCompatibleEmbeddingClient.java
+@@ -7,6 +7,7 @@
+ import com.example.smartmall.embedding.domain.EmbeddingQuotaExhaustedException;
+ import com.example.smartmall.embedding.domain.EmbeddingVector;
+ import com.example.smartmall.shared.model.ModelCallBudget;
++import com.example.smartmall.shared.model.EmbeddingRequestTimeoutProvider;
+ import com.fasterxml.jackson.databind.JsonNode;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import java.io.IOException;
+@@ -28,20 +29,32 @@
+     private final ObjectMapper objectMapper;
+     private final HttpClient httpClient;
+     private final ModelCallBudget budget;
++    private final EmbeddingRequestTimeoutProvider timeouts;
++
++    public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
++            ModelCallBudget budget) {
++        this(properties, objectMapper, budget, properties::requestTimeout);
++    }
+ 
+     @Autowired
+     public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
+-            ModelCallBudget budget) {
++            ModelCallBudget budget, EmbeddingRequestTimeoutProvider timeouts) {
+         this(properties, objectMapper, HttpClient.newBuilder()
+-                .connectTimeout(properties.requestTimeout()).build(), budget);
++                .connectTimeout(properties.requestTimeout()).build(), budget, timeouts);
+     }
+ 
+     public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
+             HttpClient httpClient, ModelCallBudget budget) {
++        this(properties, objectMapper, httpClient, budget, properties::requestTimeout);
++    }
++
++    public OpenAiCompatibleEmbeddingClient(EmbeddingProperties properties, ObjectMapper objectMapper,
++            HttpClient httpClient, ModelCallBudget budget, EmbeddingRequestTimeoutProvider timeouts) {
+         this.properties = properties;
+         this.objectMapper = objectMapper;
+         this.httpClient = httpClient;
+         this.budget = java.util.Objects.requireNonNull(budget, "budget");
++        this.timeouts = java.util.Objects.requireNonNull(timeouts, "timeouts");
+     }
+ 
+     @Override
+@@ -79,7 +92,7 @@
+                 .put("dimensions", properties.dimensions())
+                 .set("input", objectMapper.valueToTree(texts)).toString();
+         HttpRequest request = HttpRequest.newBuilder(endpoint)
+-                .timeout(properties.requestTimeout())
++                .timeout(timeouts.current())
+                 .header("Authorization", "Bearer " + properties.apiKey())
+                 .header("Content-Type", "application/json")
+                 .POST(HttpRequest.BodyPublishers.ofString(payload))
+--- a/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
++++ b/backend/smart-mall-app/src/main/java/com/example/smartmall/bootstrap/security/SecurityConfiguration.java
+@@ -281,6 +281,10 @@
+                         .authenticated()
+                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/assistant-entry-settings")
+                         .authenticated()
++                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/embedding-timeout-settings")
++                        .authenticated()
++                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/embedding-timeout-settings")
++                        .authenticated()
+                         .requestMatchers("/api/v1/admin/ai", "/api/v1/admin/ai/**")
+                         .authenticated()
+                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/mcp/tools")

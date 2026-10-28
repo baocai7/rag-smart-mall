@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-26T13:19:38.289395+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Declared hashes only",
+  "result": {
+    "manifest": "backend/docs/day65/evidence/product-postwrite-crash-manifest-20261026.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "a0a64ea56ef989bdacbd70030993a070a06dab9d95af276e76b93c692696f9d3",
+    "sourceCount": 1177,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

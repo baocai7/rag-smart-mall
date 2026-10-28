@@ -4,6 +4,14 @@ import com.example.smartmall.catalog.domain.ManagedProductDetail;
 import com.example.smartmall.catalog.domain.ProductAdministrationRepository;
 import com.example.smartmall.catalog.domain.ProductIdGenerator;
 import com.example.smartmall.catalog.domain.ProductWriteRepository;
+import com.example.smartmall.catalog.domain.ProductStatusRepository;
+import com.example.smartmall.catalog.domain.ProductStatusRepository.ProductOutboxEvent;
+import com.example.smartmall.shared.trace.TraceIdGenerator;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Map;
+import org.springframework.dao.DataAccessException;
 import com.example.smartmall.catalog.domain.ProductWriteRepository.ProductRecord;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
@@ -30,16 +38,21 @@ public class ProductWriteService {
     private final ProductAdministrationRepository administrationRepository;
     private final ProductIdGenerator idGenerator;
     private final ObjectMapper objectMapper;
+    private final ProductStatusRepository events;
+    private final TraceIdGenerator traces;
+    private final Clock clock;
 
     public ProductWriteService(
             ProductWriteRepository repository,
             ProductAdministrationRepository administrationRepository,
             ProductIdGenerator idGenerator,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ProductStatusRepository events,TraceIdGenerator traces,Clock clock) {
         this.repository = repository;
         this.administrationRepository = administrationRepository;
         this.idGenerator = idGenerator;
         this.objectMapper = objectMapper;
+        this.events=events;this.traces=traces;this.clock=clock;
     }
 
     @Transactional
@@ -97,6 +110,17 @@ public class ProductWriteService {
             }
         } catch (DuplicateKeyException exception) {
             throw conflict("Product number already exists.");
+        }
+        if ("ON_SALE".equals(current.status())) {
+            // Business edit and its current-snapshot index event must commit together.
+            try {
+                long nextVersion=current.version()+1;
+                events.appendOutbox(new ProductOutboxEvent(traces.next(),id,nextVersion,"PRODUCT_UPSERT",
+                        objectMapper.writeValueAsString(Map.of("productId",Long.toString(id),"status","ON_SALE","targetVersion",nextVersion)),
+                        LocalDateTime.ofInstant(clock.instant(),ZoneOffset.UTC)));
+            } catch (DataAccessException | JsonProcessingException failure) {
+                throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,"Product update could not be queued for indexing.");
+            }
         }
         return requireDetail(id);
     }

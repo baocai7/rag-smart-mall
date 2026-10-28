@@ -112,6 +112,13 @@ smart-mall:
     max-tokens: ${MODEL_CHAT_MAX_TOKENS:1024}
     temperature: ${MODEL_CHAT_TEMPERATURE:0}
   search:
+    product-rebuild:
+      enabled: ${PRODUCT_INDEX_REBUILD_ENABLED:false}
+      batch-size: ${PRODUCT_INDEX_REBUILD_BATCH_SIZE:5}
+      scan-interval-ms: ${PRODUCT_INDEX_REBUILD_SCAN_INTERVAL_MS:5000}
+      initial-delay-ms: ${PRODUCT_INDEX_REBUILD_INITIAL_DELAY_MS:10000}
+      heartbeat-interval-ms: ${PRODUCT_INDEX_REBUILD_HEARTBEAT_INTERVAL_MS:5000}
+      max-batch-run-time: ${PRODUCT_INDEX_REBUILD_MAX_BATCH_RUN_TIME:2m}
     product-worker:
       enabled: ${PRODUCT_OUTBOX_WORKER_ENABLED:false}
       jobs-per-poll: ${PRODUCT_OUTBOX_JOBS_PER_POLL:1}

@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-10-26T13:19:38.046238+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual product JVM death after ES write/search visibility but before SQL acknowledgement; unchanged 60s lease, same document replay and atomic SQL confirmation",
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "className": "com.example.smartmall.integration.ProductPostWriteCrashHttpIT",
+        "seconds": 98.777,
+        "cases": [
+          "postWriteProcessDeathReplaysSameDocumentAndCommitsSqlAfterLeaseExpiry"
+        ],
+        "reportSha256": "c800698501f9bdecc9e520c282c8641333007e61f36d8d844591176878c30722"
+      }
+    ]
+  },
+  "newIntegrationTests": 1,
+  "http": {
+    "applicationRequests": 26,
+    "statuses": {
+      "200": 19,
+      "201": 6,
+      "202": 1
+    },
+    "facts": {
+      "forcedWorkerDeaths": 1,
+      "manualWorkerCalls": 0,
+      "succeededIndexJobs": 4,
+      "publishedProductEvents": 3,
+      "workerProcessesStarted": 2,
+      "embeddingHttpCalls": 8,
+      "persistedCitations": 1,
+      "workerEmbeddingRequests": 2,
+      "chatHttpCalls": 2,
+      "jobRetries": 1
+    },
+    "observations": [
+      {
+        "environmentCleared": true,
+        "productionClasspathOnly": true,
+        "stage": "worker-ready",
+        "instance": 1
+      },
+      {
+        "stage": "child-review-projected",
+        "elapsedMs": 639,
+        "polls": 7
+      },
+      {
+        "stage": "child-product-heartbeat-renewed",
+        "elapsedMs": 730,
+        "polls": 8
+      },
+      {
+        "stage": "es-written-and-search-visible-with-sql-ack-blocked",
+        "elapsedMs": 1077,
+        "polls": 9
+      },
+      {
+        "catalogRowLockHeld": true,
+        "sqlSearchVersion": 3,
+        "businessVersion": 4,
+        "esSearchVisible": true,
+        "stage": "actual-post-es-pre-sql-death",
+        "processExited": true,
+        "externalVersion": 5
+      },
+      {
+        "environmentCleared": true,
+        "productionClasspathOnly": true,
+        "stage": "worker-ready",
+        "instance": 2
+      },
+      {
+        "stage": "postwrite-process-reclaimed",
+        "differentProcess": true,
+        "requestAfterStoredExpiry": true,
+        "forcedProcessDeath": true,
+        "beforeExpiryChecks": 506,
+        "leaseSeconds": 60,
+        "sameEventAndJob": true,
+        "newOwnerAndToken": true,
+        "retryCount": 1
+      },
+      {
+        "stage": "restarted-product-projected",
+        "elapsedMs": 104,
+        "polls": 2
+      },
+      {
+        "externalVersionUnchanged": true,
+        "sequenceAndTermUnchanged": true,
+        "stage": "same-document-replay-confirmed",
+        "sourceUnchanged": true,
+        "sameEventAndJobCompleted": true,
+        "sqlSearchVersion": 4
+      },
+      {
+        "stage": "knowledge-completed-after-replay",
+        "elapsedMs": 1184,
+        "polls": 12
+      },
+      {
+        "stage": "restart-worker-off-sale-projected",
+        "elapsedMs": 1577,
+        "polls": 16
+      }
+    ]
+  },
+  "execution": {
+    "result": "BUILD_SUCCESS",
+    "finishedAt": "2026-10-26T21:17:35+08:00",
+    "logSha256": "14d6a7cd04f58b9f276201ee48ddf4b7d30c5338b73caa67d355e46bd327a13a",
+    "childLogs": [
+      {
+        "instance": "worker-1.log",
+        "readyMarkers": 1,
+        "sha256": "650cd17777f72f3dd0e17ec9d152e73dde2eab2c84791d95b21acf9b47530e39",
+        "errorLineCount": 0
+      },
+      {
+        "instance": "worker-2.log",
+        "readyMarkers": 1,
+        "sha256": "650cd17777f72f3dd0e17ec9d152e73dde2eab2c84791d95b21acf9b47530e39",
+        "errorLineCount": 0
+      }
+    ],
+    "copiedHelperClassSha256": "b1bb0ddd55e9075656bef79c712ca24dfe54550d030e2d432c52f84df396b096",
+    "oneDistinctCaseOneExecution": true
+  },
+  "assertions": [
+    "Actual fixture product FOR UPDATE lock then rollback/release without business UPDATE; snapshot already loaded before provider barrier",
+    "Actual ES search-visible ON_SALE document business4/external5 while SQL search_version3 and original event/job remain unconfirmed; actual child death confirmed while catalog lock held",
+    "After process death/release, no false SQL completion: finished_at null and original owner/count0 remain",
+    "Stored60s lease unchanged, second child ready early;506 pre-expiry owner/token/count checks; retry reuses event/job with new owner/token/count1 after stored UTC deadline",
+    "After automatic replay, non-null ES seq_no/primary_term, external version5 and entire source equal pre-crash snapshot; SQL search_version4/event/job success complete",
+    "Strict external version and exact read-back source logic support REPLAYED path; stable sequence proves no rewrite. Transport409 not separately instrumented",
+    "Guide revalidates ES hits against current SQL catalog and may show valid card while acknowledgement lags; no invented job/search_version authorization barrier",
+    "Actual knowledge upload/index/publication enables one citation; replay/history no new model calls, automatic off-sale5 and retained history pass",
+    "Final3 published events/4 succeeded jobs/retry sum1/cite1, two worker Embedding requests, no duplicate event/job or ES rewrite; owned child cleanup part of JUnit pass"
+  ],
+  "baselineReference": {
+    "summary": "knowledge-lease-recovery-summary-20261026.json",
+    "unitTests": 728,
+    "integrationTests": 30,
+    "note": "Historical only; test-only addition reuses unchanged ProductWorkerProcess. Earlier suites not repeated/counting."
+  },
+  "archiveNote": "First archive attempt selected the output JSON as a directory because its name shared the prefix; after filtering actual directories, reused the already saved identical HTTP artifact without overwrite. No test retry or historical evidence modification.",
+  "limitations": [
+    "One post-ES/pre-SQL crash with fixture row lock, sequential JVMs and API host alive, 1s scan/heartbeat/local models; not concurrent instances, arbitrary late writes, repeated crashes, full API failover or capacity SLA",
+    "Fixture row lock creates deterministic commit gap, not an uncontrolled network fault/timing distribution",
+    "Source/sequence stability plus production code establish replay; transport409 not independently counted",
+    "No production/default configuration/migration change, formal provider/data/deployment or G4/P0 acceptance; no raw child configs/log contents/PIDs/owner tokens archived"
+  ]
+}
