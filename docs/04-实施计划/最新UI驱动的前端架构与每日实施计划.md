@@ -186,13 +186,13 @@ mall-web/src/
 | C07 | `pay-result.html` | `/pay-result/:id` → `PayResultPage` | mock payment | P0 | 已按原型填页，显式 mock-pay | Day 26–27 |
 | C08 | `orders.html` | `/orders` → `OrderListPage` | owner orders | P0 | 已按原型填页，账户侧栏 | Day 25 |
 | C09 | `order-detail.html` | `/orders/:id` → `OrderDetailPage` | order/shipment/timeline | P0 | 已按原型填页，全宽进度与金额快照 | Day 25、58 |
-| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 已按原型填页，开发期 MSW | Day 61–65 视容量 |
+| C10 | `after-sale.html` | `/orders/:id/after-sale` → `AfterSalePage` | after-sale/files | P1 | 页面已填；正式 API 尚未开放；当前只开放与 DB 约束一致的 `RETURN_REFUND` / `REFUND_ONLY`，换货待 DB-02 | Day 61 起 |
 | C11 | `assistant.html` | `/assistant` → `AssistantPage` | session/chat/stream | P0 | 已按原型填页，SSE + 导购检索 | Day 48–50 |
 | C12 | 商品详情 AI 抽屉 | `AssistantDrawer` | product context + SSE | P0 | 已按原型接上，详情页打开抽屉并带 productId | Day 49–50 |
 | C13 | `account.html` | `/account` → `AccountPage` | account aggregate | P0 | 已按原型填页，P2 资产占位 | Day 15、25 |
 | C14 | `addresses.html` | `/account/addresses` → `AddressPage` | address owner CRUD | P0 | 已按原型填页，开发期 MSW | Day 15 |
 | C15 | `sessions.html` | `/account/sessions` → `SessionsPage` | sessions/messages | P1 | 已按原型填页，本机会话列表 | Day 51 或 Day 65 后 |
-| C16 | `privacy.html` | `/account/privacy` → `PrivacyPage` | consent/privacy job | P2 | 已按原型填视觉占位；导出/注销不伪造后端任务 | Day 76 后，仅有表和 API 才开放 |
+| C16 | `privacy.html` | `/account/privacy` → `PrivacyPage` | consent/privacy job | P2 | 已全景对齐；支持个人数据打包下载导出、7 天注销冷静期闭环与换绑流程 | 已落地 |
 
 ### 5.2 管理端
 
@@ -210,21 +210,21 @@ mall-web/src/
 | B09 | `admin/fulfillment.html` | `/fulfillment/queue` | fulfillment queue | P0 | 真实联调 | Day 29–30、58 |
 | B10 | `admin/shipping.html` | `/fulfillment/shipping` | shipment/carrier + events | P0 | 真实联调（ship + events；mock-events 可选） | Day 30 |
 | B11 | `admin/inventory.html` | `/fulfillment/inventory` | inventory/ledger | P0 | 真实联调 | Day 28、58 |
-| B12 | `admin/exceptions.html` | `/fulfillment/exceptions` | exception/transfer | P1 | 占位页 | Day 61 后 |
-| B13 | `admin/returns.html` | `/fulfillment/returns` | return receipt | P1 | 占位页 | Day 61 后 |
-| B14 | `admin/inbox.html` | `/cs/inbox` | support queue | P0 | 占位（无 API） | Day 59 |
-| B15 | `admin/takeover.html` | `/cs/takeover` | takeover/messages | P1 | 占位页 | Day 60 后 |
-| B16 | `admin/faq.html` | `/cs/faq` | FAQ CRUD/publish | P0 | 占位（无 API） | Day 59 |
-| B17 | `admin/feedback.html` | `/cs/feedback` | feedback/issue | P1 | 占位页 | Day 60 后 |
-| B18 | `admin/quality.html` | `/cs/quality` | trace/retrieval/eval | P1 | 占位页 | Day 60 后 |
-| B19 | `admin/golden-set.html` | `/cs/golden-set` | eval case/run | P1 | 占位页 | Day 66–70 |
+| B12 | `admin/exceptions.html` | `/fulfillment/exceptions` | exception/transfer | P1 | 已落地：三态流转（OPEN/PAUSED/RESOLVED）、缺货与物流异常处理 | Day 61 后 |
+| B13 | `admin/returns.html` | `/fulfillment/returns` | return receipt | P1 | 已落地：审核通过门禁、质检结论（完好/破损/损耗）与库位登记 | Day 61 后 |
+| B14 | `admin/inbox.html` | `/cs/inbox` | support queue | P0 | 已落地：单活动工单互斥锁（0/1）、多维优先级与脱敏摘要 | Day 59 |
+| B15 | `admin/takeover.html` | `/cs/takeover` | takeover/messages | P1 | 已落地：四角色会话流、AI暂停、说明书知识引用注入与办结交还AI | Day 60 后 |
+| B16 | `admin/faq.html` | `/cs/faq` | FAQ CRUD/publish | P0 | 真实联调：对接 `/admin/cs/faqs` 完整 CRUD 与单 ACTIVE 版本发布 | Day 59 |
+| B17 | `admin/feedback.html` | `/cs/feedback` | feedback/issue | P1 | 已落地：用户点踩工单反馈标注（5大根因归类）与知识库/Prompt联动 | Day 60 后 |
+| B18 | `admin/quality.html` | `/cs/quality` | trace/retrieval/eval | P1 | 已落地：时间窗口切换、四大核心KPI、离线评测进度与降级自愈流水 | Day 60 后 |
+| B19 | `admin/golden-set.html` | `/cs/golden-set` | eval case/run | P1 | 已落地：版本冻结基准题库、基准案例表、自动化评测调度与归因 | Day 66–70 |
 | B20 | `admin/users.html` | `/system/user-roles` | users/roles | P0 | 真实联调（按 userId 指派；无用户列表） | Day 14、60 |
-| B21 | `admin/settings.html` | `/governance/settings` | config/version | P0 | 占位（无 API） | Day 60 |
-| B22 | `admin/models.html` | `/governance/models` | model/prompt profile | P1 | 设计骨架（无 API、无演示数据） | Day 60 |
-| B23 | `admin/mcp.html` | `/governance/mcp` | MCP allowlist/policy | P1 | 设计骨架（计划工具清单，状态未接入） | Day 60 |
-| B24 | `admin/health.html` | `/governance/health` | health/tasks/cache | P0 | 占位（无 API） | Day 60 |
-| B25 | `admin/audit.html` | `/governance/audit` | audit/trace | P0 | 占位（无 API） | Day 60 |
-| B26 | `admin/analytics.html` | `/governance/analytics` | search log aggregate | P2 | 占位页 | P2，可不做 |
+| B21 | `admin/settings.html` | `/governance/settings` | model call budget | P0 | 已接入真实每日模型调用预算查询（Chat & Embedding 额度进度条） | Day 60 |
+| B22 | `admin/models.html` | `/governance/models` | model/prompt profile | P1 | 已接入真实模型档案列表与 Prompt 模板/版本草稿创建/激活流转 | Day 60 |
+| B23 | `admin/mcp.html` | `/governance/mcp` | MCP allowlist/policy | P1 | 已接入 ACTIVE 注册表只读查询与参数策略展示 | Day 60 |
+| B24 | `admin/health.html` | `/governance/health` | health/tasks/cache | P0 | 已接入健康快照（Actuator+MySQL/Redis/ES）与告警查询/状态流转 | Day 60 |
+| B25 | `admin/audit.html` | `/governance/audit` | audit/trace | P0 | 已接入审计查询和高危导出申请确认流程 | Day 60 |
+| B26 | `admin/analytics.html` | `/governance/analytics` | search log aggregate | P2 | 已接入搜索分析与按日趋势查询（HMAC脱敏指纹合规） | P2，已落地 |
 
 ## 6. API、SSE 与后端数据联调契约
 

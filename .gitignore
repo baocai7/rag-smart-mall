@@ -6,6 +6,7 @@
 # Local assistant/tool state and rollback workspace
 .workbuddy/
 .codex/
+.agents/
 
 # IntelliJ IDEA / VS Code
 .idea/
