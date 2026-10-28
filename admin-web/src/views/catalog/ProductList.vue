@@ -3,6 +3,8 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import AuthedImage from '@/components/AuthedImage/index.vue'
 import { adminBrandApi } from '@/api/admin-brand'
 import type { AdminBrandResponse } from '@/api/admin-brand'
@@ -123,12 +125,6 @@ const filters = reactive({
   categoryId: '',
   status: '',
 })
-
-const totalPage = computed<number>(() => Math.max(1, Math.ceil(total.value / size.value)))
-
-const rangeText = computed<string>(
-  () => `共 ${total.value} 个商品 · 第 ${page.value}/${totalPage.value} 页`,
-)
 
 /**
  * el-table 插槽的 `row` 被 Element Plus 标注为宽泛的 `DefaultRow`，
@@ -350,17 +346,6 @@ async function handleReset(): Promise<void> {
   await loadProducts()
 }
 
-async function onSizeChange(val: number): Promise<void> {
-  size.value = val
-  page.value = 1
-  await loadProducts()
-}
-
-async function onPageChange(val: number): Promise<void> {
-  page.value = val
-  await loadProducts()
-}
-
 function goDetail(row: AdminProductItem): void {
   void router.push({ name: 'CatalogProductDetail', params: { productId: row.id } })
 }
@@ -379,60 +364,90 @@ onMounted(() => {
         <p class="caption">维护商品（SPU）信息与上下架状态；SKU 与媒体在「商品详情」页维护。</p>
       </div>
       <div class="admin-top__actions">
-        <RouterLink to="/index-sync" class="btn btn--ghost">商品索引任务</RouterLink>
-        <button type="button" class="btn btn--primary" @click="openCreate">＋ 新建商品</button>
+        <RouterLink to="/index-sync" class="btn btn--ghost">
+          <Icon icon="mdi:database-sync-outline" width="16" />
+          <span>商品索引任务</span>
+        </RouterLink>
+        <button type="button" class="btn btn--primary" @click="openCreate">
+          <Icon icon="mdi:plus" width="16" />
+          <span>新建商品</span>
+        </button>
       </div>
     </div>
 
     <!-- 筛选栏 -->
     <div class="card panel filter-bar">
-      <el-input
-        v-model="filters.q"
-        class="filter-q"
-        placeholder="搜索商品名 / SPU 编码"
-        :maxlength="KEYWORD_MAX_LENGTH"
-        clearable
-        @keyup.enter="handleSearch"
-      />
-      <el-select v-model="filters.categoryId" class="filter-select" placeholder="全部分类">
-        <el-option label="全部分类" value="" />
-        <el-option
-          v-for="option in categoryOptions"
-          :key="option.category.id"
-          :label="option.label"
-          :value="option.category.id"
-        />
-      </el-select>
-      <el-select v-model="filters.status" class="filter-select" placeholder="全部状态">
-        <el-option label="全部状态" value="" />
-        <el-option
-          v-for="status in PRODUCT_STATUSES"
-          :key="status.value"
-          :label="status.label"
-          :value="status.value"
-        />
-      </el-select>
-      <button
-        type="button"
-        class="btn btn--primary btn--sm"
-        :disabled="loading"
-        @click="handleSearch"
-      >
-        查询
-      </button>
-      <button
-        type="button"
-        class="btn btn--ghost btn--sm"
-        :disabled="loading"
-        @click="handleReset"
-      >
-        重置
-      </button>
+      <div class="filter-inputs">
+        <el-input
+          v-model="filters.q"
+          class="filter-q"
+          placeholder="搜索商品名 / SPU 编码"
+          :maxlength="KEYWORD_MAX_LENGTH"
+          clearable
+          @keyup.enter="handleSearch"
+        >
+          <template #prefix>
+            <Icon icon="mdi:magnify" class="search-icon" />
+          </template>
+        </el-input>
+
+        <el-select
+          v-model="filters.categoryId"
+          class="filter-select"
+          placeholder="全部分类"
+          clearable
+          filterable
+        >
+          <el-option label="全部分类" value="" />
+          <el-option
+            v-for="option in categoryOptions"
+            :key="option.category.id"
+            :label="option.label"
+            :value="option.category.id"
+          />
+        </el-select>
+
+        <el-select
+          v-model="filters.status"
+          class="filter-select"
+          placeholder="全部状态"
+          clearable
+        >
+          <el-option label="全部状态" value="" />
+          <el-option
+            v-for="status in PRODUCT_STATUSES"
+            :key="status.value"
+            :label="status.label"
+            :value="status.value"
+          />
+        </el-select>
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          :disabled="loading"
+          @click="handleSearch"
+        >
+          <Icon icon="mdi:magnify" width="15" />
+          <span>查询</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="loading"
+          @click="handleReset"
+        >
+          <Icon icon="mdi:refresh" width="15" />
+          <span>重置</span>
+        </button>
+      </div>
     </div>
 
     <div class="card table-card">
       <el-table v-loading="loading" :data="items" row-key="id" style="width: 100%">
-        <el-table-column label="商品" min-width="280">
+        <el-table-column label="商品信息" min-width="320">
           <template #default="{ row }">
             <div class="t-product">
               <span class="t-product__thumb">
@@ -440,8 +455,11 @@ onMounted(() => {
                 <AuthedImage :src="row.cover" :alt="row.title" />
               </span>
               <div class="t-product__body">
-                <strong>{{ row.title }}</strong>
-                <p class="caption">{{ row.productNo }} · {{ row.skuCount }} 个 SKU</p>
+                <strong class="t-product__title" :title="row.title">{{ row.title }}</strong>
+                <div class="t-product__meta">
+                  <span class="spu-badge" :title="`SPU: ${row.productNo}`">{{ row.productNo }}</span>
+                  <span class="sku-badge">{{ row.skuCount }} 个 SKU</span>
+                </div>
               </div>
             </div>
           </template>
@@ -449,31 +467,28 @@ onMounted(() => {
 
         <el-table-column label="分类" min-width="140" show-overflow-tooltip>
           <template #default="{ row }">
-            <span>{{ row.categoryName || '—' }}</span>
+            <span class="category-text">{{ row.categoryName || '—' }}</span>
           </template>
         </el-table-column>
 
         <el-table-column label="品牌" min-width="120" show-overflow-tooltip>
           <template #default="{ row }">
-            <span>{{ row.brand || '—' }}</span>
+            <span class="brand-text">{{ row.brand || '—' }}</span>
           </template>
         </el-table-column>
 
         <!-- 列表接口只给单一 price，故不叫「价格区间」 -->
-        <el-table-column label="价格" width="120" align="right">
+        <el-table-column label="价格" width="130" align="right">
           <template #default="{ row }">
-            <span>{{ row.price ? `¥${row.price}` : '—' }}</span>
+            <span v-if="row.price" class="product-price">
+              <span class="currency">¥</span>
+              <span class="amount">{{ row.price }}</span>
+            </span>
+            <span v-else class="text-muted">—</span>
           </template>
         </el-table-column>
 
-        <!-- 原型此列为「库存」，但列表接口没有库存字段，改为真实的 SKU 数 -->
-        <el-table-column label="SKU 数" width="100" align="center">
-          <template #default="{ row }">
-            <span>{{ row.skuCount }}</span>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="状态" width="110" align="center">
+        <el-table-column label="状态" width="115" align="center">
           <template #default="{ row }">
             <span class="tag" :class="statusTagClass(row.status)">
               {{ productStatusLabel(row.status) }}
@@ -482,88 +497,103 @@ onMounted(() => {
         </el-table-column>
 
         <!-- 只有 esVersion 这一个依据，展示版本并支持跳转至 B05 索引任务 -->
-        <el-table-column label="索引" width="110" align="center">
+        <el-table-column label="ES 索引" width="115" align="center">
           <template #default="{ row }">
             <RouterLink
               v-if="row.esVersion > 0"
               :to="{ path: '/index-sync', query: { productId: row.id } }"
-              class="caption"
-              style="text-decoration: underline; color: var(--primary)"
+              class="es-badge es-badge--synced"
               title="查看该商品索引任务"
             >
-              ES v{{ row.esVersion }}
+              <span class="es-dot"></span>
+              <span>v{{ row.esVersion }}</span>
             </RouterLink>
             <RouterLink
               v-else
               :to="{ path: '/index-sync', query: { productId: row.id } }"
-              class="tag tag--gray"
+              class="es-badge es-badge--pending"
               title="查看该商品索引任务"
             >
-              未索引
+              <span class="es-dot"></span>
+              <span>未索引</span>
             </RouterLink>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="320" fixed="right">
+        <el-table-column label="操作" width="260" fixed="right">
           <template #default="{ row }">
-            <button
-              type="button"
-              class="btn btn--text btn--sm"
-              @click="goDetail(asProduct(row))"
-            >
-              详情
-            </button>
+            <div class="table-actions">
+              <button
+                type="button"
+                class="btn-action btn-action--primary"
+                @click="goDetail(asProduct(row))"
+              >
+                <Icon icon="mdi:square-edit-outline" width="14" />
+                <span>详情</span>
+              </button>
 
-            <!--
-              行内状态流转：只渲染后端允许的下一步（每个状态恰好 1 个），
-              version 取该行的 mysqlVersion（列表项没有 version 字段）。
-            -->
-            <button
-              v-for="target in nextStatusesOf(row.status)"
-              :key="target"
-              type="button"
-              class="btn btn--text btn--sm"
-              :class="{ 'btn--danger-text': target === 'OFF_SALE' }"
-              :disabled="loading || statusChangingId === row.id"
-              @click="handleChangeStatus(asProduct(row), target)"
-            >
-              {{ actionLabelOf(row.status) }}
-            </button>
+              <!--
+                行内状态流转：只渲染后端允许的下一步（每个状态恰好 1 个），
+                version 取该行的 mysqlVersion（列表项没有 version 字段）。
+              -->
+              <button
+                v-for="target in nextStatusesOf(row.status)"
+                :key="target"
+                type="button"
+                class="btn-action"
+                :class="{
+                  'btn-action--danger': target === 'OFF_SALE',
+                  'btn-action--success': target === 'ON_SALE',
+                }"
+                :disabled="loading || statusChangingId === row.id"
+                @click="handleChangeStatus(asProduct(row), target)"
+              >
+                <span>{{ actionLabelOf(row.status) }}</span>
+              </button>
 
-            <RouterLink
-              :to="{ path: '/index-sync', query: { productId: row.id } }"
-              class="btn btn--text btn--sm"
-            >
-              索引任务
-            </RouterLink>
+              <RouterLink
+                :to="{ path: '/index-sync', query: { productId: row.id } }"
+                class="btn-action btn-action--ghost"
+                title="查看该商品索引任务"
+              >
+                <span>索引</span>
+              </RouterLink>
 
-            <!-- 索引同步仍无接口，继续 disabled + tooltip -->
-            <el-tooltip content="后端尚未提供索引同步接口" placement="top">
-              <span class="disabled-action">
-                <button type="button" class="btn btn--text btn--sm" disabled>同步</button>
-              </span>
-            </el-tooltip>
+              <!-- 索引同步仍无接口，继续 disabled + tooltip -->
+              <el-tooltip content="后端尚未提供单个商品主动同步接口" placement="top">
+                <span class="disabled-action">
+                  <button type="button" class="btn-action btn-action--ghost" disabled>
+                    <span>同步</span>
+                  </button>
+                </span>
+              </el-tooltip>
+            </div>
           </template>
         </el-table-column>
 
         <template #empty>
-          <el-empty description="暂无商品数据" />
+          <div class="empty-state">
+            <Icon icon="mdi:package-variant-closed" width="48" class="empty-state__icon" />
+            <p class="empty-state__text">暂无商品数据</p>
+            <button
+              v-if="filters.q || filters.categoryId || filters.status"
+              type="button"
+              class="btn btn--ghost btn--sm"
+              @click="handleReset"
+            >
+              清除筛选条件
+            </button>
+          </div>
         </template>
       </el-table>
-    </div>
 
-    <!-- 分页条 -->
-    <div class="pagination-wrap">
-      <span class="caption">{{ rangeText }}</span>
-      <el-pagination
-        v-model:current-page="page"
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
         v-model:page-size="size"
-        :page-sizes="[10, 20, 50, 100]"
         :total="total"
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="onSizeChange"
-        @current-change="onPageChange"
+        unit-name="件商品"
+        @change="loadProducts"
       />
     </div>
 
@@ -706,65 +736,290 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* 筛选栏：原型是 .card.panel 内一行 flex 的输入框 + 下拉 + 按钮 */
+/* 筛选栏：一体化卡片 */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
+  padding: 14px 18px;
+}
+
+.filter-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .filter-q {
-  width: 240px;
+  width: 250px;
 }
 
 .filter-select {
-  width: 180px;
+  width: 170px;
 }
 
-/* disabled 按钮不派发鼠标事件，包一层 span 让 tooltip 仍可触发 */
-.disabled-action {
-  display: inline-flex;
+.search-icon {
+  color: var(--muted);
+  font-size: 16px;
 }
 
-/* 列表内「缩略图 + 名称」单元格：给 AuthedImage 一个固定尺寸容器 */
+/* 列表内「缩略图 + 名称」单元格 */
+.t-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .t-product__thumb {
-  flex: 0 0 auto;
-  width: 46px;
-  height: 46px;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
   overflow: hidden;
-  border-radius: var(--r-sm);
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t-product__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .t-product__body {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.t-product__body strong {
+.t-product__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-product__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spu-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  border: 1px solid #e2e8f0;
+}
+
+.sku-badge {
+  font-size: 11px;
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--cta);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.category-text,
+.brand-text {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.product-price {
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
+  color: var(--ink);
 }
 
-/* 表格行内危险操作：文字按钮的红色态 */
-.btn--danger-text {
-  color: var(--danger);
+.product-price .currency {
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 2px;
+  font-weight: 500;
 }
 
-.btn--danger-text:hover {
-  color: var(--danger);
-  background: var(--danger-soft);
+.product-price .amount {
+  font-size: 14px;
 }
 
-/* 分页行：左侧文案 + 右侧 .chips */
-.pager {
+/* ES 索引状态胶囊 */
+.es-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.es-badge:hover {
+  opacity: 0.85;
+}
+
+.es-badge .es-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.es-badge--synced {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.es-badge--synced .es-dot {
+  background: #10b981;
+}
+
+.es-badge--pending {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.es-badge--pending .es-dot {
+  background: #94a3b8;
+}
+
+/* 表格操作组 */
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-action--primary {
+  color: var(--cta);
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.18);
+}
+
+.btn-action--primary:hover {
+  background: var(--cta);
+  color: #ffffff;
+}
+
+.btn-action--danger {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-action--danger:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-action--success {
+  color: #059669;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.btn-action--success:hover {
+  background: #059669;
+  color: #ffffff;
+}
+
+.btn-action--ghost {
+  color: var(--muted);
+  border-color: var(--line);
+  background: #ffffff;
+}
+
+.btn-action--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+  gap: 12px;
+}
+
+.empty-state__icon {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.empty-state__text {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* disabled 按钮包一层 span 让 tooltip 仍可触发 */
+.disabled-action {
+  display: inline-flex;
+}
+
+/* 分页包裹 */
+.pagination-wrap {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  margin-top: 14px;
+  margin-top: 16px;
+  padding: 0 4px;
 }
 
-/* 表单字段补充说明（与 CategoryList 保持同一形态） */
+/* 表单字段补充说明 */
 .form-tip {
   margin-top: 6px;
   font-size: var(--fs-small);
@@ -779,7 +1034,7 @@ onMounted(() => {
   border-radius: 3px;
 }
 
-/* 卖点可增删编辑器：一行一个输入框 + 删除按钮 */
+/* 卖点编辑器 */
 .point-editor {
   display: flex;
   flex-direction: column;

@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminFulfillmentApi,
   CARRIERS,
@@ -25,12 +27,12 @@ import {
  * 支持订单拣货后流转发货、扣减库存、近期运单事件流展示与追加真实/Mock物流节点。
  */
 
-const EVENT_TYPES: AppendShipmentEventPayload['eventType'][] = [
-  'PICKED',
-  'SHIPPED',
-  'TRANSIT',
-  'DELIVERED',
-  'EXCEPTION',
+const EVENT_TYPES: { value: AppendShipmentEventPayload['eventType']; label: string; desc: string }[] = [
+  { value: 'PICKED', label: '已揽收 (PICKED)', desc: '仓库打包完成，快递员已揽件扫描' },
+  { value: 'SHIPPED', label: '已出库 (SHIPPED)', desc: '包裹离开分拨中心，发往干线中转' },
+  { value: 'TRANSIT', label: '运输中 (TRANSIT)', desc: '快件到达转运中心或下一站点分拣中' },
+  { value: 'DELIVERED', label: '已签收 (DELIVERED)', desc: '快件已送达收件人或由驿站代签收' },
+  { value: 'EXCEPTION', label: '派送异常 (EXCEPTION)', desc: '地址不详、收件人电话关机或改期派送' },
 ]
 
 const route = useRoute()
@@ -42,8 +44,14 @@ const appendingMock = ref(false)
 const lastShip = ref<FulfillmentShipResult | null>(null)
 const lastEvent = ref<ShipmentEventResult | null>(null)
 
-// 近期运单事件列表（对齐原型表格）
+// 近期运单事件列表
 const waybillEvents = ref<WaybillEventItem[]>([...PROTOTYPE_WAYBILL_EVENTS])
+const waybillPage = ref(1)
+const waybillPageSize = ref(10)
+const pagedWaybillEvents = computed(() => {
+  const start = (waybillPage.value - 1) * waybillPageSize.value
+  return waybillEvents.value.slice(start, start + waybillPageSize.value)
+})
 
 // 追加事件抽屉控制
 const eventDrawerVisible = ref(false)
@@ -97,7 +105,7 @@ function statusTagType(status: string) {
 function statusLabel(status: string) {
   if (status === 'TRANSIT') return '运输中'
   if (status === 'DELIVERED') return '已签收'
-  if (status === 'EXCEPTION') return '异常'
+  if (status === 'EXCEPTION') return '派件异常'
   return status
 }
 
@@ -112,6 +120,12 @@ function applyContext(ctx: PendingShipmentContext) {
   form.orderNo = ctx.orderNo
   form.warehouseId = ctx.warehouseId
   form.shipmentVersion = ctx.shipmentVersion
+}
+
+function generateRandomTrackingNo() {
+  const prefix = form.carrierCode === 'SF' ? 'SF' : form.carrierCode === 'JD' ? 'JD' : form.carrierCode === 'YT' ? 'YT' : 'ZT'
+  form.trackingNo = `${prefix}${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 90 + 10)}`
+  ElMessage.info(`已自动生成 ${carrierName.value} 仿真运单号：${form.trackingNo}`)
 }
 
 function hydrateFromRoute() {
@@ -142,17 +156,24 @@ function hydrateFromRoute() {
     return
   }
 
-  // 原型保底数据填充（对齐 shipping.html）
+  // 原型保底数据填充
   applyContext(PROTOTYPE_DEMO_SHIPMENT)
 }
 
 async function ship() {
   if (!canShip.value) return
+  const curOrderNo = form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo
+
   try {
     await ElMessageBox.confirm(
-      `确认以 ${carrierName.value} / ${form.trackingNo.trim()} 发货？（订单 ${form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo} 将流转为 SHIPPED 并扣减库存）`,
-      '确认发货',
-      { type: 'warning', confirmButtonText: '确认发货', cancelButtonText: '取消' },
+      `确认对订单【${curOrderNo}】办理发货出库？\n\n• 承运物流：${carrierName.value}\n• 运单单号：${form.trackingNo.trim()}\n• 执行动作：订单流转为 SHIPPED，并同步扣减关联 SKU 实物库存`,
+      '确认发货出库',
+      {
+        type: 'warning',
+        confirmButtonText: '立即发货出库',
+        cancelButtonText: '返回核对',
+        confirmButtonClass: 'el-button--primary',
+      },
     )
   } catch {
     return
@@ -194,18 +215,16 @@ async function ship() {
       // 实时插入近期运单列表顶部
       waybillEvents.value.unshift({
         trackingNo: form.trackingNo.trim(),
-        orderNo: form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo,
+        orderNo: curOrderNo,
         orderId: form.orderId,
         carrierCode: form.carrierCode,
         carrierName: carrierName.value.replace(/快递|速运|物流/, ''),
-        latestEvent: '包裹已出库，已通知快递揽收',
+        latestEvent: '包裹已出库并交由快递承运商揽收扫描',
         eventTime: '刚刚',
         status: 'TRANSIT',
       })
 
-      ElMessage.success(
-        `已成功发货（运单号 ${mockResult.trackingNo}），订单流转为 SHIPPED，操作已记入审计`,
-      )
+      ElMessage.success(`订单【${curOrderNo}】已完成发货！运单号【${mockResult.trackingNo}】，实物库存已扣减`)
     } else {
       const result = await adminFulfillmentApi.ship(form.shipmentId.trim(), {
         carrierCode: form.carrierCode,
@@ -228,9 +247,7 @@ async function ship() {
         status: 'TRANSIT',
       })
 
-      ElMessage.success(
-        `已发货 ${result.trackingNo}；订单状态 ${result.orderStatus}（库存已扣减）`,
-      )
+      ElMessage.success(`订单发货成功！运单号【${result.trackingNo}】，订单状态已流转为 SHIPPED`)
     }
 
     if (!eventForm.description.trim()) {
@@ -239,7 +256,7 @@ async function ship() {
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '发货失败'))
     if (isStateConflictError(error)) {
-      ElMessage.info('请从队列确认是否已被他人发货，或将 version +1 后谨慎重试')
+      ElMessage.warning('该发货单已被其他员工发货处理或版本冲突，请核对队列状态')
     }
   } finally {
     shipping.value = false
@@ -252,7 +269,7 @@ function openAppendEvent(row: WaybillEventItem | null) {
     if (!form.shipmentId || form.shipmentId === PROTOTYPE_DEMO_SHIPMENT.shipmentId) {
       form.trackingNo = row.trackingNo
     }
-    eventForm.description = `到达 ${row.carrierName} 中转中心，正在分拣`
+    eventForm.description = `到达 ${row.carrierName} 分拨转运中心，快件正发往下一分拨网点`
   } else {
     targetTrackingNo.value = form.trackingNo || '当前运单'
   }
@@ -271,7 +288,7 @@ async function appendRealEvent() {
         shipmentId: form.shipmentId,
         eventType: eventForm.eventType,
         eventTime: new Date().toISOString(),
-        location: eventForm.location.trim() || '武汉转运中心',
+        location: eventForm.location.trim() || '武汉江夏转运中心',
         description: eventForm.description.trim(),
         visibleToUser: eventForm.visibleToUser,
         replayed: false,
@@ -286,7 +303,7 @@ async function appendRealEvent() {
         match.status = mockEvent.eventType === 'DELIVERED' ? 'DELIVERED' : mockEvent.eventType === 'EXCEPTION' ? 'EXCEPTION' : 'TRANSIT'
       }
 
-      ElMessage.success(`已成功写入 ${mockEvent.eventType} 事件；C 端可见=${mockEvent.visibleToUser}`)
+      ElMessage.success(`物流节点【${mockEvent.eventType}】写入成功！C 端买家端已同步可见`)
       eventDrawerVisible.value = false
     } else {
       const result = await adminFulfillmentApi.appendEvent(form.shipmentId.trim(), {
@@ -307,8 +324,8 @@ async function appendRealEvent() {
 
       ElMessage.success(
         result.replayed
-          ? `事件已幂等回放（${result.eventType}）`
-          : `已写入 ${result.eventType} 事件；C 端可见=${result.visibleToUser}`,
+          ? `该节点已存在（幂等回放成功）`
+          : `物流节点已写入：${result.eventType}，买家端可见=${result.visibleToUser}`,
       )
       eventDrawerVisible.value = false
     }
@@ -329,12 +346,12 @@ async function appendMockTransit() {
     const result = await adminFulfillmentApi.appendMockEvent(form.shipmentId.trim(), {
       eventType: 'TRANSIT',
       eventTime: new Date().toISOString(),
-      location: '转运中心',
-      description: '运输中（演示 Mock 物流）',
+      location: '武汉光谷转运枢纽',
+      description: '快件正在分拣装车，发往目的地配送站',
       visibleToUser: true,
     })
     lastEvent.value = result
-    ElMessage.success('已写入可见 TRANSIT（mock-events）；需 PLATFORM_ADMIN')
+    ElMessage.success('已生成 Mock 运输中节点（需 PLATFORM_ADMIN 权限）')
     eventDrawerVisible.value = false
   } catch (error) {
     ElMessage.error(
@@ -357,161 +374,262 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shipping-page">
-    <header class="page-head">
+  <div class="admin-page shipping-page">
+    <!-- 统一标准顶栏 -->
+    <div class="admin-top">
       <div>
-        <h1>发货与物流</h1>
+        <h1 class="h1">发货与物流作业</h1>
         <p class="caption">
-          订单发货出库操作与运单全生命周期物流轨迹追踪。
+          支持订单配货拣选后的出库发货、关联运单流转扣库与全链路物流轨迹节点回放。
         </p>
       </div>
-      <div class="page-head__actions">
-        <el-button @click="router.push('/fulfillment/queue')">返回发货队列</el-button>
-        <el-button @click="router.push('/fulfillment/exceptions')">异常订单处理</el-button>
+      <div class="admin-top__actions">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/queue')"
+        >
+          <Icon icon="solar:arrow-left-linear" width="16" />
+          <span>返回待履约队列</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/exceptions')"
+        >
+          <Icon icon="solar:danger-triangle-bold" width="16" style="color: #ef4444" />
+          <span>异常订单处理</span>
+        </button>
       </div>
-    </header>
+    </div>
 
-    <div class="layout">
-      <!-- 左列：发货表单（对齐 prototype B10） -->
-      <section class="shipping-form-card">
-        <el-card shadow="never">
-          <template #header>
-            <div class="card-head">
-              <h3 class="card-title">订单发货</h3>
-              <span class="tag-picking">拣货中</span>
-            </div>
-          </template>
-
-          <div class="notice-info mb-16">
-            订单 {{ form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo }} · 状态 PICKING，发货后流转为 SHIPPED 并扣减库存（版本校验）。操作记入审计。
+    <!-- 左右分栏布局 -->
+    <div class="shipping-grid">
+      <!-- 左列：发货作业表单卡片 -->
+      <section class="card panel form-panel">
+        <div class="panel-header">
+          <div class="header-title-box">
+            <Icon icon="solar:box-bold-duotone" width="22" class="header-icon" />
+            <h3 class="panel-title">订单出库打单</h3>
           </div>
+          <span class="picking-badge">
+            <span class="pulse-dot"></span>
+            <span>待出库 · PICKING</span>
+          </span>
+        </div>
 
-          <el-form label-position="top" @submit.prevent>
-            <el-form-item label="承运商" required>
-              <el-select v-model="form.carrierCode" style="width: 100%">
-                <el-option
-                  v-for="item in CARRIERS"
-                  :key="item.code"
-                  :label="item.name"
-                  :value="item.code"
+        <div class="notice-card mb-16">
+          <Icon icon="solar:shield-check-bold" width="18" class="notice-icon" />
+          <div class="notice-content">
+            <strong>订单编号：{{ form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo }}</strong>
+            <p>确认发货后单据状态将变更至 SHIPPED，自动扣减仓库对应 SKU 实物库存，操作全量记入审计日志。</p>
+          </div>
+        </div>
+
+        <el-form label-position="top" @submit.prevent class="shipping-form">
+          <el-form-item label="承运物流商" required>
+            <div class="carrier-chips">
+              <div
+                v-for="item in CARRIERS"
+                :key="item.code"
+                class="carrier-chip"
+                :class="{ active: form.carrierCode === item.code }"
+                @click="form.carrierCode = item.code"
+              >
+                <Icon
+                  :icon="item.code === 'SF' ? 'solar:box-minimalistic-bold' : item.code === 'JD' ? 'solar:delivery-bold' : 'solar:tram-bold'"
+                  width="16"
                 />
-              </el-select>
-            </el-form-item>
+                <span>{{ item.name }}</span>
+              </div>
+            </div>
+          </el-form-item>
 
-            <el-form-item label="运单号" required>
+          <el-form-item label="物流运单号" required>
+            <div class="tracking-input-wrap">
               <el-input
                 v-model="form.trackingNo"
-                placeholder="如 SF1024888666"
+                placeholder="请输入快递运单号，如 SF1024888666"
                 maxlength="64"
                 clearable
-              />
-            </el-form-item>
+              >
+                <template #prefix>
+                  <Icon icon="solar:hashtag-square-linear" width="16" style="color: #94a3b8" />
+                </template>
+              </el-input>
+              <button
+                type="button"
+                class="btn-gen-no"
+                title="随机生成仿真测试单号"
+                @click="generateRandomTrackingNo"
+              >
+                <Icon icon="solar:magic-stick-3-bold-duotone" width="14" />
+                <span>生成单号</span>
+              </button>
+            </div>
+          </el-form-item>
 
+          <div class="grid-2">
             <el-form-item label="发货单 ID">
               <el-input v-model="form.shipmentId" placeholder="从队列领取后自动填入" />
             </el-form-item>
-
-            <el-form-item label="发货备注">
-              <el-input v-model="form.remark" placeholder="选填，如优先配送、生鲜冷链" maxlength="128" />
+            <el-form-item label="单据乐观锁版本">
+              <el-input v-model.number="form.shipmentVersion" disabled>
+                <template #prefix>
+                  <span style="font-size: 11px; color: #94a3b8">v</span>
+                </template>
+              </el-input>
             </el-form-item>
+          </div>
 
-            <el-button
-              type="primary"
-              class="btn-submit"
-              :loading="shipping"
-              :disabled="!canShip"
-              @click="ship"
-            >
-              确认发货
-            </el-button>
-          </el-form>
+          <el-form-item label="发货作业备注">
+            <el-input
+              v-model="form.remark"
+              placeholder="选填，如优先配送、生鲜保温、贵重物品保价"
+              maxlength="128"
+            />
+          </el-form-item>
 
-          <!-- 发货结果结果卡 -->
-          <div v-if="lastShip" class="last-ship-box mt-16">
-            <h4 class="last-ship-title">发货凭据快照</h4>
-            <div class="last-ship-item">
-              <span>运单号：</span><strong>{{ lastShip.trackingNo }}</strong>
+          <button
+            type="button"
+            class="btn-submit-ship"
+            :disabled="!canShip || shipping"
+            @click="ship"
+          >
+            <Icon icon="solar:delivery-bold" width="18" />
+            <span>{{ shipping ? '发货出库中...' : '确认办理发货出库' }}</span>
+          </button>
+        </el-form>
+
+        <!-- 最新发货凭据快照 -->
+        <div v-if="lastShip" class="ship-credential-card mt-16">
+          <div class="cred-header">
+            <Icon icon="solar:check-circle-bold" width="18" class="cred-icon" />
+            <strong>出库凭据已生成</strong>
+          </div>
+          <div class="cred-grid">
+            <div class="cred-item">
+              <span class="cred-label">承运快递：</span>
+              <span class="cred-value">{{ lastShip.carrierName }}</span>
             </div>
-            <div class="last-ship-item">
-              <span>承运商：</span>{{ lastShip.carrierName }}
+            <div class="cred-item">
+              <span class="cred-label">运单号：</span>
+              <strong class="cred-value cred-highlight">{{ lastShip.trackingNo }}</strong>
             </div>
-            <div class="last-ship-item">
-              <span>订单状态：</span><el-tag size="small" type="success">{{ lastShip.orderStatus }}</el-tag>
+            <div class="cred-item">
+              <span class="cred-label">单据状态：</span>
+              <span class="tag-status-success">{{ lastShip.orderStatus }}</span>
             </div>
-            <div class="last-ship-item">
-              <span>库存变更：</span>{{ lastShip.inventoryChanges.length }} 条 SKU 扣减完成
+            <div class="cred-item">
+              <span class="cred-label">库存扣减：</span>
+              <span class="cred-value">{{ lastShip.inventoryChanges.length }} 条 SKU 扣减入账</span>
             </div>
           </div>
-        </el-card>
+        </div>
       </section>
 
-      <!-- 右列：近期运单事件（对齐 prototype B10 表格与预警） -->
-      <section class="shipping-events-card">
-        <el-card shadow="never">
-          <template #header>
-            <div class="card-head">
-              <h3 class="card-title">近期运单事件</h3>
-              <el-button size="small" @click="openAppendEvent(null)">追加物流事件</el-button>
-            </div>
-          </template>
-
-          <el-table :data="waybillEvents" stripe style="width: 100%">
-            <el-table-column label="运单号" min-width="140">
-              <template #default="{ row }">
-                <strong>{{ asWaybill(row).trackingNo }}</strong>
-              </template>
-            </el-table-column>
-            <el-table-column label="订单" min-width="150" prop="orderNo" />
-            <el-table-column label="承运商" width="90" prop="carrierName" />
-            <el-table-column label="最新事件" min-width="200" show-overflow-tooltip prop="latestEvent" />
-            <el-table-column label="时间" width="110" prop="eventTime" />
-            <el-table-column label="状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag size="small" :type="statusTagType(asWaybill(row).status)">
-                  {{ statusLabel(asWaybill(row).status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="100" fixed="right" align="center">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="openAppendEvent(asWaybill(row))">追加节点</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <!-- 异常订单预警提示框（严格对齐 prototype B10） -->
-          <div class="notice-warn mt-16">
-            <div class="notice-warn__content">
-              <span>⚠️ JD7712000119 已连续 2 次派送失败，已自动创建异常工单（见「异常订单」）。</span>
-            </div>
-            <el-button
-              link
-              type="danger"
-              class="notice-warn__link"
-              @click="router.push('/fulfillment/exceptions?trackingNo=JD7712000119')"
-            >
-              前往处理 →
-            </el-button>
+      <!-- 右列：近期运单流转轨迹 -->
+      <section class="card panel events-panel">
+        <div class="panel-header">
+          <div class="header-title-box">
+            <Icon icon="solar:map-point-wave-bold-duotone" width="22" class="header-icon" />
+            <h3 class="panel-title">近期运单物流轨迹</h3>
           </div>
-        </el-card>
+          <button
+            type="button"
+            class="btn btn--primary btn--sm"
+            @click="openAppendEvent(null)"
+          >
+            <Icon icon="solar:add-circle-linear" width="15" />
+            <span>追加物流事件</span>
+          </button>
+        </div>
+
+        <el-table :data="pagedWaybillEvents" stripe style="width: 100%">
+          <el-table-column label="运单号" min-width="150">
+            <template #default="{ row }">
+              <div class="tracking-cell">
+                <strong class="tracking-text">{{ asWaybill(row).trackingNo }}</strong>
+                <span class="carrier-badge">{{ asWaybill(row).carrierName }}</span>
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="关联订单" min-width="140" prop="orderNo" />
+
+          <el-table-column label="最新物流动态" min-width="220" show-overflow-tooltip>
+            <template #default="{ row }">
+              <div class="event-text">
+                <span class="event-desc">{{ asWaybill(row).latestEvent }}</span>
+                <span class="event-time">{{ asWaybill(row).eventTime }}</span>
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="物流状态" width="105" align="center">
+            <template #default="{ row }">
+              <el-tag size="small" :type="statusTagType(asWaybill(row).status)">
+                {{ statusLabel(asWaybill(row).status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="操作" width="90" fixed="right" align="center">
+            <template #default="{ row }">
+              <button
+                type="button"
+                class="btn-table-action"
+                @click="openAppendEvent(asWaybill(row))"
+              >
+                追加节点
+              </button>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <div v-if="waybillEvents.length > 5" class="mt-8">
+          <AdminPagination
+            v-model:page="waybillPage"
+            v-model:page-size="waybillPageSize"
+            :page-sizes="[5, 10, 20]"
+            :total="waybillEvents.length"
+            unit-name="条运单"
+            :small="true"
+          />
+        </div>
+
+        <!-- 异常订单预警提示 -->
+        <div class="warn-banner mt-16">
+          <div class="warn-banner-body">
+            <Icon icon="solar:danger-bold" width="20" class="warn-icon" />
+            <div class="warn-text">
+              <strong>派送异常预警：</strong>运单【JD7712000119】连续 2 次派送失败，已触发自动创建异常工单。
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-warn-action"
+            @click="router.push('/fulfillment/exceptions?trackingNo=JD7712000119')"
+          >
+            <span>立即处理</span>
+            <Icon icon="solar:arrow-right-linear" width="14" />
+          </button>
+        </div>
       </section>
     </div>
 
     <!-- 追加物流事件抽屉 -->
     <el-drawer
       v-model="eventDrawerVisible"
-      :title="`追加物流事件 · ${targetTrackingNo || form.trackingNo || '运单'}`"
-      size="480px"
+      :title="`追加物流事件节点 · ${targetTrackingNo || form.trackingNo || '运单'}`"
+      size="500px"
       destroy-on-close
     >
-      <div class="drawer-content">
-        <el-alert
-          type="info"
-          :closable="false"
-          show-icon
-          class="mb-16"
-          title="发货员追加物流事件将即时写入运单轨迹，并同步对 C 端消费者可见。"
-        />
+      <div class="drawer-body">
+        <div class="drawer-notice mb-16">
+          <Icon icon="solar:info-circle-bold" width="18" class="info-icon" />
+          <span>客服或发货员追加的物流事件将即时写入运单轨迹，并同步向 C 端买家公示。</span>
+        </div>
 
         <el-form label-position="top" @submit.prevent>
           <el-form-item label="发货单 ID" required>
@@ -520,12 +638,26 @@ onMounted(() => {
 
           <el-form-item label="事件类型" required>
             <el-select v-model="eventForm.eventType" style="width: 100%">
-              <el-option v-for="item in EVENT_TYPES" :key="item" :label="item" :value="item" />
+              <el-option
+                v-for="item in EVENT_TYPES"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              >
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <span>{{ item.label }}</span>
+                  <span style="font-size: 11px; color: #94a3b8">{{ item.desc }}</span>
+                </div>
+              </el-option>
             </el-select>
           </el-form-item>
 
-          <el-form-item label="当前地点（可选）">
-            <el-input v-model="eventForm.location" maxlength="255" placeholder="如：武汉江夏转运中心" />
+          <el-form-item label="当前地点（分拨枢纽/网点）">
+            <el-input
+              v-model="eventForm.location"
+              maxlength="255"
+              placeholder="例如：武汉江夏区金桥转运中心"
+            />
           </el-form-item>
 
           <el-form-item label="轨迹节点描述" required>
@@ -535,33 +667,39 @@ onMounted(() => {
               :rows="3"
               maxlength="500"
               show-word-limit
-              placeholder="对消费者可见的节点说明，如：快件已到达【武汉转运中心】，准备发往下一站"
+              placeholder="对消费者可见的节点说明，例如：快件已到达【武汉转运中心】，正在分拣准备发往下一站"
             />
           </el-form-item>
 
           <el-form-item>
-            <el-switch v-model="eventForm.visibleToUser" active-text="对消费者公开可见" inactive-text="仅内部可见" />
+            <el-switch
+              v-model="eventForm.visibleToUser"
+              active-text="对消费者公开可见"
+              inactive-text="仅内部操作流转可见"
+            />
           </el-form-item>
 
-          <el-button
-            type="primary"
-            style="width: 100%"
-            :loading="appending"
-            :disabled="!canAppendEvent"
-            @click="appendRealEvent"
-          >
-            写入物流事件
-          </el-button>
+          <div class="drawer-actions">
+            <button
+              type="button"
+              class="btn-primary-block"
+              :disabled="!canAppendEvent || appending"
+              @click="appendRealEvent"
+            >
+              <Icon icon="solar:check-circle-bold" width="16" />
+              <span>{{ appending ? '正在写入...' : '正式写入物流节点' }}</span>
+            </button>
 
-          <el-button
-            class="mt-8"
-            style="width: 100%"
-            :loading="appendingMock"
-            :disabled="!form.shipmentId.trim()"
-            @click="appendMockTransit"
-          >
-            追加演示 TRANSIT（Mock）
-          </el-button>
+            <button
+              type="button"
+              class="btn-ghost-block"
+              :disabled="!form.shipmentId.trim() || appendingMock"
+              @click="appendMockTransit"
+            >
+              <Icon icon="solar:test-tube-minimalistic-bold-duotone" width="16" />
+              <span>追加仿真 TRANSIT（Mock）</span>
+            </button>
+          </div>
         </el-form>
       </div>
     </el-drawer>
@@ -572,121 +710,395 @@ onMounted(() => {
 .shipping-page {
   padding: 8px 4px 24px;
 }
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.page-head__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #909399;
-  font-size: 13px;
-}
-.layout {
-  display: grid;
-  grid-template-columns: minmax(320px, 420px) 1fr;
-  gap: 16px;
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-.tag-picking {
-  display: inline-block;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 4px;
-  background: #e8f4ff;
-  color: #409eff;
-  border: 1px solid #d9ecff;
-}
-.notice-info {
-  background: #f4f4f5;
-  border-left: 3px solid #909399;
-  padding: 10px 12px;
-  border-radius: 0 4px 4px 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #606266;
-}
-.notice-warn {
-  margin-top: 14px;
-  background: #fdf6ec;
-  border: 1px solid #faecd8;
-  border-radius: 6px;
-  padding: 10px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 13px;
-  color: #e6a23c;
-}
-.notice-warn__link {
-  font-weight: 600;
-}
-.btn-submit {
-  width: 100%;
-  margin-top: 6px;
-}
-.last-ship-box {
-  background: #f0f9eb;
-  border: 1px solid #e1f3d8;
-  border-radius: 6px;
-  padding: 12px 14px;
-  font-size: 13px;
-}
-.last-ship-title {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: #67c23a;
-}
-.last-ship-item {
-  margin: 4px 0;
-  color: #606266;
-}
-.drawer-content {
-  padding: 0 4px;
-}
 .mb-16 {
   margin-bottom: 16px;
-}
-.mt-8 {
-  margin-top: 8px;
 }
 .mt-16 {
   margin-top: 16px;
 }
 
-@media (max-width: 960px) {
-  .layout {
+.shipping-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 460px) 1fr;
+  gap: 18px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+.header-title-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-icon {
+  color: var(--primary, #2563eb);
+}
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+}
+
+.picking-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+  animation: pulse-ring 1.8s infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+
+.notice-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.notice-icon {
+  color: var(--primary, #2563eb);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.notice-content strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink, #0f172a);
+  margin-bottom: 2px;
+}
+.notice-content p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* 快递商卡片单选 */
+.carrier-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.carrier-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+.carrier-chip:hover {
+  border-color: var(--primary, #2563eb);
+  color: var(--primary, #2563eb);
+}
+.carrier-chip.active {
+  border-color: var(--primary, #2563eb);
+  background: #eff6ff;
+  color: var(--primary, #2563eb);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--primary, #2563eb);
+}
+
+.tracking-input-wrap {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.btn-gen-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-gen-no:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-submit-ship {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  transition: all 0.2s ease;
+}
+.btn-submit-ship:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+.btn-submit-ship:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 发货凭据卡片 */
+.ship-credential-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.cred-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #15803d;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.cred-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 12px;
+}
+.cred-item {
+  display: flex;
+  align-items: center;
+}
+.cred-label {
+  color: #64748b;
+}
+.cred-value {
+  color: #1e293b;
+}
+.cred-highlight {
+  color: #15803d;
+  font-family: monospace;
+}
+.tag-status-success {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 运单列表细化 */
+.tracking-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tracking-text {
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--ink, #0f172a);
+}
+.carrier-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+}
+.event-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.event-desc {
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+}
+.event-time {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.btn-table-action {
+  background: transparent;
+  border: none;
+  color: var(--primary, #2563eb);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.btn-table-action:hover {
+  background: #eff6ff;
+}
+
+/* 异常订单提醒条 */
+.warn-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px 16px;
+  gap: 12px;
+}
+.warn-banner-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.warn-icon {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+.warn-text {
+  font-size: 13px;
+  color: #991b1b;
+}
+.btn-warn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.btn-warn-action:hover {
+  background: #b91c1c;
+}
+
+/* 抽屉样式 */
+.drawer-body {
+  padding: 0 4px;
+}
+.drawer-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1e40af;
+}
+.info-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+.btn-primary-block {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-primary-block:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.btn-primary-block:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-ghost-block {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost-block:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.btn-ghost-block:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 980px) {
+  .shipping-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminFulfillmentApi,
   queueStatusLabel,
@@ -17,7 +19,8 @@ import { PROTOTYPE_DEMO_QUEUE } from './shipping-data'
  * 包含单件/批量领取、打印拣货单、超时监测与直达发货作业。
  */
 
-const PAGE_SIZE = 20
+const pageSize = ref(20)
+const page = ref(1)
 const router = useRouter()
 
 const loading = ref(false)
@@ -25,8 +28,8 @@ const claimingKey = ref('')
 const items = ref<FulfillmentQueueItem[]>([])
 const selectedRows = ref<FulfillmentQueueItem[]>([])
 const total = ref(0)
-const page = ref(1)
 const status = ref('ALL')
+const searchKeyword = ref('')
 
 const batchPrintDialogVisible = ref(false)
 
@@ -34,7 +37,15 @@ const activeWarehouseName = computed(() => {
   if (items.value.length > 0) {
     return items.value[0].warehouse.name
   }
-  return '武汉仓'
+  return '武汉中心仓'
+})
+
+const paidCount = computed(() => {
+  return items.value.filter((item) => item.status === 'PAID').length
+})
+
+const pickingCount = computed(() => {
+  return items.value.filter((item) => item.status === 'PICKING').length
 })
 
 const timeoutCount = computed(() => {
@@ -44,6 +55,22 @@ const timeoutCount = computed(() => {
     const paidTime = new Date(item.paidAt).getTime()
     return !isNaN(paidTime) && now - paidTime > 24 * 3600 * 1000
   }).length
+})
+
+const filteredItems = computed(() => {
+  let list = items.value
+  const kw = searchKeyword.value.trim().toLowerCase()
+  if (kw) {
+    list = list.filter(
+      (item) =>
+        item.orderNo.toLowerCase().includes(kw) ||
+        item.orderId.toLowerCase().includes(kw) ||
+        (item.recipient?.receiver && item.recipient.receiver.toLowerCase().includes(kw)) ||
+        (item.recipient?.phone && item.recipient.phone.includes(kw)) ||
+        item.lines.some((l) => (l.title || '').toLowerCase().includes(kw) || l.skuCode.toLowerCase().includes(kw)),
+    )
+  }
+  return list
 })
 
 function filterDemoQueue(currentStatus: string): FulfillmentQueueItem[] {
@@ -57,7 +84,7 @@ async function load() {
     const data = await adminFulfillmentApi.listOrders({
       status: status.value === 'ALL' ? undefined : status.value,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     })
     if (data && Array.isArray(data.items)) {
       items.value = data.items
@@ -92,12 +119,20 @@ function formatPaidAt(value: string) {
   try {
     const d = new Date(value)
     if (isNaN(d.getTime())) return value
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
     const hh = String(d.getHours()).padStart(2, '0')
-    const mm = String(d.getMinutes()).padStart(2, '0')
-    return `${hh}:${mm}`
+    const min = String(d.getMinutes()).padStart(2, '0')
+    return `${mm}-${dd} ${hh}:${min}`
   } catch {
     return value
   }
+}
+
+function isTimeout(paidAt: string): boolean {
+  if (!paidAt) return false
+  const time = new Date(paidAt).getTime()
+  return !isNaN(time) && Date.now() - time > 24 * 3600 * 1000
 }
 
 function formatRecipient(row: FulfillmentQueueItem) {
@@ -108,7 +143,7 @@ function formatRecipient(row: FulfillmentQueueItem) {
       ? '黄石'
       : detail.includes('鄂州')
         ? '鄂州'
-        : row.recipient?.cityCode || '同城'
+        : row.recipient?.cityCode || '同城配送'
   return `${row.recipient?.receiver || '收件人'} · ${city}`
 }
 
@@ -121,9 +156,14 @@ async function claim(row: FulfillmentQueueItem) {
   if (claimingKey.value) return
   try {
     await ElMessageBox.confirm(
-      `确认领取订单 ${row.orderNo}（仓库 ${row.warehouse.name}）？领取后进入发货页填写运单。`,
-      '确认领取',
-      { type: 'warning', confirmButtonText: '领取并发货', cancelButtonText: '取消' },
+      `确定领取订单【${row.orderNo}】并分配给【${row.warehouse.name}】处理？领取后订单将锁定为 PICKING 状态并直达发货运单填写页。`,
+      '领取订单发货',
+      {
+        type: 'warning',
+        confirmButtonText: '立即领取并发货',
+        cancelButtonText: '暂不领取',
+        confirmButtonClass: 'el-button--primary',
+      },
     )
   } catch {
     return
@@ -140,7 +180,7 @@ async function claim(row: FulfillmentQueueItem) {
       warehouseName: row.warehouse.name,
       shipmentVersion: 0,
     })
-    ElMessage.success(`已领取 ${result.shipmentNo}，请填写运单并发货`)
+    ElMessage.success(`订单【${row.orderNo}】领取成功，已生成发货单【${result.shipmentNo}】`)
     await router.push({
       path: '/fulfillment/shipping',
       query: {
@@ -157,7 +197,7 @@ async function claim(row: FulfillmentQueueItem) {
     ElMessage.error(resolveApiErrorMessage(error, '领取失败'))
     await load()
     if (isStateConflictError(error)) {
-      ElMessage.info('队列已刷新；若已被他人领取，该行应已消失')
+      ElMessage.warning('该订单已被其他仓管员领取或状态已变更，队列已自动同步')
     }
   } finally {
     claimingKey.value = ''
@@ -190,22 +230,26 @@ function handleBatchPrint() {
 }
 
 function confirmPrint() {
-  ElMessage.success(`已发送至仓库打印机：${selectedRows.value.length} 份拣货单`)
+  ElMessage.success(`指令已发送至【${activeWarehouseName.value}】热敏打印机，共打印 ${selectedRows.value.length} 份拣货运单`)
   batchPrintDialogVisible.value = false
 }
 
 async function handleBatchPick() {
   const paidOrders = selectedRows.value.filter((r) => r.status === 'PAID')
   if (paidOrders.length === 0) {
-    ElMessage.warning('所选订单中没有处于「待拣货」状态的订单')
+    ElMessage.warning('所选订单中没有处于「待拣货 (PAID)」状态的订单')
     return
   }
 
   try {
     await ElMessageBox.confirm(
-      `确认将选中的 ${paidOrders.length} 笔订单转入拣货中（PICKING）？`,
+      `确认将选中的 ${paidOrders.length} 笔订单批量转入拣货中（PICKING）？系统将锁定配货配额并通知仓库备料。`,
       '批量开始拣货',
-      { type: 'warning', confirmButtonText: '开始拣货', cancelButtonText: '取消' },
+      {
+        type: 'warning',
+        confirmButtonText: '确认备料拣货',
+        cancelButtonText: '取消',
+      },
     )
   } catch {
     return
@@ -217,11 +261,11 @@ async function handleBatchPick() {
       await adminFulfillmentApi.claim(row.orderId, row.warehouse.id)
       successCount++
     } catch {
-      // 冲突继续
+      // 冲突跳过
     }
   }
 
-  ElMessage.success(`批量拣货处理完成：成功转入 ${successCount} 笔`)
+  ElMessage.success(`批量拣货调度完成：成功流转 ${successCount} 笔订单`)
   await load()
 }
 
@@ -237,193 +281,290 @@ onMounted(() => {
 
 <template>
   <div class="admin-page fulfillment-queue">
+    <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
         <h1 class="h1">待履约队列</h1>
         <p class="caption">
-          仅显示已支付且属于授权仓库的订单；跨仓订单按仓库分行；收件信息已脱敏。
+          展示已完成支付并划拨至授权分仓的待履约单据；跨仓订单按仓拆单分行，隐私数据严格脱敏。
         </p>
       </div>
       <div class="admin-top__actions">
-        <span class="tag tag--blue">授权仓库：{{ activeWarehouseName }}</span>
+        <span class="warehouse-pill">
+          <Icon icon="solar:box-minimalistic-bold-duotone" width="16" class="pill-icon" />
+          <span>当前授权仓：<strong>{{ activeWarehouseName }}</strong></span>
+        </span>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/shipping')"
+        >
+          <Icon icon="solar:delivery-bold-duotone" width="16" />
+          <span>发货作业台</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/inventory')"
+        >
+          <Icon icon="solar:archive-minimalistic-bold-duotone" width="16" />
+          <span>库存盘点</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 卡片指标看板 -->
+    <div class="stat-grid mb-16">
+      <div class="card stat-card">
+        <span class="caption">待履约总单量</span>
+        <p class="num">{{ total || items.length }}</p>
+        <span class="trend trend--neutral">已支付待发货总数</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">待拣货 (PAID)</span>
+        <p class="num" style="color: var(--amber-600, #d97706)">{{ paidCount }}</p>
+        <span class="trend trend--neutral">等待仓库配货出库</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">拣货中 (PICKING)</span>
+        <p class="num" style="color: var(--primary)">{{ pickingCount }}</p>
+        <span class="trend trend--neutral">已分配拣货库位中</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">超时预警 (>24h)</span>
+        <p class="num" :style="timeoutCount > 0 ? 'color: var(--danger)' : 'color: var(--success)'">
+          {{ timeoutCount }}
+        </p>
+        <span class="trend" :class="timeoutCount > 0 ? 'trend--down' : 'trend--up'">
+          {{ timeoutCount > 0 ? '需加急履约催办' : '履约时效履约正常' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 检索与工具栏卡片 -->
+    <div class="card panel filter-bar mb-16">
+      <div class="filter-inputs">
+        <el-input
+          v-model="searchKeyword"
+          clearable
+          placeholder="搜索订单号 / 收件人 / 商品名称…"
+          style="width: 280px"
+        >
+          <template #prefix>
+            <Icon icon="solar:magnifer-linear" width="15" style="color: #94a3b8" />
+          </template>
+        </el-input>
+
         <el-select
           v-model="status"
-          style="width: 150px"
+          style="width: 170px"
           @change="handleStatusChange"
         >
           <el-option label="全部状态" value="ALL" />
           <el-option label="待拣货 (PAID)" value="PAID" />
           <el-option label="拣货中 (PICKING)" value="PICKING" />
         </el-select>
-        <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="load">
-          刷新
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchPrint"
+        >
+          <Icon icon="solar:printer-minimalistic-linear" width="14" />
+          <span>批量打印 ({{ selectedRows.length }})</span>
         </button>
         <button
           type="button"
           class="btn btn--ghost btn--sm"
-          @click="router.push('/fulfillment/shipping')"
+          :disabled="selectedRows.length === 0"
+          @click="handleBatchPick"
         >
-          发货作业
+          <Icon icon="solar:box-bold-duotone" width="14" />
+          <span>批量拣货</span>
         </button>
         <button
           type="button"
-          class="btn btn--ghost btn--sm"
-          @click="router.push('/fulfillment/inventory')"
+          class="btn btn--primary btn--sm"
+          :disabled="loading"
+          @click="load"
         >
-          库存盘点
+          <Icon icon="solar:restart-linear" width="14" />
+          <span>刷新队列</span>
         </button>
       </div>
     </div>
 
-    <div class="notice notice--info mb-16">
-      <div class="notice__body">
-        <div class="notice__title">仓库数据隔离规则</div>
-        <div class="notice__desc">
-          仅显示已支付且属于当前授权仓库的待处理订单。已被领取的订单将自动流转至拣货与发货环节。
-        </div>
-      </div>
-    </div>
-
+    <!-- 订单列表卡片 -->
     <div class="card table-card">
       <el-table
         v-loading="loading"
-        :data="items"
+        :data="filteredItems"
         stripe
-        empty-text="当前筛选下没有待履约组"
+        empty-text="当前筛选下没有待履约单据"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="订单号" min-width="170">
+        <el-table-column type="selection" width="48" align="center" />
+
+        <el-table-column label="订单信息" min-width="190">
           <template #default="{ row }">
-            <strong>{{ row.orderNo }}</strong>
-            <span
-              v-if="row.hasException"
-              class="tag tag--red"
-              style="margin-left: 6px; cursor: pointer"
-              title="点击查看异常详情"
-              @click="router.push(`/fulfillment/exceptions?orderNo=${row.orderNo}`)"
-            >
-              异常
-            </span>
-            <p class="caption">{{ row.orderId }}</p>
+            <div class="order-info-cell">
+              <div class="order-no-row">
+                <span class="order-no">{{ row.orderNo }}</span>
+                <span
+                  v-if="row.hasException"
+                  class="tag-exception"
+                  title="点击跳转至异常订单处理台"
+                  @click.stop="router.push(`/fulfillment/exceptions?orderNo=${row.orderNo}`)"
+                >
+                  <Icon icon="solar:danger-triangle-bold" width="12" />
+                  <span>异常</span>
+                </span>
+                <span
+                  v-if="isTimeout(row.paidAt)"
+                  class="tag-timeout"
+                  title="支付已超 24 小时未发货"
+                >
+                  超时
+                </span>
+              </div>
+              <span class="order-id-sub">ID: {{ row.orderId }}</span>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="商品" min-width="230" show-overflow-tooltip>
+
+        <el-table-column label="商品与拣货清单" min-width="260">
           <template #default="{ row }">
-            <div class="t-product" style="display: flex; align-items: center; gap: 8px">
-              <img
-                v-if="row.lines[0]?.imageUrl"
-                :src="row.lines[0].imageUrl"
-                alt=""
-                style="width: 38px; height: 38px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color, #e5e5ea); flex-shrink: 0"
-              />
-              <div>
-                <strong>{{ lineSummary(asQueueItem(row)) }}</strong>
-                <p v-if="row.warehouse?.name" class="caption">分仓：{{ row.warehouse.name }}</p>
+            <div class="product-cell">
+              <div class="thumb-wrap">
+                <img
+                  v-if="row.lines[0]?.imageUrl"
+                  :src="row.lines[0].imageUrl"
+                  alt=""
+                  class="prod-thumb"
+                />
+                <div v-else class="prod-thumb thumb-placeholder">
+                  <Icon icon="solar:box-minimalistic-linear" width="18" />
+                </div>
+              </div>
+              <div class="prod-desc">
+                <div class="prod-title" :title="lineSummary(asQueueItem(row))">
+                  {{ lineSummary(asQueueItem(row)) }}
+                </div>
+                <div class="warehouse-tag">
+                  <Icon icon="solar:warehouse-outline" width="12" />
+                  <span>分仓：{{ row.warehouse?.name || '中心仓' }}</span>
+                </div>
               </div>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="收货人" min-width="150">
+
+        <el-table-column label="收货人与地址" min-width="160">
           <template #default="{ row }">
-            <div>{{ formatRecipient(asQueueItem(row)) }}</div>
-            <p class="caption">{{ asQueueItem(row).recipient?.phone }}</p>
+            <div class="recipient-cell">
+              <div class="receiver-name">
+                <Icon icon="solar:user-rounded-linear" width="13" class="rec-icon" />
+                <span>{{ formatRecipient(asQueueItem(row)) }}</span>
+              </div>
+              <div class="receiver-phone">{{ asQueueItem(row).recipient?.phone || '—' }}</div>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="金额" width="110">
+
+        <el-table-column label="实付金额" width="110" align="right">
           <template #default="{ row }">
-            <strong>¥{{ asQueueItem(row).totalAmount || '—' }}</strong>
+            <span class="amount-val">¥{{ Number(asQueueItem(row).totalAmount || 0).toFixed(2) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="支付时间" width="120" align="center">
-          <template #default="{ row }">{{ formatPaidAt(asQueueItem(row).paidAt) }}</template>
+
+        <el-table-column label="支付时间" width="130" align="center">
+          <template #default="{ row }">
+            <span class="time-text">{{ formatPaidAt(asQueueItem(row).paidAt) }}</span>
+          </template>
         </el-table-column>
-        <el-table-column label="状态" width="110" align="center">
+
+        <el-table-column label="履约状态" width="120" align="center">
           <template #default="{ row }">
             <span
-              class="tag"
-              :class="asQueueItem(row).status === 'PAID' ? 'tag--amber' : 'tag--blue'"
+              class="status-pill"
+              :class="asQueueItem(row).status === 'PAID' ? 'status-pill--paid' : 'status-pill--picking'"
             >
-              {{ queueStatusLabel(asQueueItem(row).status) }}
+              <span class="status-dot"></span>
+              <span>{{ queueStatusLabel(asQueueItem(row).status) }}</span>
             </span>
           </template>
         </el-table-column>
+
         <el-table-column label="操作" width="130" fixed="right" align="center">
           <template #default="{ row }">
             <button
               type="button"
-              class="btn btn--primary btn--sm"
+              class="btn-ship-action"
               :disabled="claimingKey === `${asQueueItem(row).orderId}:${asQueueItem(row).warehouse.id}`"
               @click="handleGoShip(asQueueItem(row))"
             >
-              去发货
+              <Icon icon="solar:box-bold" width="14" />
+              <span>{{ asQueueItem(row).status === 'PAID' ? '领取发货' : '继续发货' }}</span>
             </button>
           </template>
         </el-table-column>
       </el-table>
-    </div>
 
-    <!-- 原型底部批量操作栏 -->
-    <div class="batch-bar" style="display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap">
-      <button
-        type="button"
-        class="btn btn--ghost btn--sm"
-        :disabled="selectedRows.length === 0"
-        @click="handleBatchPrint"
-      >
-        批量打印拣货单
-      </button>
-      <button
-        type="button"
-        class="btn btn--ghost btn--sm"
-        :disabled="selectedRows.length === 0"
-        @click="handleBatchPick"
-      >
-        批量开始拣货
-      </button>
-      <span class="caption" style="margin-left: auto">
-        共 {{ total }} 单 · 超时（&gt;24h 未发货）
-        <strong :style="timeoutCount > 0 ? 'color: var(--danger)' : ''">{{ timeoutCount }}</strong> 单
-      </span>
-    </div>
-
-    <div class="pager">
-      <span class="caption">共 {{ total }} 组 · 第 {{ page }} 页</span>
-      <el-pagination
-        v-model:current-page="page"
-        :page-size="PAGE_SIZE"
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
+        v-model:page-size="pageSize"
         :total="total"
-        layout="prev, pager, next"
-        @current-change="load"
+        :selected-count="selectedRows.length"
+        unit-name="单"
+        @change="load"
       />
     </div>
 
     <!-- 批量打印拣货单预览弹窗 -->
-    <el-dialog v-model="batchPrintDialogVisible" title="批量打印拣货单" width="600px" destroy-on-close>
-      <div class="notice notice--info mb-16">
-        已选 {{ selectedRows.length }} 笔订单，请核对拣货商品清单与仓库分区：
+    <el-dialog
+      v-model="batchPrintDialogVisible"
+      title="批量打印拣货单预览"
+      width="640px"
+      destroy-on-close
+    >
+      <div class="print-dialog-header">
+        <Icon icon="solar:printer-bold-duotone" width="28" class="print-icon" />
+        <div>
+          <h4>已选 {{ selectedRows.length }} 笔订单，请核对拣货商品清单</h4>
+          <p>打印后请交由配货员按库位批次完成配料并统一流转至贴单工位。</p>
+        </div>
       </div>
-      <div class="pick-list" style="max-height: 360px; overflow-y: auto">
+
+      <div class="pick-list">
         <div
           v-for="item in selectedRows"
           :key="item.orderId"
-          class="card panel mb-16"
-          style="padding: 12px 16px"
+          class="pick-item-card"
         >
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px">
-            <strong>订单：{{ item.orderNo }}</strong>
-            <span class="tag tag--blue">{{ item.warehouse.name }}</span>
+          <div class="pick-item-top">
+            <span class="pick-order-no">单号：{{ item.orderNo }}</span>
+            <span class="pick-warehouse-badge">{{ item.warehouse.name }}</span>
           </div>
-          <p class="caption">收件人：{{ item.recipient.receiver }} · {{ item.recipient.phone }}（{{ item.recipient.detail }}）</p>
-          <div style="margin-top: 8px; font-size: 13px">
-            <strong>拣货商品：</strong>{{ lineSummary(item) }}
+          <div class="pick-recipient">
+            收件人：{{ item.recipient.receiver }} · {{ item.recipient.phone }}（{{ item.recipient.detail }}）
+          </div>
+          <div class="pick-goods">
+            <strong>拣货清单：</strong>{{ lineSummary(item) }}
           </div>
         </div>
       </div>
+
       <template #footer>
-        <div style="display: flex; justify-content: flex-end; gap: 10px">
+        <div class="dialog-actions">
           <button type="button" class="btn btn--ghost" @click="batchPrintDialogVisible = false">取消</button>
-          <button type="button" class="btn btn--primary" @click="confirmPrint">立即发送打印</button>
+          <button type="button" class="btn btn--primary" @click="confirmPrint">
+            <Icon icon="solar:printer-minimalistic-linear" width="16" />
+            <span>确认发送打印</span>
+          </button>
         </div>
       </template>
     </el-dialog>
@@ -437,10 +578,315 @@ onMounted(() => {
 .mb-16 {
   margin-bottom: 16px;
 }
-.pager {
+
+.warehouse-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-soft, #f1f5f9);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+}
+.warehouse-pill strong {
+  color: var(--primary, #2563eb);
+}
+.pill-icon {
+  color: var(--primary, #2563eb);
+}
+
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.filter-inputs,
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 单元格样式细化 */
+.order-info-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.order-no-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.order-no {
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+  font-size: 13px;
+}
+.order-id-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: monospace;
+}
+.tag-exception {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  cursor: pointer;
+  animation: pulse-border 2s infinite;
+}
+.tag-timeout {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #ffedd5;
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0);
+  }
+}
+
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.thumb-wrap {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+.prod-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #94a3b8;
+}
+.prod-desc {
+  min-width: 0;
+}
+.prod-title {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.warehouse-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.recipient-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.receiver-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #1e293b);
+}
+.rec-icon {
+  color: #94a3b8;
+}
+.receiver-phone {
+  font-size: 12px;
+  color: #94a3b8;
+  font-family: monospace;
+}
+
+.amount-val {
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+  font-size: 14px;
+}
+.time-text {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* 状态徽标微胶囊 */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.status-pill--paid {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+.status-pill--paid .status-dot {
+  background: #f59e0b;
+}
+.status-pill--picking {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.status-pill--picking .status-dot {
+  background: #3b82f6;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.btn-ship-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-ship-action:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  transform: translateY(-1px);
+}
+.btn-ship-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.table-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.selected-summary {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* 弹窗内容样式 */
+.print-dialog-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #f8fafc;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+.print-icon {
+  color: var(--primary, #2563eb);
+  flex-shrink: 0;
+}
+.print-dialog-header h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--ink, #0f172a);
+}
+.print-dialog-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pick-list {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pick-item-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pick-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pick-order-no {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink, #0f172a);
+}
+.pick-warehouse-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.pick-recipient {
+  font-size: 12px;
+  color: #64748b;
+}
+.pick-goods {
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+  background: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style>

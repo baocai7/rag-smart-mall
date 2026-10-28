@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage, ElForm, ElFormItem, ElInput, ElButton, ElCheckbox, ElCarousel, ElCarouselItem, ElIcon } from 'element-plus';
+import { ElMessage, ElForm, ElFormItem, ElInput, ElButton, ElCheckbox, ElCarousel, ElCarouselItem, ElIcon, ElTag } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import { User, Lock, View, Hide, Sunny, Moon, Monitor } from '@element-plus/icons-vue';
 import { useUserStore } from '@/stores/user';
@@ -58,6 +58,19 @@ const loginRules: FormRules = {
  * 切换方式：在 `admin-web/.env.local` 写入 `VITE_ENABLE_MOCK=false`，无需改动本文件。
  */
 const USE_MOCK_LOGIN = import.meta.env.VITE_ENABLE_MOCK !== 'false';
+
+const demoAccounts = [
+  { label: '超级管理员', username: 'admin', password: 'Admin123456!' },
+  { label: '商品运营', username: 'product_ops', password: 'Admin123456!' },
+  { label: '仓储履约', username: 'order_ops', password: 'Admin123456!' },
+  { label: '客服代表', username: 'cs_agent', password: 'Admin123456!' },
+];
+
+const fillDemoAccount = (username: string, password: string): void => {
+  loginForm.value.username = username;
+  loginForm.value.password = password;
+  ElMessage.info(`已填入账号：${username}`);
+};
 
 const handleLogin = async (): Promise<void> => {
   if (!loginFormRef.value) return;
@@ -337,6 +350,22 @@ onUnmounted(() => {
                   登&nbsp;录
                 </el-button>
               </div>
+
+              <div class="demo-accounts-panel">
+                <div class="demo-title">演示账号快捷填入：</div>
+                <div class="demo-chips">
+                  <el-tag
+                    v-for="acc in demoAccounts"
+                    :key="acc.username"
+                    class="demo-chip"
+                    type="info"
+                    effect="plain"
+                    @click="fillDemoAccount(acc.username, acc.password)"
+                  >
+                    {{ acc.label }} ({{ acc.username }})
+                  </el-tag>
+                </div>
+              </div>
               
 
             </el-form>
@@ -392,11 +421,10 @@ html.dark .login-bg-base {
   z-index: 50;
   display: flex;
   /*
-    原先固定 480px 高度 + 外层 overflow: hidden 会导致小高度视口时
-    “快速登录（三个按钮）”被裁剪掉。
-    这里用 max-height 适配视口高度，并保持默认 480px 视觉比例。
+    使用 min-height 保证包含演示账号面板时内容不被裁切，
+    同时结合 max-height 适配视口高度。
   */
-  height: 480px;
+  min-height: 540px;
   max-height: calc(100vh - 48px);
   width: 800px;
   justify-content: center;
@@ -458,8 +486,8 @@ html.dark .login-left {
   width: 100%;
   flex-direction: column;
   background-color: white;
-  /* 压缩垂直空间，确保 480px 容器内默认可完整显示“快速登录” */
-  padding: 40px 36px;
+  padding: 32px 32px;
+  overflow-y: auto;
   transition: background-color 0.3s;
 }
 
@@ -554,7 +582,7 @@ html.dark .action-icon:hover {
 
 .form-header {
   margin-top: 0;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
 
 .form-title {
@@ -592,7 +620,7 @@ html.dark .form-subtitle {
 :deep(.el-form-item) {
   display: flex;
   flex-direction: column;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   align-items: flex-start;
 }
 
@@ -605,8 +633,8 @@ html.dark .form-subtitle {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: -4px;
-  margin-bottom: 12px;
+  margin-top: -2px;
+  margin-bottom: 10px;
 }
 
 .forgot-btn {
@@ -615,7 +643,7 @@ html.dark .form-subtitle {
 }
 
 .submit-action {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .submit-btn {
@@ -633,7 +661,7 @@ html.dark .form-subtitle {
 }
 
 .quick-login {
-  margin-top: 16px;
+  margin-top: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -642,16 +670,16 @@ html.dark .form-subtitle {
 /* 视口高度偏小（常见于打开浏览器 DevTools）时再进一步收紧间距，避免底部被裁剪 */
 @media (max-height: 720px) {
   .login-right {
-    padding: 32px 32px;
+    padding: 24px 28px;
   }
   .form-header {
-    margin-bottom: 24px;
-  }
-  :deep(.el-form-item) {
     margin-bottom: 16px;
   }
+  :deep(.el-form-item) {
+    margin-bottom: 12px;
+  }
   .quick-login {
-    margin-top: 12px;
+    margin-top: 10px;
   }
 }
 
@@ -673,5 +701,37 @@ html.dark .form-subtitle {
 
 .password-toggle:hover {
   color: var(--el-color-primary);
+}
+
+.demo-accounts-panel {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background-color: var(--el-fill-color-lighter, #f5f7fa);
+  border-radius: 8px;
+  border: 1px dashed var(--el-border-color, #e4e7ed);
+}
+
+.demo-title {
+  font-size: 12px;
+  color: var(--el-text-color-secondary, #909399);
+  margin-bottom: 6px;
+}
+
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-chip {
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.demo-chip:hover {
+  color: var(--el-color-primary, #409eff);
+  border-color: var(--el-color-primary, #409eff);
+  transform: translateY(-1px);
 }
 </style>

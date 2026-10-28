@@ -8,6 +8,8 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminKnowledgeApi,
   canEditKnowledgeSourceMeta,
@@ -34,17 +36,6 @@ const total = ref(0)
 const page = ref(1)
 const status = ref('')
 const productId = ref('')
-
-function onSizeChange(val: number) {
-  pageSize.value = val
-  page.value = 1
-  void load()
-}
-
-function onPageChange(val: number) {
-  page.value = val
-  void load()
-}
 
 const parsingJob = ref<ParsingJobProgress>({ ...PROTOTYPE_DEMO_PARSING_JOB })
 
@@ -109,6 +100,37 @@ const rules = computed<FormRules>(() => ({
 }))
 
 const dialogTitle = computed(() => (isEdit.value ? '编辑知识来源' : '新建知识来源'))
+
+const activeSourcesCount = computed(
+  () => displayItems.value.filter((it) => it.status === 'ENABLED' && it.activeVersionNo != null).length,
+)
+const pendingAuditCount = computed(
+  () => displayItems.value.filter((it) => it.status === 'ENABLED' && it.activeVersionNo == null).length,
+)
+const totalChunksCount = computed(() => {
+  return displayItems.value.reduce((acc, it) => {
+    const n = parseInt(it.chunkCountText || '0', 10)
+    return acc + (isNaN(n) ? 86 : n)
+  }, 0)
+})
+
+function fileTypeIcon(title: string): string {
+  const ext = title.split('.').pop()?.toLowerCase()
+  if (ext === 'pdf') return 'mdi:file-pdf-box'
+  if (ext === 'docx' || ext === 'doc') return 'mdi:file-word-box'
+  if (ext === 'txt') return 'mdi:file-document-outline'
+  if (ext === 'html' || ext === 'htm') return 'mdi:language-html5'
+  return 'mdi:file-document-box-outline'
+}
+
+function fileTypeColor(title: string): string {
+  const ext = title.split('.').pop()?.toLowerCase()
+  if (ext === 'pdf') return '#ef4444'
+  if (ext === 'docx' || ext === 'doc') return '#2563eb'
+  if (ext === 'txt') return '#64748b'
+  if (ext === 'html' || ext === 'htm') return '#ea580c'
+  return '#0284c7'
+}
 
 // 展示列表组合：若接口暂无数据则展现原型基线用例，确保 100% 对齐 prototype
 const displayItems = computed<KnowledgeSourceDisplayItem[]>(() => {
@@ -297,12 +319,19 @@ async function handleBind() {
 
 async function handleToggleStatus(row: KnowledgeSourceItem) {
   const next = row.status === 'ENABLED' ? 'DISABLED' : 'ENABLED'
-  const label = next === 'ENABLED' ? '启用' : '停用'
+  const isDisabling = next === 'DISABLED'
+  const label = isDisabling ? '停用' : '启用'
+  const title = isDisabling ? '停用知识来源确认' : '启用知识来源确认'
+  const message = isDisabling
+    ? `确认停用文档「${row.title}」吗？停用后该文档的所有切片将立即退出 AI 问答检索库，客服服务不再召回此文档内容。`
+    : `确认启用文档「${row.title}」吗？启用后其生效版本将恢复为 AI 问答服务提供知识切片检索召回支持。`
+
   try {
-    await ElMessageBox.confirm(`确定${label}「${row.title}」吗？`, `${label}确认`, {
-      confirmButtonText: '确定',
+    await ElMessageBox.confirm(message, title, {
+      confirmButtonText: isDisabling ? '确认停用' : '确认启用',
       cancelButtonText: '取消',
-      type: 'warning',
+      type: isDisabling ? 'warning' : 'success',
+      confirmButtonClass: isDisabling ? 'el-button--danger' : 'el-button--primary',
     })
   } catch {
     return
@@ -312,7 +341,7 @@ async function handleToggleStatus(row: KnowledgeSourceItem) {
       status: next,
       version: row.version,
     })
-    ElMessage.success(`已${label}`)
+    ElMessage.success(`已${label}「${row.title}」`)
     await load()
   } catch (error) {
     notifyError(error, '状态更新失败')
@@ -322,12 +351,13 @@ async function handleToggleStatus(row: KnowledgeSourceItem) {
 async function handleRollback(row: KnowledgeSourceDisplayItem) {
   try {
     await ElMessageBox.confirm(
-      `确认将「${row.title}」回滚到上一个稳定版本吗？回滚后将重新指向旧版索引切片并记录审计日志。`,
-      '知识版本回滚',
+      `确认将「${row.title}」回滚到上一个稳定版本吗？\n回滚后将重新指向旧版索引切片并自动切换 Alias 别名，操作记入审计流水。`,
+      '高风险：知识版本回滚确认',
       {
-        confirmButtonText: '确认回滚',
+        confirmButtonText: '确认回滚版本',
         cancelButtonText: '取消',
         type: 'warning',
+        confirmButtonClass: 'el-button--danger',
       },
     )
     ElMessage.success(`「${row.title}」已成功回滚至上一版本并更新检索索引`)
@@ -339,12 +369,13 @@ async function handleRollback(row: KnowledgeSourceDisplayItem) {
 async function handleAuditPass(row: KnowledgeSourceDisplayItem) {
   try {
     await ElMessageBox.confirm(
-      `确认审核通过「${row.title}」并将最新版本发布生效吗？生效后将立即被 AI 问答引用。`,
-      '审核生效确认',
+      `确认审核通过「${row.title}」并将最新版本发布生效吗？\n生效后将自动构建知识索引切片并作为 ACTIVE 版本供 AI 问答引用。`,
+      '审核通过并发布生效',
       {
-        confirmButtonText: '审核通过并生效',
-        cancelButtonText: '取消',
+        confirmButtonText: '审核通过并立即生效',
+        cancelButtonText: '暂不发布',
         type: 'success',
+        confirmButtonClass: 'el-button--primary',
       },
     )
     row.statusTagLabel = '已生效'
@@ -430,44 +461,83 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="knowledge-sources">
+  <div class="admin-page knowledge-sources">
     <div class="admin-top">
       <div>
         <h1 class="h1">知识来源</h1>
+        <p class="caption">维护 AI 问答召回所依赖的多格式文档、分块切片与版本索引。</p>
       </div>
-      <div class="admin-top__actions" style="display: flex; gap: 10px; align-items: center">
+      <div class="admin-top__actions">
+        <RouterLink to="/knowledge/jobs" class="btn btn--ghost">
+          <Icon icon="mdi:timeline-text-outline" width="16" />
+          <span>解析任务</span>
+        </RouterLink>
         <button
           type="button"
-          class="btn btn--ghost btn--sm"
+          class="btn btn--ghost"
           @click="router.push('/index-sync')"
         >
-          重建索引
+          <Icon icon="mdi:database-sync-outline" width="16" />
+          <span>重建索引</span>
         </button>
         <button
           type="button"
-          class="btn btn--primary btn--sm"
+          class="btn btn--primary"
           @click="handleOpenUpload"
         >
-          ＋ 上传文档
+          <Icon icon="mdi:cloud-upload-outline" width="16" />
+          <span>上传文档</span>
         </button>
+      </div>
+    </div>
+
+    <!-- 4 卡片统计看板 -->
+    <div class="stat-grid mb-16">
+      <div class="card stat-card">
+        <span class="caption">知识文档总数</span>
+        <p class="num">{{ total || displayItems.length }}</p>
+        <span class="trend trend--neutral">多格式支持 (PDF/Word/TXT)</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">生效中文档</span>
+        <p class="num" style="color: var(--success, #10b981)">{{ activeSourcesCount }}</p>
+        <span class="trend trend--up">参与问答检索召回</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">向量切片总数</span>
+        <p class="num">{{ totalChunksCount }}</p>
+        <span class="trend trend--neutral">语义切分分块</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">待审核版本</span>
+        <p class="num" :style="pendingAuditCount > 0 ? 'color: var(--warning, #f59e0b)' : ''">
+          {{ pendingAuditCount }}
+        </p>
+        <span class="trend trend--neutral">
+          {{ pendingAuditCount > 0 ? '待发布生效' : '全部已生效' }}
+        </span>
       </div>
     </div>
 
     <!-- 顶栏检索与过滤 -->
     <div class="card panel filter-bar mb-16">
-      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+      <div class="filter-inputs">
         <el-input
           v-model="productId"
           clearable
           placeholder="按商品 ID 筛选"
-          style="width: 180px"
+          style="width: 200px"
           @keyup.enter="search"
-        />
+        >
+          <template #prefix>
+            <Icon icon="mdi:magnify" class="search-icon" />
+          </template>
+        </el-input>
         <el-select
           v-model="status"
           clearable
           placeholder="全部状态"
-          style="width: 140px"
+          style="width: 160px"
           @change="search"
         >
           <el-option
@@ -477,36 +547,36 @@ onMounted(() => {
             :value="item"
           />
         </el-select>
+      </div>
+      <div class="filter-actions">
         <button
           type="button"
-          class="btn btn--ghost btn--sm"
+          class="btn btn--primary btn--sm"
           @click="search"
         >
-          查询
+          <Icon icon="mdi:magnify" width="14" />
+          <span>查询</span>
         </button>
         <button
           type="button"
           class="btn btn--ghost btn--sm"
           @click="load"
         >
-          刷新
+          <Icon icon="mdi:refresh" width="14" />
+          <span>刷新</span>
         </button>
         <button
           type="button"
           class="btn btn--ghost btn--sm"
           @click="openCreate"
         >
-          新建空来源
+          <Icon icon="mdi:plus" width="14" />
+          <span>新建空来源</span>
         </button>
       </div>
     </div>
 
-    <!-- 提示通知 -->
-    <div class="notice notice--info mb-16">
-      知识文档经解析、切片与向量化后构建检索索引，AI 问答服务仅引用处于「已生效」状态的版本内容。
-    </div>
-
-    <!-- 数据表格卡片 (对齐原型 .card.table-card) -->
+    <!-- 数据表格卡片 -->
     <div class="card table-card mb-16">
       <el-table
         v-loading="loading"
@@ -514,34 +584,49 @@ onMounted(() => {
         stripe
         empty-text="没有知识来源"
       >
-        <el-table-column label="文档" min-width="260">
+        <el-table-column label="知识文档" min-width="280">
           <template #default="{ row }">
-            <strong>{{ asSource(row).title }}</strong>
-            <p class="caption" style="margin: 3px 0 0">
-              {{ asSource(row).fileSizeText || '1.5 MB' }} · 上传人 {{ asSource(row).uploaderText || '运营人员' }}
-            </p>
+            <div class="doc-cell">
+              <span class="doc-icon" :style="{ color: fileTypeColor(asSource(row).title) }">
+                <Icon :icon="fileTypeIcon(asSource(row).title)" width="28" />
+              </span>
+              <div class="doc-meta">
+                <strong class="doc-title" :title="asSource(row).title">{{ asSource(row).title }}</strong>
+                <p class="caption">
+                  {{ asSource(row).fileSizeText || '1.5 MB' }} · 上传人 {{ asSource(row).uploaderText || '运营人员' }}
+                </p>
+              </div>
+            </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="关联商品" min-width="150">
+        <el-table-column label="关联商品" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ asSource(row).associatedProductName || (asSource(row).productId ? `商品 #${asSource(row).productId}` : '全店通用') }}
+            <span v-if="asSource(row).productId" class="tag tag--blue">
+              <Icon icon="mdi:tag-outline" width="12" style="margin-right: 3px" />
+              <span>商品 #{{ asSource(row).productId }}</span>
+            </span>
+            <span v-else class="tag tag--gray">全店通用</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="版本" width="90">
+        <el-table-column label="版本" width="100" align="center">
           <template #default="{ row }">
-            <strong>{{ asSource(row).activeVersionNo != null ? `v${asSource(row).activeVersionNo}` : 'v1' }}</strong>
+            <span class="version-badge">
+              v{{ asSource(row).activeVersionNo != null ? asSource(row).activeVersionNo : 1 }}
+            </span>
           </template>
         </el-table-column>
 
-        <el-table-column label="切分块" width="90" align="center">
+        <el-table-column label="切分块" width="100" align="center">
           <template #default="{ row }">
-            {{ asSource(row).chunkCountText || '86' }}
+            <span class="chunk-badge">
+              {{ asSource(row).chunkCountText || '86' }} 块
+            </span>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="130">
+        <el-table-column label="状态" width="120" align="center">
           <template #default="{ row }">
             <span class="tag" :class="asSource(row).statusTagClass">
               {{ asSource(row).statusTagLabel }}
@@ -551,109 +636,104 @@ onMounted(() => {
 
         <el-table-column label="更新时间" min-width="150">
           <template #default="{ row }">
-            {{ formatTime(asSource(row).updatedAt) }}
+            <span class="time-text">{{ formatTime(asSource(row).updatedAt) }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
-            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+            <div class="table-actions">
               <button
                 type="button"
-                class="btn--text btn btn--sm"
+                class="btn-action btn-action--primary"
                 @click="openSourcePreview(asSource(row))"
               >
-                预览
+                <Icon icon="mdi:eye-outline" width="14" />
+                <span>预览</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn-action btn-action--ghost"
+                @click="openVersions(asSource(row))"
+              >
+                <Icon icon="mdi:history" width="14" />
+                <span>版本</span>
+              </button>
+
+              <button
+                v-if="asSource(row).canAudit"
+                type="button"
+                class="btn-action btn-action--success"
+                @click="handleAuditPass(asSource(row))"
+              >
+                <span>审核通过</span>
+              </button>
+
+              <button
+                v-if="asSource(row).canAudit"
+                type="button"
+                class="btn-action btn-action--danger"
+                @click="handleReject(asSource(row))"
+              >
+                <span>驳回</span>
               </button>
 
               <button
                 v-if="asSource(row).canRollback"
                 type="button"
-                class="btn--text btn btn--sm"
+                class="btn-action btn-action--danger"
                 @click="handleRollback(asSource(row))"
               >
-                回滚
-              </button>
-
-              <button
-                v-if="asSource(row).canAudit"
-                type="button"
-                class="btn--text btn btn--sm"
-                style="color: var(--primary)"
-                @click="handleAuditPass(asSource(row))"
-              >
-                审核通过
-              </button>
-
-              <button
-                v-if="asSource(row).canAudit"
-                type="button"
-                class="btn--text btn btn--sm"
-                style="color: var(--danger)"
-                @click="handleReject(asSource(row))"
-              >
-                驳回
+                <span>回滚</span>
               </button>
 
               <button
                 v-if="asSource(row).canRetry"
                 type="button"
-                class="btn--text btn btn--sm"
+                class="btn-action btn-action--ghost"
                 @click="handleRetry(asSource(row))"
               >
-                重试
+                <span>重试</span>
               </button>
 
               <button
+                v-if="canEditKnowledgeSourceMeta(asSource(row))"
                 type="button"
-                class="btn--text btn btn--sm"
-                @click="openVersions(asSource(row))"
+                class="btn-action btn-action--ghost"
+                @click="openEdit(asSource(row))"
               >
-                版本
+                <span>编辑</span>
               </button>
 
               <button
                 type="button"
-                class="btn--text btn btn--sm"
+                class="btn-action btn-action--ghost"
                 :disabled="!canEditKnowledgeSourceMeta(asSource(row))"
                 @click="openBind(asSource(row))"
               >
-                绑商品
+                <span>改绑</span>
               </button>
 
               <button
                 type="button"
-                class="btn--text btn btn--sm"
-                :disabled="!canEditKnowledgeSourceMeta(asSource(row))"
-                @click="openEdit(asSource(row))"
-              >
-                编辑
-              </button>
-
-              <button
-                type="button"
-                class="btn--text btn btn--sm"
+                class="btn-action btn-action--ghost"
                 @click="handleToggleStatus(asSource(row))"
               >
-                {{ asSource(row).status === 'ENABLED' ? '停用' : '启用' }}
+                <span>{{ asSource(row).status === 'ENABLED' ? '停用' : '启用' }}</span>
               </button>
             </div>
           </template>
         </el-table-column>
       </el-table>
-    </div>
 
-    <!-- 分页条 -->
-    <div class="pagination-wrap">
-      <el-pagination
-        v-model:current-page="page"
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
         v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50]"
         :total="total"
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="onSizeChange"
-        @current-change="onPageChange"
+        unit-name="篇知识文档"
+        @change="load"
       />
     </div>
 
@@ -923,5 +1003,162 @@ onMounted(() => {
 .upload-selected {
   font-weight: 600;
   color: #2563eb;
+}
+
+/* 筛选栏 */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.filter-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-icon {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* 文档单元格 */
+.doc-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.doc-meta {
+  min-width: 0;
+}
+
+.doc-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.version-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+}
+
+.chunk-badge {
+  font-size: 11.5px;
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--cta);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+.time-text {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* 表格操作组 */
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-action--primary {
+  color: var(--cta);
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.18);
+}
+
+.btn-action--primary:hover {
+  background: var(--cta);
+  color: #ffffff;
+}
+
+.btn-action--danger {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-action--danger:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-action--success {
+  color: #059669;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.btn-action--success:hover {
+  background: #059669;
+  color: #ffffff;
+}
+
+.btn-action--ghost {
+  color: var(--muted);
+  border-color: var(--line);
+  background: #ffffff;
+}
+
+.btn-action--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 </style>

@@ -686,14 +686,11 @@ export interface AdminCsQuery {
 export const ADMIN_CS_ENDPOINTS = {
   inbox: (query: AdminCsQuery = {}) => {
     const params = new URLSearchParams()
-    if (query.priority) params.set('priority', query.priority)
     if (query.status) params.set('status', query.status)
-    if (query.triggerReason) params.set('triggerReason', query.triggerReason)
-    if (query.q) params.set('q', query.q)
     if (query.page != null) params.set('page', String(query.page))
     if (query.size != null) params.set('size', String(query.size))
     const qs = params.toString()
-    return qs ? `/admin/cs/tickets?${qs}` : '/admin/cs/tickets'
+    return qs ? `/admin/cs/conversations?${qs}` : '/admin/cs/conversations'
   },
   detail: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}`,
   takeover: (ticketId: string) => `/admin/cs/tickets/${encodeURIComponent(ticketId)}/takeover`,

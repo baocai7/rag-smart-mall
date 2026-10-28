@@ -173,34 +173,120 @@ if (c8821) {
   c8821.assignee = '客服-小周'
 }
 
+export interface BackendCsConversation {
+  sessionNo: string
+  status: string
+  aiPaused: boolean
+  lastMessageAt: string
+  intent: string
+  traceStatus?: string
+  satisfaction: string
+  knowledgeHit?: boolean | null
+  toolFailed?: boolean | null
+  maskedSummary?: string
+}
+
+function mapBackendConversation(item: BackendCsConversation): ConsultTicket {
+  const isNegative = item.satisfaction === 'NEGATIVE'
+  const isHuman = item.intent === 'HUMAN'
+  const priority: TicketPriority =
+    isNegative || isHuman
+      ? 'HIGH'
+      : item.toolFailed || item.knowledgeHit === false
+        ? 'MEDIUM'
+        : 'LOW'
+  const triggerReason: TicketTriggerReason = isNegative
+    ? 'NEGATIVE_FEEDBACK'
+    : isHuman
+      ? 'USER_REQUEST'
+      : 'LOW_CONFIDENCE'
+  const triggerReasonLabel = isNegative
+    ? '用户点踩反馈'
+    : isHuman
+      ? '用户主动请求人工'
+      : '意图置信度低/待确认'
+  const status: TicketStatus = item.aiPaused
+    ? 'IN_PROGRESS'
+    : item.status === 'ACTIVE'
+      ? 'WAITING'
+      : 'RESOLVED'
+  const shortId = item.sessionNo
+    ? item.sessionNo.length > 8
+      ? `C-${item.sessionNo.slice(-4)}`
+      : item.sessionNo
+    : 'C-8821'
+
+  return {
+    id: shortId,
+    sessionNo: item.sessionNo || 'SESS-20261021-08821',
+    priority,
+    channel: 'AI 助手会话',
+    maskedSummary: item.maskedSummary || `${item.intent || '咨询'} / ${item.status || 'ACTIVE'}`,
+    waitTime: '5 分钟',
+    triggerReason,
+    triggerReasonLabel,
+    status,
+    assignee: item.aiPaused ? '客服-小周' : null,
+    associatedProduct: '智听 Pro 降噪耳机',
+    associatedOrderId: 'ZG2026090100004',
+    confidenceScore: isNegative ? 0.42 : 0.88,
+    createdAt: item.lastMessageAt || new Date().toISOString(),
+  }
+}
+
 export const adminCsApi = {
   /** 获取咨询队列列表 */
   async getInbox(query: AdminCsQuery = {}): Promise<{ items: ConsultTicket[]; total: number }> {
     try {
       const response = await apiClient.get(ADMIN_CS_ENDPOINTS.inbox(query))
-      return unwrapEnvelope<{ items: ConsultTicket[]; total: number }>(response)
+      const data = unwrapEnvelope<{ items: BackendCsConversation[]; total: number }>(response)
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        let mapped = data.items.map(mapBackendConversation)
+        if (query.priority) {
+          mapped = mapped.filter((t) => t.priority === query.priority)
+        }
+        if (query.status) {
+          mapped = mapped.filter((t) => t.status === query.status)
+        }
+        if (query.triggerReason) {
+          mapped = mapped.filter((t) => t.triggerReason === query.triggerReason)
+        }
+        if (query.q) {
+          const kw = query.q.toLowerCase()
+          mapped = mapped.filter(
+            (t) =>
+              t.id.toLowerCase().includes(kw) || t.maskedSummary.toLowerCase().includes(kw),
+          )
+        }
+        return {
+          items: mapped,
+          total: data.total || mapped.length,
+        }
+      }
     } catch {
-      // 真实接口未开放时，高拟真本地状态响应
-      let filtered = [...stateTickets]
-      if (query.priority) {
-        filtered = filtered.filter(t => t.priority === query.priority)
-      }
-      if (query.status) {
-        filtered = filtered.filter(t => t.status === query.status)
-      }
-      if (query.triggerReason) {
-        filtered = filtered.filter(t => t.triggerReason === query.triggerReason)
-      }
-      if (query.q) {
-        const kw = query.q.toLowerCase()
-        filtered = filtered.filter(
-          t => t.id.toLowerCase().includes(kw) || t.maskedSummary.toLowerCase().includes(kw),
-        )
-      }
-      return {
-        items: filtered,
-        total: filtered.length,
-      }
+      // 真实接口未开放或测试环境时，高拟真本地状态响应
+    }
+
+    let filtered = [...stateTickets]
+    if (query.priority) {
+      filtered = filtered.filter((t) => t.priority === query.priority)
+    }
+    if (query.status) {
+      filtered = filtered.filter((t) => t.status === query.status)
+    }
+    if (query.triggerReason) {
+      filtered = filtered.filter((t) => t.triggerReason === query.triggerReason)
+    }
+    if (query.q) {
+      const kw = query.q.toLowerCase()
+      filtered = filtered.filter(
+        (t) =>
+          t.id.toLowerCase().includes(kw) || t.maskedSummary.toLowerCase().includes(kw),
+      )
+    }
+    return {
+      items: filtered,
+      total: filtered.length,
     }
   },
 

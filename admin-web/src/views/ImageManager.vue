@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 
 // 图库图片数据结构
 type ImageItem = {
@@ -228,12 +229,10 @@ const isSelected = (id: number): boolean => {
 
     <!-- 分页区 -->
     <div class="im-footer" v-if="filteredImages.length > 0">
-      <el-pagination
+      <AdminPagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
         :page-sizes="[12, 24, 36, 48]"
-        :background="true"
-        layout="total, sizes, prev, pager, next, jumper"
         :total="filteredImages.length"
       />
     </div>

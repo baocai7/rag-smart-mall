@@ -74,6 +74,7 @@ export type AssistantChatRequest = {
   message: string
   productIds?: Array<string | number>
   mode?: 'knowledge' | 'guide' | 'auto'
+  constraints?: string
   /** @deprecated use message/productIds */
   question?: string
   /** @deprecated use productIds */

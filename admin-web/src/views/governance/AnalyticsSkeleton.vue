@@ -13,6 +13,7 @@ import {
   type SearchAnalyticsItem,
   type SearchAnalyticsTrendPoint,
 } from '@/api/admin-analytics'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   SEARCH_DATA_THRESHOLD,
   DEMO_HOT_QUERIES,
@@ -128,8 +129,13 @@ function handleFilter() {
   loadAnalyticsData()
 }
 
-function handlePageChange(p: number) {
-  page.value = p
+function handlePageChange(params?: { page: number; pageSize: number } | number) {
+  if (typeof params === 'object' && params !== null) {
+    page.value = params.page
+    size.value = params.pageSize
+  } else if (typeof params === 'number') {
+    page.value = params
+  }
   loadAnalyticsData()
 }
 
@@ -490,15 +496,13 @@ onMounted(() => {
             </tbody>
           </table>
 
-          <div class="pagination-row mt-16" style="display: flex; justify-content: flex-end">
-            <el-pagination
-              v-model:current-page="page"
-              :page-size="size"
-              :total="totalLogs"
-              layout="prev, pager, next, total"
-              @current-change="handlePageChange"
-            />
-          </div>
+          <AdminPagination
+            v-model:current-page="page"
+            v-model:page-size="size"
+            :total="totalLogs"
+            :page-sizes="[10, 20, 50]"
+            @change="handlePageChange"
+          />
         </section>
       </div>
     </div>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { fetchCategoryTree } from '@/api/domains/catalog/catalog.api'
 import { sceneForCategoryId } from '@/constants/catalog-media'
 import { useAuthStore } from '@/stores/auth'
 import { useCartBadgeStore } from '@/stores/cartBadge'
+import type { CategoryNode } from '@/types/catalog'
 
 const brandMark = '/branding/zhigou-selection-loop-v1.svg'
 
@@ -11,6 +13,18 @@ const route = useRoute()
 const auth = useAuthStore()
 const cartBadge = useCartBadgeStore()
 const menuOpen = ref(false)
+const categories = ref<CategoryNode[]>([])
+
+onMounted(async () => {
+  try {
+    const nodes = await fetchCategoryTree()
+    if (nodes && nodes.length > 0) {
+      categories.value = nodes
+    }
+  } catch {
+    // 降级使用静态场景
+  }
+})
 
 function categorySceneActive(scene: string) {
   if (route.path !== '/category') return false
@@ -19,15 +33,47 @@ function categorySceneActive(scene: string) {
   return sceneForCategoryId(categoryId) === scene
 }
 
-const links = [
-  { to: '/', label: '商店', match: () => route.path === '/' },
-  { to: '/category?scene=audio', label: '影音', match: () => categorySceneActive('audio') },
-  { to: '/category?scene=office', label: '办公', match: () => categorySceneActive('office') },
-  { to: '/category?scene=home', label: '智能家居', match: () => categorySceneActive('home') },
-  { to: '/category?scene=wear', label: '穿戴', match: () => categorySceneActive('wear') },
-  { to: '/assistant', label: 'AI 导购', match: () => route.path.startsWith('/assistant') },
-  { to: '/orders', label: '订单', match: () => route.path.startsWith('/orders') },
-] as const
+function isCategoryActive(catId: string) {
+  if (route.path !== '/category') return false
+  return route.query.categoryId === catId
+}
+
+interface NavLinkItem {
+  to: string | { path: string; query?: Record<string, string> }
+  label: string
+  match: () => boolean
+}
+
+const links = computed<NavLinkItem[]>(() => {
+  const baseLinks: NavLinkItem[] = [
+    { to: '/', label: '商店', match: () => route.path === '/' },
+  ]
+
+  if (categories.value.length > 0) {
+    // 优先动态展示真实一级分类（最多展示前 5 个，保证导航栏排版优雅）
+    const categoryLinks: NavLinkItem[] = categories.value.slice(0, 5).map((node) => ({
+      to: `/category?categoryId=${node.id}`,
+      label: node.name,
+      match: () => isCategoryActive(node.id),
+    }))
+    baseLinks.push(...categoryLinks)
+  } else {
+    // 兜底静态场景分类
+    baseLinks.push(
+      { to: '/category?scene=audio', label: '影音', match: () => categorySceneActive('audio') },
+      { to: '/category?scene=office', label: '办公', match: () => categorySceneActive('office') },
+      { to: '/category?scene=home', label: '智能家居', match: () => categorySceneActive('home') },
+      { to: '/category?scene=wear', label: '穿戴', match: () => categorySceneActive('wear') },
+    )
+  }
+
+  baseLinks.push(
+    { to: '/assistant', label: 'AI 导购', match: () => route.path.startsWith('/assistant') },
+    { to: '/orders', label: '订单', match: () => route.path.startsWith('/orders') },
+  )
+
+  return baseLinks
+})
 
 const cartLabel = computed(() =>
   cartBadge.count ? `购物车，${cartBadge.count} 件商品` : '购物车',

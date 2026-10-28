@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { Icon } from '@iconify/vue'
 import { adminBrandApi } from '@/api/admin-brand'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import type {
@@ -54,6 +55,20 @@ function notifyError(error: unknown, fallback: string): void {
  */
 function asBrand(row: unknown): AdminBrandResponse {
   return row as AdminBrandResponse
+}
+
+function brandColor(name: string): string {
+  const colors = [
+    'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+    'linear-gradient(135deg, #10b981, #047857)',
+    'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+    'linear-gradient(135deg, #f59e0b, #d97706)',
+    'linear-gradient(135deg, #ec4899, #be185d)',
+    'linear-gradient(135deg, #06b6d4, #0e7490)',
+  ]
+  let hash = 0
+  for (let i = 0; i < name.length; i++) hash = (hash << 5) - hash + name.charCodeAt(i)
+  return colors[Math.abs(hash) % colors.length]
 }
 
 /** 加载品牌列表；失败只提示，不抛给调用方，避免炸页面 */
@@ -186,7 +201,10 @@ onMounted(() => {
         <p class="caption">维护商品所属品牌库，管理品牌信息与关联状态。</p>
       </div>
       <div class="admin-top__actions">
-        <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增品牌</button>
+        <button type="button" class="btn btn--primary" @click="openCreate">
+          <Icon icon="mdi:plus" width="16" />
+          <span>新增品牌</span>
+        </button>
       </div>
     </div>
 
@@ -199,42 +217,86 @@ onMounted(() => {
         row-key="id"
         style="width: 100%"
       >
-        <el-table-column prop="code" label="编码" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="name" label="品牌名称" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="description" label="描述" min-width="220" show-overflow-tooltip>
+        <el-table-column label="品牌名称" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
-            <span>{{ row.description || '—' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="sort" label="排序" width="90" align="center" />
-        <el-table-column prop="productCount" label="商品数" width="100" align="center" />
-        <el-table-column label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.enabled ? 'success' : 'info'">
-              {{ row.enabled ? '启用' : '停用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="version" label="版本" width="90" align="center" />
-        <el-table-column label="操作" width="210" fixed="right">
-          <template #default="{ row }">
-            <button type="button" class="btn btn--text btn--sm" @click="openEdit(asBrand(row))">编辑</button>
-            <button type="button" class="btn btn--text btn--sm" @click="handleToggleStatus(asBrand(row))">
-              {{ row.enabled ? '停用' : '启用' }}
-            </button>
-            <!-- 业务规则：启用态品牌不允许删除（ERR-007），故置灰并提示先停用 -->
-            <el-tooltip
-              v-if="row.enabled"
-              content="请先停用该品牌再删除"
-              placement="top"
-            >
-              <span class="delete-btn-wrapper">
-                <button type="button" class="btn btn--text btn--sm btn--danger-text" disabled>删除</button>
+            <div class="brand-cell">
+              <span
+                class="brand-avatar"
+                :style="{ background: brandColor(row.name) }"
+              >
+                {{ row.name.slice(0, 1).toUpperCase() }}
               </span>
-            </el-tooltip>
-            <button v-else type="button" class="btn btn--text btn--sm btn--danger-text" @click="handleDelete(asBrand(row))">
-              删除
-            </button>
+              <div class="brand-info">
+                <strong class="brand-name">{{ row.name }}</strong>
+                <span class="brand-code">{{ row.code }}</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="description" label="品牌描述" min-width="240" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span class="text-muted">{{ row.description || '暂无描述' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="sort" label="排序" width="90" align="center" />
+        <el-table-column prop="productCount" label="关联商品" width="110" align="center">
+          <template #default="{ row }">
+            <span class="count-badge">{{ row.productCount }} 件</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="110" align="center">
+          <template #default="{ row }">
+            <span class="tag" :class="row.enabled ? 'tag--green' : 'tag--gray'">
+              {{ row.enabled ? '启用中' : '已停用' }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="version" label="版本" width="90" align="center">
+          <template #default="{ row }">
+            <span class="font-mono text-muted">v{{ row.version }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="220" fixed="right">
+          <template #default="{ row }">
+            <div class="table-actions">
+              <button
+                type="button"
+                class="btn-action btn-action--primary"
+                @click="openEdit(asBrand(row))"
+              >
+                <Icon icon="mdi:square-edit-outline" width="14" />
+                <span>编辑</span>
+              </button>
+              <button
+                type="button"
+                class="btn-action btn-action--ghost"
+                @click="handleToggleStatus(asBrand(row))"
+              >
+                <span>{{ row.enabled ? '停用' : '启用' }}</span>
+              </button>
+              <!-- 业务规则：启用态品牌不允许删除（ERR-007），故置灰并提示先停用 -->
+              <el-tooltip
+                v-if="row.enabled"
+                content="请先停用该品牌再删除"
+                placement="top"
+              >
+                <span class="disabled-action">
+                  <button type="button" class="btn-action btn-action--ghost" disabled>
+                    <span>删除</span>
+                  </button>
+                </span>
+              </el-tooltip>
+              <button
+                v-else
+                type="button"
+                class="btn-action btn-action--danger"
+                @click="handleDelete(asBrand(row))"
+              >
+                <span>删除</span>
+              </button>
+            </div>
           </template>
         </el-table-column>
 
@@ -289,26 +351,132 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* 表单字段补充说明（如编码转大写） */
+.brand-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.brand-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.count-badge {
+  font-size: 11.5px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-action--primary {
+  color: var(--cta);
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.18);
+}
+
+.btn-action--primary:hover {
+  background: var(--cta);
+  color: #ffffff;
+}
+
+.btn-action--danger {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-action--danger:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-action--ghost {
+  color: var(--muted);
+  border-color: var(--line);
+  background: #ffffff;
+}
+
+.btn-action--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.disabled-action {
+  display: inline-flex;
+}
+
+/* 表单字段补充说明 */
 .form-tip {
   margin-top: 6px;
   font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--muted);
-}
-
-/* disabled 按钮不派发鼠标事件，包一层 span 让 tooltip 仍可触发 */
-.delete-btn-wrapper {
-  display: inline-flex;
-}
-
-/* 表格行内危险操作：文字按钮的红色态 */
-.btn--danger-text {
-  color: var(--danger);
-}
-
-.btn--danger-text:hover {
-  color: var(--danger);
-  background: var(--danger-soft);
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
+import { Icon } from '@iconify/vue'
 import { adminAttributeApi } from '@/api/admin-attribute'
 import type {
   AdminAttributeResponse,
@@ -39,6 +40,21 @@ const VALUE_TYPE_LABELS: Readonly<Record<string, string>> = {
 
 function valueTypeLabel(valueType: string): string {
   return VALUE_TYPE_LABELS[valueType] ?? valueType
+}
+
+function valueTypeBadgeClass(type: string): string {
+  switch (type) {
+    case 'TEXT':
+      return 'type-badge--blue'
+    case 'NUMBER':
+      return 'type-badge--orange'
+    case 'BOOLEAN':
+      return 'type-badge--purple'
+    case 'OPTION':
+      return 'type-badge--emerald'
+    default:
+      return 'type-badge--gray'
+  }
 }
 
 /** 值类型下拉选项（顺序与后端 CHECK 约束一致） */
@@ -415,7 +431,8 @@ onMounted(() => {
       </div>
       <div class="admin-top__actions">
         <button type="button" class="btn btn--primary" @click="openCreateAttribute">
-          ＋ 新增属性
+          <Icon icon="mdi:plus" width="16" />
+          <span>新增属性</span>
         </button>
       </div>
     </div>
@@ -423,51 +440,60 @@ onMounted(() => {
     <CatalogTabs />
 
     <!-- 区块一：全局属性字典 -->
-    <div class="card table-card">
+    <div class="card table-card mb-24">
       <div class="section__head section__head--card">
         <div>
           <h2 class="h2">属性字典</h2>
           <p class="caption">全平台共用的属性定义，供各分类的属性模板引用。</p>
         </div>
-        <button type="button" class="btn btn--primary" @click="openCreateAttribute">
-          ＋ 新增属性
+        <button type="button" class="btn btn--primary btn--sm" @click="openCreateAttribute">
+          <Icon icon="mdi:plus" width="14" />
+          <span>新增属性</span>
         </button>
       </div>
 
       <el-table v-loading="dictLoading" :data="attributes" row-key="id" style="width: 100%">
-        <el-table-column prop="code" label="属性编码" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="name" label="属性名称" min-width="150" show-overflow-tooltip />
-        <el-table-column label="值类型" width="110" align="center">
+        <el-table-column prop="code" label="属性编码" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-tag type="info" effect="plain">{{ valueTypeLabel(row.valueType) }}</el-tag>
+            <span class="font-mono text-muted">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="属性名称" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }">
+            <strong>{{ row.name }}</strong>
+          </template>
+        </el-table-column>
+        <el-table-column label="值类型" width="120" align="center">
+          <template #default="{ row }">
+            <span class="type-badge" :class="valueTypeBadgeClass(row.valueType)">
+              {{ valueTypeLabel(row.valueType) }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="单位" width="100" align="center">
           <template #default="{ row }">
-            <span>{{ row.unit || '—' }}</span>
+            <span class="unit-text">{{ row.unit || '—' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="选项" min-width="240">
+        <el-table-column label="候选选项" min-width="260">
           <template #default="{ row }">
-            <template v-if="optionsOf(asAttribute(row)).length > 0">
-              <el-tag
+            <div v-if="optionsOf(asAttribute(row)).length > 0" class="options-wrap">
+              <span
                 v-for="option in optionsOf(asAttribute(row))"
                 :key="option"
-                class="option-tag"
-                type="info"
-                effect="plain"
+                class="option-pill"
               >
                 {{ option }}
-              </el-tag>
-            </template>
-            <span v-else>—</span>
+              </span>
+            </div>
+            <span v-else class="text-muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100" align="center">
+        <el-table-column label="状态" width="110" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.enabled ? 'success' : 'info'">
-              {{ row.enabled ? '启用' : '停用' }}
-            </el-tag>
+            <span class="tag" :class="row.enabled ? 'tag--green' : 'tag--gray'">
+              {{ row.enabled ? '启用中' : '已停用' }}
+            </span>
           </template>
         </el-table-column>
 
@@ -482,14 +508,14 @@ onMounted(() => {
       <div class="section__head section__head--card">
         <div>
           <h2 class="h2">分类属性模板</h2>
-          <p class="caption">选择分类后查看该分类下挂载的属性，以及是否必填、是否影响 SKU。</p>
+          <p class="caption">选择分类后查看该分类下挂载的属性，以及是否必填、是否影响 SKU 规格生成。</p>
         </div>
         <div class="template-actions">
           <el-select
             v-model="selectedCategoryId"
             v-loading="categoryLoading"
             class="category-select"
-            placeholder="请选择分类"
+            placeholder="请选择分类以管理模板"
             clearable
             filterable
             @change="handleCategoryChange"
@@ -503,11 +529,12 @@ onMounted(() => {
           </el-select>
           <button
             type="button"
-            class="btn btn--primary"
+            class="btn btn--primary btn--sm"
             :disabled="!selectedCategoryId"
             @click="openBind"
           >
-            ＋ 绑定属性
+            <Icon icon="mdi:link-variant-plus" width="15" />
+            <span>绑定属性</span>
           </button>
         </div>
       </div>
@@ -519,33 +546,43 @@ onMounted(() => {
         row-key="attributeId"
         style="width: 100%"
       >
-        <el-table-column prop="code" label="属性编码" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip />
-        <el-table-column label="值类型" width="110" align="center">
+        <el-table-column prop="code" label="属性编码" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-tag type="info" effect="plain">{{ valueTypeLabel(row.valueType) }}</el-tag>
+            <span class="font-mono text-muted">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }">
+            <strong>{{ row.name }}</strong>
+          </template>
+        </el-table-column>
+        <el-table-column label="值类型" width="120" align="center">
+          <template #default="{ row }">
+            <span class="type-badge" :class="valueTypeBadgeClass(row.valueType)">
+              {{ valueTypeLabel(row.valueType) }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="单位" width="100" align="center">
           <template #default="{ row }">
-            <span>{{ row.unit || '—' }}</span>
+            <span class="unit-text">{{ row.unit || '—' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="必填" width="90" align="center">
+        <el-table-column label="录入要求" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.required ? 'danger' : 'info'" effect="plain">
-              {{ row.required ? '必填' : '非必填' }}
-            </el-tag>
+            <span class="req-badge" :class="row.required ? 'req-badge--must' : 'req-badge--opt'">
+              {{ row.required ? '必填' : '选填' }}
+            </span>
           </template>
         </el-table-column>
-        <el-table-column label="影响 SKU" width="110" align="center">
+        <el-table-column label="属性性质" width="120" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.sku ? 'success' : 'info'" effect="plain">
-              {{ row.sku ? '是' : '否' }}
-            </el-tag>
+            <span class="sku-impact-badge" :class="row.sku ? 'sku-impact-badge--yes' : 'sku-impact-badge--no'">
+              {{ row.sku ? '规格属性' : '普通参数' }}
+            </span>
           </template>
         </el-table-column>
-        <el-table-column prop="sortOrder" label="排序" width="90" align="center" />
+        <el-table-column prop="sortOrder" label="排序权重" width="100" align="center" />
 
         <template #empty>
           <el-empty description="该分类暂未配置属性模板" />
@@ -553,7 +590,7 @@ onMounted(() => {
       </el-table>
 
       <div v-else class="template-placeholder">
-        <el-empty description="请选择分类以查看其属性模板" />
+        <el-empty description="请选择上方分类以查看并配置其属性模板" />
       </div>
     </div>
 
@@ -694,10 +731,127 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.mb-24 {
+  margin-bottom: 24px;
+}
+
 /* 卡片内的区块标题：抵消 .section__head 默认的下边距，改由表格自带间距承接 */
 .section__head--card {
   margin-bottom: 0;
-  padding: 20px 20px 16px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.unit-text {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.options-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.option-pill {
+  font-size: 11.5px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  line-height: 1.5;
+}
+
+/* 值类型彩色药丸徽章 */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.type-badge--blue {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.type-badge--orange {
+  background: #fff7ed;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
+}
+
+.type-badge--purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}
+
+.type-badge--emerald {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.type-badge--gray {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+/* 必填 / 选填徽章 */
+.req-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.req-badge--must {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.req-badge--opt {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+/* SKU 影响徽章 */
+.sku-impact-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.sku-impact-badge--yes {
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--cta);
+  border: 1px solid rgba(0, 113, 227, 0.18);
+}
+
+.sku-impact-badge--no {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
 }
 
 /* 区块二右侧操作区：分类下拉 + 绑定按钮 */
@@ -710,7 +864,7 @@ onMounted(() => {
 
 .category-select {
   flex: 0 0 auto;
-  width: 220px;
+  width: 240px;
 }
 
 /* 表单字段补充说明（如编码规则、选项约束） */
@@ -726,12 +880,9 @@ onMounted(() => {
   margin-bottom: 12px;
 }
 
-/* 选项标签之间留出间距 */
-.option-tag {
-  margin: 2px 6px 2px 0;
-}
-
 .template-placeholder {
-  padding: 24px 0 32px;
+  padding: 40px 0;
+  display: flex;
+  justify-content: center;
 }
 </style>

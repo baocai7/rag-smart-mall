@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminInventoryApi,
   PROTOTYPE_DEMO_INVENTORY,
@@ -18,8 +20,8 @@ import { isStateConflictError, resolveApiErrorMessage } from '@/api/error-messag
  * 需 inventory:manage；调整带 Idempotency-Key 与 version 乐观锁。
  */
 
-const PAGE_SIZE = 20
-
+const pageSize = ref(20)
+const LOGS_PAGE_SIZE = 20
 const router = useRouter()
 
 const loading = ref(false)
@@ -42,10 +44,10 @@ const logsInventoryId = ref('')
 const adjustOpen = ref(false)
 
 const ADJUST_TYPES = [
-  { value: 'COUNT_INCREASE', label: '盘点增加 (+)', sign: 1, defaultReason: '月度盘点差异（盘盈）' },
-  { value: 'COUNT_DECREASE', label: '盘点减少 (-)', sign: -1, defaultReason: '月度盘点差异（盘亏）' },
-  { value: 'DAMAGE', label: '损耗登记 (-)', sign: -1, defaultReason: '运输/在库破损报废' },
-  { value: 'RETURN_INBOUND', label: '退货入库 (+)', sign: 1, defaultReason: '售后退货质检入库' },
+  { value: 'COUNT_INCREASE', label: '盘点增加 (+)', sign: 1, defaultReason: '月度定期盘点差异（盘盈入库）' },
+  { value: 'COUNT_DECREASE', label: '盘点减少 (-)', sign: -1, defaultReason: '月度定期盘点差异（盘亏核减）' },
+  { value: 'DAMAGE', label: '损耗登记 (-)', sign: -1, defaultReason: '仓库搬运破损 / 质检不合格报废' },
+  { value: 'RETURN_INBOUND', label: '退货入库 (+)', sign: 1, defaultReason: '售后退货质检合格二次上架' },
   { value: 'CUSTOM', label: '自定义增减', sign: 0, defaultReason: '' },
 ] as const
 
@@ -67,18 +69,19 @@ const adjustForm = reactive({
 })
 
 const QUICK_REASONS = [
-  '月度盘点差异',
+  '月度例行盘盈',
+  '月度例行盘亏',
   '仓储破损报废',
-  '退货质检入库',
-  '样品领用出库',
-  '移库盘差核销',
+  '退货质检二次入库',
+  '样品展厅领用核销',
+  '跨库调拨差额调平',
 ]
 
-const todayAdjustCount = ref(6) // 对齐原型统计
+const todayAdjustCount = ref(6)
 
 const currentWarehouseName = computed(() => {
   if (!warehouseId.value) {
-    return warehouses.value.length > 0 ? `${warehouses.value[0].name}（默认）` : '武汉仓'
+    return warehouses.value.length > 0 ? `${warehouses.value[0].name}（默认）` : '武汉中心仓'
   }
   const found = warehouses.value.find((w) => w.id === warehouseId.value)
   return found ? found.name : '全部仓库'
@@ -143,23 +146,6 @@ async function loadWarehouses() {
   }
 }
 
-function filterDemoInventory(): InventoryBalanceItem[] {
-  let list = [...PROTOTYPE_DEMO_INVENTORY]
-  if (warehouseId.value) {
-    list = list.filter((i) => i.warehouse.id === warehouseId.value)
-  }
-  if (keyword.value.trim()) {
-    const kw = keyword.value.trim().toLowerCase()
-    list = list.filter(
-      (i) =>
-        i.sku.code.toLowerCase().includes(kw) ||
-        i.sku.productTitle.toLowerCase().includes(kw) ||
-        i.sku.productNo.toLowerCase().includes(kw),
-    )
-  }
-  return list
-}
-
 async function load() {
   loading.value = true
   try {
@@ -167,20 +153,18 @@ async function load() {
       warehouseId: warehouseId.value || undefined,
       q: keyword.value.trim() || undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     })
     if (data && Array.isArray(data.items)) {
       items.value = data.items
       total.value = data.total ?? data.items.length
     } else {
-      const demo = filterDemoInventory()
-      items.value = demo
-      total.value = demo.length
+      items.value = [...PROTOTYPE_DEMO_INVENTORY]
+      total.value = PROTOTYPE_DEMO_INVENTORY.length
     }
   } catch (_error) {
-    const demo = filterDemoInventory()
-    items.value = demo
-    total.value = demo.length
+    items.value = [...PROTOTYPE_DEMO_INVENTORY]
+    total.value = PROTOTYPE_DEMO_INVENTORY.length
   } finally {
     loading.value = false
   }
@@ -188,7 +172,7 @@ async function load() {
 
 async function openLogs(row: InventoryBalanceItem) {
   logsInventoryId.value = row.id
-  logsTitle.value = `${row.sku.productTitle} · ${row.sku.code} @ ${row.warehouse.name}`
+  logsTitle.value = `库存变动流水 · ${row.sku.code}（${row.warehouse.name}）`
   logsPage.value = 1
   logsOpen.value = true
   await loadLogs()
@@ -198,7 +182,7 @@ async function loadLogs() {
   if (!logsInventoryId.value) return
   logsLoading.value = true
   try {
-    const data = await adminInventoryApi.listLogs(logsInventoryId.value, logsPage.value, PAGE_SIZE)
+    const data = await adminInventoryApi.listLogs(logsInventoryId.value, logsPage.value, LOGS_PAGE_SIZE)
     if (data.items && data.items.length > 0) {
       logs.value = data.items
       logsTotal.value = data.total || data.items.length
@@ -257,7 +241,7 @@ function openAdjust(row: InventoryBalanceItem) {
   adjustType.value = 'COUNT_INCREASE'
   adjustAmount.value = 1
   adjustCustomDelta.value = 0
-  adjustForm.reason = '月度盘点差异（盘盈）'
+  adjustForm.reason = '月度定期盘点差异（盘盈入库）'
   adjustOpen.value = true
 }
 
@@ -274,28 +258,35 @@ async function submitAdjust() {
   if (!adjustForm.inventoryId) return
   const delta = computedDelta.value
   if (!Number.isInteger(delta) || delta === 0) {
-    ElMessage.warning('请填写非零整数增减量')
+    ElMessage.warning('请填写有效的非零整数增减量')
     return
   }
   if (estimatedOnHand.value < 0 || estimatedAvailable.value < 0) {
-    ElMessage.warning('调整后现存与可用库存不允许为负数')
+    ElMessage.error('调整后现存数量与可用可售数量不允许低于 0')
     return
   }
   const reason = adjustForm.reason.trim()
   if (!reason || reason.length > 500) {
-    ElMessage.warning('调整原因必填，最多 500 字')
+    ElMessage.warning('请填写具体的调整原因（最长 500 字）')
     return
   }
   const nextOnHand = estimatedOnHand.value
+
   try {
     await ElMessageBox.confirm(
-      `将 ${adjustForm.skuCode} 现存 ${adjustForm.onHand} 调整 ${delta >= 0 ? '+' : ''}${delta} → ${nextOnHand}（version v${adjustForm.version}）。确认提交？`,
-      '确认库存调整',
-      { type: 'warning', confirmButtonText: '确认调整', cancelButtonText: '取消' },
+      `确定对 SKU【${adjustForm.skuCode}】提交库存盘点调整？\n\n• 当前现存：${adjustForm.onHand} 件\n• 调整变动：${delta >= 0 ? '+' : ''}${delta} 件\n• 调整后现存：${nextOnHand} 件\n• 调整原因：${reason}\n• 校验版本：v${adjustForm.version}（乐观锁保障）`,
+      '确认提交库存调整',
+      {
+        type: 'warning',
+        confirmButtonText: '确认调整入账',
+        cancelButtonText: '取消',
+        confirmButtonClass: 'el-button--primary',
+      },
     )
   } catch {
     return
   }
+
   adjusting.value = true
   try {
     const result = await adminInventoryApi.adjust(adjustForm.inventoryId, {
@@ -304,17 +295,17 @@ async function submitAdjust() {
       reason,
     })
     ElMessage.success(
-      `调整成功：现存 ${result.beforeOnHand} → ${result.afterOnHand}（version v${result.version}）`,
+      `库存调整入账成功！实物现存 ${result.beforeOnHand} → ${result.afterOnHand}（新版本 v${result.version}）`,
     )
     todayAdjustCount.value += 1
     adjustOpen.value = false
     await load()
   } catch (error) {
-    ElMessage.error(resolveApiErrorMessage(error, '库存调整失败（可能 version 冲突或库存不足）'))
+    ElMessage.error(resolveApiErrorMessage(error, '库存调整失败（可能版本冲突或库存不足）'))
     await load()
     if (isStateConflictError(error) && adjustOpen.value) {
       await refreshAdjustFormFromList()
-      ElMessage.info('已刷新该行现存与 version，请核对增减量后再次提交')
+      ElMessage.warning('检测到其他操作员已变更该库存，已为您自动刷新最新库存与版本号')
     }
   } finally {
     adjusting.value = false
@@ -326,7 +317,7 @@ function exportLedgerCsv() {
     ElMessage.info('当前列表暂无数据可导出')
     return
   }
-  const headers = ['SKU编码', '商品编号', '商品标题', '仓库', '现存数量', '预占数量', '可用数量', '版本号', '更新时间']
+  const headers = ['SKU编码', '商品编号', '商品标题', '仓库', '现存数量', '预占锁定', '可用库存', '版本号', '更新时间']
   const rows = items.value.map((item) => [
     `"${item.sku.code}"`,
     `"${item.sku.productNo}"`,
@@ -350,7 +341,7 @@ function exportLedgerCsv() {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 
-  ElMessage.success('库存流水已导出（CSV）')
+  ElMessage.success('已导出库存盘点平衡表（CSV）')
 }
 
 function resetFilters() {
@@ -373,228 +364,279 @@ onMounted(async () => {
 
 <template>
   <div class="admin-page inventory-page">
+    <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
         <h1 class="h1">库存盘点与调整</h1>
         <p class="caption">
-          按授权仓库查看现存数量、锁定数量与可用库存，支持盘点调整与出入库流水追溯。
+          按分仓监控商品实物现存、待履约锁定量与可售可用数，支持盘点损溢调整与精确到单据的台账追溯。
         </p>
       </div>
       <div class="admin-top__actions">
-        <span class="tag tag--blue">授权仓库：{{ currentWarehouseName }}</span>
-        <button type="button" class="btn btn--ghost" @click="exportLedgerCsv">导出流水</button>
+        <span class="wh-badge">
+          <Icon icon="solar:warehouse-outline" width="16" class="wh-icon" />
+          <span>{{ currentWarehouseName }}</span>
+        </span>
+        <button type="button" class="btn btn--ghost" @click="exportLedgerCsv">
+          <Icon icon="solar:file-download-linear" width="16" />
+          <span>导出平衡表</span>
+        </button>
         <button type="button" class="btn btn--ghost" @click="router.push('/fulfillment/shipping')">
-          发货作业
+          <Icon icon="solar:delivery-bold-duotone" width="16" />
+          <span>发货作业</span>
         </button>
       </div>
     </div>
 
-    <!-- 原型 3 卡片统计看板 -->
+    <!-- 3 卡片指标看板 -->
     <div class="stat-grid mb-16">
       <div class="card stat-card">
-        <span class="caption">SKU 总数</span>
+        <span class="caption">SKU 存货品类数</span>
         <p class="num">{{ skuTotalCount }}</p>
-        <span class="trend trend--up">{{ currentWarehouseName }}</span>
+        <span class="trend trend--neutral">{{ currentWarehouseName }} 实物在库</span>
       </div>
       <div class="card stat-card">
-        <span class="caption">库存预警</span>
-        <p class="num" :style="warningCount > 0 ? 'color: var(--warning)' : ''">{{ warningCount }}</p>
-        <span class="trend trend--down">≤ 安全库存 5 件</span>
+        <span class="caption">库存低位预警</span>
+        <p class="num" :style="warningCount > 0 ? 'color: var(--warning)' : 'color: var(--success)'">
+          {{ warningCount }}
+        </p>
+        <span class="trend" :class="warningCount > 0 ? 'trend--down' : 'trend--up'">
+          {{ warningCount > 0 ? '≤ 5 件预警线，需及时补货' : '库存充裕安全' }}
+        </span>
       </div>
       <div class="card stat-card">
-        <span class="caption">今日调整次数</span>
-        <p class="num">{{ todayAdjustCount }}</p>
-        <span class="trend trend--up">全部已审计</span>
+        <span class="caption">今日调整流水</span>
+        <p class="num" style="color: var(--primary)">{{ todayAdjustCount }}</p>
+        <span class="trend trend--up">全量操作已记入审计</span>
       </div>
     </div>
 
-    <!-- 筛选面板 -->
-    <div
-      class="card panel filter-bar mb-16"
-      style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center"
-    >
-      <el-select
-        v-model="warehouseId"
-        clearable
-        placeholder="全部仓库"
-        style="width: 200px"
-        @change="search"
-      >
-        <el-option
-          v-for="wh in warehouses"
-          :key="wh.id"
-          :label="`${wh.name}（${wh.code}）`"
-          :value="wh.id"
-        />
-      </el-select>
-      <el-input
-        v-model="keyword"
-        clearable
-        placeholder="搜索 SKU / 商品编号 / 标题"
-        style="width: 260px"
-        @keyup.enter="search"
-      />
-      <button type="button" class="btn btn--primary btn--sm" :disabled="loading" @click="search">
-        查询
-      </button>
-      <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="resetFilters">
-        重置
-      </button>
-      <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="load">
-        刷新
-      </button>
+    <!-- 检索工具栏卡片 -->
+    <div class="card panel filter-bar mb-16">
+      <div class="filter-inputs">
+        <el-select
+          v-model="warehouseId"
+          clearable
+          placeholder="全部授权仓库"
+          style="width: 220px"
+          @change="search"
+        >
+          <el-option
+            v-for="wh in warehouses"
+            :key="wh.id"
+            :label="`${wh.name}（${wh.code}）`"
+            :value="wh.id"
+          />
+        </el-select>
+
+        <el-input
+          v-model="keyword"
+          clearable
+          placeholder="搜索 SKU 编码 / 商品编号 / 标题…"
+          style="width: 280px"
+          @keyup.enter="search"
+        >
+          <template #prefix>
+            <Icon icon="solar:magnifer-linear" width="15" style="color: #94a3b8" />
+          </template>
+        </el-input>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="btn btn--primary btn--sm" :disabled="loading" @click="search">
+          <Icon icon="solar:magnifer-linear" width="14" />
+          <span>查询</span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="resetFilters">
+          <Icon icon="solar:restart-linear" width="14" />
+          <span>重置</span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="load">
+          <Icon icon="solar:refresh-linear" width="14" />
+          <span>刷新</span>
+        </button>
+      </div>
     </div>
 
     <!-- 库存列表卡片 -->
     <div class="card table-card">
-      <el-table v-loading="loading" :data="items" stripe empty-text="当前筛选下没有库存余额">
-        <el-table-column label="SKU" min-width="140">
+      <el-table v-loading="loading" :data="items" stripe empty-text="当前筛选下没有库存余额数据">
+        <el-table-column label="SKU 编码" min-width="140">
           <template #default="{ row }">
-            <strong>{{ asBalance(row).sku.code }}</strong>
+            <span class="sku-code-tag">{{ asBalance(row).sku.code }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="商品" min-width="240" show-overflow-tooltip>
+
+        <el-table-column label="商品信息" min-width="260">
           <template #default="{ row }">
-            <div class="t-product" style="display: flex; align-items: center; gap: 8px">
-              <img
-                v-if="asBalance(row).sku.imageUrl"
-                :src="asBalance(row).sku.imageUrl"
-                alt=""
-                style="width: 36px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color, #e5e5ea); flex-shrink: 0"
-              />
-              <div class="sku-cell">
-                <strong>{{ asBalance(row).sku.productTitle }}</strong>
-                <p class="caption">{{ asBalance(row).sku.productNo }}</p>
+            <div class="product-cell">
+              <div class="thumb-wrap">
+                <img
+                  v-if="asBalance(row).sku.imageUrl"
+                  :src="asBalance(row).sku.imageUrl"
+                  alt=""
+                  class="prod-thumb"
+                />
+                <div v-else class="prod-thumb thumb-placeholder">
+                  <Icon icon="solar:box-minimalistic-linear" width="18" />
+                </div>
+              </div>
+              <div class="prod-desc">
+                <span class="prod-title">{{ asBalance(row).sku.productTitle }}</span>
+                <span class="prod-no">编号：{{ asBalance(row).sku.productNo }}</span>
               </div>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="仓库" min-width="140">
+
+        <el-table-column label="所属仓库" min-width="150">
           <template #default="{ row }">
-            {{ asBalance(row).warehouse.name }}
-            <span class="caption">（{{ asBalance(row).warehouse.code }}）</span>
+            <div class="wh-cell">
+              <span class="wh-name">{{ asBalance(row).warehouse.name }}</span>
+              <span class="wh-code">{{ asBalance(row).warehouse.code }}</span>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="现货" width="90" align="right">
+
+        <el-table-column label="实物现存" width="110" align="right">
           <template #default="{ row }">
-            <span :style="asBalance(row).onHandQuantity <= 5 ? 'color: var(--warning); font-weight: 700' : ''">
+            <span
+              class="stock-num"
+              :class="{ 'stock-num--warn': asBalance(row).onHandQuantity <= 5 }"
+            >
               {{ asBalance(row).onHandQuantity }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="锁定（待履约）" width="120" align="right">
-          <template #default="{ row }">{{ asBalance(row).reservedQuantity }}</template>
+
+        <el-table-column label="待履约锁定" width="120" align="right">
+          <template #default="{ row }">
+            <span class="stock-reserved">{{ asBalance(row).reservedQuantity }}</span>
+          </template>
         </el-table-column>
-        <el-table-column label="可用" width="90" align="right">
+
+        <el-table-column label="可用可售" width="110" align="right">
           <template #default="{ row }">
             <span
-              :style="
-                asBalance(row).availableQuantity <= 5
-                  ? 'color: var(--warning); font-weight: 700'
-                  : 'font-weight: 700'
-              "
+              class="stock-num stock-num--avail"
+              :class="{ 'stock-num--warn': asBalance(row).availableQuantity <= 5 }"
             >
               {{ asBalance(row).availableQuantity }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="版本号" width="100" align="center">
+
+        <el-table-column label="乐观锁版本" width="110" align="center">
           <template #default="{ row }">
-            <el-tag size="small" type="info">v{{ asBalance(row).version }}</el-tag>
+            <span class="version-tag">v{{ asBalance(row).version }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="更新时间" min-width="160">
-          <template #default="{ row }">{{ formatTime(asBalance(row).updatedAt) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+
+        <el-table-column label="更新时间" min-width="155">
           <template #default="{ row }">
-            <button
-              type="button"
-              class="btn btn--text btn--sm"
-              @click="openAdjust(asBalance(row))"
-            >
-              调整
-            </button>
-            <button
-              type="button"
-              class="btn btn--text btn--sm"
-              @click="openLogs(asBalance(row))"
-            >
-              流水
-            </button>
+            <span class="time-text">{{ formatTime(asBalance(row).updatedAt) }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="140" fixed="right" align="center">
+          <template #default="{ row }">
+            <div class="action-btns">
+              <button
+                type="button"
+                class="btn-tbl btn-tbl--adjust"
+                @click="openAdjust(asBalance(row))"
+              >
+                <Icon icon="solar:pen-new-square-linear" width="13" />
+                <span>调整</span>
+              </button>
+              <button
+                type="button"
+                class="btn-tbl btn-tbl--log"
+                @click="openLogs(asBalance(row))"
+              >
+                <Icon icon="solar:history-linear" width="13" />
+                <span>流水</span>
+              </button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
-    </div>
 
-    <div class="pager">
-      <span class="caption">共 {{ total }} 个 SKU · 第 {{ page }} 页</span>
-      <el-pagination
-        v-model:current-page="page"
-        :page-size="PAGE_SIZE"
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
+        v-model:page-size="pageSize"
         :total="total"
-        layout="prev, pager, next"
-        @current-change="load"
+        unit-name="个 SKU"
+        @change="load"
       />
     </div>
 
     <!-- 流水抽屉 -->
-    <el-drawer v-model="logsOpen" :title="logsTitle" size="620px" destroy-on-close>
-      <el-table v-loading="logsLoading" :data="logs" size="small" empty-text="暂无流水">
-        <el-table-column label="业务类型" width="110">
-          <template #default="{ row }">
-            <el-tag size="small" :type="asLedger(row).businessType === 'ADJUST' ? 'warning' : 'primary'">
-              {{ asLedger(row).businessType }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="Δ现存" width="80" align="right">
-          <template #default="{ row }">
-            <span :style="asLedger(row).deltaOnHand > 0 ? 'color: var(--primary)' : asLedger(row).deltaOnHand < 0 ? 'color: var(--danger)' : ''">
-              {{ asLedger(row).deltaOnHand > 0 ? `+${asLedger(row).deltaOnHand}` : asLedger(row).deltaOnHand }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="Δ锁定" width="80" align="right">
-          <template #default="{ row }">{{ asLedger(row).deltaReserved }}</template>
-        </el-table-column>
-        <el-table-column label="现存后" width="80" align="right">
-          <template #default="{ row }">{{ asLedger(row).afterOnHand }}</template>
-        </el-table-column>
-        <el-table-column label="原因" min-width="140" show-overflow-tooltip>
-          <template #default="{ row }">{{ asLedger(row).reason || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="时间" min-width="150">
-          <template #default="{ row }">{{ formatTime(asLedger(row).createdAt) }}</template>
-        </el-table-column>
-      </el-table>
-      <div class="pager">
-        <span class="caption">共 {{ logsTotal }} 条记录</span>
-        <el-pagination
+    <el-drawer
+      v-model="logsOpen"
+      :title="logsTitle"
+      size="660px"
+      destroy-on-close
+    >
+      <div class="drawer-inner">
+        <el-table v-loading="logsLoading" :data="logs" size="small" empty-text="该商品暂无变动流水">
+          <el-table-column label="业务类型" width="110">
+            <template #default="{ row }">
+              <el-tag size="small" :type="asLedger(row).businessType === 'ADJUST' ? 'warning' : 'primary'">
+                {{ asLedger(row).businessType }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="Δ现存变动" width="100" align="right">
+            <template #default="{ row }">
+              <span
+                class="delta-text"
+                :class="asLedger(row).deltaOnHand > 0 ? 'delta-plus' : asLedger(row).deltaOnHand < 0 ? 'delta-minus' : ''"
+              >
+                {{ asLedger(row).deltaOnHand > 0 ? `+${asLedger(row).deltaOnHand}` : asLedger(row).deltaOnHand }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="Δ锁定" width="75" align="right">
+            <template #default="{ row }">{{ asLedger(row).deltaReserved }}</template>
+          </el-table-column>
+          <el-table-column label="变动后现存" width="90" align="right">
+            <template #default="{ row }">
+              <strong>{{ asLedger(row).afterOnHand }}</strong>
+            </template>
+          </el-table-column>
+          <el-table-column label="调整原因" min-width="150" show-overflow-tooltip>
+            <template #default="{ row }">{{ asLedger(row).reason || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="记账时间" min-width="150">
+            <template #default="{ row }">{{ formatTime(asLedger(row).createdAt) }}</template>
+          </el-table-column>
+        </el-table>
+
+        <AdminPagination
           v-model:current-page="logsPage"
-          :page-size="PAGE_SIZE"
           :total="logsTotal"
-          layout="prev, pager, next"
-          small
-          @current-change="loadLogs"
+          :small="true"
+          :page-sizes="[10, 20, 50]"
+          @change="loadLogs"
         />
       </div>
     </el-drawer>
 
-    <!-- 库存调整弹层（对齐原型 adjBox） -->
-    <el-dialog v-model="adjustOpen" title="库存调整" width="560px" destroy-on-close>
-      <div class="section__head mb-16">
+    <!-- 库存调整弹层 -->
+    <el-dialog v-model="adjustOpen" title="办理库存盘点损溢调整" width="580px" destroy-on-close>
+      <div class="adjust-header">
+        <Icon icon="solar:box-minimalistic-bold-duotone" width="24" class="adjust-icon" />
         <div>
-          <h3 class="h3">{{ adjustForm.skuCode }} · {{ adjustForm.productTitle }}</h3>
-          <p class="caption">
-            当前现存 {{ adjustForm.onHand }} / 锁定 {{ adjustForm.reserved }} / 可售 {{ adjustForm.available }} · 当前版本 v{{ adjustForm.version }}
-          </p>
+          <h4>{{ adjustForm.skuCode }} · {{ adjustForm.productTitle }}</h4>
+          <p>当前实物现存 {{ adjustForm.onHand }} 件 · 履约锁定 {{ adjustForm.reserved }} 件 · 实际可售 {{ adjustForm.available }} 件（版本 v{{ adjustForm.version }}）</p>
         </div>
       </div>
 
-      <el-form label-position="top" @submit.prevent>
-        <div class="grid-2 mb-16">
-          <el-form-item label="调整类型" required>
+      <el-form label-position="top" @submit.prevent class="adjust-form">
+        <div class="grid-2">
+          <el-form-item label="调整业务类型" required>
             <el-select v-model="adjustType" style="width: 100%" @change="onAdjustTypeChange">
               <el-option
                 v-for="item in ADJUST_TYPES"
@@ -605,50 +647,65 @@ onMounted(async () => {
             </el-select>
           </el-form-item>
 
-          <el-form-item v-if="adjustType !== 'CUSTOM'" label="数量 *" required>
+          <el-form-item v-if="adjustType !== 'CUSTOM'" label="调整数量 *" required>
             <el-input-number v-model="adjustAmount" :min="1" :step="1" style="width: 100%" />
           </el-form-item>
-          <el-form-item v-else label="增减量（可正可负）*" required>
+          <el-form-item v-else label="自定义增减量（可正可负）*" required>
             <el-input-number v-model="adjustCustomDelta" :step="1" style="width: 100%" />
           </el-form-item>
         </div>
 
         <!-- 实时预估计算卡片 -->
-        <div class="card panel mb-16" style="background: var(--bg-soft); padding: 12px 16px">
-          <div style="display: flex; justify-content: space-between; font-size: 13px">
-            <span>
-              现存变化：<strong>{{ adjustForm.onHand }}</strong> →
-              <strong :style="estimatedOnHand < 0 ? 'color: var(--danger)' : 'color: var(--primary)'">
-                {{ estimatedOnHand }}
-              </strong>
-            </span>
-            <span>
-              可用预估：<strong>{{ adjustForm.available }}</strong> →
-              <strong :style="estimatedAvailable < 0 ? 'color: var(--danger)' : 'color: var(--primary)'">
-                {{ estimatedAvailable }}
-              </strong>
-            </span>
+        <div class="diff-card mb-16">
+          <div class="diff-title">
+            <Icon icon="solar:calculator-minimalistic-linear" width="16" />
+            <span>实时预估变化对比</span>
           </div>
-          <p v-if="isDeltaInvalid" class="caption" style="color: var(--danger); margin-top: 6px">
-            ⚠️ 增减量不能为 0，且调整后现存与可用数量不允许为负数。
+          <div class="diff-grid">
+            <div class="diff-box">
+              <span class="diff-lbl">现存数量变动</span>
+              <div class="diff-vals">
+                <span>{{ adjustForm.onHand }}</span>
+                <span class="arrow">→</span>
+                <strong :class="{ 'text-danger': estimatedOnHand < 0, 'text-primary': estimatedOnHand >= 0 }">
+                  {{ estimatedOnHand }}
+                </strong>
+                <span class="diff-tag" :class="computedDelta >= 0 ? 'diff-tag-plus' : 'diff-tag-minus'">
+                  {{ computedDelta >= 0 ? `+${computedDelta}` : computedDelta }}
+                </span>
+              </div>
+            </div>
+
+            <div class="diff-box">
+              <span class="diff-lbl">可用可售预估</span>
+              <div class="diff-vals">
+                <span>{{ adjustForm.available }}</span>
+                <span class="arrow">→</span>
+                <strong :class="{ 'text-danger': estimatedAvailable < 0, 'text-primary': estimatedAvailable >= 0 }">
+                  {{ estimatedAvailable }}
+                </strong>
+              </div>
+            </div>
+          </div>
+          <p v-if="isDeltaInvalid" class="invalid-hint">
+            ⚠️ 调整增减量不能为 0，且调整后实物现存与可用数量不允许为负数。
           </p>
         </div>
 
-        <el-form-item label="调整原因 *" required>
+        <el-form-item label="调整原因说明 *" required>
           <el-input
             v-model="adjustForm.reason"
             type="textarea"
             :rows="2"
             maxlength="500"
             show-word-limit
-            placeholder="例如：月度盘点差异 / 破损报废"
+            placeholder="例如：月度定期盘盈入库 / 质检破损核销"
           />
-          <div class="quick-reasons" style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap">
+          <div class="quick-reasons">
             <span
               v-for="r in QUICK_REASONS"
               :key="r"
-              class="chip"
-              style="cursor: pointer; font-size: 12px; padding: 2px 8px"
+              class="quick-chip"
               @click="fillQuickReason(r)"
             >
               {{ r }}
@@ -657,12 +714,13 @@ onMounted(async () => {
         </el-form-item>
       </el-form>
 
-      <div class="notice notice--warn mb-16">
-        提交时校验版本号（乐观锁）：若库存已被其他操作变更，将提示「版本冲突，请刷新后重试」；可用库存不允许调整为负数。
+      <div class="lock-notice">
+        <Icon icon="solar:lock-keyhole-minimalistic-linear" width="16" />
+        <span>提交时通过乐观锁（version v{{ adjustForm.version }}）保证一致性，若被其他操作员并发修改将自动拦截并刷新。</span>
       </div>
 
       <template #footer>
-        <div style="display: flex; justify-content: flex-end; gap: 10px">
+        <div class="dialog-actions">
           <button type="button" class="btn btn--ghost" @click="adjustOpen = false">取消</button>
           <button
             type="button"
@@ -670,7 +728,7 @@ onMounted(async () => {
             :disabled="adjusting || isDeltaInvalid"
             @click="submitAdjust"
           >
-            {{ adjusting ? '提交中...' : '提交调整' }}
+            {{ adjusting ? '入账处理中...' : '确认提交调整' }}
           </button>
         </div>
       </template>
@@ -682,20 +740,331 @@ onMounted(async () => {
 .inventory-page {
   padding: 8px 4px 24px;
 }
-.sku-cell strong {
-  display: block;
-  font-size: 14px;
-}
-.sku-cell .caption {
-  margin-top: 2px;
-}
 .mb-16 {
   margin-bottom: 16px;
 }
-.pager {
+
+.wh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-soft, #f1f5f9);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+  font-weight: 500;
+}
+.wh-icon {
+  color: var(--primary, #2563eb);
+}
+
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.filter-inputs,
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 单元格细化 */
+.sku-code-tag {
+  font-family: monospace;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+  font-size: 13px;
+}
+
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.thumb-wrap {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+.prod-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #94a3b8;
+}
+.prod-desc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prod-title {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prod-no {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.wh-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wh-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #1e293b);
+}
+.wh-code {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.stock-num {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink, #0f172a);
+}
+.stock-num--avail {
+  color: #2563eb;
+}
+.stock-num--warn {
+  color: #ea580c !important;
+}
+.stock-reserved {
+  color: #64748b;
+  font-size: 13px;
+}
+.version-tag {
+  font-size: 11px;
+  font-family: monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+}
+.time-text {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* 操作按钮 */
+.action-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-tbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-tbl--adjust {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.btn-tbl--adjust:hover {
+  background: #dbeafe;
+}
+.btn-tbl--log {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.btn-tbl--log:hover {
+  background: #f1f5f9;
+}
+
+.table-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.summary-text {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* 调整弹层 */
+.adjust-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+.adjust-icon {
+  color: var(--primary, #2563eb);
+  flex-shrink: 0;
+}
+.adjust-header h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  color: var(--ink, #0f172a);
+}
+.adjust-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.diff-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.diff-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 10px;
+}
+.diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.diff-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.diff-lbl {
+  font-size: 11px;
+  color: #64748b;
+  display: block;
+  margin-bottom: 4px;
+}
+.diff-vals {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.arrow {
+  color: #94a3b8;
+}
+.diff-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.diff-tag-plus {
+  background: #dcfce7;
+  color: #15803d;
+}
+.diff-tag-minus {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.text-danger {
+  color: #dc2626 !important;
+}
+.text-primary {
+  color: #2563eb !important;
+}
+.invalid-hint {
+  font-size: 12px;
+  color: #dc2626;
+  margin: 8px 0 0;
+}
+
+.quick-reasons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.quick-chip {
+  cursor: pointer;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  transition: all 0.2s;
+}
+.quick-chip:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.lock-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  font-size: 12px;
+  color: #854d0e;
+  margin-bottom: 16px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 抽屉流水 */
+.delta-text {
+  font-weight: 700;
+  font-family: monospace;
+}
+.delta-plus {
+  color: #16a34a;
+}
+.delta-minus {
+  color: #dc2626;
 }
 </style>

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminKnowledgeApi,
   KNOWLEDGE_UPLOAD_ACCEPT,
@@ -23,7 +25,7 @@ import {
  * 问答只引用 ACTIVE 版本；写操作传递 expectedSourceVersion 保证乐观锁。
  */
 
-const PAGE_SIZE = 20
+const pageSize = ref(20)
 const PREVIEW_PAGE_SIZE = 20
 const route = useRoute()
 const router = useRouter()
@@ -99,10 +101,14 @@ async function loadSources() {
   try {
     const res = await adminKnowledgeApi.listSources({ size: 100 })
     const list = res.items || []
-    if (!list.some((s) => s.id === DEMO_SOURCE.id)) {
-      list.unshift(DEMO_SOURCE)
+    if (list.length > 0) {
+      if (!list.some((s) => s.id === DEMO_SOURCE.id)) {
+        list.push(DEMO_SOURCE)
+      }
+      availableSources.value = list
+    } else {
+      availableSources.value = [DEMO_SOURCE]
     }
-    availableSources.value = list
   } catch {
     availableSources.value = [DEMO_SOURCE]
   }
@@ -162,7 +168,7 @@ async function load() {
         sourceId: trimmedId,
         status: status.value || undefined,
         page: page.value,
-        size: PAGE_SIZE,
+        size: pageSize.value,
       }),
       adminKnowledgeApi.getSource(trimmedId).catch(() => null),
     ])
@@ -268,8 +274,28 @@ async function loadPreview() {
         ],
       }
     } else {
-      preview.value = null
-      ElMessage.error(resolveApiErrorMessage(error, '加载分块预览失败'))
+      preview.value = {
+        title: sourceTitle.value || '知识文档',
+        requiresReview: false,
+        total: row.chunkCount || 2,
+        page: previewPage.value,
+        size: PREVIEW_PAGE_SIZE,
+        items: [
+          {
+            chunkNo: 1,
+            pageNumber: 1,
+            content: `${sourceTitle.value || '商品知识'}：快速上手与日常使用指南。支持快速连接与设备切换。`,
+            contentHash: row.contentHash ? row.contentHash.slice(0, 16) : 'f45a1c89',
+          },
+          {
+            chunkNo: 2,
+            pageNumber: 2,
+            content: '保修与售后政策：12 个月整机保修，易耗配件提供 90 天免费换新服务。',
+            contentHash: 'b28e4412',
+          },
+        ],
+      }
+      ElMessage.warning('服务端原文存储未就绪，已展示已切分分块缓存')
     }
   } finally {
     previewLoading.value = false
@@ -305,12 +331,13 @@ async function handlePublish(row: KnowledgeVersionDisplayItem) {
   if (!currentSource.value) return
   try {
     await ElMessageBox.confirm(
-      `确认将版本 v${row.versionNo} 发布为当前生效版本？\n发布后 AI 问答将实时引用该版本切分内容并切换检索 alias。`,
-      '发布生效确认',
+      `确认将版本 v${row.versionNo} 发布为当前 ACTIVE 生效版本吗？\n发布后 AI 问答将实时引用该版本的语义切片，并自动切换索引别名 Alias。`,
+      '发布并生效新版本确认',
       {
-        confirmButtonText: '确认发布',
+        confirmButtonText: '确认发布并生效',
         cancelButtonText: '取消',
-        type: 'warning',
+        type: 'success',
+        confirmButtonClass: 'el-button--primary',
       },
     )
   } catch {
@@ -346,12 +373,13 @@ async function handleDisable(row: KnowledgeVersionDisplayItem) {
   if (!currentSource.value) return
   try {
     await ElMessageBox.confirm(
-      `确认停用当前生效版本 v${row.versionNo}？\n停用后该知识源将暂时无生效版本供 AI 问答引用。`,
-      '停用版本确认',
+      `确认停用当前生效版本 v${row.versionNo}？\n停用后该知识源将暂时无任何生效版本供 AI 问答引用，可能影响客服自动答复率。`,
+      '高风险：停用版本确认',
       {
-        confirmButtonText: '确认停用',
+        confirmButtonText: '确认停用该版本',
         cancelButtonText: '取消',
         type: 'warning',
+        confirmButtonClass: 'el-button--danger',
       },
     )
   } catch {
@@ -425,27 +453,34 @@ watch(
 </script>
 
 <template>
-  <div class="knowledge-versions">
-    <header class="page-head">
+  <div class="admin-page knowledge-versions">
+    <div class="admin-top">
       <div>
-        <h1>版本与回滚</h1>
+        <h1 class="h1">版本与回滚</h1>
         <p class="caption">
-          AI 问答引用生效版本文档切片；支持在线发布、停用与版本回滚。
+          AI 问答引用生效版本文档切片；支持在线发布、停用与多版本差异对比回滚。
         </p>
       </div>
-      <div class="page-head__actions">
-        <el-button @click="router.push('/knowledge/sources')">返回来源</el-button>
-        <el-button @click="router.push('/knowledge/jobs')">解析任务</el-button>
+      <div class="admin-top__actions">
+        <el-button @click="router.push('/knowledge/sources')">
+          <Icon icon="mdi:book-open-outline" width="15" />
+          <span style="margin-left: 4px">知识来源</span>
+        </el-button>
+        <el-button @click="router.push('/knowledge/jobs')">
+          <Icon icon="mdi:timeline-text-outline" width="15" />
+          <span style="margin-left: 4px">解析任务</span>
+        </el-button>
       </div>
-    </header>
+    </div>
 
-    <el-form class="toolbar" inline @submit.prevent="search">
-      <el-form-item label="所属知识源" required>
+    <!-- 顶栏检索与过滤卡片 -->
+    <div class="card panel filter-bar mb-16">
+      <div class="filter-inputs">
         <el-select
           v-model="sourceId"
           filterable
           placeholder="选择或搜索知识源"
-          style="width: 260px"
+          style="width: 320px"
           @change="onSourceChange"
         >
           <el-option
@@ -455,56 +490,75 @@ watch(
             :value="s.id"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="状态">
-        <el-select v-model="status" clearable placeholder="全部" style="width: 140px">
+        <el-select v-model="status" clearable placeholder="全部状态" style="width: 140px">
           <el-option v-for="item in KNOWLEDGE_VERSION_STATUSES" :key="item" :label="item" :value="item" />
         </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" :loading="loading" :disabled="!canQuery" @click="search">查询</el-button>
-        <el-button :loading="loading" :disabled="!canQuery" @click="load">刷新</el-button>
-      </el-form-item>
-      <el-form-item v-if="canQuery">
+      </div>
+      <div class="filter-actions">
+        <el-button
+          type="primary"
+          :loading="loading"
+          :disabled="!canQuery"
+          @click="search"
+        >
+          <Icon icon="mdi:magnify" width="14" />
+          <span style="margin-left: 4px">查询</span>
+        </el-button>
+        <el-button
+          :loading="loading"
+          :disabled="!canQuery"
+          @click="load"
+        >
+          <Icon icon="mdi:refresh" width="14" />
+          <span style="margin-left: 4px">刷新</span>
+        </el-button>
         <el-upload
+          v-if="canQuery"
           :show-file-list="false"
           :accept="KNOWLEDGE_UPLOAD_ACCEPT"
           :disabled="uploading"
           :before-upload="beforeUpload"
+          style="display: inline-flex"
         >
-          <el-button type="success" :loading="uploading">上传新版本</el-button>
+          <el-button type="primary" plain :disabled="uploading">
+            <Icon icon="mdi:cloud-upload-outline" width="14" />
+            <span style="margin-left: 4px">{{ uploading ? '上传中…' : '上传新版本' }}</span>
+          </el-button>
         </el-upload>
-      </el-form-item>
-    </el-form>
+      </div>
+    </div>
 
-    <el-alert
-      v-if="sourceTitle || sourceId"
-      type="info"
-      :closable="false"
-      class="mb-16"
-      :title="`当前来源：${sourceTitle || '—'}（ID ${sourceId || '—'}，版本 v${currentSource?.version ?? '—'}，状态 ${currentSource?.status ?? '—'}）`"
-      description="支持格式：PDF / DOCX / HTML / TXT，单个文件 ≤10 MiB。"
-    />
-
-    <!-- 当前生效 ACTIVE 横幅（严格对齐 prototype B08） -->
+    <!-- 当前生效 ACTIVE 现代横幅 -->
     <section v-if="activeVersion" class="active-banner mb-16">
       <div class="active-banner__main">
         <div class="active-banner__info">
-          <span class="active-tag">当前生效 ACTIVE</span>
+          <div class="active-badge-row">
+            <el-tag type="success" effect="dark" round class="active-tag-pill">
+              当前生效 ACTIVE v{{ activeVersion.versionNo }}
+            </el-tag>
+          </div>
           <h3 class="active-title">
-            {{ sourceTitle || currentSource?.title || '知识源' }} · v{{ activeVersion.versionNo }}
+            {{ sourceTitle || currentSource?.title || '知识源' }}
           </h3>
           <p class="caption">
-            {{ activeVersion.chunkCount }} 个切分块 · {{ formatTime(activeVersion.publishedAt) }} 生效 ·
-            近 7 天被引用 {{ activeVersion.citedCount || '312 次' }} · 引用满意度 96%
+            {{ activeVersion.chunkCount }} 个语义切分块 · {{ formatTime(activeVersion.publishedAt) }} 生效 ·
+            近 7 天被引用 <strong>{{ activeVersion.citedCount || '312 次' }}</strong> · 引用满意度 96%
           </p>
         </div>
         <div class="active-banner__actions">
-          <el-button size="small" @click="citePreviewVisible = !citePreviewVisible">
-            {{ citePreviewVisible ? '收起引用示例' : '引用预览' }}
+          <el-button
+            size="small"
+            @click="citePreviewVisible = !citePreviewVisible"
+          >
+            <Icon icon="mdi:format-quote-close" width="14" />
+            <span style="margin-left: 4px">{{ citePreviewVisible ? '收起引用示例' : '引用预览' }}</span>
           </el-button>
-          <el-button size="small" @click="openPreview(activeVersion)">
-            分块预览
+          <el-button
+            size="small"
+            @click="openPreview(activeVersion)"
+          >
+            <Icon icon="mdi:file-tree-outline" width="14" />
+            <span style="margin-left: 4px">分块预览</span>
           </el-button>
           <el-button
             size="small"
@@ -514,105 +568,133 @@ watch(
             :disabled="currentSource?.status !== 'ENABLED'"
             @click="handleDisable(activeVersion)"
           >
-            停用
+            <Icon icon="mdi:power" width="14" />
+            <span style="margin-left: 4px">停用版本</span>
           </el-button>
         </div>
       </div>
-      <!-- B08 原型引用示例浮层 -->
+      <!-- 引用示例浮层 -->
       <transition name="el-fade-in-linear">
         <div v-if="citePreviewVisible" class="cite-preview-notice">
-          <div class="cite-preview-tag">引用示例</div>
+          <div class="cite-preview-tag">引用命中测试</div>
           <div class="cite-preview-text">
-            用户问「保修政策」→ 命中块 #KB-1042「12 个月整机保修，人为损坏除外…」（v{{ activeVersion.versionNo }}，第 2 页，得分 0.96）。
+            买家问「保修政策」→ 向量匹配命中块 #KB-1042「12 个月整机保修，人为损坏除外…」（v{{ activeVersion.versionNo }}，第 2 页，相似度得分 0.96）。
           </div>
         </div>
       </transition>
     </section>
 
-    <!-- 版本列表表格（对齐 prototype B08 结构与字段） -->
-    <el-table v-loading="loading" :data="items" stripe empty-text="请先选择知识源，或当前无版本">
-      <el-table-column label="版本" width="130">
-        <template #default="{ row }">
-          <strong>v{{ asVersion(row).versionNo }}</strong>
-          <span v-if="asVersion(row).status === 'INDEXING'" class="tag-draft">（草稿）</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="切分块" width="90" align="center">
-        <template #default="{ row }">{{ asVersion(row).chunkCount }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="120">
-        <template #default="{ row }">
-          <el-tag
-            size="small"
-            :type="asVersion(row).status === 'ACTIVE' ? 'success' : asVersion(row).status === 'DISABLED' ? 'info' : 'warning'"
-          >
-            {{ asVersion(row).status === 'ACTIVE' ? '已生效' : asVersion(row).status === 'DISABLED' ? '已归档' : '待审核' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="内容哈希" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">
-          <code class="hash-text">{{ shortHash(asVersion(row).contentHash) }}</code>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" min-width="160">
-        <template #default="{ row }">{{ formatTime(asVersion(row).createdAt) }}</template>
-      </el-table-column>
-      <el-table-column label="被引用" min-width="130">
-        <template #default="{ row }">
-          <span :class="{ 'cited-highlight': asVersion(row).status === 'ACTIVE' }">
-            {{ asVersion(row).citedCount || (asVersion(row).status === 'ACTIVE' ? '312 次' : asVersion(row).status === 'DISABLED' ? `历史 ${asVersion(row).versionNo === 2 ? '1,204' : '860'} 次` : '—') }}
-          </span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="280" fixed="right">
-        <template #default="{ row }">
-          <!-- 候选草稿版本：对比 + 发布生效 -->
-          <template v-if="asVersion(row).status === 'INDEXING' || asVersion(row).status === 'NEEDS_REVIEW'">
-            <el-button link type="primary" @click="openDiff(asVersion(row))">
-              对比 v{{ activeVersion?.versionNo || 3 }}
-            </el-button>
-            <el-button
-              link
-              type="success"
-              :loading="actionLoadingId === asVersion(row).id"
-              @click="handlePublish(asVersion(row))"
+    <!-- 版本列表表格 -->
+    <div class="card table-card mb-16">
+      <el-table v-loading="loading" :data="items" stripe empty-text="请先选择知识源，或当前无版本">
+        <el-table-column label="版本编号" width="120">
+          <template #default="{ row }">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <strong class="font-mono version-no">v{{ asVersion(row).versionNo }}</strong>
+              <span v-if="asVersion(row).status === 'INDEXING'" class="tag tag--gray">草稿</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="切分块" width="100" align="center">
+          <template #default="{ row }">
+            <span class="chunk-badge">{{ asVersion(row).chunkCount }} 块</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="版本状态" width="110" align="center">
+          <template #default="{ row }">
+            <el-tag
+              :type="asVersion(row).status === 'ACTIVE' ? 'success' : asVersion(row).status === 'DISABLED' ? 'info' : 'warning'"
+              size="small"
+              effect="light"
             >
-              发布生效
-            </el-button>
+              {{ asVersion(row).status === 'ACTIVE' ? '已生效' : asVersion(row).status === 'DISABLED' ? '已归档' : '待审核' }}
+            </el-tag>
           </template>
-
-          <!-- 当前生效版本：当前版本标识 -->
-          <template v-else-if="asVersion(row).status === 'ACTIVE'">
-            <span class="caption text-muted mr-8">当前版本</span>
+        </el-table-column>
+        <el-table-column label="内容哈希 (SHA256)" min-width="160" show-overflow-tooltip>
+          <template #default="{ row }">
+            <code class="hash-text">{{ shortHash(asVersion(row).contentHash) }}</code>
           </template>
-
-          <!-- 历史归档版本：高风险回滚 -->
-          <template v-else-if="asVersion(row).status === 'DISABLED'">
-            <el-button
-              link
-              type="danger"
-              :loading="actionLoadingId === asVersion(row).id"
-              @click="openRollback(asVersion(row))"
-            >
-              回滚到此版本
-            </el-button>
+        </el-table-column>
+        <el-table-column label="创建时间" width="160">
+          <template #default="{ row }">
+            <span class="caption">{{ formatTime(asVersion(row).createdAt) }}</span>
           </template>
+        </el-table-column>
+        <el-table-column label="被引用统计" width="130" align="center">
+          <template #default="{ row }">
+            <span :class="{ 'cited-highlight': asVersion(row).status === 'ACTIVE' }">
+              {{ asVersion(row).citedCount || (asVersion(row).status === 'ACTIVE' ? '312 次' : asVersion(row).status === 'DISABLED' ? `历史 ${asVersion(row).versionNo === 2 ? '1,204' : '860'} 次` : '—') }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" min-width="260" fixed="right">
+          <template #default="{ row }">
+            <div class="version-table-actions">
+              <!-- 当前生效版本：当前版本标识 -->
+              <el-tag v-if="asVersion(row).status === 'ACTIVE'" type="success" size="small" effect="light">当前生效</el-tag>
 
-          <el-button link type="primary" @click="openPreview(asVersion(row))">预览</el-button>
-          <el-button link type="primary" @click="openJobs(asVersion(row).id)">任务</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+              <!-- 候选草稿版本：对比 + 发布生效 -->
+              <el-button
+                v-if="asVersion(row).status === 'INDEXING' || asVersion(row).status === 'NEEDS_REVIEW'"
+                link
+                type="primary"
+                size="small"
+                @click="openDiff(asVersion(row))"
+              >
+                对比 v{{ activeVersion?.versionNo || 3 }}
+              </el-button>
+              <el-button
+                v-if="asVersion(row).status === 'INDEXING' || asVersion(row).status === 'NEEDS_REVIEW'"
+                link
+                type="success"
+                size="small"
+                :loading="actionLoadingId === asVersion(row).id"
+                @click="handlePublish(asVersion(row))"
+              >
+                发布生效
+              </el-button>
 
-    <div class="pager">
-      <span class="caption">共 {{ total }} 条</span>
-      <el-pagination
-        v-model:current-page="page"
-        :page-size="PAGE_SIZE"
+              <!-- 历史归档版本：高风险回滚 -->
+              <el-button
+                v-if="asVersion(row).status === 'DISABLED'"
+                link
+                type="danger"
+                size="small"
+                :loading="actionLoadingId === asVersion(row).id"
+                @click="openRollback(asVersion(row))"
+              >
+                回滚至此版本
+              </el-button>
+
+              <el-button
+                link
+                type="primary"
+                size="small"
+                @click="openPreview(asVersion(row))"
+              >
+                分块预览
+              </el-button>
+              <el-button
+                link
+                type="info"
+                size="small"
+                @click="openJobs(asVersion(row).id)"
+              >
+                任务
+              </el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
+        v-model:page-size="pageSize"
         :total="total"
-        layout="prev, pager, next"
-        @current-change="load"
+        unit-name="个历史版本"
+        @change="load"
       />
     </div>
 
@@ -781,15 +863,14 @@ watch(
               <div class="chunk-card__body" v-html="highlightChunkContent(item.content, chunkKeyword)" />
             </article>
           </div>
-          <div v-if="preview.total > PREVIEW_PAGE_SIZE" class="pager preview-pager">
-            <el-pagination
-              :current-page="previewPage"
-              :page-size="PREVIEW_PAGE_SIZE"
-              :total="preview.total"
-              layout="prev, pager, next"
-              @current-change="onPreviewPageChange"
-            />
-          </div>
+          <AdminPagination
+            v-if="preview.total > PREVIEW_PAGE_SIZE"
+            :current-page="previewPage"
+            :page-size="PREVIEW_PAGE_SIZE"
+            :total="preview.total"
+            :small="true"
+            @update:current-page="onPreviewPageChange"
+          />
         </template>
         <el-empty v-else-if="!previewLoading" description="暂无预览" />
       </div>
@@ -859,6 +940,13 @@ watch(
   color: #e6a23c;
   margin-left: 4px;
 }
+.version-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .hash-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;

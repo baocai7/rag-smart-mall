@@ -122,7 +122,9 @@ async function loadData() {
 
     // 3. 加载 Prompt 版本
     try {
-      const verRes = await adminAiApi.listVersions('RAG_QA')
+      const templates = await adminAiApi.listTemplates().catch(() => [])
+      const templateCode = templates[0]?.templateCode || 'SHOPPING_RAG'
+      const verRes = await adminAiApi.listVersions(templateCode)
       if (verRes && verRes.length > 0) {
         promptVersions.value = verRes.map((v) => ({
           id: v.id,
@@ -183,7 +185,9 @@ async function handleSaveDraft() {
     ElMessage.success('草稿内容已更新')
   } else {
     try {
-      await adminAiApi.createDraft('RAG_QA', {
+      const templates = await adminAiApi.listTemplates().catch(() => [])
+      const templateCode = templates[0]?.templateCode || 'SHOPPING_RAG'
+      await adminAiApi.createDraft(templateCode, {
         content: draftForm.value.content,
         variablesSchema: {},
       })

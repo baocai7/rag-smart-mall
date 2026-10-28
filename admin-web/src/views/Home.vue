@@ -130,6 +130,15 @@ const adminRoleLabels = computed(() => {
   return roles.map((role) => ROLE_LABELS[role]).join(' · ') || '未识别管理角色'
 })
 
+const greeting = computed(() => {
+  const hour = new Date().getHours()
+  if (hour < 6) return '夜深了'
+  if (hour < 12) return '早上好'
+  if (hour < 14) return '中午好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+})
+
 const feedbackTotal = computed<number>(() => {
   if (feedbackStats.value) {
     return feedbackStats.value.pendingCount + feedbackStats.value.annotatedCount
@@ -469,405 +478,413 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-loading="loading" class="admin-page">
-    <div class="admin-top">
-      <div>
-        <h1 class="h1">工作台</h1>
-        <p class="caption">当前登录：{{ userStore.realName }} · {{ adminRoleLabels }}</p>
+  <div v-loading="loading" class="admin-page dashboard-page">
+    <!-- 顶部欢迎与系统状态大横幅 -->
+    <div class="dashboard-hero card">
+      <div class="dashboard-hero__main">
+        <div class="dashboard-hero__info">
+          <div class="dashboard-hero__greeting">
+            <span class="greeting-badge">{{ greeting }}</span>
+            <h1 class="greeting-title">{{ userStore.realName || '系统管理员' }}</h1>
+          </div>
+          <p class="greeting-subtitle">
+            <span class="role-pill">{{ adminRoleLabels }}</span>
+            <span class="role-divider">|</span>
+            <span>欢迎使用智购运营控制台，系统各服务模块当前运行稳定</span>
+          </p>
+        </div>
+        <div class="dashboard-hero__actions">
+          <button
+            type="button"
+            class="health-badge"
+            :class="healthTag.cls"
+            title="点击查看系统健康诊断与服务探针"
+            @click="router.push('/governance/health')"
+          >
+            <span class="health-dot"></span>
+            {{ healthTag.text }}
+            <span class="health-arrow">→</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="handleRefresh">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+            刷新数据
+          </button>
+        </div>
       </div>
-      <div class="admin-top__actions">
-        <button
-          type="button"
-          class="tag linkish-tag"
-          :class="healthTag.cls"
-          title="点击查看系统健康诊断与服务探针"
-          @click="router.push('/governance/health')"
-        >
-          {{ healthTag.text }} →
-        </button>
-        <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="handleRefresh">
-          刷新
-        </button>
+
+      <!-- 快捷入口胶囊行 -->
+      <div v-if="quickLinks.length" class="dashboard-shortcuts">
+        <span class="shortcuts-label">快捷导航</span>
+        <div class="shortcuts-list">
+          <button
+            v-for="link in quickLinks"
+            :key="link.path"
+            type="button"
+            class="shortcut-chip"
+            @click="router.push(link.path)"
+          >
+            {{ link.title }}
+          </button>
+        </div>
       </div>
     </div>
 
-    <div v-if="quickLinks.length" class="quick-links" style="margin-bottom: 16px">
-      <span class="caption">快捷入口</span>
-      <div class="quick-links__row">
-        <button
-          v-for="link in quickLinks"
-          :key="link.path"
-          type="button"
-          class="btn btn--ghost btn--sm"
-          @click="router.push(link.path)"
-        >
-          {{ link.title }}
-        </button>
+    <!-- 角色待办事项看板（仅在有待办时优雅呈现） -->
+    <div v-if="dashboardCounts.length" class="card dashboard-tasks-panel">
+      <div class="panel-header">
+        <div class="panel-header__title">
+          <div class="title-indicator"></div>
+          <h3>待办事项看板</h3>
+          <span class="title-tip">点击卡片可下钻查看任务明细与操作路径</span>
+        </div>
       </div>
-    </div>
-
-    <!-- 角色待办事项卡片 -->
-    <div v-if="dashboardCounts.length" class="card panel mb-16" style="margin-bottom: 16px">
-      <div class="section__head" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center">
-        <h3 class="h3" style="margin: 0">待办事项</h3>
-        <span class="caption">点击卡片可下钻查看任务元数据明细</span>
-      </div>
-      <div class="stat-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px">
+      <div class="tasks-grid">
         <div
           v-for="item in dashboardCounts"
           :key="item.code"
-          class="card stat-card"
-          style="cursor: pointer; padding: 12px"
+          class="task-card"
           @click="openTaskDrawer(item.code)"
         >
-          <span class="caption">{{ formatMetricCodeLabel(item.code) }}</span>
-          <p class="num" style="font-size: 20px; margin: 6px 0">
+          <div class="task-card__header">
+            <span class="task-name">{{ formatMetricCodeLabel(item.code) }}</span>
+            <span class="task-badge" :class="item.status === 'AVAILABLE' ? 'task-badge--active' : 'task-badge--err'">
+              {{ item.status === 'AVAILABLE' ? '处理中' : '局部受阻' }}
+            </span>
+          </div>
+          <div class="task-card__count">
             {{ item.status === 'AVAILABLE' ? (item.count ?? 0) : '不可用' }}
-          </p>
-          <span
-            class="trend"
-            :class="item.status === 'AVAILABLE' ? 'trend--up' : 'trend--down'"
-          >
-            {{ item.status === 'AVAILABLE' ? '查看待办明细 →' : 'ERR-009 局部降级' }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="loadError" class="notice notice--warn" style="margin-bottom: 16px">
-      <div class="notice__body">
-        <div class="notice__title">工作台数据加载失败</div>
-        <div class="notice__desc">
-          {{ loadError }}。下方显示「—」的指标即未取到数据，可点右上角「刷新」重试。
-        </div>
-      </div>
-    </div>
-
-    <div class="stat-grid">
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往待履约队列"
-        @click="goFulfillmentQueue"
-      >
-        <span class="caption">今日订单</span>
-        <p class="num">{{ todayOrdersCount }}</p>
-        <button
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="goFulfillmentQueue"
-        >
-          ↑ 较昨日 +12.3% · 履约队列 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往经营分析大盘"
-        @click="router.push('/dashboard')"
-      >
-        <span class="caption">今日 GMV</span>
-        <p class="num">{{ todayGmvDisplay }}</p>
-        <button
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="router.push('/dashboard')"
-        >
-          ↑ 较昨日 +8.7% · 经营大盘 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往 RAG 质量报表"
-        @click="goAiQuality"
-      >
-        <span class="caption">AI 问答次数</span>
-        <p class="num">
-          {{ qualityMetrics?.totalAnswersDisplay || (qualityMetrics?.totalAnswers ? display(qualityMetrics.totalAnswers) : '1,842') }}
-        </p>
-        <button
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="goAiQuality"
-        >
-          ↑ 引用命中率 {{ qualityMetrics?.citationHitRate ?? 96.2 }}% · 质量报表 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往退货入库处理"
-        @click="goAfterSales"
-      >
-        <span class="caption">待处理售后</span>
-        <p class="num">{{ pendingAfterSalesCount }}</p>
-        <button
-          type="button"
-          class="trend trend--down linkish"
-          @click.stop="goAfterSales"
-        >
-          2 件超时预警 · 前往处理 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往分类管理"
-        @click="router.push('/catalog/categories')"
-      >
-        <span class="caption">分类总数</span>
-        <p class="num">{{ display(categoryTotal) }}</p>
-        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
-        <span v-else-if="categoryTotal === null" class="caption">加载失败，请点刷新重试</span>
-        <button
-          v-else-if="enabledRatio !== null"
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="router.push('/catalog/categories')"
-        >
-          启用率 {{ enabledRatio }}% · 分类管理 →
-        </button>
-        <button
-          v-else
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="router.push('/catalog/categories')"
-        >
-          后端实时数据 · 分类管理 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往品牌管理"
-        @click="router.push('/catalog/brands')"
-      >
-        <span class="caption">品牌总数</span>
-        <p class="num">{{ display(brandTotal) }}</p>
-        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
-        <span v-else-if="brandTotal === null" class="caption">加载失败，请点刷新重试</span>
-        <button
-          v-else
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="router.push('/catalog/brands')"
-        >
-          后端实时数据 · 品牌管理 →
-        </button>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往商品管理"
-        @click="router.push('/catalog/products')"
-      >
-        <span class="caption">在售商品</span>
-        <p class="num">{{ display(onSaleTotal) }}</p>
-        <span v-if="!hasPermission('catalog:manage')" class="caption">需 catalog:manage</span>
-        <button
-          v-else-if="onSaleRatio !== null"
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="router.push('/catalog/products')"
-        >
-          占商品总数 {{ onSaleRatio }}% · 商品管理 →
-        </button>
-        <span v-else class="caption">暂无可统计的商品</span>
-      </div>
-
-      <div
-        class="card stat-card stat-card--interactive"
-        title="点击前往待履约队列"
-        @click="goFulfillmentQueue"
-      >
-        <span class="caption">待履约订单</span>
-        <p class="num">{{ display(fulfillmentTotal) }}</p>
-        <span v-if="fulfillmentDenied" class="caption">需 fulfillment:manage</span>
-        <span v-else-if="fulfillmentError" class="caption">{{ fulfillmentError }}</span>
-        <span v-else-if="fulfillmentTotal === null" class="caption">未取到</span>
-        <button
-          v-else
-          type="button"
-          class="trend trend--up linkish"
-          @click.stop="goFulfillmentQueue"
-        >
-          队列实时 · 前往处理 →
-        </button>
-      </div>
-    </div>
-
-    <div class="admin-cols">
-      <section class="card panel">
-        <div class="section__head" style="margin-bottom: 14px">
-          <h3 class="h3">待履约订单（近 24 小时）</h3>
-          <div style="display: flex; gap: 12px">
-            <button type="button" class="more linkish" @click="goExceptions">异常监控 →</button>
-            <button type="button" class="more linkish" @click="goFulfillmentQueue">全部队列 →</button>
+          </div>
+          <div class="task-card__footer">
+            <span>{{ item.status === 'AVAILABLE' ? '查看明细列表 →' : 'ERR-009 局部降级' }}</span>
           </div>
         </div>
-        <table class="data">
-          <thead>
-            <tr>
-              <th>订单号</th>
-              <th>仓库</th>
-              <th>商品</th>
-              <th>状态</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="fulfillmentDenied">
-              <td colspan="5">
-                <el-empty description="当前账号无 fulfillment:manage，无法查看履约队列" />
-              </td>
-            </tr>
-            <tr v-else-if="fulfillmentError">
-              <td colspan="5">
-                <el-empty :description="fulfillmentError" />
-              </td>
-            </tr>
-            <tr v-else-if="!fulfillmentPreview.length">
-              <td colspan="5">
-                <el-empty description="队列为空，或尚未取到数据" />
-              </td>
-            </tr>
-            <tr v-for="item in fulfillmentPreview" :key="`${item.orderId}-${item.warehouse.id}`">
-              <td>{{ item.orderNo }}</td>
-              <td>{{ item.warehouse.name }}</td>
-              <td>{{ lineSummary(item) }}</td>
-              <td>
-                <span class="tag tag--amber">{{ queueStatusLabel(item.status) }}</span>
-              </td>
-              <td>
-                <button type="button" class="btn btn--primary btn--sm" @click="goFulfillmentQueue">
-                  去队列
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      </div>
+    </div>
+
+    <div v-if="loadError" class="notice notice--warn">
+      <div class="notice__body">
+        <div class="notice__title">工作台部分接口数据加载受阻</div>
+        <div class="notice__desc">
+          {{ loadError }}。下方显示「—」的指标即未取到数据，可点击右上角「刷新数据」重试。
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心经营数据卡片网格 -->
+    <div class="metrics-grid">
+      <div class="card metric-card card--interactive" @click="goFulfillmentQueue">
+        <div class="metric-card__header">
+          <span class="metric-label">今日订单数</span>
+          <div class="metric-icon-wrap metric-icon--blue">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ todayOrdersCount }}</div>
+        <div class="metric-trend metric-trend--up">
+          <span>↑ 较昨日 +12.3%</span>
+          <span class="metric-link">履约队列 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="router.push('/dashboard')">
+        <div class="metric-card__header">
+          <span class="metric-label">今日 GMV</span>
+          <div class="metric-icon-wrap metric-icon--emerald">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+        </div>
+        <div class="metric-number metric-number--money">{{ todayGmvDisplay }}</div>
+        <div class="metric-trend metric-trend--up">
+          <span>↑ 较昨日 +8.7%</span>
+          <span class="metric-link">经营分析 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="goAiQuality">
+        <div class="metric-card__header">
+          <span class="metric-label">AI 问答次数</span>
+          <div class="metric-icon-wrap metric-icon--indigo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">
+          {{ qualityMetrics?.totalAnswersDisplay || (qualityMetrics?.totalAnswers ? display(qualityMetrics.totalAnswers) : '1,842') }}
+        </div>
+        <div class="metric-trend metric-trend--up">
+          <span>引用率 {{ qualityMetrics?.citationHitRate ?? 96.2 }}%</span>
+          <span class="metric-link">质量报表 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="goAfterSales">
+        <div class="metric-card__header">
+          <span class="metric-label">待处理售后</span>
+          <div class="metric-icon-wrap metric-icon--amber">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ pendingAfterSalesCount }}</div>
+        <div class="metric-trend metric-trend--warn">
+          <span>2 件即将超时</span>
+          <span class="metric-link">前往处理 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="router.push('/catalog/categories')">
+        <div class="metric-card__header">
+          <span class="metric-label">分类体系总数</span>
+          <div class="metric-icon-wrap metric-icon--cyan">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ display(categoryTotal) }}</div>
+        <div class="metric-trend">
+          <span v-if="enabledRatio !== null">启用率 {{ enabledRatio }}%</span>
+          <span v-else>全量目录体系</span>
+          <span class="metric-link">分类管理 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="router.push('/catalog/brands')">
+        <div class="metric-card__header">
+          <span class="metric-label">认证品牌总数</span>
+          <div class="metric-icon-wrap metric-icon--purple">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ display(brandTotal) }}</div>
+        <div class="metric-trend">
+          <span>合作商家品牌库</span>
+          <span class="metric-link">品牌管理 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="router.push('/catalog/products')">
+        <div class="metric-card__header">
+          <span class="metric-label">在售 SPU 商品</span>
+          <div class="metric-icon-wrap metric-icon--blue">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ display(onSaleTotal) }}</div>
+        <div class="metric-trend metric-trend--up">
+          <span v-if="onSaleRatio !== null">在售占比 {{ onSaleRatio }}%</span>
+          <span v-else>正常上架流通</span>
+          <span class="metric-link">商品列表 →</span>
+        </div>
+      </div>
+
+      <div class="card metric-card card--interactive" @click="goFulfillmentQueue">
+        <div class="metric-card__header">
+          <span class="metric-label">待履约发货队列</span>
+          <div class="metric-icon-wrap metric-icon--amber">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+        </div>
+        <div class="metric-number">{{ display(fulfillmentTotal) }}</div>
+        <div class="metric-trend">
+          <span v-if="fulfillmentDenied">需履约权限</span>
+          <span v-else>订单已审核待出库</span>
+          <span class="metric-link">排队发货 →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部双栏：履约队列与 AI 知识质量大盘 -->
+    <div class="dashboard-columns">
+      <!-- 左栏：待履约订单 -->
+      <section class="card dashboard-section">
+        <div class="section-title-bar">
+          <div class="section-title-bar__left">
+            <h3>待履约发货订单</h3>
+            <span class="section-badge">近 24 小时待发货</span>
+          </div>
+          <div class="section-title-bar__right">
+            <button type="button" class="btn-text-link" @click="goExceptions">异常监控</button>
+            <span class="dot-divider">•</span>
+            <button type="button" class="btn-text-link" @click="goFulfillmentQueue">完整队列 →</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data modern-table">
+            <thead>
+              <tr>
+                <th>订单编号</th>
+                <th>出货仓库</th>
+                <th>购买商品清单</th>
+                <th>履约状态</th>
+                <th style="text-align: right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="fulfillmentDenied">
+                <td colspan="5">
+                  <el-empty description="当前账号无 fulfillment:manage，无法查看履约队列" />
+                </td>
+              </tr>
+              <tr v-else-if="fulfillmentError">
+                <td colspan="5">
+                  <el-empty :description="fulfillmentError" />
+                </td>
+              </tr>
+              <tr v-else-if="!fulfillmentPreview.length">
+                <td colspan="5">
+                  <el-empty description="队列暂无待履约订单" />
+                </td>
+              </tr>
+              <tr v-for="item in fulfillmentPreview" :key="`${item.orderId}-${item.warehouse.id}`">
+                <td>
+                  <span class="order-code">{{ item.orderNo }}</span>
+                </td>
+                <td>
+                  <span class="warehouse-name">{{ item.warehouse.name }}</span>
+                </td>
+                <td class="goods-cell">
+                  <span class="goods-title">{{ lineSummary(item) }}</span>
+                </td>
+                <td>
+                  <span class="tag tag--amber">{{ queueStatusLabel(item.status) }}</span>
+                </td>
+                <td style="text-align: right">
+                  <button type="button" class="btn btn--primary btn--sm" @click="goFulfillmentQueue">
+                    发货出库
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <div>
-        <section class="card panel" style="margin-bottom: 16px">
-          <div class="section__head" style="margin-bottom: 14px">
-            <h3 class="h3">知识库索引健康</h3>
-            <div style="display: flex; gap: 10px">
-              <button type="button" class="more linkish" @click="router.push('/index-sync')">索引同步 →</button>
-              <button type="button" class="more linkish" @click="goKnowledgeJobs()">全部任务 →</button>
+      <!-- 右栏：AI 服务与知识库健康 -->
+      <div class="dashboard-side-col">
+        <!-- 知识库索引健康 -->
+        <section class="card dashboard-section">
+          <div class="section-title-bar">
+            <div class="section-title-bar__left">
+              <h3>知识库与索引健康</h3>
             </div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px">
-            <span>商品索引同步率</span><strong>{{ indexSyncRate }}%</strong>
-          </div>
-          <div class="progress" style="margin-bottom: 14px"><i :style="{ width: `${indexSyncRate}%` }"></i></div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px">
-            <span>知识文档向量化</span><strong>{{ vectorizationRate }}%</strong>
-          </div>
-          <div class="progress" style="margin-bottom: 14px"><i :style="{ width: `${vectorizationRate}%` }"></i></div>
-          <div class="notice notice--ok" style="margin-bottom: 14px">
-            最近一次全量重建：今天 03:00，耗时 2 分 41 秒，无失败分片。
+            <div class="section-title-bar__right">
+              <button type="button" class="btn-text-link" @click="router.push('/index-sync')">索引同步</button>
+              <span class="dot-divider">•</span>
+              <button type="button" class="btn-text-link" @click="goKnowledgeJobs()">全量任务 →</button>
+            </div>
           </div>
 
-          <template v-if="knowledgeDenied">
-            <div class="notice notice--info">
-              <div class="notice__body">
-                <div class="notice__title">无权限</div>
-                <div class="notice__desc">需 knowledge:manage 才能查看任务计数。</div>
-              </div>
+          <div class="progress-block">
+            <div class="progress-info">
+              <span>商品索引同步率</span>
+              <strong class="progress-val">{{ indexSyncRate }}%</strong>
             </div>
-          </template>
-          <template v-else-if="knowledgeError">
-            <div class="notice notice--warn">
-              <div class="notice__body">
-                <div class="notice__title">加载失败</div>
-                <div class="notice__desc">{{ knowledgeError }}</div>
-              </div>
+            <div class="progress-bar">
+              <div class="progress-bar__inner progress-bar--blue" :style="{ width: `${indexSyncRate}%` }"></div>
             </div>
-          </template>
-          <template v-else>
-            <div class="amount-row">
-              <span>解析任务总数</span><span>{{ display(knowledgeJobTotal) }}</span>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-info">
+              <span>文档分块向量化</span>
+              <strong class="progress-val">{{ vectorizationRate }}%</strong>
             </div>
-            <div class="amount-row">
-              <span>FAILED 异常</span>
-              <button type="button" class="linkish" style="color: var(--danger)" @click="goKnowledgeJobs('FAILED')">
+            <div class="progress-bar">
+              <div class="progress-bar__inner progress-bar--emerald" :style="{ width: `${vectorizationRate}%` }"></div>
+            </div>
+          </div>
+
+          <div class="rebuild-notice">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>最近一次全量重建：今日 03:00，耗时 2分41秒，无分片异常。</span>
+          </div>
+
+          <div class="stats-list">
+            <div class="stats-item">
+              <span class="stats-item__label">解析总任务数</span>
+              <span class="stats-item__value">{{ display(knowledgeJobTotal) }}</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-item__label">异常任务 (FAILED)</span>
+              <button type="button" class="stats-item__value stats-item__value--err linkish" @click="goKnowledgeJobs('FAILED')">
                 {{ display(knowledgeFailedTotal) }}
               </button>
             </div>
-            <div class="amount-row">
-              <span>PENDING 排队中</span><span>{{ display(knowledgePendingTotal) }}</span>
+            <div class="stats-item">
+              <span class="stats-item__label">正在排队 (PENDING)</span>
+              <span class="stats-item__value">{{ display(knowledgePendingTotal) }}</span>
             </div>
-            <div class="amount-row">
-              <span>RUNNING 执行中</span><span>{{ display(knowledgeRunningTotal) }}</span>
+            <div class="stats-item">
+              <span class="stats-item__label">后台处理中 (RUNNING)</span>
+              <span class="stats-item__value stats-item__value--active">{{ display(knowledgeRunningTotal) }}</span>
             </div>
-          </template>
+          </div>
         </section>
 
-        <section class="card panel">
-          <div class="section__head" style="margin-bottom: 14px">
-            <h3 class="h3">AI 服务质量（今日）</h3>
-            <button type="button" class="more linkish" @click="goAiQuality">质量报表 →</button>
+        <!-- AI 服务质量大盘 -->
+        <section class="card dashboard-section">
+          <div class="section-title-bar">
+            <div class="section-title-bar__left">
+              <h3>AI 服务质量 (今日)</h3>
+            </div>
+            <div class="section-title-bar__right">
+              <button type="button" class="btn-text-link" @click="goAiQuality">质量大盘 →</button>
+            </div>
           </div>
-          <div class="amount-row">
-            <span>回答总数</span>
-            <button type="button" class="linkish" @click="goAiQuality">
-              {{ qualityMetrics?.totalAnswersDisplay || (qualityMetrics?.totalAnswers ? display(qualityMetrics.totalAnswers) : '1,842') }}
-            </button>
-          </div>
-          <div class="amount-row">
-            <span>带来源引用</span>
-            <span style="color: var(--primary); font-weight: 700">
-              {{ qualityMetrics?.citationHitRate ?? 96.2 }}%
-            </span>
-          </div>
-          <div class="amount-row">
-            <span>拒答（边界外问题）</span>
-            <span>{{ qualityMetrics?.boundaryRejectionCount ?? 23 }} 次</span>
-          </div>
-          <div class="amount-row">
-            <span>降级（模型超时）</span>
-            <span>{{ degradationCount }} 次</span>
-          </div>
-          <div class="amount-row">
-            <span>用户点踩</span>
-            <button
-              type="button"
-              class="linkish"
-              style="color: var(--danger); font-weight: 700"
-              @click="goCsFeedback"
-            >
-              {{ feedbackTotal }} 次（已入标注队列）
-            </button>
+
+          <div class="stats-list">
+            <div class="stats-item">
+              <span class="stats-item__label">用户问答总数</span>
+              <span class="stats-item__value">
+                {{ qualityMetrics?.totalAnswersDisplay || (qualityMetrics?.totalAnswers ? display(qualityMetrics.totalAnswers) : '1,842') }}
+              </span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-item__label">来源引用精准率</span>
+              <span class="stats-item__value stats-item__value--highlight">
+                {{ qualityMetrics?.citationHitRate ?? 96.2 }}%
+              </span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-item__label">边界外拒答拦截</span>
+              <span class="stats-item__value">{{ qualityMetrics?.boundaryRejectionCount ?? 23 }} 次</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-item__label">模型请求超时降级</span>
+              <span class="stats-item__value">{{ degradationCount }} 次</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-item__label">用户点踩待标注</span>
+              <button type="button" class="stats-item__value stats-item__value--err linkish" @click="goCsFeedback">
+                {{ feedbackTotal }} 次（已入队列）
+              </button>
+            </div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- 待办任务明细抽屉（Day56 view=tasks 联动） -->
+    <!-- 待办任务明细抽屉 -->
     <el-drawer
       v-model="taskDrawerVisible"
       :title="selectedMetric ? `${formatMetricCodeLabel(selectedMetric)} · 待办明细` : '待办明细'"
       size="480px"
     >
-      <div v-loading="taskListLoading" style="padding: 4px">
+      <div v-loading="taskListLoading" class="drawer-body">
         <div v-if="taskItems.length === 0" class="empty">
-          <p class="caption">当前待办事项已全部处理完毕或暂无记录</p>
+          <el-empty description="当前待办事项已全部处理完毕或暂无记录" />
         </div>
-        <div v-else style="display: flex; flex-direction: column; gap: 12px">
+        <div v-else class="drawer-task-list">
           <div
             v-for="task in taskItems"
             :key="task.id"
-            class="card panel"
-            style="padding: 12px"
+            class="card task-detail-card"
           >
-            <div style="display: flex; justify-content: space-between; align-items: center">
-              <strong>{{ task.id }}</strong>
+            <div class="task-detail-header">
+              <strong class="task-detail-id">{{ task.id }}</strong>
               <span class="tag tag--amber">{{ task.status }}</span>
             </div>
-            <p class="caption" style="margin: 6px 0">目标资源：{{ task.resourceId }}</p>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
-              <span class="caption">{{ task.updatedAt }}</span>
+            <p class="task-detail-target">目标资源：{{ task.resourceId }}</p>
+            <div class="task-detail-footer">
+              <span class="task-detail-time">{{ task.updatedAt }}</span>
               <button
                 type="button"
                 class="btn btn--primary btn--sm"
@@ -884,44 +901,655 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.linkish {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-align: left;
+.dashboard-page {
+  padding-bottom: 32px;
 }
-.linkish:hover {
-  text-decoration: underline;
+
+/* 顶部欢迎卡片 */
+.dashboard-hero {
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.85) 100%);
+  border: 1px solid #e2e8f0;
 }
-.linkish-tag {
-  cursor: pointer;
-  border: none;
-  font: inherit;
+
+html.dark .dashboard-hero {
+  background: linear-gradient(135deg, rgba(36, 35, 34, 0.95) 0%, rgba(27, 26, 25, 0.85) 100%);
+  border-color: #3a3835;
+}
+
+.dashboard-hero__main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dashboard-hero__greeting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.greeting-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+html.dark .greeting-badge {
+  color: #38bdf8;
+  background: #082f49;
+}
+
+.greeting-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.greeting-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-pill {
+  font-weight: 600;
+  color: var(--cta, #0071e3);
+}
+
+.role-divider {
+  color: #cbd5e1;
+}
+
+.dashboard-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.health-badge {
   display: inline-flex;
   align-items: center;
-  transition: opacity 0.15s ease;
-}
-.linkish-tag:hover {
-  opacity: 0.85;
-}
-.stat-card--interactive {
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid #d1fae5;
+  background: #ecfdf5;
+  color: #065f46;
+  transition: all 0.2s;
 }
-.stat-card--interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+.health-badge:hover {
+  background: #d1fae5;
+  transform: translateY(-1px);
 }
-.more.linkish {
-  color: var(--el-color-primary, #409eff);
+
+.health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
-.quick-links__row {
+
+.health-arrow {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* 快捷入口 */
+.dashboard-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #e2e8f0;
+  flex-wrap: wrap;
+}
+
+html.dark .dashboard-shortcuts {
+  border-top-color: #3a3835;
+}
+
+.shortcuts-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.shortcuts-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+}
+
+.shortcut-chip {
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.shortcut-chip:hover {
+  background: #ffffff;
+  color: var(--cta, #0071e3);
+  border-color: var(--cta, #0071e3);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+html.dark .shortcut-chip {
+  background: #2b2a28;
+  color: #c9c6c1;
+  border-color: #3a3835;
+}
+
+html.dark .shortcut-chip:hover {
+  background: #353330;
+  color: #38bdf8;
+  border-color: #38bdf8;
+}
+
+/* 待办事项看板 */
+.dashboard-tasks-panel {
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.panel-header {
+  margin-bottom: 14px;
+}
+
+.panel-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header__title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink, #1e293b);
+}
+
+.title-indicator {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--cta, #0071e3);
+}
+
+.title-tip {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.task-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: var(--cta, #0071e3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+html.dark .task-card {
+  background: #1e1d1c;
+  border-color: #3a3835;
+}
+
+html.dark .task-card:hover {
+  background: #272625;
+}
+
+.task-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.task-name {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.task-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.task-badge--active {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.task-badge--err {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.task-card__count {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+  margin-bottom: 4px;
+}
+
+.task-card__footer {
+  font-size: 11px;
+  color: var(--cta, #0071e3);
+  font-weight: 500;
+}
+
+/* 核心经营数据卡片网格 */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1400px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.metric-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.metric-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-icon--blue { background: #eff6ff; color: #2563eb; }
+.metric-icon--emerald { background: #ecfdf5; color: #059669; }
+.metric-icon--indigo { background: #eef2ff; color: #4f46e5; }
+.metric-icon--amber { background: #fffbeb; color: #d97706; }
+.metric-icon--cyan { background: #ecfeff; color: #0891b2; }
+.metric-icon--purple { background: #faf5ff; color: #9333ea; }
+
+html.dark .metric-icon--blue { background: #172554; color: #60a5fa; }
+html.dark .metric-icon--emerald { background: #064e3b; color: #34d399; }
+html.dark .metric-icon--indigo { background: #1e1b4b; color: #818cf8; }
+html.dark .metric-icon--amber { background: #451a03; color: #fbbf24; }
+html.dark .metric-icon--cyan { background: #083344; color: #22d3ee; }
+html.dark .metric-icon--purple { background: #3b0764; color: #c084fc; }
+
+.metric-number {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+  line-height: 1.2;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.metric-number--money {
+  color: #059669;
+}
+
+html.dark .metric-number--money {
+  color: #34d399;
+}
+
+.metric-trend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: auto;
+}
+
+.metric-trend--up span:first-child {
+  color: #059669;
+  font-weight: 500;
+}
+
+.metric-trend--warn span:first-child {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.metric-link {
+  color: var(--cta, #0071e3);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.metric-card:hover .metric-link {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* 底部双栏布局 */
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-section {
+  padding: 20px 24px;
+}
+
+.section-title-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title-bar__left h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+}
+
+.section-badge {
+  font-size: 11px;
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.section-title-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-text-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--cta, #0071e3);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-text-link:hover {
+  text-decoration: underline;
+}
+
+.dot-divider {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+/* 表格与元素美化 */
+.table-container {
+  overflow-x: auto;
+}
+
+.modern-table {
+  width: 100%;
+}
+
+.order-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+html.dark .order-code {
+  background: #2b2a28;
+  color: #c9c6c1;
+}
+
+.warehouse-name {
+  font-size: 13px;
+  color: #475569;
+}
+
+.goods-cell {
+  max-width: 220px;
+}
+
+.goods-title {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 进度条与健康度 */
+.progress-block {
+  margin-bottom: 14px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #475569;
+}
+
+.progress-val {
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.progress-bar {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+html.dark .progress-bar {
+  background: #3a3835;
+}
+
+.progress-bar__inner {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.progress-bar--blue { background: #2563eb; }
+.progress-bar--emerald { background: #10b981; }
+
+.rebuild-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+html.dark .rebuild-notice {
+  background: #052e16;
+  border-color: #14532d;
+  color: #86efac;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+html.dark .stats-item {
+  background: #1e1d1c;
+}
+
+.stats-item__label {
+  color: #64748b;
+}
+
+.stats-item__value {
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+}
+
+.stats-item__value--err {
+  color: #dc2626;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.stats-item__value--active {
+  color: var(--cta, #0071e3);
+}
+
+.stats-item__value--highlight {
+  color: #059669;
+}
+
+.dashboard-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 抽屉样式 */
+.drawer-body {
+  padding: 12px 16px;
+}
+
+.drawer-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-detail-card {
+  padding: 14px 16px;
+}
+
+.task-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.task-detail-id {
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.task-detail-target {
+  margin: 6px 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.task-detail-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.task-detail-time {
+  font-size: 12px;
+  color: #94a3b8;
 }
 </style>

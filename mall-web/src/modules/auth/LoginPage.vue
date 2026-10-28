@@ -20,6 +20,17 @@ const summary = ref<HTMLElement | null>(null)
 const rateLimited = ref(false)
 const retryAfter = ref<number | null>(null)
 
+const demoAccounts = [
+  { label: '演示买家', account: 'demo_customer', password: 'Admin123456!' },
+  { label: '管理员账户', account: 'admin', password: 'Admin123456!' },
+]
+
+function fillDemoAccount(account: string, pass: string) {
+  form.account = account
+  form.password = pass
+  notify.info(`已填入账号：${account}`)
+}
+
 const form = reactive({
   account: '',
   password: '',
@@ -114,7 +125,61 @@ async function onSubmit() {
     <button class="auth-forgot" type="button" @click="plannedForgot">忘记密码</button>
   </div>
 
-  <div class="notice notice--info" style="margin-top: 22px">
-    演示账号：13800000001 / 任意 6 位以上密码。登录接口有限流保护，access token 只留在内存。
+  <div class="demo-accounts-box">
+    <div class="demo-title">快捷填入演示账号：</div>
+    <div class="demo-tags">
+      <button
+        v-for="acc in demoAccounts"
+        :key="acc.account"
+        type="button"
+        class="demo-chip-btn"
+        @click="fillDemoAccount(acc.account, acc.password)"
+      >
+        {{ acc.label }} ({{ acc.account }})
+      </button>
+    </div>
+  </div>
+
+  <div class="notice notice--info" style="margin-top: 16px">
+    演示账号：demo_customer / Admin123456!。登录接口有限流保护，access token 只留在内存。
   </div>
 </template>
+
+<style scoped>
+.demo-accounts-box {
+  margin-top: 20px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+.demo-title {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.demo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-chip-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.demo-chip-btn:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+  background: #eff6ff;
+}
+</style>

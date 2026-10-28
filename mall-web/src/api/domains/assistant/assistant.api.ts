@@ -17,14 +17,35 @@ export async function streamAssistantChat(
   onEvent: (event: AssistantSseEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  const rawProductId =
+    req.productId || (req.productIds && req.productIds.length > 0 ? String(req.productIds[0]) : undefined)
+  const validProductId = rawProductId && /^[1-9]\d{0,19}$/.test(rawProductId) ? rawProductId : undefined
+
+  let activeSessionId = req.sessionId
+  if (!activeSessionId) {
+    const session = await createServerSession(
+      {
+        productId: validProductId ?? null,
+      },
+      signal,
+    )
+    activeSessionId = session.sessionId
+  }
+
+  const payload: Record<string, unknown> = {
+    sessionId: activeSessionId,
+    message: req.message || req.question || '',
+  }
+  if (validProductId) {
+    payload.productId = validProductId
+  }
+  if (req.constraints) {
+    payload.constraints = req.constraints
+  }
+
   await postSseStream({
     url: `${runtimeConfig.VITE_API_BASE_URL}/assistant/chat/stream`,
-    body: {
-      sessionId: req.sessionId ?? null,
-      message: req.message || req.question || '',
-      productIds: req.productIds || (req.productId ? [req.productId] : []),
-      mode: req.mode || 'auto',
-    },
+    body: payload,
     onEvent,
     signal,
   })

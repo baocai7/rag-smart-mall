@@ -305,7 +305,10 @@ export function useAssistantChat(opts?: {
           traceId.value = ev.traceId
           currentTraceId = ev.traceId
           errorMessage.value = ev.message
-          status.value = ev.code === 'MODEL_UNAVAILABLE' ? 'DEGRADED' : 'FAILED'
+          status.value =
+            ev.code === 'MODEL_UNAVAILABLE' || ev.code === 'RAG_DEPENDENCY_UNAVAILABLE'
+              ? 'DEGRADED'
+              : 'FAILED'
           break
       }
     }

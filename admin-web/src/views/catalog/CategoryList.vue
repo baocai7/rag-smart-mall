@@ -2,6 +2,7 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { Icon } from '@iconify/vue'
 import { adminCategoryApi } from '@/api/admin-category'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import type {
@@ -155,6 +156,14 @@ function toggleExpand(id: string): void {
   if (next.has(id)) next.delete(id)
   else next.add(id)
   collapsedIds.value = next
+}
+
+function expandAll(): void {
+  collapsedIds.value = new Set()
+}
+
+function collapseAll(): void {
+  collapsedIds.value = new Set(categories.value.map((c) => c.id))
 }
 
 /** 右栏动作：复用表格视图那套编辑 / 启停 / 删除逻辑，只做空值收窄 */
@@ -322,7 +331,8 @@ onMounted(() => {
             :aria-pressed="viewMode === 'tree'"
             @click="viewMode = 'tree'"
           >
-            树形
+            <Icon icon="mdi:file-tree" width="14" />
+            <span>树形</span>
           </button>
           <button
             type="button"
@@ -331,19 +341,44 @@ onMounted(() => {
             :aria-pressed="viewMode === 'table'"
             @click="viewMode = 'table'"
           >
-            表格
+            <Icon icon="mdi:table-large" width="14" />
+            <span>表格</span>
           </button>
         </div>
-        <button type="button" class="btn btn--primary" @click="openCreate">＋ 新增分类</button>
+        <button type="button" class="btn btn--primary" @click="openCreate">
+          <Icon icon="mdi:plus" width="16" />
+          <span>新增分类</span>
+        </button>
       </div>
     </div>
 
     <CatalogTabs />
 
-    <!-- 树形视图（新增）：左 300px 分类树 + 右分类详情 -->
+    <!-- 树形视图：左 320px 分类树 + 右分类详情 -->
     <div v-if="viewMode === 'tree'" class="tree-layout">
       <div v-loading="loading" class="card panel tree-panel">
-        <h3 class="h3 tree-panel__title">分类树</h3>
+        <div class="tree-panel__header">
+          <h3 class="h3 tree-panel__title">分类层级</h3>
+          <div class="tree-quick-actions">
+            <button
+              type="button"
+              class="btn-tree-tool"
+              title="全部展开"
+              @click="expandAll"
+            >
+              <Icon icon="mdi:arrow-expand-vertical" width="15" />
+            </button>
+            <button
+              type="button"
+              class="btn-tree-tool"
+              title="全部收起"
+              @click="collapseAll"
+            >
+              <Icon icon="mdi:arrow-collapse-vertical" width="15" />
+            </button>
+          </div>
+        </div>
+
         <div v-if="treeRows.length" class="tree-list">
           <button
             v-for="row in treeRows"
@@ -351,67 +386,97 @@ onMounted(() => {
             type="button"
             class="tree-node"
             :class="{ 'tree-node--active': row.category.id === selectedId }"
-            :style="{ paddingLeft: `${10 + row.depth * 22}px` }"
+            :style="{ paddingLeft: `${8 + row.depth * 18}px` }"
             @click="selectCategory(row.category.id)"
           >
             <span
               v-if="row.hasChildren"
               class="tree-node__toggle"
               @click.stop="toggleExpand(row.category.id)"
-            >{{ collapsedIds.has(row.category.id) ? '▸' : '▾' }}</span>
+            >
+              <Icon
+                :icon="collapsedIds.has(row.category.id) ? 'mdi:chevron-right' : 'mdi:chevron-down'"
+                width="14"
+              />
+            </span>
             <span v-else class="tree-node__toggle tree-node__toggle--empty" aria-hidden="true" />
+
+            <Icon
+              :icon="
+                row.hasChildren
+                  ? (collapsedIds.has(row.category.id) ? 'mdi:folder-outline' : 'mdi:folder-open-outline')
+                  : 'mdi:tag-outline'
+              "
+              class="tree-node__icon"
+              width="16"
+            />
+
             <span class="tree-node__name">{{ row.category.name }}</span>
-            <span class="caption">（{{ row.category.productCount }} 商品）</span>
+            <span class="count-badge" title="该分类下商品数量">{{ row.category.productCount }}</span>
           </button>
         </div>
-        <p v-else class="caption">暂无分类数据</p>
+        <div v-else class="empty-state">
+          <p class="caption">暂无分类数据</p>
+        </div>
       </div>
 
       <div class="card panel detail-panel">
         <template v-if="selectedCategory">
           <div class="section__head detail-panel__head">
-            <h3 class="h3">{{ selectedCategory.name }} · 分类详情</h3>
+            <div>
+              <h3 class="h3 detail-title">{{ selectedCategory.name }}</h3>
+              <p class="caption">分类 ID: {{ selectedCategory.id }}</p>
+            </div>
             <span
               class="tag"
               :class="selectedCategory.enabled ? 'tag--green' : 'tag--gray'"
-            >{{ selectedCategory.enabled ? '启用中' : '已停用' }}</span>
+            >
+              {{ selectedCategory.enabled ? '启用中' : '已停用' }}
+            </span>
           </div>
 
           <div class="detail-grid">
-            <div class="field">
-              <label>分类编码</label>
-              <div class="detail-value">{{ selectedCategory.code }}</div>
+            <div class="prop-card">
+              <span class="prop-label">分类编码</span>
+              <span class="prop-value font-mono">{{ selectedCategory.code }}</span>
             </div>
-            <div class="field">
-              <label>层级</label>
-              <div class="detail-value">{{ selectedCategory.level }}</div>
+            <div class="prop-card">
+              <span class="prop-label">层级深度</span>
+              <span class="prop-value">
+                <span class="level-badge">L{{ selectedCategory.level }} 级</span>
+              </span>
             </div>
-            <div class="field">
-              <label>排序</label>
-              <div class="detail-value">{{ selectedCategory.sort }}</div>
+            <div class="prop-card">
+              <span class="prop-label">排序权重</span>
+              <span class="prop-value">{{ selectedCategory.sort }}</span>
             </div>
-            <div class="field">
-              <label>商品数</label>
-              <div class="detail-value">{{ selectedCategory.productCount }}</div>
+            <div class="prop-card">
+              <span class="prop-label">挂载商品数</span>
+              <span class="prop-value">{{ selectedCategory.productCount }} 件</span>
             </div>
-            <div v-if="selectedParentName" class="field">
-              <label>父级分类</label>
-              <div class="detail-value">{{ selectedParentName }}</div>
+            <div v-if="selectedParentName" class="prop-card">
+              <span class="prop-label">上级所属分类</span>
+              <span class="prop-value">{{ selectedParentName }}</span>
             </div>
-            <div class="field">
-              <label>版本</label>
-              <div class="detail-value">{{ selectedCategory.version }}</div>
+            <div class="prop-card">
+              <span class="prop-label">乐观锁版本</span>
+              <span class="prop-value font-mono">v{{ selectedCategory.version }}</span>
             </div>
           </div>
 
           <div class="notice notice--info detail-panel__notice">
-            层级由父级自动推导（根分类为 1，最多 5 级）；新增分类默认为停用状态，删除前需先停用。
+            <Icon icon="mdi:information-outline" class="notice-icon" width="16" />
+            <span>层级由父级自动推导（根分类为 1，最多 5 级）；新增分类默认为停用状态，删除前需先停用。</span>
           </div>
 
           <div class="detail-panel__actions">
-            <button type="button" class="btn btn--primary" @click="handleEditSelected">编辑</button>
+            <button type="button" class="btn btn--primary" @click="handleEditSelected">
+              <Icon icon="mdi:square-edit-outline" width="15" />
+              <span>编辑分类</span>
+            </button>
             <button type="button" class="btn btn--ghost" @click="handleToggleSelected">
-              {{ selectedCategory.enabled ? '停用' : '启用' }}
+              <Icon icon="mdi:power" width="15" />
+              <span>{{ selectedCategory.enabled ? '停用分类' : '启用分类' }}</span>
             </button>
             <!-- 与表格视图同规则：启用态分类不允许删除（ERR-007），置灰并提示先停用 -->
             <el-tooltip
@@ -420,17 +485,28 @@ onMounted(() => {
               placement="top"
             >
               <span class="delete-btn-wrapper">
-                <button type="button" class="btn btn--danger-ghost" disabled>删除</button>
+                <button type="button" class="btn btn--danger-ghost" disabled>
+                  <Icon icon="mdi:trash-can-outline" width="15" />
+                  <span>删除</span>
+                </button>
               </span>
             </el-tooltip>
-            <button v-else type="button" class="btn btn--danger-ghost" @click="handleDeleteSelected">删除</button>
+            <button
+              v-else
+              type="button"
+              class="btn btn--danger-ghost"
+              @click="handleDeleteSelected"
+            >
+              <Icon icon="mdi:trash-can-outline" width="15" />
+              <span>删除</span>
+            </button>
           </div>
         </template>
         <el-empty v-else description="请选择左侧分类查看详情" />
       </div>
     </div>
 
-    <!-- 表格视图：原有实现，未做改动 -->
+    <!-- 表格视图 -->
     <div v-else class="card table-card">
       <el-table
         v-loading="loading"
@@ -438,37 +514,76 @@ onMounted(() => {
         row-key="id"
         style="width: 100%"
       >
-        <el-table-column prop="name" label="分类名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="code" label="编码" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="level" label="层级" width="90" align="center" />
-        <el-table-column prop="sort" label="排序" width="90" align="center" />
-        <el-table-column prop="productCount" label="商品数" width="100" align="center" />
-        <el-table-column label="状态" width="100" align="center">
+        <el-table-column prop="name" label="分类名称" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-tag :type="row.enabled ? 'success' : 'info'">
-              {{ row.enabled ? '启用' : '停用' }}
-            </el-tag>
+            <div class="category-name-cell">
+              <Icon icon="mdi:folder-outline" width="16" class="folder-icon" />
+              <strong>{{ row.name }}</strong>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="210" fixed="right">
+        <el-table-column prop="code" label="编码" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">
-            <button type="button" class="btn btn--text btn--sm" @click="openEdit(asCategory(row))">编辑</button>
-            <button type="button" class="btn btn--text btn--sm" @click="handleToggleStatus(asCategory(row))">
-              {{ row.enabled ? '停用' : '启用' }}
-            </button>
-            <!-- 实测业务规则：启用态分类不允许删除（ERR-007），故置灰并提示先停用 -->
-            <el-tooltip
-              v-if="row.enabled"
-              content="请先停用该分类再删除"
-              placement="top"
-            >
-              <span class="delete-btn-wrapper">
-                <button type="button" class="btn btn--text btn--sm btn--danger-text" disabled>删除</button>
-              </span>
-            </el-tooltip>
-            <button v-else type="button" class="btn btn--text btn--sm btn--danger-text" @click="handleDelete(asCategory(row))">
-              删除
-            </button>
+            <span class="font-mono text-muted">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="level" label="层级" width="90" align="center">
+          <template #default="{ row }">
+            <span class="level-badge">L{{ row.level }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="sort" label="排序" width="90" align="center" />
+        <el-table-column prop="productCount" label="商品数" width="100" align="center">
+          <template #default="{ row }">
+            <span>{{ row.productCount }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="110" align="center">
+          <template #default="{ row }">
+            <span class="tag" :class="row.enabled ? 'tag--green' : 'tag--gray'">
+              {{ row.enabled ? '启用中' : '已停用' }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="220" fixed="right">
+          <template #default="{ row }">
+            <div class="table-actions">
+              <button
+                type="button"
+                class="btn-action btn-action--primary"
+                @click="openEdit(asCategory(row))"
+              >
+                <Icon icon="mdi:square-edit-outline" width="14" />
+                <span>编辑</span>
+              </button>
+              <button
+                type="button"
+                class="btn-action btn-action--ghost"
+                @click="handleToggleStatus(asCategory(row))"
+              >
+                <span>{{ row.enabled ? '停用' : '启用' }}</span>
+              </button>
+              <!-- 业务规则：启用态分类不允许删除（ERR-007），故置灰并提示先停用 -->
+              <el-tooltip
+                v-if="row.enabled"
+                content="请先停用该分类再删除"
+                placement="top"
+              >
+                <span class="disabled-action">
+                  <button type="button" class="btn-action btn-action--ghost" disabled>
+                    <span>删除</span>
+                  </button>
+                </span>
+              </el-tooltip>
+              <button
+                v-else
+                type="button"
+                class="btn-action btn-action--danger"
+                @click="handleDelete(asCategory(row))"
+              >
+                <span>删除</span>
+              </button>
+            </div>
           </template>
         </el-table-column>
 
@@ -529,13 +644,12 @@ onMounted(() => {
 
 <style scoped>
 /* ============================================================
-   树形视图：左 300px 分类树 + 右分类详情（照 prototype 的
-   .grid-2[grid-template-columns:300px 1fr] + .card.panel 两栏）
+   树形视图：左 320px 分类树 + 右分类详情
    ============================================================ */
 .tree-layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 22px;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
   align-items: start;
 }
 
@@ -545,121 +659,306 @@ onMounted(() => {
   }
 }
 
-/* 原型的 .panel + .panel 会给右栏补 16px 上边距，栅格两栏里抹平以顶部对齐 */
-.tree-layout > .panel + .panel {
-  margin-top: 0;
+.tree-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 
 .tree-panel__title {
-  margin-bottom: 12px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tree-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-tree-tool {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-tree-tool:hover {
+  color: var(--ink);
+  border-color: #cbd5e1;
+  background: #f8fafc;
 }
 
 .tree-list {
-  font-size: 14px;
-  line-height: 2.1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
-/* padding-left 由模板内联 style 按 depth 逐级 +22px 覆盖 */
 .tree-node {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  min-height: 30px;
-  padding: 0 8px;
-  font: inherit;
-  font-size: 14px;
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 13.5px;
   color: var(--ink);
   text-align: left;
-  background: none;
+  background: transparent;
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: 6px;
   cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s ease;
 }
 
 .tree-node:hover {
-  background: var(--primary-softer);
+  background: #f8fafc;
+  color: var(--cta);
 }
 
-/* 选中态：照原型用主色 + 加粗强调 */
 .tree-node--active {
-  color: var(--primary);
-  font-weight: 700;
+  background: rgba(0, 113, 227, 0.08) !important;
+  color: var(--cta) !important;
+  font-weight: 600;
+  border-left-color: var(--cta) !important;
 }
 
-/* 展开 / 收起图标：原型里 ▾ / ▸ 与节点文字同色同字号 */
 .tree-node__toggle {
   flex: 0 0 auto;
-  width: 14px;
-  line-height: 1;
-  text-align: center;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
 }
 
-/* 叶子节点占位，保证同级名称左边缘对齐 */
 .tree-node__toggle--empty {
   visibility: hidden;
 }
 
+.tree-node__icon {
+  flex: 0 0 auto;
+  color: #64748b;
+  transition: color 0.15s ease;
+}
+
+.tree-node--active .tree-node__icon {
+  color: var(--cta);
+}
+
 .tree-node__name {
-  flex: 0 1 auto;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.tree-node .caption {
+.count-badge {
   flex: 0 0 auto;
+  font-size: 11px;
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-family: ui-monospace, monospace;
+}
+
+.tree-node--active .count-badge {
+  background: #ffffff;
+  color: var(--cta);
 }
 
 /* 右栏详情 */
 .detail-panel__head {
-  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-title {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .detail-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 20px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-/* 只读展示：对齐原型 input 的高度，但不做成输入框，避免误以为可编辑 */
-.detail-value {
+.prop-card {
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   display: flex;
-  align-items: center;
-  min-height: 46px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prop-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.prop-value {
+  font-size: 13.5px;
   color: var(--ink);
+  font-weight: 600;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--cta);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
 }
 
 .detail-panel__notice {
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 12.5px;
+  margin-bottom: 20px;
+}
+
+.notice-icon {
+  flex-shrink: 0;
+  color: #3b82f6;
 }
 
 .detail-panel__actions {
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-/* 表单字段补充说明（如编码转大写） */
+/* 表格视图 */
+.category-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.folder-icon {
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-action--primary {
+  color: var(--cta);
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.18);
+}
+
+.btn-action--primary:hover {
+  background: var(--cta);
+  color: #ffffff;
+}
+
+.btn-action--danger {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-action--danger:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-action--ghost {
+  color: var(--muted);
+  border-color: var(--line);
+  background: #ffffff;
+}
+
+.btn-action--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.disabled-action {
+  display: inline-flex;
+}
+
+.delete-btn-wrapper {
+  display: inline-flex;
+}
+
+/* 表单字段补充说明 */
 .form-tip {
   margin-top: 6px;
   font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--muted);
-}
-
-/* disabled 按钮不派发鼠标事件，包一层 span 让 tooltip 仍可触发 */
-.delete-btn-wrapper {
-  display: inline-flex;
-}
-
-/* 表格行内危险操作：文字按钮的红色态 */
-.btn--danger-text {
-  color: var(--danger);
-}
-
-.btn--danger-text:hover {
-  color: var(--danger);
-  background: var(--danger-soft);
 }
 </style>

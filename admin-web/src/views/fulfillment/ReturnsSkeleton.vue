@@ -5,8 +5,10 @@
  * 业务规则：售后单必须「审核通过」后才允许入库登记；验收损坏转损耗，完好增补可售库存。
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Icon } from '@iconify/vue'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   INITIAL_RETURNS,
   type ReturnReceiptItem,
@@ -15,6 +17,7 @@ import {
 } from '@/api/admin-fulfillment'
 
 const route = useRoute()
+const router = useRouter()
 const asReturn = (row: unknown): ReturnReceiptItem => row as ReturnReceiptItem
 
 const returnsList = ref<ReturnReceiptItem[]>(JSON.parse(JSON.stringify(INITIAL_RETURNS)))
@@ -34,6 +37,14 @@ const notAllowedCount = computed(
 const filteredList = computed(() => {
   if (filterStatus.value === 'ALL') return returnsList.value
   return returnsList.value.filter((r) => r.inboundStatus === filterStatus.value)
+})
+
+const page = ref(1)
+const pageSize = ref(20)
+
+const pagedList = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  return filteredList.value.slice(start, start + pageSize.value)
 })
 
 function hydrateFromQuery() {
@@ -63,6 +74,7 @@ watch(
 )
 
 // 入库登记面板状态
+const inboundDialogVisible = ref(false)
 const activeInboundItem = ref<ReturnReceiptItem | null>(null)
 const inboundForm = reactive<{
   inspectionResult: InspectionResult
@@ -80,45 +92,59 @@ const selectedRecord = ref<ReturnReceiptItem | null>(null)
 
 function openInboundForm(row: ReturnReceiptItem) {
   if (row.auditStatus !== 'AUDIT_APPROVED') {
-    ElMessage.warning('售后单尚未审核通过，不可提前进行入库登记')
+    ElMessage.warning('该售后单尚未审核通过，不可提前办理退货入库登记')
     return
   }
   activeInboundItem.value = row
   inboundForm.inspectionResult = 'INTACT_RESALE'
   inboundForm.quantity = row.quantity || 1
   inboundForm.storageLocation = 'A-03-12'
+  inboundDialogVisible.value = true
 }
 
 function cancelInbound() {
+  inboundDialogVisible.value = false
   activeInboundItem.value = null
 }
 
-function submitInbound() {
+async function submitInbound() {
   if (!activeInboundItem.value) return
   const item = activeInboundItem.value
 
   if (!inboundForm.storageLocation.trim()) {
-    ElMessage.warning('请输入存放库位编号')
+    ElMessage.warning('请输入存放库位编号（如 A-03-12）')
     return
   }
 
   const resultLabel =
     inboundForm.inspectionResult === 'INTACT_RESALE'
-      ? '完好可二次销售（可售库存 +1）'
+      ? '完好可二次销售（增补实物可售库存 +1）'
       : inboundForm.inspectionResult === 'PACKAGE_DAMAGED'
-        ? '包装破损（待折损翻新）'
-        : '商品损坏（转报损流水，不加可售库存）'
+        ? '外包装破损（转折损待翻新处理）'
+        : '商品严重损毁（转报损核销流水，不增补可售）'
+
+  try {
+    await ElMessageBox.confirm(
+      `确认针对售后退货单【${item.afterSaleNo}】提交质检入库？\n\n• 质检结论：${resultLabel}\n• 存入库位：${inboundForm.storageLocation.trim()}\n• 关联商品：${item.productTitle}`,
+      '确认办理退货质检入库',
+      {
+        type: 'warning',
+        confirmButtonText: '立即入库记账',
+        cancelButtonText: '取消',
+        confirmButtonClass: 'el-button--primary',
+      },
+    )
+  } catch {
+    return
+  }
 
   item.inboundStatus = 'STORED'
   item.inspectionResult = inboundForm.inspectionResult
   item.storageLocation = inboundForm.storageLocation.trim()
   item.storedAt = new Date().toISOString()
 
-  ElMessage.success({
-    message: `售后单 ${item.afterSaleNo} 成功完成入库登记！验收结果：${resultLabel}`,
-    duration: 3500,
-  })
-
+  ElMessage.success(`售后退货单【${item.afterSaleNo}】成功完成入库登记！质检结果：${resultLabel}`)
+  inboundDialogVisible.value = false
   activeInboundItem.value = null
 }
 
@@ -129,8 +155,8 @@ function viewRecord(row: ReturnReceiptItem) {
 
 function formatInspection(res?: InspectionResult) {
   if (res === 'INTACT_RESALE') return '完好可二次销售'
-  if (res === 'PACKAGE_DAMAGED') return '包装破损'
-  if (res === 'ITEM_DAMAGED_LOSS') return '商品损坏（转损耗）'
+  if (res === 'PACKAGE_DAMAGED') return '包装破损待翻新'
+  if (res === 'ITEM_DAMAGED_LOSS') return '商品损坏（转报损）'
   return res || '—'
 }
 
@@ -142,334 +168,637 @@ function formatTime(iso?: string) {
     return iso
   }
 }
-
-function tableRowClassName({ row }: { row: ReturnReceiptItem }) {
-  if (
-    highlightedKeyword.value &&
-    (row.afterSaleNo.includes(highlightedKeyword.value) ||
-      row.orderNo.includes(highlightedKeyword.value))
-  ) {
-    return 'highlight-row'
-  }
-  return ''
-}
 </script>
 
 <template>
-  <div class="fulfillment-page">
-    <header class="page-head">
+  <div class="admin-page fulfillment-returns">
+    <!-- 统一标准顶栏 -->
+    <div class="admin-top">
       <div>
-        <h1>退货入库</h1>
+        <h1 class="h1">退货质检入库</h1>
         <p class="caption">
-          售后单审核通过后执行退货入库核验，完成实物库存校准与退款触发。
+          对已通过客服审核的逆向退货执行仓库实物核验，支持质检分级、指定入库库位并自动校准实物库存。
         </p>
       </div>
-    </header>
-
-    <el-alert
-      v-if="highlightedKeyword"
-      type="info"
-      show-icon
-      closable
-      class="mb-16"
-      :title="`正在联动定位售后单/订单【${highlightedKeyword}】相关退货条目`"
-      description="已为您高亮对应退货条目，审核通过的售后单已自动展开入库登记面板。"
-      @close="highlightedKeyword = ''"
-    />
-
-    <div class="tabs-bar">
-      <el-radio-group v-model="filterStatus" size="default">
-        <el-radio-button value="ALL">
-          全部 ({{ returnsList.length }})
-        </el-radio-button>
-        <el-radio-button value="PENDING_STORAGE">
-          待入库 ({{ pendingStorageCount }})
-        </el-radio-button>
-        <el-radio-button value="STORED">
-          已入库 ({{ storedCount }})
-        </el-radio-button>
-        <el-radio-button value="NOT_ALLOWED">
-          不可入库 ({{ notAllowedCount }})
-        </el-radio-button>
-      </el-radio-group>
+      <div class="admin-top__actions">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/queue')"
+        >
+          <Icon icon="solar:arrow-left-linear" width="16" />
+          <span>待履约队列</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          @click="router.push('/fulfillment/inventory')"
+        >
+          <Icon icon="solar:archive-minimalistic-bold-duotone" width="16" />
+          <span>库存盘点平衡</span>
+        </button>
+      </div>
     </div>
 
-    <el-card shadow="never" class="table-card">
+    <!-- 4 卡片指标看板 -->
+    <div class="stat-grid mb-16">
+      <div class="card stat-card">
+        <span class="caption">待入库退货单</span>
+        <p class="num" :style="pendingStorageCount > 0 ? 'color: var(--amber-600, #d97706)' : 'color: var(--success)'">
+          {{ pendingStorageCount }}
+        </p>
+        <span class="trend trend--neutral">已通过审核待拆箱验货</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">已完成入库</span>
+        <p class="num" style="color: var(--primary)">{{ storedCount }}</p>
+        <span class="trend trend--up">质检合格已上架/报损</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">不可入库拦截</span>
+        <p class="num" style="color: var(--danger)">{{ notAllowedCount }}</p>
+        <span class="trend trend--neutral">审核未通过或状态不符</span>
+      </div>
+      <div class="card stat-card">
+        <span class="caption">累计售后单量</span>
+        <p class="num">{{ returnsList.length }}</p>
+        <span class="trend trend--neutral">逆向履约总单量</span>
+      </div>
+    </div>
+
+    <!-- 联动高亮定位提示条 -->
+    <div v-if="highlightedKeyword" class="locate-banner mb-16">
+      <div class="locate-banner-left">
+        <Icon icon="solar:magnifer-linear" width="18" class="locate-icon" />
+        <span>正在联动定位售后单/订单【<strong>{{ highlightedKeyword }}</strong>】相关条目，已自动展开质检入库面板</span>
+      </div>
+      <button type="button" class="btn-clear-locate" @click="highlightedKeyword = ''">
+        清除筛选
+      </button>
+    </div>
+
+    <!-- Tab 状态选项卡切换 -->
+    <div class="tabs-toolbar mb-16">
+      <div class="tab-pills">
+        <div
+          class="tab-pill"
+          :class="{ active: filterStatus === 'ALL' }"
+          @click="filterStatus = 'ALL'"
+        >
+          <span>全部 ({{ returnsList.length }})</span>
+        </div>
+        <div
+          class="tab-pill"
+          :class="{ active: filterStatus === 'PENDING_STORAGE' }"
+          @click="filterStatus = 'PENDING_STORAGE'"
+        >
+          <span>待入库 ({{ pendingStorageCount }})</span>
+        </div>
+        <div
+          class="tab-pill"
+          :class="{ active: filterStatus === 'STORED' }"
+          @click="filterStatus = 'STORED'"
+        >
+          <span>已入库 ({{ storedCount }})</span>
+        </div>
+        <div
+          class="tab-pill"
+          :class="{ active: filterStatus === 'NOT_ALLOWED' }"
+          @click="filterStatus = 'NOT_ALLOWED'"
+        >
+          <span>不可入库 ({{ notAllowedCount }})</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 退货列表表格 -->
+    <div class="card table-card mb-16">
       <el-table
-        :data="filteredList"
+        :data="pagedList"
         stripe
-        :row-class-name="tableRowClassName"
         style="width: 100%"
+        empty-text="当前筛选下无退货单据"
       >
-        <el-table-column prop="afterSaleNo" label="售后单" width="160">
+        <el-table-column label="售后单号" min-width="160">
           <template #default="{ row }">
             <span class="mono-code">{{ row.afterSaleNo }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="商品" min-width="230">
+        <el-table-column label="退回商品" min-width="250">
           <template #default="{ row }">
-            <div class="t-product product-cell" style="display: flex; align-items: center; gap: 8px">
-              <img :src="row.productImage" alt="商品图" class="thumb-img" style="width: 38px; height: 38px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color, #e5e5ea); flex-shrink: 0" />
-              <div class="product-info">
-                <span class="product-title" style="font-weight: 600">{{ row.productTitle }}</span>
-                <p class="caption" style="margin: 2px 0 0">原订单：{{ row.orderNo }}</p>
+            <div class="product-cell">
+              <div class="thumb-wrap">
+                <img
+                  v-if="row.productImage"
+                  :src="row.productImage"
+                  alt=""
+                  class="prod-thumb"
+                />
+                <div v-else class="prod-thumb thumb-placeholder">
+                  <Icon icon="solar:box-minimalistic-linear" width="18" />
+                </div>
+              </div>
+              <div class="prod-desc">
+                <span class="prod-title">{{ row.productTitle }}</span>
+                <span class="order-ref">原订单：{{ row.orderNo }}</span>
               </div>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column prop="reason" label="退货原因" width="130">
+        <el-table-column label="退货原因" width="130">
           <template #default="{ row }">
-            <span class="tag tag--gray">{{ row.reason }}</span>
+            <span class="reason-tag">{{ row.reason }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="售后状态" width="120" align="center">
+        <el-table-column label="售后审核" width="120" align="center">
           <template #default="{ row }">
-            <span v-if="row.auditStatus === 'AUDIT_APPROVED'" class="tag tag--green">
-              审核通过
-            </span>
-            <span v-else-if="row.auditStatus === 'PENDING_AUDIT'" class="tag tag--amber">
-              审核中
-            </span>
-            <span v-else class="tag tag--red">
-              审核拒绝
-            </span>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="trackingNo" label="退回物流" min-width="160" />
-
-        <el-table-column label="入库" width="120" align="center">
-          <template #default="{ row }">
-            <span v-if="row.inboundStatus === 'STORED'" class="tag tag--green">
-              已入库
-            </span>
-            <span v-else-if="row.inboundStatus === 'PENDING_STORAGE'" class="tag tag--blue">
-              待入库
-            </span>
-            <span v-else class="tag tag--gray">
-              不可入库
+            <span
+              class="audit-pill"
+              :class="row.auditStatus === 'AUDIT_APPROVED' ? 'audit-pill--green' : row.auditStatus === 'PENDING_AUDIT' ? 'audit-pill--amber' : 'audit-pill--red'"
+            >
+              {{ row.auditStatus === 'AUDIT_APPROVED' ? '审核通过' : row.auditStatus === 'PENDING_AUDIT' ? '待审核' : '审核拒绝' }}
             </span>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="140" fixed="right" align="center">
+        <el-table-column label="退回物流单" min-width="170">
           <template #default="{ row }">
-            <!-- 待入库状态：审核通过 -->
+            <span class="logistics-code">{{ row.trackingNo || '—' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="入库状态" width="120" align="center">
+          <template #default="{ row }">
+            <span
+              class="inbound-pill"
+              :class="row.inboundStatus === 'STORED' ? 'inbound-pill--green' : row.inboundStatus === 'PENDING_STORAGE' ? 'inbound-pill--blue' : 'inbound-pill--gray'"
+            >
+              {{ row.inboundStatus === 'STORED' ? '已入库' : row.inboundStatus === 'PENDING_STORAGE' ? '待入库' : '不可入库' }}
+            </span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="130" fixed="right" align="center">
+          <template #default="{ row }">
             <button
-              v-if="row.inboundStatus === 'PENDING_STORAGE'"
+              v-if="row.inboundStatus === 'PENDING_STORAGE' && row.auditStatus === 'AUDIT_APPROVED'"
               type="button"
-              class="btn btn--primary btn--sm"
+              class="btn-inbound"
               @click="openInboundForm(asReturn(row))"
             >
-              登记入库
+              <Icon icon="solar:box-bold" width="13" />
+              <span>办理入库</span>
             </button>
-
-            <!-- 已入库状态 -->
             <button
               v-else-if="row.inboundStatus === 'STORED'"
               type="button"
-              class="btn btn--text btn--sm"
+              class="btn-view-rec"
               @click="viewRecord(asReturn(row))"
             >
-              记录
+              查看凭据
             </button>
-
-            <!-- 不可入库状态（未审核） -->
-            <span v-else class="caption" title="审核通过后才能登记入库">等待审核</span>
+            <span v-else class="text-disabled">暂不可操作</span>
           </template>
         </el-table-column>
       </el-table>
-    </el-card>
 
-    <!-- 入库登记面板（卡片形式展开展开） -->
-    <transition name="el-fade-in-linear">
-      <el-card v-if="activeInboundItem" shadow="never" class="inbound-panel mt-16">
-        <template #header>
-          <div class="panel-header">
-            <strong>入库登记 · {{ activeInboundItem.afterSaleNo }} ({{ activeInboundItem.productTitle }})</strong>
-            <el-tag type="success" size="small">审核通过 · 待入库</el-tag>
+      <!-- 统一标准全局分页组件 -->
+      <AdminPagination
+        v-model:page="page"
+        v-model:page-size="pageSize"
+        :total="filteredList.length"
+        unit-name="条退货单"
+      />
+    </div>
+
+    <!-- 弹出的办理入库抽屉/弹窗 -->
+    <el-dialog
+      v-model="inboundDialogVisible"
+      :title="`办理退货质检入库 · ${activeInboundItem?.afterSaleNo}`"
+      width="560px"
+      destroy-on-close
+    >
+      <div v-if="activeInboundItem" class="inbound-dialog-body">
+        <div class="product-inbound-preview mb-16">
+          <img :src="activeInboundItem.productImage" alt="" class="preview-thumb" />
+          <div>
+            <strong>{{ activeInboundItem.productTitle }}</strong>
+            <p>原订单号：{{ activeInboundItem.orderNo }} · 退回物流：{{ activeInboundItem.trackingNo }}</p>
           </div>
-        </template>
+        </div>
 
-        <el-form label-position="top">
-          <el-row :gutter="16">
-            <el-col :span="8">
-              <el-form-item label="验收结果（质量检查）" required>
-                <el-select v-model="inboundForm.inspectionResult" style="width: 100%">
-                  <el-option label="完好可二次销售" value="INTACT_RESALE" />
-                  <el-option label="包装破损（需折损处理）" value="PACKAGE_DAMAGED" />
-                  <el-option label="商品损坏（转报损流水）" value="ITEM_DAMAGED_LOSS" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="实收入库数量" required>
-                <el-input-number
-                  v-model="inboundForm.quantity"
-                  :min="1"
-                  :max="activeInboundItem.quantity"
-                  style="width: 100%"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="存放库位" required>
-                <el-input
-                  v-model="inboundForm.storageLocation"
-                  placeholder="如 A-03-12"
-                  maxlength="20"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
+        <el-form label-position="top" @submit.prevent>
+          <el-form-item label="质检验收结果 *" required>
+            <el-radio-group v-model="inboundForm.inspectionResult" class="inspection-radios">
+              <el-radio value="INTACT_RESALE" border>
+                <div class="radio-label-box">
+                  <strong>完好可二次销售</strong>
+                  <span>商品完好无磨损，增加实物可售库存 +1</span>
+                </div>
+              </el-radio>
+              <el-radio value="PACKAGE_DAMAGED" border>
+                <div class="radio-label-box">
+                  <strong>外包装破损</strong>
+                  <span>商品主体正常，转暂存折损待翻新库区</span>
+                </div>
+              </el-radio>
+              <el-radio value="ITEM_DAMAGED_LOSS" border>
+                <div class="radio-label-box">
+                  <strong>商品损坏（报损）</strong>
+                  <span>严重破损无法销售，计入报损损耗，不加可售</span>
+                </div>
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
 
-          <el-alert
-            type="info"
-            :closable="false"
-            show-icon
-            class="mb-16 mt-8"
-            title="库存与履约联动规则"
-            description="验收为「完好」时对应商品可售库存自动 +1；验收为「损坏」时自动登记损耗台账并不增加可售库存；确认入库后立即触发原路退款审批链路。"
-          />
-
-          <div class="panel-actions">
-            <el-button type="primary" @click="submitInbound">确认入库</el-button>
-            <el-button @click="cancelInbound">取消</el-button>
+          <div class="grid-2">
+            <el-form-item label="验收入库数量" required>
+              <el-input-number v-model="inboundForm.quantity" :min="1" :max="10" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="指定入库存放库位 *" required>
+              <el-input v-model="inboundForm.storageLocation" placeholder="例如：A-03-12" />
+            </el-form-item>
           </div>
         </el-form>
-      </el-card>
-    </transition>
+      </div>
 
-    <!-- 查看入库记录弹窗 -->
-    <el-dialog v-model="recordDialogVisible" title="入库与验收记录" width="520px">
-      <div v-if="selectedRecord" class="record-body">
-        <el-descriptions :column="1" border size="small">
-          <el-descriptions-item label="售后单号">
-            {{ selectedRecord.afterSaleNo }}
-          </el-descriptions-item>
-          <el-descriptions-item label="原订单号">
-            {{ selectedRecord.orderNo }}
-          </el-descriptions-item>
-          <el-descriptions-item label="商品名称">
-            {{ selectedRecord.productTitle }}
-          </el-descriptions-item>
-          <el-descriptions-item label="验收结果">
-            <el-tag
-              :type="selectedRecord.inspectionResult === 'INTACT_RESALE' ? 'success' : 'warning'"
-              size="small"
-            >
-              {{ formatInspection(selectedRecord.inspectionResult) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="存放库位">
-            {{ selectedRecord.storageLocation || 'A-03-12' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="入库时间">
-            {{ formatTime(selectedRecord.storedAt) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="退回运单">
-            {{ selectedRecord.trackingNo }}
-          </el-descriptions-item>
-        </el-descriptions>
+      <template #footer>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn--ghost" @click="cancelInbound">取消</button>
+          <button type="button" class="btn btn--primary" @click="submitInbound">
+            <Icon icon="solar:check-circle-bold" width="16" />
+            <span>确认验收入库</span>
+          </button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 查看凭据弹窗 -->
+    <el-dialog
+      v-model="recordDialogVisible"
+      title="退货质检入库凭据"
+      width="500px"
+      destroy-on-close
+    >
+      <div v-if="selectedRecord" class="record-dialog-body">
+        <div class="record-header mb-16">
+          <Icon icon="solar:check-circle-bold" width="28" style="color: #16a34a" />
+          <div>
+            <h4>{{ selectedRecord.afterSaleNo }} 已完成验收入库</h4>
+            <p>入库记账时间：{{ formatTime(selectedRecord.storedAt) }}</p>
+          </div>
+        </div>
+
+        <div class="record-details">
+          <div class="rec-row">
+            <span class="rec-lbl">退回商品：</span>
+            <span class="rec-val">{{ selectedRecord.productTitle }}</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-lbl">质检结论：</span>
+            <span class="rec-val font-semibold text-green">{{ formatInspection(selectedRecord.inspectionResult) }}</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-lbl">存放库位：</span>
+            <span class="rec-val font-mono">{{ selectedRecord.storageLocation || 'A-03-12' }}</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-lbl">关联原订单：</span>
+            <span class="rec-val font-mono">{{ selectedRecord.orderNo }}</span>
+          </div>
+          <div class="rec-row">
+            <span class="rec-lbl">退回运单：</span>
+            <span class="rec-val font-mono">{{ selectedRecord.trackingNo || '—' }}</span>
+          </div>
+        </div>
       </div>
       <template #footer>
-        <el-button @click="recordDialogVisible = false">关闭</el-button>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn--primary" @click="recordDialogVisible = false">关闭</button>
+        </div>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.fulfillment-page {
+.fulfillment-returns {
   padding: 8px 4px 24px;
-}
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.page-head h1 {
-  margin: 4px 0 8px;
-  font-size: 22px;
-}
-.micro {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #909399;
-  text-transform: uppercase;
-}
-.caption {
-  margin: 0;
-  color: #606266;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.table-card {
-  margin-bottom: 16px;
-}
-.mono-code {
-  font-family: monospace;
-  font-size: 13px;
-}
-.product-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.thumb-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 4px;
-  object-fit: cover;
-  border: 1px solid #ebeef5;
-}
-.product-info {
-  display: flex;
-  flex-direction: column;
-}
-.product-title {
-  font-size: 13px;
-  color: #303133;
-}
-.product-order {
-  font-size: 12px;
-  color: #909399;
-}
-.mt-8 {
-  margin-top: 8px;
-}
-.mt-16 {
-  margin-top: 16px;
 }
 .mb-16 {
   margin-bottom: 16px;
 }
-.inbound-panel {
-  border-left: 4px solid #409eff;
-  background: #fdfdfd;
+
+.locate-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e40af;
 }
-.panel-header {
+.locate-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.locate-icon {
+  color: #2563eb;
+}
+.btn-clear-locate {
+  background: transparent;
+  border: 1px solid #93c5fd;
+  color: #1d4ed8;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tabs-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.panel-actions {
+.tab-pills {
+  display: flex;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+}
+.tab-pill {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tab-pill:hover {
+  color: #0f172a;
+}
+.tab-pill.active {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mono-code {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+}
+
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.thumb-wrap {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+.prod-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #94a3b8;
+}
+.prod-desc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prod-title {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink, #1e293b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order-ref {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.reason-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+}
+
+.audit-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.audit-pill--green {
+  background: #dcfce7;
+  color: #15803d;
+}
+.audit-pill--amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+.audit-pill--red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.logistics-code {
+  font-family: monospace;
+  font-size: 12px;
+  color: #475569;
+}
+
+.inbound-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.inbound-pill--green {
+  background: #dcfce7;
+  color: #15803d;
+}
+.inbound-pill--blue {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.inbound-pill--gray {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.btn-inbound {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-inbound:hover {
+  background: #1d4ed8;
+}
+.btn-view-rec {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-view-rec:hover {
+  background: #f1f5f9;
+}
+.text-disabled {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+/* 抽屉/弹窗内容 */
+.product-inbound-preview {
   display: flex;
   gap: 12px;
+  align-items: center;
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+.preview-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+.product-inbound-preview strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink, #0f172a);
+}
+.product-inbound-preview p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.inspection-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.inspection-radios :deep(.el-radio) {
+  margin-right: 0;
+  height: auto;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.radio-label-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.radio-label-box strong {
+  font-size: 13px;
+  color: var(--ink, #0f172a);
+}
+.radio-label-box span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.dialog-actions {
+  display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
-.tabs-bar {
-  margin-bottom: 16px;
+
+.record-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
-:deep(.el-table .highlight-row) {
-  background-color: #f0f7ff !important;
+.record-header h4 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  color: var(--ink, #0f172a);
 }
-:deep(.el-table .highlight-row td) {
-  background-color: #f0f7ff !important;
+.record-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+.record-details {
+  background: #f8fafc;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.rec-row {
+  display: flex;
+  justify-content: space-between;
+}
+.rec-lbl {
+  color: #64748b;
+}
+.rec-val {
+  color: #1e293b;
+}
+.text-green {
+  color: #16a34a;
+}
+.font-semibold {
+  font-weight: 600;
+}
+.font-mono {
+  font-family: monospace;
 }
 </style>

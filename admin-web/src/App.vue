@@ -1,1 +1,14 @@
-<script setup lang="ts"></script><template><router-view /></template><style></style>
+<script setup lang="ts">
+import { ElConfigProvider } from 'element-plus'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+</script>
+
+<template>
+  <el-config-provider :locale="zhCn">
+    <router-view />
+  </el-config-provider>
+</template>
+
+<style>
+/* 全局基础配置 */
+</style>

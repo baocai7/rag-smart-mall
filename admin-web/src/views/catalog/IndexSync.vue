@@ -11,6 +11,7 @@ import {
   type ProductIndexJobItem,
 } from '@/api/admin-product-index'
 import { resolveApiErrorMessage } from '@/api/error-messages'
+import AdminPagination from '@/components/common/AdminPagination.vue'
 
 /**
  * 商品索引同步 B05。
@@ -18,7 +19,7 @@ import { resolveApiErrorMessage } from '@/api/error-messages'
  * 重试仅登记 RETRY_WAIT；不宣称 Outbox worker / ES alias 已跑通。
  */
 
-const PAGE_SIZE = 20
+const pageSize = ref(20)
 const POLL_MS = 5000
 const TERMINAL = new Set(['SUCCEEDED', 'FAILED', 'CANCELLED'])
 
@@ -119,7 +120,7 @@ async function load(options: { silent?: boolean } = {}) {
       status: status.value || undefined,
       stage: stage.value || undefined,
       page: page.value,
-      size: PAGE_SIZE,
+      size: pageSize.value,
     })
     items.value = data.items || []
     total.value = data.total || 0
@@ -333,7 +334,8 @@ watch(
       title="任务由商品发布/下架等 Outbox 登记。重试仅改排队状态；服务端另要求 outbox=DEAD，UI 粗判可能仍遇 409。"
     />
 
-    <el-table v-loading="loading" :data="items" stripe empty-text="没有商品索引任务">
+    <div class="card table-card">
+      <el-table v-loading="loading" :data="items" stripe empty-text="没有商品索引任务">
       <el-table-column label="任务号" min-width="160">
         <template #default="{ row }">
           <strong>{{ asJob(row).jobNo }}</strong>
@@ -402,16 +404,13 @@ watch(
           </el-button>
         </template>
       </el-table-column>
-    </el-table>
+      </el-table>
 
-    <div class="pager">
-      <span class="caption">共 {{ total }} 条</span>
-      <el-pagination
+      <AdminPagination
         v-model:current-page="page"
-        :page-size="PAGE_SIZE"
+        v-model:page-size="pageSize"
         :total="total"
-        layout="prev, pager, next"
-        @current-change="() => load()"
+        @change="() => load()"
       />
     </div>
 
