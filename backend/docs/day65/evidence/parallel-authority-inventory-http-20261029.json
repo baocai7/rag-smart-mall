@@ -1,0 +1,178 @@
+{
+  "requests" : [ {
+    "case" : "login-956001",
+    "traceId" : "01M62ZSRWQ861M7ZHFPX8PX7RR",
+    "status" : 200
+  }, {
+    "case" : "login-956002",
+    "traceId" : "01M62ZSSB4ZEPPKTG3Q7T9D7JD",
+    "status" : 200
+  }, {
+    "case" : "login-956003",
+    "traceId" : "01M62ZSSJH16RE9SKQP72E7XBD",
+    "status" : 200
+  }, {
+    "case" : "anonymous-inventory",
+    "traceId" : "01M62ZSSSP0HYP71WB26TR3PQ0",
+    "status" : 401
+  }, {
+    "case" : "customer-inventory",
+    "traceId" : "01M62ZSSSVKFN9H3Q15VJ7GRB8",
+    "status" : 403
+  }, {
+    "case" : "administrator-all-warehouses",
+    "traceId" : "01M62ZSSTFNTQG627E97WFCKP0",
+    "status" : 200
+  }, {
+    "case" : "operator-current-warehouse",
+    "traceId" : "01M62ZSSV7H7BQ38V37VP7Q19S",
+    "status" : 200
+  }, {
+    "case" : "first-adjustment",
+    "traceId" : "01M62ZSSVT0VQ4FB27AWQH1Y88",
+    "status" : 200
+  }, {
+    "case" : "same-key-same-request-replay",
+    "traceId" : "01M62ZSSWTC750QG230BV7R9E3",
+    "status" : 200
+  }, {
+    "case" : "same-jwt-after-current-warehouse-reassignment",
+    "traceId" : "01M62ZSSXA37FGTAN82J4TM6ZV",
+    "status" : 200
+  }, {
+    "case" : "former-warehouse-ledger-not-readable",
+    "traceId" : "01M62ZSSXMA0CBJWNF5A0P254Z",
+    "status" : 404
+  }, {
+    "case" : "former-warehouse-idempotent-replay-denied",
+    "traceId" : "01M62ZSSXVPQXP95S6SK02H029",
+    "status" : 404
+  }, {
+    "case" : "new-warehouse-adjustment",
+    "traceId" : "01M62ZSSY39KF31W3YY8J0VTAY",
+    "status" : 200
+  }, {
+    "case" : "disabled-current-user-read",
+    "traceId" : "01M62ZSSYH7VBHY83KFM34YYQ9",
+    "status" : 403
+  }, {
+    "case" : "disabled-current-user-write",
+    "traceId" : "01M62ZSSYQ0FPRY1Q4Q4MAYBQ0",
+    "status" : 403
+  }, {
+    "case" : "deleted-current-user-read",
+    "traceId" : "01M62ZSSZ1F4CEV3SZGQS1MWS2",
+    "status" : 403
+  }, {
+    "case" : "deleted-current-user-write",
+    "traceId" : "01M62ZSSZ73N48SQ4467JQHEEV",
+    "status" : 403
+  }, {
+    "case" : "disabled-current-role-read",
+    "traceId" : "01M62ZSSZJABTRNNVM8FDA1HGR",
+    "status" : 403
+  }, {
+    "case" : "disabled-current-role-write",
+    "traceId" : "01M62ZSSZQMXHEACMAR466VGCM",
+    "status" : 403
+  }, {
+    "case" : "removed-current-working-role-read",
+    "traceId" : "01M62ZST00YK9CYZ1AJ22RACFC",
+    "status" : 403
+  }, {
+    "case" : "removed-current-working-role-write",
+    "traceId" : "01M62ZST055RZAWMX2GGZA3DCB",
+    "status" : 403
+  }, {
+    "case" : "removed-current-inventory-permission-read",
+    "traceId" : "01M62ZST0E8YMFX4TX7S1S890D",
+    "status" : 403
+  }, {
+    "case" : "removed-current-inventory-permission-write",
+    "traceId" : "01M62ZST0JHZ1PJHKR4PK5H0HA",
+    "status" : 403
+  }, {
+    "case" : "same-jwt-after-permission-restoration",
+    "traceId" : "01M62ZST0SY8Y6YC605DEY7G4X",
+    "status" : 200
+  }, {
+    "case" : "cached-admin-current-db-downgraded-to-one-warehouse",
+    "traceId" : "01M62ZST10H4CDKY71WN3ZADJT",
+    "status" : 200
+  }, {
+    "case" : "cached-admin-cannot-read-other-warehouse-ledger",
+    "traceId" : "01M62ZST15BSRPDAM1AQBXE7RA",
+    "status" : 404
+  }, {
+    "case" : "cached-admin-cannot-adjust-other-warehouse",
+    "traceId" : "01M62ZST1BHMQT3T3TSBVWG8NW",
+    "status" : 404
+  }, {
+    "case" : "committed-revocation-after-real-inventory-and-ledger-write",
+    "traceId" : "01M62ZST1KYNJ1KJES25G1JEQ3",
+    "status" : 403
+  }, {
+    "case" : "same-failed-key-succeeds-after-permission-restoration",
+    "traceId" : "01M62ZST22QXYBVT5PMBPWC6B3",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-current-authorization-db-unavailable",
+    "traceId" : "01M62ZST2DGBQG5F8V42P7WTQ9",
+    "status" : 503
+  }, {
+    "case" : "current-authorization-db-recovery",
+    "traceId" : "01M62ZSTJG2979HQQC5BHCDR81",
+    "status" : 200
+  }, {
+    "case" : "login-956004",
+    "traceId" : "01M62ZSTTQ58GKXM26PD7DRWX6",
+    "status" : 200
+  }, {
+    "case" : "custom-granted-role-own-warehouse-inventory",
+    "traceId" : "01M62ZSV1QKHKCXSSFDTY92PYG",
+    "status" : 200
+  }, {
+    "case" : "custom-granted-role-own-warehouse-list",
+    "traceId" : "01M62ZSV23044XZE4XW8AQ2WKH",
+    "status" : 200
+  }, {
+    "case" : "custom-granted-role-reads-existing-warehouse-ledger",
+    "traceId" : "01M62ZSV2B3C7V8Q50J8PV2BZK",
+    "status" : 200
+  }, {
+    "case" : "custom-granted-role-other-warehouse-ledger-denied",
+    "traceId" : "01M62ZSV2QB2QDFXEG7B766KX4",
+    "status" : 404
+  }, {
+    "case" : "custom-granted-role-other-warehouse-adjustment-denied",
+    "traceId" : "01M62ZSV2Z68DZKDA8D6BSBYZW",
+    "status" : 404
+  }, {
+    "case" : "custom-granted-role-own-warehouse-adjustment",
+    "traceId" : "01M62ZSV36AHYWGY5M93X6D2SZ",
+    "status" : 200
+  }, {
+    "case" : "custom-granted-role-sees-new-own-ledger",
+    "traceId" : "01M62ZSV3J9JZR0TDRSTDGMHZ3",
+    "status" : 200
+  } ],
+  "limitations" : "Single application and synthetic fixtures; no formal provider, frontend, multi-instance, process death, or system acceptance",
+  "completed" : true,
+  "generatedAt" : "2026-10-29T04:48:27.780791Z",
+  "scope" : "Synthetic isolated MySQL/Redis, real HTTP login and warm JWT/cache, current inventory authority, live warehouse reassignment, actual JDBC write then independent committed revocation",
+  "facts" : {
+    "independentRevocationCommitted" : true,
+    "originalScenarioAdjustmentLedgers" : 3,
+    "finalAdjustmentLedgers" : 4,
+    "explicitCustomRoleGrant" : {
+      "userId" : 956004,
+      "roleCode" : "SYNTHETIC_INVENTORY_OPERATOR",
+      "roleId" : 956101,
+      "warehouseId" : 956020
+    },
+    "applicationHttpRequestsIncludingLogins" : 39,
+    "modelRequests" : 0,
+    "fixtureIds" : [ 956001, 956002, 956003, 956004, 956101, 956010, 956011, 956012, 956020, 956021, 956030, 956031 ]
+  },
+  "applicationHttpRequestsIncludingLogins" : 39
+}

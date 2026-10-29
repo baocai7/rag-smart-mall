@@ -1,0 +1,97 @@
+{
+  "inputs": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/api/AdminAlertController.java",
+      "sha256": "e26ca11b2941f726b75e81c966c02f905164fcda2db7f1eba44b104ae38067d5",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/application/AlertEventService.java",
+      "sha256": "38e03aae5acfdcfedb06b9f836cdd9ca3f6aa40057c799acf96a70890eda3a4b",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/domain/AlertEventRepository.java",
+      "sha256": "93e152a1d30a0662544170fc77e0bc724edc5d0b0d66c03f477b60e54ffc1dba",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/JdbcAlertEventRepository.java",
+      "sha256": "52bd94e70aebd8aaaba2c1e7d96ce1642af37b147a754da7a3e275a3c723b16f",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentReadService.java",
+      "sha256": "eb473e3e3a6934d3074a0d83eff82564aebf812775889d84bf6b25e69e6a1e65",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryAdjustmentService.java",
+      "sha256": "e3a0bfcb8916146b0e6c92796aaace8b5b65ca8feeb6fa425e6df2bb5fe47ec5",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryManagementAuthorization.java",
+      "sha256": "2f1b3486d75d8c6fe0f7ab6ce1dbfd017d1317e80cc059b6b7f2ebd9bf84e4e8",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryManagementAccess.java",
+      "sha256": "3395fa5bab1a498d670d64ec10f3655c0795a7f79573d04baa21f8c69add4b64",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/SmartMallApplicationTests.java",
+      "sha256": "1ae5bdb668c778428e43623004ab9a8c8b066b125302321dbd0207092948fcb4",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AlertAuthorityServiceTests.java",
+      "sha256": "4efa963d86b04fc244feb7862bc5402d6e073808dd4f50628cdbfa4af4655c7d",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/admin/AlertEventServiceTests.java",
+      "sha256": "db67bfe48cd1b5e5d2f7ed0737430487da8d3364990504f183de6d11aeec2451",
+      "origin": "working-own-slice"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/AlertAuthorityHttpIT.java",
+      "sha256": "d8969a50c8b2a546762147fc5c6cebb7be376abc11aded5f8005fa0724be641a",
+      "origin": "working-own-slice-http-preparation"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryReadIT.java",
+      "sha256": "5af008820e590e6328c9bccc491b92011aabe3389d75bbc829ec6a78d1d60281",
+      "origin": "working-own-slice-http-preparation"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryAdjustmentIT.java",
+      "sha256": "a2bd33d6c73890447eb68dce54980890aedeceae535b17b27225248c8efe646b",
+      "origin": "working-own-slice-http-preparation"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/infrastructure/JdbcInventoryManagementAccess.java",
+      "sha256": "61ab3878c091fdf929ca4847e1db2cf262c813e7114eea15e75c61af2c39203f",
+      "origin": "final-permission-contract-compatibility"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/InventoryAuthorityHttpIT.java",
+      "sha256": "3b898b65c55c376d4ef1c70932987306e47b4914a5c516e5dd798fc6072e8392",
+      "origin": "final-permission-contract-compatibility"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryManagementAuthorizationTests.java",
+      "sha256": "a11cf32a34f865daea7555cf4434024f9d03452d7e7f262f79746881b6ea51bb"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryCurrentAuthorityReadTests.java",
+      "sha256": "710806044cd29f83b2c4dadb940f8099c07f04e63853e668a39ce3e1b4c7d139"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryCurrentAuthorityAdjustmentTests.java",
+      "sha256": "6ddccecb370f90aac0387ad6ee8ea627cf422d73b8a51ff5dbb302b20c8c3c32"
+    }
+  ],
+  "note": "19 owned source/test files match their applicable tested snapshot; JDBC final SQL semantics proved by final inventory IT, not mocked unit tests"
+}

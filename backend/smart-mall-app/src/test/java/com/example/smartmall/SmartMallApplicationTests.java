@@ -122,6 +122,12 @@ class SmartMallApplicationTests {
     private AlertEventRepository alertEventRepository;
 
     @MockitoBean
+    private com.example.smartmall.fulfillment.domain.InventoryManagementAccess inventoryManagementAccess;
+
+    @MockitoBean
+    private com.example.smartmall.fulfillment.domain.FulfillmentManagementAccess fulfillmentManagementAccess;
+
+    @MockitoBean
     private RedisModelCallBudget modelCallBudgetStatusPort;
 
     @MockitoBean
@@ -484,6 +490,8 @@ class SmartMallApplicationTests {
 
     @Test
     void alertEndpointsRequireAlertManage() throws Exception {
+        when(alertEventRepository.findAuthorizedRole(org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn("PLATFORM_ADMIN");
         when(alertEventRepository.find(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(List.of());
         mockMvc.perform(get("/api/v1/admin/platform/alerts"))
@@ -491,7 +499,8 @@ class SmartMallApplicationTests {
         mockMvc.perform(get("/api/v1/admin/platform/alerts").with(jwt()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/admin/platform/alerts")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("alert:manage"))))
+                        .with(jwt().jwt(token -> token.subject("7"))
+                                .authorities(new SimpleGrantedAuthority("alert:manage"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
     }

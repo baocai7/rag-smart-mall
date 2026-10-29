@@ -1,0 +1,90 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.example.smartmall:smart-mall-app >----------------
+[INFO] Building smart-mall-app 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default-cli) @ smart-mall-app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.smartmall.integration.SupportQueueHttpAcceptanceIT
+19:29:45.794 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+19:29:45.795 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+19:29:45.807 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+19:29:45.876 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+19:29:45.991 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+19:29:45.992 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+19:29:46.002 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.3.1
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7836 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/ahs/Library/Containers/com.docker.docker/Data/docker-cli.sock
+19:29:46.142 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+19:29:46.200 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 38b2aba993e31ed957fb248c65d696b5255ab598a071f54d75c96dd3e4d7d517
+19:29:46.360 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.217942S
+19:29:46.362 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+19:29:46.362 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+19:29:46.362 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+19:29:46.363 [main] INFO tc.mysql:8.0.36 -- Creating container for image: mysql:8.0.36
+19:29:46.415 [main] INFO tc.mysql:8.0.36 -- Container mysql:8.0.36 is starting: 3537d746e000a88558ab123bb11bf7c6b5b2e72da3411464e7d80c30c70984dc
+19:29:46.520 [main] INFO tc.mysql:8.0.36 -- Waiting for database connection to become available at jdbc:mysql://localhost:59021/support_queue_http_it using query 'SELECT 1'
+19:29:51.439 [main] INFO tc.mysql:8.0.36 -- Container mysql:8.0.36 started in PT5.075237S
+19:29:51.439 [main] INFO tc.mysql:8.0.36 -- Container is started (JDBC URL: jdbc:mysql://localhost:59021/support_queue_http_it)
+19:29:51.439 [main] INFO tc.redis:7.2.14-alpine -- Creating container for image: redis:7.2.14-alpine
+19:29:51.471 [main] INFO tc.redis:7.2.14-alpine -- Container redis:7.2.14-alpine is starting: 18af0331c338514837b0b5dc12ee0695554517a7dd9750bffacbfb5c69cbce73
+19:29:51.633 [main] INFO tc.redis:7.2.14-alpine -- Container redis:7.2.14-alpine started in PT0.194264S
+19:29:51.672 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.smartmall.integration.SupportQueueHttpAcceptanceIT]: SupportQueueHttpAcceptanceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+19:29:51.767 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.smartmall.SmartMallApplication for test class com.example.smartmall.integration.SupportQueueHttpAcceptanceIT
+2026-10-29T19:29:53.853+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:53.864+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:53.882+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:53.935+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:53.991+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.074+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.074+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.121+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.162+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.241+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.292+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.378+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.538+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.675+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.750+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.831+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.831+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.832+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.842+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.870+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.871+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-29T19:29:54.871+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-29T19:30:02.295+08:00 WARN  [01M63PS4DV3BGX0PRTSKWAGGQV] [http-nio-auto-1-exec-3] c.e.s.b.web.GlobalExceptionHandler - database_dependency_unavailable type=CannotCreateTransactionException
+2026-10-29T19:30:04.330+08:00 ERROR [no-trace] [http-nio-auto-1-Acceptor] org.apache.tomcat.util.net.Acceptor - Socket accept failed
+java.nio.channels.AsynchronousCloseException: null
+	at java.base/java.nio.channels.spi.AbstractInterruptibleChannel.end(AbstractInterruptibleChannel.java:203)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.end(ServerSocketChannelImpl.java:383)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:407)
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:519)
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:72)
+	at org.apache.tomcat.util.net.Acceptor.run(Acceptor.java:128)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.06 s -- in com.example.smartmall.integration.SupportQueueHttpAcceptanceIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default-cli) @ smart-mall-app ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.500 s
+[INFO] Finished at: 2026-10-29T19:30:05+08:00
+[INFO] ------------------------------------------------------------------------

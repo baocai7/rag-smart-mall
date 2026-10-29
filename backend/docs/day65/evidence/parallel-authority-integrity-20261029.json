@@ -1,0 +1,23 @@
+{
+  "archivedAt": "2026-10-29T04:51:29.885456+00:00",
+  "summarySha256": "e13641bf5ee66a13330d8ff07543098182ceaa89bd1d512bb5c28dc2f5c2e8ec",
+  "referencedArtifactsVerified": 16,
+  "ownedSourceHashesVerified": 19,
+  "unitBeforeInputs": {
+    "path": "parallel-authority-unit-inputs-20261028.json",
+    "sha256": "c8ef8c45be2fd6bfbc1eae8f85f5fc4911c951207456d09a409cab33bf34b854",
+    "inputCount": 1014
+  },
+  "documents": [
+    {
+      "path": "backend/docs/day65/alert-inventory-current-authority-contract.md",
+      "sha256": "33bc86947150095f17bfeb18d62f49fbf42b62e04b59bd26041e524d9e0d5e4a"
+    },
+    {
+      "path": "docs/05-评审与报告/今日完成报告-2026-10-29-后端-B11库存与B24告警并发授权闭环.md",
+      "sha256": "377e1bdf8a8549ccf866f3cf8773fb8d17ca003ef5eafcdce9a09e14392358fc"
+    }
+  ],
+  "sharedPlanAndMatrix": "Updated only new B11/B24 section; live shared files are not frozen input artifacts",
+  "result": "HASHES_MATCH"
+}

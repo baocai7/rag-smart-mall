@@ -1,0 +1,390 @@
+{
+  "baseCommit": "ef32ae737518da6d4ef730dbd8ce6d90790310fd",
+  "scope": "Git ef32ae7 ordinary baseline plus prior owned alert/inventory/fulfillment slices and B14 current authority; excludes parallel uncommitted knowledge/security/schema/UI. Not shared root full build.",
+  "snapshotPath": "/private/tmp/support-queue-authority-20261029",
+  "unitInputs": 1030,
+  "httpInputs": 1031,
+  "snapshotDrift": [],
+  "ownedSources": 6,
+  "ownedDrift": [],
+  "targeted": {
+    "tests": 49,
+    "newUnit": 23,
+    "oldUnit": 3,
+    "startup": 18,
+    "architecture": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSeconds": 17.509,
+    "completedAt": "2026-10-29T19:25:04+08:00",
+    "suites": [
+      {
+        "class": "com.example.smartmall.SmartMallApplicationTests",
+        "tests": 18,
+        "seconds": 6.421,
+        "cases": [
+          {
+            "name": "configuredDevelopmentOriginPassesCorsPreflight",
+            "seconds": "0.023",
+            "passed": true
+          },
+          {
+            "name": "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+            "seconds": "0.075",
+            "passed": true
+          },
+          {
+            "name": "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+            "seconds": "0.01",
+            "passed": true
+          },
+          {
+            "name": "openApiGroupsAreAvailableInTestProfile",
+            "seconds": "1.47",
+            "passed": true
+          },
+          {
+            "name": "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+            "seconds": "0.014",
+            "passed": true
+          },
+          {
+            "name": "alertEndpointsRequireAlertManage",
+            "seconds": "0.009",
+            "passed": true
+          },
+          {
+            "name": "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+            "seconds": "0.005",
+            "passed": true
+          },
+          {
+            "name": "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+            "seconds": "0.011",
+            "passed": true
+          },
+          {
+            "name": "unknownApplicationRouteIsDeniedByDefault",
+            "seconds": "0.003",
+            "passed": true
+          },
+          {
+            "name": "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+            "seconds": "0.011",
+            "passed": true
+          },
+          {
+            "name": "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+            "seconds": "0.023",
+            "passed": true
+          },
+          {
+            "name": "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+            "seconds": "0.006",
+            "passed": true
+          },
+          {
+            "name": "contextLoads",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+            "seconds": "0.004",
+            "passed": true
+          },
+          {
+            "name": "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+            "seconds": "0.008",
+            "passed": true
+          },
+          {
+            "name": "governanceReadEndpointsPassUrlAndMethodAuthorization",
+            "seconds": "0.012",
+            "passed": true
+          },
+          {
+            "name": "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+            "seconds": "0.007",
+            "passed": true
+          },
+          {
+            "name": "shallowHealthIsPublicAndTraced",
+            "seconds": "0.01",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "seconds": 5.526,
+        "cases": [
+          {
+            "name": "sharedKernelIsFrameworkAgnostic",
+            "seconds": "1.853",
+            "passed": true
+          },
+          {
+            "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+            "seconds": "0.981",
+            "passed": true
+          },
+          {
+            "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+            "seconds": "1.315",
+            "passed": true
+          },
+          {
+            "name": "sharedKernelDoesNotDependOnBusinessModules",
+            "seconds": "0.676",
+            "passed": true
+          },
+          {
+            "name": "apiDoesNotReachIntoInfrastructure",
+            "seconds": "0.695",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.support.SupportConversationAuthorityTests",
+        "tests": 23,
+        "seconds": 0.059,
+        "cases": [
+          {
+            "name": "finalAuthorityDatabaseFailurePreventsReturningPopulatedPage",
+            "seconds": "0.004",
+            "passed": true
+          },
+          {
+            "name": "cachedAdministratorAndPermissionCannotReplaceCurrentDatabaseAuthority",
+            "seconds": "0.013",
+            "passed": true
+          },
+          {
+            "name": "currentDatabaseAuthorityUsesSameActorBeforeAndAfterQueryWithoutCachedRoleGate",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "emptyPageDoesNotBypassRevokedAuthority",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "entryAuthorityDatabaseFailureIsSanitizedDependencyUnavailable",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[1]",
+            "seconds": "0.002",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[2]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[3]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[4]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[5]",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[6]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[7]",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[8]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[9]",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "fullyValidatesOriginalParametersBeforeAnyAuthorityRead(String, String[])[10]",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "invalidIdentityIsUnauthorizedBeforeDatabaseAccess(long)[1]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "invalidIdentityIsUnauthorizedBeforeDatabaseAccess(long)[2]",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "invalidIdentityIsUnauthorizedBeforeDatabaseAccess(long)[3]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "emptyPageStillRechecksCurrentAuthority",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "revocationCommittedAfterReadPreventsReturningPopulatedPage",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "pageQueryDatabaseFailureRetainsExistingGlobalErrorHandling",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "queueReadUsesShortReadCommittedReadOnlyTransaction",
+            "seconds": "0.002",
+            "passed": true
+          },
+          {
+            "name": "missingIdentityIsUnauthorizedBeforeDatabaseAccess",
+            "seconds": "0.0",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.support.SupportConversationQueryServiceTests",
+        "tests": 3,
+        "seconds": 0.195,
+        "cases": [
+          {
+            "name": "rejectsInvalidRangesAndUnboundedPaginationBeforeReadingDatabase",
+            "seconds": "0.016",
+            "passed": true
+          },
+          {
+            "name": "rejectsInvalidBooleanAndEnumsBeforeReadingDatabase",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "normalizesStructuredFiltersAndPreservesUnknownBooleanAsNull",
+            "seconds": "0.011",
+            "passed": true
+          }
+        ]
+      }
+    ]
+  },
+  "httpCompile": {
+    "success": true,
+    "seconds": 2.092
+  },
+  "integration": {
+    "differentTests": 1,
+    "firstAttempt": {
+      "errors": 1,
+      "appRequests": 0,
+      "modelRequests": 0,
+      "reason": "Docker socket target missing; failure before any new container, fixture or application startup."
+    },
+    "finalAttempt": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "buildSeconds": 20.5,
+      "completedAt": "2026-10-29T19:30:05+08:00",
+      "suites": [
+        {
+          "class": "com.example.smartmall.integration.SupportQueueHttpAcceptanceIT",
+          "tests": 1,
+          "seconds": 19.063,
+          "cases": [
+            {
+              "name": "queueUsesLatestVisibleFactsProtectsPrivacyAndFailsClosedOnDatabaseOutage",
+              "seconds": "3.73",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "note": "Do not call the initial environment attempt green or count 2 different IT."
+  },
+  "http": {
+    "observations": 44,
+    "login": 5,
+    "queueGet": 39,
+    "baselineObservationsRerun": 30,
+    "newAuthorityObservations": 14,
+    "statusCounts": {
+      "200": 26,
+      "401": 1,
+      "403": 8,
+      "400": 8,
+      "503": 1
+    },
+    "modelRequests": 0,
+    "facts": {
+      "plannedHttpObservations": 44,
+      "syntheticFixturesReady": true,
+      "baselineBeforePoolHttpObservations": 28,
+      "currentAuthorityRevocations": 5,
+      "explicitCustomRoleReadAllowed": true,
+      "actualQueryVisibleSessionsBeforeRevocation": 5,
+      "independentRevocationCommitted": true,
+      "queriedConversationsNotReturnedAfterRevocation": true,
+      "visibleSessions": 5,
+      "storedSessions": 8,
+      "ticketRows": 0,
+      "baselineHttpObservations": 30,
+      "authorityHttpObservations": 14
+    },
+    "note": "44 is one actual final run; initial failed environment made zero application HTTP. Rerun baseline observations are not all new scenarios."
+  },
+  "verified": [
+    "Current ACTIVE nondeleted actor and any ACTIVE role explicitly granting cs-conversation:read are required before and after the queue query. No new fixed role gate.",
+    "Warm Redis authorization remains cached while disabled user, softdelete, disabled role, changed role mapping or permission-code revocation causes403/no data; restore same JWT succeeds.",
+    "Custom role959101 with only cs-conversation:read and actor959001 logs in and reads queue.",
+    "Real findPage returns5 visible sessions then another autoCommit connection commits revocation. Final check in readOnly READ_COMMITTED rejects403 without queried session data, then recovery succeeds.",
+    "Latest visible assistant/trace binding, unknown flags, structured filters, pagination, raw-content privacy, softdelete/expiry visibility and warm-pool503/recovery retain original assertions.",
+    "Final stored sessions8, visible5, cs_ticket0; synthetic trace/MCP/feedback inserts are observation fixtures and do not represent actual model or tool execution."
+  ],
+  "approval": "Specific runtime approvals for new MySQL/Redis,922xxx and959001/959101 synthetic identity/role/session/trace/feedback/tool-audit fixtures, temporary authority changes/restoration, synthetic cache and localHTTP, new-container cleanup; no SQLDELETE, image pulls, real credentials/existing DB/provider. Separate approval started installed Docker Desktop when unavailable; read-only engine check with task empty Docker config confirmed readiness after sandbox permission retry.",
+  "limits": [
+    "READ_COMMITTED count/items are not an atomic snapshot; session expiry and concurrent updates can change rows between statements.",
+    "Final permission observation to commit/response remains a window; REQUIRED may inherit outer isolation/timeout.",
+    "Synthetic local data only; no formal provider, P1 takeover/quality reports/MCP executor, UI/full-role/system Gate, capacity or arbitrary multi-instance revocation proof.",
+    "No shared security, RAG/knowledge/search source, migration, new commit or push. P1 gate remains closed."
+  ],
+  "artifacts": {
+    "support-queue-authority-inputs-unit-20261029.json": "a4aec456f50d309fbb0e24520635d1c69c11147a0eac3ff66a7623fe09bbfcbb",
+    "support-queue-authority-inputs-http-20261029.json": "3a757009da60b9237997dbc459e475822f2e6b558991d7297b4530a7efeb4224",
+    "support-queue-authority-unit-20261029.log": "314c59d1ff0445470137bfe3da1afc38f7fbb6e4dec3a192b04f5821618ef983",
+    "support-queue-authority-http-compile-20261029.log": "bce28beb14791dcb41ca09e25267ae1e178d8bd1eaec0819edf68b30dd0973db",
+    "support-queue-authority-environment-first-20261029.log": "14a1579d39b3f5fff76df2e9ab7706d47affe9ec7ea1d35f3e457c85b60242fb",
+    "support-queue-authority-environment-first-result-20261029.json": "f5db0b60b8d1adc1461d16d361c29dc0a6b5fe5a57cc1af8f32937c686083389",
+    "support-queue-authority-http-final-20261029.log": "ffd6e6909ba5fa8a88fd3485b03ea7621a0946f0b673ecd826e9813bc6ea42b0",
+    "support-queue-authority-http-20261029.json": "84cfd758b1c83d9ee6bb086d68ceb841f4ec40dccc28d09e65f3e6383308be1c",
+    "support-queue-authority-owned-sources-20261029.json": "6e52bbe5f392c57102f5013eb070403a7f485141d6fea97840614ea15a90edc6"
+  }
+}

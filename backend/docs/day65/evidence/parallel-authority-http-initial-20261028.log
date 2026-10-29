@@ -1,0 +1,328 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.example.smartmall:smart-mall-app >----------------
+[INFO] Building smart-mall-app 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- failsafe:3.5.3:integration-test (default-cli) @ smart-mall-app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.smartmall.integration.AlertLifecycleHttpIT
+21:58:46.103 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+21:58:46.104 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+21:58:46.116 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+21:58:46.185 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+21:58:46.293 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+21:58:46.294 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+21:58:46.305 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.3.1
+  API Version: 1.54
+  Operating System: Docker Desktop
+  Total Memory: 7836 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/ahs/Library/Containers/com.docker.docker/Data/docker-cli.sock
+21:58:46.437 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+21:58:46.488 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 6c9f7b7523f3c7fcef6c28a1728f0b1332b8071009e875a4dc83cfc2ad3f0cd2
+21:58:46.622 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.184178S
+21:58:46.624 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+21:58:46.624 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+21:58:46.624 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+21:58:46.626 [main] INFO tc.mysql:8.0.36 -- Creating container for image: mysql:8.0.36
+21:58:46.680 [main] INFO tc.mysql:8.0.36 -- Container mysql:8.0.36 is starting: 3de16f721e87f016cf4de611eafede32630fc36cb6ebb17f8cf0e4996cbddbe6
+21:58:46.781 [main] INFO tc.mysql:8.0.36 -- Waiting for database connection to become available at jdbc:mysql://localhost:60366/alert_lifecycle_it using query 'SELECT 1'
+21:58:51.231 [main] INFO tc.mysql:8.0.36 -- Container mysql:8.0.36 started in PT4.605775S
+21:58:51.232 [main] INFO tc.mysql:8.0.36 -- Container is started (JDBC URL: jdbc:mysql://localhost:60366/alert_lifecycle_it)
+21:58:51.232 [main] INFO tc.redis:7.2.14-alpine -- Creating container for image: redis:7.2.14-alpine
+21:58:51.261 [main] INFO tc.redis:7.2.14-alpine -- Container redis:7.2.14-alpine is starting: 27b663cec3563f0b69f26139416dba46432937d9bcee68e37ccc71bb27416bcd
+21:58:51.420 [main] INFO tc.redis:7.2.14-alpine -- Container redis:7.2.14-alpine started in PT0.18778S
+21:58:51.464 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.smartmall.integration.AlertLifecycleHttpIT]: AlertLifecycleHttpIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:58:51.525 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.smartmall.SmartMallApplication for test class com.example.smartmall.integration.AlertLifecycleHttpIT
+2026-10-28T21:58:53.611+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.619+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.639+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.713+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.771+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.818+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.818+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.846+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.879+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.944+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:53.985+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.050+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.233+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.334+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.416+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.517+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.517+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.517+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.536+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.591+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.591+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:58:54.591+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-28T21:58:59.597+08:00 ERROR [01M61CX5R4HAQQMWTVAXYXBCXX] [http-nio-auto-1-exec-6] c.e.s.b.web.GlobalExceptionHandler - Unhandled application exception type=UncategorizedSQLException
+2026-10-28T21:58:59.615+08:00 ERROR [01M61CX5RTYAEN56CJZY3S30CX] [http-nio-auto-1-exec-8] c.e.s.b.web.GlobalExceptionHandler - Unhandled application exception type=UncategorizedSQLException
+2026-10-28T21:59:00.143+08:00 WARN  [01M61CX5SGS61T5KC64N0919PZ] [http-nio-auto-1-exec-2] c.e.s.b.web.GlobalExceptionHandler - database_dependency_unavailable type=CannotCreateTransactionException
+2026-10-28T21:59:02.214+08:00 ERROR [no-trace] [http-nio-auto-1-Acceptor] org.apache.tomcat.util.net.Acceptor - Socket accept failed
+java.nio.channels.AsynchronousCloseException: null
+	at java.base/java.nio.channels.spi.AbstractInterruptibleChannel.end(AbstractInterruptibleChannel.java:203)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.end(ServerSocketChannelImpl.java:383)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:407)
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:519)
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:72)
+	at org.apache.tomcat.util.net.Acceptor.run(Acceptor.java:128)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.61 s -- in com.example.smartmall.integration.AlertLifecycleHttpIT
+[INFO] Running com.example.smartmall.integration.AlertAuthorityHttpIT
+2026-10-28T21:59:08.271+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.280+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.296+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.344+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.438+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.526+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.526+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.564+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.597+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.666+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.709+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.777+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:08.937+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.061+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.138+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.225+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.225+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.225+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.238+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.282+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.282+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:09.282+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:14.648+08:00 WARN  [01M61CXKZ194JW9P56RR9K9D7V] [http-nio-auto-2-exec-3] c.e.s.b.web.GlobalExceptionHandler - database_dependency_unavailable type=CannotCreateTransactionException
+2026-10-28T21:59:15.159+08:00 WARN  [01M61CXMEVTQ321KCZANB69GKC] [http-nio-auto-2-exec-4] c.e.s.b.web.GlobalExceptionHandler - database_dependency_unavailable type=CannotCreateTransactionException
+2026-10-28T21:59:17.735+08:00 ERROR [no-trace] [http-nio-auto-2-Acceptor] org.apache.tomcat.util.net.Acceptor - Socket accept failed
+java.nio.channels.AsynchronousCloseException: null
+	at java.base/java.nio.channels.spi.AbstractInterruptibleChannel.end(AbstractInterruptibleChannel.java:203) ~[na:na]
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.end(ServerSocketChannelImpl.java:383) ~[na:na]
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:407) ~[na:na]
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:519) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:72) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at org.apache.tomcat.util.net.Acceptor.run(Acceptor.java:128) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.54 s -- in com.example.smartmall.integration.AlertAuthorityHttpIT
+[INFO] Running com.example.smartmall.integration.InventoryAuthorityHttpIT
+2026-10-28T21:59:23.586+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.594+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.612+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.655+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.736+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.792+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.792+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.818+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.849+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.915+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:23.958+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.023+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.137+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.299+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.378+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.469+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.469+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.469+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.487+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.552+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.552+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:24.552+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:28.286+08:00 WARN  [01M61CY193WGKQGSG51WT92BZH] [http-nio-auto-3-exec-10] c.e.s.b.web.GlobalExceptionHandler - database_dependency_unavailable type=CannotCreateTransactionException
+2026-10-28T21:59:30.330+08:00 ERROR [no-trace] [http-nio-auto-3-Acceptor] org.apache.tomcat.util.net.Acceptor - Socket accept failed
+java.nio.channels.AsynchronousCloseException: null
+	at java.base/java.nio.channels.spi.AbstractInterruptibleChannel.end(AbstractInterruptibleChannel.java:203) ~[na:na]
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.end(ServerSocketChannelImpl.java:383) ~[na:na]
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:407) ~[na:na]
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:519) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:72) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at org.apache.tomcat.util.net.Acceptor.run(Acceptor.java:128) ~[tomcat-embed-core-10.1.40.jar:10.1.40]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.54 s -- in com.example.smartmall.integration.InventoryAuthorityHttpIT
+[INFO] Running com.example.smartmall.fulfillment.InventoryReadIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.5)
+
+2026-10-28T21:59:35.385+08:00 INFO  [no-trace] [main] c.e.s.fulfillment.InventoryReadIT - Starting InventoryReadIT using Java 21.0.9 with PID 22352 (started by ahs in /private/tmp/parallel-authority-20261028/backend/smart-mall-app)
+2026-10-28T21:59:35.385+08:00 INFO  [no-trace] [main] c.e.s.fulfillment.InventoryReadIT - No active profile set, falling back to 1 default profile: "default"
+2026-10-28T21:59:35.636+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-28T21:59:35.636+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Elasticsearch repositories in DEFAULT mode.
+2026-10-28T21:59:35.647+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 10 ms. Found 0 Elasticsearch repository interfaces.
+2026-10-28T21:59:35.647+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-28T21:59:35.647+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Reactive Elasticsearch repositories in DEFAULT mode.
+2026-10-28T21:59:35.654+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 6 ms. Found 0 Reactive Elasticsearch repository interfaces.
+2026-10-28T21:59:35.702+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Starting...
+2026-10-28T21:59:35.714+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.pool.HikariPool - smart-mall-hikari - Added connection com.mysql.cj.jdbc.ConnectionImpl@1ee2346b
+2026-10-28T21:59:35.714+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Start completed.
+2026-10-28T21:59:35.717+08:00 INFO  [no-trace] [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:60549/smart_mall_inventory_read_it (MySQL 8.0)
+2026-10-28T21:59:35.729+08:00 INFO  [no-trace] [main] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `smart_mall_inventory_read_it`.`flyway_schema_history` does not exist yet
+2026-10-28T21:59:35.729+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbValidate - Successfully validated 21 migrations (execution time 00:00.007s)
+2026-10-28T21:59:35.739+08:00 INFO  [no-trace] [main] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `smart_mall_inventory_read_it`.`flyway_schema_history` ...
+2026-10-28T21:59:35.761+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Current version of schema `smart_mall_inventory_read_it`: << Empty Schema >>
+2026-10-28T21:59:35.766+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "1 - baseline schema"
+2026-10-28T21:59:35.774+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.783+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.801+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.850+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.896+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.938+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.938+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.963+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:35.993+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.089+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.131+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.206+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.315+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.406+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.477+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.568+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.569+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.569+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.577+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.606+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.606+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.606+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:36.669+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "2 - reference seed"
+2026-10-28T21:59:36.701+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "3 - search result snapshot"
+2026-10-28T21:59:36.737+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "4 - login failure window"
+2026-10-28T21:59:36.815+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "5 - auth session family rotation"
+2026-10-28T21:59:36.829+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "6 - order outbox contract"
+2026-10-28T21:59:36.860+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "7 - order payment permission"
+2026-10-28T21:59:36.867+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "8 - inventory adjustment replay"
+2026-10-28T21:59:36.895+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "9 - knowledge index job lease"
+2026-10-28T21:59:36.919+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "10 - product outbox lease"
+2026-10-28T21:59:36.941+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "11 - rag stream recovery"
+2026-10-28T21:59:36.959+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "12 - inline knowledge content"
+2026-10-28T21:59:37.022+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "13 - audit export job type"
+2026-10-28T21:59:37.052+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "14 - audit export approval lifecycle"
+2026-10-28T21:59:37.114+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "15 - file object snapshot lookup"
+2026-10-28T21:59:37.135+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "16 - guide turn commit"
+2026-10-28T21:59:37.168+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "17 - product index rebuild generations"
+2026-10-28T21:59:37.279+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "18 - product rebuild execution contract"
+2026-10-28T21:59:37.321+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "19 - product single repair scope"
+2026-10-28T21:59:37.396+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "20 - product index cleanup tasks"
+2026-10-28T21:59:37.420+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_read_it` to version "21 - product repair product history"
+2026-10-28T21:59:37.440+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Successfully applied 21 migrations to schema `smart_mall_inventory_read_it`, now at version v21 (execution time 00:01.514s)
+2026-10-28T21:59:38.044+08:00 INFO  [no-trace] [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name emptyUserDetailsService
+2026-10-28T21:59:38.123+08:00 INFO  [no-trace] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-10-28T21:59:38.217+08:00 INFO  [no-trace] [main] c.b.m.s.MybatisPlusApplicationContextAware - Register ApplicationContext instances org.springframework.web.context.support.GenericWebApplicationContext@31c144a6
+2026-10-28T21:59:38.335+08:00 INFO  [no-trace] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-10-28T21:59:38.335+08:00 INFO  [no-trace] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-10-28T21:59:38.336+08:00 INFO  [no-trace] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 1 ms
+2026-10-28T21:59:38.348+08:00 INFO  [no-trace] [main] c.e.s.fulfillment.InventoryReadIT - Started InventoryReadIT in 2.984 seconds (process running for 52.602)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.049 s -- in com.example.smartmall.fulfillment.InventoryReadIT
+[INFO] Running com.example.smartmall.fulfillment.InventoryAdjustmentIT
+2026-10-28T21:59:38.794+08:00 INFO  [no-trace] [main] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.example.smartmall.fulfillment.InventoryAdjustmentIT]: InventoryAdjustmentIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-28T21:59:38.794+08:00 INFO  [no-trace] [main] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.example.smartmall.SmartMallApplication for test class com.example.smartmall.fulfillment.InventoryAdjustmentIT
+2026-10-28T21:59:38.795+08:00 INFO  [no-trace] [main] tc.mysql:8.0.36 - Creating container for image: mysql:8.0.36
+2026-10-28T21:59:38.855+08:00 INFO  [no-trace] [main] tc.mysql:8.0.36 - Container mysql:8.0.36 is starting: 17f8b62e4de3eb227f021b3b225b31d8b9453b81c8d4ed73ae6999a0be93807e
+2026-10-28T21:59:38.950+08:00 INFO  [no-trace] [main] tc.mysql:8.0.36 - Waiting for database connection to become available at jdbc:mysql://localhost:60613/smart_mall_inventory_adjustment_it using query 'SELECT 1'
+2026-10-28T21:59:43.349+08:00 INFO  [no-trace] [main] tc.mysql:8.0.36 - Container mysql:8.0.36 started in PT4.554073S
+2026-10-28T21:59:43.349+08:00 INFO  [no-trace] [main] tc.mysql:8.0.36 - Container is started (JDBC URL: jdbc:mysql://localhost:60613/smart_mall_inventory_adjustment_it)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.5)
+
+2026-10-28T21:59:43.367+08:00 INFO  [no-trace] [main] c.e.s.f.InventoryAdjustmentIT - Starting InventoryAdjustmentIT using Java 21.0.9 with PID 22352 (started by ahs in /private/tmp/parallel-authority-20261028/backend/smart-mall-app)
+2026-10-28T21:59:43.367+08:00 INFO  [no-trace] [main] c.e.s.f.InventoryAdjustmentIT - No active profile set, falling back to 1 default profile: "default"
+2026-10-28T21:59:43.565+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-28T21:59:43.565+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Elasticsearch repositories in DEFAULT mode.
+2026-10-28T21:59:43.575+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 9 ms. Found 0 Elasticsearch repository interfaces.
+2026-10-28T21:59:43.576+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-28T21:59:43.576+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Reactive Elasticsearch repositories in DEFAULT mode.
+2026-10-28T21:59:43.583+08:00 INFO  [no-trace] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 6 ms. Found 0 Reactive Elasticsearch repository interfaces.
+2026-10-28T21:59:43.624+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Starting...
+2026-10-28T21:59:43.635+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.pool.HikariPool - smart-mall-hikari - Added connection com.mysql.cj.jdbc.ConnectionImpl@11b5702c
+2026-10-28T21:59:43.635+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Start completed.
+2026-10-28T21:59:43.638+08:00 INFO  [no-trace] [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:60613/smart_mall_inventory_adjustment_it (MySQL 8.0)
+2026-10-28T21:59:43.646+08:00 INFO  [no-trace] [main] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `smart_mall_inventory_adjustment_it`.`flyway_schema_history` does not exist yet
+2026-10-28T21:59:43.646+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbValidate - Successfully validated 21 migrations (execution time 00:00.003s)
+2026-10-28T21:59:43.655+08:00 INFO  [no-trace] [main] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `smart_mall_inventory_adjustment_it`.`flyway_schema_history` ...
+2026-10-28T21:59:43.681+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Current version of schema `smart_mall_inventory_adjustment_it`: << Empty Schema >>
+2026-10-28T21:59:43.687+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "1 - baseline schema"
+2026-10-28T21:59:43.698+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.710+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.738+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.779+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.820+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.863+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.863+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.887+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:43.918+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.016+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.056+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.118+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.230+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.376+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.455+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.534+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.534+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.534+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.543+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.570+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.570+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.570+08:00 WARN  [no-trace] [main] o.f.c.i.s.DefaultSqlScriptExecutor - DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-10-28T21:59:44.632+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "2 - reference seed"
+2026-10-28T21:59:44.653+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "3 - search result snapshot"
+2026-10-28T21:59:44.665+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "4 - login failure window"
+2026-10-28T21:59:44.727+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "5 - auth session family rotation"
+2026-10-28T21:59:44.743+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "6 - order outbox contract"
+2026-10-28T21:59:44.775+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "7 - order payment permission"
+2026-10-28T21:59:44.782+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "8 - inventory adjustment replay"
+2026-10-28T21:59:44.811+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "9 - knowledge index job lease"
+2026-10-28T21:59:44.836+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "10 - product outbox lease"
+2026-10-28T21:59:44.860+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "11 - rag stream recovery"
+2026-10-28T21:59:44.886+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "12 - inline knowledge content"
+2026-10-28T21:59:45.002+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "13 - audit export job type"
+2026-10-28T21:59:45.032+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "14 - audit export approval lifecycle"
+2026-10-28T21:59:45.094+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "15 - file object snapshot lookup"
+2026-10-28T21:59:45.150+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "16 - guide turn commit"
+2026-10-28T21:59:45.173+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "17 - product index rebuild generations"
+2026-10-28T21:59:45.209+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "18 - product rebuild execution contract"
+2026-10-28T21:59:45.271+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "19 - product single repair scope"
+2026-10-28T21:59:45.348+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "20 - product index cleanup tasks"
+2026-10-28T21:59:45.370+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Migrating schema `smart_mall_inventory_adjustment_it` to version "21 - product repair product history"
+2026-10-28T21:59:45.388+08:00 INFO  [no-trace] [main] o.f.core.internal.command.DbMigrate - Successfully applied 21 migrations to schema `smart_mall_inventory_adjustment_it`, now at version v21 (execution time 00:01.542s)
+2026-10-28T21:59:45.990+08:00 INFO  [no-trace] [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name emptyUserDetailsService
+2026-10-28T21:59:46.046+08:00 INFO  [no-trace] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-10-28T21:59:46.136+08:00 INFO  [no-trace] [main] c.b.m.s.MybatisPlusApplicationContextAware - Register ApplicationContext instances org.springframework.web.context.support.GenericWebApplicationContext@bea2d28
+2026-10-28T21:59:46.240+08:00 INFO  [no-trace] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-10-28T21:59:46.240+08:00 INFO  [no-trace] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-10-28T21:59:46.240+08:00 INFO  [no-trace] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 0 ms
+2026-10-28T21:59:46.250+08:00 INFO  [no-trace] [main] c.e.s.f.InventoryAdjustmentIT - Started InventoryAdjustmentIT in 2.899 seconds (process running for 60.505)
+2026-10-28T21:59:46.446+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Shutdown initiated...
+2026-10-28T21:59:46.446+08:00 INFO  [no-trace] [main] com.zaxxer.hikari.HikariDataSource - smart-mall-hikari - Shutdown completed.
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.866 s -- in com.example.smartmall.fulfillment.InventoryAdjustmentIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.3:verify (default-cli) @ smart-mall-app ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:01 min
+[INFO] Finished at: 2026-10-28T21:59:47+08:00
+[INFO] ------------------------------------------------------------------------

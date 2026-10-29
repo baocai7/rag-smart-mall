@@ -4,12 +4,11 @@ import com.example.smartmall.admin.application.AlertEventService;
 import com.example.smartmall.admin.domain.AlertEvent;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,11 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiPaths.ADMIN + "/platform/alerts")
 public class AdminAlertController {
     private final AlertEventService service;
-    private final CurrentPrincipalProvider principals;
 
-    public AdminAlertController(AlertEventService service, CurrentPrincipalProvider principals) {
+    public AdminAlertController(AlertEventService service) {
         this.service = service;
-        this.principals = principals;
     }
 
     @GetMapping
@@ -36,29 +33,24 @@ public class AdminAlertController {
             @RequestParam(required = false) String severity,
             @RequestParam(required = false) String component,
             @RequestParam(required = false) String limit) {
-        return ResponseEntity.ok(ApiResponse.ok(service.list(status, severity, component, limit)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(service.list(status, severity, component, limit)
                 .stream().map(AlertResponse::from).toList()));
     }
 
     @PostMapping("/{alertId}/acknowledgement")
     @PreAuthorize("hasAuthority('alert:manage')")
     public ResponseEntity<ApiResponse<AlertResponse>> acknowledge(@PathVariable String alertId) {
-        CurrentPrincipal actor = principal();
-        return ResponseEntity.ok(ApiResponse.ok(AlertResponse.from(
-                service.acknowledge(parseId(alertId), actor.userId(), actor.roles()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(AlertResponse.from(
+                service.acknowledge(parseId(alertId)))));
     }
 
     @PostMapping("/{alertId}/closure")
     @PreAuthorize("hasAuthority('alert:manage')")
     public ResponseEntity<ApiResponse<AlertResponse>> close(@PathVariable String alertId) {
-        CurrentPrincipal actor = principal();
-        return ResponseEntity.ok(ApiResponse.ok(AlertResponse.from(
-                service.close(parseId(alertId), actor.userId(), actor.roles()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(AlertResponse.from(
+                service.close(parseId(alertId)))));
     }
 
-    private CurrentPrincipal principal() {
-        return principals.current().orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"));
-    }
     private long parseId(String raw) {
         try {
             long id = Long.parseUnsignedLong(raw);

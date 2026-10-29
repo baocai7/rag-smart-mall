@@ -1,0 +1,34 @@
+{
+  "inputs": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/support/application/SupportConversationQueryService.java",
+      "sha256": "c631a8e2a422b09ad1f50715b5ddfac3eda0c6dfe41217255cc8e947b403b421",
+      "origin": "support-queue-authority-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/support/domain/SupportConversationRepository.java",
+      "sha256": "84eaba94d96b46f432127ad1058c9e58a142f4a90d91b4dcb5bdf51b4dcfabfb",
+      "origin": "support-queue-authority-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/support/infrastructure/JdbcSupportConversationRepository.java",
+      "sha256": "190d0edcce25adaf40dc80364a59aa41913c39d0e99c2a5b2487205fd4318101",
+      "origin": "support-queue-authority-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/support/SupportConversationQueryServiceTests.java",
+      "sha256": "cdc2e08126b182a9bf01ee6e39f310ae13d6f3fdd3c033f99419a243173d1e1c",
+      "origin": "support-queue-authority-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/support/SupportConversationAuthorityTests.java",
+      "sha256": "788d2ca6a03d3374071741ef1076708c03a9c101ede5f8a9727156ee79529b50",
+      "origin": "support-queue-authority-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/SupportQueueHttpAcceptanceIT.java",
+      "sha256": "f1a96b4836179ca9e7d4c5f66721860f00a22478644c70f08be151c7c24276b8",
+      "origin": "support-queue-authority-owned-20261029"
+    }
+  ]
+}

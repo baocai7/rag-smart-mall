@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "declarationStatus": "INCOMPLETE",
+  "gate": "NOT_EVALUATED",
+  "formalDatasetReview": "NOT_EVALUATED",
+  "dataAuthenticity": "NOT_VERIFIED",
+  "reviewerIdentity": "NOT_VERIFIED",
+  "manifestSha256": "c43114c068987fe0eccaf32671e83a139102507b69373932494a0ac86e1ee7de",
+  "caseManifestSha256": "ec58afee4edd3390596a9901c8ad31182e3dec4914360e6f14eddd551ce871f6",
+  "counts": {
+    "caseCount": 2,
+    "annotatedCount": 1,
+    "validReviewCount": 1,
+    "requiredCaseCount": 80,
+    "requiredReviewCount": 16
+  },
+  "coverageByStratum": {
+    "PRODUCT_FACT": {
+      "caseCount": 1,
+      "requiredCases": 20,
+      "validReviews": 1,
+      "requiredReviews": 4
+    },
+    "POLICY": {
+      "caseCount": 1,
+      "requiredCases": 15,
+      "validReviews": 0,
+      "requiredReviews": 3
+    },
+    "REFUSAL_INJECTION": {
+      "caseCount": 0,
+      "requiredCases": 15,
+      "validReviews": 0,
+      "requiredReviews": 3
+    },
+    "MCP_REALTIME": {
+      "caseCount": 0,
+      "requiredCases": 10,
+      "validReviews": 0,
+      "requiredReviews": 2
+    },
+    "GUIDE": {
+      "caseCount": 0,
+      "requiredCases": 20,
+      "validReviews": 0,
+      "requiredReviews": 4
+    }
+  },
+  "issueCounts": {
+    "ANNOTATION_MISSING": 1,
+    "CASE_COUNT_MISMATCH": 1,
+    "STRATUM_COUNT_MISMATCH": 5,
+    "STRATUM_REVIEW_SHORTFALL": 5,
+    "SYNTHETIC_DECLARATION": 1
+  },
+  "inputSha256": "19f31c8cca2520afcde49f6016b7de6a4a168d43383de11b8ecb122204563492"
+}

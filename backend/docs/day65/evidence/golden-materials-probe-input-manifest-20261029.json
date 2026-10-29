@@ -1,0 +1,7 @@
+{
+  "createdAt": "2026-10-29T12:44:49.338127+00:00",
+  "scope": "Malformed scalar JSON probe only, zero dataset cases",
+  "files": {
+    "backend/tools/retrieval-eval/inputs/synthetic-overlong-integer-20261029.json": "e8b227d6644b3eebd142557364fc0e9850899faacfba6218e4482dd5bdfedf8e"
+  }
+}

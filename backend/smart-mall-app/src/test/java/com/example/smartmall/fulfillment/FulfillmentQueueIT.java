@@ -52,9 +52,15 @@ class FulfillmentQueueIT {
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     private com.example.smartmall.fulfillment.infrastructure.JdbcFulfillmentShipmentRepository faultRepository;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.example.smartmall.fulfillment.infrastructure.JdbcFulfillmentClaimRepository claimFaultRepository;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.example.smartmall.fulfillment.infrastructure.JdbcFulfillmentQueueRepository queueFaultRepository;
+
     @Autowired private org.springframework.context.ApplicationContext tokenContext;
     @Container private static final GenericContainer<?> REDIS =
-            new GenericContainer<>("redis:7.2.14-alpine").withExposedPorts(6379);
+            new GenericContainer<>("redis:7.2.14-alpine").withImagePullPolicy(name -> false).withExposedPorts(6379);
 
     private static final long OPERATOR_ID = 9_829_100_000_000_001L;
     private static final long VIEWER_ID = 9_829_100_000_000_002L;
@@ -79,6 +85,7 @@ class FulfillmentQueueIT {
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
             DockerImageName.parse("mysql:8.0.36"))
+            .withImagePullPolicy(name -> false)
             .withDatabaseName("smart_mall_fulfillment_queue_it")
             .withUsername("smart_mall_test")
             .withPassword("smart_mall_test_password");
@@ -118,6 +125,290 @@ class FulfillmentQueueIT {
     void resetState() {
         deleteFixtures();
         insertFixtures();
+        for (long user:List.of(OPERATOR_ID,VIEWER_ID,ADMIN_ID,CUSTOMER_ID))
+            com.example.smartmall.test.TestAccessTokens.invalidateAuthorization(tokenContext,user);
+    }
+
+    @Test
+    void queueReadUsesCurrentScopeAndRejectsCommittedRevocationBeforeReturningRows() throws Exception {
+        String admin=signedBearer(ADMIN_ID),staff=signedBearer(OPERATOR_ID);
+        String url="/api/v1/admin/fulfillment/orders";
+        mockMvc.perform(get(url).header("Authorization",admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(4));
+        jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='FULFILLMENT_OPERATOR') WHERE user_id=?",ADMIN_ID);
+        try {
+            assertThat(com.example.smartmall.test.FulfillmentAuthorizationProbe.roles(tokenContext,ADMIN_ID)).contains("PLATFORM_ADMIN");
+            mockMvc.perform(get(url).header("Authorization",admin)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.items.length()").value(0));
+        } finally {
+            jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='PLATFORM_ADMIN') WHERE user_id=?",ADMIN_ID);
+        }
+        mockMvc.perform(get(url).header("Authorization",staff)).andExpect(status().isOk());
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(queueFaultRepository).findQueue(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.any());
+        try {
+            String response=mockMvc.perform(get(url).header("Authorization",staff))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"))
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(response).doesNotContain("FQ-ORDER","Queue item","recipient");
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(queueFaultRepository).findQueue(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.any());
+        }
+        mockMvc.perform(get(url).header("Authorization",staff)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(2));
+    }
+
+    @Test
+    void ordinaryEventWriteAndExistingReplayRecheckCommittedCurrentPermission() throws Exception {
+        String staff=signedBearer(OPERATOR_ID);
+        long shipment=signedClaim(ORDER_TWO_ID,WAREHOUSE_ONE_ID,staff);
+        String body=eventBody("PICKED",Instant.now(),"Current hub","Synthetic current event",true);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            assertThat(eventCount(shipment)).isEqualTo(1);
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        try {
+            mockMvc.perform(post(eventUrl(shipment)).header("Authorization",staff).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"));
+            assertThat(eventCount(shipment)).isZero();
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        }
+        mockMvc.perform(post(eventUrl(shipment)).header("Authorization",staff).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            assertThat(((java.util.Optional<?>)result).isPresent()).isTrue();
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(faultRepository).findDuplicateShipmentEvent(org.mockito.ArgumentMatchers.anyLong(),org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyBoolean(),org.mockito.ArgumentMatchers.anyString());
+        try {
+            mockMvc.perform(post(eventUrl(shipment)).header("Authorization",staff).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden());
+            assertThat(eventCount(shipment)).isEqualTo(1);
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(faultRepository).findDuplicateShipmentEvent(org.mockito.ArgumentMatchers.anyLong(),org.mockito.ArgumentMatchers.anyString(),
+                    org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString(),
+                    org.mockito.ArgumentMatchers.anyBoolean(),org.mockito.ArgumentMatchers.anyString());
+        }
+        mockMvc.perform(post(eventUrl(shipment)).header("Authorization",staff).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        assertThat(eventCount(shipment)).isEqualTo(1);
+    }
+
+    @Test
+    void mockLogisticsKeepsAdministratorAndFulfillmentGrantWithoutOrderReadRequirement() throws Exception {
+        String admin=signedBearer(ADMIN_ID);
+        long shipment=signedClaim(ORDER_THREE_ID,WAREHOUSE_TWO_ID,admin);
+        String body=eventBody("PICKED",Instant.now(),"Mock hub","Synthetic admin event",true);
+        jdbcTemplate.update("UPDATE sys_permission SET permission_code='synthetic:revoked-order-read' WHERE permission_code='order:read-authorized'");
+        try {
+            mockMvc.perform(post(eventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post(mockEventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.data.source").value("MOCK_LOGISTICS"));
+            mockMvc.perform(post(mockEventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk());
+            jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='FULFILLMENT_OPERATOR') WHERE user_id=?",ADMIN_ID);
+            try {
+                assertThat(com.example.smartmall.test.FulfillmentAuthorizationProbe.roles(tokenContext,ADMIN_ID)).contains("PLATFORM_ADMIN");
+                mockMvc.perform(post(mockEventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                        .andExpect(status().isForbidden());
+                assertThat(eventCount(shipment)).isEqualTo(1);
+            } finally {
+                jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='PLATFORM_ADMIN') WHERE user_id=?",ADMIN_ID);
+            }
+        } finally {
+            jdbcTemplate.update("UPDATE sys_permission SET permission_code='order:read-authorized' WHERE permission_code='synthetic:revoked-order-read'");
+        }
+    }
+
+    @Test
+    void mockEventInsertRollsBackWhenCurrentGrantIsRevokedAfterRealWrite() throws Exception {
+        String admin=signedBearer(ADMIN_ID);
+        long shipment=signedClaim(ORDER_THREE_ID,WAREHOUSE_TWO_ID,admin);
+        String body=eventBody("PICKED",Instant.now(),"Mock hub","Synthetic rollback event",true);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            assertThat(eventCount(shipment)).isEqualTo(1);
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        try {
+            mockMvc.perform(post(mockEventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden());
+            assertThat(eventCount(shipment)).isZero();
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        }
+        mockMvc.perform(post(mockEventUrl(shipment)).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        assertThat(eventCount(shipment)).isEqualTo(1);
+    }
+
+    private int eventCount(long shipment) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_shipment_event WHERE shipment_id=?",Integer.class,shipment);
+    }
+
+    @Test
+    void warmJwtCurrentGrantRevocationBlocksBothClaimAndShip() throws Exception {
+        String staff=signedBearer(OPERATOR_ID);
+        long shipment=signedClaim(ORDER_ONE_ID,WAREHOUSE_ONE_ID,staff);
+        assertThat(com.example.smartmall.test.FulfillmentAuthorizationProbe.permissions(tokenContext,OPERATOR_ID))
+                .contains("fulfillment:manage","order:read-authorized");
+        for (String permission:List.of("fulfillment:manage","order:read-authorized")) {
+            jdbcTemplate.update("UPDATE sys_permission SET permission_code=? WHERE permission_code=?",
+                    "synthetic:revoked-fulfillment",permission);
+            try {
+                rejectClaimAndShip(staff,shipment);
+            } finally {
+                jdbcTemplate.update("UPDATE sys_permission SET permission_code=? WHERE permission_code='synthetic:revoked-fulfillment'",permission);
+            }
+        }
+        jdbcTemplate.update("UPDATE sys_user SET status='DISABLED' WHERE id=?",OPERATOR_ID);
+        try { rejectClaimAndShip(staff,shipment); }
+        finally { jdbcTemplate.update("UPDATE sys_user SET status='ACTIVE' WHERE id=?",OPERATOR_ID); }
+        jdbcTemplate.update("UPDATE sys_role SET status='DISABLED' WHERE role_code='FULFILLMENT_OPERATOR'");
+        try { rejectClaimAndShip(staff,shipment); }
+        finally { jdbcTemplate.update("UPDATE sys_role SET status='ACTIVE' WHERE role_code='FULFILLMENT_OPERATOR'"); }
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_shipment WHERE id=?",String.class,shipment)).isEqualTo("PICKING");
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE biz_type='SHIP_DEDUCT' AND order_id=?",Integer.class,ORDER_ONE_ID)).isZero();
+    }
+
+    @Test
+    void cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse() throws Exception {
+        String admin=signedBearer(ADMIN_ID);
+        long shipment=signedClaim(ORDER_THREE_ID,WAREHOUSE_TWO_ID,admin);
+        jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='FULFILLMENT_OPERATOR') WHERE user_id=?",ADMIN_ID);
+        try {
+            assertThat(com.example.smartmall.test.FulfillmentAuthorizationProbe.roles(tokenContext,ADMIN_ID))
+                    .contains("PLATFORM_ADMIN");
+            mockMvc.perform(post(claimUrl(ORDER_ONE_ID,WAREHOUSE_TWO_ID)).header("Authorization",admin))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post(shipUrl(shipment)).header("Authorization",admin)
+                    .contentType(MediaType.APPLICATION_JSON).content(shippingBody("CURRENT-ADMIN",0)))
+                    .andExpect(status().isForbidden());
+            assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_shipment WHERE id=?",String.class,shipment)).isEqualTo("PICKING");
+        } finally {
+            jdbcTemplate.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE role_code='PLATFORM_ADMIN') WHERE user_id=?",ADMIN_ID);
+        }
+    }
+
+    @Test
+    void explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse() throws Exception {
+        jdbcTemplate.update("INSERT INTO sys_role(id,role_code,role_name,built_in,status) VALUES (957101,'SYNTHETIC_FULFILLMENT','Synthetic fulfillment',0,'ACTIVE')");
+        jdbcTemplate.update("INSERT INTO sys_role_permission(role_id,permission_id) SELECT 957101,id FROM sys_permission WHERE permission_code IN ('fulfillment:manage','order:read-authorized')");
+        jdbcTemplate.update("UPDATE sys_user_role SET role_id=957101 WHERE user_id=?",VIEWER_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_warehouse(user_id,warehouse_id,assigned_by) VALUES (?,?,?)",VIEWER_ID,WAREHOUSE_ONE_ID,ADMIN_ID);
+        String custom=signedBearer(VIEWER_ID);
+        // VIEWER_ID is also used in the older journey; invalidate only its synthetic cache key.
+        com.example.smartmall.test.TestAccessTokens.invalidateAuthorization(tokenContext,VIEWER_ID);
+        long shipment=signedClaim(ORDER_TWO_ID,WAREHOUSE_ONE_ID,custom);
+        mockMvc.perform(post(claimUrl(ORDER_THREE_ID,WAREHOUSE_TWO_ID)).header("Authorization",custom))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(shipUrl(shipment)).header("Authorization",custom)
+                .contentType(MediaType.APPLICATION_JSON).content(shippingBody("CUSTOM-GRANTED",0)))
+                .andExpect(status().isOk());
+        assertThat(jdbcTemplate.queryForObject("SELECT actor_user_id FROM mall_inventory_log WHERE order_id=? AND biz_type='SHIP_DEDUCT'",Long.class,ORDER_TWO_ID)).isEqualTo(VIEWER_ID);
+        com.example.smartmall.test.TestAccessTokens.invalidateAuthorization(tokenContext,VIEWER_ID);
+    }
+
+    @Test
+    void committedRevocationAfterClaimWriteRollsBackOrderAndShipmentThenRecovers() throws Exception {
+        String staff=signedBearer(OPERATOR_ID);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isTrue();
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_shipment WHERE order_id=?",Integer.class,ORDER_ONE_ID)).isEqualTo(1);
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(claimFaultRepository).insertClaim(org.mockito.ArgumentMatchers.any());
+        try {
+            mockMvc.perform(post(claimUrl(ORDER_ONE_ID,WAREHOUSE_ONE_ID)).header("Authorization",staff))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"));
+            assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_order WHERE id=?",String.class,ORDER_ONE_ID)).isEqualTo("PAID");
+            assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_order WHERE id=?",Integer.class,ORDER_ONE_ID)).isEqualTo(2);
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_shipment WHERE order_id=?",Integer.class,ORDER_ONE_ID)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_order_status_log WHERE order_id=?",Integer.class,ORDER_ONE_ID)).isZero();
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(claimFaultRepository).insertClaim(org.mockito.ArgumentMatchers.any());
+        }
+        signedClaim(ORDER_ONE_ID,WAREHOUSE_ONE_ID,staff);
+    }
+
+    @Test
+    void committedRevocationAfterShipmentWritesRollsBackEveryFactThenRecovers() throws Exception {
+        String staff=signedBearer(OPERATOR_ID);
+        long shipment=signedClaim(ORDER_TWO_ID,WAREHOUSE_ONE_ID,staff);
+        var before=jdbcTemplate.queryForMap("SELECT on_hand_qty,reserved_qty,version FROM mall_inventory WHERE id=?",INVENTORY_ONE_ID);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Object result=invocation.callRealMethod();
+            assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_shipment WHERE id=?",String.class,shipment)).isEqualTo("SHIPPED");
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE order_id=? AND biz_type='SHIP_DEDUCT'",Integer.class,ORDER_TWO_ID)).isEqualTo(1);
+            independentlyRevokeFulfillmentPermission();
+            return result;
+        }).when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        try {
+            mockMvc.perform(post(shipUrl(shipment)).header("Authorization",staff)
+                    .contentType(MediaType.APPLICATION_JSON).content(shippingBody("REVOKED-AFTER-WRITES",0)))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"));
+            assertThat(jdbcTemplate.queryForMap("SELECT on_hand_qty,reserved_qty,version FROM mall_inventory WHERE id=?",INVENTORY_ONE_ID)).isEqualTo(before);
+            assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_shipment WHERE id=?",String.class,shipment)).isEqualTo("PICKING");
+            assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_shipment WHERE id=?",Integer.class,shipment)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_inventory_log WHERE order_id=? AND biz_type='SHIP_DEDUCT'",Integer.class,ORDER_TWO_ID)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM mall_shipment_event WHERE shipment_id=?",Integer.class,shipment)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT shipped_qty FROM mall_order_item WHERE order_id=?",Integer.class,ORDER_TWO_ID)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT status FROM mall_order WHERE id=?",String.class,ORDER_TWO_ID)).isEqualTo("PICKING");
+            assertThat(jdbcTemplate.queryForObject("SELECT version FROM mall_order WHERE id=?",Integer.class,ORDER_TWO_ID)).isEqualTo(2);
+        } finally {
+            restoreFulfillmentPermission();
+            org.mockito.Mockito.doCallRealMethod().when(faultRepository).insertShipmentEvent(org.mockito.ArgumentMatchers.any());
+        }
+        mockMvc.perform(post(shipUrl(shipment)).header("Authorization",staff)
+                .contentType(MediaType.APPLICATION_JSON).content(shippingBody("REVOKED-AFTER-WRITES",0)))
+                .andExpect(status().isOk());
+    }
+
+    private long signedClaim(long order,long warehouse,String token) throws Exception {
+        String body=mockMvc.perform(post(claimUrl(order,warehouse)).header("Authorization",token))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return Long.parseLong(objectMapper.readTree(body).path("data").path("shipmentId").asText());
+    }
+
+    private void rejectClaimAndShip(String token,long shipment) throws Exception {
+        mockMvc.perform(post(claimUrl(ORDER_TWO_ID,WAREHOUSE_ONE_ID)).header("Authorization",token))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"));
+        mockMvc.perform(post(shipUrl(shipment)).header("Authorization",token)
+                .contentType(MediaType.APPLICATION_JSON).content(shippingBody("CURRENT-REVOKED",0)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ERR-003"));
+    }
+
+    private void independentlyRevokeFulfillmentPermission() throws Exception {
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            try (var connection=faultDataSource.getConnection();var statement=connection.prepareStatement(
+                    "UPDATE sys_permission SET permission_code='synthetic:revoked-fulfillment' WHERE permission_code='fulfillment:manage'")) {
+                assertThat(connection.getAutoCommit()).isTrue();
+                statement.setQueryTimeout(2);
+                assertThat(statement.executeUpdate()).isEqualTo(1);
+            } catch (java.sql.SQLException failure) { throw new IllegalStateException(failure); }
+        }).get(5,java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    private void restoreFulfillmentPermission() {
+        jdbcTemplate.update("UPDATE sys_permission SET permission_code='fulfillment:manage' WHERE permission_code='synthetic:revoked-fulfillment'");
     }
 
     @Test
@@ -456,10 +747,6 @@ class FulfillmentQueueIT {
     void signedCustomerAndStaffTokensCompletePaymentToReceiptAcrossTwoWarehouses() throws Exception {
         // Start from synthetic persisted order/reservations, not a fabricated paid order transition.
         jdbcTemplate.update("UPDATE mall_order SET status = 'PENDING_PAYMENT', paid_amount = 0, paid_at = NULL, version = 0 WHERE id = ?", ORDER_ONE_ID);
-        for (var role : Map.of(CUSTOMER_ID, "CUSTOMER", VIEWER_ID, "CUSTOMER",
-                OPERATOR_ID, "FULFILLMENT_OPERATOR", ADMIN_ID, "PLATFORM_ADMIN").entrySet()) {
-            jdbcTemplate.update("INSERT INTO sys_user_role (user_id, role_id) SELECT ?, id FROM sys_role WHERE role_code = ?", role.getKey(), role.getValue());
-        }
         String buyer = signedBearer(CUSTOMER_ID);
         String otherBuyer = signedBearer(VIEWER_ID);
         String staff = signedBearer(OPERATOR_ID);
@@ -875,6 +1162,10 @@ class FulfillmentQueueIT {
                   (?, 'fulfillment_queue_admin', '$2a$12$test-only-unused-hash', 'Admin', 'ACTIVE'),
                   (?, 'fulfillment_queue_customer', '$2a$12$test-only-unused-hash', 'Customer', 'ACTIVE')
                 """, OPERATOR_ID, VIEWER_ID, ADMIN_ID, CUSTOMER_ID);
+        for (var role : Map.of(CUSTOMER_ID, "CUSTOMER", VIEWER_ID, "CUSTOMER",
+                OPERATOR_ID, "FULFILLMENT_OPERATOR", ADMIN_ID, "PLATFORM_ADMIN").entrySet()) {
+            jdbcTemplate.update("INSERT INTO sys_user_role (user_id, role_id) SELECT ?, id FROM sys_role WHERE role_code = ?", role.getKey(), role.getValue());
+        }
         jdbcTemplate.update("""
                 INSERT INTO mall_category
                   (id, parent_id, category_code, name, level, path, status)
@@ -1019,7 +1310,7 @@ class FulfillmentQueueIT {
                 ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
         jdbcTemplate.update("DELETE FROM mall_order WHERE id IN (?, ?, ?)",
                 ORDER_ONE_ID, ORDER_TWO_ID, ORDER_THREE_ID);
-        jdbcTemplate.update("DELETE FROM sys_user_warehouse WHERE user_id = ?", OPERATOR_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_warehouse WHERE user_id IN (?, ?, ?, ?)", OPERATOR_ID, VIEWER_ID, ADMIN_ID, CUSTOMER_ID);
         jdbcTemplate.update("DELETE FROM mall_inventory WHERE id IN (?, ?)",
                 INVENTORY_ONE_ID, INVENTORY_TWO_ID);
         jdbcTemplate.update("DELETE FROM mall_warehouse WHERE id IN (?, ?)",

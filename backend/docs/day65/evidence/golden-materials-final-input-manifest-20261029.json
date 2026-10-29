@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-10-29T12:44:19.981154+00:00",
+  "revision": "Bound long integer parsing after read-only review; previous inputs retained",
+  "files": {
+    "backend/tools/retrieval-eval/score_retrieval.py": "62cb5848143721d3ed74578354215e00dade848076be1187d2e575b9319d592b",
+    "backend/tools/retrieval-eval/check_golden_materials.py": "fb72c1ae6c3f9ac493459183c2a7a9df11f2af225984dd87d12c818d179dae2b",
+    "backend/tools/retrieval-eval/test_check_golden_materials.py": "38a0456c04480dfc4d52737cd080cf36a60d60ae8683501559a02ae0ced65bc3",
+    "backend/tools/retrieval-eval/GOLDEN_MATERIALS.md": "bec48d01466d56a4ebc4e2e592affb81f2b2e3ab557d82eb3ceeb7172e74f073",
+    "backend/docs/day65/golden-materials-contract.md": "e08c971318e718da53a6373bbffdaeb10b05b2110d51adf065f0c4274d991599",
+    "backend/tools/retrieval-eval/inputs/synthetic-golden-materials-20261029.json": "19f31c8cca2520afcde49f6016b7de6a4a168d43383de11b8ecb122204563492"
+  }
+}

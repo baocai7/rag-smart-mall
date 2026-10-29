@@ -1,0 +1,114 @@
+{
+  "generatedAt" : "2026-10-28T13:59:00.199916Z",
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-ack"
+  }, {
+    "status" : 403,
+    "case" : "customer-list"
+  }, {
+    "status" : 403,
+    "case" : "customer-ack"
+  }, {
+    "status" : 403,
+    "case" : "operator-close"
+  }, {
+    "status" : 403,
+    "case" : "signed-role-cannot-expand-db-authority"
+  }, {
+    "status" : 200,
+    "case" : "initial-list"
+  }, {
+    "status" : 400,
+    "case" : "invalid-filter"
+  }, {
+    "status" : 200,
+    "case" : "initial-dashboard-count"
+  }, {
+    "status" : 409,
+    "case" : "open-cannot-close"
+  }, {
+    "status" : 404,
+    "case" : "missing-alert"
+  }, {
+    "status" : 400,
+    "case" : "zero-id"
+  }, {
+    "status" : 200,
+    "case" : "acknowledge-open"
+  }, {
+    "status" : 409,
+    "case" : "repeat-ack-conflicts"
+  }, {
+    "status" : 200,
+    "case" : "acknowledgement-still-counts-as-pending"
+  }, {
+    "status" : 200,
+    "case" : "close-acknowledged"
+  }, {
+    "status" : 409,
+    "case" : "repeat-close-conflicts"
+  }, {
+    "status" : 409,
+    "case" : "closed-cannot-ack"
+  }, {
+    "status" : 200,
+    "case" : "closure-decreases-dashboard-count"
+  }, {
+    "status" : 200,
+    "case" : "closed-absent-from-dashboard-tasks"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-ack-one"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-ack-two"
+  }, {
+    "status" : 500,
+    "case" : "audit-insert-rejected-after-state-update"
+  }, {
+    "status" : 200,
+    "case" : "ack-after-fault-recovery"
+  }, {
+    "status" : 500,
+    "case" : "close-audit-failure-rolls-back"
+  }, {
+    "status" : 200,
+    "case" : "close-after-fault-recovery"
+  }, {
+    "status" : 200,
+    "case" : "rollback-and-recovery-counts-agree"
+  }, {
+    "status" : 200,
+    "case" : "only-concurrent-alert-remains"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-business-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "db-recovery-close"
+  }, {
+    "status" : 200,
+    "case" : "all-alerts-closed-count-zero"
+  }, {
+    "status" : 200,
+    "case" : "all-closed-no-tasks"
+  }, {
+    "status" : 200,
+    "case" : "closed-filter"
+  } ],
+  "scope" : "Real local HTTP login/JWT/database roles, MySQL alert and audit transactions, Redis authorization cache, dashboard count/tasks projections",
+  "limitations" : "Synthetic alert/control fixtures, no automatic alert detection, process death, DB disconnection, formal provider, frontend or full system acceptance"
+}

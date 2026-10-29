@@ -8,10 +8,11 @@ import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.fulfillment.domain.WarehouseSummary;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.util.List;
+import java.util.function.Function;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -23,21 +24,21 @@ public class FulfillmentReadService {
     private static final int MAX_SIZE = 100;
 
     private final FulfillmentReadRepository repository;
-    private final CurrentPrincipalProvider currentPrincipalProvider;
+    private final InventoryManagementAuthorization authorization;
 
     public FulfillmentReadService(
             FulfillmentReadRepository repository,
-            CurrentPrincipalProvider currentPrincipalProvider) {
+            InventoryManagementAuthorization authorization) {
         this.repository = repository;
-        this.currentPrincipalProvider = currentPrincipalProvider;
+        this.authorization = authorization;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public List<WarehouseSummary> listWarehouses() {
-        return repository.findWarehouses(currentScope());
+        return authorizedRead(repository::findWarehouses);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public InventoryBalancePage listInventory(InventoryListCriteria criteria) {
         InventorySearchQuery query = new InventorySearchQuery(
                 parseNullableId(criteria.warehouseId(), "warehouseId"),
@@ -45,31 +46,39 @@ public class FulfillmentReadService {
                 normalizeKeyword(criteria.q()),
                 parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
                 parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE));
-        return repository.findInventory(currentScope(), query);
+        return authorizedRead(scope -> repository.findInventory(scope, query));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public InventoryLedgerPage listInventoryLedger(
             String inventoryId, InventoryLedgerCriteria criteria) {
         long parsedInventoryId = parseRequiredId(inventoryId, "inventoryId");
-        WarehouseAccessScope scope = currentScope();
-        if (!repository.canReadInventory(scope, parsedInventoryId)) {
-            throw new ApiException(
-                    ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
-        }
-        return repository.findInventoryLedger(
-                scope,
-                parsedInventoryId,
-                parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
-                parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE));
+        int page = parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE);
+        int size = parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE);
+        return authorizedRead(scope -> {
+            if (!repository.canReadInventory(scope, parsedInventoryId)) {
+                throw new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
+            }
+            InventoryLedgerPage result = repository.findInventoryLedger(
+                    scope, parsedInventoryId, page, size);
+            if (!repository.canReadInventory(scope, parsedInventoryId)) {
+                throw new ApiException(
+                        ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
+            }
+            return result;
+        });
     }
 
-    private WarehouseAccessScope currentScope() {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Authenticated principal is unavailable"));
-        return new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
+    private <T> T authorizedRead(Function<WarehouseAccessScope, T> query) {
+        try {
+            WarehouseAccessScope scope = authorization.requireCurrentScope();
+            T result = query.apply(scope);
+            authorization.recheck(scope);
+            return result;
+        } catch (DataAccessException exception) {
+            throw InventoryManagementAuthorization.unavailable();
+        }
     }
 
     private Long parseNullableId(String value, String field) {

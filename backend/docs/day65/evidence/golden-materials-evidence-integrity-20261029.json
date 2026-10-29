@@ -1,0 +1,28 @@
+{
+  "status": "HASHES_MATCH",
+  "archiveReferences": 19,
+  "sourcePackRows": 13,
+  "currentPrimaryInputs": 6,
+  "malformedProbeInputs": 1,
+  "references": {
+    "golden-materials-tool-validation-final-20261029.json": "c479ac464a9303508c3525672c7a485cc11558e28b0d554077b2f09f0104a16c",
+    "golden-materials-tool-validation-20261029.json": "3095b67108489d66f69a0ded4f43632ab71bd88e7474625be0436d258a98e4ce",
+    "golden-materials-input-manifest-20261029.json": "eeb55efcd928c951577659e4abf6321f61f033ec447148966e4904bbd29a0ba6",
+    "golden-materials-unit-first-20261029.log": "304159dfd7e58c2035c544a12432a6ff76c9d7398c4c827896881e0ee985c618",
+    "golden-materials-cli-first-20261029.stdout.json": "204aa235a30b7c54c5e9fbc8cf32a3236152c24e17e65859f83e6795662f424f",
+    "golden-materials-cli-first-20261029.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "golden-materials-integrity-after-20261029.json": "c166974929cd365e5da3c8d8489a7a1ea95c17e4248912eb2c7df10babfc79c5",
+    "golden-materials-synthetic-20261029.json": "a40d27f0210e4553b5810142b711ef8deb9a667061fadb3d2d581c980de9b3a1",
+    "golden-materials-snapshot-inputs-20261029.json": "1f88bf964880faf81b735c91bac1204e69f23d0de11847626e951ed3fdb6d2a2",
+    "golden-materials-final-input-manifest-20261029.json": "2c0f66b9e055dc493ac713fd7c971b3f647ecb32d3b76e399868393395c3eea0",
+    "golden-materials-probe-input-manifest-20261029.json": "956bd2714a775d9eb6884e2a1fdff7e9ed1953158a04e1f73795a0c0d2fb5610",
+    "golden-materials-unit-final-20261029.log": "edaf28f10e21f0ab97fe9b8f80f8b57d0aaec336c6cc1bc2daaa10d4e4d9cf6e",
+    "golden-materials-cli-final-20261029.stdout.json": "204aa235a30b7c54c5e9fbc8cf32a3236152c24e17e65859f83e6795662f424f",
+    "golden-materials-cli-final-20261029.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "golden-materials-cli-rejected-20261029.stdout.json": "446c34e3e267b9b2ac5d1192e3e7cf5baa8f872c9ad60df7a4e474e082783592",
+    "golden-materials-cli-rejected-20261029.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "golden-materials-synthetic-final-20261029.json": "a40d27f0210e4553b5810142b711ef8deb9a667061fadb3d2d581c980de9b3a1",
+    "golden-materials-final-integrity-after-20261029.json": "bef2b6e98e8e29459af6cd2c568f8265aaaa7bacdcdc21567cd6105b5af1fb56",
+    "golden-materials-final-snapshot-inputs-20261029.json": "2fd9940defe6e50304d75cfc1e3a16a8b80ead92c9b377005c3a1677584345ab"
+  }
+}

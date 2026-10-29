@@ -1,0 +1,8 @@
+{
+  "tests": 1,
+  "failures": 0,
+  "errors": 1,
+  "skipped": 0,
+  "scope": "Container startup failed before fixtures/application startup; no app HTTP or model requests",
+  "error": "Could not find a valid Docker environment. Please see logs and check configuration"
+}

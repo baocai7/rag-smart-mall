@@ -8,11 +8,10 @@ import com.example.smartmall.fulfillment.domain.FulfillmentQueueRepository;
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -25,38 +24,40 @@ public class FulfillmentQueueService {
 
     private final FulfillmentQueueRepository repository;
     private final UserAddressService userAddressService;
-    private final CurrentPrincipalProvider principalProvider;
+    private final FulfillmentManagementAuthorization authorization;
 
     public FulfillmentQueueService(
             FulfillmentQueueRepository repository,
             UserAddressService userAddressService,
-            CurrentPrincipalProvider principalProvider) {
+            FulfillmentManagementAuthorization authorization) {
         this.repository = repository;
         this.userAddressService = userAddressService;
-        this.principalProvider = principalProvider;
+        this.authorization = authorization;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public FulfillmentQueueView list(FulfillmentQueueCriteria criteria) {
         Instant paidFrom = parseInstant(criteria.paidFrom(), "paidFrom");
         Instant paidTo = parseInstant(criteria.paidTo(), "paidTo");
         if (paidFrom != null && paidTo != null && paidFrom.isAfter(paidTo)) {
             throw validation("paidFrom must be before or equal to paidTo.");
         }
-        FulfillmentQueuePage page = repository.findQueue(
-                currentScope(),
-                new FulfillmentQueueQuery(
-                        parseNullableId(criteria.warehouseId(), "warehouseId"),
-                        parseStatus(criteria.status()),
-                        paidFrom,
-                        paidTo,
-                        parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
-                        parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE)));
-        return new FulfillmentQueueView(
+        FulfillmentQueueQuery query = new FulfillmentQueueQuery(
+                parseNullableId(criteria.warehouseId(), "warehouseId"),
+                parseStatus(criteria.status()),
+                paidFrom,
+                paidTo,
+                parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
+                parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE));
+        WarehouseAccessScope scope = authorization.requireCurrentScope();
+        FulfillmentQueuePage page = repository.findQueue(scope, query);
+        FulfillmentQueueView result = new FulfillmentQueueView(
                 page.items().stream().map(this::toView).toList(),
                 page.total(),
                 page.page(),
                 page.size());
+        authorization.recheck(scope);
+        return result;
     }
 
     private FulfillmentQueueView.Item toView(FulfillmentOrderGroup group) {
@@ -87,14 +88,6 @@ public class FulfillmentQueueService {
                         line.specJson(),
                         line.orderedQuantity(),
                         line.remainingQuantity())).toList());
-    }
-
-    private WarehouseAccessScope currentScope() {
-        CurrentPrincipal principal = principalProvider.current()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Authenticated principal is unavailable"));
-        return new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
     }
 
     private String parseStatus(String value) {

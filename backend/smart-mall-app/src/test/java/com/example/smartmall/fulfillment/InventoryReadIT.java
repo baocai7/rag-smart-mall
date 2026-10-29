@@ -52,6 +52,7 @@ class InventoryReadIT {
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>(
             DockerImageName.parse("mysql:8.0.36"))
+            .withImagePullPolicy(name -> false)
             .withDatabaseName("smart_mall_inventory_read_it")
             .withUsername("smart_mall_test")
             .withPassword("smart_mall_test_password");
@@ -226,6 +227,14 @@ class InventoryReadIT {
                   (?, 'inventory_admin_test', '$2a$12$test-only-unused-hash',
                    'Inventory admin test', 'ACTIVE')
                 """, FULFILLMENT_USER_ID, ADMIN_USER_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_role (user_id, role_id)
+                SELECT ?, id FROM sys_role WHERE role_code = 'FULFILLMENT_OPERATOR'
+                """, FULFILLMENT_USER_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_role (user_id, role_id)
+                SELECT ?, id FROM sys_role WHERE role_code = 'PLATFORM_ADMIN'
+                """, ADMIN_USER_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category
                   (id, parent_id, category_code, name, level, path, status)

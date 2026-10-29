@@ -1,0 +1,60 @@
+{
+  "inputs": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentClaimService.java",
+      "sha256": "455c551069eb5e70064a33c86922a771cb35306bd2de93d1a51727bff24f2ae8",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentShipmentService.java",
+      "sha256": "8c4555096483421b6fb99652daafbd77275bc20a87e59f1b4cb93a3bcba1b218",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentManagementAuthorization.java",
+      "sha256": "37030ae47d44950d37276e87017faea9d4315c0df1f21e601ddac70b4cc447a8",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/FulfillmentManagementAccess.java",
+      "sha256": "1d60709a2ddc37fb0cb791f6bdc17b8a61807b73730be7e54b733e24d2287f7b",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/infrastructure/JdbcFulfillmentManagementAccess.java",
+      "sha256": "5f1cd407ad6c295b4f8b396694a23dd1a9569436282b46c3f217620cf543a889",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentClaimAuthorityTests.java",
+      "sha256": "6256e0fb8dab57569ebe34cd479b48318711f7671e1a699649fbca6003e9f070",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentShipmentAuthorityTests.java",
+      "sha256": "c9b8ff8e104b1e6a5bf588026fd6b17045a6d451d681cabb063300c77d995e0a",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentManagementAuthorizationTests.java",
+      "sha256": "45f0441e686b78f9f86f09d323caaa36e751ebda01e916f12b429ca581df28c1",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/SmartMallApplicationTests.java",
+      "sha256": "1695b9e2bdcff6f79ba636f607a37620c2e9889fbd3eadd19420057fef81e285",
+      "origin": "fulfillment-claim-ship-owned-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueIT.java",
+      "sha256": "664b3456dc13b1bea76fa66ace30b86eafa71f0fd07052a0a6d97a5d9da31f3b",
+      "origin": "fulfillment-owned-final-test-fixture"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/test/FulfillmentAuthorizationProbe.java",
+      "sha256": "938a37e64af2813ca66b77f7a124b65a8dfa6d1808c933917faac12826218623",
+      "origin": "fulfillment-owned-final-test-fixture"
+    }
+  ],
+  "scope": "Five owned main files, three new unit classes, existing fixture and bootstrap test, one new neutral test probe"
+}

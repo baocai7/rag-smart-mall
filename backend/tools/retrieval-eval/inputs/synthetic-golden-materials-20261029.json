@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "origin": "SYNTHETIC_METADATA",
+  "dataset": {
+    "datasetId": "synthetic-materials",
+    "version": "synthetic-v1",
+    "primaryAnnotatorId": "synthetic-primary",
+    "recordsManifestSha256": "ec58afee4edd3390596a9901c8ad31182e3dec4914360e6f14eddd551ce871f6"
+  },
+  "freeze": {
+    "dataVersion": "synthetic-data",
+    "indexVersion": "synthetic-index",
+    "chatModelProfile": "synthetic-chat",
+    "embeddingModelProfile": "synthetic-embedding",
+    "promptVersion": "synthetic-prompt",
+    "parametersSha256": "28cb27b310a9f71b7791942bb9e12f4ae08bf0df28380b0993a2527bbd140e3d"
+  },
+  "cases": [
+    {
+      "caseId": "synthetic-material-1",
+      "stratum": "PRODUCT_FACT",
+      "recordSha256": "abdce04eafa1592af5409e171b821c26f5e553767852f0ce0894eff6751b4891",
+      "annotation": {
+        "annotatorId": "synthetic-primary",
+        "annotatedOn": "2026-10-28"
+      },
+      "review": {
+        "reviewerId": "synthetic-reviewer",
+        "reviewedOn": "2026-10-29",
+        "recordSha256": "abdce04eafa1592af5409e171b821c26f5e553767852f0ce0894eff6751b4891",
+        "outcome": "AGREED",
+        "decisionSha256": "f11f8664bd1a7040549637f00007dcda2aad72c04ee685c314cd80f9c230565e",
+        "resolution": null
+      }
+    },
+    {
+      "caseId": "synthetic-material-2",
+      "stratum": "POLICY",
+      "recordSha256": "b7ee88425ca52a34a57c194981d3ea940eeb9e1a7efd0710dd023e8dd84fb6a7",
+      "annotation": null,
+      "review": null
+    }
+  ]
+}

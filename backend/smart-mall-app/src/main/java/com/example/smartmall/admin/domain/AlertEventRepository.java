@@ -3,6 +3,7 @@ package com.example.smartmall.admin.domain;
 import java.util.List;
 
 public interface AlertEventRepository {
+    String findAuthorizedRole(long actorId);
     List<AlertEvent> find(String status, String severity, String component, int limit);
     AlertEvent findById(long id);
     boolean acknowledge(long id, long actorId);

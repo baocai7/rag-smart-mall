@@ -1,0 +1,26 @@
+{
+  "tests": "5",
+  "failures": "1",
+  "cases": [
+    {
+      "name": "sharedKernelIsFrameworkAgnostic",
+      "failure": null
+    },
+    {
+      "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+      "failure": null
+    },
+    {
+      "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+      "failure": "java.lang.AssertionError: \nArchitecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package '..fulfillment..' should depend on classes that reside in any package ['..auth.api..', '..auth.domain..', '..auth.infrastructure..', '..file.api..', '..file.domain..', '..file.infrastructure..', '..catalog.api..', '..catalog.domain..', '..catalog.infrastructure..', '..search.api..', '..search.domain..', '..search.infrastructure..', '..trade.api..', '..trade.domain..', '..trade.infrastructure..', '..knowledge.api..', '..knowledge.domain..', '..knowledge.infrastructure..', '..rag.api..', '..rag.domain..', '..rag.infrastructure..', '..mcp.api..', '..mcp.domain..', '..mcp.infrastructure..', '..support.api..', '..support.domain..', '..support.infrastructure..', '..admin.api..', '..admin.domain..', '..admin.infrastructure..']' was violated (12 times):\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.roles()> in (FulfillmentQueueIT.java:161)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:161)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:160)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:181)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:189)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:181)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:189)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:126)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:125)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.permissions()> in (FulfillmentQueueIT.java:134)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:134)\nMethod <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:133)\n\tat com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)\n\tat com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)\n\tat com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)\n\tat com.example.smartmall.architecture.ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer(ModuleBoundaryTests.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n"
+    },
+    {
+      "name": "sharedKernelDoesNotDependOnBusinessModules",
+      "failure": null
+    },
+    {
+      "name": "apiDoesNotReachIntoInfrastructure",
+      "failure": null
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "baseCommit": "ef32ae737518da6d4ef730dbd8ce6d90790310fd",
+  "snapshotPath": "/private/tmp/parallel-authority-20261028",
+  "snapshotInputs": 1015,
+  "snapshotSourceDrift": [],
+  "ownedSourceFiles": 19,
+  "ownedSourceDrift": [],
+  "scope": "Git baseline ordinary main sources, schema and build inputs plus owned alert/inventory slice. Not current shared-root full build; excludes other chat uncommitted knowledge/search/security and pending embedding candidate.",
+  "unitStages": {
+    "alert": 24,
+    "inventory": 23,
+    "architecture": 5,
+    "springStartupAndRoutes": 18,
+    "differentTests": 70,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "inventoryUnitSeconds": 0.346,
+    "root47BuildSeconds": 23.592
+  },
+  "integrationStages": {
+    "initial": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 61,
+      "completedAt": "2026-10-28T21:59:47+08:00"
+    },
+    "finalInventory": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 36.236,
+      "completedAt": "2026-10-29T12:48:47+08:00",
+      "classes": [
+        {
+          "class": "com.example.smartmall.integration.InventoryAuthorityHttpIT",
+          "tests": 1,
+          "seconds": 18.207,
+          "cases": [
+            "currentDatabaseAuthorityAndWarehouseScopeGovernWarmJwtReadsWritesAndReplays"
+          ]
+        },
+        {
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "tests": 5,
+          "seconds": 8.106,
+          "cases": [
+            "fulfillmentOperatorOnlyReadsAssignedWarehouse",
+            "platformAdministratorCanReadAndFilterAllWarehouses",
+            "readsAccessibleLedgerInFixedNewestFirstOrderAndHidesOtherWarehouse",
+            "validatesFiltersAndBindsKeywordWithoutChangingSql",
+            "requiresAuthenticationAndInventoryPermission"
+          ]
+        },
+        {
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "tests": 6,
+          "seconds": 8.51,
+          "cases": [
+            "rejectsStaleVersionAndQuantityBelowReservedWithoutPartialWrite",
+            "adjustsOnHandWithOptimisticVersionAndWritesLedger",
+            "validatesRequiredFieldsAndAllowsAdministratorGlobalScope",
+            "replaysSameRequestAndRejectsKeyReuseWithDifferentPayload",
+            "replayStillRequiresCurrentWarehouseAccess",
+            "requiresAuthenticationPermissionAndWarehouseScope"
+          ]
+        }
+      ]
+    },
+    "differentIT": 14,
+    "note": "Final inventory 12 replaces its first 12; alert 2 retained from initial stage. Do not sum 14+12."
+  },
+  "http": {
+    "alertAuthority": 47,
+    "alertLifecycleRegression": 36,
+    "finalInventoryAuthority": 39,
+    "applicableObservations": 122,
+    "finalInventoryLogins": 4,
+    "alertAuthorityLogins": 4,
+    "initialInventoryHistoricalObservations": 31,
+    "note": "Initial 31 inventory HTTP replaced by final39, not added. MockMvc inventory5/6 IT are not TCP HTTP requests.",
+    "modelRequests": 0
+  },
+  "facts": {
+    "alertFinalAudits": 6,
+    "alertFinalClosed": 3,
+    "inventoryFinalLedgers": 4,
+    "independentlyCommittedRevocationPoints": [
+      "alert list after JDBC read",
+      "alert acknowledgement after JDBC update",
+      "alert closure after JDBC update",
+      "inventory after balance and ledger writes"
+    ],
+    "customExplicitInventoryRolePreserved": true
+  },
+  "attempts": [
+    "Initial Maven parent reactor discovery failed due intentionally absent mall-ops-mcp snapshot module; no tests ran. Switched to -f smart-mall-app/pom.xml.",
+    "First 14 IT all passed, then contract review removed an overly narrow inventory role predicate; final SQL and explicit custom-role compatibility revalidated with 12 inventory IT.",
+    "Two child agents worked in disjoint files; one hit account quota after writing compatibility fixture; parent inspected, compiled and executed the completed source."
+  ],
+  "limitations": [
+    "Synthetic local isolated MySQL/Redis only; no existing DB or formal provider/data touched.",
+    "Spy delegates real JDBC and only coordinates separate committed permission revocation; no business response is stubbed.",
+    "Pool exhaustion is not real DB connection loss.",
+    "Warehouse and balance lists filter each SQL query mapping, with final account/grant/global-scope recheck; mapping changes after read and total/items atomicity not guaranteed.",
+    "Final check to commit/response window, arbitrary late revocation/multi-instance, fulfillment claim/ship/logistics, UI and system gate not established.",
+    "Current new slices not committed or pushed."
+  ],
+  "artifacts": {
+    "parallel-authority-inventory-final-20261029.log": "d27cbc03d3a86e01a86f841481067fbd33c31a679c6ad7453c744dddbb9c5f42",
+    "parallel-authority-inventory-compile-20261029.log": "03c4ccebafbb782ff8316ad41e42fbea09e427feb5bc67b3ec66630f14985b2a",
+    "parallel-authority-inventory-http-20261029.json": "a3a9812283f97885fcf4268accf135937ed3adcdd771ef24e2790d63a00d0834",
+    "parallel-authority-inputs-final-20261029.json": "02b09b12d898ae4db6fae59a33ca24d5991144fe1361de4c77d2a352c8e4e51a",
+    "parallel-authority-inventory-unit-inputs-20261028.json": "dff21e871ac69e507387f31354b86bc9a2840c349a2a19da6d6060ca564d3e29",
+    "parallel-authority-inventory-unit-20261028.log": "8ab5b9532a98a33c03da179fa92444466d790d1e857e009b262bcab8ff4f8c84",
+    "parallel-authority-inventory-unit-compile-20261028.log": "fb0c25b4bd44279ec5720252d55815dc7d77d99823851b0268bcf567843cb5b1",
+    "parallel-authority-alert-http-20261028.json": "b2333f3e8ccbfb7bdf87b0dc31287c427d38bc44bad8699564d0990a5dd7af64",
+    "parallel-authority-alert-lifecycle-http-20261028.json": "86cd4ac79ddd3ebdcf2a318f3cc88341f21a432bb733042fdb6bd24b509c8f8c",
+    "parallel-authority-http-initial-20261028.log": "c12e68db4272396ff6c0a861f8c42b7839b6f1af06f74bdb695b8f74ac220b76",
+    "parallel-authority-initial-validation-20261028.json": "2ff3dc8bb264ad62693ed8e424f509b553829429d7d74fe787b61f6e0da6dd90",
+    "parallel-authority-inputs-initial-20261028.json": "c5fe7ba5765eba65a03fdfa72a49c947dfc38c423bb0bcabb51b63b08b1756a9",
+    "parallel-authority-inventory-http-initial-20261028.json": "89247012bdd0adc1bc601a6736bda457d09e53650ee0a7dfee174989865135cf",
+    "parallel-authority-unit-20261028.log": "56bbd53489cbef3b0a125c59e801858bb4be5e7e080e166e053b5afc6e7c792a",
+    "parallel-authority-unit-module-discovery-20261028.log": "93148e45e0a0d92251fbda05e07475fd411b4e85f8df444b7f3a1ca688c67a94",
+    "parallel-authority-owned-sources-20261029.json": "16e2c8e9e3f041c80e8f179411f8d42701bec232c3a76ddd4fb2b90a64fbdf4f"
+  }
+}

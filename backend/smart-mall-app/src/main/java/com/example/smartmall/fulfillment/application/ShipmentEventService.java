@@ -7,12 +7,11 @@ import com.example.smartmall.fulfillment.domain.FulfillmentShipmentRepository.Sh
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.time.Instant;
 import java.util.Locale;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -21,25 +20,25 @@ public class ShipmentEventService {
     private final FulfillmentShipmentRepository repository;
     private final FulfillmentClaimRepository accessRepository;
     private final FulfillmentIdGenerator idGenerator;
-    private final CurrentPrincipalProvider principalProvider;
+    private final FulfillmentManagementAuthorization authorization;
 
     public ShipmentEventService(
             FulfillmentShipmentRepository repository,
             FulfillmentClaimRepository accessRepository,
             FulfillmentIdGenerator idGenerator,
-            CurrentPrincipalProvider principalProvider) {
+            FulfillmentManagementAuthorization authorization) {
         this.repository = repository;
         this.accessRepository = accessRepository;
         this.idGenerator = idGenerator;
-        this.principalProvider = principalProvider;
+        this.authorization = authorization;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
     public ShipmentEventResult append(AppendShipmentEventCommand command) {
         return append(command, "MALL");
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
     public ShipmentEventResult appendFromMockLogistics(AppendShipmentEventCommand command) {
         return append(command, "MOCK_LOGISTICS");
     }
@@ -51,14 +50,13 @@ public class ShipmentEventService {
         Instant eventTime = requireEventTime(command.eventTime());
         String location = normalizeOptional(command.location(), "location", 255);
         String description = requireText(command.description(), "description", 500);
-        CurrentPrincipal principal = principalProvider.current().orElseThrow(() ->
-                new IllegalStateException("Authenticated principal is unavailable"));
+        WarehouseAccessScope scope = "MOCK_LOGISTICS".equals(source)
+                ? authorization.requireMockLogisticsScope()
+                : authorization.requireCurrentScope();
 
         var reference = repository.findShipment(shipmentId)
                 .orElseThrow(() -> new ApiException(
                         ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found."));
-        WarehouseAccessScope scope = new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
         if (!accessRepository.canAccessWarehouse(scope, reference.warehouseId())) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
@@ -76,7 +74,7 @@ public class ShipmentEventService {
                 shipmentId, eventType, eventTime, location, description, command.visibleToUser(),
                 source);
         if (duplicate.isPresent()) {
-            return new ShipmentEventResult(duplicate.get(), true);
+            return authorizedResult(scope, locked.warehouseId(), source, duplicate.get(), true);
         }
         repository.findLatestShipmentEvent(shipmentId).ifPresent(latest -> {
             if (eventTime.isBefore(latest.eventTime())) {
@@ -90,13 +88,25 @@ public class ShipmentEventService {
         try {
             repository.insertShipmentEvent(event);
         } catch (DuplicateKeyException exception) {
-            return repository.findDuplicateShipmentEvent(
+            var existing = repository.findDuplicateShipmentEvent(
                             shipmentId, eventType, eventTime, location, description,
                             command.visibleToUser(), source)
-                    .map(existing -> new ShipmentEventResult(existing, true))
                     .orElseThrow(() -> exception);
+            return authorizedResult(scope, locked.warehouseId(), source, existing, true);
         }
-        return new ShipmentEventResult(event, false);
+        return authorizedResult(scope, locked.warehouseId(), source, event, false);
+    }
+
+    private ShipmentEventResult authorizedResult(WarehouseAccessScope admitted, long warehouseId,
+            String source, ShipmentEvent event, boolean replayed) {
+        WarehouseAccessScope current = "MOCK_LOGISTICS".equals(source)
+                ? authorization.recheckMockLogistics(admitted)
+                : authorization.recheck(admitted);
+        if (!accessRepository.canAccessWarehouse(current, warehouseId)) {
+            throw new ApiException(ErrorCode.ACCESS_DENIED,
+                    "Shipment warehouse is outside the current account scope.");
+        }
+        return new ShipmentEventResult(event, replayed);
     }
 
     private static String normalizedEventType(String value) {

@@ -1,0 +1,139 @@
+{
+  "completed" : true,
+  "limitations" : "Single application and synthetic fixtures; no formal provider, frontend, multi-instance, process death, or system acceptance",
+  "requests" : [ {
+    "case" : "login-956001",
+    "status" : 200,
+    "traceId" : "01M61CY0D58SS56ZHXAXTMR0H7"
+  }, {
+    "case" : "login-956002",
+    "status" : 200,
+    "traceId" : "01M61CY0MRYBFSRQYKTBWGE94Z"
+  }, {
+    "case" : "login-956003",
+    "status" : 200,
+    "traceId" : "01M61CY0W0505NHAF8TGW839ST"
+  }, {
+    "case" : "anonymous-inventory",
+    "status" : 401,
+    "traceId" : "01M61CY1395MSNKE681S0Z0N3H"
+  }, {
+    "case" : "customer-inventory",
+    "status" : 403,
+    "traceId" : "01M61CY13B8M58NQQP2YXW5F1P"
+  }, {
+    "case" : "administrator-all-warehouses",
+    "status" : 200,
+    "traceId" : "01M61CY13KJNV9NTPG9K6345NF"
+  }, {
+    "case" : "operator-current-warehouse",
+    "status" : 200,
+    "traceId" : "01M61CY142XZF7XG22QPSD23BG"
+  }, {
+    "case" : "first-adjustment",
+    "status" : 200,
+    "traceId" : "01M61CY14EK8G43Q1G1145S5VZ"
+  }, {
+    "case" : "same-key-same-request-replay",
+    "status" : 200,
+    "traceId" : "01M61CY14X637228J79SSN7931"
+  }, {
+    "case" : "same-jwt-after-current-warehouse-reassignment",
+    "status" : 200,
+    "traceId" : "01M61CY158XJJJCRMSN965SK69"
+  }, {
+    "case" : "former-warehouse-ledger-not-readable",
+    "status" : 404,
+    "traceId" : "01M61CY15FZRE21GHYTKBZ3GVY"
+  }, {
+    "case" : "former-warehouse-idempotent-replay-denied",
+    "status" : 404,
+    "traceId" : "01M61CY15NZW97JQM2H9JDZDZA"
+  }, {
+    "case" : "new-warehouse-adjustment",
+    "status" : 200,
+    "traceId" : "01M61CY15T9HBGGSNV69Y2GY0F"
+  }, {
+    "case" : "disabled-current-user-read",
+    "status" : 403,
+    "traceId" : "01M61CY16524YFREY8SS5Z1VV5"
+  }, {
+    "case" : "disabled-current-user-write",
+    "status" : 403,
+    "traceId" : "01M61CY169K60SJZK61FYP5S72"
+  }, {
+    "case" : "deleted-current-user-read",
+    "status" : 403,
+    "traceId" : "01M61CY16GS6JKW0M8YMS37F4Y"
+  }, {
+    "case" : "deleted-current-user-write",
+    "status" : 403,
+    "traceId" : "01M61CY16MB8JPEEDPJK8R2E2M"
+  }, {
+    "case" : "disabled-current-role-read",
+    "status" : 403,
+    "traceId" : "01M61CY16T7CV8G384RG3Z1P09"
+  }, {
+    "case" : "disabled-current-role-write",
+    "status" : 403,
+    "traceId" : "01M61CY16XQT7M2YYT91EADB1W"
+  }, {
+    "case" : "removed-current-working-role-read",
+    "status" : 403,
+    "traceId" : "01M61CY1755B5JRBJX5J1PRK69"
+  }, {
+    "case" : "removed-current-working-role-write",
+    "status" : 403,
+    "traceId" : "01M61CY17A3JWGPY18JY57SCE2"
+  }, {
+    "case" : "removed-current-inventory-permission-read",
+    "status" : 403,
+    "traceId" : "01M61CY17KW07EBW9V0CWP0KS5"
+  }, {
+    "case" : "removed-current-inventory-permission-write",
+    "status" : 403,
+    "traceId" : "01M61CY17QBGTJVDHAY7D79E85"
+  }, {
+    "case" : "same-jwt-after-permission-restoration",
+    "status" : 200,
+    "traceId" : "01M61CY17X7GV1H2XXSWYTVF8T"
+  }, {
+    "case" : "cached-admin-current-db-downgraded-to-one-warehouse",
+    "status" : 200,
+    "traceId" : "01M61CY1845AZW7RVFKATV65V0"
+  }, {
+    "case" : "cached-admin-cannot-read-other-warehouse-ledger",
+    "status" : 404,
+    "traceId" : "01M61CY188CBNP73B7HBW71JCC"
+  }, {
+    "case" : "cached-admin-cannot-adjust-other-warehouse",
+    "status" : 404,
+    "traceId" : "01M61CY18CZ8K46MN0K3RREDSD"
+  }, {
+    "case" : "committed-revocation-after-real-inventory-and-ledger-write",
+    "status" : 403,
+    "traceId" : "01M61CY18JKY467Q2FA2MZBQ7M"
+  }, {
+    "case" : "same-failed-key-succeeds-after-permission-restoration",
+    "status" : 200,
+    "traceId" : "01M61CY18WF060WRRGGWG4PJDV"
+  }, {
+    "case" : "warm-jwt-current-authorization-db-unavailable",
+    "status" : 503,
+    "traceId" : "01M61CY193WGKQGSG51WT92BZH"
+  }, {
+    "case" : "current-authorization-db-recovery",
+    "status" : 200,
+    "traceId" : "01M61CY1S35F1ZM9CN3VK28H96"
+  } ],
+  "applicationHttpRequestsIncludingLogins" : 31,
+  "facts" : {
+    "independentRevocationCommitted" : true,
+    "finalAdjustmentLedgers" : 3,
+    "applicationHttpRequestsIncludingLogins" : 31,
+    "modelRequests" : 0,
+    "fixtureIds" : [ 956001, 956002, 956003, 956010, 956011, 956012, 956020, 956021, 956030, 956031 ]
+  },
+  "scope" : "Synthetic isolated MySQL/Redis, real HTTP login and warm JWT/cache, current inventory authority, live warehouse reassignment, actual JDBC write then independent committed revocation",
+  "generatedAt" : "2026-10-28T13:59:28.316832Z"
+}

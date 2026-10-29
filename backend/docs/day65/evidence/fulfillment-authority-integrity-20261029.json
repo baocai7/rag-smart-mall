@@ -1,0 +1,18 @@
+{
+  "archivedAt": "2026-10-29T05:18:56.538976+00:00",
+  "summarySha256": "7fc00348be0368b08dcec80cc91efdb6d43e414d11577a8c570aec891c9dc712",
+  "artifactsVerified": 11,
+  "sourceFilesVerified": 11,
+  "documents": [
+    {
+      "path": "backend/docs/day65/fulfillment-claim-ship-authority-contract.md",
+      "sha256": "9ac8c7902888bf6eb919348fa39dce419bd9c5060c72c8b8c2f6c98f4788cd82"
+    },
+    {
+      "path": "docs/05-评审与报告/今日完成报告-2026-10-29-后端-B11履约领取发货当前授权.md",
+      "sha256": "b44644d789c976cc70c71905f4c21826522f4fbea9167eccd7068726c506b781"
+    }
+  ],
+  "result": "HASHES_MATCH",
+  "sharedDocs": "New B11 section only; shared main plan/matrix are live and not frozen execution inputs"
+}

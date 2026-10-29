@@ -6,13 +6,12 @@ import com.example.smartmall.fulfillment.domain.FulfillmentIdGenerator;
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.application.OrderActionResult;
 import com.example.smartmall.trade.application.OrderLifecycleService;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -20,27 +19,25 @@ public class FulfillmentClaimService {
 
     private final FulfillmentClaimRepository repository;
     private final FulfillmentIdGenerator idGenerator;
-    private final CurrentPrincipalProvider principalProvider;
+    private final FulfillmentManagementAuthorization authorization;
     private final OrderLifecycleService orderLifecycleService;
 
     public FulfillmentClaimService(
             FulfillmentClaimRepository repository,
             FulfillmentIdGenerator idGenerator,
-            CurrentPrincipalProvider principalProvider,
+            FulfillmentManagementAuthorization authorization,
             OrderLifecycleService orderLifecycleService) {
         this.repository = repository;
         this.idGenerator = idGenerator;
-        this.principalProvider = principalProvider;
+        this.authorization = authorization;
         this.orderLifecycleService = orderLifecycleService;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
     public FulfillmentClaimView claim(String orderIdValue, String warehouseIdValue) {
         long orderId = positiveId(orderIdValue, "orderId");
         long warehouseId = positiveId(warehouseIdValue, "warehouseId");
-        CurrentPrincipal principal = currentPrincipal();
-        WarehouseAccessScope scope = new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
+        WarehouseAccessScope scope = authorization.requireCurrentScope();
         if (!repository.canAccessWarehouse(scope, warehouseId)) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
@@ -48,7 +45,7 @@ public class FulfillmentClaimService {
         }
 
         OrderActionResult order = orderLifecycleService.startPickingByStaff(
-                principal.userId(), orderId);
+                scope.userId(), orderId);
         if (repository.findExistingClaim(orderId, warehouseId).isPresent()) {
             throw conflict("This order and warehouse group is already claimed.");
         }
@@ -71,6 +68,12 @@ public class FulfillmentClaimService {
                 claimedAt,
                 lines);
         repository.insertClaim(claim);
+        WarehouseAccessScope current = authorization.recheck(scope);
+        if (!repository.canAccessWarehouse(current, warehouseId)) {
+            throw new ApiException(
+                    ErrorCode.ACCESS_DENIED,
+                    "Warehouse is outside the current account scope.");
+        }
         return new FulfillmentClaimView(
                 claim.shipmentId(),
                 claim.shipmentNo(),
@@ -82,11 +85,6 @@ public class FulfillmentClaimService {
                 claim.claimedAt(),
                 claim.lines().stream().map(line -> new FulfillmentClaimView.Line(
                         line.orderItemId(), line.quantity())).toList());
-    }
-
-    private CurrentPrincipal currentPrincipal() {
-        return principalProvider.current().orElseThrow(() ->
-                new IllegalStateException("Authenticated principal is unavailable"));
     }
 
     private long positiveId(String value, String field) {

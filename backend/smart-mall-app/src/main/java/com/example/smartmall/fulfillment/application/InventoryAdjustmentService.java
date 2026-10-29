@@ -7,8 +7,6 @@ import com.example.smartmall.fulfillment.domain.LockedInventoryBalance;
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,8 +18,11 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -30,7 +31,7 @@ public class InventoryAdjustmentService {
     private final InventoryAdjustmentRepository repository;
     private final FulfillmentIdGenerator idGenerator;
     private final TraceIdGenerator traceIdGenerator;
-    private final CurrentPrincipalProvider principalProvider;
+    private final InventoryManagementAuthorization authorization;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
 
@@ -38,19 +39,20 @@ public class InventoryAdjustmentService {
             InventoryAdjustmentRepository repository,
             FulfillmentIdGenerator idGenerator,
             TraceIdGenerator traceIdGenerator,
-            CurrentPrincipalProvider principalProvider,
+            InventoryManagementAuthorization authorization,
             ObjectMapper objectMapper,
             PlatformTransactionManager transactionManager) {
         this.repository = repository;
         this.idGenerator = idGenerator;
         this.traceIdGenerator = traceIdGenerator;
-        this.principalProvider = principalProvider;
+        this.authorization = authorization;
         this.objectMapper = objectMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        this.transactionTemplate.setTimeout(5);
     }
 
     public InventoryAdjustmentResult adjust(AdjustInventoryCommand command) {
-        CurrentPrincipal principal = currentPrincipal();
         long inventoryId = positiveId(command.inventoryId());
         int delta = requireDelta(command.deltaOnHand());
         int version = requireVersion(command.version());
@@ -58,22 +60,46 @@ public class InventoryAdjustmentService {
         String key = requireIdempotencyKey(command.idempotencyKey());
         byte[] requestHash = requestHash(inventoryId, delta, version, reason);
 
-        WarehouseAccessScope scope = new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
         try {
-            InventoryAdjustmentResult result = transactionTemplate.execute(status -> create(
-                    scope, principal.userId(), inventoryId, delta, version,
-                    reason, key, requestHash));
-            if (result == null) {
-                throw new IllegalStateException("Inventory adjustment returned no result.");
+            try {
+                return requireResult(transactionTemplate.execute(status -> {
+                    WarehouseAccessScope scope = authorization.requireCurrentScope();
+                    InventoryAdjustmentResult result = create(scope, scope.userId(), inventoryId,
+                            delta, version, reason, key, requestHash);
+                    recheckInventory(scope, inventoryId);
+                    return result;
+                }));
+            } catch (DuplicateKeyException exception) {
+                // The failed transaction has rolled back. A raced replay gets fresh admission
+                // and warehouse checks in its own transaction, including before returning data.
+                return requireResult(transactionTemplate.execute(status -> {
+                    WarehouseAccessScope scope = authorization.requireCurrentScope();
+                    recheckInventory(scope, inventoryId);
+                    InventoryAdjustment raced = repository.findByIdempotencyKey(key)
+                            .orElseThrow(() -> conflict(
+                                    "Inventory adjustment conflicted with another request."));
+                    InventoryAdjustmentResult result = replayOrConflict(
+                            raced, scope.userId(), requestHash);
+                    recheckInventory(scope, inventoryId);
+                    return result;
+                }));
             }
-            return result;
-        } catch (DuplicateKeyException exception) {
-            InventoryAdjustment raced = repository.findByIdempotencyKey(key)
-                    .orElseThrow(() -> conflict(
-                            "Inventory adjustment conflicted with another request."));
-            return replayOrConflict(raced, principal.userId(), requestHash);
+        } catch (DataAccessException | TransactionException exception) {
+            throw InventoryManagementAuthorization.unavailable();
         }
+    }
+
+    private InventoryAdjustmentResult requireResult(InventoryAdjustmentResult result) {
+        if (result == null) {
+            throw new IllegalStateException("Inventory adjustment returned no result.");
+        }
+        return result;
+    }
+
+    private void recheckInventory(WarehouseAccessScope scope, long inventoryId) {
+        WarehouseAccessScope current = authorization.recheck(scope);
+        repository.lockAccessibleInventory(current, inventoryId)
+                .orElseThrow(() -> notFound("Inventory balance was not found."));
     }
 
     private InventoryAdjustmentResult create(
@@ -145,11 +171,6 @@ public class InventoryAdjustmentService {
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to hash inventory adjustment.", exception);
         }
-    }
-
-    private CurrentPrincipal currentPrincipal() {
-        return principalProvider.current().orElseThrow(() ->
-                new IllegalStateException("Authenticated principal is unavailable"));
     }
 
     private long positiveId(String value) {

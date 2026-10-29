@@ -1,0 +1,18 @@
+{
+  "archivedAt": "2026-10-29T10:29:10.377007+00:00",
+  "summarySha256": "33073a62cd715e210bb8673d36ecdcf6997daa22630422f39b46fcb86967d2cc",
+  "artifactsVerified": 4,
+  "sourceFilesVerified": 9,
+  "documents": [
+    {
+      "path": "backend/docs/day65/fulfillment-queue-event-authority-contract.md",
+      "sha256": "69dc14f002d3d93e57fd03fe9c5f2a79dd72c38e7a774ad9b413b5768ab3a404"
+    },
+    {
+      "path": "docs/05-评审与报告/今日完成报告-2026-10-29-后端-B11队列与物流事件当前授权.md",
+      "sha256": "f5ca03022578ba18a9b5255caf6d736554b6f5ccf80e0167d65e25863d8ebecd"
+    }
+  ],
+  "result": "HASHES_MATCH",
+  "sharedDocs": "Only new B11 section inserted, preserving newer B06/B07 entries. Live main plan/matrix not frozen execution inputs."
+}

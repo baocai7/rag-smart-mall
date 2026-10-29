@@ -1,0 +1,94 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.example.smartmall:smart-mall-app >----------------
+[INFO] Building smart-mall-app 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-build-baseline) @ smart-mall-app ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ smart-mall-app ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 21 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ smart-mall-app ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ smart-mall-app ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ smart-mall-app ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ smart-mall-app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.smartmall.architecture.ModuleBoundaryTests
+13:11:59.200 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.9
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.264 s <<< FAILURE! -- in com.example.smartmall.architecture.ModuleBoundaryTests
+[ERROR] com.example.smartmall.architecture.ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer -- Time elapsed: 1.378 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package '..fulfillment..' should depend on classes that reside in any package ['..auth.api..', '..auth.domain..', '..auth.infrastructure..', '..file.api..', '..file.domain..', '..file.infrastructure..', '..catalog.api..', '..catalog.domain..', '..catalog.infrastructure..', '..search.api..', '..search.domain..', '..search.infrastructure..', '..trade.api..', '..trade.domain..', '..trade.infrastructure..', '..knowledge.api..', '..knowledge.domain..', '..knowledge.infrastructure..', '..rag.api..', '..rag.domain..', '..rag.infrastructure..', '..mcp.api..', '..mcp.domain..', '..mcp.infrastructure..', '..support.api..', '..support.domain..', '..support.infrastructure..', '..admin.api..', '..admin.domain..', '..admin.infrastructure..']' was violated (12 times):
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.roles()> in (FulfillmentQueueIT.java:161)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:161)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:160)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:181)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:189)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:181)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:189)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:126)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:125)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.permissions()> in (FulfillmentQueueIT.java:134)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:134)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:133)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.example.smartmall.architecture.ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer(ModuleBoundaryTests.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ModuleBoundaryTests.modulesOnlyReachOtherModulesThroughApplicationLayer:103 Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package '..fulfillment..' should depend on classes that reside in any package ['..auth.api..', '..auth.domain..', '..auth.infrastructure..', '..file.api..', '..file.domain..', '..file.infrastructure..', '..catalog.api..', '..catalog.domain..', '..catalog.infrastructure..', '..search.api..', '..search.domain..', '..search.infrastructure..', '..trade.api..', '..trade.domain..', '..trade.infrastructure..', '..knowledge.api..', '..knowledge.domain..', '..knowledge.infrastructure..', '..rag.api..', '..rag.domain..', '..rag.infrastructure..', '..mcp.api..', '..mcp.domain..', '..mcp.infrastructure..', '..support.api..', '..support.domain..', '..support.infrastructure..', '..admin.api..', '..admin.domain..', '..admin.infrastructure..']' was violated (12 times):
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.roles()> in (FulfillmentQueueIT.java:161)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:161)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:160)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:181)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:189)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:181)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:189)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> calls method <com.example.smartmall.auth.domain.RbacCache.invalidate(long)> in (FulfillmentQueueIT.java:126)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.resetState()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:125)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.AuthorizationSnapshot.permissions()> in (FulfillmentQueueIT.java:134)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> calls method <com.example.smartmall.auth.domain.RbacCache.find(long)> in (FulfillmentQueueIT.java:134)
+Method <com.example.smartmall.fulfillment.FulfillmentQueueIT.warmJwtCurrentGrantRevocationBlocksBothClaimAndShip()> references class object <com.example.smartmall.auth.domain.RbacCache> in (FulfillmentQueueIT.java:133)
+[INFO] 
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.544 s
+[INFO] Finished at: 2026-10-29T13:12:05+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.3:test (default-test) on project smart-mall-app: There are test failures.
+[ERROR] 
+[ERROR] See /private/tmp/fulfillment-current-authority-20261029/backend/smart-mall-app/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

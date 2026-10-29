@@ -1,0 +1,155 @@
+{
+  "completed" : true,
+  "generatedAt" : "2026-10-29T11:30:02.316216Z",
+  "httpObservationCount" : 44,
+  "scope" : "Real local login/HTTP/JWT, warm Redis RBAC and current MySQL authority; real queue queries with a delegating timing spy",
+  "facts" : {
+    "plannedHttpObservations" : 44,
+    "syntheticFixturesReady" : true,
+    "baselineBeforePoolHttpObservations" : 28,
+    "currentAuthorityRevocations" : 5,
+    "explicitCustomRoleReadAllowed" : true,
+    "actualQueryVisibleSessionsBeforeRevocation" : 5,
+    "independentRevocationCommitted" : true,
+    "queriedConversationsNotReturnedAfterRevocation" : true,
+    "visibleSessions" : 5,
+    "storedSessions" : 8,
+    "ticketRows" : 0,
+    "baselineHttpObservations" : 30,
+    "authorityHttpObservations" : 14
+  },
+  "requests" : [ {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "anonymous-denied",
+    "status" : 401
+  }, {
+    "case" : "customer-denied",
+    "status" : 403
+  }, {
+    "case" : "operator-without-queue-permission-denied",
+    "status" : 403
+  }, {
+    "case" : "customer-service-queue",
+    "status" : 200
+  }, {
+    "case" : "platform-admin-queue",
+    "status" : 200
+  }, {
+    "case" : "first-page",
+    "status" : 200
+  }, {
+    "case" : "second-page",
+    "status" : 200
+  }, {
+    "case" : "knowledge-positive",
+    "status" : 200
+  }, {
+    "case" : "tool-failure",
+    "status" : 200
+  }, {
+    "case" : "known-no-hit",
+    "status" : 200
+  }, {
+    "case" : "unknown-not-false",
+    "status" : 200
+  }, {
+    "case" : "latest-attempt-not-old-feedback",
+    "status" : 200
+  }, {
+    "case" : "tool-audit-failure-without-trace-error-code",
+    "status" : 200
+  }, {
+    "case" : "unknown-or-failed-never-counted-as-tool-success",
+    "status" : 200
+  }, {
+    "case" : "time-range-empty",
+    "status" : 200
+  }, {
+    "case" : "out-of-range-page",
+    "status" : 200
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "invalid-query",
+    "status" : 400
+  }, {
+    "case" : "warm-jwt-current-user-disabled",
+    "status" : 403
+  }, {
+    "case" : "current-user-restored",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-current-user-soft-deleted",
+    "status" : 403
+  }, {
+    "case" : "current-user-soft-delete-restored",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-current-role-disabled",
+    "status" : 403
+  }, {
+    "case" : "current-role-restored",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-current-role-assignment-revoked",
+    "status" : 403
+  }, {
+    "case" : "current-role-assignment-restored",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-current-permission-revoked",
+    "status" : 403
+  }, {
+    "case" : "current-permission-restored",
+    "status" : 200
+  }, {
+    "case" : "login",
+    "status" : 200
+  }, {
+    "case" : "explicit-custom-role-can-read-queue",
+    "status" : 200
+  }, {
+    "case" : "committed-permission-revocation-after-real-queue-query",
+    "status" : 403
+  }, {
+    "case" : "committed-permission-revocation-restored",
+    "status" : 200
+  }, {
+    "case" : "queue-database-pool-unavailable",
+    "status" : 503
+  }, {
+    "case" : "database-recovered",
+    "status" : 200
+  } ],
+  "limitations" : "Synthetic isolated identities and conversation facts; one committed revocation after the actual query and pool exhaustion; no formal provider, UI, capacity, multi-instance or system acceptance"
+}

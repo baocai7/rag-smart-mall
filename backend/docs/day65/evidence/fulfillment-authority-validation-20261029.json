@@ -1,0 +1,545 @@
+{
+  "baseCommit": "ef32ae737518da6d4ef730dbd8ce6d90790310fd",
+  "snapshotPath": "/private/tmp/fulfillment-current-authority-20261029",
+  "scope": "Pinned ef32ae7 ordinary main baseline + earlier own alert/inventory slice + current claim/ship slice. Not shared root full build.",
+  "finalInputs": 1025,
+  "snapshotDrift": [],
+  "ownedInputs": 11,
+  "ownedDrift": [],
+  "targeted": {
+    "unit": 36,
+    "startupAndRoutes": 18,
+    "architecture": 5,
+    "differentTests": 59,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unitAndStartupBuildSeconds": 9.335,
+    "architectureBuildSeconds": 8.6,
+    "suites": [
+      {
+        "class": "com.example.smartmall.SmartMallApplicationTests",
+        "tests": 18,
+        "seconds": 6.22,
+        "cases": [
+          {
+            "name": "configuredDevelopmentOriginPassesCorsPreflight",
+            "seconds": "0.021",
+            "passed": true
+          },
+          {
+            "name": "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+            "seconds": "0.07",
+            "passed": true
+          },
+          {
+            "name": "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+            "seconds": "0.01",
+            "passed": true
+          },
+          {
+            "name": "openApiGroupsAreAvailableInTestProfile",
+            "seconds": "1.446",
+            "passed": true
+          },
+          {
+            "name": "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+            "seconds": "0.013",
+            "passed": true
+          },
+          {
+            "name": "alertEndpointsRequireAlertManage",
+            "seconds": "0.01",
+            "passed": true
+          },
+          {
+            "name": "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+            "seconds": "0.009",
+            "passed": true
+          },
+          {
+            "name": "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+            "seconds": "0.019",
+            "passed": true
+          },
+          {
+            "name": "unknownApplicationRouteIsDeniedByDefault",
+            "seconds": "0.004",
+            "passed": true
+          },
+          {
+            "name": "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+            "seconds": "0.015",
+            "passed": true
+          },
+          {
+            "name": "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+            "seconds": "0.03",
+            "passed": true
+          },
+          {
+            "name": "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+            "seconds": "0.01",
+            "passed": true
+          },
+          {
+            "name": "contextLoads",
+            "seconds": "0.003",
+            "passed": true
+          },
+          {
+            "name": "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+            "seconds": "0.007",
+            "passed": true
+          },
+          {
+            "name": "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+            "seconds": "0.012",
+            "passed": true
+          },
+          {
+            "name": "governanceReadEndpointsPassUrlAndMethodAuthorization",
+            "seconds": "0.014",
+            "passed": true
+          },
+          {
+            "name": "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+            "seconds": "0.008",
+            "passed": true
+          },
+          {
+            "name": "shallowHealthIsPublicAndTraced",
+            "seconds": "0.01",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "tests": 5,
+        "seconds": 6.195,
+        "cases": [
+          {
+            "name": "sharedKernelIsFrameworkAgnostic",
+            "seconds": "1.814",
+            "passed": true
+          },
+          {
+            "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+            "seconds": "1.067",
+            "passed": true
+          },
+          {
+            "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+            "seconds": "1.698",
+            "passed": true
+          },
+          {
+            "name": "sharedKernelDoesNotDependOnBusinessModules",
+            "seconds": "0.767",
+            "passed": true
+          },
+          {
+            "name": "apiDoesNotReachIntoInfrastructure",
+            "seconds": "0.842",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.fulfillment.FulfillmentClaimAuthorityTests",
+        "tests": 16,
+        "seconds": 0.015,
+        "cases": [
+          {
+            "name": "emptyReservationsStillRejectWithoutClaimInsert",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "alreadyClaimedGroupStillConflictsWithoutAnotherInsert",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "authorizationThenWarehouseAreRecheckedAfterClaimInsertBoundary",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "warehouseDeniedBeforeOrderTransition",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "currentAuthorityDeniedBeforeOrderOrRepositoryWork",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "usesGuardScopedWarehouseDecisionWithoutCachedAdministratorExpansion",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "warehouseRevocationAfterInsertRaisesRuntimeDenial",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "databaseFailureKeepsOriginalGlobalErrorHandlingPath",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "overflowingWarehouseIdStillFailsValidation",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "missingIdentityUsesGuardUnauthorizedResult",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "invalidOrderIdStillFailsValidationWithoutDatabaseAuthorization",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "orderStateConflictPreventsClaimRepositoryWrites",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "usesCurrentActorAndPreservesOrderStatusVersionAndClaimLines",
+            "seconds": "0.002",
+            "passed": true
+          },
+          {
+            "name": "revocationAfterInsertRaisesRuntimeDenialInsideTransactionalMethod",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "databaseAdministratorScopeCanBeUsedWithoutSeparateWarehouseMapping",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "claimRetainsRuntimeRollbackWithShortReadCommittedTransaction",
+            "seconds": "0.0",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.fulfillment.FulfillmentManagementAuthorizationTests",
+        "tests": 7,
+        "seconds": 0.012,
+        "cases": [
+          {
+            "name": "cachedAdministratorCannotExpandCurrentDatabaseWarehouseScope",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "recheckRejectsDatabaseRevocation",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "recheckRejectsGlobalScopeChangeBeforeReturningPriorData",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "missingPrincipalIsUnauthorizedWithoutQueryingDatabase",
+            "seconds": "0.0",
+            "passed": true
+          },
+          {
+            "name": "databaseFailureIsUnavailableWithFixedMessage",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "databaseAdministratorGetsGlobalScopeWithoutTrustingCachedRoles",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "cachedPermissionCannotOverrideAbsentCurrentDatabaseAuthorization",
+            "seconds": "0.0",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "class": "com.example.smartmall.fulfillment.FulfillmentShipmentAuthorityTests",
+        "tests": 13,
+        "seconds": 0.335,
+        "cases": [
+          {
+            "name": "warehouseReassignmentAfterWritesRejectsEvenWhenPermissionsRemain",
+            "seconds": "0.049",
+            "passed": true
+          },
+          {
+            "name": "duplicateTrackingNumberRetainsConflictInsteadOfReturningSuccess",
+            "seconds": "0.003",
+            "passed": true
+          },
+          {
+            "name": "successfulShipmentRechecksAfterAllInventoryShipmentEventAndOrderWrites",
+            "seconds": "0.008",
+            "passed": true
+          },
+          {
+            "name": "unauthorizedInitialWarehouseDoesNotLockOrderOrMutateInventory",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "revocationAfterRealWorkRejectsBeforeReturningSuccess",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "partialOrderStillRechecksAfterShipmentEventWithoutChangingOrderStatus",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "shipmentVersionConflictRetainsExistingConflictWithoutInventoryWrites",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "cachedAdministratorRoleDoesNotBypassCurrentScopedWarehouseAuthority",
+            "seconds": "0.01",
+            "passed": true
+          },
+          {
+            "name": "inventoryVersionConflictRetainsExistingConflictWithoutShipmentEvent",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite(ErrorCode)[1]",
+            "seconds": "0.002",
+            "passed": true
+          },
+          {
+            "name": "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite(ErrorCode)[2]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite(ErrorCode)[3]",
+            "seconds": "0.001",
+            "passed": true
+          },
+          {
+            "name": "duplicateInventoryDeductionRetainsConflictInsteadOfShippingAgain",
+            "seconds": "0.002",
+            "passed": true
+          }
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "differentTests": 26,
+    "newCases": 5,
+    "existingCases": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "finalBuildSeconds": 18.068,
+    "finalCompletedAt": "2026-10-29T13:15:16+08:00",
+    "suites": [
+      {
+        "class": "com.example.smartmall.fulfillment.FulfillmentQueueIT",
+        "tests": 26,
+        "seconds": 16.682,
+        "cases": [
+          {
+            "name": "appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes",
+            "seconds": "0.666",
+            "passed": true
+          },
+          {
+            "name": "rejectsDuplicateClaimForTheSameOrderAndWarehouse",
+            "seconds": "0.084",
+            "passed": true
+          },
+          {
+            "name": "disconnectAfterStockDeductionRollsBackShipmentAndCanRecover",
+            "seconds": "0.096",
+            "passed": true
+          },
+          {
+            "name": "shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup",
+            "seconds": "0.107",
+            "passed": true
+          },
+          {
+            "name": "rejectsWarehouseOutsideCurrentScopeWithoutChangingOrder",
+            "seconds": "0.051",
+            "passed": true
+          },
+          {
+            "name": "filtersByWarehouseStatusPaidRangeAndPaginatesInFixedOrder",
+            "seconds": "0.06",
+            "passed": true
+          },
+          {
+            "name": "administratorCanClaimDifferentWarehousesWithOneOrderTransition",
+            "seconds": "0.06",
+            "passed": true
+          },
+          {
+            "name": "rejectsDuplicateShippingWithoutDoubleDeduction",
+            "seconds": "0.129",
+            "passed": true
+          },
+          {
+            "name": "committedRevocationAfterShipmentWritesRollsBackEveryFactThenRecovers",
+            "seconds": "0.146",
+            "passed": true
+          },
+          {
+            "name": "claimsAuthorizedGroupAndMovesItOutOfTheUnclaimedQueue",
+            "seconds": "0.066",
+            "passed": true
+          },
+          {
+            "name": "acceptsMockLogisticsEventOnlyFromPlatformAdministrator",
+            "seconds": "0.103",
+            "passed": true
+          },
+          {
+            "name": "returnsOnlyAuthorizedWarehouseGroupsWithMaskedRecipientData",
+            "seconds": "0.14",
+            "passed": true
+          },
+          {
+            "name": "requiresAuthenticationAndBothFulfillmentPermissions",
+            "seconds": "0.057",
+            "passed": true
+          },
+          {
+            "name": "concurrentClaimsHaveExactlyOneWinner",
+            "seconds": "0.065",
+            "passed": true
+          },
+          {
+            "name": "warmJwtCurrentGrantRevocationBlocksBothClaimAndShip",
+            "seconds": "0.099",
+            "passed": true
+          },
+          {
+            "name": "rejectsShippingOutsideWarehouseScope",
+            "seconds": "0.056",
+            "passed": true
+          },
+          {
+            "name": "signedCustomerAndStaffTokensCompletePaymentToReceiptAcrossTwoWarehouses",
+            "seconds": "0.149",
+            "passed": true
+          },
+          {
+            "name": "explicitCustomRoleWithBothGrantsCanClaimAndShipOnlyItsWarehouse",
+            "seconds": "0.082",
+            "passed": true
+          },
+          {
+            "name": "validatesFiltersWithoutExpandingWarehouseScope",
+            "seconds": "0.057",
+            "passed": true
+          },
+          {
+            "name": "administratorCanReadAllWarehouseGroups",
+            "seconds": "0.046",
+            "passed": true
+          },
+          {
+            "name": "committedRevocationAfterClaimWriteRollsBackOrderAndShipmentThenRecovers",
+            "seconds": "0.061",
+            "passed": true
+          },
+          {
+            "name": "cachedAdministratorDowngradeCannotClaimOrShipAnUnassignedWarehouse",
+            "seconds": "0.064",
+            "passed": true
+          },
+          {
+            "name": "concurrentShippingHasExactlyOneWinner",
+            "seconds": "0.067",
+            "passed": true
+          },
+          {
+            "name": "rejectsShipmentEventOutsideWarehouseScope",
+            "seconds": "0.058",
+            "passed": true
+          },
+          {
+            "name": "validatesShippingRequestBeforeChangingFacts",
+            "seconds": "0.058",
+            "passed": true
+          },
+          {
+            "name": "rejectsOrderOutsidePaidOrPickingState",
+            "seconds": "0.049",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "first26ReplacedByFinal26": true
+  },
+  "transport": {
+    "tcpApplicationHttpRequests": 0,
+    "loginRequests": 0,
+    "formalModelRequests": 0,
+    "evidence": "MockMvc with real signed synthetic Bearer JWT, real RBAC converter/cache and MySQL/Redis; no TCP server or real login flow."
+  },
+  "verified": [
+    "Either current permission revoked blocks both claim and ship despite warm authorization cache.",
+    "Disabled current user and authorizing role block both write operations.",
+    "Cached administrator downgraded to current scoped role cannot access unassigned warehouse.",
+    "Custom ACTIVE role explicitly granted both permissions can claim and ship own warehouse, cannot claim another warehouse.",
+    "Actual claim writes followed by another connection committed permission revocation return403 and roll back PAID-to-PICKING order/version/status log/shipment/items, then recover.",
+    "Actual shipping balance/ledger/item/shipment/event writes, followed by committed permission revocation, return403 and roll back including final order state/version, then recover.",
+    "Existing 21 cases include duplicate claim/shipping, two-warehouse payment-to-receipt and own disposable transaction connection KILL recovery."
+  ],
+  "attempts": [
+    "First compile stopped before tests because whitelist snapshot omitted existing TestAccessTokens helper. Added reviewed helper only.",
+    "First54 targeted and first26 IT passed. First architecture5 had one failure (12 test-layer auth-domain dependencies). Preserved checks and moved only cache observation to a neutral test probe; final architecture5 and same26 IT passed.",
+    "Do not sum repeated architecture5 or integration26; no old alert/inventory measurements rerun."
+  ],
+  "limits": [
+    "No real login/TCP HTTP/provider/formal data, UI/full-role or system gate evidence.",
+    "Queue/timeline/event authorization remains separate; only claim and ship use this guard.",
+    "Current permissions may come from different ACTIVE roles; no new fixed role gate.",
+    "Final recheck to commit/response is a window; READ_COMMITTED/5 seconds at current entry with REQUIRED propagation is not guaranteed independent from future outer transactions.",
+    "No arbitrary late revocation/multi-instance guarantee.",
+    "No released migration, shared security, parallel knowledge/file/search changes or commits/pushes.",
+    "Initial input hashes and logs retained; final snapshot files supersede modified initial test bytes, historical bytes are not reconstructed."
+  ],
+  "approval": "Specific runtime approval for only new MySQL/Redis containers, 9829100000000001+ synthetic fixtures and role957101, temporary permission restoration, four synthetic RBAC keys, bounded SQL fixture cleanup, KILL only own transaction in disposable smart_mall_*_it database and new-container cleanup. No image pulls or real credentials/existing DB.",
+  "artifacts": {
+    "fulfillment-authority-inputs-initial-20261029.json": "154ce44c7af50c4adf76afa2644a1d4ae5ce8583e343bbfbd2783bb20c82017e",
+    "fulfillment-authority-inputs-unit-20261029.json": "be8449b856fa25c6586352c27abffcc4407b8e2372b4e1b45d544df4ec9f82d6",
+    "fulfillment-authority-inputs-final-20261029.json": "58a2788a56c35a7c38b668cf09cb6f0bbd581ee14e466f6e704282a46ce7d4f7",
+    "fulfillment-authority-compile-initial-20261029.log": "719c2e2152ce4df58323d11c896356bd24e196a484b352e700a7f03c28a3d59a",
+    "fulfillment-authority-unit-20261029.log": "51b87be76880c66f31c01ef224bbe99f98c4b126b3d384b9ddeb4e694b37f760",
+    "fulfillment-authority-architecture-initial-20261029.log": "b7713c0c4eec49d5e64cd4f3fee0f538e43ecbe022df36761c59f92ab595f1b1",
+    "fulfillment-authority-architecture-initial-result-20261029.json": "b57056c3743beec291d88d755842d0bac7feb4df25f83e1a1acca0906e6a2bf0",
+    "fulfillment-authority-architecture-final-20261029.log": "eda2a17cfa80490ac9769f89301379bebe16fa3a61aca7e631d6c0b7e07ff623",
+    "fulfillment-authority-integration-initial-20261029.log": "b3c32ca0489e429cf25afed0634c034b58114b0256981b27cc7f9dfa53b26617",
+    "fulfillment-authority-integration-final-20261029.log": "124425f7758c481310f95cffa55b826a38561827be6c5ef94957a0e817d9f69f",
+    "fulfillment-authority-owned-sources-20261029.json": "f72ab4691e2155d8cbec333ffc772154676f2a6f98e920c09a38d4669053b959"
+  }
+}

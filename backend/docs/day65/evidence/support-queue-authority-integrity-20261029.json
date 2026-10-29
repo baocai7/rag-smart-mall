@@ -1,0 +1,18 @@
+{
+  "archivedAt": "2026-10-29T11:34:15.816954+00:00",
+  "summarySha256": "06c4ba4781a6c421d6d9e32e48698b0648fff97e2ca2d053a28891872b2de6e9",
+  "artifactsVerified": 9,
+  "sourceFilesVerified": 6,
+  "documents": [
+    {
+      "path": "backend/docs/day65/support-queue-authority-contract.md",
+      "sha256": "8e6910c5e64468aba5bd5f6c716a201877ad85d0807c1498948cd5e276867e95"
+    },
+    {
+      "path": "docs/05-评审与报告/今日完成报告-2026-10-29-后端-B14咨询队列当前授权.md",
+      "sha256": "45533b2d09d9b74dc6c41b13ebda19d3e09dd5ac071d48610e3e4861adf5f68f"
+    }
+  ],
+  "result": "HASHES_MATCH",
+  "sharedDocs": "Only B14 entry inserted; live shared main plan/matrix are not frozen execution inputs."
+}

@@ -1,0 +1,466 @@
+{
+  "surefire": [
+    {
+      "class": "com.example.smartmall.SmartMallApplicationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 8.64,
+      "cases": [
+        {
+          "name": "configuredDevelopmentOriginPassesCorsPreflight",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.033",
+          "passed": true
+        },
+        {
+          "name": "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.112",
+          "passed": true
+        },
+        {
+          "name": "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.014",
+          "passed": true
+        },
+        {
+          "name": "openApiGroupsAreAvailableInTestProfile",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "2.118",
+          "passed": true
+        },
+        {
+          "name": "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.019",
+          "passed": true
+        },
+        {
+          "name": "alertEndpointsRequireAlertManage",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.01",
+          "passed": true
+        },
+        {
+          "name": "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.006",
+          "passed": true
+        },
+        {
+          "name": "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.012",
+          "passed": true
+        },
+        {
+          "name": "unknownApplicationRouteIsDeniedByDefault",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.003",
+          "passed": true
+        },
+        {
+          "name": "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.012",
+          "passed": true
+        },
+        {
+          "name": "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.029",
+          "passed": true
+        },
+        {
+          "name": "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.006",
+          "passed": true
+        },
+        {
+          "name": "contextLoads",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.003",
+          "passed": true
+        },
+        {
+          "name": "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.006",
+          "passed": true
+        },
+        {
+          "name": "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.013",
+          "passed": true
+        },
+        {
+          "name": "governanceReadEndpointsPassUrlAndMethodAuthorization",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.02",
+          "passed": true
+        },
+        {
+          "name": "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.014",
+          "passed": true
+        },
+        {
+          "name": "shallowHealthIsPublicAndTraced",
+          "class": "com.example.smartmall.SmartMallApplicationTests",
+          "seconds": "0.014",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.367,
+      "cases": [
+        {
+          "name": "conditionalTransitionConflictDoesNotAppendAudit(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.041",
+          "passed": true
+        },
+        {
+          "name": "conditionalTransitionConflictDoesNotAppendAudit(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "auditWriteFailureKeepsItsExistingFailureType",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.004",
+          "passed": true
+        },
+        {
+          "name": "missingAlertRemainsNotFoundForAuthorizedActor",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.006",
+          "passed": true
+        },
+        {
+          "name": "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit(String)[3]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "finalPermissionRevocationRejectsMutationsBeforeSuccessAudit(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.005",
+          "passed": true
+        },
+        {
+          "name": "finalPermissionRevocationRejectsMutationsBeforeSuccessAudit(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor(String)[3]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess(String)[3]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "listDoesNotReleaseResultsAfterCurrentPermissionIsRevoked",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "auditUsesFinalActuallyAuthorizedRoleInsteadOfCachedRoleOrdering(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "auditUsesFinalActuallyAuthorizedRoleInsteadOfCachedRoleOrdering(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "missingPrincipalCannotReadOrMutateAlerts(String)[1]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "missingPrincipalCannotReadOrMutateAlerts(String)[2]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "missingPrincipalCannotReadOrMutateAlerts(String)[3]",
+          "class": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+          "seconds": "0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.AlertEventServiceTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007,
+      "cases": [
+        {
+          "name": "normalizesAndBoundsAlertListFilters",
+          "class": "com.example.smartmall.admin.AlertEventServiceTests",
+          "seconds": "0.003",
+          "passed": true
+        },
+        {
+          "name": "acknowledgesOnlyOpenAlertsAndAuditsTheTransition",
+          "class": "com.example.smartmall.admin.AlertEventServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "onlyAcknowledgedAlertsCanBeClosed",
+          "class": "com.example.smartmall.admin.AlertEventServiceTests",
+          "seconds": "0.001",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 8.476,
+      "cases": [
+        {
+          "name": "sharedKernelIsFrameworkAgnostic",
+          "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "seconds": "2.452",
+          "passed": true
+        },
+        {
+          "name": "domainDoesNotDependOnOuterLayersOrAdapters",
+          "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "seconds": "1.41",
+          "passed": true
+        },
+        {
+          "name": "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "seconds": "2.291",
+          "passed": true
+        },
+        {
+          "name": "sharedKernelDoesNotDependOnBusinessModules",
+          "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "seconds": "1.407",
+          "passed": true
+        },
+        {
+          "name": "apiDoesNotReachIntoInfrastructure",
+          "class": "com.example.smartmall.architecture.ModuleBoundaryTests",
+          "seconds": "0.908",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "failsafe": [
+    {
+      "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.866,
+      "cases": [
+        {
+          "name": "rejectsStaleVersionAndQuantityBelowReservedWithoutPartialWrite",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.046",
+          "passed": true
+        },
+        {
+          "name": "adjustsOnHandWithOptimisticVersionAndWritesLedger",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.029",
+          "passed": true
+        },
+        {
+          "name": "validatesRequiredFieldsAndAllowsAdministratorGlobalScope",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.026",
+          "passed": true
+        },
+        {
+          "name": "replaysSameRequestAndRejectsKeyReuseWithDifferentPayload",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.032",
+          "passed": true
+        },
+        {
+          "name": "replayStillRequiresCurrentWarehouseAccess",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.03",
+          "passed": true
+        },
+        {
+          "name": "requiresAuthenticationPermissionAndWarehouseScope",
+          "class": "com.example.smartmall.fulfillment.InventoryAdjustmentIT",
+          "seconds": "0.026",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 8.049,
+      "cases": [
+        {
+          "name": "fulfillmentOperatorOnlyReadsAssignedWarehouse",
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "seconds": "0.085",
+          "passed": true
+        },
+        {
+          "name": "platformAdministratorCanReadAndFilterAllWarehouses",
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "seconds": "0.034",
+          "passed": true
+        },
+        {
+          "name": "readsAccessibleLedgerInFixedNewestFirstOrderAndHidesOtherWarehouse",
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "seconds": "0.031",
+          "passed": true
+        },
+        {
+          "name": "validatesFiltersAndBindsKeywordWithoutChangingSql",
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "seconds": "0.034",
+          "passed": true
+        },
+        {
+          "name": "requiresAuthenticationAndInventoryPermission",
+          "class": "com.example.smartmall.fulfillment.InventoryReadIT",
+          "seconds": "0.023",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.integration.AlertAuthorityHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 15.537,
+      "cases": [
+        {
+          "name": "currentDatabaseGrantsGovernWarmJwtReadsActionsAndActualAuditRole",
+          "class": "com.example.smartmall.integration.AlertAuthorityHttpIT",
+          "seconds": "4.102",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.integration.AlertLifecycleHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 16.606,
+      "cases": [
+        {
+          "name": "realActionsAreAtomicAuditedAndReflectedInDashboard",
+          "class": "com.example.smartmall.integration.AlertLifecycleHttpIT",
+          "seconds": "2.702",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.integration.InventoryAuthorityHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.544,
+      "cases": [
+        {
+          "name": "currentDatabaseAuthorityAndWarehouseScopeGovernWarmJwtReadsWritesAndReplays",
+          "class": "com.example.smartmall.integration.InventoryAuthorityHttpIT",
+          "seconds": "2.143",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "inputCount": 1015,
+  "baseCommit": "ef32ae737518da6d4ef730dbd8ce6d90790310fd",
+  "scope": "Git main-source baseline plus own alert/inventory changes; excludes other chat uncommitted knowledge/search/security/embedding changes",
+  "inventoryRoleCompatibilityReview": "Initial pass used a narrower explicit role predicate; it was then removed to preserve existing 5.38/5.39 permission grants. Final inventory SQL/HTTP validation is recorded separately."
+}

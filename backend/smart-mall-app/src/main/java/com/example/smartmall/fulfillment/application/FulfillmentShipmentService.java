@@ -10,8 +10,6 @@ import com.example.smartmall.fulfillment.domain.FulfillmentShipmentRepository.Sh
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.example.smartmall.trade.application.OrderActionResult;
@@ -22,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -31,7 +30,7 @@ public class FulfillmentShipmentService {
     private final FulfillmentClaimRepository accessRepository;
     private final FulfillmentIdGenerator idGenerator;
     private final TraceIdGenerator traceIdGenerator;
-    private final CurrentPrincipalProvider principalProvider;
+    private final FulfillmentManagementAuthorization authorization;
     private final OrderLifecycleService orderLifecycleService;
 
     public FulfillmentShipmentService(
@@ -39,17 +38,17 @@ public class FulfillmentShipmentService {
             FulfillmentClaimRepository accessRepository,
             FulfillmentIdGenerator idGenerator,
             TraceIdGenerator traceIdGenerator,
-            CurrentPrincipalProvider principalProvider,
+            FulfillmentManagementAuthorization authorization,
             OrderLifecycleService orderLifecycleService) {
         this.repository = repository;
         this.accessRepository = accessRepository;
         this.idGenerator = idGenerator;
         this.traceIdGenerator = traceIdGenerator;
-        this.principalProvider = principalProvider;
+        this.authorization = authorization;
         this.orderLifecycleService = orderLifecycleService;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
     public FulfillmentShipmentView ship(ShipFulfillmentCommand command) {
         long shipmentId = positiveId(command.shipmentId(), "shipmentId");
         int expectedVersion = requireVersion(command.version());
@@ -57,12 +56,10 @@ public class FulfillmentShipmentService {
                 command.carrierCode(), "carrierCode", 32).toUpperCase(Locale.ROOT);
         String carrierName = requireText(command.carrierName(), "carrierName", 64);
         String trackingNo = requireText(command.trackingNo(), "trackingNo", 64);
-        CurrentPrincipal principal = currentPrincipal();
+        WarehouseAccessScope scope = authorization.requireCurrentScope();
 
         var reference = repository.findShipment(shipmentId)
                 .orElseThrow(() -> notFound("Shipment was not found."));
-        WarehouseAccessScope scope = new WarehouseAccessScope(
-                principal.userId(), principal.roles().contains("PLATFORM_ADMIN"));
         if (!accessRepository.canAccessWarehouse(scope, reference.warehouseId())) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
@@ -107,7 +104,7 @@ public class FulfillmentShipmentService {
                         line.quantity(),
                         inventory.onHandQuantity(),
                         inventory.reservedQuantity(),
-                        principal.userId(),
+                        scope.userId(),
                         traceId,
                         inventoryKey(shipment.id(), inventory.id())));
                 if (!repository.addShippedQuantity(line.orderItemId(), line.quantity())) {
@@ -142,7 +139,13 @@ public class FulfillmentShipmentService {
             OrderActionResult order = lockedOrder;
             if (!repository.hasOutstandingReservations(shipment.orderId())) {
                 order = orderLifecycleService.markShippedByStaff(
-                        principal.userId(), shipment.orderId(), lockedOrder.version());
+                        scope.userId(), shipment.orderId(), lockedOrder.version());
+            }
+            WarehouseAccessScope currentScope = authorization.recheck(scope);
+            if (!accessRepository.canAccessWarehouse(currentScope, shipment.warehouseId())) {
+                throw new ApiException(
+                        ErrorCode.ACCESS_DENIED,
+                        "Shipment warehouse is outside the current account scope.");
             }
             return new FulfillmentShipmentView(
                     shipment.id(),
@@ -160,11 +163,6 @@ public class FulfillmentShipmentService {
         } catch (DuplicateKeyException exception) {
             throw conflict("Tracking number or shipment deduction was already used.");
         }
-    }
-
-    private CurrentPrincipal currentPrincipal() {
-        return principalProvider.current().orElseThrow(() ->
-                new IllegalStateException("Authenticated principal is unavailable"));
     }
 
     private long positiveId(String value, String field) {

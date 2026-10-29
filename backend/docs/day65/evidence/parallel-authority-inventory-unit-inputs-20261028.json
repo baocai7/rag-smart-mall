@@ -1,0 +1,149 @@
+{
+  "inputs": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentReadService.java",
+      "sha256": "eb473e3e3a6934d3074a0d83eff82564aebf812775889d84bf6b25e69e6a1e65"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryAdjustmentService.java",
+      "sha256": "e3a0bfcb8916146b0e6c92796aaace8b5b65ca8feeb6fa425e6df2bb5fe47ec5"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryManagementAuthorization.java",
+      "sha256": "2f1b3486d75d8c6fe0f7ab6ce1dbfd017d1317e80cc059b6b7f2ebd9bf84e4e8"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/AdjustInventoryCommand.java",
+      "sha256": "4c824ca8c63a8918d41db9fbcdb1e5a872b02d6aacda6bda5127a4949723f63b"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryAdjustmentResult.java",
+      "sha256": "83de43231b8d8e0de81902f6ebdd82d4d9e3b2be57034a389391c49f85fa361f"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryListCriteria.java",
+      "sha256": "17029a1942537ead9c5d91a7ff893fb86b2a3e3a18315331caa44cf66f1e7ec1"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/InventoryLedgerCriteria.java",
+      "sha256": "a2b7dcd7c1b511e3ee60c5dc49215accdfee3682a506da9f4288f8e7404da656"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/infrastructure/JdbcInventoryManagementAccess.java",
+      "sha256": "12588850ac0723081bbcc96cc60e1d310425ec648ea7344a8db8ac37332fe9a5"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryManagementAccess.java",
+      "sha256": "3395fa5bab1a498d670d64ec10f3655c0795a7f79573d04baa21f8c69add4b64"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryAdjustmentRepository.java",
+      "sha256": "a6527ba41fc737ac6260fcbd50a2176680229135c5abe8708d7aa49e7d4b8856"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryAdjustment.java",
+      "sha256": "60add7eb6fa96673ed6ac5791ff5e482d5bb4d99e8e73e67d5ddcd09eb0299df"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/LockedInventoryBalance.java",
+      "sha256": "a449340ec399891a70003e78bfdbd1e7d1a1de8159138d9716ab59c34224735a"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/FulfillmentReadRepository.java",
+      "sha256": "3b139fbcefcf553bc1542f3b72b4239684d28e36328326b55ca60f0c2ea0ad7b"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/FulfillmentIdGenerator.java",
+      "sha256": "d06b402598358af41c71673cca71a8e4c7a308f4a2c21525ad26d8bc034656b0"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/WarehouseAccessScope.java",
+      "sha256": "0b37f226d56da2f56c10f146699aaa5bc798f084dcedcdc5dccf84f8491ee687"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/WarehouseSummary.java",
+      "sha256": "9ebc1662d66eab23b9d425210db5fbcd433505e4009e1d902f091644cc25bc38"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventorySearchQuery.java",
+      "sha256": "15b642447c500dc514e3718e5acb9b47ee6904256f1b091d43f4d2f6436a3fd1"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryBalancePage.java",
+      "sha256": "85a735cbae6d19101ad72a022bce2f3b2dcab7ca529a2b1cbac1d1f94197972d"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryBalance.java",
+      "sha256": "951af6f1dc82352d0e91a9c62707c5d5a260c15b31c441b9f301658ee344f83a"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryLedgerPage.java",
+      "sha256": "01555a9b0a9a6c11078855ce896ffcc343b26dfd814e358d7d4fc4036f563020"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/InventoryLedgerEntry.java",
+      "sha256": "d85cc99c58171d183604e47e3768a871f1cfb1a83975d67bb50b29b779f31248"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/error/ApiException.java",
+      "sha256": "0ebf2ee5903472e751e7ce4ded9a850d5d49498a20c7376987050b9bfa2da514"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/error/ErrorCode.java",
+      "sha256": "b6b4aa07add1520885a128daa5651ea3afda79f8621a98ff2f4b727b5549c9a4"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/security/CurrentPrincipal.java",
+      "sha256": "9dcb85814620fc6ebb717413f17e6a9cc8a34c993d56b16870278897f23f4e64"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/security/CurrentPrincipalProvider.java",
+      "sha256": "a863e440392b03642f98b041752dd617b2099c202f3a1436593ecef23edeeba2"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/trace/TraceContext.java",
+      "sha256": "2d60cf913842f28830f6c9ea1805b7e944f4ed4d75887823cc75e3495ac9e1c4"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/shared/trace/TraceIdGenerator.java",
+      "sha256": "255931284d42781d3ca005bb8bc84de88e94bbe90615df9d64a64f1b8cd584c6"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryManagementAuthorizationTests.java",
+      "sha256": "a11cf32a34f865daea7555cf4434024f9d03452d7e7f262f79746881b6ea51bb"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryCurrentAuthorityReadTests.java",
+      "sha256": "710806044cd29f83b2c4dadb940f8099c07f04e63853e668a39ce3e1b4c7d139"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/InventoryCurrentAuthorityAdjustmentTests.java",
+      "sha256": "6ddccecb370f90aac0387ad6ee8ea627cf422d73b8a51ff5dbb302b20c8c3c32"
+    }
+  ],
+  "dependencies": [
+    "/Users/ahs/.m2/repository/org/springframework/spring-context/6.2.6/spring-context-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/springframework/spring-core/6.2.6/spring-core-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/springframework/spring-jcl/6.2.6/spring-jcl-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/springframework/spring-beans/6.2.6/spring-beans-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/springframework/spring-tx/6.2.6/spring-tx-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/springframework/spring-jdbc/6.2.6/spring-jdbc-6.2.6.jar",
+    "/Users/ahs/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.11.4/junit-jupiter-api-5.11.4.jar",
+    "/Users/ahs/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.11.4/junit-jupiter-engine-5.11.4.jar",
+    "/Users/ahs/.m2/repository/org/junit/platform/junit-platform-launcher/1.11.4/junit-platform-launcher-1.11.4.jar",
+    "/Users/ahs/.m2/repository/org/junit/platform/junit-platform-engine/1.11.4/junit-platform-engine-1.11.4.jar",
+    "/Users/ahs/.m2/repository/org/junit/platform/junit-platform-commons/1.11.4/junit-platform-commons-1.11.4.jar",
+    "/Users/ahs/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
+    "/Users/ahs/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
+    "/Users/ahs/.m2/repository/org/mockito/mockito-core/5.14.2/mockito-core-5.14.2.jar",
+    "/Users/ahs/.m2/repository/net/bytebuddy/byte-buddy/1.15.11/byte-buddy-1.15.11.jar",
+    "/Users/ahs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar",
+    "/Users/ahs/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar",
+    "/Users/ahs/.m2/repository/org/assertj/assertj-core/3.26.3/assertj-core-3.26.3.jar",
+    "/Users/ahs/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.18.3/jackson-databind-2.18.3.jar",
+    "/Users/ahs/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.18.3/jackson-core-2.18.3.jar",
+    "/Users/ahs/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.18.3/jackson-annotations-2.18.3.jar",
+    "/Users/ahs/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar"
+  ],
+  "scope": "23 mock unit tests only; no Spring application, DB, HTTP or provider"
+}

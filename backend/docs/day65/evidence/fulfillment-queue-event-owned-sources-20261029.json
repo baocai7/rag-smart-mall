@@ -1,0 +1,49 @@
+{
+  "inputs": [
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/ShipmentEventService.java",
+      "sha256": "092fb2d67f71561bf37edeea92c1ac5ade9d9b3c512c7decf35ce81c8593c021",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentQueueService.java",
+      "sha256": "bc0fb67a416e1f4045a06c52fe3e1ef17863c44ef8332e76dc59422769d08b0b",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/FulfillmentManagementAuthorization.java",
+      "sha256": "ad9ad602360a63add4ece44c4296f0584c3106aabc7a73bb87b7c327e7a1e004",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/domain/FulfillmentManagementAccess.java",
+      "sha256": "a20ffa82e52817703068090c2fc4a63dd553e0d855328c7d7bc470a5da9c5267",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/infrastructure/JdbcFulfillmentManagementAccess.java",
+      "sha256": "cbd048683d4acf1b05fef3ee0046e3f22e2384ba755babf3fef0284d9ba2ff8b",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueIT.java",
+      "sha256": "0d8eef20d6cd4a3e957580a34d19e705d0824afca0607f2e94b890d7d17a827f",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueAuthorityTests.java",
+      "sha256": "cf1acb47ef8548bc29c9d35667a5f505e3292c830e4da233086034a683a07007",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/ShipmentEventAuthorityTests.java",
+      "sha256": "fbf4f786ec8d23e2fd7449ad337d40d78ab38265e3ff19fcd10b804b5baa4731",
+      "origin": "owned-queue-events-20261029"
+    },
+    {
+      "path": "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentMockLogisticsAuthorizationTests.java",
+      "sha256": "b4ade31699be8af88c2f860b51a2199e29c72bcac10961683457f80bece719a0",
+      "origin": "owned-queue-events-20261029"
+    }
+  ]
+}

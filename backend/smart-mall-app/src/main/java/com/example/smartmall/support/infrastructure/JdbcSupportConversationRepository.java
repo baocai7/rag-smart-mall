@@ -36,6 +36,21 @@ public class JdbcSupportConversationRepository implements SupportConversationRep
     public JdbcSupportConversationRepository(JdbcTemplate jdbc) { this.jdbc = new NamedParameterJdbcTemplate(jdbc); }
 
     @Override
+    public boolean canReadCurrent(long userId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (
+                  SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id
+                    AND p.permission_code='cs-conversation:read'
+                  WHERE u.id=:actor AND u.status='ACTIVE' AND u.deleted_at IS NULL
+                )
+                """, new MapSqlParameterSource("actor",userId), Boolean.class));
+    }
+
+    @Override
     public SupportConversationPage findPage(SupportConversationQuery query) {
         StringBuilder where = new StringBuilder(" WHERE s.deleted_at IS NULL AND s.status<>'DELETED'"
                 + " AND (s.expires_at IS NULL OR s.expires_at>UTC_TIMESTAMP(3))");
