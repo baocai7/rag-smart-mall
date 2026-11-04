@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T16:11:40+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant session create same-actor DB CUSTOMER+ai-session:manage-own recheck after createSession; write then revoke is 403 and row rolls back. Guest create stays cookie minting. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2732,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 283,
+    "newTests": 9,
+    "newClasses": 1,
+    "durationSeconds": 31.18,
+    "finishedAt": "2026-11-02T16:11:40+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.56,
+    "finishedAt": "2026-11-02T16:11:03+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-session-create"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "ownedCount": 1,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DMZJQM1H8J74XWWS127EM9",
+      "userId": "998101"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Stream read and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

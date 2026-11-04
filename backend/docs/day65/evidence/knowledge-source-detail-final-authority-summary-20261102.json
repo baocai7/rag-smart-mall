@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T19:30:51+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "KnowledgeSourceQueryService.detail REQUIRES_NEW/READ_COMMITTED/5s same-actor DB knowledge:manage recheck after findById; read then revoke is 403 and withholds the source. No model.",
+  "unit": {
+    "tests": 2881,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 2,
+    "newClasses": 0,
+    "durationSeconds": 26.13,
+    "finishedAt": "2026-11-02T19:30:51+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 2,
+    "strengthenedClass": "KnowledgeSourceQueryServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.5,
+    "finishedAt": "2026-11-02T19:30:19+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-knowledge-source-detail"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998491",
+      "sourceId": "998491100",
+      "status": "ENABLED"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

@@ -1,0 +1,57 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis model budget snapshot; Redis snapshot then independent committed actor user_role revocation withholds the read.",
+  "generatedAt": "2026-11-03T10:48:58.475234Z",
+  "facts": {
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "chatLimit": 2,
+    "embeddingLimit": 3
+  },
+  "requests": [
+    {
+      "case": "login-model_budget_snapshot_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-model_budget_snapshot_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-settings",
+      "status": 200
+    },
+    {
+      "case": "anonymous-snapshot",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-snapshot",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-snapshot-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-settings",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-model-budget-snapshot",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-snapshot",
+      "status": 200
+    }
+  ]
+}

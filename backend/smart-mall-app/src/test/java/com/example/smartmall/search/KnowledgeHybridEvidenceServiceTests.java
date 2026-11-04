@@ -29,7 +29,7 @@ class KnowledgeHybridEvidenceServiceTests {
         assertThat(result.type()).isEqualTo(KnowledgeEvidenceService.DecisionType.ALLOW);
         assertThat(result.selected()).extracting(KnowledgeEvidenceService.Candidate::chunkId)
                 .containsExactly("2", "1");
-        assertThat(result.selected().getFirst().score()).isEqualTo(0.91);
+        assertThat(result.selected().getFirst().score()).isCloseTo(0.82,org.assertj.core.data.Offset.offset(1e-12));
     }
 
     @Test

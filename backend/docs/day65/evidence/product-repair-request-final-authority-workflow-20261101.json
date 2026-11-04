@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "a93b10475627f76fd20fa8911525706691995f40a0b3332132b4bdda807f6810",
+  "scope": "Actual JWT/MySQL/Redis scoped repair request; audit then independent committed catalog:manage and index-job:manage revocation rolls back job.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-repair_request_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_request_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-rebuild-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-request",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-request",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-request-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-request",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-request",
+      "status": 202
+    },
+    {
+      "case": "invalid-request-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "productId": "997191001",
+    "status": "PENDING",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild/repair repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1; namespace repair-request-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage and index-job:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

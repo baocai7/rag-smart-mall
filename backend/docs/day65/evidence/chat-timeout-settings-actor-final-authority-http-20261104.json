@@ -1,0 +1,127 @@
+{
+  "syntheticChatHttpCount" : 4,
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 401,
+    "case" : "anonymous"
+  }, {
+    "status" : 403,
+    "case" : "customer-denied"
+  }, {
+    "status" : 403,
+    "case" : "operator-publish-denied"
+  }, {
+    "status" : 403,
+    "case" : "high-jwt-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "deployment-timeout"
+  }, {
+    "status" : 200,
+    "case" : "publish-3s"
+  }, {
+    "status" : 409,
+    "case" : "stale-version"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-11"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-12"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-13"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-14"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-15"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-16"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-17"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-18"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-19"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-20"
+  }, {
+    "status" : 400,
+    "case" : "read-query"
+  }, {
+    "status" : 400,
+    "case" : "publish-query"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-publication-a"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-publication-b"
+  }, {
+    "status" : 503,
+    "case" : "audit-refusal-rolls-back-publication"
+  }, {
+    "status" : 200,
+    "case" : "audit-recovery"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-read"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-publish"
+  }, {
+    "status" : 200,
+    "case" : "actor-role-restored"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-settings"
+  }, {
+    "status" : 200,
+    "case" : "corrupt-settings-repair"
+  }, {
+    "status" : 503,
+    "case" : "database-pool-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "database-recovery-history"
+  } ],
+  "generatedAt" : "2026-11-04T07:48:41.316329Z",
+  "scope" : "Real local application settings HTTP, MySQL/Redis and production Chat adapter against local synthetic HTTP/SSE server",
+  "limitations" : "No formal provider, fees, UI or whole-stream deadline; startup connect timeout unchanged; in-flight requests keep built request timeout",
+  "transport" : [ {
+    "elapsedMillis" : 3423,
+    "case" : "deployment-6s-accepts-3.4s-header-delay",
+    "result" : "SUCCESS"
+  }, {
+    "elapsedMillis" : 3013,
+    "case" : "published-3s-rejects-3.4s-header-delay",
+    "result" : "TYPED_UNAVAILABLE"
+  }, {
+    "elapsedMillis" : 3413,
+    "case" : "published-4-or-5s-accepts-same-3.4s-header-delay",
+    "result" : "SUCCESS"
+  }, {
+    "result" : "STREAM_DONE",
+    "elapsedMillis" : 3311,
+    "notWholeSseDeadline" : true,
+    "case" : "headers-immediate-body-after-3.3s-is-not-cut-off-by-request-timeout"
+  } ]
+}

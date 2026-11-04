@@ -8,10 +8,13 @@ import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -33,12 +36,13 @@ public class ShipmentEventService {
         this.authorization = authorization;
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public ShipmentEventResult append(AppendShipmentEventCommand command) {
         return append(command, "MALL");
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public ShipmentEventResult appendFromMockLogistics(AppendShipmentEventCommand command) {
         return append(command, "MOCK_LOGISTICS");
     }
@@ -50,22 +54,32 @@ public class ShipmentEventService {
         Instant eventTime = requireEventTime(command.eventTime());
         String location = normalizeOptional(command.location(), "location", 255);
         String description = requireText(command.description(), "description", 500);
-        WarehouseAccessScope scope = "MOCK_LOGISTICS".equals(source)
-                ? authorization.requireMockLogisticsScope()
-                : authorization.requireCurrentScope();
+        WarehouseAccessScope scope;
+        try {
+            scope = "MOCK_LOGISTICS".equals(source)
+                    ? authorization.requireMockLogisticsScope()
+                    : authorization.requireCurrentScope();
+        } catch (TransactionException exception) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "Fulfillment authorization is temporarily unavailable.");
+        }
 
-        var reference = repository.findShipment(shipmentId)
-                .orElseThrow(() -> new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found."));
+        var reference = repository.findShipment(shipmentId).orElse(null);
+        if (reference == null) {
+            recheck(scope, source);
+            throw missing();
+        }
         if (!accessRepository.canAccessWarehouse(scope, reference.warehouseId())) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
                     "Shipment warehouse is outside the current account scope.");
         }
 
-        var locked = repository.lockShipment(shipmentId)
-                .orElseThrow(() -> new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found."));
+        var locked = repository.lockShipment(shipmentId).orElse(null);
+        if (locked == null) {
+            recheck(scope, source);
+            throw missing();
+        }
         if ("CREATED".equals(locked.status())) {
             throw businessRule("Shipment must be claimed before adding logistics events.");
         }
@@ -124,7 +138,8 @@ public class ShipmentEventService {
         if (value == null) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "eventTime is required.");
         }
-        return value;
+        // Use the same precision as event_time DATETIME(3) for lookup, ordering and response.
+        return value.truncatedTo(ChronoUnit.MILLIS);
     }
 
     private static String normalizeOptional(String value, String field, int maximum) {
@@ -158,6 +173,18 @@ public class ShipmentEventService {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     field + " must be a positive integer.");
         }
+    }
+
+    private void recheck(WarehouseAccessScope scope, String source) {
+        if ("MOCK_LOGISTICS".equals(source)) {
+            authorization.recheckMockLogistics(scope);
+        } else {
+            authorization.recheck(scope);
+        }
+    }
+
+    private static ApiException missing() {
+        return new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Shipment was not found.");
     }
 
     private static ApiException businessRule(String message) {

@@ -1,0 +1,12 @@
+{
+  "batch": "ECOMD3",
+  "version": "2026-11-03-import-v3",
+  "products": 15,
+  "skus": 34,
+  "currency": "CNY",
+  "sourceVersion": "2026-11-02-v1",
+  "factsSha256": {
+    "catalog.json": "db77f25776f32b795c0f6a06dd2c3e98d2b81f22c6e5d75748041b5412e76259",
+    "photos.json": "e5724bf9ab9f83bfcc24f040077db1c79825e74695f15e2f0a0b24c3f81b3e6e"
+  }
+}

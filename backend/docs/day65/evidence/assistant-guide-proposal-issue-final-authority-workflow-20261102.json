@@ -1,0 +1,41 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "06a385e3ca7ac22db020214c584ea300e4323a57c4a04db562267ff67a7587a5",
+  "scope": "Actual JWT/MySQL/Redis assistant guide-proposal issue; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds the Redis issue. Explicit MERGE 仅看有货, no model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest cookie issue path unchanged and not the HTTP window. check/snapshot remain later slices. Model REPLACE preview remains later.",
+  "requestCount": 17,
+  "requests": [
+    {"case": "login-guide_issue_auth_customer", "status": 200},
+    {"case": "login-guide_issue_auth_admin", "status": 200},
+    {"case": "create-owned-session", "status": 201},
+    {"case": "seed-guide-state", "status": 200},
+    {"case": "read-guide-state", "status": 200},
+    {"case": "anonymous-issue", "status": 401},
+    {"case": "wrong-role-issue", "status": 404},
+    {"case": "customer-me", "status": 200},
+    {"case": "warm-jwt-issue-revoked", "status": 403},
+    {"case": "warm-auth-db-unavailable", "status": 503},
+    {"case": "sql-restored-me", "status": 200},
+    {"case": "permission-revoked-after-guide-proposal-issue", "status": 403},
+    {"case": "issue-unwritten-after-revoke", "status": 200},
+    {"case": "grant-restored-issue", "status": 200},
+    {"case": "missing-session", "status": 404},
+    {"case": "invalid-session-id", "status": 400},
+    {"case": "invalid-message", "status": 400}
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sessionId": "01M6DQ257Y3YXMCR8GYB1N1PPY",
+    "userId": "998161",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role 404 at snapshot ownership; spy findOwnedActiveSessionForUpdate then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; PUT empty guide-state then POST MERGE 仅看有货 explicit issue; Redis issue withheld; no model; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

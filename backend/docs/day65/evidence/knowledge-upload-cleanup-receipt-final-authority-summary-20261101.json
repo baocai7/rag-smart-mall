@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-11-01T08:05:02.590084+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after completedIfRecorded SQL; ACCESS_DENIED from receipt recovery is not hidden behind an earlier 503. Write audits, validate, list/detail stay unchanged.",
+  "unit": {
+    "tests": 1736,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 4,
+    "newClasses": 0,
+    "durationSeconds": 25.112,
+    "finishedAt": "2026-11-01T16:04:08+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 21.13,
+    "finishedAt": "2026-11-01T16:04:40+08:00",
+    "applicationRequests": 75,
+    "previousCleanupRequests": 73,
+    "registrationRequestsUnchanged": 41,
+    "newCases": [
+      "permission-revoked-after-completed-receipt-read"
+    ],
+    "logins": 5,
+    "facts": {
+      "deletedMetadata": 11,
+      "protectedRegisteredObjects": 4,
+      "headCalls": 35,
+      "physicalDeleteDelegates": 8,
+      "lostCommitAcknowledgementsAfterActualCommit": 1,
+      "registeredVersionsUnchanged": 4,
+      "protectedRegisteredFiles": 4,
+      "completionAuditRows": 11,
+      "completedIntents": 11,
+      "deleteCalls": 11,
+      "fixtureOnlyObjectRestores": 6,
+      "fixtureOnlyObjectRemoval": 1,
+      "maxDeletePermissionsPerIntent": 3,
+      "naturalReplayAdditionalStorageCalls": 0,
+      "modelBudgetAttempts": 0,
+      "logicalClockAdvanceSeconds": 721,
+      "phaseOrder": "registration-http.json facts precede cleanup; this file records the subsequent cleanup phase"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic TXT/MinIO/JWT. Final check-to-response window and REQUIRES_NEW outer transaction limits remain. Registration HTTP 41 is a prior phase and not added to the 75 cleanup observations. Extra owned-detail fingerprint GET is included in the 75."
+}

@@ -1,0 +1,60 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis dashboard health; snapshot then independent committed actor user_role revocation withholds projection.",
+  "generatedAt": "2026-11-03T10:45:21.190057Z",
+  "facts": {
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "status": "UNKNOWN"
+  },
+  "requests": [
+    {
+      "case": "login-dashboard_health_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-dashboard_health_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-health",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-health",
+      "status": 403
+    },
+    {
+      "case": "admin-health",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-health-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-health",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-dashboard-health",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-health",
+      "status": 200
+    },
+    {
+      "case": "invalid-health-view",
+      "status": 400
+    }
+  ]
+}

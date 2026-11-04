@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -35,34 +36,39 @@ public class AdminPromptManagementController {
     public ResponseEntity<ApiResponse<List<ModelResponse>>> models(
             @RequestParam(required = false) String capability,
             @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(ApiResponse.ok(service.models(capability, status).stream()
-                .map(ModelResponse::from).toList()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.models(capability, status).stream()
+                        .map(ModelResponse::from).toList()));
     }
 
     @GetMapping("/prompt-templates")
     public ResponseEntity<ApiResponse<List<TemplateResponse>>> templates(
             @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(ApiResponse.ok(service.templates(status).stream()
-                .map(TemplateResponse::from).toList()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.templates(status).stream()
+                        .map(TemplateResponse::from).toList()));
     }
 
     @GetMapping("/prompt-templates/{templateCode}/versions")
     public ResponseEntity<ApiResponse<List<VersionResponse>>> versions(
             @PathVariable String templateCode, @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(ApiResponse.ok(service.versions(templateCode, status).stream()
-                .map(VersionResponse::from).toList()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.versions(templateCode, status).stream()
+                        .map(VersionResponse::from).toList()));
     }
 
     @PostMapping("/prompt-templates/{templateCode}/versions")
     public ResponseEntity<ApiResponse<VersionResponse>> createDraft(@PathVariable String templateCode,
             @Valid @RequestBody CreateVersionRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(VersionResponse.from(service.createDraft(
-                templateCode, request.content(), request.variablesSchema(), actor()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(VersionResponse.from(service.createDraft(
+                        templateCode, request.content(), request.variablesSchema(), actor()))));
     }
 
     @PostMapping("/prompt-versions/{versionId}/activation")
     public ResponseEntity<ApiResponse<VersionResponse>> activate(@PathVariable String versionId) {
-        return ResponseEntity.ok(ApiResponse.ok(VersionResponse.from(service.activate(versionId, actor()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(VersionResponse.from(service.activate(versionId, actor()))));
     }
 
     private CurrentPrincipal actor() {

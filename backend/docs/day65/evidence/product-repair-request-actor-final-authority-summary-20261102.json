@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-02T20:32:43+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductRebuildService.requestScopedRepair REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage+index-job:manage recheck after audit; write then actor role revoke is 403 and rolls back. Audit INSERT no longer locks sys_user_role. No model.",
+  "unit": {
+    "tests": 2895,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 26.851,
+    "finishedAt": "2026-11-02T20:32:43+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductRebuildServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.92,
+    "finishedAt": "2026-11-02T20:32:07+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-repair-request"
+    ],
+    "facts": {
+      "seededRows": 4,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998621",
+      "productId": "998621200",
+      "sourceJobId": "998621000",
+      "jobId": "2117233288758484994",
+      "status": "PENDING"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing repair request global-strip HTTP IT remains. First HTTP run 503 because INSERT SELECT locked sys_user_role."
+}

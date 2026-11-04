@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T11:15:16+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "User role replace same-actor DB rbac:manage recheck after empty lockUser; missing then revoke is 403 not 404. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2472,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 255,
+    "newTests": 8,
+    "newClasses": 1,
+    "durationSeconds": 26.091,
+    "finishedAt": "2026-11-02T11:15:16+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 12.13,
+    "finishedAt": "2026-11-02T11:14:41+08:00",
+    "applicationRequests": 12,
+    "newCases": [
+      "permission-revoked-after-missing-user-role"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 3,
+      "missingAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "missingUserId": "997831004",
+      "targetUserId": "997833",
+      "authorizedMissing": "NOT_FOUND"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. B21 UI remains a later slice."
+}

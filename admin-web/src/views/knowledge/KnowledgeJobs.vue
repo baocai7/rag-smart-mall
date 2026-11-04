@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -217,7 +218,7 @@ watch(
 </script>
 
 <template>
-  <div class="admin-page knowledge-jobs">
+  <div data-functional-page="KnowledgeJobs" class="admin-page knowledge-jobs">
     <div class="admin-top">
       <div>
         <h1 class="h1">上传解析任务</h1>
@@ -387,7 +388,7 @@ watch(
     </div>
 
     <!-- 任务详情抽屉 -->
-    <el-drawer v-model="detailOpen" title="任务详情" size="440px" destroy-on-close>
+    <el-drawer data-functional-overlay="KnowledgeJobs" v-model="detailOpen" title="任务详情" size="440px" destroy-on-close>
       <div v-loading="detailLoading" class="drawer-body">
         <template v-if="detail">
           <div class="detail-cards">
@@ -488,7 +489,7 @@ watch(
 
 .job-no {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -504,8 +505,8 @@ watch(
 .version-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11.5px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 2px 7px;
   border-radius: 5px;
 }
@@ -519,7 +520,7 @@ watch(
 .progress-mini-bar {
   flex: 1;
   height: 6px;
-  background: #e2e8f0;
+  background: var(--bg);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -574,18 +575,18 @@ watch(
 
 .btn-action--primary:hover {
   background: var(--cta);
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--danger {
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   border-color: #fecaca;
 }
 
 .btn-action--danger:hover {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .pagination-wrap {
@@ -604,7 +605,7 @@ watch(
 
 .prop-card {
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
   display: flex;
@@ -639,7 +640,7 @@ watch(
 }
 .detail dt {
   margin: 0;
-  color: #909399;
+  color: var(--ink-2);
 }
 .detail dd {
   margin: 0;

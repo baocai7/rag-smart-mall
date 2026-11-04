@@ -1,0 +1,131 @@
+{
+  "limitations" : "Preserved passing dependency baseline; no current root compile, alert business action, production permission mutation, UI integration or full system acceptance",
+  "generatedAt" : "2026-11-04T07:21:09.343932Z",
+  "scope" : "Real local HTTP/login/JWT/RBAC, isolated MySQL count/page and Redis authorization cache; explicit synthetic permission and closure fixtures",
+  "facts" : {
+    "sameJwtExplicitCacheInvalidation" : true,
+    "stableTieBreak" : true,
+    "chatMessageRows" : 0,
+    "initialActiveAlerts" : 3,
+    "dbFailureStatus" : 503,
+    "bothPermissionsRequired" : true,
+    "countListPredicateAgreement" : true,
+    "metadataFields" : [ "id", "resourceId", "taskType", "status", "updatedAt", "route" ],
+    "closedExcluded" : true
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 200,
+    "case" : "login-5"
+  }, {
+    "status" : 200,
+    "case" : "login-6"
+  }, {
+    "status" : 200,
+    "case" : "login-7"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-denied"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-1"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-2"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-3"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-4"
+  }, {
+    "status" : 403,
+    "case" : "signed-high-role-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "alert-page-one"
+  }, {
+    "status" : 200,
+    "case" : "alert-page-two"
+  }, {
+    "status" : 200,
+    "case" : "alert-beyond-last-page"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "explicit-multiple-work-roles"
+  }, {
+    "status" : 403,
+    "case" : "admin-cannot-read-product-work-area"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-19"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-20"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-21"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-22"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-23"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-24"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-25"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-26"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-27"
+  }, {
+    "status" : 200,
+    "case" : "maximum-bounded-page"
+  }, {
+    "status" : 200,
+    "case" : "both-permissions-present"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-actor-role-restored"
+  }, {
+    "status" : 200,
+    "case" : "closed-fixture-disappears"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 503,
+    "case" : "warm-authorization-query-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "query-db-recovery"
+  }, {
+    "status" : 503,
+    "case" : "cold-authorization-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "cold-authorization-db-recovery"
+  } ]
+}

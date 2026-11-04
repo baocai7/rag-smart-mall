@@ -9,6 +9,7 @@ import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -33,13 +34,14 @@ public class AdminFaqController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(FaqPageResponse.from(
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(FaqPageResponse.from(
                 service.list(productId, status, page, size))));
     }
 
     @GetMapping("/{faqId}")
     public ResponseEntity<ApiResponse<FaqDetailResponse>> detail(@PathVariable String faqId) {
-        return ResponseEntity.ok(ApiResponse.ok(FaqDetailResponse.from(service.detail(faqId))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                FaqDetailResponse.from(service.detail(faqId))));
     }
 
     @PostMapping
@@ -50,14 +52,15 @@ public class AdminFaqController {
                 request.effectiveFrom(), request.effectiveTo(), actor()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{faqId}")
                 .buildAndExpand(response.faq().id()).toUri();
-        return ResponseEntity.created(location).body(ApiResponse.ok(response));
+        return ResponseEntity.created(location).cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(response));
     }
 
     @PostMapping("/{faqId}/versions")
     public ResponseEntity<ApiResponse<FaqDetailResponse>> createVersion(
             @PathVariable String faqId, @RequestBody @Valid FaqDraftRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(FaqDetailResponse.from(
-                service.createDraftVersion(faqId, request.expectedFaqVersion(),
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                FaqDetailResponse.from(service.createDraftVersion(faqId, request.expectedFaqVersion(),
                         request.question(), request.answer(), request.effectiveFrom(),
                         request.effectiveTo(), actor()))));
     }
@@ -66,8 +69,8 @@ public class AdminFaqController {
     public ResponseEntity<ApiResponse<FaqDetailResponse>> updateDraft(
             @PathVariable String faqId, @PathVariable String versionId,
             @RequestBody @Valid FaqDraftRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(FaqDetailResponse.from(
-                service.updateDraft(faqId, versionId, request.expectedFaqVersion(),
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                FaqDetailResponse.from(service.updateDraft(faqId, versionId, request.expectedFaqVersion(),
                         request.question(), request.answer(), request.effectiveFrom(),
                         request.effectiveTo(), actor()))));
     }
@@ -76,16 +79,16 @@ public class AdminFaqController {
     public ResponseEntity<ApiResponse<FaqDetailResponse>> submit(
             @PathVariable String faqId, @PathVariable String versionId,
             @RequestBody @Valid FaqActionRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(FaqDetailResponse.from(
-                service.submit(faqId, versionId, request.expectedFaqVersion(), actor()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                FaqDetailResponse.from(service.submit(faqId, versionId, request.expectedFaqVersion(), actor()))));
     }
 
     @PostMapping("/{faqId}/versions/{versionId}/approve")
     public ResponseEntity<ApiResponse<FaqApprovalResponse>> approve(
             @PathVariable String faqId, @PathVariable String versionId,
             @RequestBody @Valid FaqActionRequest request) {
-        return ResponseEntity.accepted().body(ApiResponse.ok(FaqApprovalResponse.from(
-                service.approve(faqId, versionId, request.expectedFaqVersion(), actor()))));
+        return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                FaqApprovalResponse.from(service.approve(faqId, versionId, request.expectedFaqVersion(), actor()))));
     }
 
     private CurrentPrincipal actor() {

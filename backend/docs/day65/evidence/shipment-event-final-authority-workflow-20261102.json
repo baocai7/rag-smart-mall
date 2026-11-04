@@ -1,0 +1,72 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "dc64bda9930c9d9bb04bc0eec60bf4482614a31dd4f7b16f19514919214bc24b",
+  "scope": "JWT/MySQL/Redis admin shipment event write final authority; SQL insertShipmentEvent then independent committed PLATFORM_ADMIN role revocation rolls back the event. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Mock logistics append already REQUIRES_NEW.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-shipment_event_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-shipment_event_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-event"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-event"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-event-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-shipment-event"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-event"
+    },
+    {
+      "status": 400,
+      "case": "invalid-event-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "orderId": "998381100",
+    "warehouseId": "998381050",
+    "shipmentId": "998381400",
+    "eventId": "2117205079446872066",
+    "eventType": "TRANSIT",
+    "userId": "998381",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insertShipmentEvent then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/fulfillment/shipments/{shipmentId}/events; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

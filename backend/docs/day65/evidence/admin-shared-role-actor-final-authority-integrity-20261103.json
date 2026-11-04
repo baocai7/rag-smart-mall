@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-03T21:12:32+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/admin-shared-role-actor-final-authority-manifest-20261103.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "81f796f759a728aec02d004aa96493e21c6dedd9516452832611e617530a66ba",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  }
+}

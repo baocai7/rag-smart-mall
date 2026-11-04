@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B13 退货入库 —— 完整全功能高拟真入库流转工作台。
  * 对照原型 returns.html。
@@ -171,7 +172,7 @@ function formatTime(iso?: string) {
 </script>
 
 <template>
-  <div class="admin-page fulfillment-returns">
+  <div data-functional-page="ReturnsSkeleton" class="admin-page fulfillment-returns">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -375,7 +376,7 @@ function formatTime(iso?: string) {
     </div>
 
     <!-- 弹出的办理入库抽屉/弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ReturnsSkeleton"
       v-model="inboundDialogVisible"
       :title="`办理退货质检入库 · ${activeInboundItem?.afterSaleNo}`"
       width="560px"
@@ -437,7 +438,7 @@ function formatTime(iso?: string) {
     </el-dialog>
 
     <!-- 查看凭据弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ReturnsSkeleton"
       v-model="recordDialogVisible"
       title="退货质检入库凭据"
       width="500px"
@@ -497,7 +498,7 @@ function formatTime(iso?: string) {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 8px;
   font-size: 13px;
@@ -529,7 +530,7 @@ function formatTime(iso?: string) {
 .tab-pills {
   display: flex;
   gap: 8px;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 4px;
   border-radius: 8px;
 }
@@ -538,16 +539,16 @@ function formatTime(iso?: string) {
   border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .tab-pill:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 .tab-pill.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
@@ -581,8 +582,8 @@ function formatTime(iso?: string) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
-  color: #94a3b8;
+  background: var(--bg);
+  color: var(--ink-2);
 }
 .prod-desc {
   min-width: 0;
@@ -600,15 +601,15 @@ function formatTime(iso?: string) {
 }
 .order-ref {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .reason-tag {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -620,7 +621,7 @@ function formatTime(iso?: string) {
   font-weight: 600;
 }
 .audit-pill--green {
-  background: #dcfce7;
+  background: var(--bg);
   color: #15803d;
 }
 .audit-pill--amber {
@@ -628,14 +629,14 @@ function formatTime(iso?: string) {
   color: #b45309;
 }
 .audit-pill--red {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
 .logistics-code {
   font-family: monospace;
   font-size: 12px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .inbound-pill {
@@ -646,16 +647,16 @@ function formatTime(iso?: string) {
   font-weight: 600;
 }
 .inbound-pill--green {
-  background: #dcfce7;
+  background: var(--bg);
   color: #15803d;
 }
 .inbound-pill--blue {
-  background: #eff6ff;
+  background: var(--bg);
   color: #1d4ed8;
 }
 .inbound-pill--gray {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
 }
 
 .btn-inbound {
@@ -664,7 +665,7 @@ function formatTime(iso?: string) {
   gap: 4px;
   padding: 5px 10px;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   border-radius: 4px;
   font-size: 12px;
@@ -678,18 +679,18 @@ function formatTime(iso?: string) {
 .btn-view-rec {
   background: transparent;
   border: 1px solid #cbd5e1;
-  color: #475569;
+  color: var(--ink);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 12px;
   cursor: pointer;
 }
 .btn-view-rec:hover {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 .text-disabled {
   font-size: 12px;
-  color: #cbd5e1;
+  color: var(--ink-2);
 }
 
 /* 抽屉/弹窗内容 */
@@ -697,7 +698,7 @@ function formatTime(iso?: string) {
   display: flex;
   gap: 12px;
   align-items: center;
-  background: #f8fafc;
+  background: var(--bg);
   padding: 10px 14px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
@@ -717,7 +718,7 @@ function formatTime(iso?: string) {
 .product-inbound-preview p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .inspection-radios {
@@ -743,7 +744,7 @@ function formatTime(iso?: string) {
 }
 .radio-label-box span {
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .grid-2 {
@@ -770,10 +771,10 @@ function formatTime(iso?: string) {
 .record-header p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 .record-details {
-  background: #f8fafc;
+  background: var(--bg);
   padding: 14px 16px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
@@ -787,10 +788,10 @@ function formatTime(iso?: string) {
   justify-content: space-between;
 }
 .rec-lbl {
-  color: #64748b;
+  color: var(--ink-2);
 }
 .rec-val {
-  color: #1e293b;
+  color: var(--ink);
 }
 .text-green {
   color: #16a34a;

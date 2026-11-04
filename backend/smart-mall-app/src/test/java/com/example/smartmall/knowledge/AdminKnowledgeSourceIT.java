@@ -27,7 +27,14 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+@org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
+@SpringBootTest(properties={
+ "smart-mall.search.product-worker.enabled=false","smart-mall.search.product-rebuild.enabled=false",
+ "smart-mall.search.product-cleanup.enabled=false","smart-mall.knowledge.index-worker.enabled=false",
+ "smart-mall.rag.recovery.enabled=false","smart-mall.trade.order-timeout.enabled=false","smart-mall.admin.audit-export.enabled=false",
+ "smart-mall.infrastructure.minio.enabled=false","smart-mall.infrastructure.minio.access-key=synthetic",
+ "smart-mall.infrastructure.minio.secret-key=synthetic-secret","smart-mall.chat.base-url=","smart-mall.chat.api-key=",
+ "smart-mall.embedding.base-url=","smart-mall.embedding.api-key=","spring.elasticsearch.uris=http://127.0.0.1:1"})
 @AutoConfigureMockMvc
 @Testcontainers
 class AdminKnowledgeSourceIT {
@@ -73,6 +80,8 @@ class AdminKnowledgeSourceIT {
 
     @BeforeEach
     void insertFixture() {
+        jdbcTemplate.update("DELETE FROM sys_audit_log WHERE actor_user_id=?",USER_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id=?",USER_ID);
         jdbcTemplate.update("DELETE FROM ai_knowledge_source WHERE source_code LIKE 'IT-CREATE-%'");
         jdbcTemplate.update("DELETE FROM ai_knowledge_version WHERE id = ?", VERSION_ID);
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
@@ -84,6 +93,7 @@ class AdminKnowledgeSourceIT {
                 INSERT INTO sys_user (id, username, password_hash, nickname, status)
                 VALUES (?, ?, ?, ?, 'ACTIVE')
                 """, USER_ID, "knowledge_it_user", "not-a-login-secret", "Knowledge IT");
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",USER_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category (id, category_code, name)
                 VALUES (?, 'IT-KNOWLEDGE-CATEGORY', 'Test category')
@@ -124,7 +134,7 @@ class AdminKnowledgeSourceIT {
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/v1/admin/knowledge/sources")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("knowledge:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(1))
                 .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(SOURCE_ID)))
@@ -135,7 +145,7 @@ class AdminKnowledgeSourceIT {
     void invalidFilterIsRejectedBeforeQuery() throws Exception {
                 mockMvc.perform(get("/api/v1/admin/knowledge/sources")
                         .param("status", "ACTIVE")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("knowledge:manage"))))
+                        .with(manager()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -146,7 +156,7 @@ class AdminKnowledgeSourceIT {
 
         mockMvc.perform(get("/api/v1/admin/knowledge/versions")
                         .param("sourceId", Long.toString(SOURCE_ID))
-                        .with(jwt().authorities(new SimpleGrantedAuthority("knowledge:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(1))
                 .andExpect(jsonPath("$.data.items[0].id").value(Long.toString(VERSION_ID)))

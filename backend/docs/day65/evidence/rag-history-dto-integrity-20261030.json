@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-10-30T04:24:36.153489+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/rag-history-dto-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "e14ab08a1efdefa980b867b90fda0bf103fa7cdc9ef565366acce66c9f7f1d22",
+    "sourceCount": 7,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "frontend": {
+    "sourceCount": 278,
+    "ownedCount": 5,
+    "status": "HASHES_MATCH_MANUAL"
+  },
+  "scope": "Declared Java/SQL anchor/evidence integrity and manual frontend hashes; no system gate decision."
+}

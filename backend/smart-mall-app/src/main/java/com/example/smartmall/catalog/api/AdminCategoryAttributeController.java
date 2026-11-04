@@ -7,6 +7,7 @@ import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -25,20 +26,24 @@ public class AdminCategoryAttributeController {
 
     private final CategoryAttributeAdministrationService service;
     private final CategoryAttributeWriteService writeService;
+    private final CurrentPrincipalProvider principals;
 
     public AdminCategoryAttributeController(CategoryAttributeAdministrationService service,
-            CategoryAttributeWriteService writeService) {
+            CategoryAttributeWriteService writeService,
+            CurrentPrincipalProvider principals) {
         this.service = service;
         this.writeService = writeService;
+        this.principals = principals;
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('catalog:manage')")
     public ResponseEntity<ApiResponse<List<AdminCategoryAttributeResponse>>> list(
             @PathVariable String categoryId) {
-        return ResponseEntity.ok(ApiResponse.ok(service.list(parseId(categoryId, "categoryId")).stream()
-                .map(AdminCategoryAttributeResponse::from)
-                .toList()));
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(service.list(parseId(categoryId, "categoryId")).stream()
+                        .map(AdminCategoryAttributeResponse::from)
+                        .toList()));
     }
 
     @PostMapping
@@ -46,17 +51,26 @@ public class AdminCategoryAttributeController {
     public ResponseEntity<ApiResponse<AdminCategoryAttributeResponse>> create(
             @PathVariable String categoryId,
             @Valid @RequestBody CreateCategoryAttributeRequest request) {
-        long attributeId = parseId(request.attributeId(), "attributeId");
+        long parsedCategoryId = parseId(categoryId, "categoryId");
+        long parsedAttributeId = parseId(request.attributeId(), "attributeId");
         AdminCategoryAttributeResponse response = AdminCategoryAttributeResponse.from(
                 writeService.create(new CreateCategoryAttributeCommand(
-                        parseId(categoryId, "categoryId"),
-                        attributeId,
+                        parsedCategoryId,
+                        parsedAttributeId,
                         request.required(),
                         request.sku(),
-                        request.sortOrder())));
+                        request.sortOrder(),
+                        currentUserId())));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{attributeId}").buildAndExpand(response.attributeId()).toUri();
-        return ResponseEntity.created(location).body(ApiResponse.ok(response));
+        return ResponseEntity.created(location).header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(response));
+    }
+
+    private long currentUserId() {
+        return principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 
     private long parseId(String value, String fieldName) {

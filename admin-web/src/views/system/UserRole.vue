@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B20 用户与角色 —— 严格对照原型 users.html。
  * 1. 成员列表管理、状态流转与仓库授权
@@ -187,7 +188,7 @@ function handleDirectReset(): void {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="UserRole" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">用户与角色</h1>
@@ -348,7 +349,7 @@ function handleDirectReset(): void {
     </div>
 
     <!-- 编辑角色抽屉 -->
-    <el-drawer v-model="editDrawerVisible" title="编辑成员角色" size="380px">
+    <el-drawer data-functional-overlay="UserRole" v-model="editDrawerVisible" title="编辑成员角色" size="380px">
       <div v-if="editingStaff" class="drawer-body">
         <p class="mb-14">
           正在为 <strong>{{ editingStaff.name }}</strong> ({{ editingStaff.email }}) 分配权限角色：
@@ -367,7 +368,7 @@ function handleDirectReset(): void {
     </el-drawer>
 
     <!-- 新增成员弹窗 -->
-    <el-dialog v-model="addDialogVisible" title="新增运营成员" width="480px">
+    <el-dialog data-functional-overlay="UserRole" v-model="addDialogVisible" title="新增运营成员" width="480px">
       <el-form label-position="top">
         <el-form-item label="成员姓名" required>
           <el-input v-model="addForm.name" placeholder="如 运营-小李" />
@@ -417,12 +418,12 @@ function handleDirectReset(): void {
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: #909399;
+  color: var(--ink-2);
   text-transform: uppercase;
 }
 .caption {
   margin: 0;
-  color: #606266;
+  color: var(--ink-2);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -452,7 +453,7 @@ function handleDirectReset(): void {
 }
 .member-email {
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
 }
 .role-tags {
   display: flex;
@@ -461,7 +462,7 @@ function handleDirectReset(): void {
 }
 .protect-caption {
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
   cursor: help;
 }
 .vertical-checkboxes {

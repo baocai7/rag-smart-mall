@@ -1,0 +1,156 @@
+{
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-999801"
+  }, {
+    "status" : 200,
+    "case" : "login-999802"
+  }, {
+    "status" : 200,
+    "case" : "login-999803"
+  }, {
+    "status" : 200,
+    "case" : "login-999804"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-list"
+  }, {
+    "status" : 403,
+    "case" : "customer-list"
+  }, {
+    "status" : 403,
+    "case" : "customer-ack"
+  }, {
+    "status" : 200,
+    "case" : "warm-administrator-list"
+  }, {
+    "status" : 200,
+    "case" : "explicit-permission-custom-role-list"
+  }, {
+    "status" : 403,
+    "case" : "disabled-user-list"
+  }, {
+    "status" : 403,
+    "case" : "disabled-user-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "disabled-user-close"
+  }, {
+    "status" : 403,
+    "case" : "soft-deleted-user-list"
+  }, {
+    "status" : 403,
+    "case" : "soft-deleted-user-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "soft-deleted-user-close"
+  }, {
+    "status" : 403,
+    "case" : "disabled-authorizing-role-list"
+  }, {
+    "status" : 403,
+    "case" : "disabled-authorizing-role-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "disabled-authorizing-role-close"
+  }, {
+    "status" : 403,
+    "case" : "removed-user-role-mapping-list"
+  }, {
+    "status" : 403,
+    "case" : "removed-user-role-mapping-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "removed-user-role-mapping-close"
+  }, {
+    "status" : 403,
+    "case" : "removed-role-permission-mapping-list"
+  }, {
+    "status" : 403,
+    "case" : "removed-role-permission-mapping-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "removed-role-permission-mapping-close"
+  }, {
+    "status" : 403,
+    "case" : "actor-role-revoked-current-permission-list"
+  }, {
+    "status" : 403,
+    "case" : "actor-role-revoked-current-permission-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "actor-role-revoked-current-permission-close"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-after-grant-restoration"
+  }, {
+    "status" : 403,
+    "case" : "cached-admin-current-database-customer-only-list"
+  }, {
+    "status" : 403,
+    "case" : "cached-admin-current-database-customer-only-acknowledge"
+  }, {
+    "status" : 403,
+    "case" : "cached-admin-current-database-customer-only-close"
+  }, {
+    "status" : 200,
+    "case" : "same-admin-jwt-after-restoration"
+  }, {
+    "status" : 200,
+    "case" : "custom-role-can-acknowledge"
+  }, {
+    "status" : 200,
+    "case" : "custom-role-can-close"
+  }, {
+    "status" : 200,
+    "case" : "multi-role-admin-acknowledgement-audit"
+  }, {
+    "status" : 200,
+    "case" : "multi-role-admin-closure-audit"
+  }, {
+    "status" : 403,
+    "case" : "committed-revocation-after-real-list-read"
+  }, {
+    "status" : 200,
+    "case" : "list-after-read-revocation-recovery"
+  }, {
+    "status" : 403,
+    "case" : "committed-revocation-after-real-ack-write"
+  }, {
+    "status" : 200,
+    "case" : "ack-after-committed-revocation-recovery"
+  }, {
+    "status" : 403,
+    "case" : "committed-revocation-after-real-close-write"
+  }, {
+    "status" : 200,
+    "case" : "close-after-committed-revocation-recovery"
+  }, {
+    "status" : 503,
+    "case" : "warm-rbac-current-db-unavailable"
+  }, {
+    "status" : 503,
+    "case" : "warm-rbac-action-db-unavailable"
+  }, {
+    "status" : 503,
+    "case" : "cold-rbac-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "warm-rbac-db-recovery"
+  }, {
+    "status" : 200,
+    "case" : "cold-rbac-db-recovery"
+  } ],
+  "facts" : {
+    "readIndependentRevocationCommitted" : true,
+    "acknowledgementIndependentRevocationCommitted" : true,
+    "closureIndependentRevocationCommitted" : true,
+    "successfulAlertAudits" : 6,
+    "applicationHttpRequestsIncludingLogins" : 47,
+    "modelRequests" : 0
+  },
+  "generatedAt" : "2026-11-04T06:12:05.023633Z",
+  "scope" : "Real local login/JWT, warm Redis RBAC, current MySQL grants, real alert writes and independent committed revocation",
+  "completed" : true,
+  "limitations" : "Synthetic isolated data; coordinated single-process timing and pool exhaustion, no real DB disconnection, formal provider, UI, multi-instance or system acceptance"
+}

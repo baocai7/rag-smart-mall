@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-10-31T04:39:43.439376+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-write-audit-final-authority-manifest-20261031.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "139644bf90b0f4afd3dce1a0258bbfd30809eb50ec8936a180f4f26f118eda95",
+    "sourceCount": 29,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": {
+    "manifest": "backend/docs/day65/evidence/knowledge-write-audit-final-authority-snapshot-manifest-20261031.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "98b1db60cd03c64f65c57074454b465a2a5b6c575cc2fffaeced15d33d97f24b",
+    "sourceCount": 1471,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity only. Tests/scope are independently recorded; hashes alone do not prove behavior or system Gate acceptance."
+}

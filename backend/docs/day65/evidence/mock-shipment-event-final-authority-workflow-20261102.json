@@ -1,0 +1,73 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "4d270b60d9af53075512d9aa461197f759472778d7d6a20d07a121c263c66f88",
+  "scope": "JWT/MySQL/Redis admin mock shipment event write final authority; SQL insertShipmentEvent then independent committed PLATFORM_ADMIN role revocation rolls back the MOCK_LOGISTICS event. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Mall shipment event write already archived.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-mock_shipment_event_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-mock_shipment_event_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-mock-event",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-mock-event",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-mock-event-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-mock-shipment-event",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-mock-event",
+      "status": 201
+    },
+    {
+      "case": "invalid-mock-event-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "orderId": "998391100",
+    "warehouseId": "998391050",
+    "shipmentId": "998391400",
+    "eventId": "2117206304011661313",
+    "eventType": "TRANSIT",
+    "source": "MOCK_LOGISTICS",
+    "userId": "998391",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insertShipmentEvent then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/fulfillment/shipments/{shipmentId}/mock-events; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

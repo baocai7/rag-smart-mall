@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-11-04T15:06:49+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Alert lifecycle and inventory authority HTTP ITs converted to actor sys_user_role revoke (custom alert role / inventory operator).",
+  "unit": {
+    "tests": 2942,
+    "classCount": 296,
+    "failures": 0,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-04T15:06:49+08:00"
+  },
+  "http": {
+    "classes": 2,
+    "failures": 0,
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "AlertFinalAuthorityHttpIT",
+        "slug": "alert-actor-final-authority",
+        "requests": 47
+      },
+      {
+        "class": "InventoryFinalAuthorityHttpIT",
+        "slug": "inventory-actor-final-authority",
+        "requests": 39
+      }
+    ],
+    "revocationCases": [
+      {
+        "case": "removed-role-permission-mapping-list",
+        "status": 403
+      },
+      {
+        "case": "removed-role-permission-mapping-acknowledge",
+        "status": 403
+      },
+      {
+        "case": "removed-role-permission-mapping-close",
+        "status": 403
+      },
+      {
+        "case": "actor-role-revoked-current-permission-list",
+        "status": 403
+      },
+      {
+        "case": "actor-role-revoked-current-permission-acknowledge",
+        "status": 403
+      },
+      {
+        "case": "actor-role-revoked-current-permission-close",
+        "status": 403
+      },
+      {
+        "case": "committed-revocation-after-real-list-read",
+        "status": 403
+      },
+      {
+        "case": "committed-revocation-after-real-ack-write",
+        "status": 403
+      },
+      {
+        "case": "committed-revocation-after-real-close-write",
+        "status": 403
+      },
+      {
+        "case": "actor-role-revoked-current-inventory-permission-read",
+        "status": 403
+      },
+      {
+        "case": "actor-role-revoked-current-inventory-permission-write",
+        "status": 403
+      },
+      {
+        "case": "committed-revocation-after-real-inventory-and-ledger-write",
+        "status": 403
+      }
+    ]
+  },
+  "notes": "Original AlertAuthorityHttpIT and InventoryAuthorityHttpIT retain global sys_role_permission strip. Production unchanged.",
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false
+}

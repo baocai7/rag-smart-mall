@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T15:47:08+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant session claim same-actor DB CUSTOMER+ai-session:manage-own recheck after claimGuestSession; write then revoke is 403 and session remains guest. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2682,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 278,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 27.128,
+    "finishedAt": "2026-11-02T15:47:08+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.63,
+    "finishedAt": "2026-11-02T15:46:30+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-session-claim"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DKJK8ME2T0Z1F369V3B6X8",
+      "userId": "998051"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 4,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Other RAG owner writes and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

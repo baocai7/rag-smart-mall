@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-29T04:56:34.693602+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-upload-registration-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "7752c40de62fc1607257f8a0d7aa1da1210fdabca23b8333df322fa8195947df",
+    "sourceCount": 36,
+    "evidenceCount": 8,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-upload-registration-isolated-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "189361dc195a6ee00ec7244572875e0059318118db49e55dddb8125c7f300b1d",
+    "sourceCount": 1348,
+    "evidenceCount": 6,
+    "sourceOnly": false
+  },
+  "scope": "Two independent roots,notaclaimthattheentireongoingsharedworkspaceisstopped."
+}

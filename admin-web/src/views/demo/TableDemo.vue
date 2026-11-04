@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 
@@ -89,7 +90,7 @@ function handleSubmit(): void {
 </script>
 
 <template>
-  <div class="demo-table">
+  <div data-functional-page="TableDemo" class="demo-table">
     <div class="page-card">
       <div class="search-bar">
         <input v-model="searchForm.keyword" class="search-input" placeholder="请输入关键词搜索" @keyup.enter="handleSearch" />
@@ -98,7 +99,7 @@ function handleSubmit(): void {
         <button class="btn btn-primary" @click="handleAdd">新增</button>
       </div>
 
-      <table class="data-table">
+      <div class="functional-table-scroll"><table class="data-table">
         <thead>
           <tr>
             <th>ID</th>
@@ -128,7 +129,7 @@ function handleSubmit(): void {
             </td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="pagination">
         <span>共 {{ total }} 条</span>
@@ -232,13 +233,13 @@ function handleSubmit(): void {
 .btn-primary {
   background: var(--el-color-primary);
   border-color: var(--el-color-primary);
-  color: #fff;
+  color: var(--on-accent-ink);
   margin-left: auto;
 }
 
 .btn-primary:hover {
   opacity: 0.9;
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 
 .data-table {
@@ -350,7 +351,7 @@ function handleSubmit(): void {
 .page-btn.active {
   background: var(--el-color-primary);
   border-color: var(--el-color-primary);
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 
 .page-btn:not(:disabled):not(.active):hover {

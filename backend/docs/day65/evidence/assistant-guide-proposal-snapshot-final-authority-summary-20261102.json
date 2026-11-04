@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-11-02T16:52:48+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant guide-proposal snapshot/check same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before Redis state return; write then revoke is 403 and MERGE issue is withheld. Guest snapshot stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s. Admin non-owner stays 404. Explicit MERGE 仅看有货, no model.",
+  "unit": {
+    "tests": 2809,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 290,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 28.260,
+    "finishedAt": "2026-11-02T16:52:48+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.22,
+    "finishedAt": "2026-11-02T16:52:13+08:00",
+    "applicationRequests": 17,
+    "newCases": ["permission-revoked-after-guide-proposal-snapshot"],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DQB17ETRFJ5SDB9NEWJH9N",
+      "userId": "998171"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model REPLACE preview, chat POST and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

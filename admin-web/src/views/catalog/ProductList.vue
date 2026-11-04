@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -357,7 +358,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="ProductList" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">商品管理</h1>
@@ -601,7 +602,7 @@ onMounted(() => {
       新建商品：契约里没有 status，后端固定写 DRAFT，因此标题明确写「草稿」，
       并在成功后直接跳到该商品详情页继续编辑。
     -->
-    <el-dialog v-model="dialogVisible" title="新建商品（草稿）" width="720px" destroy-on-close>
+    <el-dialog data-functional-overlay="ProductList" v-model="dialogVisible" title="新建商品（草稿）" width="720px" destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
         <el-form-item label="商品编码" prop="productNo">
           <el-input
@@ -787,7 +788,7 @@ onMounted(() => {
   height: 48px;
   overflow: hidden;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -826,8 +827,8 @@ onMounted(() => {
 .spu-badge {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 1px 6px;
   border-radius: 4px;
   font-weight: 500;
@@ -890,7 +891,7 @@ onMounted(() => {
 }
 
 .es-badge--synced {
-  background: #ecfdf5;
+  background: var(--bg);
   color: #059669;
   border: 1px solid #a7f3d0;
 }
@@ -900,13 +901,13 @@ onMounted(() => {
 }
 
 .es-badge--pending {
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   border: 1px solid #e2e8f0;
 }
 
 .es-badge--pending .es-dot {
-  background: #94a3b8;
+  background: var(--primary-soft);
 }
 
 /* 表格操作组 */
@@ -941,41 +942,41 @@ onMounted(() => {
 
 .btn-action--primary:hover {
   background: var(--cta);
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--danger {
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   border-color: #fecaca;
 }
 
 .btn-action--danger:hover {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--success {
   color: #059669;
-  background: #ecfdf5;
+  background: var(--bg);
   border-color: #a7f3d0;
 }
 
 .btn-action--success:hover {
   background: #059669;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--ghost {
   color: var(--muted);
   border-color: var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .btn-action--ghost:hover:not(:disabled) {
   color: var(--ink);
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .btn-action:disabled {

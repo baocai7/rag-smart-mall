@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B12 异常订单 —— 高拟真交互与三态流转工作台。
  * 对照原型 exceptions.html。
@@ -192,7 +193,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 </script>
 
 <template>
-  <div class="admin-page fulfillment-exceptions">
+  <div data-functional-page="ExceptionsSkeleton" class="admin-page fulfillment-exceptions">
     <!-- 统一标准顶栏 -->
     <div class="page-header">
       <div class="header-left">
@@ -498,7 +499,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 }
 
 .kpi-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px 16px;
@@ -558,12 +559,12 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 }
 
 .badge-danger {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
 .badge-pass {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
@@ -576,16 +577,16 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 }
 
 .trend-neutral {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .kpi-sub {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 /* 联动筛选条 */
 .locate-banner {
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 6px;
   padding: 8px 14px;
@@ -608,7 +609,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 
 /* 表格卡片 */
 .table-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
@@ -628,7 +629,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 
 .segmented-tabs {
   display: flex;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 2px;
   border-radius: 6px;
   gap: 2px;
@@ -640,7 +641,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -650,31 +651,31 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 }
 
 .seg-btn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .seg-btn.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   font-weight: 600;
 }
 
 .seg-btn .badge {
   font-size: 11px;
-  background: #e2e8f0;
+  background: var(--bg);
   padding: 0 5px;
   border-radius: 8px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .seg-btn .badge-fail {
-  background: #fee2e2;
+  background: var(--bg);
   color: #991b1b;
 }
 
 .seg-btn .badge-pass {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
@@ -691,7 +692,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 
 .title-text {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .order-link {
@@ -706,7 +707,7 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 
 .text-desc {
   font-size: 12px;
-  color: #334155;
+  color: var(--ink);
 }
 
 .text-success-desc {
@@ -716,11 +717,11 @@ function formatTypeTag(type: string): { label: string; tagType: 'primary' | 'suc
 
 .caption {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .text-muted {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .font-mono {

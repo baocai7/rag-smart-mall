@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Icon } from '@iconify/vue'
@@ -132,7 +133,7 @@ const isSelected = (id: number): boolean => {
 </script>
 
 <template>
-  <div class="image-manager" :class="{ 'is-component': isComponent }">
+  <div data-functional-page="ImageManager" class="image-manager" :class="{ 'is-component': isComponent }">
     <!--
       ⚠️ 本页是**框架自带的示例图库**：列表来自组件内置的静态数据，图片是 unsplash 外链，
       既不是本系统的商品图片，离线环境也加载不出来。仅在独立页面显示提示；
@@ -238,7 +239,7 @@ const isSelected = (id: number): boolean => {
     </div>
 
     <!-- 图片预览弹窗 (仅非组件模式或手动触发) -->
-    <el-dialog v-model="previewVisible" title="图片预览" width="800px" append-to-body>
+    <el-dialog data-functional-overlay="ImageManager" v-model="previewVisible" title="图片预览" width="800px" append-to-body>
       <div style="text-align: center;">
         <img :src="currentPreviewUrl" style="max-width: 100%; max-height: 60vh; object-fit: contain;" />
       </div>
@@ -251,13 +252,13 @@ const isSelected = (id: number): boolean => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
   padding: 20px;
 }
 
 html.dark .image-manager {
-  background: #1e1e1e;
+  background: var(--primary);
 }
 
 .image-manager.is-component {
@@ -289,12 +290,12 @@ html.dark .image-manager {
   border-radius: 8px;
   overflow: hidden;
   transition: all 0.2s;
-  background: #fff;
+  background: var(--surface);
 }
 
 html.dark .im-item {
-  border-color: #374151;
-  background: #2a2a2a;
+  border-color: var(--line);
+  background: var(--primary);
 }
 
 .im-item.is-selectable {
@@ -314,12 +315,12 @@ html.dark .im-item {
   position: relative;
   width: 100%;
   padding-top: 100%; /* 1:1 占位 */
-  background: #f3f4f6;
+  background: var(--bg);
   overflow: hidden;
 }
 
 html.dark .im-img-wrapper {
-  background: #1f2937;
+  background: var(--primary);
 }
 
 .im-img {
@@ -336,7 +337,7 @@ html.dark .im-img-wrapper {
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: #9ca3af;
+  color: var(--ink-2);
 }
 
 .im-hover-mask {
@@ -363,7 +364,7 @@ html.dark .im-img-wrapper {
   height: 36px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  color: var(--on-accent-ink);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -391,7 +392,7 @@ html.dark .im-img-wrapper {
 
 .im-name {
   font-size: 13px;
-  color: #374151;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -399,12 +400,12 @@ html.dark .im-img-wrapper {
 }
 
 html.dark .im-name {
-  color: #e5e7eb;
+  color: var(--ink-2);
 }
 
 .im-meta {
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--ink-2);
   display: flex;
   justify-content: space-between;
 }

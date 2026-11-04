@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-04T15:21:48+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/dashboard-work-area-tasks-actor-final-authority-manifest-20261104.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "dd0faf031853ef56ddae6c7827fc523059e7542b5e6b736c99e6552a6bf01268",
+    "sourceCount": 31,
+    "evidenceCount": 5,
+    "sourceOnly": false
+  }
+}

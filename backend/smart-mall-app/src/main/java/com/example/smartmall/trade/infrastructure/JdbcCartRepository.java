@@ -30,6 +30,18 @@ public class JdbcCartRepository implements CartRepository {
     }
 
     @Override
+    public boolean canAccessOwnCart(long actorId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE' AND r.role_code='CUSTOMER'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='cart:manage-own'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public boolean lockActiveUser(long userId) {
         return !jdbcTemplate.queryForList("""
                 SELECT id FROM sys_user

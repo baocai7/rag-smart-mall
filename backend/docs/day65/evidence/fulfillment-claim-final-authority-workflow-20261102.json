@@ -1,0 +1,71 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "cc241b5f9c794f147c5fc60ad7f056d1b8b8e714dae67d262a1199b52ffd7265",
+  "scope": "JWT/MySQL/Redis admin fulfillment claim write final authority; SQL insertClaim then independent committed PLATFORM_ADMIN role revocation rolls back the claim. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-fulfillment_claim_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-fulfillment_claim_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-claim"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-claim"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-claim-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-fulfillment-claim"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-claim"
+    },
+    {
+      "status": 400,
+      "case": "invalid-claim-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "claimed": 1,
+    "orderId": "998361100",
+    "warehouseId": "998361050",
+    "shipmentId": "2117202996123529217",
+    "userId": "998361",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insertClaim then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/fulfillment/orders/{orderId}/warehouses/{warehouseId}/claim; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

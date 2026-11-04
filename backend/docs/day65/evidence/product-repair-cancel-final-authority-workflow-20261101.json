@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "80014715c70dd58340745a2ce5f9b3b0598158e5d5a0fc570a5787192339fa31",
+  "scope": "Actual JWT/MySQL/Redis scoped repair cancel; audit then independent committed catalog:manage and index-job:manage revocation rolls back cancellation.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-repair_cancel_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_cancel_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-detail",
+      "status": 200
+    },
+    {
+      "case": "anonymous-cancel",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-cancel",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-cancel-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-cancel",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-cancel",
+      "status": 200
+    },
+    {
+      "case": "invalid-cancel-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "jobId": "997161001",
+    "productId": "997161002",
+    "status": "CANCELLED",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild/repair repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1; namespace repair-cancel-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage and index-job:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

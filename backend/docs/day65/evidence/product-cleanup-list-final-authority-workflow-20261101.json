@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "9e3893d3d2154d30ac03457ad79c3cbd0468f35eb3e67b9bd22d7c9ca5473c6e",
+  "scope": "Actual JWT/MySQL/Redis cleanup history; list then independent committed maintenance:manage revocation withholds page.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_list_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_list_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-list-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 0,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "itemCount": 0,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production cleanup task repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after list",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

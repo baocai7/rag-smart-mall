@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T18:16:20+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/brand-create-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "9d26cac961c6fc52e821a685ff2cce1fad9c3fedafe736d1ef172f348a14a1d8",
+    "sourceCount": 31,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

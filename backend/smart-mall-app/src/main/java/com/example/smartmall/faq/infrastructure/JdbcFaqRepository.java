@@ -36,6 +36,18 @@ public class JdbcFaqRepository implements FaqRepository {
     }
 
     @Override
+    public boolean mayManage(long actorId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='faq:manage'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public FaqPage findPage(Long productId, String status, int page, int size) {
         StringBuilder filter = new StringBuilder();
         List<Object> args = new ArrayList<>();

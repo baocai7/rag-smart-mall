@@ -31,7 +31,7 @@ public class AdminKnowledgeIndexJobController {
             @RequestParam(required = false) String stage,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(KnowledgeIndexJobPageResponse.from(
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(KnowledgeIndexJobPageResponse.from(
                 service.list(versionId, status, stage, page, size))));
     }
 
@@ -39,7 +39,7 @@ public class AdminKnowledgeIndexJobController {
     @PreAuthorize("hasAuthority('knowledge:manage')")
     public ResponseEntity<ApiResponse<KnowledgeIndexJobResponse>> detail(
             @PathVariable String jobId) {
-        return ResponseEntity.ok(ApiResponse.ok(
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(
                 KnowledgeIndexJobResponse.from(service.detail(jobId))));
     }
 
@@ -47,7 +47,7 @@ public class AdminKnowledgeIndexJobController {
     @PreAuthorize("hasAuthority('knowledge:manage')")
     public ResponseEntity<ApiResponse<KnowledgeIndexJobRetryResponse>> retry(
             @PathVariable String jobId) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok(
+        return ResponseEntity.status(HttpStatus.ACCEPTED).header("Cache-Control", "no-store").body(ApiResponse.ok(
                 KnowledgeIndexJobRetryResponse.from(service.retry(jobId))));
     }
 }

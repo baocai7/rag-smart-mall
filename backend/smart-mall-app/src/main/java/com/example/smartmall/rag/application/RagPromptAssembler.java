@@ -27,7 +27,7 @@ public class RagPromptAssembler {
         String normalizedMessage = bounded(message, MAX_MESSAGE_LENGTH, "message");
         String normalizedConstraints = boundedOptional(constraints, MAX_CONSTRAINTS_LENGTH,
                 "constraints");
-        if (promptVersion == null || evidence == null || evidence.size() > 8
+        if (promptVersion == null || evidence == null || evidence.size() > EvidencePolicy.MAX_SUPPORTED_EVIDENCE
                 || toolResults == null || toolResults.size() > 3) {
             throw new IllegalArgumentException("Prompt evidence/tools exceed configured limits.");
         }

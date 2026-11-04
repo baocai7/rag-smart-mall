@@ -11,6 +11,7 @@ import com.example.smartmall.trade.application.PaymentResult;
 import com.example.smartmall.trade.application.PaymentService;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,6 +47,7 @@ public class PaymentController {
                 currentUserId(), idempotencyKey, orderId, request.result());
         ResponseEntity.BodyBuilder response = ResponseEntity
                 .status(result.replayed() ? HttpStatus.OK : HttpStatus.CREATED)
+                .cacheControl(CacheControl.noStore())
                 .header(ApiHeaders.IDEMPOTENT_REPLAYED, Boolean.toString(result.replayed()));
         if (!result.replayed()) {
             response.location(URI.create(ApiPaths.BASE + "/orders/"
@@ -58,8 +60,10 @@ public class PaymentController {
     @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:read-own')")
     public ResponseEntity<ApiResponse<PaymentResponse>> latest(
             @PathVariable String orderId) {
-        return ResponseEntity.ok(ApiResponse.ok(PaymentResponse.from(
-                paymentService.getLatestOwned(currentUserId(), parseOrderId(orderId)))));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(PaymentResponse.from(
+                        paymentService.getLatestOwned(currentUserId(), parseOrderId(orderId)))));
     }
 
     private long parseOrderId(String value) {

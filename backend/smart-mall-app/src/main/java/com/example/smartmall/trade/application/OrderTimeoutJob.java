@@ -2,6 +2,7 @@ package com.example.smartmall.trade.application;
 
 import com.example.smartmall.trade.domain.OrderLifecycleRepository;
 import com.example.smartmall.trade.infrastructure.OrderTimeoutProperties;
+import com.example.smartmall.shared.model.OrderPaymentRetentionProvider;
 import java.time.Clock;
 import java.time.Instant;
 import org.slf4j.Logger;
@@ -23,23 +24,27 @@ public class OrderTimeoutJob {
     private final OrderLifecycleRepository repository;
     private final OrderLifecycleService lifecycleService;
     private final OrderTimeoutProperties properties;
+    private final OrderPaymentRetentionProvider retention;
 
     public OrderTimeoutJob(
             Clock clock,
             OrderLifecycleRepository repository,
             OrderLifecycleService lifecycleService,
-            OrderTimeoutProperties properties) {
+            OrderTimeoutProperties properties,
+            OrderPaymentRetentionProvider retention) {
         this.clock = clock;
         this.repository = repository;
         this.lifecycleService = lifecycleService;
         this.properties = properties;
+        this.retention = retention;
     }
 
     @Scheduled(
             initialDelayString = "${smart-mall.trade.order-timeout.initial-delay-ms:60000}",
             fixedDelayString = "${smart-mall.trade.order-timeout.scan-interval-ms:60000}")
     public void cancelExpiredOrders() {
-        Instant cutoff = clock.instant().minus(properties.pendingPaymentTimeout());
+        // Capture once before selecting any orders; publication only affects the next scan.
+        Instant cutoff = clock.instant().minus(retention.current().duration());
         int cancelled = 0;
         int failed = 0;
         for (Long orderId : repository.findExpiredPendingOrderIds(cutoff, properties.batchSize())) {

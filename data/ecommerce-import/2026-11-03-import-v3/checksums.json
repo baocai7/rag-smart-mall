@@ -1,0 +1,14 @@
+{
+  "README.md": "20dfc3b8b5e2fcd41faa0ce12858741bbeb5937efa303fa7cbfcf390df9f1a54",
+  "bundle.py": "ef06c069d11c4ac03e1cf2ce0ad6baf738e94cb74ff04e9de19eb10ff69cfbbc",
+  "fetch_photos.py": "e14893fe36bb69af77567843d94d0cc95297e6b519c1f9c474b66e814821bf39",
+  "import_bundle.py": "8a0d7291d71f09e518ca59a605219d9a9daa9364c2a1ec0fc5f1484333070a68",
+  "test_import.py": "5c850192d9f54dc69a80d15f9962187cfbc8783fdcf304a01fc2e993119b73e8",
+  "catalog.json": "db77f25776f32b795c0f6a06dd2c3e98d2b81f22c6e5d75748041b5412e76259",
+  "photos.json": "e5724bf9ab9f83bfcc24f040077db1c79825e74695f15e2f0a0b24c3f81b3e6e",
+  "package.json": "1c22ed3a8696af65be97796f4d35078c1eda4c84d259baa588164db2b2416fde",
+  "readiness.json": "77cdd3944377637a0ff07ac5b95b6b742398bcfbc47d156408486f445ec1e681",
+  "target.example.json": "aaf1934ef38d5cea69c85dfc26fc28407b973d6c07a5f46482aa652b02efa10d",
+  "导入本地演示.command": "7b7abc5d80abf25b5dc04fc6c9524b22047f785a3356122e6b78beab065f4f65",
+  ".gitignore": "84e81d7a6c3e775b5e8c9535857603aa2107456016c920ff3dd53fa0a7573e1c"
+}

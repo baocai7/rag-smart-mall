@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -10,6 +11,7 @@ import {
   KNOWLEDGE_VERSION_STATUSES,
   type KnowledgeChunkPreview,
   type KnowledgeSourceItem,
+  type KnowledgeVersionOperation,
 } from '@/api/admin-knowledge'
 import { resolveApiErrorMessage } from '@/api/error-messages'
 import {
@@ -41,6 +43,41 @@ const sourceTitle = ref('')
 const currentSource = ref<KnowledgeSourceItem | null>(null)
 const availableSources = ref<KnowledgeSourceItem[]>([])
 const actionLoadingId = ref<string | null>(null)
+type PendingAction = { versionId: string; versionNo: number; operation: KnowledgeVersionOperation; sourceVersion: number; reason?: string }
+const pendingAction = ref<PendingAction | null>(null)
+const verifyingAction = ref(false)
+const confirmationOpen = ref(false)
+const actionBlocked = computed(() => pendingAction.value !== null || actionLoadingId.value !== null || confirmationOpen.value)
+const actionNames: Record<KnowledgeVersionOperation, string> = { publish: '发布', rollback: '回滚', disable: '停用' }
+
+async function verifyPendingAction() {
+  const attempt = pendingAction.value
+  if (!attempt || verifyingAction.value) return
+  verifyingAction.value = true
+  try {
+    const result = await adminKnowledgeApi.verifyVersionAction(attempt.versionId, attempt.operation, attempt.sourceVersion, attempt.reason)
+    if (result.observation === 'COMMITTED' && result.receipt) {
+      pendingAction.value = null
+      rollbackVisible.value = false
+      ElMessage.success(`已核实该次${actionNames[attempt.operation]}已提交；当前观察状态 ${result.observedVersionStatus}，来源版本 ${result.observedSourceVersion}`)
+      await load()
+    } else {
+      ElMessage.warning('暂未证实该次操作提交，可能仍在处理中。请稍后再核实，勿直接重复提交。')
+    }
+  } catch (error) {
+    ElMessage.error(resolveApiErrorMessage(error, '结果核实暂不可用，请保留原操作并稍后核实'))
+  } finally { verifyingAction.value = false }
+}
+
+async function endResultCheck() {
+  if (!pendingAction.value || verifyingAction.value) return
+  try {
+    await ElMessageBox.confirm('结束核实不表示原操作失败。请刷新并核对当前版本；再次操作需要重新确认。', '结束本次结果核实', { type: 'warning', confirmButtonText: '刷新并结束核实', cancelButtonText: '继续保留' })
+  } catch { return }
+  pendingAction.value = null
+  rollbackVisible.value = false
+  await load()
+}
 
 // B08 Prototype: 引用预览提示
 const citePreviewVisible = ref(false)
@@ -70,6 +107,10 @@ const diffTarget = ref<KnowledgeVersionDisplayItem | null>(null)
 const rollbackVisible = ref(false)
 const rollbackTarget = ref<KnowledgeVersionDisplayItem | null>(null)
 const rollbackReason = ref('')
+const rollbackConfirmation = ref('')
+const rollbackSourceVersion = ref<number | null>(null)
+const rollbackDemo = ref(false)
+const rollbackConfirmationText = computed(() => `回滚 v${rollbackTarget.value?.versionNo ?? ''}`)
 
 const canQuery = computed(() => Boolean(sourceId.value.trim()))
 const activeVersion = computed(() => items.value.find((v) => v.status === 'ACTIVE') ?? null)
@@ -322,18 +363,29 @@ function openDiff(row: KnowledgeVersionDisplayItem) {
 }
 
 function openRollback(row: KnowledgeVersionDisplayItem) {
+  if (actionBlocked.value) return
   rollbackTarget.value = row
   rollbackReason.value = ''
+  rollbackConfirmation.value = ''
+  rollbackSourceVersion.value = currentSource.value?.version ?? null
+  rollbackDemo.value = sourceId.value === DEMO_SOURCE.id
   rollbackVisible.value = true
 }
 
 async function handlePublish(row: KnowledgeVersionDisplayItem) {
-  if (!currentSource.value) return
+  if (!currentSource.value || actionBlocked.value) return
+  const sourceVersion = currentSource.value.version
+  const demo = sourceId.value === DEMO_SOURCE.id
+  const confirmationText = `发布 v${row.versionNo}`
+  confirmationOpen.value = true
   try {
-    await ElMessageBox.confirm(
-      `确认将版本 v${row.versionNo} 发布为当前 ACTIVE 生效版本吗？\n发布后 AI 问答将实时引用该版本的语义切片，并自动切换索引别名 Alias。`,
+    await ElMessageBox.prompt(
+      `确认将版本 v${row.versionNo} 发布为当前 ACTIVE 生效版本吗？\n发布后 AI 问答将使用该版本，旧版本会停用，已有引用仍可追溯。`,
       '发布并生效新版本确认',
       {
+        inputPlaceholder: `请输入“${confirmationText}”以确认`,
+        inputValidator: (value: string) => value === confirmationText || `请输入“${confirmationText}”`,
+        closeOnClickModal: false,
         confirmButtonText: '确认发布并生效',
         cancelButtonText: '取消',
         type: 'success',
@@ -342,11 +394,11 @@ async function handlePublish(row: KnowledgeVersionDisplayItem) {
     )
   } catch {
     return
-  }
+  } finally { confirmationOpen.value = false }
 
   actionLoadingId.value = row.id
   try {
-    if (sourceId.value === DEMO_SOURCE.id) {
+    if (demo) {
       // 演示数据原地状态流转
       items.value.forEach((v) => {
         if (v.status === 'ACTIVE') v.status = 'DISABLED'
@@ -356,26 +408,34 @@ async function handlePublish(row: KnowledgeVersionDisplayItem) {
           v.citedCount = '0 次'
         }
       })
-      ElMessage.success(`版本 v${row.versionNo} 已成功发布生效并切换 alias`)
+      ElMessage.success(`版本 v${row.versionNo} 演示发布状态已更新`)
     } else {
-      await adminKnowledgeApi.publishVersion(row.id, currentSource.value.version)
+      await adminKnowledgeApi.publishVersion(row.id, sourceVersion)
       ElMessage.success(`版本 v${row.versionNo} 已成功发布并生效`)
       await load()
     }
   } catch (error) {
-    ElMessage.error(resolveApiErrorMessage(error, '发布失败'))
+    if (!demo) pendingAction.value = { versionId: row.id, versionNo: row.versionNo, operation: 'publish', sourceVersion }
+    ElMessage.error(resolveApiErrorMessage(error, '未取得发布成功结果，请核实本次操作'))
   } finally {
     actionLoadingId.value = null
   }
 }
 
 async function handleDisable(row: KnowledgeVersionDisplayItem) {
-  if (!currentSource.value) return
+  if (!currentSource.value || actionBlocked.value) return
+  const sourceVersion = currentSource.value.version
+  const demo = sourceId.value === DEMO_SOURCE.id
+  const confirmationText = `停用 v${row.versionNo}`
+  confirmationOpen.value = true
   try {
-    await ElMessageBox.confirm(
+    await ElMessageBox.prompt(
       `确认停用当前生效版本 v${row.versionNo}？\n停用后该知识源将暂时无任何生效版本供 AI 问答引用，可能影响客服自动答复率。`,
       '高风险：停用版本确认',
       {
+        inputPlaceholder: `请输入“${confirmationText}”以确认`,
+        inputValidator: (value: string) => value === confirmationText || `请输入“${confirmationText}”`,
+        closeOnClickModal: false,
         confirmButtonText: '确认停用该版本',
         cancelButtonText: '取消',
         type: 'warning',
@@ -384,20 +444,21 @@ async function handleDisable(row: KnowledgeVersionDisplayItem) {
     )
   } catch {
     return
-  }
+  } finally { confirmationOpen.value = false }
 
   actionLoadingId.value = row.id
   try {
-    if (sourceId.value === DEMO_SOURCE.id) {
+    if (demo) {
       row.status = 'DISABLED'
       ElMessage.success(`版本 v${row.versionNo} 已成功停用`)
     } else {
-      await adminKnowledgeApi.disableVersion(row.id, currentSource.value.version)
+      await adminKnowledgeApi.disableVersion(row.id, sourceVersion)
       ElMessage.success(`版本 v${row.versionNo} 已成功停用`)
       await load()
     }
   } catch (error) {
-    ElMessage.error(resolveApiErrorMessage(error, '停用失败'))
+    if (!demo) pendingAction.value = { versionId: row.id, versionNo: row.versionNo, operation: 'disable', sourceVersion }
+    ElMessage.error(resolveApiErrorMessage(error, '未取得停用成功结果，请核实本次操作'))
   } finally {
     actionLoadingId.value = null
   }
@@ -405,15 +466,22 @@ async function handleDisable(row: KnowledgeVersionDisplayItem) {
 
 async function confirmRollback() {
   const row = rollbackTarget.value
-  if (!row || !currentSource.value) return
-  if (!rollbackReason.value.trim()) {
-    ElMessage.warning('请输入回滚原因')
+  if (!row || rollbackSourceVersion.value === null || actionBlocked.value) return
+  if (!rollbackReason.value.trim() || Array.from(rollbackReason.value.trim()).length > 500) {
+    ElMessage.warning('请输入 1 至 500 字的回滚原因')
     return
   }
 
+  if (rollbackConfirmation.value !== rollbackConfirmationText.value) {
+    ElMessage.warning(`请输入“${rollbackConfirmationText.value}”以确认`)
+    return
+  }
+  const sourceVersion = rollbackSourceVersion.value
+  const reason = rollbackReason.value.trim()
+  const demo = rollbackDemo.value
   actionLoadingId.value = row.id
   try {
-    if (sourceId.value === DEMO_SOURCE.id) {
+    if (demo) {
       items.value.forEach((v) => {
         if (v.status === 'ACTIVE') v.status = 'DISABLED'
         if (v.id === row.id) {
@@ -422,15 +490,16 @@ async function confirmRollback() {
         }
       })
       rollbackVisible.value = false
-      ElMessage.success(`已回滚至版本 v${row.versionNo}，原因「${rollbackReason.value.trim()}」已记录入审计日志`)
+      ElMessage.success(`已回滚至版本 v${row.versionNo}，演示状态已更新`)
     } else {
-      await adminKnowledgeApi.rollbackVersion(row.id, currentSource.value.version)
+      await adminKnowledgeApi.rollbackVersion(row.id, sourceVersion, reason)
       rollbackVisible.value = false
       ElMessage.success(`已成功回滚至版本 v${row.versionNo}，操作已记录至审计日志`)
       await load()
     }
   } catch (error) {
-    ElMessage.error(resolveApiErrorMessage(error, '回滚失败'))
+    if (!demo) pendingAction.value = { versionId: row.id, versionNo: row.versionNo, operation: 'rollback', sourceVersion, reason }
+    ElMessage.error(resolveApiErrorMessage(error, '未取得回滚成功结果，请核实本次操作'))
   } finally {
     actionLoadingId.value = null
   }
@@ -453,7 +522,7 @@ watch(
 </script>
 
 <template>
-  <div class="admin-page knowledge-versions">
+  <div data-functional-page="KnowledgeVersions" class="admin-page knowledge-versions">
     <div class="admin-top">
       <div>
         <h1 class="h1">版本与回滚</h1>
@@ -472,6 +541,12 @@ watch(
         </el-button>
       </div>
     </div>
+
+    <el-alert v-if="pendingAction" type="warning" :closable="false" show-icon class="mb-16" title="上次操作结果待核实">
+      <p>版本 v{{ pendingAction.versionNo }} 的{{ actionNames[pendingAction.operation] }}未取得成功结果。请核实该次提交；暂未证实不表示一定失败。</p>
+      <el-button :loading="verifyingAction" @click="verifyPendingAction">核实上次操作结果</el-button>
+      <el-button :disabled="verifyingAction" @click="endResultCheck">刷新状态并结束核实</el-button>
+    </el-alert>
 
     <!-- 顶栏检索与过滤卡片 -->
     <div class="card panel filter-bar mb-16">
@@ -565,7 +640,7 @@ watch(
             type="danger"
             plain
             :loading="actionLoadingId === activeVersion.id"
-            :disabled="currentSource?.status !== 'ENABLED'"
+            :disabled="actionBlocked || currentSource?.status !== 'ENABLED'"
             @click="handleDisable(activeVersion)"
           >
             <Icon icon="mdi:power" width="14" />
@@ -650,6 +725,7 @@ watch(
                 type="success"
                 size="small"
                 :loading="actionLoadingId === asVersion(row).id"
+                :disabled="actionBlocked"
                 @click="handlePublish(asVersion(row))"
               >
                 发布生效
@@ -662,6 +738,7 @@ watch(
                 type="danger"
                 size="small"
                 :loading="actionLoadingId === asVersion(row).id"
+                :disabled="actionBlocked"
                 @click="openRollback(asVersion(row))"
               >
                 回滚至此版本
@@ -699,7 +776,7 @@ watch(
     </div>
 
     <!-- B08 原型：版本差异对比抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="KnowledgeVersions"
       v-model="diffVisible"
       :title="`版本差异对比 · v${diffTarget?.versionNo ?? '—'} (草稿) vs v${activeVersion?.versionNo ?? '—'} (当前生效)`"
       size="620px"
@@ -757,6 +834,7 @@ watch(
           <el-button
             type="success"
             :loading="actionLoadingId === diffTarget?.id"
+            :disabled="actionBlocked"
             @click="diffTarget && handlePublish(diffTarget)"
           >
             发布生效并切换 Alias
@@ -767,11 +845,12 @@ watch(
     </el-drawer>
 
     <!-- B08 原型：高风险版本回滚确认弹窗（对齐 #rollbackBox） -->
-    <el-dialog
+    <el-dialog data-functional-overlay="KnowledgeVersions"
       v-model="rollbackVisible"
       title="高风险操作：版本回滚"
       width="520px"
       destroy-on-close
+      :close-on-click-modal="false"
     >
       <div class="rollback-dialog">
         <el-alert
@@ -779,7 +858,7 @@ watch(
           :closable="false"
           show-icon
           class="mb-16"
-          title="回滚将把检索 alias 切回历史版本，AI 问答将立即引用旧内容。该操作将记入系统审计日志。"
+          title="回滚将使历史版本重新生效，当前版本会停用，已有引用仍可追溯。本次操作与原因将写入审计日志。"
         />
         <div class="rollback-info mb-16">
           <p>
@@ -792,25 +871,31 @@ watch(
           </p>
         </div>
         <div class="field">
-          <label class="form-label">
+          <label class="form-label" for="knowledge-rollback-reason">
             回滚原因 <span class="required-star">*</span>
           </label>
           <el-input
+            id="knowledge-rollback-reason"
             v-model="rollbackReason"
             type="textarea"
             :rows="3"
-            maxlength="200"
+            maxlength="500"
             show-word-limit
             placeholder="例如：v3 第 5 块存在过时价格信息，回滚至 v2 并重新修订"
           />
+        </div>
+        <div class="field">
+          <label class="form-label" for="knowledge-rollback-confirmation">输入“{{ rollbackConfirmationText }}”以确认</label>
+          <el-input id="knowledge-rollback-confirmation" v-model="rollbackConfirmation" :placeholder="rollbackConfirmationText" autocomplete="off" />
         </div>
       </div>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="rollbackVisible = false">取消</el-button>
+          <el-button v-if="pendingAction" :loading="verifyingAction" @click="verifyPendingAction">核实本次回滚结果</el-button>
           <el-button
             type="danger"
-            :disabled="!rollbackReason.trim()"
+            :disabled="actionBlocked || !rollbackReason.trim() || Array.from(rollbackReason.trim()).length > 500 || rollbackConfirmation !== rollbackConfirmationText"
             :loading="actionLoadingId === rollbackTarget?.id"
             @click="confirmRollback"
           >
@@ -821,7 +906,7 @@ watch(
     </el-dialog>
 
     <!-- 分块预览抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="KnowledgeVersions"
       v-model="previewVisible"
       :title="`分块预览 · v${previewVersion?.versionNo ?? '—'}`"
       size="540px"
@@ -902,12 +987,12 @@ watch(
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: #909399;
+  color: var(--ink-2);
   text-transform: uppercase;
 }
 .caption {
   margin: 0;
-  color: #909399;
+  color: var(--ink-2);
   font-size: 13px;
 }
 .toolbar {
@@ -950,14 +1035,14 @@ watch(
 .hash-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: #606266;
+  color: var(--ink-2);
 }
 .cited-highlight {
   font-weight: 600;
   color: #67c23a;
 }
 .text-muted {
-  color: #909399;
+  color: var(--ink-2);
 }
 
 /* 当前生效横幅 */
@@ -978,7 +1063,7 @@ watch(
   margin: 6px 0 4px;
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: var(--ink);
 }
 .active-tag {
   display: inline-block;
@@ -987,7 +1072,7 @@ watch(
   font-weight: 500;
   border-radius: 4px;
   background: #67c23a;
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 .active-banner__actions {
   display: flex;
@@ -998,7 +1083,7 @@ watch(
 .cite-preview-notice {
   margin-top: 12px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid #dcdfe6;
   border-radius: 6px;
   display: flex;
@@ -1008,7 +1093,7 @@ watch(
 .cite-preview-tag {
   font-size: 12px;
   padding: 2px 6px;
-  background: #e8f4ff;
+  background: var(--bg);
   color: #409eff;
   border-radius: 4px;
   white-space: nowrap;
@@ -1016,7 +1101,7 @@ watch(
 }
 .cite-preview-text {
   font-size: 13px;
-  color: #303133;
+  color: var(--ink);
   line-height: 1.5;
 }
 
@@ -1030,7 +1115,7 @@ watch(
   border: 1px solid #ebeef5;
   border-radius: 8px;
   padding: 10px 12px;
-  background: #fafafa;
+  background: var(--bg);
 }
 .chunk-card__head {
   display: flex;
@@ -1039,7 +1124,7 @@ watch(
   align-items: baseline;
   margin-bottom: 8px;
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
 }
 .chunk-card__head .hash {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1050,7 +1135,7 @@ watch(
   word-break: break-word;
   font-size: 13px;
   line-height: 1.5;
-  color: #303133;
+  color: var(--ink);
   max-height: 220px;
   overflow: auto;
 }
@@ -1065,19 +1150,19 @@ watch(
   gap: 12px;
 }
 .metric-card {
-  background: #f5f7fa;
+  background: var(--bg);
   border-radius: 8px;
   padding: 12px 14px;
 }
 .metric-label {
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
   margin-bottom: 4px;
 }
 .metric-value {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: var(--ink);
 }
 .metric-delta {
   font-size: 13px;
@@ -1096,13 +1181,13 @@ watch(
   font-weight: 500;
 }
 .tag-same {
-  color: #909399;
+  color: var(--ink-2);
 }
 .diff-section-title {
   margin: 16px 0 10px;
   font-size: 14px;
   font-weight: 600;
-  color: #303133;
+  color: var(--ink);
 }
 .diff-list {
   display: flex;
@@ -1113,7 +1198,7 @@ watch(
   border: 1px solid #ebeef5;
   border-radius: 6px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--surface);
 }
 .diff-card__head {
   display: flex;
@@ -1129,24 +1214,24 @@ watch(
   font-weight: 500;
 }
 .diff-badge--added {
-  background: #f0f9eb;
+  background: var(--bg);
   color: #67c23a;
   border: 1px solid #c2e7b0;
 }
 .diff-badge--modified {
-  background: #fdf6ec;
+  background: var(--bg);
   color: #e6a23c;
   border: 1px solid #f5dab1;
 }
 .diff-card__title {
   margin: 0 0 4px;
   font-size: 13px;
-  color: #303133;
+  color: var(--ink);
 }
 .diff-card__detail {
   margin: 0;
   font-size: 12px;
-  color: #606266;
+  color: var(--ink-2);
   line-height: 1.4;
 }
 
@@ -1155,12 +1240,12 @@ watch(
   padding: 4px 0;
 }
 .rollback-info {
-  background: #fef0f0;
+  background: var(--bg);
   border-left: 3px solid #f56c6c;
   padding: 10px 14px;
   border-radius: 0 4px 4px 0;
   font-size: 13px;
-  color: #606266;
+  color: var(--ink-2);
 }
 .rollback-info p {
   margin: 4px 0;
@@ -1170,7 +1255,7 @@ watch(
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 6px;
-  color: #303133;
+  color: var(--ink);
 }
 .required-star {
   color: #f56c6c;

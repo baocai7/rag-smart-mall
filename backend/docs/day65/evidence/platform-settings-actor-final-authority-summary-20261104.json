@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-11-04T15:53:06+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Seven platform/assistant/knowledge settings HTTP ITs converted to actor sys_user_role revoke for PLATFORM_ADMIN config:manage checks. Skipped EmbeddingTimeoutSettings and OwnedFailedMediaDiscovery.",
+  "unit": {
+    "tests": 2943,
+    "classCount": 296,
+    "failures": 0,
+    "durationSeconds": 27,
+    "finishedAt": "2026-11-04T15:53:06+08:00",
+    "newUnits": 0
+  },
+  "http": {
+    "classes": 7,
+    "failures": 0,
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "ChatTimeoutSettingsFinalAuthorityHttpIT",
+        "slug": "chat-timeout-settings-actor-final-authority",
+        "requests": 34
+      },
+      {
+        "class": "AssistantEntrySettingsFinalAuthorityHttpIT",
+        "slug": "assistant-entry-settings-actor-final-authority",
+        "requests": 61
+      },
+      {
+        "class": "ModelBudgetSettingsFinalAuthorityHttpIT",
+        "slug": "model-budget-settings-actor-final-authority",
+        "requests": 64
+      },
+      {
+        "class": "AssistantRequestRateSettingsFinalAuthorityHttpIT",
+        "slug": "assistant-request-rate-settings-actor-final-authority",
+        "requests": 74
+      },
+      {
+        "class": "AnswerCitationSettingsFinalAuthorityHttpIT",
+        "slug": "answer-citation-settings-actor-final-authority",
+        "requests": 70
+      },
+      {
+        "class": "OrderPaymentRetentionSettingsFinalAuthorityHttpIT",
+        "slug": "order-payment-retention-settings-actor-final-authority",
+        "requests": 51
+      },
+      {
+        "class": "KnowledgeRetrievalSettingsFinalAuthorityHttpIT",
+        "slug": "knowledge-retrieval-settings-actor-final-authority",
+        "requests": 81
+      }
+    ]
+  },
+  "skipped": {
+    "EmbeddingTimeoutSettingsHttpIT": "pending Embedding client/security patch; do not touch",
+    "OwnedFailedMediaDiscoveryHttpIT": "catalog:manage permission-id rename / MinIO discovery; deferred"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 7,
+  "ddl": false,
+  "notes": "Original *SettingsHttpIT retain global permission-code rename. ChatTimeout/AssistantEntry FA DynamicPropertySource providerUrl bound to FinalAuthority class statics."
+}

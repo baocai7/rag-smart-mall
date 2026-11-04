@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-10-30T04:14:55.098270+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Existing P0 SSE citation projection sourceTitle/sourceVersion/pageNo and visible snapshot version labels",
+  "frontend": {
+    "typeCheck": "PASS",
+    "tests": 129,
+    "testFiles": 34,
+    "newTests": 15,
+    "newUnit": 12,
+    "newComponent": 3,
+    "lintSelectedFiles": 7,
+    "node": "22.22.2",
+    "enginesSatisfied": true
+  },
+  "backend": {
+    "integrationTests": 1,
+    "unitTestsRun": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "reviewedFaqIsInvisibleUntilVerifiedPublicationAndDisableRevokesStaleEsEvidence"
+    ],
+    "reportSha256": "cb5bdfb9d4b99661223efff14221e3692f7bd8436c9937a9e467529063218fb1",
+    "logSha256": "2dfcb4357c9b898c81c0e68c35eb5486c0f26bc6105bd96f2f77f6e539e83884",
+    "totalTime": "39.037s",
+    "finishedLocal": "2026-10-30T12:13:40+08:00",
+    "actualWireCitationsMatchedStoredHttp": 2,
+    "historicalHttpObservationsRerun": 32
+  },
+  "counting": "15new frontend tests included in129/34; backend existing single journey rerun, no newJUnit orHTTP cases. Prior24unit/1IT and current32 historical observations are not added; previous1459/85backend and342admin-web not rerun.",
+  "ownedFrontend": {
+    "src/api/stream/sse-schema.ts": "cfe5a8927e4c2e424cdcdafa70e1a7bb6e67cde3f0c557ae2a2ed0c435262a27",
+    "src/utils/assistant-citations.ts": "053d01baa5bb2356833723d3193ca9d64050bca8d5efd8bb2a1504a790745bd3",
+    "src/components/ai/CitationList.vue": "5c47b7eacde45fce4408ff47675aeaff9a200dfde532ff63079d77847525c547",
+    "src/components/ai/AssistantDrawer.vue": "6f54cfe1545d6a422072d626d1130d9047a31a5dd49c88ed62404b3d33bb33ba",
+    "src/modules/common/AssistantPage.vue": "b46fa2e79ebe89671793b47a818d895b5c33b737ca5b605e9a06207c6aaa53c5",
+    "tests/unit/assistant-citation-contract.spec.ts": "27a8938da60737b07a18bccfcbf9058fba918a2a0655c870b8521f6be67aeb88",
+    "tests/component/assistant-citation-version.spec.ts": "23c2e9dc33c10ada3b130509e765ea0cababa4ad6187252d1dffa92442a9e903"
+  },
+  "ownedBackendTests": {
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/KnowledgeHistoricalCitationHttpScenario.java": "9a928680a09d2e3efc9464208ca23beb1368640562a2ede379735ede32607940"
+  },
+  "newFrontendFiles": 3,
+  "modifiedFrontendFiles": 4,
+  "modifiedBackendTestFiles": 1,
+  "productionBackendChanged": false,
+  "schemaChanged": false,
+  "newMigrations": [],
+  "unchangedMigrationCount": 22,
+  "runtimeInputs": {
+    "backend": 1421,
+    "backendIndependent": 1404,
+    "backendExtra": 17,
+    "frontend": 276
+  },
+  "assertions": [
+    "Canonical Java citation title/version/page and exact large string IDs are preserved; legacy citation aliases/batches still work.",
+    "Missing/invalid version never becomes v0/current. Existing full-page/drawer/list show cited source-version text.",
+    "Two actual SSE citations match persisted history fields and knowledge-version identity; wire has no old sourceFile/page/version aliases.",
+    "Existing product navigation/readable non-product citation remains; no new private-file/download URL, P1 history feature or production protocol."
+  ],
+  "limitations": [
+    "Frontend mock/DOM tests and real backend HTTP are separate evidence, not deployed browser E2E. Other existing mock paths do not demonstrate live commerce integration.",
+    "Existing dependencies linked, not independently hashed; Node22.22.2 is within declared engines. No install/env/auth or real provider used.",
+    "Historical message DTO senderType/sequenceNo/citations and full history UI remain to review, no P1 admission.",
+    "B08 full UI/version compare, coordinated release, formal data/provider quality/capacity/multi-instance and system gates remain unclosed.",
+    "Hash matching proves declared point integrity only. No existing business DB migration, push or deployment."
+  ]
+}

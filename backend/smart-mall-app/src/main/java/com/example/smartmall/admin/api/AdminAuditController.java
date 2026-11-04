@@ -43,7 +43,8 @@ public class AdminAuditController {
             @RequestParam(required=false) String resultCode,@RequestParam(required=false) String traceId,
             @RequestParam(required=false) String from,@RequestParam(required=false) String to,
             @RequestParam(required=false) String cursor,@RequestParam(required=false) String limit){
-        return ResponseEntity.ok(ApiResponse.ok(AuditPageResponse.from(service.list(actorUserId,actionCode,targetType,targetId,resultCode,traceId,from,to,cursor,limit))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(AuditPageResponse.from(service.list(actorUserId,actionCode,targetType,targetId,resultCode,traceId,from,to,cursor,limit))));
     }
 
     @PostMapping("/export-requests")
@@ -54,14 +55,16 @@ public class AdminAuditController {
             @RequestParam(required=false) String resultCode,@RequestParam(required=false) String traceId,
             @RequestParam(required=false) String from,@RequestParam(required=false) String to){
         CurrentPrincipal actor=principals.current().orElseThrow(()->new IllegalStateException("Authenticated principal is unavailable"));
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok(service.requestExport(actor.userId(),actor.roles(),request.reason(),request.confirmationText(),actorUserId,actionCode,targetType,targetId,resultCode,traceId,from,to)));
+        return ResponseEntity.status(HttpStatus.ACCEPTED).cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.requestExport(actor.userId(),actor.roles(),request.reason(),request.confirmationText(),actorUserId,actionCode,targetType,targetId,resultCode,traceId,from,to)));
     }
 
     @GetMapping("/export-requests/{requestId}")
     @PreAuthorize("hasAuthority('audit:read')")
     public ResponseEntity<ApiResponse<ExportRequestResponse>> exportRequest(@org.springframework.web.bind.annotation.PathVariable String requestId) {
         var request = service.exportRequest(requestId);
-        return ResponseEntity.ok(ApiResponse.ok(new ExportRequestResponse(Long.toUnsignedString(request.id()),
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(new ExportRequestResponse(Long.toUnsignedString(request.id()),
                 request.jobNo(),request.status(),request.progressPercent(),
                 request.requestedBy()==null?null:Long.toUnsignedString(request.requestedBy()),
                 request.resultFileId()==null?null:Long.toUnsignedString(request.resultFileId()),
@@ -75,7 +78,8 @@ public class AdminAuditController {
             @Valid @RequestBody ExportDecision request) {
         CurrentPrincipal actor = principals.current().orElseThrow(
                 () -> new IllegalStateException("Authenticated principal is unavailable"));
-        return ResponseEntity.ok(ApiResponse.ok(service.decideExport(requestId, actor.userId(),
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.decideExport(requestId, actor.userId(),
                 request.approve(), request.reason())));
     }
 

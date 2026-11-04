@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PromptManagementRepository {
+    boolean mayManage(long actorId);
     List<ModelProfile> findModelProfiles(String capability, String status);
     List<PromptTemplateSummary> findTemplates(String status);
     List<PromptVersion> findVersions(String templateCode, String status);

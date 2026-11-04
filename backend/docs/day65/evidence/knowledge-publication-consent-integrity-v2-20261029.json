@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-29T13:32:55.403509+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-publication-consent-manifest-v2-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "57e8e7d23e92af257dda4eea28ef08ac4dfada1420853693ddf8ee216ae49c9f",
+    "sourceCount": 49,
+    "evidenceCount": 14,
+    "sourceOnly": false
+  },
+  "scope": "Authoritative current manifest includes immutable attribution addendum; original summary/manifest/integrity retained without rewriting. Snapshot source verification and frontend validation remain as recorded."
+}

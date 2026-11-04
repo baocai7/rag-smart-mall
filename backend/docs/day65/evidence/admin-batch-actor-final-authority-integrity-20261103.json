@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-03T18:51:57+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/admin-batch-actor-final-authority-manifest-20261103.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "3b6d247187a37ebcef5915156fae15810f7ea388fec565e337e9eb03be522ed8",
+    "sourceCount": 62,
+    "evidenceCount": 38,
+    "sourceOnly": false
+  }
+}

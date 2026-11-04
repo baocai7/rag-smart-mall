@@ -166,6 +166,10 @@ public class SecurityConfiguration {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/categories/*/attributes")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/uploads", "/api/v1/admin/knowledge/uploads/*")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/knowledge/uploads/*/cleanup")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/sources")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/sources/*")
@@ -175,6 +179,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/admin/knowledge/sources/*/product")
                         .authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/knowledge/sources/*")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/knowledge/sources/*/status")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/knowledge/versions")
                         .authenticated()
@@ -189,6 +195,9 @@ public class SecurityConfiguration {
                                 "/api/v1/admin/knowledge/versions/*/publish",
                                 "/api/v1/admin/knowledge/versions/*/disable",
                                 "/api/v1/admin/knowledge/versions/*/rollback",
+                                "/api/v1/admin/knowledge/versions/*/publish/result",
+                                "/api/v1/admin/knowledge/versions/*/disable/result",
+                                "/api/v1/admin/knowledge/versions/*/rollback/result",
                                 "/api/v1/admin/knowledge/jobs/*/retry")
                         .authenticated()
                         .requestMatchers("/api/v1/admin/cs/faqs", "/api/v1/admin/cs/faqs/**")
@@ -301,6 +310,22 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/assistant-entry-settings")
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/assistant-entry-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/assistant-request-rate-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/assistant-request-rate-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/answer-citation-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/answer-citation-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/order-payment-retention-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/order-payment-retention-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/platform/knowledge-retrieval-settings")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/platform/knowledge-retrieval-settings")
                         .authenticated()
                         .requestMatchers("/api/v1/admin/ai", "/api/v1/admin/ai/**")
                         .authenticated()

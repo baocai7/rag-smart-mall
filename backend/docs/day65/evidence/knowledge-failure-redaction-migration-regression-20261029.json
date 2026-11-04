@@ -1,0 +1,17 @@
+{
+  "businessTables": 81,
+  "scope": "Actual isolated MySQL V21-to-V22; no existing database or object storage changed; production-sized DDL lock/capacity acceptance pending",
+  "toVersion": 22,
+  "preservedReferencedVersions": 1,
+  "repeatedMigrations": 0,
+  "explainKey": "idx_file_owned_upload_state",
+  "preservedFiles": 3,
+  "enforcedConstraints": [
+    "delete-attempt-cap",
+    "completion-outcome-required",
+    "running-lease-required",
+    "one-intent-per-file"
+  ],
+  "fromVersion": 21,
+  "newMigrations": 1
+}

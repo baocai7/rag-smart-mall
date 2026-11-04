@@ -39,7 +39,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.main.banner-mode=off", "logging.level.root=WARN", "smart-mall.rag.recovery.enabled=false",
+        "springdoc.api-docs.enabled=true", "spring.main.banner-mode=off", "logging.level.root=WARN", "smart-mall.rag.recovery.enabled=false",
+        "spring.datasource.hikari.maximum-pool-size=4", "spring.datasource.hikari.minimum-idle=2", "spring.datasource.hikari.connection-timeout=500",
         "smart-mall.knowledge.index-worker.enabled=true", "smart-mall.knowledge.index-worker.initial-delay-ms=3600000",
         "smart-mall.search.product-worker.enabled=false", "smart-mall.trade.order-timeout.enabled=false",
         "smart-mall.admin.audit-export.enabled=false",
@@ -67,7 +68,8 @@ class KnowledgePublicationJourneyHttpIT {
     static final ExecutorService THREADS = Executors.newCachedThreadPool();
     static final HttpServer MODEL = model();
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36")
-            .withDatabaseName("knowledge_publication_journey_it").withUsername("test").withPassword("synthetic-test");
+            .withDatabaseName("knowledge_publication_journey_it").withUsername("test").withPassword("synthetic-test")
+            .withCommand("--log-bin-trust-function-creators=1");
     @Container static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.2.14-alpine").withExposedPorts(6379);
     @Container static final GenericContainer<?> ES = new GenericContainer<>("smart-mall-elasticsearch:8.15.3-ik")
             .withEnv("discovery.type","single-node").withEnv("xpack.security.enabled","false")
@@ -92,12 +94,22 @@ class KnowledgePublicationJourneyHttpIT {
     @Autowired KnowledgeSearchIndexProvisioner indexes;
     @Autowired ElasticsearchClient es;
     @Autowired RagKnowledgeSourceMetadataPort metadata;
+    @Autowired org.springframework.data.redis.core.StringRedisTemplate redis;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.example.smartmall.knowledge.infrastructure.JdbcKnowledgeVersionLifecycleRepository lifecycle;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.example.smartmall.search.application.KnowledgeVersionIndexVerificationAdapter verification;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.example.smartmall.knowledge.application.KnowledgeVersionPublicationService publication;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    com.example.smartmall.knowledge.infrastructure.JdbcKnowledgeVersionActionReceiptRepository actionReceipts;
     final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     final List<Map<String,Object>> observations = new ArrayList<>();
     String operator;
+    final KnowledgeHistoricalCitationHttpScenario historicalCitations = new KnowledgeHistoricalCitationHttpScenario(this);
     @AfterAll static void closeModel() { MODEL.stop(0); THREADS.shutdownNow(); }
 
-    @Test @Timeout(150)
+    @Test @Timeout(210)
     void reviewedFaqIsInvisibleUntilVerifiedPublicationAndDisableRevokesStaleEsEvidence() throws Exception {
         seedUsers();
         String author=login(0), reviewer=login(1), customer=login(3); operator=login(2);
@@ -145,9 +157,11 @@ class KnowledgePublicationJourneyHttpIT {
         assertThat(metadata.findActiveChunksByDocumentIds(List.of(kb+":1"))).isEmpty();
         assertThat(es.count(r->r.index(physical)).count()).isEqualTo(1);
         assertNoEvidence("disabled-with-stale-es-document");
+        historicalCitations.verify("published-answer", "original-version-disabled");
         action("stale-rollback-denied",kb,"rollback",1,operator,409);
         action("rollback-verified",kb,"rollback",2,operator,200);
         assertAnswer("rollback-answer",kb);
+        historicalCitations.verify("published-answer", "original-version-reactivated");
         assertThat(CHATS.get()).isEqualTo(2);
         assertThat(EMBEDDINGS.get()).isGreaterThanOrEqualTo(3);
         assertThat(PROMPTS).hasSize(2).allSatisfy(prompt->assertThat(prompt).contains(ANSWER));
@@ -161,6 +175,11 @@ class KnowledgePublicationJourneyHttpIT {
                 "limitations","Synthetic two-dimensional vectors and model answer; explicit executor invocation, not scheduler timing or formal provider/data/quality acceptance; no MinIO file upload path",
                 "requests",observations,"facts",Map.of("knowledgeChunks",1,"physicalEsDocuments",1,"sourceVersion",3,
                         "knowledgeAudits",3,"persistedCitations",2,"chatHttpCalls",CHATS.get(),"embeddingHttpCalls",EMBEDDINGS.get())));
+        new KnowledgePublicationAuthorityHttpScenario(this).run(kb,source,reviewer);
+        new KnowledgePublicationConsentHttpScenario(this).run(kb,source,faq,author,reviewer);
+        historicalCitations.verifyBoth("replacement-version-active");
+        new KnowledgeActionResultHttpScenario(this).run(source,reviewer);
+        historicalCitations.finish(kb, source, customer);
     }
 
     void assertNoEvidence(String name) throws Exception {
@@ -175,15 +194,18 @@ class KnowledgePublicationJourneyHttpIT {
         assertThat(eventTypes(body)).contains("token","citation","done").doesNotContain("error");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_trace WHERE status='COMPLETED'",Integer.class)).isEqualTo(CHATS.get());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_message_citation WHERE knowledge_version_id=?",Integer.class,kb)).isEqualTo(CHATS.get());
+        historicalCitations.capture(name, kb);
     }
     String stream(String name) throws Exception {
         var session=call(name+"-session","POST","/assistant/sessions",null,Map.of(),201,null);
         String cookie=session.headers().firstValue("Set-Cookie").orElseThrow().split(";",2)[0];
         String id=data(session).path("sessionId").asText();
-        return call(name,"POST","/assistant/chat/stream",null,Map.of("sessionId",id,"message",QUERY),200,cookie).body();
+        String body = call(name,"POST","/assistant/chat/stream",null,Map.of("sessionId",id,"message",QUERY),200,cookie).body();
+        historicalCitations.remember(name, id, cookie, body);
+        return body;
     }
     JsonNode action(String name,long kb,String action,int version,String token,int status) throws Exception {
-        return json(name,"POST","/admin/knowledge/versions/"+kb+"/"+action,token,Map.of("expectedSourceVersion",version),status);
+        return json(name,"POST","/admin/knowledge/versions/"+kb+"/"+action,token,com.example.smartmall.test.KnowledgeActionPayloads.body(kb,action,version),status);
     }
     String state(long kb) { return jdbc.queryForObject("SELECT status FROM ai_knowledge_version WHERE id=?",String.class,kb); }
     List<String> eventTypes(String body) { return body.lines().filter(line->line.startsWith("event:")).map(line->line.substring(6).strip()).toList(); }

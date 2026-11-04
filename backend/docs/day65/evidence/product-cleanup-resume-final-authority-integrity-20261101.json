@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T14:16:40+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/product-cleanup-resume-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "e3b0dfed6860c6c3050348fda9b23b733e255126597a38b0cd11ccd60a635085",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

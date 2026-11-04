@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T15:54:00+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-publication-missing-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "25af587ac5f0b4ffa59e657ae91bb52f0a3ff37afe0c19d691a1970d87fdddb9",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

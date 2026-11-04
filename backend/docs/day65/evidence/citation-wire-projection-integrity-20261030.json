@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-10-30T04:14:55.105169+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/citation-wire-projection-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "09aaa782d7d256e5884cde4c556295c08a9afe008e9207606d3d2b4efac15281",
+    "sourceCount": 29,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/citation-wire-projection-isolated-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "b746b217731f4d58de537f8611c57a7ce59f3672b67953acce026aaa6c54e879",
+    "sourceCount": 1404,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  },
+  "frontendVerification": {
+    "sourceCount": 276,
+    "ownedCount": 7,
+    "status": "HASHES_MATCH_MANUAL"
+  },
+  "scope": "Declared current/snapshot source/evidence point integrity, no system gate decision."
+}

@@ -1,0 +1,60 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis assistant message append; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds appendMessage. Restored write uses service.appendMessage without model.",
+  "generatedAt" : "2026-11-02T09:18:54.415836Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "sessionId" : "01M6DRVWST0V3V5V16T2HDDJWR"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-message_append_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "login-message_append_auth_admin"
+  }, {
+    "status" : 201,
+    "case" : "create-owned-session"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-append"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-append"
+  }, {
+    "status" : 200,
+    "case" : "customer-me"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-append-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-me"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-message-append"
+  }, {
+    "status" : 200,
+    "case" : "append-unwritten-after-revoke"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-append"
+  }, {
+    "status" : 404,
+    "case" : "missing-session"
+  }, {
+    "status" : 400,
+    "case" : "invalid-session-id"
+  }, {
+    "status" : 400,
+    "case" : "invalid-message"
+  } ]
+}

@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T14:51:11+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Customer order create same-actor DB CUSTOMER+order:create recheck after insertOrder; write then revoke is 403 and rolls back. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2599,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 269,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 27.032,
+    "finishedAt": "2026-11-02T14:51:11+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.44,
+    "finishedAt": "2026-11-02T14:50:22+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-order-create"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "orderId": "2117147278037065730",
+      "orderCount": 1
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 4,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Order list/cancel remain later slices. B21 UI remains a later slice."
+}

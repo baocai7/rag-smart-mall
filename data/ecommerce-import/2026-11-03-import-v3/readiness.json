@@ -1,0 +1,27 @@
+{
+  "products": 15,
+  "skus": 34,
+  "demoStockPerSku": 20,
+  "demoPriceBasis": "dated historical reference",
+  "productStatus": "DRAFT by default; initial ON_SALE requires separately authorized indexing",
+  "missingPhotos": [
+    "FINDX7",
+    "FINDX7U",
+    "HWATCH1",
+    "MI13PRO",
+    "MI13U",
+    "MI14",
+    "MI14PRO",
+    "MI15",
+    "MI15PRO",
+    "MI15U",
+    "PAD6",
+    "PAD6SP",
+    "PAD7",
+    "PAD7PRO",
+    "PAD7U"
+  ],
+  "photosAwaitingVisualReview": [],
+  "databaseVerified": false,
+  "readyForApply": false
+}

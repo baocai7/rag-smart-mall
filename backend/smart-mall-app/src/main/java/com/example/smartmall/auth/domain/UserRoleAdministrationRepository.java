@@ -8,6 +8,8 @@ import java.util.Set;
 
 public interface UserRoleAdministrationRepository {
 
+    boolean mayManage(long actor);
+
     OptionalLong lockPlatformAdminRole();
 
     Optional<ManagedUser> lockUser(long userId);

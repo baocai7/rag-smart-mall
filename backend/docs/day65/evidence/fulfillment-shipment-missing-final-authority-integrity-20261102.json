@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-02T01:51:52.899683+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/fulfillment-shipment-missing-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "734b7423e826f7152e567d937efc3a4a9981b494ba5d906c64438776ac664c88",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

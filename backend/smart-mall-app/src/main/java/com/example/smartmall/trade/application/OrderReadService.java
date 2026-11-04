@@ -2,11 +2,16 @@ package com.example.smartmall.trade.application;
 
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.domain.OrderPage;
 import com.example.smartmall.trade.domain.OrderRepository;
 import com.example.smartmall.trade.domain.OrderStatus;
 import com.example.smartmall.trade.domain.PlacedOrder;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -18,25 +23,50 @@ public class OrderReadService {
     private static final int MAX_SIZE = 200;
 
     private final OrderRepository orderRepository;
+    private final CurrentPrincipalProvider principals;
 
-    public OrderReadService(OrderRepository orderRepository) {
+    public OrderReadService(OrderRepository orderRepository, CurrentPrincipalProvider principals) {
         this.orderRepository = orderRepository;
+        this.principals = principals;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public OrderPage listOwned(long userId, String status, String page, String size) {
-        return orderRepository.findOwnedPage(
-                userId,
-                parseStatus(status),
-                parseBoundedInteger(page, "page", DEFAULT_PAGE, 0, MAX_PAGE),
-                parseBoundedInteger(size, "size", DEFAULT_SIZE, 1, MAX_SIZE));
+        OrderStatus parsedStatus = parseStatus(status);
+        int pageNumber = parseBoundedInteger(page, "page", DEFAULT_PAGE, 0, MAX_PAGE);
+        int pageSize = parseBoundedInteger(size, "size", DEFAULT_SIZE, 1, MAX_SIZE);
+        try {
+            long actor = authorize();
+            if (actor != userId) {
+                throw denied();
+            }
+            OrderPage result = orderRepository.findOwnedPage(actor, parsedStatus, pageNumber, pageSize);
+            recheck(actor);
+            return result;
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
+        }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public PlacedOrder getOwned(long userId, long orderId) {
-        return orderRepository.findOwnedById(userId, orderId)
-                .orElseThrow(() -> new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Order was not found."));
+        try {
+            long actor = authorize();
+            if (actor != userId) {
+                throw denied();
+            }
+            PlacedOrder order = orderRepository.findOwnedById(actor, orderId).orElse(null);
+            if (order == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Order was not found.");
+            }
+            recheck(actor);
+            return order;
+        } catch (DataAccessException | TransactionException exception) {
+            throw detailUnavailable();
+        }
     }
 
     private OrderStatus parseStatus(String value) {
@@ -68,6 +98,38 @@ public class OrderReadService {
         } catch (NumberFormatException exception) {
             throw validation(field + " must be an integer between " + minimum + " and " + maximum + ".");
         }
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(principal -> principal.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!orderRepository.canReadOwnOrder(actor)) {
+                throw denied();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw unavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer order read permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Order list is currently unavailable.");
+    }
+
+    private ApiException detailUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Order detail is currently unavailable.");
     }
 
     private ApiException validation(String message) {

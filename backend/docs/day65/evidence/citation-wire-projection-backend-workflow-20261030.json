@@ -1,0 +1,155 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "baseline-published-answer",
+      "status": 200
+    },
+    {
+      "case": "original-version-disabled-published-answer",
+      "status": 200
+    },
+    {
+      "case": "baseline-rollback-answer",
+      "status": 200
+    },
+    {
+      "case": "original-version-reactivated-published-answer",
+      "status": 200
+    },
+    {
+      "case": "replacement-version-active-published-answer",
+      "status": 200
+    },
+    {
+      "case": "replacement-version-active-rollback-answer",
+      "status": 200
+    },
+    {
+      "case": "after-result-verification-phase-published-answer",
+      "status": 200
+    },
+    {
+      "case": "after-result-verification-phase-rollback-answer",
+      "status": 200
+    },
+    {
+      "case": "missing-owner-does-not-mint-cookie",
+      "status": 401
+    },
+    {
+      "case": "malformed-guest-proof-denied",
+      "status": 401
+    },
+    {
+      "case": "other-guest-cannot-read-old-citation",
+      "status": 200
+    },
+    {
+      "case": "operator-role-cannot-read-guest-citation",
+      "status": 200
+    },
+    {
+      "case": "admin-login",
+      "status": 200
+    },
+    {
+      "case": "admin-role-cannot-read-guest-citation",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-does-not-split-citations",
+      "status": 200
+    },
+    {
+      "case": "history-limit-above-contract-denied",
+      "status": 400
+    },
+    {
+      "case": "actual-stream-cache-expired",
+      "status": 409
+    },
+    {
+      "case": "history-survives-actual-stream-cache-expiry-published-answer",
+      "status": 200
+    },
+    {
+      "case": "guest-history-with-redis-paused-published-answer",
+      "status": 200
+    },
+    {
+      "case": "history-db-outage-never-empty-success",
+      "status": 503
+    },
+    {
+      "case": "history-after-database-restored-published-answer",
+      "status": 200
+    },
+    {
+      "case": "claim-without-authentication-denied",
+      "status": 401
+    },
+    {
+      "case": "claim-without-guest-proof-denied",
+      "status": 401
+    },
+    {
+      "case": "claim-real-historical-session",
+      "status": 200
+    },
+    {
+      "case": "new-user-owner-retains-old-citation",
+      "status": 200
+    },
+    {
+      "case": "old-guest-proof-revoked-after-claim",
+      "status": 200
+    },
+    {
+      "case": "authenticated-other-actor-overrides-guest-cookie",
+      "status": 200
+    },
+    {
+      "case": "admin-role-cannot-read-claimed-citation",
+      "status": 200
+    },
+    {
+      "case": "duplicate-claim-is-not-another-transfer",
+      "status": 404
+    },
+    {
+      "case": "owner-soft-deletes-historical-session",
+      "status": 200
+    },
+    {
+      "case": "deleted-owner-history-hidden",
+      "status": 200
+    },
+    {
+      "case": "other-session-history-remains-readable-rollback-answer",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "actualAnswerHistories": 2,
+    "actualPersistedCitationRows": 2,
+    "originalVersionFinalStatus": "DISABLED",
+    "currentSourceVersion": 13,
+    "historyMessages": 4,
+    "historyCitationSnapshotRowsUnchanged": true,
+    "claimAuditRows": 1,
+    "claimedSessionSoftDeleted": true,
+    "actualSseCitationsMatchedHistoryHttp": 2,
+    "streamCacheExpiredBeforeSqlHistoryRead": true,
+    "guestHistoryIndependentOfRedisAvailability": true,
+    "databaseOutageNeverEmptySuccess": true,
+    "newModelHttpCalls": 0,
+    "publishedAnswerSnapshotSha256": "2ebcba9adbc6febd27218065cb46b1ae569b10fcbb52cea04ddd08bed7a982c7",
+    "rollbackAnswerSnapshotSha256": "089c34877557eea043eb6b1af86478b4b14c34121dac5fd67eeccfcfe773fcae",
+    "storedMessagesAndCitationsSha256": "9d1b05866155a300591481796a56bd24b08874635348457cf58caa250d02a738"
+  },
+  "rawGateSha256": "5cec601bf18c76b7146294755aee74f93a642100c1cc06864d24d3902a470789",
+  "scope": "Existing publication HTTP journey rerun with two actual wire citation/history comparisons;32 historical observations are rerun, not new HTTP cases. Prior27/31/30/22 phases also asserted within the same single IT.",
+  "limitations": "Two real synthetic answers from one FAQ version/two indexed versions. No raw cookies, JWT, message IDs, content or quotes retained in this gate. Existing message endpoint and claim behavior only; no new P1 history UI or deployed-browser acceptance, formal provider/quality/capacity or multi-instance proof."
+}

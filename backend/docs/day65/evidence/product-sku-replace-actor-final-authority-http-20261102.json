@@ -1,0 +1,62 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-sku_replace_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_replace_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-replace",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replace",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-replace-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-replace",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-replace-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "productId": "998761001",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 5,
+    "skuId": "998761002",
+    "skuCode": "SKU_REPLACE_FENCE"
+  },
+  "generatedAt": "2026-11-02T13:34:37.575009Z",
+  "scope": "JWT/MySQL/Redis SKU replace write final authority; SQL update then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model."
+}

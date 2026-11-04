@@ -23,6 +23,6 @@ public record UpdateCategoryRequest(
             }
             parentValue = parentId.textValue();
         }
-        return new UpdateCategoryCommand(name, parentSpecified, parentValue, sort, version);
+        return new UpdateCategoryCommand(name, parentSpecified, parentValue, sort, version, 0);
     }
 }

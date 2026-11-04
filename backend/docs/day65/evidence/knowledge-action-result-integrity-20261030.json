@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-10-30T03:51:40.977378+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-action-result-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "e0cd7d5fd9031d7d2043e0156d1bf0cc670be16a95fe303f7e6b7bdb4321d5c7",
+    "sourceCount": 37,
+    "evidenceCount": 13,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-action-result-isolated-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "42e832354c1430d10622ca7e881cd4b11b29e86282874d827cf3f21ca35a2aa7",
+    "sourceCount": 1403,
+    "evidenceCount": 11,
+    "sourceOnly": false
+  },
+  "frontend": "179 copied and4owned inputs match; no env/auth/dependencies claimed",
+  "scope": "Declared point integrity only; successful test counts are in summary, no system gate decision."
+}

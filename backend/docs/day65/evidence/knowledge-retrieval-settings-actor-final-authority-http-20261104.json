@@ -1,0 +1,385 @@
+{
+  "facts" : {
+    "normalPromptEvidenceCounts" : [ 5, 10, 7, 1, 10, 1 ],
+    "guideCitationCounts" : [ 3, 0 ],
+    "cosineFixture" : 0.6,
+    "elasticRawScoreFixture" : 0.8,
+    "combinedConfigurationRacesWithheld" : 2,
+    "configurationFailuresAddModelCalls" : 0,
+    "historyAndReplayPreserved" : true,
+    "inflightNormalAndGuideSnapshotsPreserved" : true,
+    "persistedCitations" : 37,
+    "versions" : 24,
+    "auditRows" : 24,
+    "chatHttp" : 6,
+    "embeddingHttp" : 17
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-read"
+  }, {
+    "status" : 403,
+    "case" : "customer-read"
+  }, {
+    "status" : 403,
+    "case" : "operator-publish"
+  }, {
+    "status" : 200,
+    "case" : "legacy-reference-baseline"
+  }, {
+    "status" : 201,
+    "case" : "create-session"
+  }, {
+    "status" : 200,
+    "case" : "legacy-default-five"
+  }, {
+    "status" : 200,
+    "case" : "publish-citation-v1"
+  }, {
+    "status" : 200,
+    "case" : "cosine-point-six-below-default-point-seven-two"
+  }, {
+    "status" : 200,
+    "case" : "legacy-keys-consumed-before-group-publication"
+  }, {
+    "status" : 503,
+    "case" : "partial-invalid-legacy-withheld"
+  }, {
+    "status" : 200,
+    "case" : "bad-legacy-stops-before-model"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v1"
+  }, {
+    "status" : 200,
+    "case" : "independent-route-limits-seven-semantic-evidence"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v2"
+  }, {
+    "status" : 200,
+    "case" : "raised-cosine-threshold-withholds-chat"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v3"
+  }, {
+    "status" : 200,
+    "case" : "one-semantic-hit-despite-nine-keyword-hits"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v4"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v5"
+  }, {
+    "status" : 200,
+    "case" : "inflight-answer-retains-policy-and-ten-citations"
+  }, {
+    "status" : 200,
+    "case" : "ten-history-before-source-disable"
+  }, {
+    "status" : 200,
+    "case" : "next-answer-adopts-raised-threshold"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v6"
+  }, {
+    "status" : 200,
+    "case" : "group-change-during-snapshot-withheld"
+  }, {
+    "status" : 200,
+    "case" : "publish-citation-v2"
+  }, {
+    "status" : 200,
+    "case" : "citation-change-during-snapshot-withheld"
+  }, {
+    "status" : 200,
+    "case" : "next-answer-uses-coherent-new-policy-and-citation-one"
+  }, {
+    "status" : 200,
+    "case" : "publish-citation-v3"
+  }, {
+    "status" : 503,
+    "case" : "bad-group-withheld"
+  }, {
+    "status" : 200,
+    "case" : "bad-group-stops-before-model"
+  }, {
+    "status" : 201,
+    "case" : "create-session"
+  }, {
+    "status" : 200,
+    "case" : "guide-state"
+  }, {
+    "status" : 200,
+    "case" : "confirm-guide-preferences"
+  }, {
+    "status" : 200,
+    "case" : "guide-state-before-turn"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v7"
+  }, {
+    "status" : 200,
+    "case" : "guide-answer-cap-3"
+  }, {
+    "status" : 200,
+    "case" : "guide-low-policy-history"
+  }, {
+    "status" : 200,
+    "case" : "guide-state-before-turn"
+  }, {
+    "status" : 200,
+    "case" : "guide-answer-cap-0"
+  }, {
+    "status" : 200,
+    "case" : "guide-old-history-after-raised-policy"
+  }, {
+    "status" : 200,
+    "case" : "normal-old-ten-history-after-source-disable"
+  }, {
+    "status" : 200,
+    "case" : "old-guide-replay-retains-policy"
+  }, {
+    "status" : 400,
+    "case" : "unknown-query"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-47"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-48"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-49"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-50"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-51"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-52"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-53"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-54"
+  }, {
+    "status" : 400,
+    "case" : "decimal-not-rounded-to-six-places"
+  }, {
+    "status" : 400,
+    "case" : "duplicate-json"
+  }, {
+    "status" : 400,
+    "case" : "trailing-json"
+  }, {
+    "status" : 409,
+    "case" : "stale-version"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-policy-publication-a"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-policy-publication-b"
+  }, {
+    "status" : 503,
+    "case" : "audit-rejection-full-rollback"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-read"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-publish"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v9"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v10"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v11"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v12"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v13"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v14"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v15"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v16"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v17"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v18"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v19"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v20"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v21"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v22"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v23"
+  }, {
+    "status" : 200,
+    "case" : "publish-policy-v24"
+  }, {
+    "status" : 200,
+    "case" : "bounded-history-final"
+  } ],
+  "routeObservations" : [ {
+    "limit" : 10,
+    "route" : "KNN",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "BM25",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "BM25",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "KNN",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "BM25",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "KNN",
+    "hits" : 10
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 2
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 7
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 2
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 7
+  }, {
+    "limit" : 9,
+    "route" : "BM25",
+    "hits" : 9
+  }, {
+    "limit" : 1,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 10,
+    "route" : "BM25",
+    "hits" : 10
+  }, {
+    "limit" : 10,
+    "route" : "KNN",
+    "hits" : 10
+  }, {
+    "limit" : 1,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 1,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 2
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 7
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  }, {
+    "limit" : 2,
+    "route" : "BM25",
+    "hits" : 1
+  }, {
+    "limit" : 7,
+    "route" : "KNN",
+    "hits" : 1
+  } ],
+  "limitations" : "No upload/parser/publisher worker coverage in this scenario, no real provider or semantic quality/capacity/UI acceptance; replay/history and configuration snapshots checked separately.",
+  "completed" : true,
+  "scope" : "Real HTTP/current RBAC/settings/MySQL/Redis/ES/IK/RAG/guide with production local synthetic Chat and Embedding clients; manual knowledge/catalog/index fixtures; store/repository spies delegate real SQL and ES, only adding observation/publication barriers"
+}

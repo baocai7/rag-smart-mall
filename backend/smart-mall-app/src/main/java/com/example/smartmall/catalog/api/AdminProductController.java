@@ -58,7 +58,7 @@ public class AdminProductController {
             @RequestParam(required = false) String size) {
         AdminProductListCriteria criteria = new AdminProductListCriteria(
                 q, categoryId, status, page, size);
-        return ResponseEntity.ok(ApiResponse.ok(AdminProductPageResponse.from(
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(AdminProductPageResponse.from(
                 service.list(criteria))));
     }
 
@@ -66,7 +66,7 @@ public class AdminProductController {
     @PreAuthorize("hasAuthority('catalog:manage')")
     public ResponseEntity<ApiResponse<AdminProductDetailResponse>> detail(
             @PathVariable String productId) {
-        return ResponseEntity.ok(ApiResponse.ok(AdminProductDetailResponse.from(
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(AdminProductDetailResponse.from(
                 service.getDetail(parseId(productId)))));
     }
 
@@ -81,7 +81,7 @@ public class AdminProductController {
                         request.servicePolicy(), currentUserId())));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{productId}").buildAndExpand(response.id()).toUri();
-        return ResponseEntity.created(location).body(ApiResponse.ok(response));
+        return ResponseEntity.created(location).header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{productId}")
@@ -91,7 +91,7 @@ public class AdminProductController {
             @Valid @RequestBody UpdateProductRequest request) {
         AdminProductDetailResponse response = AdminProductDetailResponse.from(writeService.update(
                 parseId(productId), toUpdateCommand(request)));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{productId}/status")
@@ -104,7 +104,8 @@ public class AdminProductController {
                 parseId(productId),
                 new ChangeProductStatusCommand(
                         request.status(), request.version(), principal.userId(), principal.roles()));
-        return ResponseEntity.ok(ApiResponse.ok(ProductStatusChangeResponse.from(result)));
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(ProductStatusChangeResponse.from(result)));
     }
 
     private UpdateProductCommand toUpdateCommand(UpdateProductRequest request) {

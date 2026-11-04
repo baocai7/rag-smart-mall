@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T21:43:16+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductMediaWriteService.create REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage recheck after insert; write then actor role revoke is 403 and rolls back. No model.",
+  "unit": {
+    "tests": 2911,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 26.614,
+    "finishedAt": "2026-11-02T21:43:16+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductMediaWriteServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.42,
+    "finishedAt": "2026-11-02T21:42:47+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-media-create"
+    ],
+    "facts": {
+      "seededRows": 5,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998781",
+      "productId": "998781001",
+      "fileId": "998781004"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing media create global-strip HTTP IT remains."
+}

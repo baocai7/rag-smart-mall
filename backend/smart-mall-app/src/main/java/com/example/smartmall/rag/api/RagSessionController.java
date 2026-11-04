@@ -41,7 +41,8 @@ public class RagSessionController {
                 ? new CreateRagSessionRequest(null, null) : request;
         var session = conversationService.createSession(ownerResolver.resolve(httpRequest, httpResponse),
                 safeRequest.productId(), safeRequest.title());
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(RagSessionResponse.from(session)));
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(RagSessionResponse.from(session)));
     }
 
     @GetMapping
@@ -49,7 +50,8 @@ public class RagSessionController {
             @RequestParam(defaultValue = "20") int limit,
             HttpServletRequest httpRequest) {
         var sessions = conversationService.listSessions(ownerResolver.resolveExisting(httpRequest), limit);
-        return ResponseEntity.ok(ApiResponse.ok(RagSessionPageResponse.from(sessions, limit)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(RagSessionPageResponse.from(sessions, limit)));
     }
 
     @GetMapping("/{sessionId}/messages")
@@ -66,7 +68,7 @@ public class RagSessionController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String sessionId,
             HttpServletRequest httpRequest) {
         conversationService.deleteSession(sessionId, ownerResolver.resolveExisting(httpRequest));
-        return ResponseEntity.ok(ApiResponse.ok(null));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(null));
     }
 
     @PostMapping("/{sessionId}/claim")
@@ -75,6 +77,6 @@ public class RagSessionController {
             HttpServletRequest httpRequest) {
         conversationService.claimSession(sessionId, ownerResolver.resolveGuestOwner(httpRequest),
                 ownerResolver.requireAuthenticatedOwner());
-        return ResponseEntity.ok(ApiResponse.ok(null));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(null));
     }
 }

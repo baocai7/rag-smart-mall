@@ -1,0 +1,48 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis admin support queue read final authority; SQL findPage then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "generatedAt" : "2026-11-02T10:11:32.920339Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "readAfterRevocation" : true,
+    "listed" : 0
+  },
+  "requests" : [ {
+    "case" : "login-support_queue_auth_admin",
+    "status" : 200
+  }, {
+    "case" : "login-support_queue_auth_customer",
+    "status" : 200
+  }, {
+    "case" : "anonymous-list",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-list",
+    "status" : 403
+  }, {
+    "case" : "admin-list",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-list-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-list",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-support-queue",
+    "status" : 403
+  }, {
+    "case" : "grant-restored-list",
+    "status" : 200
+  }, {
+    "case" : "invalid-list-query",
+    "status" : 400
+  } ]
+}

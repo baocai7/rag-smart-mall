@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { searchIcons, iconCategories } from '@/data/iconList'
@@ -27,7 +28,7 @@ function copyIconName(name: string): void {
 </script>
 
 <template>
-  <div class="icons-view">
+  <div data-functional-page="IconsView" class="icons-view">
     <div class="iv-header">
       <h2>图标库</h2>
       <p class="iv-subtitle">
@@ -85,17 +86,17 @@ function copyIconName(name: string): void {
 .iv-header h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--ink);
   margin: 0 0 8px;
 }
 
 html.dark .iv-header h2 {
-  color: #e5e5e5;
+  color: var(--ink-2);
 }
 
 .iv-subtitle {
   font-size: 13px;
-  color: #9ca3af;
+  color: var(--ink-2);
   margin: 0 0 20px;
 }
 
@@ -113,13 +114,13 @@ html.dark .iv-header h2 {
   padding: 8px 14px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  background: #fff;
-  color: #9ca3af;
+  background: var(--surface);
+  color: var(--ink-2);
 }
 
 html.dark .iv-search {
-  background: #1e1e1e;
-  border-color: #333;
+  background: var(--primary);
+  border-color: var(--line);
 }
 
 .iv-search-input {
@@ -127,12 +128,12 @@ html.dark .iv-search {
   border: none;
   outline: none;
   font-size: 14px;
-  color: #374151;
+  color: var(--ink);
   background: transparent;
 }
 
 html.dark .iv-search-input {
-  color: #e5e5e5;
+  color: var(--ink-2);
 }
 
 .iv-body {
@@ -148,14 +149,14 @@ html.dark .iv-search-input {
 .iv-cat-name {
   font-size: 13px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-2);
   margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 html.dark .iv-cat-name {
-  color: #9ca3af;
+  color: var(--ink-2);
 }
 
 .iv-cat-grid {
@@ -173,14 +174,14 @@ html.dark .iv-cat-name {
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid #f3f4f6;
-  background: #fafafa;
+  background: var(--bg);
   transition: all 0.15s;
   position: relative;
 }
 
 html.dark .iv-item {
-  background: #1a1a1a;
-  border-color: #2a2a2a;
+  background: var(--primary);
+  border-color: var(--line);
 }
 
 .iv-item:hover {
@@ -199,16 +200,16 @@ html.dark .iv-item {
   justify-content: center;
   width: 44px;
   height: 44px;
-  color: #4b5563;
+  color: var(--ink);
 }
 
 html.dark .iv-preview {
-  color: #d1d5db;
+  color: var(--ink-2);
 }
 
 .iv-label {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--ink-2);
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -222,7 +223,7 @@ html.dark .iv-preview {
   right: -4px;
   font-size: 10px;
   background: #10b981;
-  color: #fff;
+  color: var(--on-accent-ink);
   padding: 1px 6px;
   border-radius: 4px;
 }

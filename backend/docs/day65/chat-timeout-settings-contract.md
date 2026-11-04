@@ -33,3 +33,7 @@ expectedVersion为0..2147483646，发布秒数3..60整数。512字符限制是�
 934普通输入为保留21:24已通过依赖基线叠加本轮源码/受批准补丁及必要测试，两YAML另绑hash；932声明源码一次SOURCE_CHANGED仅并行B05的ProductIndexingService/ProductSearchIndexProvisioner，3证据匹配、13自有Java及2资源匹配。B05/V17及声明外新增文件未纳入，不能称当前根/全量/系统通过。证据`evidence/chat-timeout-settings-{http,summary,build-inputs,manifest,freshness}-20261026.json`；输出`/private/tmp/backend-chat-timeout-settings-20261026`，不复制env/认证/前端/共用target，日志hash仅表归档时存在。
 
 本次直接调用适配器验证请求超时边界，不能据此认定整个RAG/SSE编排没有其他超时或取消机制；原有流式专项仍按其自身证据范围判断。功能开关、其他参数、UI、真实provider/资料、独立质量、容量/多实例及全角色验收仍独立待办；本轮不修改前端或自动提交/推送。
+
+## 2026-10-30 管理授权与快照更新
+
+管理read现使用短READ_COMMITTED，在ACTIVE/history后重读ACTIVE并复核同actor当前权限；撤权403、ACTIVE变动409，不返回混合快照。publish在审计真实写入后最终复核，已提交撤权/末次依赖故障阻止成功并回滚旧退役/新版本/审计。运行时消费者、默认/额度/超时/入口语义、路由与严格JSON不变。新三参数合并场景34HTTP及原各自场景已回归；完整1483unit/4IT与边界见platform-settings-authority-contract.md及2026-10-30报告。历史证据按原时点保留，系统Gate仍NOT_EVALUATED。

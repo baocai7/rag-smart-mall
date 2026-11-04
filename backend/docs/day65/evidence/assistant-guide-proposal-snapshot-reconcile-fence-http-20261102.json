@@ -1,0 +1,75 @@
+{
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis assistant guide-proposal snapshot reconcile fence; SQL find then independent CUSTOMER role revocation withholds Redis reconcile on POST snapshot. Restored MERGE 仅看有货, no model.",
+  "generatedAt" : "2026-11-02T09:44:34.164112Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "sessionId" : "01M6DTAWAVPJ7HWV6TJS5GDD08"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-guide_snapshot_fence_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "login-guide_snapshot_fence_auth_admin"
+  }, {
+    "status" : 201,
+    "case" : "create-owned-session"
+  }, {
+    "status" : 200,
+    "case" : "seed-guide-state"
+  }, {
+    "status" : 200,
+    "case" : "read-guide-state"
+  }, {
+    "status" : 200,
+    "case" : "seed-prepare"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-snapshot"
+  }, {
+    "status" : 404,
+    "case" : "wrong-role-snapshot"
+  }, {
+    "status" : 200,
+    "case" : "customer-me"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-snapshot-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-me"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-guide-proposal-snapshot-reconcile"
+  }, {
+    "status" : 200,
+    "case" : "snapshot-unwritten-after-revoke"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-project"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-read"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-snapshot"
+  }, {
+    "status" : 404,
+    "case" : "missing-session"
+  }, {
+    "status" : 400,
+    "case" : "invalid-session-id"
+  }, {
+    "status" : 400,
+    "case" : "invalid-revision"
+  } ],
+  "completed" : true
+}

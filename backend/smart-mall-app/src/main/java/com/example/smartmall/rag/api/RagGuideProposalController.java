@@ -6,6 +6,7 @@ import com.example.smartmall.rag.domain.ConversationOwner;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.model.AssistantEntryGate;
+import com.example.smartmall.shared.model.AssistantRequestRateGate;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,19 +22,24 @@ public class RagGuideProposalController {
     private final RagConversationOwnerResolver owners;
     private final CorsProperties cors;
     private final AssistantEntryGate entries;
+    private final AssistantRequestRateGate rates;
     public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
             RagConversationOwnerResolver owners,CorsProperties cors) {
         this(service,transactions,owners,cors,AssistantEntryGate.allowAll());
     }
-    @org.springframework.beans.factory.annotation.Autowired
     public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
             RagConversationOwnerResolver owners,CorsProperties cors,AssistantEntryGate entries) {
-        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;this.entries=entries;
+        this(service,transactions,owners,cors,entries,AssistantRequestRateGate.allowAll());
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagGuideProposalController(GuideProposalService service,GuideProposalTransactionService transactions,
+            RagConversationOwnerResolver owners,CorsProperties cors,AssistantEntryGate entries,AssistantRequestRateGate rates) {
+        this.service=service;this.transactions=transactions;this.owners=owners;this.cors=cors;this.entries=entries;this.rates=rates;
     }
     @PostMapping public ResponseEntity<?> preview(@PathVariable String sessionId,@RequestBody PreviewRequest body,HttpServletRequest request) {
         var mode=body.updateMode();
         if(mode!=null && !mode.isNull() && !mode.isTextual())throw new ApiException(ErrorCode.VALIDATION_FAILED,"updateMode must be REPLACE or MERGE.");
-        var owner=writer(request);entries.check(true);
+        var owner=writer(request);entries.check(true);rates.check(request.getRemoteAddr());
         return response(service.preview(sessionId,owner,body.expectedRevision(),body.message(),mode==null || mode.isNull()?null:mode.textValue()));
     }
     @PostMapping("/confirm") public ResponseEntity<?> confirm(@PathVariable String sessionId,@RequestBody ConfirmRequest body,HttpServletRequest request) {

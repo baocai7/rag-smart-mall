@@ -1,0 +1,111 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "not-yet-observed-does-not-mean-failed",
+      "status": 200
+    },
+    {
+      "case": "anonymous-result-denied",
+      "status": 401
+    },
+    {
+      "case": "faq-role-cannot-read-publication-receipt",
+      "status": 403
+    },
+    {
+      "case": "query-actor-override-denied",
+      "status": 400
+    },
+    {
+      "case": "unknown-json-field-denied",
+      "status": 400
+    },
+    {
+      "case": "rejected-audit-does-not-commit",
+      "status": 503
+    },
+    {
+      "case": "rolled-back-action-is-unconfirmed",
+      "status": 200
+    },
+    {
+      "case": "committed-disable-response-lost",
+      "status": 503
+    },
+    {
+      "case": "exact-original-disable-commit-proven",
+      "status": 200
+    },
+    {
+      "case": "old-mutation-retry-still-conflicts",
+      "status": 409
+    },
+    {
+      "case": "later-confirmed-rollback",
+      "status": 200
+    },
+    {
+      "case": "historical-commit-distinct-from-current-active",
+      "status": 200
+    },
+    {
+      "case": "normalized-reason-matches-original",
+      "status": 200
+    },
+    {
+      "case": "other-reason-cannot-borrow-receipt",
+      "status": 200
+    },
+    {
+      "case": "admin-login",
+      "status": 200
+    },
+    {
+      "case": "administrator-cannot-borrow-other-actor-receipt",
+      "status": 200
+    },
+    {
+      "case": "warm-current-grant-revoked",
+      "status": 403
+    },
+    {
+      "case": "current-grant-restored",
+      "status": 200
+    },
+    {
+      "case": "real-read-then-committed-revocation-withholds-receipt",
+      "status": 403
+    },
+    {
+      "case": "read-after-restoration-proves-unchanged-receipt",
+      "status": 200
+    },
+    {
+      "case": "unavailable-database-is-not-unconfirmed",
+      "status": 503
+    },
+    {
+      "case": "database-restored-original-receipt-still-visible",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "sourceVersion": 13,
+    "versionAudits": 13,
+    "newSuccessfulActions": 2,
+    "newModelHttpCalls": 0,
+    "verificationReadsForMutationOnly": 1,
+    "repositoryObservationsWithoutSqlTransaction": 11,
+    "lostResponseAfterCommitVerifiedByIndependentConnection": true,
+    "receiptQueriesChangeNoVersionSourceOrAudit": true,
+    "historicalReceiptSurvivesLaterAction": true,
+    "readAfterRevocationWithheld": true,
+    "databaseOutageNeverBecomesUnconfirmed": true
+  },
+  "rawGateSha256": "18a9513643fc05eb9933be7661eab84d6791e80ab9a9de43da7c36c484d6220c",
+  "scope": "Fourth sequential real HTTP phase, already committed MySQL transaction with injected post-commit response loss, exact actor/consent audit observation and later state changes",
+  "limitations": "Controlled response failure, not OS death or arbitrary transaction commit uncertainty. UNCONFIRMED never proves non-commit. No automatic mutation replay, production provider, multi-instance or browser acceptance.",
+  "sequentialPhaseNote": "Historical32 observations include baselines interleaved with journey27/authority31/consent30/result22. Source3/7/11/13 and audit3/7/11/13 are phase facts; one later RAG_SESSION_CLAIMED audit is separate from version audits."
+}

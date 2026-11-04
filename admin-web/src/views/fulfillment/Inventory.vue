@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -363,7 +364,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="admin-page inventory-page">
+  <div data-functional-page="Inventory" class="admin-page inventory-page">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -573,7 +574,7 @@ onMounted(async () => {
     </div>
 
     <!-- 流水抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="Inventory"
       v-model="logsOpen"
       :title="logsTitle"
       size="660px"
@@ -625,7 +626,7 @@ onMounted(async () => {
     </el-drawer>
 
     <!-- 库存调整弹层 -->
-    <el-dialog v-model="adjustOpen" title="办理库存盘点损溢调整" width="580px" destroy-on-close>
+    <el-dialog data-functional-overlay="Inventory" v-model="adjustOpen" title="办理库存盘点损溢调整" width="580px" destroy-on-close>
       <div class="adjust-header">
         <Icon icon="solar:box-minimalistic-bold-duotone" width="24" class="adjust-icon" />
         <div>
@@ -806,8 +807,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
-  color: #94a3b8;
+  background: var(--bg);
+  color: var(--ink-2);
 }
 .prod-desc {
   min-width: 0;
@@ -825,7 +826,7 @@ onMounted(async () => {
 }
 .prod-no {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .wh-cell {
@@ -840,7 +841,7 @@ onMounted(async () => {
 }
 .wh-code {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .stock-num {
@@ -855,7 +856,7 @@ onMounted(async () => {
   color: #ea580c !important;
 }
 .stock-reserved {
-  color: #64748b;
+  color: var(--ink-2);
   font-size: 13px;
 }
 .version-tag {
@@ -863,12 +864,12 @@ onMounted(async () => {
   font-family: monospace;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 .time-text {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 /* 操作按钮 */
@@ -890,19 +891,19 @@ onMounted(async () => {
   transition: all 0.2s;
 }
 .btn-tbl--adjust {
-  background: #eff6ff;
+  background: var(--bg);
   color: #1d4ed8;
 }
 .btn-tbl--adjust:hover {
-  background: #dbeafe;
+  background: var(--bg);
 }
 .btn-tbl--log {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   border: 1px solid #e2e8f0;
 }
 .btn-tbl--log:hover {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 
 .table-footer {
@@ -915,7 +916,7 @@ onMounted(async () => {
 }
 .summary-text {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 /* 调整弹层 */
@@ -924,7 +925,7 @@ onMounted(async () => {
   gap: 12px;
   align-items: center;
   padding: 12px 14px;
-  background: #f8fafc;
+  background: var(--bg);
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   margin-bottom: 16px;
@@ -941,7 +942,7 @@ onMounted(async () => {
 .adjust-header p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .grid-2 {
@@ -951,7 +952,7 @@ onMounted(async () => {
 }
 
 .diff-card {
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 12px 14px;
@@ -962,7 +963,7 @@ onMounted(async () => {
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--ink);
   margin-bottom: 10px;
 }
 .diff-grid {
@@ -971,14 +972,14 @@ onMounted(async () => {
   gap: 12px;
 }
 .diff-box {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 8px 12px;
 }
 .diff-lbl {
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   display: block;
   margin-bottom: 4px;
 }
@@ -989,7 +990,7 @@ onMounted(async () => {
   font-size: 14px;
 }
 .arrow {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 .diff-tag {
   font-size: 11px;
@@ -998,11 +999,11 @@ onMounted(async () => {
   font-weight: 600;
 }
 .diff-tag-plus {
-  background: #dcfce7;
+  background: var(--bg);
   color: #15803d;
 }
 .diff-tag-minus {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 .text-danger {
@@ -1028,14 +1029,14 @@ onMounted(async () => {
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 12px;
-  background: #f1f5f9;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
-  color: #475569;
+  color: var(--ink);
   transition: all 0.2s;
 }
 .quick-chip:hover {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .lock-notice {
@@ -1044,7 +1045,7 @@ onMounted(async () => {
   gap: 6px;
   padding: 8px 12px;
   border-radius: 6px;
-  background: #fefce8;
+  background: var(--bg);
   border: 1px solid #fef08a;
   font-size: 12px;
   color: #854d0e;

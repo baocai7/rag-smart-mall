@@ -36,6 +36,7 @@ class CategoryAttributeIT {
     private static final long ATTRIBUTE_B_ID = 9_710_003L;
     private static final long DELETED_CATEGORY_ID = 9_710_004L;
     private static final long ATTRIBUTE_C_ID = 9_710_005L;
+    private static final long OPERATOR_ID = 9_710_006L;
     private static final String ENCRYPTION_KEY = base64("0123456789abcdef0123456789abcdef");
     private static final String HMAC_KEY = base64("abcdef0123456789abcdef0123456789");
 
@@ -77,6 +78,15 @@ class CategoryAttributeIT {
         jdbcTemplate.update("DELETE FROM mall_attribute WHERE id IN (?, ?, ?)",
                 ATTRIBUTE_A_ID, ATTRIBUTE_B_ID, ATTRIBUTE_C_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id IN (?, ?)", CATEGORY_ID, DELETED_CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
+        jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user (id, username, password_hash, nickname, status)
+                VALUES (?, 'category_attribute_write_operator', '$2a$12$test-only-unused-hash',
+                        'Category attribute writer', 'ACTIVE')
+                """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category
                   (id, parent_id, category_code, name, level, path, sort_order, status, deleted_at)
@@ -113,7 +123,7 @@ class CategoryAttributeIT {
     @Test
     void categoryAttributeListReturnsTemplateFieldsInStableOrder() throws Exception {
         mockMvc.perform(get("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].attributeId").value(Long.toString(ATTRIBUTE_B_ID)))
@@ -135,7 +145,7 @@ class CategoryAttributeIT {
                 .andExpect(jsonPath("$.code").value("ERR-001"));
 
         mockMvc.perform(get("/api/v1/admin/categories/" + DELETED_CATEGORY_ID + "/attributes")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ERR-005"));
     }
@@ -163,7 +173,7 @@ class CategoryAttributeIT {
     @Test
     void categoryAttributeCreateReturnsCreatedBinding() throws Exception {
         mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -195,7 +205,7 @@ class CategoryAttributeIT {
                 .andExpect(jsonPath("$.code").value("ERR-001"));
 
         mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"attributeId":"999999999","required":true,"sku":false,"sortOrder":0}
@@ -204,13 +214,19 @@ class CategoryAttributeIT {
                 .andExpect(jsonPath("$.code").value("ERR-005"));
 
         mockMvc.perform(post("/api/v1/admin/categories/" + CATEGORY_ID + "/attributes")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"attributeId":"9710002","required":false,"sku":false,"sortOrder":0}
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ERR-006"));
+    }
+
+    private org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor manager() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private static String base64(String value) {

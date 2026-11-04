@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-rebuild_publish_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-rebuild_publish_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-preview"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-publish"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-publish"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-publish-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-preview"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-rebuild-publish"
+    },
+    {
+      "status": 202,
+      "case": "grant-restored-publish"
+    },
+    {
+      "status": 400,
+      "case": "invalid-publish-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "jobId": "998701001",
+    "status": "PUBLISHING"
+  },
+  "generatedAt": "2026-11-02T13:09:48.681538Z",
+  "scope": "JWT/MySQL/Redis rebuild publish write final authority; SQL audit then independent committed PLATFORM_ADMIN role revocation rolls back publication. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_delete_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_delete_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-delete"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-delete"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-delete-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-delete"
+    },
+    {
+      "status": 204,
+      "case": "grant-restored-delete"
+    },
+    {
+      "status": 400,
+      "case": "invalid-delete-version"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "deleted": true,
+    "brandId": "998861001",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0
+  },
+  "generatedAt": "2026-11-03T08:39:16.596728Z",
+  "scope": "JWT/MySQL/Redis brand delete write final authority; SQL softDelete then independent committed PLATFORM_ADMIN role revocation keeps the row live. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

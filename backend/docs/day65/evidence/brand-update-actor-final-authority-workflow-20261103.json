@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "cbbfe02ce98cea9dd3821977bfef442f87b9b9bcc6aef74124f4d6f08c674e68",
+  "scope": "JWT/MySQL/Redis brand update write final authority; SQL update then independent committed PLATFORM_ADMIN role revocation rolls back the name. No model.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_update_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_update_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-update-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-update"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-body"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998841",
+    "brandId": "998841001",
+    "name": "Updated brand fence",
+    "version": 2
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. First attempt aborted before any request because Docker Desktop had stopped / MySQL container lost connection during seed; second attempt passed. Existing brand update global-strip HTTP IT remains."
+}

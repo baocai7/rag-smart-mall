@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-02T08:27:15.000000+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/assistant-guide-state-read-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "144328e775a1dae1959c36cc56ef49df59a117b5ffe4cb095246ada7d113d161",
+    "sourceCount": 29,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

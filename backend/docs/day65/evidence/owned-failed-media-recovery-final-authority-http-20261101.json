@@ -1,0 +1,113 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 24,
+  "previousRecoveryRequests": 23,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login-media_other",
+      "status": 200
+    },
+    {
+      "case": "login-media_customer",
+      "status": 200
+    },
+    {
+      "case": "baseline-upload",
+      "status": 201
+    },
+    {
+      "case": "actual-orphan-generation",
+      "status": 500
+    },
+    {
+      "case": "anonymous",
+      "status": 401
+    },
+    {
+      "case": "customer",
+      "status": 403
+    },
+    {
+      "case": "other-operator-hidden",
+      "status": 404
+    },
+    {
+      "case": "unknown-id",
+      "status": 404
+    },
+    {
+      "case": "caller-scope-query",
+      "status": 400
+    },
+    {
+      "case": "false-confirmation",
+      "status": 400
+    },
+    {
+      "case": "string-confirmation",
+      "status": 400
+    },
+    {
+      "case": "extra-storage-field",
+      "status": 400
+    },
+    {
+      "case": "duplicate-confirmation",
+      "status": 400
+    },
+    {
+      "case": "invalid-id",
+      "status": 400
+    },
+    {
+      "case": "active-protected",
+      "status": 409
+    },
+    {
+      "case": "recent-failed-protected",
+      "status": 409
+    },
+    {
+      "case": "storage-paused",
+      "status": 503
+    },
+    {
+      "case": "same-jwt-fresh-permission-denial",
+      "status": 403
+    },
+    {
+      "case": "permission-revoked-after-owned-failed-recovery-write",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "metadata-failure-after-delete",
+      "status": 500
+    },
+    {
+      "case": "recovery-retry",
+      "status": 200
+    },
+    {
+      "case": "recovery-idempotent",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "finalActive": 1,
+    "finalFailed": 0,
+    "finalDeleted": 1,
+    "storedObjects": 1,
+    "minioGets": 3,
+    "writeRolledBackToFailed": true,
+    "modelBudgetAttempts": 0
+  }
+}

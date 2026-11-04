@@ -9,8 +9,13 @@ import com.example.smartmall.auth.domain.UserAddressRepository;
 import com.example.smartmall.auth.domain.UserAddressRepository.StoredUserAddress;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.util.List;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -22,75 +27,145 @@ public class UserAddressService {
     private final UserAddressIdGenerator idGenerator;
     private final SensitiveTextProtector textProtector;
     private final SensitiveValueHasher valueHasher;
+    private final CurrentPrincipalProvider principals;
 
     public UserAddressService(
             UserAddressRepository repository,
             UserAddressIdGenerator idGenerator,
             SensitiveTextProtector textProtector,
-            SensitiveValueHasher valueHasher) {
+            SensitiveValueHasher valueHasher,
+            CurrentPrincipalProvider principals) {
         this.repository = repository;
         this.idGenerator = idGenerator;
         this.textProtector = textProtector;
         this.valueHasher = valueHasher;
+        this.principals = principals;
     }
 
-    @Transactional(readOnly = true)
-    public List<UserAddressView> list(long userId) {
-        return repository.findActiveByOwner(userId).stream().map(this::toView).toList();
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
+    public List<UserAddressView> list() {
+        try {
+            long actor = authorize();
+            var rows = repository.findActiveByOwner(actor);
+            recheck(actor);
+            return rows.stream().map(this::toView).toList();
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
+        }
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public UserAddressView create(CreateUserAddressCommand command) {
-        requireActiveUser(command.userId());
-        boolean makeDefault = command.defaultAddress() || !repository.hasActiveAddress(command.userId());
-        if (makeDefault) {
-            repository.clearDefault(command.userId());
+        try {
+            long actor = authorize();
+            if (actor != command.userId()) {
+                throw denied();
+            }
+            if (!repository.lockActiveUser(actor)) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            boolean makeDefault = command.defaultAddress() || !repository.hasActiveAddress(actor);
+            if (makeDefault) {
+                repository.clearDefault(actor);
+            }
+            StoredUserAddress address = protectedAddress(
+                    idGenerator.nextId(), actor, command.receiver(), command.phone(),
+                    command.provinceCode(), command.cityCode(), command.districtCode(),
+                    command.detail(), command.addressLabel(), makeDefault);
+            repository.create(address);
+            recheck(actor);
+            return toView(address);
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
         }
-
-        StoredUserAddress address = protectedAddress(
-                idGenerator.nextId(), command.userId(), command.receiver(), command.phone(),
-                command.provinceCode(), command.cityCode(), command.districtCode(),
-                command.detail(), command.addressLabel(), makeDefault);
-        repository.create(address);
-        return toView(address);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public UserAddressView update(UpdateUserAddressCommand command) {
-        requireActiveUser(command.userId());
-        StoredUserAddress existing = requireOwnedAddress(command.userId(), command.addressId());
-        StoredUserAddress replacement = protectedAddress(
-                existing.id(), existing.userId(), command.receiver(), command.phone(),
-                command.provinceCode(), command.cityCode(), command.districtCode(),
-                command.detail(), command.addressLabel(), existing.defaultAddress());
-        repository.update(
-                command.userId(), command.addressId(), replacement.receiverCipher(),
-                replacement.phoneCipher(), replacement.phoneHash(), replacement.provinceCode(),
-                replacement.cityCode(), replacement.districtCode(), replacement.detailCipher(),
-                replacement.addressLabel());
-        return toView(replacement);
-    }
-
-    @Transactional
-    public UserAddressView setDefault(long userId, long addressId) {
-        requireActiveUser(userId);
-        StoredUserAddress address = requireOwnedAddress(userId, addressId);
-        if (!address.defaultAddress()) {
-            repository.clearDefault(userId);
-            repository.makeDefault(userId, addressId);
-            address = copyWithDefault(address);
+        try {
+            long actor = authorize();
+            if (actor != command.userId()) {
+                throw denied();
+            }
+            if (!repository.lockActiveUser(actor)) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            StoredUserAddress existing = repository.lockActiveByOwner(actor, command.addressId()).orElse(null);
+            if (existing == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            StoredUserAddress replacement = protectedAddress(
+                    existing.id(), actor, command.receiver(), command.phone(),
+                    command.provinceCode(), command.cityCode(), command.districtCode(),
+                    command.detail(), command.addressLabel(), existing.defaultAddress());
+            repository.update(
+                    actor, command.addressId(), replacement.receiverCipher(),
+                    replacement.phoneCipher(), replacement.phoneHash(), replacement.provinceCode(),
+                    replacement.cityCode(), replacement.districtCode(), replacement.detailCipher(),
+                    replacement.addressLabel());
+            recheck(actor);
+            return toView(replacement);
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
         }
-        return toView(address);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
+    public UserAddressView setDefault(long userId, long addressId) {
+        try {
+            long actor = authorize();
+            if (actor != userId) {
+                throw denied();
+            }
+            if (!repository.lockActiveUser(actor)) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            StoredUserAddress address = repository.lockActiveByOwner(actor, addressId).orElse(null);
+            if (address == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            if (!address.defaultAddress()) {
+                repository.clearDefault(actor);
+                repository.makeDefault(actor, addressId);
+                address = copyWithDefault(address);
+            }
+            recheck(actor);
+            return toView(address);
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public void delete(long userId, long addressId) {
-        requireActiveUser(userId);
-        StoredUserAddress address = requireOwnedAddress(userId, addressId);
-        repository.softDelete(userId, addressId);
-        if (address.defaultAddress()) {
-            repository.findReplacementDefault(userId, addressId)
-                    .ifPresent(replacementId -> repository.makeDefault(userId, replacementId));
+        try {
+            long actor = authorize();
+            if (actor != userId) {
+                throw denied();
+            }
+            if (!repository.lockActiveUser(actor)) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            StoredUserAddress address = repository.lockActiveByOwner(actor, addressId).orElse(null);
+            if (address == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            repository.softDelete(actor, addressId);
+            if (address.defaultAddress()) {
+                repository.findReplacementDefault(actor, addressId)
+                        .ifPresent(replacementId -> repository.makeDefault(actor, replacementId));
+            }
+            recheck(actor);
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
         }
     }
 
@@ -231,15 +306,36 @@ public class UserAddressService {
                 address.defaultAddress());
     }
 
-    private void requireActiveUser(long userId) {
-        if (!repository.lockActiveUser(userId)) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!repository.canAccessOwnAddresses(actor)) {
+                throw denied();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw unavailable();
         }
     }
 
-    private StoredUserAddress requireOwnedAddress(long userId, long addressId) {
-        return repository.lockActiveByOwner(userId, addressId)
-                .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE));
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer address permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Address list is currently unavailable.");
+    }
+
+    private ApiException writeUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Address write is currently unavailable.");
     }
 
     private StoredUserAddress copyWithDefault(StoredUserAddress address) {

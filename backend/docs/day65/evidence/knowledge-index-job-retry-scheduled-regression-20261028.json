@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-10-28T11:24:30.701108Z",
+  "scope": "Actual production Spring schedulers, leases/heartbeat/executors and API-created product/media/knowledge reaching guide SSE/history; only local synthetic providers",
+  "limitations": "One product/knowledge version, single JVM, 1s test scan/heartbeat and controlled provider barriers; explicit initial product alias fixture; no production latency SLA, crash/failover/multi-instance/capacity/real provider or UI acceptance",
+  "observations": [
+    {
+      "polls": 17,
+      "stage": "review-auto-projected",
+      "elapsedMs": 1664
+    },
+    {
+      "polls": 11,
+      "stage": "product-heartbeat-renewed",
+      "elapsedMs": 1053
+    },
+    {
+      "heartbeatRenewed": true,
+      "stage": "product-blocked",
+      "ownerPrefix": "product-",
+      "guideCandidates": 0
+    },
+    {
+      "polls": 9,
+      "stage": "product-auto-projected",
+      "elapsedMs": 833
+    },
+    {
+      "polls": 7,
+      "stage": "knowledge-heartbeat-renewed",
+      "elapsedMs": 633
+    },
+    {
+      "heartbeatRenewed": true,
+      "publishedEvidence": false,
+      "stage": "knowledge-blocked",
+      "ownerPrefix": "knowledge-"
+    },
+    {
+      "polls": 3,
+      "stage": "knowledge-auto-completed",
+      "elapsedMs": 208
+    },
+    {
+      "polls": 12,
+      "stage": "off-sale-auto-projected",
+      "elapsedMs": 1153
+    },
+    {
+      "indexJobRetryTotal": 0,
+      "releasedBarriers": 2,
+      "stage": "barriers-and-retries-verified"
+    }
+  ],
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "create-product",
+      "status": 201
+    },
+    {
+      "case": "upload-main-image",
+      "status": 201
+    },
+    {
+      "case": "bind-main-image",
+      "status": 201
+    },
+    {
+      "case": "create-sku",
+      "status": 201
+    },
+    {
+      "case": "submit-review",
+      "status": 200
+    },
+    {
+      "case": "create-guest",
+      "status": 201
+    },
+    {
+      "case": "model-preference-preview",
+      "status": 200
+    },
+    {
+      "case": "confirm-preferences",
+      "status": 200
+    },
+    {
+      "case": "publish-product",
+      "status": 200
+    },
+    {
+      "case": "product-api-responsive-during-worker-io",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "create-product-knowledge",
+      "status": 201
+    },
+    {
+      "case": "upload-real-txt",
+      "status": 202
+    },
+    {
+      "case": "knowledge-job-api-responsive-during-io",
+      "status": 200
+    },
+    {
+      "case": "early-publish-rejected",
+      "status": 409
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "publish-completed-knowledge",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "scheduled-guide-history",
+      "status": 200
+    },
+    {
+      "case": "off-sale-product",
+      "status": 200
+    },
+    {
+      "case": "create-guest",
+      "status": 201
+    },
+    {
+      "case": "model-preference-preview",
+      "status": 200
+    },
+    {
+      "case": "confirm-preferences",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "embeddingHttpCalls": 9,
+    "persistedCitations": 1,
+    "earlyPublicationRejected": true,
+    "chatHttpCalls": 4,
+    "productPublishedEvents": 3,
+    "productAliasFixtureCalls": 1,
+    "manualWorkerCalls": 0,
+    "providerBarriers": 2,
+    "succeededIndexJobs": 4,
+    "heartbeatRenewalsObserved": 2
+  }
+}

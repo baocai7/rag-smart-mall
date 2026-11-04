@@ -6,6 +6,8 @@ import java.util.OptionalLong;
 
 public interface CartRepository {
 
+    boolean canAccessOwnCart(long actorId);
+
     boolean lockActiveUser(long userId);
 
     OptionalLong findActiveCartId(long userId);

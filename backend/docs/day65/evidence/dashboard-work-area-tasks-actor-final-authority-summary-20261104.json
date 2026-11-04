@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-11-04T15:21:48+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Four dashboard work-area task HTTP ITs converted to actor sys_user_role revoke; DashboardService counts filter JWT-claimed metrics to current DB grants.",
+  "unit": {
+    "tests": 2943,
+    "classCount": 296,
+    "failures": 0,
+    "durationSeconds": 27,
+    "finishedAt": "2026-11-04T15:21:48+08:00",
+    "newUnits": 1
+  },
+  "http": {
+    "classes": 4,
+    "failures": 0,
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "DashboardFulfillmentTasksFinalAuthorityHttpIT",
+        "slug": "dashboard-fulfillment-tasks-actor-final-authority",
+        "requests": 64
+      },
+      {
+        "class": "DashboardSupportTasksFinalAuthorityHttpIT",
+        "slug": "dashboard-support-tasks-actor-final-authority",
+        "requests": 42
+      },
+      {
+        "class": "DashboardPlatformTasksFinalAuthorityHttpIT",
+        "slug": "dashboard-platform-tasks-actor-final-authority",
+        "requests": 38
+      },
+      {
+        "class": "DashboardProductTasksFinalAuthorityHttpIT",
+        "slug": "dashboard-product-tasks-actor-final-authority",
+        "requests": 46
+      }
+    ]
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 5,
+  "ddl": false,
+  "notes": "Original Dashboard*TasksHttpIT retain permission-code rename. Production DashboardService.currentlyGranted drops warm JWT metrics no longer granted in DB (fixes warm-admin fulfillment countView 403)."
+}

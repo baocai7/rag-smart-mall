@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-02T19:13:34+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "JdbcKnowledgeVersionActionReceiptRepository.observe REQUIRES_NEW/READ_COMMITTED/5s read-only same-actor DB knowledge:manage recheck after version lookup; read then revoke is 403 and withholds observation. No model.",
+  "unit": {
+    "tests": 2876,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 25.476,
+    "finishedAt": "2026-11-02T19:13:34+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "KnowledgeVersionActionReceiptServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.41,
+    "finishedAt": "2026-11-02T19:13:01+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-knowledge-receipt"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998451",
+      "sourceId": "998451100",
+      "versionId": "998451200",
+      "observation": "UNCONFIRMED",
+      "observedVersionStatus": "ACTIVE"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

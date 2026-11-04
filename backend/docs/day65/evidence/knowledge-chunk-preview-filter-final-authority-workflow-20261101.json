@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "16a2beb94eb8922e3c60c82d909339ab4f10867ef597fb71555c57a0adac03af",
+  "scope": "Actual JWT/MySQL/Redis knowledge chunk preview; filters parsed before authorize; SQL parseVersion then independent committed knowledge:manage revocation withholds the page.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-knowledge_chunk_preview_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-knowledge_chunk_preview_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-knowledge-chunk-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "total": 1,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production knowledge chunk preview",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed knowledge:manage revoke after parseVersion",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

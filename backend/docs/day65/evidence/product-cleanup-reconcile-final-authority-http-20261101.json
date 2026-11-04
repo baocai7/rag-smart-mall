@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_reconcile_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_reconcile_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-reconcile",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-reconcile",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-reconcile-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-reconcile",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-reconcile",
+      "status": 200
+    },
+    {
+      "case": "invalid-reconcile-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "taskId": "997221001",
+    "sourceJobId": "997221000",
+    "status": "COMPLETED",
+    "outcome": "ABSENT_CONFIRMED",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production cleanup repository",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; inventory observation stubbed absent; ES loopback port1; namespace cleanup-reconcile-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.rag-contract.tsbuildinfo"
+  },
+  "include": [
+    "tests/contracts/rag-history.ts",
+    "tests/unit/rag-session-client.spec.ts"
+  ]
+}

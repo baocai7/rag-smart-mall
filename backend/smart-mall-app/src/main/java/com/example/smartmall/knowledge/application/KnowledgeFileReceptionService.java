@@ -1,9 +1,6 @@
 package com.example.smartmall.knowledge.application;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.example.smartmall.file.application.FileObjectStorageService;
-import com.example.smartmall.knowledge.domain.KnowledgeIndexJobWriteRepository;
-import com.example.smartmall.knowledge.domain.KnowledgeVersionWriteRepository;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.io.IOException;
@@ -16,7 +13,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -24,6 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
+import com.example.smartmall.file.application.KnowledgeUploadFileService.FileRef;
+import com.example.smartmall.shared.trace.TraceContext;
+import com.example.smartmall.shared.trace.TraceIdGenerator;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -39,58 +40,66 @@ public class KnowledgeFileReceptionService {
             "txt", "text/plain");
 
     private final FileObjectStorageService fileStorage;
-    private final KnowledgeVersionWriteRepository versionRepository;
-    private final KnowledgeIndexJobWriteRepository jobRepository;
+    private final KnowledgeUploadRegistrationService registration;
+    private final KnowledgeManagementAuthorization authorization;
+    private final TraceIdGenerator traces;
 
-    public KnowledgeFileReceptionService(
-            FileObjectStorageService fileStorage,
-            KnowledgeVersionWriteRepository versionRepository,
-            KnowledgeIndexJobWriteRepository jobRepository) {
-        this.fileStorage = fileStorage;
-        this.versionRepository = versionRepository;
-        this.jobRepository = jobRepository;
+    public KnowledgeFileReceptionService(FileObjectStorageService fileStorage,
+            KnowledgeUploadRegistrationService registration,KnowledgeManagementAuthorization authorization,TraceIdGenerator traces) {
+        this.fileStorage=fileStorage;this.registration=registration;this.authorization=authorization;this.traces=traces;
     }
 
-    @Transactional
-    public KnowledgeFileReceptionResult receive(
-            long sourceId, MultipartFile file, long actorUserId) {
-        if (!versionRepository.sourceAvailable(sourceId)) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
-        }
-        Upload upload = copyAndValidate(file);
-        if (versionRepository.contentHashExists(sourceId, upload.contentHash())) {
-            deleteTemporaryFile(upload.temporaryFile(), 0);
-            throw new ApiException(ErrorCode.STATE_CONFLICT,
-                    "This knowledge file content has already been received for the source.");
-        }
-        long fileId = fileStorage.nextId();
-        String objectKey = objectKey(sourceId, upload.extension());
+    @Transactional(propagation=Propagation.NEVER)
+    public KnowledgeFileReceptionResult receive(long sourceId,MultipartFile file) {
+        if(sourceId<=0)throw new ApiException(ErrorCode.VALIDATION_FAILED,"sourceId must be a positive supported identifier.");
+        Upload upload=copyAndValidate(file);
+        long fileId=0;
         try {
-            fileStorage.createUploading(
-                    fileId, objectKey, upload.originalName(),
-                    upload.contentType(), upload.sizeBytes(), upload.contentHash(), "KNOWLEDGE",
-                    actorUserId);
-            fileStorage.put(objectKey, upload.temporaryFile(), upload.contentType());
-            fileStorage.activate(fileId);
+            var actor=authorization.requireManager();
+            registration.preflight(sourceId,actor);
+            fileId=fileStorage.nextId();
+            var ref=new FileRef(fileId,actor.userId(),fileStorage.bucket(),objectKey(sourceId,upload.extension()),
+                    upload.originalName(),upload.contentType(),upload.sizeBytes(),upload.contentHash());
+            KnowledgeUploadRegistrationService.Ticket ticket=null;
+            boolean putAttempted=false;
+            try {
+                ticket=registration.stage(sourceId,actor,ref,TraceContext.currentTraceId().orElseGet(traces::next));
+                authorization.recheck(actor);
+                putAttempted=true;
+                try {fileStorage.put(ref.key(),upload.temporaryFile(),upload.contentType());}
+                catch(RuntimeException storageFailure){throw unavailable();}
+                return registration.register(ticket,actor);
+            } catch(RuntimeException failure) {
+                boolean inspected=ticket==null;
+                KnowledgeFileReceptionResult committed=null;
+                if(ticket!=null) {
+                    try {committed=registration.committed(ticket);inspected=true;}
+                    catch(RuntimeException observationFailure){LOG.warn("knowledge_upload_outcome_unavailable fileId={} type={}",fileId,observationFailure.getClass().getSimpleName());}
+                }
+                if(committed!=null) {
+                    // A lost commit acknowledgement must never delete a registered object.
+                    authorization.recheck(actor);
+                    return committed;
+                }
+                if(inspected)abandonQuietly(ref,putAttempted);
+                if(failure instanceof DuplicateKeyException)throw new ApiException(ErrorCode.STATE_CONFLICT,"Knowledge upload conflicts with an existing registration.");
+                if(failure instanceof ApiException api)throw api;
+                throw unavailable();
+            }
+        } finally {deleteTemporaryFile(upload.temporaryFile(),fileId);}
+    }
 
-            int versionNo = versionRepository.nextVersionNo(sourceId);
-            long versionId = IdWorker.getId();
-            versionRepository.insert(versionId, sourceId, versionNo, fileId, upload.contentHash());
-            byte[] idempotencyKey = digest((sourceId + ":" + HexFormat.of().formatHex(upload.contentHash()))
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            long jobId = IdWorker.getId();
-            String jobNo = "KB" + UUID.randomUUID().toString().replace("-", "")
-                    .substring(0, 30);
-            jobRepository.insert(jobId, jobNo, idempotencyKey, versionId, actorUserId);
-            return new KnowledgeFileReceptionResult(
-                    sourceId, versionId, versionNo, fileId, jobId, jobNo, "PENDING");
-        } catch (RuntimeException exception) {
-            failQuietly(fileId, objectKey);
-            throw exception;
-        } finally {
-            deleteTemporaryFile(upload.temporaryFile(), fileId);
+    private void abandonQuietly(FileRef ref,boolean putAttempted) {
+        try {
+            // The short transaction locks the exact owned row, rejects every reference
+            // and commits FAILED before any external deletion is permitted.
+            if(registration.abandon(ref)&&putAttempted)fileStorage.delete(ref.key());
+        } catch(RuntimeException cleanupFailure) {
+            LOG.warn("knowledge_upload_cleanup_pending fileId={} type={}",ref.id(),cleanupFailure.getClass().getSimpleName());
         }
     }
+
+    private ApiException unavailable(){return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,"Knowledge upload is currently unavailable.");}
 
     private Upload copyAndValidate(MultipartFile file) {
         String originalName = normalizeName(file == null ? null : file.getOriginalFilename());
@@ -111,7 +120,6 @@ public class KnowledgeFileReceptionService {
             Upload upload = copy(file, temporary, originalName, extension, contentType);
             if ((extension.equals("pdf") && !startsWith(upload.signature(), "%PDF-".getBytes()))
                     || (extension.equals("docx") && !startsWith(upload.signature(), new byte[] {'P', 'K'}))) {
-                deleteTemporaryFile(temporary, 0);
                 throw invalid("The file content signature does not match its MIME type.");
             }
             return upload;
@@ -147,6 +155,7 @@ public class KnowledgeFileReceptionService {
         } catch (IOException exception) {
             throw invalid("The knowledge file could not be read.");
         }
+        if(total==0)throw invalid("The knowledge file must not be empty.");
         byte[] actualSignature = java.util.Arrays.copyOf(signature, signatureLength);
         return new Upload(target, name, extension, contentType, total, digest.digest(), actualSignature);
     }
@@ -155,19 +164,6 @@ public class KnowledgeFileReceptionService {
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         return "knowledge/%d/%d/%02d/%s.%s".formatted(
                 sourceId, today.getYear(), today.getMonthValue(), UUID.randomUUID(), extension);
-    }
-
-    private void failQuietly(long fileId, String objectKey) {
-        if (fileId == 0) {
-            return;
-        }
-        try {
-            fileStorage.fail(fileId);
-            fileStorage.delete(objectKey);
-        } catch (RuntimeException compensationFailure) {
-            LOG.error("knowledge_file_reception_compensation_failed fileId={} exceptionType={}",
-                    Long.toUnsignedString(fileId), compensationFailure.getClass().getSimpleName());
-        }
     }
 
     private Path createTemporaryFile() {
@@ -193,6 +189,7 @@ public class KnowledgeFileReceptionService {
         if (name.isEmpty() || name.length() > 255 || name.contains("/") || name.contains("\\")) {
             throw invalid("The original filename is invalid.");
         }
+        if(name.chars().anyMatch(Character::isISOControl))throw invalid("The original filename is invalid.");
         return name;
     }
 
@@ -227,10 +224,6 @@ public class KnowledgeFileReceptionService {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is unavailable", exception);
         }
-    }
-
-    private byte[] digest(byte[] value) {
-        return sha256().digest(value);
     }
 
     private ApiException invalid(String message) {

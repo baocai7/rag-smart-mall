@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-media_create_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-media_create_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-media-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "productId": "998781001",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 5,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "fileId": "998781004"
+  },
+  "generatedAt": "2026-11-02T13:42:47.998897Z",
+  "scope": "JWT/MySQL/Redis product media create write final authority; SQL insert then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

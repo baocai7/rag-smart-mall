@@ -1,0 +1,397 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "95db68470f3158c0136ed557cd7a62a31a3f1572d88112ef018025150087be48",
+  "scope": "Actual JWT current authority, source CRUD/audit atomicity, terminal job/version onsource disable, bounded private preview andpostreadrevocation; five reads rechecked after real SQL in independent READ_COMMITTED, also under an outer REPEATABLE_READ service transaction",
+  "limitations": "Synthetic failed inline version/RUNNING job anddirectory rows; workersoff,accepted retry onlyqueued; no actualupload/MinIO,formalprovider/data/quality orUI acceptance.",
+  "requestCount": 92,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "faq-only-list",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "anonymous-source-status",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-source-status",
+      "status": 403
+    },
+    {
+      "case": "operator-list",
+      "status": 200
+    },
+    {
+      "case": "explicit-customer-service-list",
+      "status": 200
+    },
+    {
+      "case": "customer-service-creates-source",
+      "status": 201
+    },
+    {
+      "case": "operator-detail",
+      "status": 200
+    },
+    {
+      "case": "service-version-list",
+      "status": 200
+    },
+    {
+      "case": "service-inline-preview",
+      "status": 200
+    },
+    {
+      "case": "read-fence-warm-source-list",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-query-source-list",
+      "status": 403
+    },
+    {
+      "case": "read-fence-recovery-source-list",
+      "status": 200
+    },
+    {
+      "case": "read-fence-warm-source-detail",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-query-source-detail",
+      "status": 403
+    },
+    {
+      "case": "read-fence-recovery-source-detail",
+      "status": 200
+    },
+    {
+      "case": "read-fence-warm-version-list",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-query-version-list",
+      "status": 403
+    },
+    {
+      "case": "read-fence-recovery-version-list",
+      "status": 200
+    },
+    {
+      "case": "read-fence-warm-job-list",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-query-job-list",
+      "status": 403
+    },
+    {
+      "case": "read-fence-recovery-job-list",
+      "status": 200
+    },
+    {
+      "case": "read-fence-warm-job-detail",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-query-job-detail",
+      "status": 403
+    },
+    {
+      "case": "read-fence-recovery-job-detail",
+      "status": 200
+    },
+    {
+      "case": "missing-target-committed-revoke-source-detail",
+      "status": 403
+    },
+    {
+      "case": "missing-target-after-restore-source-detail",
+      "status": 404
+    },
+    {
+      "case": "missing-target-committed-revoke-job-detail",
+      "status": 403
+    },
+    {
+      "case": "missing-target-after-restore-job-detail",
+      "status": 404
+    },
+    {
+      "case": "warm-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-detail-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-version-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-binding-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-metadata-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-status-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-disabled-user",
+      "status": 403
+    },
+    {
+      "case": "warm-disabled-role",
+      "status": 403
+    },
+    {
+      "case": "sql-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-unavailable-other-read",
+      "status": 503
+    },
+    {
+      "case": "sql-unavailable-other-read",
+      "status": 503
+    },
+    {
+      "case": "sql-unavailable-other-read",
+      "status": 503
+    },
+    {
+      "case": "sql-unavailable-other-read",
+      "status": 503
+    },
+    {
+      "case": "sql-restored",
+      "status": 200
+    },
+    {
+      "case": "invalid-product-filter-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-detail-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-source-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-preview-id-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-product-filter--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-detail--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-source--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-preview-id--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-product-filter-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-detail-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-source-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-preview-id-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-product-filter-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-detail-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-source-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-preview-id-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-write-source",
+      "status": 400
+    },
+    {
+      "case": "source-version-overflow",
+      "status": 400
+    },
+    {
+      "case": "missing-source",
+      "status": 404
+    },
+    {
+      "case": "missing-product",
+      "status": 404
+    },
+    {
+      "case": "received-version-blocks-rebind",
+      "status": 422
+    },
+    {
+      "case": "received-version-blocks-metadata",
+      "status": 422
+    },
+    {
+      "case": "create-audit-failure",
+      "status": 503
+    },
+    {
+      "case": "metadata-audit-failure",
+      "status": 503
+    },
+    {
+      "case": "binding-audit-failure",
+      "status": 503
+    },
+    {
+      "case": "status-and-job-audit-failure",
+      "status": 503
+    },
+    {
+      "case": "metadata-after-audit-restored",
+      "status": 200
+    },
+    {
+      "case": "bind-product",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-source-write",
+      "status": 403
+    },
+    {
+      "case": "administrator-recovers-metadata",
+      "status": 200
+    },
+    {
+      "case": "concurrent-disable-b",
+      "status": 409
+    },
+    {
+      "case": "concurrent-disable-a",
+      "status": 200
+    },
+    {
+      "case": "service-reenables-source",
+      "status": 200
+    },
+    {
+      "case": "source-disable-terminates-active-job",
+      "status": 200
+    },
+    {
+      "case": "disabled-source-retry-denied",
+      "status": 409
+    },
+    {
+      "case": "service-reenables-job-source",
+      "status": 200
+    },
+    {
+      "case": "explicit-retry-after-source-enabled",
+      "status": 202
+    },
+    {
+      "case": "preview-read-then-committed-revoke",
+      "status": 403
+    },
+    {
+      "case": "administrator-preview-after-permission-restored",
+      "status": 200
+    },
+    {
+      "case": "administrator-source-audit-query",
+      "status": 200
+    },
+    {
+      "case": "service-audit-read-denied",
+      "status": 403
+    }
+  ],
+  "facts": {
+    "postReadRevocationSuppressedPreview": true,
+    "postWriteRevocationRolledBack": true,
+    "retryAuditRows": 1,
+    "newEmbeddingBudgetAttempts": 0,
+    "newChatBudgetAttempts": 0,
+    "sourceRowsIncludingFixture": 2,
+    "finalSourceVersion": 5,
+    "sourceAuditRows": 8,
+    "fixtureSourceVersion": 2,
+    "createdSources": 1,
+    "readAfterCommittedRevocationsWithheld": 5,
+    "missingTargetsAlsoRechecked": 2,
+    "independentReadCommittedInsideOuterRepeatableRead": 5,
+    "fixtureJobRetryCount": 2,
+    "concurrentAccepted": 1,
+    "concurrentConflicts": 1,
+    "auditRejectedWriteKinds": [],
+    "fixtures": []
+  }
+}

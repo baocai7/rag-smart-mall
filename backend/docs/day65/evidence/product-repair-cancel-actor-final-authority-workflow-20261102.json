@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "d3a5cfbe135b23bfd95baff45192239f6f5ce032e3fa647f8bb76c8853bcf442",
+  "scope": "JWT/MySQL/Redis scoped repair cancel write final authority; SQL audit then independent committed PLATFORM_ADMIN role revocation rolls back cancellation. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing repair cancel global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-repair_cancel_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-repair_cancel_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-detail"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-cancel"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-cancel"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-cancel-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-repair-cancel"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-cancel"
+    },
+    {
+      "status": 400,
+      "case": "invalid-cancel-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998631",
+    "productId": "998631200",
+    "jobId": "998631001",
+    "status": "CANCELLED",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy audit then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/catalog/products/{productId}/index-repairs/{jobId}/cancel; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

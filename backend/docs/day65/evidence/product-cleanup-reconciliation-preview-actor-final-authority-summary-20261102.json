@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T20:07:44+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductCleanupReconciliationService.preview NEVER same-actor DB maintenance:manage recheck after inspect; read then actor role revoke is 403 and withholds the observation. No model.",
+  "unit": {
+    "tests": 2890,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 35.459,
+    "finishedAt": "2026-11-02T20:07:44+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductCleanupReconciliationServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.92,
+    "finishedAt": "2026-11-02T20:07:05+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-cleanup-reconciliation-preview"
+    ],
+    "facts": {
+      "seededRows": 3,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998571",
+      "taskId": "998571001",
+      "observation": "INDEX_ABSENT"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing cleanup reconciliation preview global-strip HTTP IT remains."
+}

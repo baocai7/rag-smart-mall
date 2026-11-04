@@ -1,0 +1,195 @@
+{
+  "completed": true,
+  "limitations": "Synthetic TXT/privatebucket and fault delegates; workersoff,registration only; one failed cleanup object intentionally retained, explicit recovery still pending; no OS/network late-request or multi-instance/quality/UI acceptance.",
+  "scope": "Actual multipart JWT/MySQL/MinIO upload, atomic file/version/job/audit, commit acknowledgement loss after actual SQL commit and no SQL transaction over storage",
+  "facts": {
+    "physicalObjects": 5,
+    "receiptAuditRows": 4,
+    "deletionAttempts": 8,
+    "activeFiles": 4,
+    "completedDeletions": 7,
+    "registeredVersions": 4,
+    "failedFiles": 8,
+    "retainedFailedObjects": 1,
+    "registeredJobs": 4,
+    "storagePuts": 12,
+    "postRegistrationWriteRevocationRolledBack": true,
+    "lostCommitAcknowledgementsAfterActualCommit": 2,
+    "confirmedCommitRecovered202": 1,
+    "unobservableCommitReturned503ButPreserved": 1,
+    "concurrentAccepted": 1,
+    "concurrentConflicts": 1,
+    "modelBudgetAttempts": 0,
+    "persistedChunks": 0,
+    "fixtures": [
+      "realJWT/MySQL/MinIO;explicitlygrantedCS upload,FAQ-only/wrongrole/currentrevocationdenied",
+      "allstorageput/get/delete delegates assert no actualSQLtransaction",
+      "transactionmanagercommit delegate finishes actual new registrationcommit before synthetic acknowledgementfailure",
+      "matching receipt resolves202; unavailable receipt observation leaves ACTIVEfile/version/job/audit/object intact",
+      "source status/metadata changes useactualHTTPwhileputdelegatereturns,not SQL businessfieldrewrite",
+      "unregistereddeletefailure preserves FAILEDmetadata andoneobject for later authorizedrecovery;not an automaticcleanupsuccessclaim"
+    ]
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 201,
+      "case": "create-upload-source"
+    },
+    {
+      "status": 201,
+      "case": "create-change-source"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-upload"
+    },
+    {
+      "status": 403,
+      "case": "faq-only-upload"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-upload"
+    },
+    {
+      "status": 200,
+      "case": "warm-operator-authority"
+    },
+    {
+      "status": 403,
+      "case": "warm-revoked-upload"
+    },
+    {
+      "status": 400,
+      "case": "invalid-source-0"
+    },
+    {
+      "status": 400,
+      "case": "invalid-source--1"
+    },
+    {
+      "status": 400,
+      "case": "invalid-source-9223372036854775808"
+    },
+    {
+      "status": 400,
+      "case": "invalid-source-18446744073709551615"
+    },
+    {
+      "status": 404,
+      "case": "missing-source"
+    },
+    {
+      "status": 422,
+      "case": "unsupported-file"
+    },
+    {
+      "status": 422,
+      "case": "invalid-signature"
+    },
+    {
+      "status": 202,
+      "case": "service-upload"
+    },
+    {
+      "status": 200,
+      "case": "actual-private-file-preview"
+    },
+    {
+      "status": 409,
+      "case": "duplicate-content-before-storage"
+    },
+    {
+      "status": 503,
+      "case": "audit-failure-rolls-back-all-registration"
+    },
+    {
+      "status": 503,
+      "case": "put-applied-acknowledgement-lost"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-put"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-file-version-job-write"
+    },
+    {
+      "status": 200,
+      "case": "disable-source-during-storage"
+    },
+    {
+      "status": 409,
+      "case": "source-disabled-after-put"
+    },
+    {
+      "status": 409,
+      "case": "disabled-source-preflight"
+    },
+    {
+      "status": 200,
+      "case": "reenable-source"
+    },
+    {
+      "status": 200,
+      "case": "change-source-during-storage"
+    },
+    {
+      "status": 409,
+      "case": "source-metadata-changed-after-put"
+    },
+    {
+      "status": 202,
+      "case": "concurrent-upload-a"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-upload-b"
+    },
+    {
+      "status": 202,
+      "case": "actual-commit-acknowledgement-lost-recovered"
+    },
+    {
+      "status": 503,
+      "case": "committed-but-observation-unavailable"
+    },
+    {
+      "status": 409,
+      "case": "retry-unknown-commit-deduplicates"
+    },
+    {
+      "status": 503,
+      "case": "unregistered-object-cleanup-fails-retained"
+    },
+    {
+      "status": 200,
+      "case": "administrator-receipt-audit-query"
+    },
+    {
+      "status": 403,
+      "case": "service-audit-query-denied"
+    }
+  ]
+}

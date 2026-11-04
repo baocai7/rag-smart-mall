@@ -1,0 +1,196 @@
+{
+  "limitations": "Synthetic TXT/privatebucket and fault delegates; workersoff,registration only; one failed cleanup object retained at this phase boundary; subsequent explicit recovery is recorded separately; no OS/network late-request or multi-instance/quality/UI acceptance.",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "create-upload-source",
+      "status": 201
+    },
+    {
+      "case": "create-change-source",
+      "status": 201
+    },
+    {
+      "case": "anonymous-upload",
+      "status": 401
+    },
+    {
+      "case": "faq-only-upload",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-upload",
+      "status": 403
+    },
+    {
+      "case": "warm-operator-authority",
+      "status": 200
+    },
+    {
+      "case": "warm-revoked-upload",
+      "status": 403
+    },
+    {
+      "case": "invalid-source-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-source--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-source-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "missing-source",
+      "status": 404
+    },
+    {
+      "case": "unsupported-file",
+      "status": 422
+    },
+    {
+      "case": "invalid-signature",
+      "status": 422
+    },
+    {
+      "case": "service-upload",
+      "status": 202
+    },
+    {
+      "case": "actual-private-file-preview",
+      "status": 200
+    },
+    {
+      "case": "duplicate-content-before-storage",
+      "status": 409
+    },
+    {
+      "case": "audit-failure-rolls-back-all-registration",
+      "status": 503
+    },
+    {
+      "case": "put-applied-acknowledgement-lost",
+      "status": 503
+    },
+    {
+      "case": "permission-revoked-after-put",
+      "status": 403
+    },
+    {
+      "case": "permission-revoked-after-file-version-job-write",
+      "status": 403
+    },
+    {
+      "case": "disable-source-during-storage",
+      "status": 200
+    },
+    {
+      "case": "source-disabled-after-put",
+      "status": 409
+    },
+    {
+      "case": "disabled-source-preflight",
+      "status": 409
+    },
+    {
+      "case": "reenable-source",
+      "status": 200
+    },
+    {
+      "case": "change-source-during-storage",
+      "status": 200
+    },
+    {
+      "case": "source-metadata-changed-after-put",
+      "status": 409
+    },
+    {
+      "case": "concurrent-upload-a",
+      "status": 202
+    },
+    {
+      "case": "concurrent-upload-b",
+      "status": 409
+    },
+    {
+      "case": "actual-commit-acknowledgement-lost-recovered",
+      "status": 202
+    },
+    {
+      "case": "committed-but-observation-unavailable",
+      "status": 503
+    },
+    {
+      "case": "retry-unknown-commit-deduplicates",
+      "status": 409
+    },
+    {
+      "case": "unregistered-object-cleanup-fails-retained",
+      "status": 503
+    },
+    {
+      "case": "administrator-receipt-audit-query",
+      "status": 200
+    },
+    {
+      "case": "service-audit-query-denied",
+      "status": 403
+    }
+  ],
+  "facts": {
+    "activeFiles": 4,
+    "deletionAttempts": 8,
+    "receiptAuditRows": 4,
+    "physicalObjects": 5,
+    "storagePuts": 12,
+    "registeredJobs": 4,
+    "retainedFailedObjects": 1,
+    "failedFiles": 8,
+    "registeredVersions": 4,
+    "completedDeletions": 7,
+    "postRegistrationWriteRevocationRolledBack": true,
+    "lostCommitAcknowledgementsAfterActualCommit": 2,
+    "confirmedCommitRecovered202": 1,
+    "unobservableCommitReturned503ButPreserved": 1,
+    "concurrentAccepted": 1,
+    "concurrentConflicts": 1,
+    "modelBudgetAttempts": 0,
+    "persistedChunks": 0,
+    "fixtures": [
+      "realJWT/MySQL/MinIO;explicitlygrantedCS upload,FAQ-only/wrongrole/currentrevocationdenied",
+      "allstorageput/get/delete delegates assert no actualSQLtransaction",
+      "transactionmanagercommit delegate finishes actual new registrationcommit before synthetic acknowledgementfailure",
+      "matching receipt resolves202; unavailable receipt observation leaves ACTIVEfile/version/job/audit/object intact",
+      "source status/metadata changes useactualHTTPwhileputdelegatereturns,not SQL businessfieldrewrite",
+      "unregistereddeletefailure preserves FAILEDmetadata andoneobject for later authorizedrecovery;not an automaticcleanupsuccessclaim"
+    ]
+  },
+  "scope": "Actual multipart JWT/MySQL/MinIO upload, atomic file/version/job/audit, commit acknowledgement loss after actual SQL commit and no SQL transaction over storage",
+  "archiveScopeNote": "Registration40HTTP precedes explicit cleanup64HTTP in the same class; five then four objects are sequential facts, not inconsistent final state."
+}

@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_update_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_update_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-update-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-update"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "brandId": "998841001",
+    "name": "Updated brand fence",
+    "version": 2
+  },
+  "generatedAt": "2026-11-03T08:13:54.578792Z",
+  "scope": "JWT/MySQL/Redis brand update write final authority; SQL update then independent committed PLATFORM_ADMIN role revocation rolls back the name. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

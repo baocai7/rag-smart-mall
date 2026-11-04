@@ -1,0 +1,153 @@
+{
+  "completed": true,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "operator-list",
+      "status": 200
+    },
+    {
+      "case": "operator-detail",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-detail-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-retry-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-rbac-sql-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "non-product-hidden",
+      "status": 404
+    },
+    {
+      "case": "non-product-retry-notfound",
+      "status": 404
+    },
+    {
+      "case": "missing-detail",
+      "status": 404
+    },
+    {
+      "case": "missing-retry",
+      "status": 404
+    },
+    {
+      "case": "exhausted-no-budget-reset",
+      "status": 409
+    },
+    {
+      "case": "no-outbox-conflict",
+      "status": 409
+    },
+    {
+      "case": "mismatched-outbox-conflict",
+      "status": 409
+    },
+    {
+      "case": "audit-failure-rolls-back-both-queues",
+      "status": 503
+    },
+    {
+      "case": "retry-after-audit-restored",
+      "status": 202
+    },
+    {
+      "case": "accepted-retry-repeat-conflicts",
+      "status": 409
+    },
+    {
+      "case": "concurrent-b",
+      "status": 202
+    },
+    {
+      "case": "concurrent-a",
+      "status": 409
+    },
+    {
+      "case": "grant-revoked-after-queue-update",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-retry",
+      "status": 202
+    },
+    {
+      "case": "admin-delete-task-retry",
+      "status": 202
+    },
+    {
+      "case": "administrator-audit-query",
+      "status": 200
+    },
+    {
+      "case": "operator-audit-query-denied",
+      "status": 403
+    }
+  ],
+  "facts": {
+    "retryAuditRows": 4,
+    "queuedProductJobs": 4,
+    "indexWritePortCalls": 0,
+    "queuedOutboxEvents": 4,
+    "concurrentConflicts": 1,
+    "concurrentAccepted": 1,
+    "exhaustedRetryCount": 3,
+    "embeddingBudgetAttempts": 0,
+    "postUpdateRevocationRolledBack": true,
+    "chatBudgetAttempts": 0,
+    "queueCounters": {
+      "998300": 2,
+      "998306": 1,
+      "998302": 2,
+      "998301": 2
+    },
+    "fixtures": [
+      "synthetic failed job/outbox pairs and wrong-scope rows",
+      "real JWT, custom wrong-role user with both grants",
+      "SQL role grant revoke/restore including separate-thread committed revoke after queue writes",
+      "audit rejection trigger creation/removal",
+      "both Hikari connections deliberately held; no existing business connections touched",
+      "all workers disabled, model endpoints blank, ES loopback port1 and no index writes"
+    ]
+  },
+  "scope": "Actual JWT current-role/grant checks, legacy retry job/outbox/audit atomicity, concurrent CAS and current grant after queue writes",
+  "limitations": "Synthetic failed pairs, grant and audit-trigger faults, deliberate local pool exhaustion; workers disabled so accepted means queued, not completed indexing or model calls."
+}

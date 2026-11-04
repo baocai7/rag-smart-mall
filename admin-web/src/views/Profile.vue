@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
@@ -35,7 +36,7 @@ function handleSave(): void {
 </script>
 
 <template>
-  <div class="profile-page">
+  <div data-functional-page="Profile" class="profile-page">
     <div class="page-card">
       <h3 class="card-title">个人中心</h3>
       <div class="profile-form">
@@ -69,25 +70,25 @@ function handleSave(): void {
 }
 
 .page-card {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--app-radius, 8px);
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 html.dark .page-card {
-  background: #1f1f1f;
+  background: var(--primary);
 }
 
 .card-title {
   font-size: 16px;
   font-weight: 600;
   margin: 0 0 20px;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 html.dark .card-title {
-  color: #e5e5e5;
+  color: var(--ink-2);
 }
 
 .profile-form {
@@ -105,17 +106,17 @@ html.dark .card-title {
 .form-item label {
   width: 70px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--ink-2);
   flex-shrink: 0;
 }
 
 .form-value {
   font-size: 14px;
-  color: #374151;
+  color: var(--ink);
 }
 
 html.dark .form-value {
-  color: #d1d5db;
+  color: var(--ink-2);
 }
 
 .form-input {
@@ -127,14 +128,14 @@ html.dark .form-value {
   font-size: 13px;
   outline: none;
   transition: border-color 0.2s;
-  background: #fff;
-  color: #1f2937;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 html.dark .form-input {
-  background: #2d2d2d;
-  border-color: #374151;
-  color: #e5e5e5;
+  background: var(--primary);
+  border-color: var(--line);
+  color: var(--ink-2);
 }
 
 .form-input:focus {
@@ -151,7 +152,7 @@ html.dark .form-input {
   border: none;
   border-radius: 6px;
   background: var(--el-color-primary);
-  color: #fff;
+  color: var(--on-accent-ink);
   font-size: 13px;
   cursor: pointer;
   transition: opacity 0.2s;

@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-11-02T15:31:09+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current-user read same-actor DB catalog:read recheck after findActiveMe; read then revoke is 403. REQUIRES_NEW/READ_COMMITTED/5s.",
+  "unit": {
+    "tests": 2664,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 276,
+    "newTests": 8,
+    "newClasses": 1,
+    "durationSeconds": 25.711,
+    "finishedAt": "2026-11-02T15:31:09+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.5,
+    "finishedAt": "2026-11-02T15:30:31+08:00",
+    "applicationRequests": 10,
+    "newCases": [
+      "permission-revoked-after-auth-me"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998041"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 4,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Dead helpers and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

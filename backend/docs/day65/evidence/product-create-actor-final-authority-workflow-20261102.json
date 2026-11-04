@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "329612eeeee4346199c6e947316a97a4bd71daf2bc2a8d1920dc4da65af341cf",
+  "scope": "JWT/MySQL/Redis product create write final authority; SQL insert then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing product create global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-product_create_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-product_create_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-product-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998721",
+    "productId": "2117244840890929153",
+    "status": "DRAFT",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insert then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/products; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

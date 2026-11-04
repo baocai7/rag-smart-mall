@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "d0e7641374d7acc88ee76466124215ebee5969cc44ea89bbf6b0435068ea4b6b",
+  "scope": "Actual JWT/MySQL/Redis dashboard tasks; findPage then independent committed health:read revocation withholds page.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-dashboard_tasks_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-dashboard_tasks_auth_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-tasks"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-tasks"
+    },
+    {
+      "status": 200,
+      "case": "admin-tasks"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-tasks-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-tasks"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-dashboard-tasks"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-tasks"
+    },
+    {
+      "status": 400,
+      "case": "invalid-tasks-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "metric": "PLATFORM_ALERTS",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production dashboard task repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed health:read revoke after findPage",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

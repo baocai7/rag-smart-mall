@@ -31,3 +31,7 @@
 922普通输入来自21:15main快照、批准四行和新IT/helper、主应用测试及两份YAML的分阶段叠加；920声明Java/迁移/POM与3证据一次HASHES_MATCH，两资源及13自有Java匹配。不复制env/认证/前端或共用target。证据`evidence/model-budget-settings-{http,summary,build-inputs,manifest,freshness}-20261026.json`；JUnit/输入/许可范围已归档，临时日志hash仅说明归档时存在。
 
 B21其余功能开关、超时、检索参数的持久发布和实际消费者仍未实现；前端SettingsSkeleton相应发布仍本地状态，本轮不改前端。费用、正式provider、容量/多实例、UI及系统Gate不由此验收。
+
+## 2026-10-30 管理授权与快照更新
+
+管理read现使用短READ_COMMITTED，在ACTIVE/history后重读ACTIVE并复核同actor当前权限；撤权403、ACTIVE变动409，不返回混合快照。publish在审计真实写入后最终复核，已提交撤权/末次依赖故障阻止成功并回滚旧退役/新版本/审计。运行时消费者、默认/额度/超时/入口语义、路由与严格JSON不变。新三参数合并场景34HTTP及原各自场景已回归；完整1483unit/4IT与边界见platform-settings-authority-contract.md及2026-10-30报告。历史证据按原时点保留，系统Gate仍NOT_EVALUATED。

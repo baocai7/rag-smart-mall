@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T18:24:00+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/brand-delete-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "ea36ee7662126f4c8e0df6c89ab80740efc1548719c0bdc4ed547c6cdac50a5c",
+    "sourceCount": 30,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

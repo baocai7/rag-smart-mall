@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-28T12:35:19.782130+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-management-authority-manifest-20261028.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "d958d69322332427b61fcc955084c7670a8e5f21c42ef6836b25792213ae37b7",
+    "sourceCount": 1331,
+    "evidenceCount": 6,
+    "sourceOnly": false
+  }
+}

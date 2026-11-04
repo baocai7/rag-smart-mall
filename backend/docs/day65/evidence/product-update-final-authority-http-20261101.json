@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-product_update_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-product_update_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-update",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-update",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-update-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-update",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-update",
+      "status": 200
+    },
+    {
+      "case": "invalid-update-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "productId": "997341001",
+    "title": "Updated product",
+    "mysqlVersion": 3,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production product update",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after update",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-10-29T13:30:18.523527+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-publication-consent-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "1064393dd83c2e92c55cf2316502208449a6c3ab28259131efe2d7e95e918229",
+    "sourceCount": 49,
+    "evidenceCount": 13,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-publication-consent-isolated-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "5516a51622c69cc7ee0620f92bc2f357765cda95c590d1643e352a8eee054607",
+    "sourceCount": 1393,
+    "evidenceCount": 11,
+    "sourceOnly": false
+  },
+  "frontendFinalInputHashStable": true,
+  "scope": "Two verifier roots plus separate manually checked frontend root; no full ongoing shared tree immutability claim."
+}

@@ -1,0 +1,60 @@
+{
+  "facts": {
+    "productId": "998711001",
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 4,
+    "embeddingBudgetAttempts": 0
+  },
+  "requests": [
+    {
+      "case": "login-diagnostic_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-diagnostic_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-diagnostic",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-diagnostic",
+      "status": 403
+    },
+    {
+      "case": "admin-diagnostic",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-diagnostic-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-diagnostic",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-diagnostic",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-diagnostic",
+      "status": 200
+    },
+    {
+      "case": "invalid-diagnostic-query",
+      "status": 400
+    }
+  ],
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "JWT/MySQL/Redis product index diagnostic read final authority; SQL lastIncremental then independent committed PLATFORM_ADMIN role revocation withholds the snapshot. No model.",
+  "generatedAt": "2026-11-02T13:14:14.892637Z"
+}

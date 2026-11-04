@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "30ef72acf04b40cd05f7f48d4e7d8c09279cf1c807617ffbc236f141815626bb",
+  "scope": "Actual JWT/MySQL/Redis category enable; missing ancestor findForUpdate then independent committed actor user_role revocation is 403 not 404.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_ancestor_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_ancestor_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-status"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-status"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-status-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-category-ancestor"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-status"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status-id"
+    }
+  ],
+  "facts": {
+    "categoryId": "998971002",
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "missingAfterRevocation": true,
+    "parentId": "998971001",
+    "authorizedMissing": "NOT_FOUND",
+    "userId": "998971"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from CategoryEnableMissingAncestorAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

@@ -31,6 +31,7 @@ class KnowledgeIndexJobCompletionIT {
     static JdbcKnowledgeIndexJobRepository jobs;
     static KnowledgeIndexJobCompletionService completion;
     static TransactionTemplate tx;
+    static final long PUBLISHER=996001L;
     long versionId;
     long jobId;
     LocalDateTime now;
@@ -50,6 +51,8 @@ class KnowledgeIndexJobCompletionIT {
                 ScriptUtils.executeSqlScript(connection, new FileSystemResource(path));
             }
         }
+        jdbc.update("INSERT INTO sys_user(id,username,password_hash,nickname,status) VALUES (996001,'completion_publisher','!synthetic-not-a-login','Synthetic publisher','ACTIVE')");
+        jdbc.update("INSERT INTO sys_user_role(user_id,role_id) SELECT 996001,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'");
         results = new JdbcKnowledgeIndexJobResultRepository(jdbc);
         jobs = new JdbcKnowledgeIndexJobRepository(jdbc);
         completion = new KnowledgeIndexJobCompletionService(results,
@@ -201,18 +204,19 @@ class KnowledgeIndexJobCompletionIT {
         var lifecycle = new JdbcKnowledgeVersionLifecycleRepository(jdbc);
         var snapshot = lifecycle.findPublication(versionId).orElseThrow();
         int expected = snapshot.sourceVersion();
-        var published = tx.execute(status -> lifecycle.activate(snapshot, expected, 88000001L, "R6",
-                "01K80000000000000000000031", false, now));
+        var published = tx.execute(status -> lifecycle.activate(snapshot, expected, PUBLISHER,
+                "01K80000000000000000000031", false, now, consent(versionId,snapshot.sourceVersion(),"PUBLISH")));
         assertThat(published.status()).isEqualTo("ACTIVE");
+        assertThat(jdbc.queryForObject("SELECT actor_role_code FROM sys_audit_log WHERE target_type='AI_KNOWLEDGE_VERSION' AND target_id=?",String.class,Long.toString(versionId))).isEqualTo("PRODUCT_OPERATOR");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_knowledge_version WHERE source_id = 88041001 AND status = 'ACTIVE'", Integer.class))
                 .isEqualTo(1);
-        var disabled = tx.execute(status -> lifecycle.disable(versionId, expected + 1, 88000001L, "R6",
-                "01K80000000000000000000031", now));
+        var disabled = tx.execute(status -> lifecycle.disable(versionId, expected + 1, PUBLISHER,
+                "01K80000000000000000000031", now, consent(versionId,expected+1,"DISABLE")));
         assertThat(disabled.status()).isEqualTo("DISABLED");
         assertThat(new JdbcKnowledgeRetrievalScopeRepository(jdbc).findVerifiedActiveVersionIds("88041001", null, 100)).isEmpty();
         var rollback = lifecycle.findPublication(versionId).orElseThrow();
-        tx.executeWithoutResult(status -> lifecycle.activate(rollback, expected + 2, 88000001L, "R6",
-                "01K80000000000000000000031", true, now));
+        tx.executeWithoutResult(status -> lifecycle.activate(rollback, expected + 2, PUBLISHER,
+                "01K80000000000000000000031", true, now, consent(versionId,expected+2,"ROLLBACK")));
         assertThat(new JdbcKnowledgeRetrievalScopeRepository(jdbc).findVerifiedActiveVersionIds("88041001", null, 100))
                 .containsExactly(Long.toString(versionId));
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE target_type = 'AI_KNOWLEDGE_VERSION' AND target_id = ?",
@@ -226,7 +230,7 @@ class KnowledgeIndexJobCompletionIT {
         var snapshot = lifecycle.findPublication(versionId).orElseThrow();
         var activeBefore = jdbc.queryForList("SELECT id FROM ai_knowledge_version WHERE source_id = 88041001 AND status = 'ACTIVE'", Long.class);
         assertThatThrownBy(() -> tx.executeWithoutResult(status -> lifecycle.activate(snapshot, snapshot.sourceVersion(),
-                88000001L, "x".repeat(200), "01K80000000000000000000031", false, now)))
+                PUBLISHER, "x".repeat(200), false, now, consent(versionId,snapshot.sourceVersion(),"PUBLISH"))))
                 .isInstanceOf(RuntimeException.class);
         assertThat(jdbc.queryForList("SELECT id FROM ai_knowledge_version WHERE source_id = 88041001 AND status = 'ACTIVE'", Long.class))
                 .containsExactlyElementsOf(activeBefore);
@@ -240,10 +244,52 @@ class KnowledgeIndexJobCompletionIT {
         var snapshot = lifecycle.findPublication(versionId).orElseThrow();
         jdbc.update("UPDATE ai_knowledge_source SET version = version + 1 WHERE id = 88041001");
         assertThatThrownBy(() -> tx.executeWithoutResult(status -> lifecycle.activate(snapshot, snapshot.sourceVersion(),
-                88000001L, "R6", "01K80000000000000000000031", false, now))).isInstanceOf(RuntimeException.class);
+                PUBLISHER, "01K80000000000000000000031", false, now, consent(versionId,snapshot.sourceVersion(),"PUBLISH")))).isInstanceOf(RuntimeException.class);
         assertThat(jdbc.queryForObject("SELECT status FROM ai_knowledge_version WHERE id = ?", String.class, versionId)).isEqualTo("INDEXING");
     }
 
+    @Test
+    void directLifecycleWriteCannotBypassCurrentPublisherAuthority() {
+        readyForPublication();
+        var lifecycle=new JdbcKnowledgeVersionLifecycleRepository(jdbc);
+        var snapshot=lifecycle.findPublication(versionId).orElseThrow();
+        assertThatThrownBy(() -> tx.executeWithoutResult(status -> lifecycle.activate(snapshot,snapshot.sourceVersion(),
+                88000001L,"01K80000000000000000000031",false,now,consent(versionId,snapshot.sourceVersion(),"PUBLISH"))))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class)
+                .satisfies(e -> assertThat(((com.example.smartmall.shared.error.ApiException)e).errorCode()).isEqualTo(com.example.smartmall.shared.error.ErrorCode.ACCESS_DENIED));
+        assertThat(lifecycle.findPublication(versionId).orElseThrow()).isEqualTo(snapshot);
+    }
+
+    @Test
+    void authorityRevokedAfterSnapshotBlocksDirectTransaction() {
+        readyForPublication();
+        var lifecycle=new JdbcKnowledgeVersionLifecycleRepository(jdbc);
+        var snapshot=lifecycle.findPublication(versionId).orElseThrow();
+        jdbc.update("UPDATE sys_user SET status='DISABLED' WHERE id=?",PUBLISHER);
+        try {
+            assertThatThrownBy(() -> tx.executeWithoutResult(status -> lifecycle.activate(snapshot,snapshot.sourceVersion(),
+                    PUBLISHER,"01K80000000000000000000031",false,now,consent(versionId,snapshot.sourceVersion(),"PUBLISH"))))
+                    .isInstanceOf(com.example.smartmall.shared.error.ApiException.class);
+            assertThat(lifecycle.findPublication(versionId).orElseThrow()).isEqualTo(snapshot);
+        } finally {jdbc.update("UPDATE sys_user SET status='ACTIVE' WHERE id=?",PUBLISHER);}
+    }
+
+    @Test
+    void directLifecycleCannotApplyMissingOrMismatchedExplicitConsent() {
+        readyForPublication();var lifecycle=new JdbcKnowledgeVersionLifecycleRepository(jdbc);
+        var snapshot=lifecycle.findPublication(versionId).orElseThrow();
+        var consents=java.util.Arrays.asList(null,consent(versionId+1,snapshot.sourceVersion(),"PUBLISH"),
+                consent(versionId,snapshot.sourceVersion()+1,"PUBLISH"),consent(versionId,snapshot.sourceVersion(),"ROLLBACK"));
+        int before=jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE target_type='AI_KNOWLEDGE_VERSION'",Integer.class);
+        for(var confirmation:consents)assertThatThrownBy(()->tx.executeWithoutResult(status->lifecycle.activate(snapshot,snapshot.sourceVersion(),PUBLISHER,"01K80000000000000000000031",false,now,confirmation)))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class).satisfies(e->assertThat(((com.example.smartmall.shared.error.ApiException)e).errorCode()).isEqualTo(com.example.smartmall.shared.error.ErrorCode.VALIDATION_FAILED));
+        assertThatThrownBy(()->tx.executeWithoutResult(status->lifecycle.disable(versionId,snapshot.sourceVersion(),PUBLISHER,"01K80000000000000000000031",now,null)))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class);
+        assertThat(lifecycle.findPublication(versionId).orElseThrow()).isEqualTo(snapshot);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE target_type='AI_KNOWLEDGE_VERSION'",Integer.class)).isEqualTo(before);
+    }
+
+    private com.example.smartmall.knowledge.domain.KnowledgeVersionActionConsent consent(long id,int sourceVersion,String action){var op=com.example.smartmall.knowledge.domain.KnowledgeVersionActionConsent.Operation.valueOf(action);return new com.example.smartmall.knowledge.domain.KnowledgeVersionActionConsent(id,sourceVersion,op,op.text(id,sourceVersion),op==com.example.smartmall.knowledge.domain.KnowledgeVersionActionConsent.Operation.ROLLBACK?"Synthetic verified rollback":null);}
     private void readyForPublication() {
         tx.executeWithoutResult(status -> completion.registerVerified(claim, "owner", 88041001L, chunks));
         jdbc.update("UPDATE ops_index_job SET stage = 'SWITCH_ALIAS' WHERE id = ?", jobId);
@@ -282,7 +328,7 @@ class KnowledgeIndexJobCompletionIT {
                 start.await();
                 try {
                     tx.executeWithoutResult(status -> lifecycle.activate(snapshot, snapshot.sourceVersion(),
-                            88000001L, "R6", "01K80000000000000000000031", false, now));
+                            PUBLISHER, "01K80000000000000000000031", false, now, consent(versionId,snapshot.sourceVersion(),"PUBLISH")));
                     return true;
                 } catch (com.example.smartmall.shared.error.ApiException conflict) {
                     assertThat(conflict.errorCode()).isEqualTo(com.example.smartmall.shared.error.ErrorCode.STATE_CONFLICT);

@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-sku_delete_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_delete_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "invalid-delete-version",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 5,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "productId": "997601001",
+    "skuId": "997601002",
+    "deleted": true,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production SKU soft-delete on DISABLED SKU of DRAFT product",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after softDelete",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

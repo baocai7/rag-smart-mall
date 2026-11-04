@@ -1,0 +1,54 @@
+{
+  "hongKong": {
+    "attribution": "香港消费者委员会（数据知识产权拥有人）；香港特别行政区政府 DATA.GOV.HK",
+    "chainCounts": {
+      "AEON": 798,
+      "DCHFOOD": 159,
+      "JASONS": 1625,
+      "LUNGFUNG": 268,
+      "MANNINGS": 376,
+      "PARKNSHOP": 2131,
+      "SASA": 82,
+      "WATSONS": 533,
+      "WELLCOME": 1834
+    },
+    "chainPriceObservations": 7806,
+    "currency": "HKD",
+    "distinctBrandLabels": 761,
+    "distinctLeafPaths": 348,
+    "duplicateBrandTitleGroupsKeptByCode": 1,
+    "fileLastModifiedUTC": "2026-11-02T05:00:02Z",
+    "sourceProducts": 2733,
+    "sourceResponseUTC": "2026-11-02T06:16:45Z",
+    "sourceUrl": "https://online-price-watch.consumer.org.hk/opw/opendata/pricewatch.json",
+    "topLevelCategories": 10
+  },
+  "inputSha256": {
+    "hk-pricewatch.json (decompressed)": "9ff71434fdc9dde73b9ffd10964aefc779b5665d71d20dfe295da266c1071801",
+    "input/mainland.json": "28cc2e376d7261a98296da52fa5d868ddd8a903916ebb54f8e42096bdd3d84aa"
+  },
+  "mainland": {
+    "brands": 5,
+    "categories": 6,
+    "currency": "CNY",
+    "historicalChannelObservations": 2,
+    "liveOffersVerified": 0,
+    "priceBasisCounts": {
+      "release_config": 58,
+      "release_floor": 4,
+      "release_model": 4
+    },
+    "priceObservations": 66,
+    "products": 36,
+    "sellableSkuRequests": 0
+  },
+  "outputSha256": {
+    "cn-id-map.template.json": "271801aae77dda453cded2eeb8d201a82416bd355b149ae2f7ae766055c2fb43",
+    "cn-prices.jsonl": "2fffa447bb8ce450cf46ded4c8f5282d46f88582a2faf58171307dc2d7c47d85",
+    "cn-products.jsonl": "eb96204fb0f36adb638437bbd2336b2d56890bb75fd4ff913a8ce5f56f1e0e22",
+    "cn-taxonomy.json": "e731acf43d9ba03a65df83a7a7cdd8c413864e806741556b07203c5f433364e3",
+    "hk-pricewatch.jsonl": "a56e4ceae3fdb657b144524136d6eff3d6029bc88145928e9dec824c0abb0900"
+  },
+  "retrievedOn": "2026-11-02",
+  "version": "2026-11-02-v1"
+}

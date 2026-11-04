@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis knowledge source product bind; filters parsed before authorize; SQL updateProduct then independent committed actor user_role revocation rolls back the row.",
+  "generatedAt": "2026-11-03T10:48:47.111153Z",
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 5,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sourceId": "999221100",
+    "productId": "999221001",
+    "version": 1
+  },
+  "requests": [
+    {
+      "case": "login-knowledge_source_product_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-knowledge_source_product_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-product",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-product",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-product-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-knowledge-source-product",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-product",
+      "status": 200
+    },
+    {
+      "case": "invalid-product-body",
+      "status": 400
+    }
+  ]
+}

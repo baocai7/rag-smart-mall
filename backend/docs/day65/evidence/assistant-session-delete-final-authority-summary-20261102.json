@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T15:52:38+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant session delete same-actor DB CUSTOMER+ai-session:manage-own recheck after softDeleteOwnedSession; write then revoke is 403 and session remains ACTIVE. Guest delete stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2693,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 279,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 29.453,
+    "finishedAt": "2026-11-02T15:52:38+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 18.53,
+    "finishedAt": "2026-11-02T15:52:04+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-session-delete"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DKWTENDPEPJ7GT9F95GEN5",
+      "userId": "998061"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Other RAG owner writes and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

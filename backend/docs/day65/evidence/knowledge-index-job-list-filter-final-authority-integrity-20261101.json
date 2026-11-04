@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T14:45:25+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-index-job-list-filter-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "c8fd2f60c914036fd4059a5da75453da371ccf122e1b7dc1dbbd42a26b46eeb0",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

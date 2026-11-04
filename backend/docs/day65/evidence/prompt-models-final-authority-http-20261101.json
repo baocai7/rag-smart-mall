@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-prompt_models_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-prompt_models_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-models"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-models"
+    },
+    {
+      "status": 200,
+      "case": "admin-models"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-models-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-models"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-models"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-models"
+    },
+    {
+      "status": 400,
+      "case": "invalid-capability"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "reference ai_model_profile rows, PLATFORM_ADMIN and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after findModelProfiles",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

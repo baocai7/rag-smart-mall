@@ -24,6 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 class SupportConversationAuthorityTests {
@@ -185,6 +186,7 @@ class SupportConversationAuthorityTests {
 
         assertThat(transaction).isNotNull();
         assertThat(transaction.readOnly()).isTrue();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
         assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
         assertThat(transaction.timeout()).isEqualTo(5);
     }

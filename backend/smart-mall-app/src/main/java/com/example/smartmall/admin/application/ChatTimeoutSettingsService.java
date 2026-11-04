@@ -33,12 +33,17 @@ public class ChatTimeoutSettingsService implements ChatRequestTimeoutProvider {
         try {return effective(repository.active()).requestTimeout();}
         catch(DataAccessException e){throw unavailable();}
     }
-    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ,timeout=5)
+    @Transactional(readOnly=true,isolation=Isolation.READ_COMMITTED,timeout=5)
     public Snapshot read() {
-        authorize();
+        long actor=authorize();
         try {
-            return new Snapshot(effective(repository.active()),defaults.requestTimeout(),
+            var observed=repository.active();
+            var snapshot=new Snapshot(effective(observed),defaults.requestTimeout(),
                     repository.history().stream().map(this::entry).toList());
+            var latest=repository.active();
+            recheck(actor);
+            if(!observed.equals(latest))throw conflict();
+            return snapshot;
         } catch(DataAccessException e){throw unavailable();}
     }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=5)
@@ -53,6 +58,7 @@ public class ChatTimeoutSettingsService implements ChatRequestTimeoutProvider {
             var result=effective(Optional.of(inserted));
             repository.audit(actor,TraceContext.currentTraceId().orElseGet(traces::next),inserted.id(),
                     auditJson(previous.requestTimeout()),auditJson(result.requestTimeout()));
+            recheck(actor);
             return result;
         } catch(DuplicateKeyException e){throw conflict();}
         catch(DataAccessException e){throw unavailable();}
@@ -64,6 +70,9 @@ public class ChatTimeoutSettingsService implements ChatRequestTimeoutProvider {
             if(!repository.mayManage(actor)) throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");
             return actor;
         } catch(DataAccessException e){throw unavailable();}
+    }
+    private void recheck(long actor) {
+        if(authorize()!=actor)throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");
     }
     private Effective effective(Optional<Version> row) {
         if(row.isEmpty())return new Effective(0,"DEPLOYMENT_DEFAULT",defaults.requestTimeout(),null);

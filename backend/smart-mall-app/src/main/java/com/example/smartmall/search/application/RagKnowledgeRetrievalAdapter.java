@@ -3,6 +3,11 @@ package com.example.smartmall.search.application;
 import com.example.smartmall.rag.application.RagKnowledgeRetrievalPort;
 import com.example.smartmall.rag.application.RagKnowledgeSourceMetadataPort;
 import com.example.smartmall.rag.application.KnowledgeEvidenceService;
+import com.example.smartmall.shared.model.AnswerCitationLimit;
+import com.example.smartmall.shared.model.AnswerCitationLimitProvider;
+import com.example.smartmall.shared.model.KnowledgeRetrievalSettings;
+import com.example.smartmall.shared.model.RagRetrievalPolicy;
+import com.example.smartmall.shared.model.RagRetrievalPolicyProvider;
 import com.example.smartmall.search.domain.KnowledgeHybridSearchQuery;
 import com.example.smartmall.search.domain.KnowledgeSearchHit;
 import com.example.smartmall.search.infrastructure.KnowledgeSearchIndexProvisioner;
@@ -19,27 +24,52 @@ public class RagKnowledgeRetrievalAdapter implements RagKnowledgeRetrievalPort {
     private final KnowledgeHybridSearchService retrieval;
     private final KnowledgeHybridEvidenceService evidence;
     private final RagKnowledgeSourceMetadataPort sourceMetadata;
+    private final RagRetrievalPolicyProvider policies;
 
     public RagKnowledgeRetrievalAdapter(KnowledgeSearchIndexProvisioner provisioner,
             KnowledgeHybridSearchService retrieval, KnowledgeHybridEvidenceService evidence) {
         this(provisioner, retrieval, evidence, versionIds -> Map.of());
     }
 
-    @Autowired
     public RagKnowledgeRetrievalAdapter(KnowledgeSearchIndexProvisioner provisioner,
             KnowledgeHybridSearchService retrieval, KnowledgeHybridEvidenceService evidence,
             RagKnowledgeSourceMetadataPort sourceMetadata) {
+        this(provisioner,retrieval,evidence,sourceMetadata,(RagRetrievalPolicyProvider)RagRetrievalPolicy::defaults);
+    }
+
+    public RagKnowledgeRetrievalAdapter(KnowledgeSearchIndexProvisioner provisioner,
+            KnowledgeHybridSearchService retrieval, KnowledgeHybridEvidenceService evidence,
+            RagKnowledgeSourceMetadataPort sourceMetadata,AnswerCitationLimitProvider citationLimits) {
+        this(provisioner,retrieval,evidence,sourceMetadata,(RagRetrievalPolicyProvider)()->new RagRetrievalPolicy(citationLimits.current(),KnowledgeRetrievalSettings.defaults()));
+    }
+
+    @Autowired
+    public RagKnowledgeRetrievalAdapter(KnowledgeSearchIndexProvisioner provisioner,
+            KnowledgeHybridSearchService retrieval, KnowledgeHybridEvidenceService evidence,
+            RagKnowledgeSourceMetadataPort sourceMetadata,RagRetrievalPolicyProvider policies) {
         this.provisioner = provisioner;
         this.retrieval = retrieval;
         this.evidence = evidence;
         this.sourceMetadata = sourceMetadata;
+        this.policies = policies;
     }
 
     @Override
     public RetrievalResult retrieve(String text, String productId) {
+        return retrieve(text,productId,policies.current());
+    }
+
+    @Override
+    public RetrievalResult retrieve(String text,String productId,AnswerCitationLimit limit) {
+        return retrieve(text,productId,new RagRetrievalPolicy(limit,KnowledgeRetrievalSettings.defaults()));
+    }
+
+    @Override
+    public RetrievalResult retrieve(String text,String productId,RagRetrievalPolicy policy) {
+        java.util.Objects.requireNonNull(policy,"policy");
         var result = retrieval.search(provisioner.configuredContract(),
-                new KnowledgeHybridSearchQuery(text, null, productId));
-        var decision = evidence.evaluate(result);
+                new KnowledgeHybridSearchQuery(text, null, productId),policy.retrieval());
+        var decision = evidence.evaluate(result,policy.citations().maxCitations(),policy.retrieval().minimumScore());
         Map<String, RagKnowledgeSourceMetadataPort.SourceMetadata> metadata = sourceMetadata
                 .findActiveByVersionIds(decision.selected().stream()
                         .map(KnowledgeEvidenceService.Candidate::versionId).toList());

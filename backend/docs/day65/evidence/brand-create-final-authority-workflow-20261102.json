@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "804db10f4d36f7ee433951aceeb8565bf8811b2c5ddd71c1f46f3c98fe777b64",
+  "scope": "Actual JWT/MySQL/Redis brand create; fields parsed before authorize; SQL insert then independent committed catalog:manage revocation rolls back the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-brand_create_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-brand_create_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-brand-create",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "brandId": "2116957264380506113",
+    "code": "BRAND_CREATE_AUTH",
+    "enabled": false,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production brand create",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after insert",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

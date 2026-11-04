@@ -15,6 +15,7 @@ import com.example.smartmall.search.domain.KnowledgeSearchRetriever;
 import com.example.smartmall.search.domain.KnowledgeSearchStore;
 import com.example.smartmall.search.domain.KnowledgeSearchUnavailableException;
 import com.example.smartmall.search.infrastructure.ProductSearchExecutionProperties;
+import com.example.smartmall.shared.model.KnowledgeRetrievalSettings;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -34,7 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class KnowledgeHybridSearchService {
 
-    private static final int CANDIDATE_LIMIT = 10;
     private final KnowledgeSearchStore store;
     private final KnowledgeRetrievalScopePort scope;
     private final EmbeddingClient embedding;
@@ -55,7 +55,13 @@ public class KnowledgeHybridSearchService {
     @Transactional(propagation = Propagation.NEVER)
     public KnowledgeHybridSearchResult search(KnowledgeSearchIndexContract contract,
             KnowledgeHybridSearchQuery query) {
-        if (contract == null || query == null) {
+        return search(contract,query,KnowledgeRetrievalSettings.defaults());
+    }
+
+    @Transactional(propagation = Propagation.NEVER)
+    public KnowledgeHybridSearchResult search(KnowledgeSearchIndexContract contract,
+            KnowledgeHybridSearchQuery query,KnowledgeRetrievalSettings settings) {
+        if (contract == null || query == null || settings == null) {
             throw new IllegalArgumentException("Knowledge search contract and query are required.");
         }
         long started = System.nanoTime();
@@ -78,10 +84,10 @@ public class KnowledgeHybridSearchService {
             keyword = submit(() -> {
                 long routeStarted = System.nanoTime();
                 return new TimedPage(store.search(contract,
-                        query.keyword(activeVersionIds, CANDIDATE_LIMIT)), elapsed(routeStarted));
+                        query.keyword(activeVersionIds, settings.bm25TopK())), elapsed(routeStarted));
             });
             semantic = submit(() -> semanticSearch(contract, query, activeVersionIds,
-                    semanticStage, semanticStartedAt));
+                    semanticStage, semanticStartedAt,settings.knnTopK()));
             TimedPage keywordResult = await(keyword, deadline(started));
             KnowledgeSearchPage keywordPage = keywordResult.page();
             if (keywordPage.retriever() != KnowledgeSearchRetriever.BM25) {
@@ -129,7 +135,7 @@ public class KnowledgeHybridSearchService {
 
     private SemanticResult semanticSearch(KnowledgeSearchIndexContract contract,
             KnowledgeHybridSearchQuery query, List<String> activeVersionIds,
-            AtomicReference<SemanticStage> stage, AtomicLong startedAt) {
+            AtomicReference<SemanticStage> stage, AtomicLong startedAt,int knnTopK) {
         long started = System.nanoTime();
         startedAt.set(started);
         List<EmbeddingVector> vectors;
@@ -143,7 +149,7 @@ public class KnowledgeHybridSearchService {
             if (vectors.getFirst().values().size() != contract.embeddingDimensions()) {
                 return new SemanticResult(null, Degradation.EMBEDDING_DIMENSION_MISMATCH, elapsed(started));
             }
-            vectorQuery = query.vector(vectors.getFirst().values(), activeVersionIds, CANDIDATE_LIMIT);
+            vectorQuery = query.vector(vectors.getFirst().values(), activeVersionIds, knnTopK);
         } catch (EmbeddingQuotaExhaustedException exception) {
             return new SemanticResult(null, Degradation.EMBEDDING_QUOTA_EXHAUSTED, elapsed(started));
         } catch (EmbeddingDimensionMismatchException exception) {

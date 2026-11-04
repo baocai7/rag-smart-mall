@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "8a0ea4875ae92d99dabcb5bb561690bcf9bc532f7942d48f7c2238ab31cdfb02",
+  "scope": "JWT/MySQL/Redis product media content read final authority; SQL findManagedProductMedia then independent committed PLATFORM_ADMIN role revocation withholds the signed URL. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing media content global-strip HTTP IT remains. ObjectUrlSigner stubbed.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-media_content_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-media_content_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-content"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-content"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-content-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-product-media-content"
+    },
+    {
+      "status": 307,
+      "case": "grant-restored-content"
+    },
+    {
+      "status": 400,
+      "case": "invalid-content-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "userId": "998821",
+    "fileId": "998821004",
+    "redirected": true,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy findManagedProductMedia then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/files/{fileId}/content; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

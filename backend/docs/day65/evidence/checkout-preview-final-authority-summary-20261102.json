@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T14:42:14+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Customer checkout preview same-actor DB CUSTOMER+order:create recheck after findActiveCart; read then revoke is 403 and skips Redis save. REQUIRES_NEW/READ_COMMITTED/5s.",
+  "unit": {
+    "tests": 2589,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 268,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 27.395,
+    "finishedAt": "2026-11-02T14:42:14+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.09,
+    "finishedAt": "2026-11-02T14:41:43+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-checkout-preview"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "addressId": "2117145094318800898",
+      "ready": true
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 4,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Order create remains a later slice. B21 UI remains a later slice."
+}

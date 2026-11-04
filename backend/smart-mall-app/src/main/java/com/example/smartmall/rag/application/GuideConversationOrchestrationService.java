@@ -69,7 +69,7 @@ public class GuideConversationOrchestrationService {
                     :"UNAVAILABLE".equals(ordinary.state())?"普通搜索暂时不可用，请稍后重试或重置导购。":"当前请求无法直接执行普通搜索，请调整查询或请求范围。";
             for(var product:explanations.products()){
                 var excerpt=product.recommendation();
-                answer+="\n"+product.product().title()+("AVAILABLE".equals(excerpt.state())?"：商品资料摘录["+excerpt.citationOrdinal()+"] "+excerpt.quote():"：暂无可用的商品专属资料依据。");
+                answer+="\n"+product.product().title()+("AVAILABLE".equals(excerpt.state())?"：商品资料摘录["+excerpt.citationOrdinal()+"] "+excerpt.quote():"CITATION_LIMIT_REACHED".equals(excerpt.reason())?"：本次引用已达上限，未展示该商品资料摘录。":"：暂无可用的商品专属资料依据。");
             }
             if(assessment!=null)answer+="\n"+assessments.render(assessment,explanations.products());
             var trace=new TraceSnapshot(traceId,request.message(),assistant.sessionId(),owner.userId(),null,assistant.id(),"SEARCH","COMPLETED",

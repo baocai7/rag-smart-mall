@@ -20,7 +20,9 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -48,7 +50,8 @@ public class FulfillmentShipmentService {
         this.orderLifecycleService = orderLifecycleService;
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public FulfillmentShipmentView ship(ShipFulfillmentCommand command) {
         long shipmentId = positiveId(command.shipmentId(), "shipmentId");
         int expectedVersion = requireVersion(command.version());
@@ -56,10 +59,19 @@ public class FulfillmentShipmentService {
                 command.carrierCode(), "carrierCode", 32).toUpperCase(Locale.ROOT);
         String carrierName = requireText(command.carrierName(), "carrierName", 64);
         String trackingNo = requireText(command.trackingNo(), "trackingNo", 64);
-        WarehouseAccessScope scope = authorization.requireCurrentScope();
+        WarehouseAccessScope scope;
+        try {
+            scope = authorization.requireCurrentScope();
+        } catch (TransactionException exception) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "Fulfillment authorization is temporarily unavailable.");
+        }
 
-        var reference = repository.findShipment(shipmentId)
-                .orElseThrow(() -> notFound("Shipment was not found."));
+        var reference = repository.findShipment(shipmentId).orElse(null);
+        if (reference == null) {
+            authorization.recheck(scope);
+            throw notFound("Shipment was not found.");
+        }
         if (!accessRepository.canAccessWarehouse(scope, reference.warehouseId())) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
@@ -68,8 +80,11 @@ public class FulfillmentShipmentService {
 
         OrderActionResult lockedOrder = orderLifecycleService.lockForShippingByStaff(
                 reference.orderId());
-        var shipment = repository.lockShipment(shipmentId)
-                .orElseThrow(() -> notFound("Shipment was not found."));
+        var shipment = repository.lockShipment(shipmentId).orElse(null);
+        if (shipment == null) {
+            authorization.recheck(scope);
+            throw notFound("Shipment was not found.");
+        }
         if (!"PICKING".equals(shipment.status()) || shipment.version() != expectedVersion) {
             throw conflict("Shipment state or version changed before shipping.");
         }

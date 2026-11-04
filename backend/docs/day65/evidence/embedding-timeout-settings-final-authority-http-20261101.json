@@ -1,0 +1,57 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 8,
+  "requests": [
+    {
+      "status": 200,
+      "case": "initial-deployment-default"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication"
+    },
+    {
+      "status": "REVOKED",
+      "case": "actual-history-read-then-grant-revoked-barrier"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked"
+    },
+    {
+      "status": 200,
+      "case": "read-restored"
+    },
+    {
+      "status": "REVOKED",
+      "case": "actual-audit-write-then-grant-revoked-barrier"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked"
+    },
+    {
+      "status": 200,
+      "case": "publish-restored"
+    }
+  ],
+  "facts": {
+    "readAfterCommittedRevocationWithheld": true,
+    "writtenAuditRevocationRolledBack": true,
+    "durableVersions": 2,
+    "durableAuditRows": 2,
+    "clientPatchApplied": false,
+    "securityMatchersAdded": false,
+    "modelHttp": 0,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic PLATFORM_ADMIN account 954001 and sys_config embedding timeout versions",
+      "real MySQL 8.0.36, Redis; workers off; model endpoints blank",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after history/audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

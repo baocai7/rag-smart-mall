@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-11-01T07:49:08.680168+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after actual KNOWLEDGE_UPLOAD_DELETE_ATTEMPT_REGISTERED and KNOWLEDGE_UPLOAD_CLEANUP_REVIEW_REQUIRED audit SQL; original permit transaction rolls attempt count/REVIEW/audit back on denial/failure. DELETE does not start.",
+  "unit": {
+    "tests": 1720,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 8,
+    "newClasses": 0,
+    "durationSeconds": 25.197,
+    "finishedAt": "2026-11-01T15:48:10+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 20.75,
+    "finishedAt": "2026-11-01T15:48:35+08:00",
+    "applicationRequests": 69,
+    "previousCleanupRequests": 68,
+    "registrationRequestsUnchanged": 41,
+    "newCases": [
+      "permission-revoked-after-delete-attempt-audit"
+    ],
+    "logins": 5,
+    "facts": {
+      "deletedMetadata": 11,
+      "protectedRegisteredObjects": 4,
+      "headCalls": 35,
+      "physicalDeleteDelegates": 8,
+      "lostCommitAcknowledgementsAfterActualCommit": 1,
+      "registeredVersionsUnchanged": 4,
+      "protectedRegisteredFiles": 4,
+      "completionAuditRows": 11,
+      "completedIntents": 11,
+      "deleteCalls": 11,
+      "fixtureOnlyObjectRestores": 6,
+      "fixtureOnlyObjectRemoval": 1,
+      "maxDeletePermissionsPerIntent": 3,
+      "naturalReplayAdditionalStorageCalls": 0,
+      "modelBudgetAttempts": 0,
+      "logicalClockAdvanceSeconds": 721,
+      "phaseOrder": "registration-http.json facts precede cleanup; this file records the subsequent cleanup phase"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic TXT/MinIO/JWT. Final check-to-commit window and REQUIRES_NEW outer transaction limits remain. Registration HTTP 41 is a prior phase and not added to the 69 cleanup observations."
+}

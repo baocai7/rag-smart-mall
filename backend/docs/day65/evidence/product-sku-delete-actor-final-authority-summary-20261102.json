@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-02T21:40:16+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductSkuWriteService.delete REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage recheck after softDelete; write then actor role revoke is 403 and rolls back. No model.",
+  "unit": {
+    "tests": 2910,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 27.671,
+    "finishedAt": "2026-11-02T21:40:16+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductSkuWriteServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.53,
+    "finishedAt": "2026-11-02T21:39:47+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-sku-delete"
+    ],
+    "facts": {
+      "seededRows": 5,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998771",
+      "productId": "998771001",
+      "skuId": "998771002",
+      "deleted": true
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing SKU delete global-strip HTTP IT remains."
+}

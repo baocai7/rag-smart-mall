@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "first": {
+    "unit": {
+      "tests": 1679,
+      "classCount": 225,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "passedIntegration": [
+      {
+        "className": "com.example.smartmall.integration.KnowledgeIndexJobRetryHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "reportSha256": "3bb2231381c8ee946e07a37d2d920d8037f063126c3485303253ed7afc11674d"
+      },
+      {
+        "className": "com.example.smartmall.integration.KnowledgeFailureRedactionHttpIT",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "reportSha256": "3544b69dacd56120212d5894ffd50b9a7da6290e7250e0b3e3bbfecd5e191452"
+      }
+    ],
+    "failedIntegration": {
+      "className": "com.example.smartmall.integration.KnowledgeManagementAuthorityHttpIT",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "a017b3f719dc4f713ae3599e4456b8677991f5fec8d342a5bd5d4585bfffd840",
+      "reason": "Outer-transaction fixture used the one-argument JwtAuthenticationToken constructor, which is unauthenticated; expected403 received401 before the service lookup."
+    },
+    "logSha256": "8e903046fc2acb6137a9282e2d1e2e1f45f6e95478416306847c3bced22dc789"
+  },
+  "final": {
+    "result": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classCount": 1,
+      "classes": [
+        {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "className": "com.example.smartmall.integration.KnowledgeManagementAuthorityHttpIT",
+          "seconds": 19.904,
+          "reportSha256": "68b07f1931f2fd9254c588d1b4b273d3c12cc33a7f1c4812e98ac6e7b6e28eec",
+          "cases": [
+            "currentAuthorityAndAuditProtectSourcesVersionsAndPreview"
+          ]
+        }
+      ]
+    },
+    "fixtureCorrectionOnly": {
+      "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/KnowledgeManagementAuthorityHttpIT.java": "e260403a565ce29fb01619dc11cf3641f69913e3c8805a70f3eea0939c529ee8"
+    },
+    "logSha256": "48b670763864543f557c9e027602e7d9b747bfb09505654f8f7db306bf6025e3"
+  },
+  "counting": "1679 unit from first snapshot and 3 distinct passing IT across two commands; not one single fully green command and not 4 different IT."
+}

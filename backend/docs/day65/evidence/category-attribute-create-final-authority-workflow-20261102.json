@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "404f943d7cfbbdc2360969498b34185a967df9116f3b1df3eb5d382be01f8116",
+  "scope": "Actual JWT/MySQL/Redis category attribute create; IDs parsed before authorize; SQL insert then independent committed catalog:manage revocation rolls back the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cat_attr_create_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cat_attr_create_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-category-attribute-create",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "categoryId": "997651001",
+    "attributeId": "997651004",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production category attribute binding create",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after insert",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-02T22:05:15+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "BrandWriteService.create REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage recheck after insert; write then actor role revoke is 403 and rolls back. No model.",
+  "unit": {
+    "tests": 2916,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 28.322,
+    "finishedAt": "2026-11-02T22:05:15+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "BrandWriteServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.09,
+    "finishedAt": "2026-11-02T22:04:46+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-brand-create"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998831",
+      "brandId": "2117256605993336834",
+      "code": "BRAND_CREATE_FENCE",
+      "enabled": false
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing brand create global-strip HTTP IT remains."
+}

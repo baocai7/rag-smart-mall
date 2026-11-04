@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-11-02T13:39:47.858363Z",
+  "scope": "JWT/MySQL/Redis SKU delete write final authority; SQL softDelete then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-sku_delete_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_delete_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "invalid-delete-version",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 5,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "productId": "998771001",
+    "writeAfterRevocation": true,
+    "skuId": "998771002",
+    "deleted": true
+  }
+}

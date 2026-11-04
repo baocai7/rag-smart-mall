@@ -1,0 +1,150 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "closed-action-openapi",
+      "status": 200
+    },
+    {
+      "case": "missing-confirmation-publish",
+      "status": 400
+    },
+    {
+      "case": "wrong-target-confirmation-publish",
+      "status": 400
+    },
+    {
+      "case": "duplicate-field-publish",
+      "status": 400
+    },
+    {
+      "case": "trailing-value-publish",
+      "status": 400
+    },
+    {
+      "case": "missing-confirmation-rollback",
+      "status": 400
+    },
+    {
+      "case": "wrong-target-confirmation-rollback",
+      "status": 400
+    },
+    {
+      "case": "duplicate-field-rollback",
+      "status": 400
+    },
+    {
+      "case": "trailing-value-rollback",
+      "status": 400
+    },
+    {
+      "case": "missing-confirmation-disable",
+      "status": 400
+    },
+    {
+      "case": "wrong-target-confirmation-disable",
+      "status": 400
+    },
+    {
+      "case": "duplicate-field-disable",
+      "status": 400
+    },
+    {
+      "case": "trailing-value-disable",
+      "status": 400
+    },
+    {
+      "case": "client-actor-override-denied",
+      "status": 400
+    },
+    {
+      "case": "empty-rollback-reason-denied",
+      "status": 400
+    },
+    {
+      "case": "oversize-rollback-reason-denied",
+      "status": 400
+    },
+    {
+      "case": "read-faq-for-next-draft",
+      "status": 200
+    },
+    {
+      "case": "create-real-second-faq-version",
+      "status": 200
+    },
+    {
+      "case": "submit-real-second-faq-version",
+      "status": 200
+    },
+    {
+      "case": "approve-real-second-faq-version",
+      "status": 202
+    },
+    {
+      "case": "confirmed-second-version-publication",
+      "status": 200
+    },
+    {
+      "case": "same-confirmed-request-is-stale",
+      "status": 409
+    },
+    {
+      "case": "rollback-reason-audit-failure-rolls-back-both-versions",
+      "status": 503
+    },
+    {
+      "case": "rollback-written-then-current-grant-revoked",
+      "status": 403
+    },
+    {
+      "case": "concurrent-confirmed-rollback-b",
+      "status": 200
+    },
+    {
+      "case": "concurrent-confirmed-rollback-a",
+      "status": 409
+    },
+    {
+      "case": "confirmed-disable-without-es-verification",
+      "status": 200
+    },
+    {
+      "case": "administrator-confirmed-restore-newer-version",
+      "status": 200
+    },
+    {
+      "case": "administrator-confirmation-reason-audit-query",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "versionsInSource": 2,
+    "finalSourceVersion": 11,
+    "newSuccessfulActions": 4,
+    "newEmbeddingHttpCalls": 1,
+    "physicalEsDocuments": 2,
+    "newChatHttpCalls": 0,
+    "newVersionAuditRows": 4,
+    "totalVersionAuditRows": 11,
+    "preservedHistoricalCitations": 2,
+    "activeVersions": 1,
+    "realVerificationReads": 6,
+    "reasonBearingAudits": 5,
+    "normalizedRollbackReasonSha256": "e1d56cf4669bcc9ed8b1e801eb0def413c6234ce4dde70510b94c6fbfb770fa2",
+    "rollbackAuditFailureRolledBackBothVersions": true,
+    "postWriteRevocationRolledBackBothVersions": true,
+    "concurrentAccepted": 1,
+    "concurrentConflicts": 1,
+    "phaseOrder": "Journey27 then authority31 then this consent phase. Earlier source3/audits3 and source7/audits7 are phase-local; final here is source11/audits11 with two actual indexed FAQ versions."
+  },
+  "rawGateSha256": "0512ba1b2ffed11699fd1531a91a072d0fbe6ce921c80ea5e29244d7d9ec9fbc",
+  "scope": "Actual second FAQ draft/review, executor/ES indexing, typed server action consent, reason/confirmation audit, two-version replacement, real audit rejection/current revocation/concurrency",
+  "limitations": "Synthetic local model/two-dimensional vectors; explicit executor, not scheduler/real provider quality. Separate UI component tests do not constitute deployed browser acceptance. Raw synthetic reasons/confirmation texts/credentials are omitted from this artifact.",
+  "sequentialPhaseNote": "Historical32 observations include baselines interleaved with journey27/authority31/consent30/result22. Source3/7/11/13 and audit3/7/11/13 are phase facts; one later RAG_SESSION_CLAIMED audit is separate from version audits."
+}

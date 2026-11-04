@@ -2,6 +2,7 @@ package com.example.smartmall.trade.application;
 
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.example.smartmall.trade.domain.OrderLifecycleRepository;
@@ -15,7 +16,13 @@ import com.example.smartmall.trade.domain.OrderStatus;
 import com.example.smartmall.trade.domain.TradeIdGenerator;
 import java.time.Instant;
 import java.util.List;
+import java.util.function.LongPredicate;
+import java.util.function.Supplier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -27,85 +34,122 @@ public class OrderLifecycleService {
     private final OrderLifecycleRepository repository;
     private final TradeIdGenerator idGenerator;
     private final TraceIdGenerator traceIdGenerator;
+    private final CurrentPrincipalProvider principals;
 
     public OrderLifecycleService(
             OrderLifecycleRepository repository,
             TradeIdGenerator idGenerator,
-            TraceIdGenerator traceIdGenerator) {
+            TraceIdGenerator traceIdGenerator,
+            CurrentPrincipalProvider principals) {
         this.repository = repository;
         this.idGenerator = idGenerator;
         this.traceIdGenerator = traceIdGenerator;
+        this.principals = principals;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 10)
     public OrderActionResult cancelOwned(long userId, long orderId, String reason) {
-        LockedOrder order = requireOwnedOrder(userId, orderId);
-        OrderStatus current = orderStatus(order.status());
-        if (current == OrderStatus.CANCELLED) {
-            return result(order, true);
-        }
-        if (!OrderStateMachine.canTransition(current, OrderStatus.CANCELLED)
-                || current != OrderStatus.PENDING_PAYMENT) {
-            throw conflict("Only PENDING_PAYMENT orders can be cancelled.");
-        }
-
         String normalizedReason = normalizeCancelReason(reason);
-        String traceId = currentTraceId();
-        releaseReservations(order, userId, normalizedReason, traceId);
-        if (!repository.cancelOrder(order.id(), order.version(), normalizedReason)) {
-            throw conflict("Order state changed before cancellation completed.");
+        try {
+            long actor = authorizeCancel();
+            if (actor != userId) {
+                throw cancelDenied();
+            }
+            LockedOrder order = repository.lockOwnedOrder(actor, orderId).orElse(null);
+            if (order == null) {
+                recheckCancel(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Order was not found.");
+            }
+            OrderStatus current = orderStatus(order.status());
+            if (current == OrderStatus.CANCELLED) {
+                recheckCancel(actor);
+                return result(order, true);
+            }
+            if (!OrderStateMachine.canTransition(current, OrderStatus.CANCELLED)
+                    || current != OrderStatus.PENDING_PAYMENT) {
+                recheckCancel(actor);
+                throw conflict("Only PENDING_PAYMENT orders can be cancelled.");
+            }
+
+            String traceId = currentTraceId();
+            releaseReservations(order, actor, normalizedReason, traceId);
+            if (!repository.cancelOrder(order.id(), order.version(), normalizedReason)) {
+                recheckCancel(actor);
+                throw conflict("Order state changed before cancellation completed.");
+            }
+            recheckCancel(actor);
+            repository.insertStatusTransition(new StatusTransition(
+                    idGenerator.nextId(),
+                    order.id(),
+                    current.name(),
+                    OrderStatus.CANCELLED.name(),
+                    actor,
+                    "USER",
+                    normalizedReason,
+                    traceId));
+            return new OrderActionResult(
+                    order.id(),
+                    OrderStatus.CANCELLED.name(),
+                    order.version() + 1,
+                    normalizedReason,
+                    null,
+                    false);
+        } catch (DataAccessException | TransactionException exception) {
+            throw cancelUnavailable();
         }
-        repository.insertStatusTransition(new StatusTransition(
-                idGenerator.nextId(),
-                order.id(),
-                current.name(),
-                OrderStatus.CANCELLED.name(),
-                userId,
-                "USER",
-                normalizedReason,
-                traceId));
-        return new OrderActionResult(
-                order.id(),
-                OrderStatus.CANCELLED.name(),
-                order.version() + 1,
-                normalizedReason,
-                null,
-                false);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 10)
     public OrderActionResult confirmOwned(long userId, long orderId) {
-        LockedOrder order = requireOwnedOrder(userId, orderId);
-        OrderStatus current = orderStatus(order.status());
-        if (current == OrderStatus.COMPLETED) {
-            return result(order, true);
-        }
-        if (!OrderStateMachine.canTransition(current, OrderStatus.COMPLETED)
-                || current != OrderStatus.SHIPPED) {
-            throw conflict("Only SHIPPED orders can be confirmed as received.");
-        }
+        try {
+            long actor = authorizeConfirm();
+            if (actor != userId) {
+                throw confirmDenied();
+            }
+            LockedOrder order = repository.lockOwnedOrder(actor, orderId).orElse(null);
+            if (order == null) {
+                recheckConfirm(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Order was not found.");
+            }
+            OrderStatus current = orderStatus(order.status());
+            if (current == OrderStatus.COMPLETED) {
+                recheckConfirm(actor);
+                return result(order, true);
+            }
+            if (!OrderStateMachine.canTransition(current, OrderStatus.COMPLETED)
+                    || current != OrderStatus.SHIPPED) {
+                recheckConfirm(actor);
+                throw conflict("Only SHIPPED orders can be confirmed as received.");
+            }
 
-        Instant completedAt = Instant.now();
-        String traceId = currentTraceId();
-        if (!repository.completeOrder(order.id(), order.version(), completedAt)) {
-            throw conflict("Order state changed before confirmation completed.");
+            Instant completedAt = Instant.now();
+            String traceId = currentTraceId();
+            if (!repository.completeOrder(order.id(), order.version(), completedAt)) {
+                recheckConfirm(actor);
+                throw conflict("Order state changed before confirmation completed.");
+            }
+            recheckConfirm(actor);
+            repository.insertStatusTransition(new StatusTransition(
+                    idGenerator.nextId(),
+                    order.id(),
+                    current.name(),
+                    OrderStatus.COMPLETED.name(),
+                    actor,
+                    "USER",
+                    "Receipt confirmed by customer",
+                    traceId));
+            return new OrderActionResult(
+                    order.id(),
+                    OrderStatus.COMPLETED.name(),
+                    order.version() + 1,
+                    order.cancelReason(),
+                    completedAt,
+                    false);
+        } catch (DataAccessException | TransactionException exception) {
+            throw confirmUnavailable();
         }
-        repository.insertStatusTransition(new StatusTransition(
-                idGenerator.nextId(),
-                order.id(),
-                current.name(),
-                OrderStatus.COMPLETED.name(),
-                userId,
-                "USER",
-                "Receipt confirmed by customer",
-                traceId));
-        return new OrderActionResult(
-                order.id(),
-                OrderStatus.COMPLETED.name(),
-                order.version() + 1,
-                order.cancelReason(),
-                completedAt,
-                false);
     }
 
     @Transactional
@@ -294,6 +338,59 @@ public class OrderLifecycleService {
                 + Long.toUnsignedString(orderId, 36) + ":"
                 + Long.toUnsignedString(warehouseId, 36) + ":"
                 + Long.toUnsignedString(skuId, 36);
+    }
+
+    private long authorizeCancel() {
+        return authorize(repository::canCancelOwnOrder, this::cancelDenied, this::cancelUnavailable);
+    }
+
+    private long authorizeConfirm() {
+        return authorize(repository::canConfirmOwnOrder, this::confirmDenied, this::confirmUnavailable);
+    }
+
+    private long authorize(
+            LongPredicate granted,
+            Supplier<ApiException> denied,
+            Supplier<ApiException> unavailable) {
+        long actor = principals.current().filter(principal -> principal.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!granted.test(actor)) {
+                throw denied.get();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw unavailable.get();
+        }
+    }
+
+    private void recheckCancel(long actor) {
+        if (authorizeCancel() != actor) {
+            throw cancelDenied();
+        }
+    }
+
+    private void recheckConfirm(long actor) {
+        if (authorizeConfirm() != actor) {
+            throw confirmDenied();
+        }
+    }
+
+    private ApiException cancelDenied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer order cancel permission is required.");
+    }
+
+    private ApiException confirmDenied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer order confirm permission is required.");
+    }
+
+    private ApiException cancelUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Order cancel is currently unavailable.");
+    }
+
+    private ApiException confirmUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Order confirm is currently unavailable.");
     }
 
     private static ApiException conflict(String message) {

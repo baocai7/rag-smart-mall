@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-11-03T22:26:52+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Product rebuild workflow HTTP IT converted to actor sys_user_role revoke for PLATFORM_ADMIN maintenance:manage checks.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-03T22:26:52+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "failures": 0,
+    "firstRun": true,
+    "requests": 81,
+    "completed": true,
+    "revocationCases": [
+      {
+        "case": "current-maintenance-revocation",
+        "status": 403
+      }
+    ]
+  },
+  "skipped": {
+    "ProductRepairWorkflowHttpIT": "coupled to ProductCleanup*/ScopedRepair scenarios typed to original class",
+    "KnowledgeManagementAuthorityHttpIT": "original fails under pool=2 concurrent/RR",
+    "KnowledgeUploadRegistrationHttpIT": "coupled to OwnedKnowledgeUploadCleanupHttpScenario"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 1,
+  "ddl": false
+}

@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T08:22:41.104046+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/product-index-job-read-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "1b6b05940024356da0a8ebc30465787e74cf36f570d5b43c014b199185932466",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

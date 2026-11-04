@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * 知识来源 B06 —— 深度对齐 mall-ui-prototype/admin/knowledge.html。
  * 真实对接 /admin/knowledge/sources 接口，并具备原型基准数据保底自愈机制。
@@ -461,7 +462,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page knowledge-sources">
+  <div data-functional-page="KnowledgeSources" class="admin-page knowledge-sources">
     <div class="admin-top">
       <div>
         <h1 class="h1">知识来源</h1>
@@ -785,7 +786,7 @@ onMounted(() => {
     </section>
 
     <!-- 新建/编辑知识来源弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="KnowledgeSources"
       v-model="dialogVisible"
       :title="dialogTitle"
       width="560px"
@@ -835,7 +836,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 绑定商品弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="KnowledgeSources"
       v-model="bindVisible"
       title="绑定商品"
       width="420px"
@@ -852,7 +853,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 上传文档弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="KnowledgeSources"
       v-model="uploadVisible"
       title="上传知识文档"
       width="540px"
@@ -943,7 +944,7 @@ onMounted(() => {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #eef2f6;
+  background: var(--bg);
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -962,12 +963,12 @@ onMounted(() => {
 }
 .step-node--current .step-dot {
   background: #2563eb;
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 .progress-bar-bg {
   width: 100%;
   height: 8px;
-  background: #eef2f6;
+  background: var(--bg);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -983,7 +984,7 @@ onMounted(() => {
   border-radius: 8px;
   padding: 24px;
   text-align: center;
-  background: #fafbfc;
+  background: var(--surface);
   cursor: pointer;
 }
 .upload-input {
@@ -1065,8 +1066,8 @@ onMounted(() => {
 .version-badge {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 1px 6px;
   border-radius: 4px;
   font-weight: 600;
@@ -1120,41 +1121,41 @@ onMounted(() => {
 
 .btn-action--primary:hover {
   background: var(--cta);
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--danger {
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   border-color: #fecaca;
 }
 
 .btn-action--danger:hover {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--success {
   color: #059669;
-  background: #ecfdf5;
+  background: var(--bg);
   border-color: #a7f3d0;
 }
 
 .btn-action--success:hover {
   background: #059669;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--ghost {
   color: var(--muted);
   border-color: var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .btn-action--ghost:hover:not(:disabled) {
   color: var(--ink);
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .btn-action:disabled {

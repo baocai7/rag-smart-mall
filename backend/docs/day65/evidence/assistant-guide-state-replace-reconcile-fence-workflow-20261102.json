@@ -1,0 +1,104 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "e21ce39214acb9a53a40124ba806385bcb7efec716c02af2512a4581a105ea2e",
+  "scope": "JWT/MySQL/Redis assistant guide-state replace reconcile fence; SQL find then independent CUSTOMER role revocation withholds Redis reconcile before compareAndSet. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest replace stays owner-cookie only. GET messages used to confirm unwritten. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 20,
+  "requests": [
+    {
+      "case": "login-guide_replace_fence_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-guide_replace_fence_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "create-owned-session",
+      "status": 201
+    },
+    {
+      "case": "seed-guide-state",
+      "status": 200
+    },
+    {
+      "case": "read-guide-state",
+      "status": 200
+    },
+    {
+      "case": "seed-prepare",
+      "status": 200
+    },
+    {
+      "case": "anonymous-replace",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replace",
+      "status": 403
+    },
+    {
+      "case": "customer-me",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-replace-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-guide-state-replace-reconcile",
+      "status": 403
+    },
+    {
+      "case": "replace-unwritten-after-revoke",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-project",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-read",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "missing-session",
+      "status": 404
+    },
+    {
+      "case": "invalid-session-id",
+      "status": 400
+    },
+    {
+      "case": "invalid-slots",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sessionId": "01M6DTX8G5988C8QXBK6SET0E3",
+    "userId": "998281",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findOwnedActiveSessionForUpdate then independent committed CUSTOMER user_role revoke",
+      "PUT /assistant/sessions/{id}/guide-state after prepare seed; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

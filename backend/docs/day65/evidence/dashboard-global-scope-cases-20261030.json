@@ -1,0 +1,141 @@
+{
+  "unit": [
+    {
+      "class": "com.example.smartmall.admin.DashboardFulfillmentTasksServiceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.226",
+      "cases": [
+        {
+          "name": "currentActorIdIsAlwaysUsedForTheWarehouseScope",
+          "seconds": "0.033",
+          "passed": true
+        },
+        {
+          "name": "invalidGroupWarehouseStatusOrErrorFailsClosed",
+          "seconds": "0.003",
+          "passed": true
+        },
+        {
+          "name": "dependencyFailureCannotBecomeAnEmptyWarehouseQueue",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "fulfillmentWorkRoleIsRequiredEvenForAnAdministrator",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "splitOrderGroupsHaveUniqueIdsAndExplicitWarehouseMetadata",
+          "seconds": "0.004",
+          "passed": true
+        },
+        {
+          "name": "onlyAnExplicitAdminFulfillmentCombinationGetsAllWarehouses",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "workRoleRequiresItsOwnFulfillmentPermission",
+          "seconds": "0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.DashboardServiceTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.015",
+      "cases": [
+        {
+          "name": "explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "customerOrRevokedWorkPermissionCannotReadAnyCounts",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "databaseFailureIsExplicitlyUnknownAndNeverZero",
+          "seconds": "0.005",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.admin.DashboardTasksServiceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.01",
+      "cases": [
+        {
+          "name": "databaseFailureIs503WithoutInventingAnEmptyPage",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "unauthorizedActorsNeverReachTheTaskRepository",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "indexFailureRoutesRemainBoundedAndDoNotAuthorizeRetry",
+          "seconds": "0.004",
+          "passed": true
+        },
+        {
+          "name": "invalidProjectionFailsClosedRatherThanLeakingForeignOrUnsafeRows",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "productReviewProjectsOnlyIdentifiersStatusAndFixedLocalRoute",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "queryBoundsAndBeyondLastPageAreExplicit",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "eachMetricRequiresItsOwnCompletePermissionSet",
+          "seconds": "0.0",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "integration": [
+    {
+      "class": "com.example.smartmall.integration.DashboardFulfillmentTasksHttpIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "20.503",
+      "cases": [
+        {
+          "name": "fulfillmentGroupsFollowCurrentWarehouseAssignmentsAndExplicitCombinedRole",
+          "seconds": "6.503",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

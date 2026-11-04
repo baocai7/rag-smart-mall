@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-30T04:05:37.097818+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-historical-citation-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "6d509d79cf9c38679e28ea45e3a9827bc45428956ca9735c080b07fdf6db26b2",
+    "sourceCount": 27,
+    "evidenceCount": 7,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-historical-citation-isolated-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "47b745164c803e715f679903dab74df7c9d085d477546162190b32ec3c31a054",
+    "sourceCount": 1404,
+    "evidenceCount": 5,
+    "sourceOnly": false
+  },
+  "scope": "Declared source/evidence point integrity only, no system gate decision."
+}

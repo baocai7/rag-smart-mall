@@ -12,6 +12,8 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,45 +34,90 @@ public class KnowledgeVersionPublicationService {
 
     @Transactional(propagation = Propagation.NEVER)
     public KnowledgeVersionActionResult publish(long versionId, int expectedSourceVersion,
-            CurrentPrincipal actor, boolean rollback) {
-        validate(versionId, expectedSourceVersion, actor);
-        var candidate = repository.findPublication(versionId).orElseThrow(() ->
-                new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge version was not found."));
-        if (candidate.sourceVersion() != expectedSourceVersion || !"ENABLED".equals(candidate.sourceStatus())
-                || !(rollback ? "DISABLED" : "INDEXING").equals(candidate.status())
-                || candidate.indexVersion() < 1 || candidate.chunkCount() < 1
-                || candidate.chunkCount() > 10_000 || candidate.chunks().size() != candidate.chunkCount()) {
-            throw conflict();
-        }
-        for (int i = 0; i < candidate.chunks().size(); i++) {
-            if (candidate.chunks().get(i).chunkNo() != i + 1) throw conflict();
-        }
-        boolean verified;
+            CurrentPrincipal actor, boolean rollback, KnowledgeVersionActionConsent consent) {
         try {
-            verified = verification.verify(Long.toUnsignedString(candidate.sourceId()), Long.toUnsignedString(versionId),
-                    candidate.indexVersion(), candidate.chunks().stream().map(chunk -> new KnowledgeChunkProvenance(
-                            chunk.chunkNo(), chunk.esDocumentId(), chunk.contentHash(), chunk.pageFrom(), chunk.pageTo())).toList());
-        } catch (RuntimeException exception) {
-            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Knowledge index verification is temporarily unavailable.");
+            validate(versionId, expectedSourceVersion, actor);
+            requireConsent(consent,versionId,expectedSourceVersion,rollback?KnowledgeVersionActionConsent.Operation.ROLLBACK:KnowledgeVersionActionConsent.Operation.PUBLISH);
+            authorize(actor);
+            var found = repository.findPublication(versionId);
+            if (found.isEmpty()) {
+                recheck(actor);
+                throw notFound();
+            }
+            recheck(actor);
+            var candidate = found.get();
+            if (candidate.sourceVersion() != expectedSourceVersion || !"ENABLED".equals(candidate.sourceStatus())
+                    || !(rollback ? "DISABLED" : "INDEXING").equals(candidate.status())
+                    || candidate.indexVersion() < 1 || candidate.chunkCount() < 1
+                    || candidate.chunkCount() > 10_000 || candidate.chunks().size() != candidate.chunkCount()) {
+                throw conflict();
+            }
+            for (int i = 0; i < candidate.chunks().size(); i++) {
+                if (candidate.chunks().get(i).chunkNo() != i + 1) throw conflict();
+            }
+            boolean verified;
+            try {
+                verified = verification.verify(Long.toUnsignedString(candidate.sourceId()), Long.toUnsignedString(versionId),
+                        candidate.indexVersion(), candidate.chunks().stream().map(chunk -> new KnowledgeChunkProvenance(
+                                chunk.chunkNo(), chunk.esDocumentId(), chunk.contentHash(), chunk.pageFrom(), chunk.pageTo())).toList());
+            } catch (RuntimeException exception) {
+                throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Knowledge index verification is temporarily unavailable.");
+            }
+            if (!verified) throw conflict();
+            return repository.activate(candidate, expectedSourceVersion, actor.userId(),
+                    traceId(), rollback, now(), consent);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
         }
-        if (!verified) throw conflict();
-        return repository.activate(candidate, expectedSourceVersion, actor.userId(), role(actor),
-                traceId(), rollback, now());
     }
 
     @Transactional(propagation = Propagation.NEVER)
-    public KnowledgeVersionActionResult disable(long versionId, int expectedSourceVersion, CurrentPrincipal actor) {
-        validate(versionId, expectedSourceVersion, actor);
-        return repository.disable(versionId, expectedSourceVersion, actor.userId(), role(actor), traceId(), now());
+    public KnowledgeVersionActionResult disable(long versionId, int expectedSourceVersion, CurrentPrincipal actor, KnowledgeVersionActionConsent consent) {
+        try {
+            validate(versionId, expectedSourceVersion, actor);
+            requireConsent(consent,versionId,expectedSourceVersion,KnowledgeVersionActionConsent.Operation.DISABLE);
+            authorize(actor);
+            var found = repository.findPublication(versionId);
+            if (found.isEmpty()) {
+                recheck(actor);
+                throw notFound();
+            }
+            recheck(actor);
+            return repository.disable(versionId, expectedSourceVersion, actor.userId(), traceId(), now(), consent);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
+        }
     }
 
+    private void requireConsent(KnowledgeVersionActionConsent consent,long versionId,int expectedSourceVersion,KnowledgeVersionActionConsent.Operation operation){
+        if(consent==null)throw new ApiException(ErrorCode.VALIDATION_FAILED,"Explicit knowledge action confirmation is required.");
+        consent.requireMatches(versionId,expectedSourceVersion,operation);
+    }
     private void validate(long versionId, int expectedSourceVersion, CurrentPrincipal actor) {
-        if (versionId <= 0 || expectedSourceVersion < 0 || actor == null || actor.userId() <= 0) {
+        if (actor == null || actor.userId() <= 0) {
+            throw new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.");
+        }
+        if (versionId <= 0 || expectedSourceVersion < 0 || expectedSourceVersion == Integer.MAX_VALUE) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "Version, source version and actor must be valid.");
         }
     }
 
-    private String role(CurrentPrincipal actor) { return actor.roles().stream().sorted().findFirst().orElse("UNKNOWN"); }
+    private void recheck(CurrentPrincipal actor) {
+        authorize(actor);
+    }
+
+    private void authorize(CurrentPrincipal actor) {
+        if (repository.currentPublisherRole(actor.userId()) == null) {
+            throw new ApiException(ErrorCode.ACCESS_DENIED, "Current knowledge publication permission is required.");
+        }
+    }
+
+    private ApiException notFound() {
+        return new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge version was not found.");
+    }
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Knowledge publication is currently unavailable.");
+    }
     private String traceId() { return TraceContext.currentTraceId().orElseGet(traceIds::next); }
     private LocalDateTime now() { return LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC); }
     private ApiException conflict() {

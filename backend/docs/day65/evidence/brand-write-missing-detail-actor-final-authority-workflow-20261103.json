@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "cbc54e499de76f7bde5e4acf7e28cfc37e4f98e2eff767e7ea0e03c8bcddf056",
+  "scope": "Actual JWT/MySQL/Redis brand create; missing findManagedById then independent committed actor user_role revocation is 403 not 404 and rolls back the row.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_detail_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_detail_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-brand-detail"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "brandId": "2117559665110089729",
+    "code": "BRAND_DETAIL_AUTH",
+    "authorizedMissing": "NOT_FOUND",
+    "userId": "998951"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from BrandWriteMissingDetailAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

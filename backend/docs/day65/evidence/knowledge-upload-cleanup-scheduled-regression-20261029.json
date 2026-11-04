@@ -1,0 +1,204 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 201,
+      "case": "create-product"
+    },
+    {
+      "status": 201,
+      "case": "upload-main-image"
+    },
+    {
+      "status": 201,
+      "case": "bind-main-image"
+    },
+    {
+      "status": 201,
+      "case": "create-sku"
+    },
+    {
+      "status": 200,
+      "case": "submit-review"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "publish-product"
+    },
+    {
+      "status": 200,
+      "case": "product-api-responsive-during-worker-io"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 201,
+      "case": "create-product-knowledge"
+    },
+    {
+      "status": 202,
+      "case": "upload-real-txt"
+    },
+    {
+      "status": 200,
+      "case": "knowledge-job-api-responsive-during-io"
+    },
+    {
+      "status": 409,
+      "case": "early-publish-rejected"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "publish-completed-knowledge"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    },
+    {
+      "status": 200,
+      "case": "scheduled-guide-history"
+    },
+    {
+      "status": 200,
+      "case": "off-sale-product"
+    },
+    {
+      "status": 201,
+      "case": "create-guest"
+    },
+    {
+      "status": 200,
+      "case": "model-preference-preview"
+    },
+    {
+      "status": 200,
+      "case": "confirm-preferences"
+    },
+    {
+      "status": 200,
+      "case": "guide-state"
+    },
+    {
+      "status": 200,
+      "case": "guide-turn"
+    }
+  ],
+  "facts": {
+    "succeededIndexJobs": 4,
+    "heartbeatRenewalsObserved": 2,
+    "embeddingHttpCalls": 9,
+    "persistedCitations": 1,
+    "earlyPublicationRejected": true,
+    "chatHttpCalls": 4,
+    "productPublishedEvents": 3,
+    "productAliasFixtureCalls": 1,
+    "manualWorkerCalls": 0,
+    "providerBarriers": 2
+  },
+  "generatedAt": "2026-10-29T05:48:11.494156Z",
+  "scope": "Actual production Spring schedulers, leases/heartbeat/executors and API-created product/media/knowledge reaching guide SSE/history; only local synthetic providers",
+  "limitations": "One product/knowledge version, single JVM, 1s test scan/heartbeat and controlled provider barriers; explicit initial product alias fixture; no production latency SLA, crash/failover/multi-instance/capacity/real provider or UI acceptance",
+  "observations": [
+    {
+      "elapsedMs": 1079,
+      "polls": 11,
+      "stage": "review-auto-projected"
+    },
+    {
+      "elapsedMs": 1060,
+      "polls": 11,
+      "stage": "product-heartbeat-renewed"
+    },
+    {
+      "ownerPrefix": "product-",
+      "guideCandidates": 0,
+      "heartbeatRenewed": true,
+      "stage": "product-blocked"
+    },
+    {
+      "elapsedMs": 729,
+      "polls": 8,
+      "stage": "product-auto-projected"
+    },
+    {
+      "elapsedMs": 742,
+      "polls": 8,
+      "stage": "knowledge-heartbeat-renewed"
+    },
+    {
+      "ownerPrefix": "knowledge-",
+      "heartbeatRenewed": true,
+      "publishedEvidence": false,
+      "stage": "knowledge-blocked"
+    },
+    {
+      "elapsedMs": 218,
+      "polls": 3,
+      "stage": "knowledge-auto-completed"
+    },
+    {
+      "elapsedMs": 1414,
+      "polls": 14,
+      "stage": "off-sale-auto-projected"
+    },
+    {
+      "indexJobRetryTotal": 0,
+      "releasedBarriers": 2,
+      "stage": "barriers-and-retries-verified"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-11-04T11:58:36+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Knowledge management HTTP IT converted to actor sys_user_role revoke for PRODUCT_OPERATOR knowledge:manage checks.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-04T11:58:36+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "failures": 0,
+    "firstRun": true,
+    "requests": 97,
+    "completed": true,
+    "revocationCases": [
+      {
+        "case": "committed-revoke-after-real-query-source-list",
+        "status": 403
+      },
+      {
+        "case": "committed-revoke-after-real-query-source-detail",
+        "status": 403
+      },
+      {
+        "case": "committed-revoke-after-real-query-version-list",
+        "status": 403
+      },
+      {
+        "case": "committed-revoke-after-real-query-job-list",
+        "status": 403
+      },
+      {
+        "case": "committed-revoke-after-real-query-job-detail",
+        "status": 403
+      },
+      {
+        "case": "missing-target-committed-revoke-source-detail",
+        "status": 403
+      },
+      {
+        "case": "missing-target-committed-revoke-job-detail",
+        "status": 403
+      },
+      {
+        "case": "warm-list-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-detail-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-version-list-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-preview-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-create-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-binding-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-metadata-revoked",
+        "status": 403
+      },
+      {
+        "case": "warm-status-revoked",
+        "status": 403
+      },
+      {
+        "case": "revoke-after-source-create-audit",
+        "status": 403
+      },
+      {
+        "case": "revoke-after-source-metadata-audit",
+        "status": 403
+      },
+      {
+        "case": "revoke-after-source-binding-audit",
+        "status": 403
+      },
+      {
+        "case": "revoke-after-source-disable-audit",
+        "status": 403
+      },
+      {
+        "case": "committed-revoke-after-source-write",
+        "status": 403
+      },
+      {
+        "case": "revoke-after-knowledge-retry-audit",
+        "status": 403
+      },
+      {
+        "case": "preview-read-then-committed-revoke",
+        "status": 403
+      }
+    ]
+  },
+  "notes": "Hikari maximum-pool-size=4 and sql-unavailable holds 4 connections; retry write-after-revoke spies scheduleRetry+DriverManager revokeDirect (same window as KnowledgeIndexJobRetryFinalAuthority). Original KnowledgeManagementAuthorityHttpIT remains global strip and still fails RR probe under pool=2.",
+  "productionFilesChanged": 0,
+  "testFilesChanged": 1,
+  "ddl": false
+}

@@ -1,0 +1,210 @@
+{
+  "limitations" : "Preserved compatibility dependency baseline; fixtures are not actual warehouse-management or shipment-claim API acceptance. No current-root build, shipping action, PII decryption, UI or system gate acceptance",
+  "generatedAt" : "2026-10-30T11:17:05.443242Z",
+  "scope" : "Real local HTTP/login/JWT/RBAC, actual MySQL warehouse scope/count/page and Redis; isolated synthetic permission, assignment and shipment fixtures",
+  "facts" : {
+    "dbFailureStatus" : 503,
+    "splitOrderGroupIdsUnique" : true,
+    "afterClaimA" : 1,
+    "initialCombinedAdmin" : 4,
+    "privateFieldsNotSelected" : true,
+    "excludedFixtures" : [ "disabled warehouse", "existing shipment", "missing address snapshot", "zero reserved sum", "cancelled", "unpaid", "missing paid_at" ],
+    "afterClaimCombinedAdmin" : 3,
+    "sameJwtAssignmentWithoutInvalidation" : true,
+    "initialWarehouseA" : 2,
+    "initialWarehouseB" : 2
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 200,
+    "case" : "login-5"
+  }, {
+    "status" : 200,
+    "case" : "login-6"
+  }, {
+    "status" : 200,
+    "case" : "login-7"
+  }, {
+    "status" : 200,
+    "case" : "login-8"
+  }, {
+    "status" : 200,
+    "case" : "login-9"
+  }, {
+    "status" : 200,
+    "case" : "login-10"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-denied"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-2"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-3"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-4"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-9"
+  }, {
+    "status" : 403,
+    "case" : "customer-high-role-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "worker-high-admin-claim-stays-in-current-warehouse"
+  }, {
+    "status" : 200,
+    "case" : "warehouse-a-oldest-first"
+  }, {
+    "status" : 200,
+    "case" : "warehouse-a-page-two"
+  }, {
+    "status" : 200,
+    "case" : "warehouse-a-beyond-last-page"
+  }, {
+    "status" : 200,
+    "case" : "warehouse-b-does-not-see-a"
+  }, {
+    "status" : 200,
+    "case" : "explicit-admin-fulfillment-global-groups"
+  }, {
+    "status" : 200,
+    "case" : "worker-with-no-current-warehouse"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-membership-revoked"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-revoked-without-warehouse"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-membership-restored"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-role-disabled"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-role-code-revoked"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "warm-admin-role-restored"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-38"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-39"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-40"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-41"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-42"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-43"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-44"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-45"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-46"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-47"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-48"
+  }, {
+    "status" : 200,
+    "case" : "maximum-bounded-page"
+  }, {
+    "status" : 200,
+    "case" : "moving-worker-before-assignment-change"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-new-warehouse-without-cache-invalidation"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-assignment-restored"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-fulfillment-permission-revoked"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-permission-restored"
+  }, {
+    "status" : 200,
+    "case" : "claimed-fixture-disappears-only-from-a-group"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "b-group-of-same-order-remains"
+  }, {
+    "status" : 503,
+    "case" : "warm-authorization-query-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "query-db-recovery"
+  }, {
+    "status" : 503,
+    "case" : "cold-authorization-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "cold-authorization-db-recovery"
+  } ]
+}

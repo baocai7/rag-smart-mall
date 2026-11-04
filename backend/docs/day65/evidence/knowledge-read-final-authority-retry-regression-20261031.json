@@ -1,0 +1,222 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b6e43b6992ed033bce37ac4856717e7699bd127fd91251be43a583b26b900a13",
+  "scope": "Actual JWT current-role/grant checks, knowledge retry lifecycle and audit atomicity, concurrent CAS and post-update grant revocation",
+  "limitations": "Synthetic failed inline versions, lifecycle/grant/audit-trigger faults and local pool exhaustion; workers disabled so accepted means queued, not indexing, publication or model calls.",
+  "requestCount": 50,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "faq-only-cannot-manage-knowledge-jobs",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-with-knowledge-grant",
+      "status": 403
+    },
+    {
+      "case": "operator-list",
+      "status": 200
+    },
+    {
+      "case": "fixed-error-summary",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-detail-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-retry-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-disabled-user",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-disabled-role",
+      "status": 403
+    },
+    {
+      "case": "authorization-database-unavailable",
+      "status": 503
+    },
+    {
+      "case": "database-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-version-id-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-job-id-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-retry-id-0",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-id--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-job-id--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-retry-id--1",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-id-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-job-id-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-retry-id-9223372036854775808",
+      "status": 400
+    },
+    {
+      "case": "invalid-version-id-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-job-id-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "invalid-retry-id-18446744073709551615",
+      "status": 400
+    },
+    {
+      "case": "non-knowledge-hidden",
+      "status": 404
+    },
+    {
+      "case": "non-knowledge-retry-notfound",
+      "status": 404
+    },
+    {
+      "case": "missing-detail",
+      "status": 404
+    },
+    {
+      "case": "missing-retry",
+      "status": 404
+    },
+    {
+      "case": "deleted-source-hidden",
+      "status": 404
+    },
+    {
+      "case": "deleted-source-retry-notfound",
+      "status": 404
+    },
+    {
+      "case": "lifecycle-or-budget-denied-4",
+      "status": 409
+    },
+    {
+      "case": "lifecycle-or-budget-denied-5",
+      "status": 409
+    },
+    {
+      "case": "lifecycle-or-budget-denied-6",
+      "status": 409
+    },
+    {
+      "case": "lifecycle-or-budget-denied-8",
+      "status": 409
+    },
+    {
+      "case": "audit-failure-rolls-back-queue",
+      "status": 503
+    },
+    {
+      "case": "retry-after-audit-restored",
+      "status": 202
+    },
+    {
+      "case": "accepted-retry-repeat-conflicts",
+      "status": 409
+    },
+    {
+      "case": "concurrent-a",
+      "status": 409
+    },
+    {
+      "case": "concurrent-b",
+      "status": 202
+    },
+    {
+      "case": "grant-revoked-after-queue-update",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-retry",
+      "status": 202
+    },
+    {
+      "case": "explicit-knowledge-grant-customer-service-retry",
+      "status": 202
+    },
+    {
+      "case": "administrator-retry",
+      "status": 202
+    },
+    {
+      "case": "administrator-audit-query",
+      "status": 200
+    },
+    {
+      "case": "service-audit-query-denied",
+      "status": 403
+    }
+  ],
+  "facts": {
+    "retryAuditRows": 5,
+    "knowledgeChunkRows": 0,
+    "sourceVersionLifecyclePreserved": true,
+    "concurrentConflicts": 1,
+    "concurrentAccepted": 1,
+    "queuedKnowledgeJobs": 5,
+    "exhaustedRetryCount": 3,
+    "embeddingBudgetAttempts": 0,
+    "postUpdateRevocationRolledBack": true,
+    "chatBudgetAttempts": 0,
+    "fixtures": []
+  }
+}

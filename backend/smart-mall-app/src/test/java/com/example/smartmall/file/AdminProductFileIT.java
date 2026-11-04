@@ -107,8 +107,7 @@ class AdminProductFileIT {
                 .andExpect(jsonPath("$.code").value("ERR-003"));
 
         mockMvc.perform(get("/api/v1/admin/files/" + FILE_ID + "/content")
-                        .with(jwt().authorities(
-                                new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isTemporaryRedirect())
                 .andExpect(header().string("Location", SIGNED_URL.toString()))
                 .andExpect(header().string("Cache-Control", "no-store"));
@@ -119,15 +118,13 @@ class AdminProductFileIT {
 
     @Test
     void managedMediaHidesInvalidAndUnreferencedFiles() throws Exception {
-        var authorized = jwt().authorities(new SimpleGrantedAuthority("catalog:manage"));
-        mockMvc.perform(get("/api/v1/admin/files/not-an-id/content").with(authorized))
+        mockMvc.perform(get("/api/v1/admin/files/not-an-id/content").with(manager()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ERR-001"));
 
         jdbcTemplate.update("DELETE FROM mall_product_media WHERE id = ?", MEDIA_ID);
         mockMvc.perform(get("/api/v1/admin/files/" + FILE_ID + "/content")
-                        .with(jwt().authorities(
-                                new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ERR-005"));
 
@@ -142,8 +139,7 @@ class AdminProductFileIT {
                         "File storage is temporarily unavailable."));
 
         mockMvc.perform(get("/api/v1/admin/files/" + FILE_ID + "/content")
-                        .with(jwt().authorities(
-                                new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("ERR-009"));
     }
@@ -158,6 +154,10 @@ class AdminProductFileIT {
                 INSERT INTO sys_user (id, username, password_hash, nickname, status)
                 VALUES (?, 'admin_file_operator', '$2a$12$test-only-unused-hash',
                         'Admin file operator', 'ACTIVE')
+                """, OPERATOR_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_role(user_id, role_id)
+                SELECT ?, id FROM sys_role WHERE role_code = 'PRODUCT_OPERATOR'
                 """, OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
@@ -183,8 +183,14 @@ class AdminProductFileIT {
         jdbcTemplate.update("DELETE FROM mall_product_media WHERE id = ?", MEDIA_ID);
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
         jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+    }
+
+    private org.springframework.test.web.servlet.request.RequestPostProcessor manager() {
+        return jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private static String base64(String value) {

@@ -1,0 +1,17 @@
+{
+  "brands": {
+    "HUAWEI": null,
+    "OPPO": null,
+    "REDMI": null,
+    "TMALLGENIE": null,
+    "XIAOMI": null
+  },
+  "categories": {
+    "PHONE": null,
+    "PURIFIER": null,
+    "SPEAKER": null,
+    "TABLET": null,
+    "TVBOX": null,
+    "WATCH": null
+  }
+}

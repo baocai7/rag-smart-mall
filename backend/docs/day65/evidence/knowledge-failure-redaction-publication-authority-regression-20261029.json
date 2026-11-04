@@ -1,0 +1,155 @@
+{
+  "limitations": "Synthetic local models and one real indexed FAQ version; separate-thread grant faults and audit trigger, not arbitrary distributed revocation or production quality/SLA.",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous-publish",
+      "status": 401
+    },
+    {
+      "case": "faq-only-publish",
+      "status": 403
+    },
+    {
+      "case": "knowledge-granted-service-cannot-publish-publish",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-with-grant-publish",
+      "status": 403
+    },
+    {
+      "case": "faq-only-rollback",
+      "status": 403
+    },
+    {
+      "case": "knowledge-granted-service-cannot-publish-rollback",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-with-grant-rollback",
+      "status": 403
+    },
+    {
+      "case": "faq-only-disable",
+      "status": 403
+    },
+    {
+      "case": "knowledge-granted-service-cannot-publish-disable",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-with-grant-disable",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-revoked-publish",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-revoked-rollback",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-revoked-disable",
+      "status": 403
+    },
+    {
+      "case": "warm-user-disabled",
+      "status": 403
+    },
+    {
+      "case": "warm-role-disabled",
+      "status": 403
+    },
+    {
+      "case": "missing-version",
+      "status": 404
+    },
+    {
+      "case": "invalid-source-counter",
+      "status": 400
+    },
+    {
+      "case": "audit-rejection-rolls-back-disable",
+      "status": 503
+    },
+    {
+      "case": "disable-after-audit-restored",
+      "status": 200
+    },
+    {
+      "case": "committed-revoke-after-real-es-verification",
+      "status": 403
+    },
+    {
+      "case": "committed-revoke-after-version-write",
+      "status": 403
+    },
+    {
+      "case": "administrator-rollback-after-revocation",
+      "status": 200
+    },
+    {
+      "case": "concurrent-disable-b",
+      "status": 200
+    },
+    {
+      "case": "concurrent-disable-a",
+      "status": 409
+    },
+    {
+      "case": "administrator-restores-active-version",
+      "status": 200
+    },
+    {
+      "case": "stale-source-version-conflict",
+      "status": 409
+    },
+    {
+      "case": "administrator-audit-query",
+      "status": 200
+    },
+    {
+      "case": "customer-service-audit-denied",
+      "status": 403
+    }
+  ],
+  "facts": {
+    "newAuditRows": 4,
+    "postVerificationRevocationBlocked": true,
+    "persistedCitations": 2,
+    "postWriteRevocationRolledBack": true,
+    "realVerificationReads": 4,
+    "finalSourceVersion": 7,
+    "newSuccessfulActions": 4,
+    "newEmbeddingHttpCalls": 0,
+    "totalVersionAudits": 7,
+    "newChatHttpCalls": 0,
+    "finalVersionStatus": "ACTIVE",
+    "physicalEsDocuments": 1,
+    "concurrentAccepted": 1,
+    "concurrentConflicts": 1,
+    "temporalScope": "Preceding journey27HTTP ended sourceVersion3/audits3 with one ACTIVE and2 citations. This authority phase adds4 successful actions/audits andends sourceVersion7/audits7; old snapshot remains phase-local.",
+    "fixtures": [
+      "real JWT operator warmed by preceding journey; explicit CS knowledge grant remains insufficient for B08",
+      "synthetic admin also has CUSTOMER role, audit selects current PLATFORM_ADMIN rather than cached sort order",
+      "audit-rejection trigger removed; role/grant/user fault states restored",
+      "real ES verification delegate invoked outside SQL transaction; separate-thread committed permission deletion",
+      "third authority read occurs after actual version/source updates, then transaction rolls back"
+    ]
+  },
+  "scope": "Current B08 authority around real ES verification and final source/version/audit transaction, extending the preceding FAQ journey"
+}

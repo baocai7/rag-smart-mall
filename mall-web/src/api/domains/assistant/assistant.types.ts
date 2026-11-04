@@ -2,11 +2,11 @@ export type { AssistantChatRequest, AssistantSseEvent, AssistantStatus } from '@
 
 export type RagSessionDto = {
   sessionId: string
-  title: string | null
-  status: string
-  productId: string | null
+  title?: string | null
+  status: 'ACTIVE' | 'CLOSED' | 'DELETED'
+  productId?: string | null
   createdAt: string
-  expiresAt: string | null
+  expiresAt?: string | null
 }
 
 export type RagSessionPageDto = {
@@ -14,14 +14,40 @@ export type RagSessionPageDto = {
   hasMore: boolean
 }
 
+export type RagMessageCitationDto = {
+  ordinal: number
+  sourceTitle: string
+  sourceVersion?: number | null
+  pageNo?: number | null
+  quote?: string | null
+  productId?: string | null
+}
+
+export type RagMessageSenderType = 'USER' | 'ASSISTANT' | 'AGENT' | 'SYSTEM'
+export type RagMessageStatus = 'PENDING' | 'STREAMING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
+
+type RagMessageGuideProjection =
+  | {
+      guidePlanState: 'AVAILABLE'
+      /** Public historical projection; consumers must narrow it before interpreting plan-specific fields. */
+      guidePlan: Readonly<Record<string, unknown>>
+      guidePlanHistorical: true
+    }
+  | {
+      guidePlanState: 'NONE' | 'UNAVAILABLE'
+      guidePlan?: null
+      guidePlanHistorical?: null
+    }
+
 export type RagMessageDto = {
   messageId: string
-  role: 'USER' | 'ASSISTANT' | string
+  senderType: RagMessageSenderType
   content: string
-  status: string
-  seq: number
+  status: RagMessageStatus
+  sequenceNo: number
   createdAt: string
-}
+  citations: RagMessageCitationDto[]
+} & RagMessageGuideProjection
 
 export type RagMessagePageDto = {
   items: RagMessageDto[]

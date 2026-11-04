@@ -1,0 +1,61 @@
+{
+  "scope": "JWT/MySQL/Redis scoped repair preview read final authority; catalog snapshot then independent committed PLATFORM_ADMIN role revocation withholds the snapshot. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-repair_preview_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_preview_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-rebuild-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "productId": "998611200",
+    "activeGeneration": 2
+  },
+  "generatedAt": "2026-11-02T12:25:04.054615Z"
+}

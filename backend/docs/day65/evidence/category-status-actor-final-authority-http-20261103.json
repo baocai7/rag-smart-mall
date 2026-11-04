@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_status_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_status_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-status"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-status"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-status-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-category-status"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-status"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "categoryId": "998891001",
+    "enabled": false,
+    "version": 2
+  },
+  "generatedAt": "2026-11-03T08:48:31.297411Z",
+  "scope": "Actual JWT/MySQL/Redis category status; version parsed before authorize; SQL updateStatus then independent committed actor PLATFORM_ADMIN user_role revocation rolls back the row.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

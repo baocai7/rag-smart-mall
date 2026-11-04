@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-02T20:25:42+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductRebuildService.previewScopedRepair REQUIRES_NEW/READ_COMMITTED/5s same-actor DB catalog:manage+index-job:manage recheck after snapshot; read then actor role revoke is 403 and withholds the snapshot. No model.",
+  "unit": {
+    "tests": 2894,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 28.728,
+    "finishedAt": "2026-11-02T20:25:42+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductRebuildServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.23,
+    "finishedAt": "2026-11-02T20:25:04+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-repair-preview"
+    ],
+    "facts": {
+      "seededRows": 4,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998611",
+      "productId": "998611200",
+      "sourceJobId": "998611000",
+      "activeGeneration": 2
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing repair preview global-strip HTTP IT remains."
+}

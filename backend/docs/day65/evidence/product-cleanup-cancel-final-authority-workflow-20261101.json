@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "88125b96c8a1a0e3fc228235ff04096e934c708fb49b6d282b0f11f73918a46e",
+  "scope": "Actual JWT/MySQL/Redis cleanup cancel; audit then independent committed maintenance:manage revocation rolls back cancellation.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_cancel_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_cancel_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-detail",
+      "status": 200
+    },
+    {
+      "case": "anonymous-cancel",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-cancel",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-cancel-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-cancel",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-cancel",
+      "status": 200
+    },
+    {
+      "case": "invalid-cancel-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "taskId": "997151001",
+    "status": "CANCELLED",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production cleanup cancel repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1; namespace cleanup-cancel-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

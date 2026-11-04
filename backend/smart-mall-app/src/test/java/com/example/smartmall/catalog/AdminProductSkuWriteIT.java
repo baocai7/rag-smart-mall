@@ -87,6 +87,7 @@ class AdminProductSkuWriteIT {
         jdbcTemplate.update("DELETE FROM mall_attribute WHERE id IN (?, ?)",
                 COLOR_ATTRIBUTE_ID, SIZE_ATTRIBUTE_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
 
         jdbcTemplate.update("""
@@ -111,6 +112,8 @@ class AdminProductSkuWriteIT {
                 VALUES (?, 'sku_write_operator', '$2a$12$test-only-unused-hash',
                         'SKU writer', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, title, status, version,

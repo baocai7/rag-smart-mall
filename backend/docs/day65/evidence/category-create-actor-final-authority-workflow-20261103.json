@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "afd6715e51cc95aca47be9f476602bdf76efcce58afa6f74e01c074c09b46114",
+  "scope": "Actual JWT/MySQL/Redis category create; fields parsed before authorize; SQL insert then independent committed actor PLATFORM_ADMIN user_role revocation rolls back the row.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_create_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_create_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-category-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "categoryId": "2117539507910004738",
+    "code": "CAT_CREATE_AUTH",
+    "enabled": false,
+    "userId": "998871"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from CategoryCreateAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

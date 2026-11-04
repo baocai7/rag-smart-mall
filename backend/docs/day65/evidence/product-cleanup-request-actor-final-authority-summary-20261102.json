@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-02T20:00:09+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductCleanupTaskService.create REQUIRES_NEW/READ_COMMITTED/10s same-actor DB maintenance:manage recheck after audit; write then actor role revoke is 403 and rolls back the task. No model.",
+  "unit": {
+    "tests": 2888,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 29.839,
+    "finishedAt": "2026-11-02T20:00:09+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductCleanupTaskServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.6,
+    "finishedAt": "2026-11-02T19:59:36+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-cleanup-request"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998551",
+      "taskId": "2117225098033598466",
+      "sourceJobId": "998551000",
+      "status": "PENDING"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing cleanup request global-strip HTTP IT remains."
+}

@@ -17,6 +17,16 @@ public class JdbcUserProfileRepository implements UserProfileRepository {
     }
 
     @Override
+    public boolean canAccessOwnProfile(long actorId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE' AND r.role_code='CUSTOMER'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public Optional<StoredUserProfile> findActiveById(long userId) {
         List<StoredUserProfile> rows = jdbcTemplate.query("""
                 SELECT id, username, mobile_cipher, nickname, status, version

@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "393a34ead1b4ef67d051fc4fc03e926bfba197f2133cfda0c814bcd3fe3e7b13",
+  "scope": "JWT/MySQL/Redis rebuild preview final authority; SQL projectionCounts then independent committed PLATFORM_ADMIN role revocation withholds the snapshot. No model.",
+  "limitations": "Synthetic JWT fixtures; rebuild worker delayed; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing rebuild preview global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-rebuild_preview_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-rebuild_preview_fence_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-preview"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-preview"
+    },
+    {
+      "status": 200,
+      "case": "admin-preview"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-preview-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-preview"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-rebuild-preview"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-preview"
+    },
+    {
+      "status": 400,
+      "case": "invalid-preview-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "userId": "998671",
+    "activeGeneration": 1,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy projectionCounts then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/catalog/index-rebuilds/preview; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B19 黄金问题集 —— 完整全功能高拟真基准题库与自动化评测工作台。
  * 严格对照原型 golden-set.html：
@@ -214,7 +215,7 @@ watch(
 </script>
 
 <template>
-  <div class="admin-page golden-set-page" v-loading="loading">
+  <div data-functional-page="GoldenSetSkeleton" class="admin-page golden-set-page" v-loading="loading">
     <!-- 顶栏 -->
     <div class="page-header">
       <div class="header-left">
@@ -473,7 +474,7 @@ watch(
     </div>
 
     <!-- 案例归因详情弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="GoldenSetSkeleton"
       v-model="caseDetailVisible"
       title="基准测试案例归因详情"
       width="540px"
@@ -529,7 +530,7 @@ watch(
     </el-dialog>
 
     <!-- 新建数据集弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="GoldenSetSkeleton"
       v-model="createDialogVisible"
       title="新建黄金评测集"
       width="500px"
@@ -603,7 +604,7 @@ watch(
 }
 
 .kpi-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px 16px;
@@ -656,13 +657,13 @@ watch(
 }
 
 .badge-active {
-  background: #eff6ff;
+  background: var(--bg);
   color: #2563eb;
 }
 
 .badge-info {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .kpi-trend {
@@ -674,11 +675,11 @@ watch(
 }
 
 .trend-neutral {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .kpi-sub {
-  color: #94a3b8;
+  color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -695,7 +696,7 @@ watch(
 
 /* 左侧数据集侧栏 */
 .dataset-sidebar {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px;
@@ -718,8 +719,8 @@ watch(
 
 .sidebar-count {
   font-size: 11px;
-  color: #64748b;
-  background: #f1f5f9;
+  color: var(--ink-2);
+  background: var(--bg);
   padding: 1px 6px;
   border-radius: 10px;
 }
@@ -736,17 +737,17 @@ watch(
   padding: 10px 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .dataset-item:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .dataset-item.active {
   border-color: #2563eb;
-  background: #eff6ff;
+  background: var(--bg);
   box-shadow: 0 0 0 1px #2563eb;
 }
 
@@ -760,7 +761,7 @@ watch(
 .dataset-name {
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .status-pill {
@@ -771,30 +772,30 @@ watch(
 }
 
 .pill-green {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
 .pill-gray {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
 }
 
 .dataset-meta {
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   display: flex;
   gap: 4px;
   align-items: center;
 }
 
 .meta-dot {
-  color: #cbd5e1;
+  color: var(--ink-2);
 }
 
 .dataset-desc {
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   margin: 4px 0 0;
   line-height: 1.4;
   display: -webkit-box;
@@ -806,7 +807,7 @@ watch(
 .dataset-footer-notice {
   margin-top: 14px;
   padding: 10px;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px dashed #cbd5e1;
   border-radius: 6px;
   display: flex;
@@ -821,7 +822,7 @@ watch(
 
 .notice-text {
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   line-height: 1.4;
 }
 
@@ -835,7 +836,7 @@ watch(
 }
 
 .table-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
@@ -856,7 +857,7 @@ watch(
 
 .segmented-tabs {
   display: flex;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 2px;
   border-radius: 6px;
   gap: 2px;
@@ -868,7 +869,7 @@ watch(
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -878,31 +879,31 @@ watch(
 }
 
 .seg-btn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .seg-btn.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   font-weight: 600;
 }
 
 .seg-btn .badge {
   font-size: 11px;
-  background: #e2e8f0;
+  background: var(--bg);
   padding: 0 5px;
   border-radius: 8px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .seg-btn .badge-pass {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
 .seg-btn .badge-fail {
-  background: #fee2e2;
+  background: var(--bg);
   color: #991b1b;
 }
 
@@ -914,7 +915,7 @@ watch(
 
 .search-notice {
   padding: 6px 14px;
-  background: #eff6ff;
+  background: var(--bg);
   border-bottom: 1px solid #dbeafe;
   font-size: 12px;
   color: #1e40af;
@@ -926,28 +927,28 @@ watch(
 .case-no {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
   font-weight: 600;
 }
 
 .question-title {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 13px;
 }
 
 .expected-behavior {
   font-size: 12px;
-  color: #334155;
+  color: var(--ink);
 }
 
 .source-tag {
   display: inline-block;
   padding: 1px 6px;
-  background: #f1f5f9;
+  background: var(--bg);
   border-radius: 4px;
   font-size: 11px;
-  color: #475569;
+  color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -960,7 +961,7 @@ watch(
   display: inline-block;
   font-size: 11px;
   color: #b91c1c;
-  background: #fee2e2;
+  background: var(--bg);
   padding: 2px 6px;
   border-radius: 4px;
   cursor: pointer;
@@ -991,18 +992,18 @@ watch(
 .empty-title {
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .empty-desc {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
   margin: 2px 0 0;
 }
 
 /* 报告与归因卡片 */
 .report-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px 16px;
@@ -1027,13 +1028,13 @@ watch(
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .report-tag {
   font-size: 11px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 1px 6px;
   border-radius: 4px;
   font-family: ui-monospace, monospace;
@@ -1041,11 +1042,11 @@ watch(
 
 .report-time {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .analysis-box {
-  background: #fffbeb;
+  background: var(--bg);
   border: 1px solid #fef3c7;
   border-radius: 6px;
   padding: 10px 12px;
@@ -1055,8 +1056,8 @@ watch(
 }
 
 .analysis-box.success {
-  background: #f0fdf4;
-  border-color: #dcfce7;
+  background: var(--bg);
+  border-color: var(--line);
 }
 
 .analysis-icon {
@@ -1108,7 +1109,7 @@ watch(
 }
 
 .detail-label {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .detail-block {
@@ -1120,20 +1121,20 @@ watch(
 .block-title {
   font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--ink);
 }
 
 .block-content {
   font-size: 13px;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--ink);
+  background: var(--bg);
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid #f1f5f9;
 }
 
 .failure-analysis-card {
-  background: #fff7ed;
+  background: var(--bg);
   border: 1px solid #fed7aa;
   border-radius: 6px;
   padding: 10px 12px;

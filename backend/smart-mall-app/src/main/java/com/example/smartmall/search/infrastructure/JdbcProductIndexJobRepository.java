@@ -1,5 +1,6 @@
 package com.example.smartmall.search.infrastructure;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.example.smartmall.search.domain.ProductIndexJobPage;
 import com.example.smartmall.search.domain.ProductIndexJobQuery;
 import com.example.smartmall.search.domain.ProductIndexJobRepository;
@@ -26,6 +27,34 @@ public class JdbcProductIndexJobRepository implements ProductIndexJobRepository 
 
     public JdbcProductIndexJobRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public boolean mayManage(long actor) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL
+                    AND r.role_code IN ('PRODUCT_OPERATOR','PLATFORM_ADMIN'))
+                AND (SELECT COUNT(DISTINCT p.permission_code) FROM sys_user_role ur
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id
+                  WHERE ur.user_id=? AND p.permission_code IN ('catalog:manage','index-job:manage'))=2
+                """,Boolean.class,actor,actor));
+    }
+
+    @Override
+    public void auditRetry(long actor,String trace,long jobId,int retryCount,LocalDateTime nextRetryAt) {
+        jdbc.update("""
+                INSERT INTO sys_audit_log(id,trace_id,actor_user_id,actor_role_code,action_code,target_type,target_id,result_code,after_json)
+                VALUES (?,?,?,(SELECT r.role_code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id
+                  WHERE ur.user_id=? AND r.status='ACTIVE' AND r.role_code IN ('PLATFORM_ADMIN','PRODUCT_OPERATOR')
+                  ORDER BY CASE r.role_code WHEN 'PLATFORM_ADMIN' THEN 0 ELSE 1 END LIMIT 1),
+                  'PRODUCT_INDEX_JOB_RETRY_REQUESTED','PRODUCT_INDEX_JOB',?,'SUCCESS',
+                  JSON_OBJECT('status','RETRY_WAIT','retryCount',?,'nextRetryAt',?))
+                """,IdWorker.getId(),trace,actor,actor,Long.toString(jobId),retryCount,nextRetryAt.toString());
     }
 
     @Override

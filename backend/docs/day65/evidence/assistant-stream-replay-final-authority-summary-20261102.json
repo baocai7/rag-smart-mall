@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T16:20:44+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant stream replay same-actor DB CUSTOMER+ai-session:manage-own recheck after findOwnedAssistantStream; read then revoke is 403. Guest replay stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s. Replay mapping stays permitAll and 3-arg.",
+  "unit": {
+    "tests": 2743,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 284,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 32.834,
+    "finishedAt": "2026-11-02T16:20:44+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 18.94,
+    "finishedAt": "2026-11-02T16:20:02+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-stream-replay"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DNG04R23BDDDS4B24NH037",
+      "traceId": "01M6STRM000000000000000001",
+      "userId": "998111"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Guide-state/proposals/chat POST and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

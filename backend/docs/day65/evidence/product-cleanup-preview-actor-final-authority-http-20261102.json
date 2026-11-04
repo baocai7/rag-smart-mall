@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-cleanup_preview_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-cleanup_preview_fence_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-preview"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-preview"
+    },
+    {
+      "status": 200,
+      "case": "admin-preview"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-preview-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-preview"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-cleanup-preview"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-preview"
+    },
+    {
+      "status": 400,
+      "case": "invalid-preview-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "itemCount": 1
+  },
+  "generatedAt": "2026-11-02T12:10:42.309062Z",
+  "scope": "JWT/MySQL/Redis cleanup candidate preview read final authority; SQL list then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

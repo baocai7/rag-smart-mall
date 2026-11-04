@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "3cd26725d12c13be2d15be7610112f36499b38c15cc6aff8265c815ca1f3f623",
+  "scope": "Actual JWT/MySQL/Redis product media delete; version parsed before authorize; SQL delete then independent committed catalog:manage revocation rolls back the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_delete_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_delete_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-media-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "invalid-delete-version",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "productId": "997631001",
+    "fileId": "997631004",
+    "deleted": true,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production media delete on DRAFT product",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after delete",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

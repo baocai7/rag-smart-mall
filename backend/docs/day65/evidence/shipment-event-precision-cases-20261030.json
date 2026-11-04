@@ -1,0 +1,386 @@
+{
+  "unit": [
+    {
+      "class": "com.example.smartmall.fulfillment.FulfillmentMockLogisticsAuthorizationTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.011",
+      "cases": [
+        {
+          "name": "finalMockCheckDoesNotFallBackToOrdinaryDualGrant",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "mockAuthorizationDependencyFailureIsFixed503",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "missingIdentityDoesNotQueryEitherGrant",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "finalMockCheckRejectsChangedActorScope",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "mockAdmissionUsesItsOwnAdministratorGrantWithoutRequiringOrderRead",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "cachedAdministratorCannotReplaceAbsentCurrentAdministratorGrant",
+          "seconds": "0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.fulfillment.ShipmentEventAuthorityTests",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.057",
+      "cases": [
+        {
+          "name": "newEventEarlierThanLatestRemainsRejected(boolean)[1]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "newEventEarlierThanLatestRemainsRejected(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "normalMallEventAllowsExplicitlyGrantedNonAdministratorRole",
+          "seconds": "0.009",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[1]",
+          "seconds": "0.004",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[3]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[4]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[5]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "revocationRejectsEveryReturnBranchIncludingReplays(String, boolean)[6]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "cachedAdministratorCannotBypassCurrentMallWarehouseScope",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "duplicateReplayKeepsItsOriginalPositionBeforeLatestTimeValidation(boolean)[1]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "duplicateReplayKeepsItsOriginalPositionBeforeLatestTimeValidation(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "cachedAdministratorCannotEnterMockModeAfterDatabaseAdministratorRevocation",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "duplicateKeyWithoutMatchingEventRetainsOriginalFailure(boolean)[1]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "duplicateKeyWithoutMatchingEventRetainsOriginalFailure(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[1]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[3]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[4]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[5]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "currentAuthorizationFailurePrecedesBusinessAccess(boolean, ErrorCode)[6]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[1]",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[3]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[4]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[5]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck(String, boolean)[6]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "createdShipmentCannotReceiveAnEvent(boolean)[1]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "createdShipmentCannotReceiveAnEvent(boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "mockEventUsesItsOwnDatabaseGrantPathWithoutOrderReadPermission",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[1]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[3]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[4]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[5]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange(String, boolean)[6]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "equalLatestTimestampRemainsAllowed(boolean)[1]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "equalLatestTimestampRemainsAllowed(boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "class": "com.example.smartmall.fulfillment.ShipmentEventPrecisionTests",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "0.288",
+      "cases": [
+        {
+          "name": "distinctEventWithinTheLatestStoredMillisecondDoesNotMoveBackwards(boolean)[1]",
+          "seconds": "0.034",
+          "passed": true
+        },
+        {
+          "name": "distinctEventWithinTheLatestStoredMillisecondDoesNotMoveBackwards(boolean)[2]",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "nullTimeIsRejectedBeforeAuthorizationOrPersistence(boolean)[1]",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "nullTimeIsRejectedBeforeAuthorizationOrPersistence(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "originalRequestAndDifferentFractionsWithinItsMillisecondReplayOneStoredEvent(boolean)[1]",
+          "seconds": "0.006",
+          "passed": true
+        },
+        {
+          "name": "originalRequestAndDifferentFractionsWithinItsMillisecondReplayOneStoredEvent(boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "endOfSecondFractionIsTruncatedWithoutRoundingIntoTheNextSecond(boolean)[1]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "endOfSecondFractionIsTruncatedWithoutRoundingIntoTheNextSecond(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "lookupInsertAndFirstResponseShareTheSamePersistableMillisecond(boolean)[1]",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "lookupInsertAndFirstResponseShareTheSamePersistableMillisecond(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "duplicateKeyFallbackUsesTheSameCanonicalTimestamp(boolean)[1]",
+          "seconds": "0.002",
+          "passed": true
+        },
+        {
+          "name": "duplicateKeyFallbackUsesTheSameCanonicalTimestamp(boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "millisecondAlignedInputRemainsUnchanged(boolean)[1]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "millisecondAlignedInputRemainsUnchanged(boolean)[2]",
+          "seconds": "0.001",
+          "passed": true
+        },
+        {
+          "name": "fractionInPreviousMillisecondStillFailsChronologicalValidation(boolean)[1]",
+          "seconds": "0.0",
+          "passed": true
+        },
+        {
+          "name": "fractionInPreviousMillisecondStillFailsChronologicalValidation(boolean)[2]",
+          "seconds": "0.0",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "integration": [
+    {
+      "class": "com.example.smartmall.fulfillment.FulfillmentQueueIT",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "13.603",
+      "cases": [
+        {
+          "name": "appendsVisibleEventsAndDeduplicatesReplayWhileHidingInternalNotes",
+          "seconds": "0.388",
+          "passed": true
+        },
+        {
+          "name": "ordinaryEventWriteAndExistingReplayRecheckCommittedCurrentPermission",
+          "seconds": "0.144",
+          "passed": true
+        },
+        {
+          "name": "shipsCrossWarehouseOrderAndTransitionsOrderAfterFinalGroup",
+          "seconds": "0.084",
+          "passed": true
+        },
+        {
+          "name": "mockLogisticsKeepsAdministratorAndFulfillmentGrantWithoutOrderReadRequirement",
+          "seconds": "0.095",
+          "passed": true
+        },
+        {
+          "name": "mockEventInsertRollsBackWhenCurrentGrantIsRevokedAfterRealWrite",
+          "seconds": "0.08",
+          "passed": true
+        },
+        {
+          "name": "acceptsMockLogisticsEventOnlyFromPlatformAdministrator",
+          "seconds": "0.07",
+          "passed": true
+        },
+        {
+          "name": "concurrentSubMillisecondVariantsReplayOneStoredEvent",
+          "seconds": "0.087",
+          "passed": true
+        },
+        {
+          "name": "subMillisecondEventsUseStoredPrecisionForReplayAndOrdering",
+          "seconds": "0.155",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

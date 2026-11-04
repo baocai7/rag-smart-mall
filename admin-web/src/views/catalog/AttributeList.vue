@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import { adminAttributeApi } from '@/api/admin-attribute'
@@ -421,7 +422,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="AttributeList" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">属性规格</h1>
@@ -595,7 +596,7 @@ onMounted(() => {
     </div>
 
     <!-- 新增属性 -->
-    <el-dialog v-model="attributeDialogVisible" title="新增属性" width="560px" destroy-on-close>
+    <el-dialog data-functional-overlay="AttributeList" v-model="attributeDialogVisible" title="新增属性" width="560px" destroy-on-close>
       <el-form
         ref="attributeFormRef"
         :model="attributeForm"
@@ -677,7 +678,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 绑定属性到分类 -->
-    <el-dialog v-model="bindDialogVisible" title="绑定属性" width="520px" destroy-on-close>
+    <el-dialog data-functional-overlay="AttributeList" v-model="bindDialogVisible" title="绑定属性" width="520px" destroy-on-close>
       <div class="form-tip bind-target">将绑定到分类：{{ selectedCategoryName }}</div>
       <el-form ref="bindFormRef" :model="bindForm" :rules="bindRules" label-width="88px">
         <el-form-item label="属性" prop="attributeId">
@@ -763,8 +764,8 @@ onMounted(() => {
   font-size: 11.5px;
   padding: 1px 7px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   border: 1px solid #e2e8f0;
   line-height: 1.5;
 }
@@ -781,32 +782,32 @@ onMounted(() => {
 }
 
 .type-badge--blue {
-  background: #eff6ff;
+  background: var(--bg);
   color: #2563eb;
   border: 1px solid #bfdbfe;
 }
 
 .type-badge--orange {
-  background: #fff7ed;
+  background: var(--bg);
   color: #ea580c;
   border: 1px solid #fed7aa;
 }
 
 .type-badge--purple {
-  background: #f5f3ff;
+  background: var(--bg);
   color: #7c3aed;
   border: 1px solid #ddd6fe;
 }
 
 .type-badge--emerald {
-  background: #ecfdf5;
+  background: var(--bg);
   color: #059669;
   border: 1px solid #a7f3d0;
 }
 
 .type-badge--gray {
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   border: 1px solid #e2e8f0;
 }
 
@@ -821,14 +822,14 @@ onMounted(() => {
 }
 
 .req-badge--must {
-  background: #fef2f2;
+  background: var(--bg);
   color: #dc2626;
   border: 1px solid #fecaca;
 }
 
 .req-badge--opt {
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   border: 1px solid #e2e8f0;
 }
 
@@ -849,8 +850,8 @@ onMounted(() => {
 }
 
 .sku-impact-badge--no {
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   border: 1px solid #e2e8f0;
 }
 

@@ -2,7 +2,10 @@ package com.example.smartmall.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -10,6 +13,7 @@ import com.example.smartmall.admin.application.AlertEventService;
 import com.example.smartmall.admin.domain.AlertEvent;
 import com.example.smartmall.admin.domain.AlertEventRepository;
 import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import java.time.LocalDateTime;
@@ -37,6 +41,52 @@ class AlertEventServiceTests {
                 .isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.list(null, null, null, "101"))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void invalidStatusIsRejectedBeforeAuthorization() {
+        invalid("UNKNOWN", null, null, null);
+    }
+    @Test
+    void invalidSeverityIsRejectedBeforeAuthorization() {
+        invalid(null, "LOUD", null, null);
+    }
+    @Test
+    void invalidComponentIsRejectedBeforeAuthorization() {
+        invalid(null, null, "CPU", null);
+    }
+    @Test
+    void invalidLimitIsRejectedBeforeAuthorization() {
+        invalid(null, null, null, "0");
+    }
+    @Test
+    void nonNumericLimitIsRejectedBeforeAuthorization() {
+        invalid(null, null, null, "ten");
+    }
+    @Test
+    void listThenIdentityChangeWithholdsPage() {
+        when(repository.find(null, null, null, 50)).thenAnswer(i -> {
+            when(repository.findAuthorizedRole(7L)).thenReturn(null);
+            return List.of();
+        });
+        assertThatThrownBy(() -> service.list(null, null, null, null)).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.ACCESS_DENIED));
+    }
+    @Test
+    void missingAlertThenCurrentGrantRevocationIsDeniedNotNotFound() {
+        when(repository.findById(19L)).thenAnswer(i -> {
+            when(repository.findAuthorizedRole(7L)).thenReturn(null);
+            return null;
+        });
+        assertThatThrownBy(() -> service.acknowledge(19L)).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.ACCESS_DENIED));
+        verify(repository, never()).acknowledge(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
+    }
+    private void invalid(String status, String severity, String component, String limit) {
+        assertThatThrownBy(() -> service.list(status, severity, component, limit)).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED));
+        verify(repository, never()).findAuthorizedRole(org.mockito.ArgumentMatchers.anyLong());
+        verify(repository, never()).find(any(), any(), any(), anyInt());
     }
 
     @Test

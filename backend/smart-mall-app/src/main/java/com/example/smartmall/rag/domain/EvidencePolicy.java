@@ -11,6 +11,7 @@ public final class EvidencePolicy {
 
     public static final double DEFAULT_MIN_SCORE = 0.70d;
     public static final int DEFAULT_MAX_INJECTED_CHUNKS = 8;
+    public static final int MAX_SUPPORTED_EVIDENCE = 10;
     public static final int DEFAULT_MAX_QUOTE_LENGTH = 500;
 
     private EvidencePolicy() {
@@ -42,9 +43,9 @@ public final class EvidencePolicy {
 
     private static void validateParameters(int minimumEvidence, double minimumScore,
             int maxInjectedChunks, int maxQuoteLength) {
-        if (minimumEvidence < 1 || minimumEvidence > 8 || !Double.isFinite(minimumScore)
+        if (minimumEvidence < 1 || minimumEvidence > MAX_SUPPORTED_EVIDENCE || !Double.isFinite(minimumScore)
                 || minimumScore < 0 || minimumScore > 1 || maxInjectedChunks < 1
-                || maxInjectedChunks > 8 || maxQuoteLength < 1 || maxQuoteLength > 2_000) {
+                || maxInjectedChunks > MAX_SUPPORTED_EVIDENCE || maxQuoteLength < 1 || maxQuoteLength > 2_000) {
             throw new IllegalArgumentException("Evidence policy parameters are outside the allowed range.");
         }
     }

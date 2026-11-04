@@ -9,6 +9,15 @@ import com.example.smartmall.knowledge.domain.KnowledgeIndexRetryPolicy;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
+import com.example.smartmall.shared.trace.TraceContext;
+import com.example.smartmall.shared.trace.TraceIdGenerator;
+import java.time.Clock;
+import java.time.temporal.ChronoUnit;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import java.util.Locale;
 import java.util.Set;
 import java.time.LocalDateTime;
@@ -29,50 +38,110 @@ public class KnowledgeIndexJobQueryService {
             "PENDING", "PARSE", "SPLIT", "EMBED", "WRITE_ES", "VERIFY", "SWITCH_ALIAS", "DONE");
 
     private final KnowledgeIndexJobRepository repository;
+    private final CurrentPrincipalProvider principals;
+    private final TraceIdGenerator traces;
+    private final Clock clock;
 
-    public KnowledgeIndexJobQueryService(KnowledgeIndexJobRepository repository) {
+    public KnowledgeIndexJobQueryService(KnowledgeIndexJobRepository repository, CurrentPrincipalProvider principals,
+            TraceIdGenerator traces, Clock clock) {
         this.repository = repository;
+        this.principals = principals;
+        this.traces = traces;
+        this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeIndexJobPage list(String versionId, String status, String stage,
             String page, String size) {
-        return repository.findPage(new KnowledgeIndexJobQuery(
+        var query = new KnowledgeIndexJobQuery(
                 parseOptionalId(versionId, "versionId"),
                 parseEnum(status, STATUSES, "status"),
                 parseEnum(stage, STAGES, "stage"),
                 parseBoundedInteger(page, "page", DEFAULT_PAGE, MAX_PAGE),
-                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
+                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE));
+        try {
+            long actor=authorize();
+            var result=repository.findPage(query);
+            recheck(actor);
+            return result;
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
+        }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeIndexJobSummary detail(String jobId) {
         long id = parseRequiredId(jobId, "jobId");
-        var detail = repository.findDetail(id);
-        if (detail == null) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND,
-                    "Knowledge index job was not found.");
+        try {
+            long actor=authorize();
+            KnowledgeIndexJobSummary detail = repository.findDetail(id);
+            if (detail == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge index job was not found.");
+            }
+            recheck(actor);
+            return detail;
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
         }
-        return detail;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeIndexJobRetryResult retry(String jobId) {
         long id = parseRequiredId(jobId, "jobId");
-        KnowledgeIndexJobRetryState state = repository.findRetryState(id);
-        if (state == null || !KnowledgeIndexRetryPolicy.canRetry(
-                state.status(), state.retryCount(), state.maxRetry())) {
-            throw new ApiException(ErrorCode.STATE_CONFLICT,
-                    "The index job is not failed or has exhausted its retry budget.");
+        try {
+            long actor = authorize();
+            KnowledgeIndexJobRetryState state = repository.findRetryState(id);
+            if (state == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge index job was not found.");
+            }
+            if (!KnowledgeIndexRetryPolicy.canRetry(
+                    state.status(), state.retryCount(), state.maxRetry())) {
+                throw conflict();
+            }
+            LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+            LocalDateTime nextRetryAt = now.plus(KnowledgeIndexRetryPolicy.delayBeforeRetry(state.retryCount()));
+            if (!repository.scheduleRetry(id, state.retryCount(), nextRetryAt)) {
+                throw conflict();
+            }
+            // READ_COMMITTED observes a committed revocation after the locked queue changes.
+            if (authorize() != actor) {
+                throw denied();
+            }
+            repository.auditRetry(actor, TraceContext.currentTraceId().orElseGet(traces::next),
+                    id, state.retryCount() + 1, nextRetryAt);
+            recheck(actor);
+            return new KnowledgeIndexJobRetryResult(id, "RETRY_WAIT", nextRetryAt);
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
         }
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        LocalDateTime nextRetryAt = now.plus(
-                KnowledgeIndexRetryPolicy.delayBeforeRetry(state.retryCount()));
-        if (!repository.scheduleRetry(id, state.retryCount(), nextRetryAt)) {
-            throw new ApiException(ErrorCode.STATE_CONFLICT,
-                    "The index job is not failed or has exhausted its retry budget.");
+    }
+
+    private void recheck(long actor) {
+        if(authorize()!=actor)throw denied();
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.")).userId();
+        if (!repository.mayManage(actor)) {
+            throw denied();
         }
-        return new KnowledgeIndexJobRetryResult(id, "RETRY_WAIT", nextRetryAt);
+        return actor;
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current knowledge index task permission is required.");
+    }
+
+    private ApiException conflict() {
+        return new ApiException(ErrorCode.STATE_CONFLICT,
+                "The knowledge index job or source is not retryable, or its retry budget is exhausted.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Knowledge index jobs are currently unavailable.");
     }
 
     private Long parseOptionalId(String value, String field) {
@@ -80,7 +149,11 @@ public class KnowledgeIndexJobQueryService {
             return null;
         }
         try {
-            return Long.parseUnsignedLong(value.trim());
+            long parsed = Long.parseUnsignedLong(value.trim());
+            if (parsed <= 0) {
+                throw new NumberFormatException("identifier is outside the supported range");
+            }
+            return parsed;
         } catch (NumberFormatException exception) {
             throw validation(field + " must be an unsigned integer within the supported ID range.");
         }

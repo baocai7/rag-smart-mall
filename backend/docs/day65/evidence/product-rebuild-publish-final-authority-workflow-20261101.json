@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "5846b45d47148ce43488b026a4d5c83aee918c463b99462caee93f119a6a9529",
+  "scope": "Actual JWT/MySQL/Redis rebuild publish; audit then independent committed maintenance:manage revocation rolls back publication.",
+  "limitations": "Synthetic JWT fixtures; workers delayed; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-rebuild_publish_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-rebuild_publish_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-publish",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-publish",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-publish-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-rebuild-publish",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-publish",
+      "status": 202
+    },
+    {
+      "case": "invalid-publish-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "jobId": "997101001",
+    "status": "PUBLISHING",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild publication repository",
+      "real JWT, MySQL 8.0.36, Redis; workers delayed; model endpoints loopback; ES loopback port1; namespace rebuild-publish-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

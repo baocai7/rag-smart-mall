@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis mock shipment event; missing findShipment then independent committed actor user_role revocation is 403 not 404.",
+  "generatedAt": "2026-11-03T10:47:38.306665Z",
+  "facts": {
+    "missingAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "shipmentId": "999281004",
+    "authorizedMissing": "NOT_FOUND",
+    "source": "MOCK_LOGISTICS"
+  },
+  "requests": [
+    {
+      "case": "login-mock_shipment_event_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-mock_shipment_event_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-mock-event",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-mock-event",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-mock-event-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-mock-shipment-event",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-mock-event",
+      "status": 404
+    },
+    {
+      "case": "invalid-mock-event-id",
+      "status": 400
+    }
+  ]
+}

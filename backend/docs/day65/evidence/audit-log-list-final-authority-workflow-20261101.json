@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "69b0a289bf32a30bca7a7eba78be85cfbd2739562c7eea47e17041803acd893b",
+  "scope": "Actual JWT/MySQL/Redis audit log list; find SQL then independent committed revocation withholds page.",
+  "limitations": "Synthetic audit-log fixtures; workers off; ES loopback; single JVM; not formal provider/quality/capacity/multi-instance or UI. Export request/decision/download unchanged this slice.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-audit_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-audit_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-log-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-result"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic sys_audit_log rows and PLATFORM_ADMIN/CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed revoke after find",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

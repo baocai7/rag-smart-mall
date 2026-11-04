@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-04T15:06:49+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/alert-inventory-actor-final-authority-manifest-20261104.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "e77661c7520a790174a33d05eb7b5857f1578c9c7807fc9568a0f9eb85bf10d2",
+    "sourceCount": 27,
+    "evidenceCount": 3,
+    "sourceOnly": false
+  }
+}

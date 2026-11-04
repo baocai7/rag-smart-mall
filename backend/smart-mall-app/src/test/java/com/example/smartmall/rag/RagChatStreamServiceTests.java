@@ -127,7 +127,7 @@ class RagChatStreamServiceTests {
                     java.util.Map.of("code", "RAG_DEPENDENCY_UNAVAILABLE", "message", "not ready",
                             "retryable", true, "traceId", traceId)));
             return null;
-        }).when(orchestration).run(any(), any(), any(), any(), any(), any(), any(), any());
+        }).when(orchestration).run(any(), any(), any(), any(), any(), any(), any(), any(), any());
         RagGenerationExecutionService generation = new RagGenerationExecutionService(admission,
                 new RagStreamExecutionService(executor, scheduler,
                         new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1)));
@@ -143,11 +143,43 @@ class RagChatStreamServiceTests {
 
         assertThat(bridge.stream().snapshot()).extracting(event -> event.type())
                 .containsExactly(RagSseEventType.ACCEPTED, RagSseEventType.STATUS, RagSseEventType.ERROR);
-        verify(conversations).transitionAssistantMessage(any(), org.mockito.ArgumentMatchers.eq(ChatMessageStatus.PENDING),
-                org.mockito.ArgumentMatchers.eq(ChatMessageStatus.STREAMING), any(), any(Integer.class), any());
+        verify(conversations).claimOrdinaryGeneration(eq("01K80000000000000000000031"),
+                eq("01K80000000000000000000044"), eq(owner));
         verify(conversations).transitionAssistantMessage(any(), org.mockito.ArgumentMatchers.eq(ChatMessageStatus.STREAMING),
                 org.mockito.ArgumentMatchers.eq(ChatMessageStatus.FAILED), any(), any(Integer.class), any());
         verify(permit).close();
+    }
+
+    @Test
+    void withholdsWorkerWhenOrdinaryGenerationClaimIsDenied() {
+        RagConversationOwnerResolver owners = mock(RagConversationOwnerResolver.class);
+        RagConversationService conversations = mock(RagConversationService.class);
+        RagGenerationExecutionService generation = mock(RagGenerationExecutionService.class);
+        RagChatOrchestrationService orchestration = mock(RagChatOrchestrationService.class);
+        RagSseEmitterFactory factory = mock(RagSseEmitterFactory.class);
+        ConversationOwner owner = new ConversationOwner(42L, null);
+        when(owners.resolve(any(), any())).thenReturn(owner);
+        when(conversations.appendMessage(any(), any(), any(), any(), any(), any(), any(Integer.class), any()))
+                .thenReturn(message("01K80000000000000000000041", ChatSenderType.USER,
+                        ChatMessageStatus.COMPLETED));
+        when(conversations.appendPendingAssistant(any(), any(), any()))
+                .thenReturn(message("01K80000000000000000000042", ChatSenderType.ASSISTANT,
+                        ChatMessageStatus.PENDING));
+        org.mockito.Mockito.doThrow(new com.example.smartmall.shared.error.ApiException(
+                com.example.smartmall.shared.error.ErrorCode.ACCESS_DENIED,
+                "Current customer assistant session permission is required."))
+                .when(conversations).claimOrdinaryGeneration(any(), any(), any());
+        RagChatStreamService service = new RagChatStreamService(owners, conversations, generation, orchestration, factory,
+                new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1),
+                new TraceIdGenerator(Clock.systemUTC(), new java.security.SecureRandom()));
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.open(new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                        new MockHttpServletRequest(), new MockHttpServletResponse()))
+                .isInstanceOf(com.example.smartmall.shared.error.ApiException.class)
+                .extracting(error -> ((com.example.smartmall.shared.error.ApiException) error).errorCode())
+                .isEqualTo(com.example.smartmall.shared.error.ErrorCode.ACCESS_DENIED);
+        org.mockito.Mockito.verifyNoInteractions(generation);
+        org.mockito.Mockito.verifyNoInteractions(factory);
     }
 
     @Test
@@ -310,39 +342,18 @@ class RagChatStreamServiceTests {
     @Test
     void asynchronousWorkerStartupFailureTerminatesPendingMessageStreamAndPermit() {
         var fixture = failureFixture();
-        var admission = mock(RagConcurrencyAdmission.class);
-        var permit = mock(RagConcurrencyAdmission.Permit.class);
-        when(admission.acquire(any())).thenReturn(permit);
-        var bridge = RagSseEmitterBridge.fromEmitter(mock(SseEmitter.class));
-        when(fixture.factory().open(any(), any())).thenReturn(bridge);
-        var firstTransition = new java.util.concurrent.atomic.AtomicBoolean(true);
-        doAnswer(invocation -> {
-            ChatMessageStatus expected = invocation.getArgument(1);
-            ChatMessageStatus target = invocation.getArgument(2);
-            if (expected == ChatMessageStatus.PENDING && target == ChatMessageStatus.STREAMING
-                    && firstTransition.compareAndSet(true, false)) {
-                throw new IllegalStateException("synthetic transient database failure");
-            }
-            if (!fixture.status().compareAndSet(expected, target)) {
-                throw new com.example.smartmall.shared.error.ApiException(
-                        com.example.smartmall.shared.error.ErrorCode.STATE_CONFLICT, "Test state changed.");
-            }
-            return null;
-        }).when(fixture.conversations()).transitionAssistantMessage(any(), any(), any(), any(), any(Integer.class), any());
-        var generation = new RagGenerationExecutionService(admission, new RagStreamExecutionService(executor,
-                scheduler, new RagStreamExecutionProperties(Duration.ofSeconds(1), 1, 1)));
+        var generation = mock(RagGenerationExecutionService.class);
+        org.mockito.Mockito.doThrow(new IllegalStateException("synthetic transient database failure"))
+                .when(fixture.conversations()).claimOrdinaryGeneration(any(), any(), any());
 
-        fixture.service(generation, RagSseReplayStore.noop()).open(
-                new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
-                new MockHttpServletRequest(), new MockHttpServletResponse());
-
-        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(2)).untilAsserted(() -> {
-            assertThat(fixture.status().get()).isEqualTo(ChatMessageStatus.FAILED);
-            assertThat(bridge.isClosed()).isTrue();
-            assertThat(bridge.stream().snapshot()).extracting(RagSseEvent::type)
-                    .containsExactly(RagSseEventType.ACCEPTED, RagSseEventType.ERROR);
-            verify(permit).close();
-        });
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                fixture.service(generation, RagSseReplayStore.noop()).open(
+                        new ChatStreamRequest("01K80000000000000000000031", "hello", null, null),
+                        new MockHttpServletRequest(), new MockHttpServletResponse()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("synthetic transient database failure");
+        assertThat(fixture.status().get()).isEqualTo(ChatMessageStatus.PENDING);
+        org.mockito.Mockito.verifyNoInteractions(generation);
         org.mockito.Mockito.verifyNoInteractions(fixture.orchestration());
     }
 

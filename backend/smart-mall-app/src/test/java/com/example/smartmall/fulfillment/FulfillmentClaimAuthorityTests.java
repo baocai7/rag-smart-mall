@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 class FulfillmentClaimAuthorityTests {
@@ -193,6 +194,7 @@ class FulfillmentClaimAuthorityTests {
         var transaction = FulfillmentClaimService.class.getMethod("claim", String.class, String.class)
                 .getAnnotation(Transactional.class);
         assertThat(transaction).isNotNull();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
         assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
         assertThat(transaction.timeout()).isEqualTo(5);
         assertThat(transaction.readOnly()).isFalse();

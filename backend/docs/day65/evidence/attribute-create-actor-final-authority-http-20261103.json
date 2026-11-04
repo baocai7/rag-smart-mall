@@ -1,0 +1,61 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis attribute create; fields parsed before authorize; SQL insert then independent committed actor user_role revocation rolls back the row.",
+  "generatedAt": "2026-11-03T10:44:58.190638Z",
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "code": "ATTR_CREATE_AUTH",
+    "attributeId": "2117568712232263681"
+  },
+  "requests": [
+    {
+      "case": "login-attr_create_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-attr_create_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-attribute-create",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ]
+}

@@ -43,8 +43,8 @@ class DashboardFulfillmentTasksHttpIT {
     static final ObjectMapper JSON = new ObjectMapper();
     static final String PASSWORD = "SyntheticDashboard123!";
     @Container static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36")
-            .withDatabaseName("dashboard_fulfillment_tasks_it").withUsername("test").withPassword("synthetic-test");
-    @Container static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.2.14-alpine").withExposedPorts(6379);
+            .withImagePullPolicy(name -> false).withDatabaseName("dashboard_fulfillment_tasks_it").withUsername("test").withPassword("synthetic-test");
+    @Container static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.2.14-alpine").withImagePullPolicy(name -> false).withExposedPorts(6379);
     @DynamicPropertySource static void properties(DynamicPropertyRegistry r) {
         r.add("spring.datasource.url",MYSQL::getJdbcUrl); r.add("spring.datasource.username",MYSQL::getUsername);
         r.add("spring.datasource.password",MYSQL::getPassword); r.add("spring.data.redis.host",REDIS::getHost);
@@ -56,6 +56,8 @@ class DashboardFulfillmentTasksHttpIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder passwords;
     @Autowired HikariDataSource pool;
+    @Autowired com.example.smartmall.admin.domain.DashboardRepository countProjection;
+    @Autowired com.example.smartmall.admin.domain.DashboardTaskRepository taskProjection;
     @Autowired AccessTokenIssuer issuer;
     @Autowired com.example.smartmall.auth.application.RbacService rbac;
     final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
@@ -81,6 +83,7 @@ class DashboardFulfillmentTasksHttpIT {
         var global=data(tasks("explicit-admin-fulfillment-global-groups",admin,"metric=FULFILLMENT_WAITING",200));assertThat(global.path("total").asLong()).isEqualTo(4);assertThat(ids(global)).containsExactly("939401:939101","939401:939102","939402:939101","939403:939102");
         var noWarehouse=data(tasks("worker-with-no-current-warehouse",tokens.get(8),"metric=FULFILLMENT_WAITING",200));assertThat(noWarehouse.path("total").asLong()).isZero();assertThat(ids(noWarehouse)).isEmpty();
         assertThat(countView(a)).containsEntry("FULFILLMENT_WAITING",2L);assertThat(countView(b)).containsEntry("FULFILLMENT_WAITING",2L);assertThat(countView(admin)).containsEntry("FULFILLMENT_WAITING",4L);
+        verifyWarmAdminScopeChanges(admin);
         for(String invalid:List.of("metric=FULFILLMENT_WAITING&page=0","metric=FULFILLMENT_WAITING&page=201","metric=FULFILLMENT_WAITING&size=51","metric=FULFILLMENT_WAITING&page=01","metric=FULFILLMENT_WAITING&status=PAID","metric=FULFILLMENT_WAITING&warehouseId=939102","metric=FULFILLMENT_WAITING&userId=939006","metric=FULFILLMENT_WAITING&role=PLATFORM_ADMIN","metric=FULFILLMENT_WAITING&allWarehouses=true","metric=FULFILLMENT_WAITING&metric=CATALOG_REVIEW","metric=FULFILLMENT_WAITING&view=tasks"))tasks("strict-query-"+observations.size(),a,invalid,400);
         var max=data(tasks("maximum-bounded-page",a,"metric=FULFILLMENT_WAITING&page=200&size=50",200));assertThat(max.path("total").asLong()).isEqualTo(2);assertThat(ids(max)).isEmpty();
         assertThat(ids(data(tasks("moving-worker-before-assignment-change",moving,"metric=FULFILLMENT_WAITING",200)))).containsExactly("939401:939101","939402:939101");
@@ -110,6 +113,42 @@ class DashboardFulfillmentTasksHttpIT {
                 "facts",Map.of("initialWarehouseA",2,"initialWarehouseB",2,"initialCombinedAdmin",4,"afterClaimA",1,"afterClaimCombinedAdmin",3,"sameJwtAssignmentWithoutInvalidation",true,"splitOrderGroupIdsUnique",true,"privateFieldsNotSelected",true,"excludedFixtures",List.of("disabled warehouse","existing shipment","missing address snapshot","zero reserved sum","cancelled","unpaid","missing paid_at"),"dbFailureStatus",503),
                 "scope","Real local HTTP/login/JWT/RBAC, actual MySQL warehouse scope/count/page and Redis; isolated synthetic permission, assignment and shipment fixtures",
                 "limitations","Preserved compatibility dependency baseline; fixtures are not actual warehouse-management or shipment-claim API acceptance. No current-root build, shipping action, PII decryption, UI or system gate acceptance"));
+    }
+    void verifyWarmAdminScopeChanges(String token) throws Exception {
+        assertThat(rbac.findActiveAuthorization(939006).orElseThrow().roles()).contains("PLATFORM_ADMIN");
+        jdbc.update("INSERT INTO sys_user_warehouse(user_id,warehouse_id) VALUES (939006,939101)");
+        try {
+            var scopedQuery=new com.example.smartmall.admin.domain.DashboardTaskQuery(
+                    com.example.smartmall.admin.domain.DashboardMetric.FULFILLMENT_WAITING,1,10);
+            assertThat(taskProjection.findFulfillmentPage(scopedQuery,939006,false).total()).isEqualTo(2);
+            assertThat(countProjection.counts(Set.of(com.example.smartmall.admin.domain.DashboardMetric.FULFILLMENT_WAITING),939006,false))
+                    .containsEntry(com.example.smartmall.admin.domain.DashboardMetric.FULFILLMENT_WAITING,2L);
+            jdbc.update("DELETE FROM sys_user_role WHERE user_id=939006 AND role_id=(SELECT id FROM sys_role WHERE role_code='PLATFORM_ADMIN')");
+            try {
+                assertWarmAdminScope("warm-admin-membership-revoked",token,2,List.of("939401:939101","939402:939101"));
+                jdbc.update("DELETE FROM sys_user_warehouse WHERE user_id=939006 AND warehouse_id=939101");
+                try { assertWarmAdminScope("warm-admin-revoked-without-warehouse",token,0,List.of()); }
+                finally { jdbc.update("INSERT INTO sys_user_warehouse(user_id,warehouse_id) VALUES (939006,939101)"); }
+            } finally {
+                jdbc.update("INSERT IGNORE INTO sys_user_role(user_id,role_id) SELECT 939006,id FROM sys_role WHERE role_code='PLATFORM_ADMIN'");
+            }
+            assertWarmAdminScope("warm-admin-membership-restored",token,4,List.of("939401:939101","939401:939102","939402:939101","939403:939102"));
+            jdbc.update("UPDATE sys_role SET status='DISABLED' WHERE role_code='PLATFORM_ADMIN'");
+            try { assertWarmAdminScope("warm-admin-role-disabled",token,2,List.of("939401:939101","939402:939101")); }
+            finally { jdbc.update("UPDATE sys_role SET status='ACTIVE' WHERE role_code='PLATFORM_ADMIN'"); }
+            jdbc.update("UPDATE sys_role SET role_code='SYNTHETIC_REVOKED_ADMIN' WHERE role_code='PLATFORM_ADMIN'");
+            try { assertWarmAdminScope("warm-admin-role-code-revoked",token,2,List.of("939401:939101","939402:939101")); }
+            finally { jdbc.update("UPDATE sys_role SET role_code='PLATFORM_ADMIN' WHERE role_code='SYNTHETIC_REVOKED_ADMIN'"); }
+            assertWarmAdminScope("warm-admin-role-restored",token,4,List.of("939401:939101","939401:939102","939402:939101","939403:939102"));
+        } finally { jdbc.update("DELETE FROM sys_user_warehouse WHERE user_id=939006 AND warehouse_id=939101"); }
+    }
+    void assertWarmAdminScope(String name,String token,long total,List<String> expected) throws Exception {
+        assertThat(rbac.findActiveAuthorization(939006).orElseThrow().roles()).contains("PLATFORM_ADMIN");
+        var current=data(tasks(name,token,"metric=FULFILLMENT_WAITING",200));
+        assertThat(current.path("total").asLong()).isEqualTo(total);
+        assertThat(ids(current)).containsExactlyElementsOf(expected);
+        assertThat(countView(token)).containsEntry("FULFILLMENT_WAITING",total);
+        assertThat(rbac.findActiveAuthorization(939006).orElseThrow().roles()).contains("PLATFORM_ADMIN");
     }
     void fixtures() {
         String[] roles={"FULFILLMENT_OPERATOR","FULFILLMENT_OPERATOR","PLATFORM_ADMIN","PRODUCT_OPERATOR","CUSTOMER","PLATFORM_ADMIN","FULFILLMENT_OPERATOR","FULFILLMENT_OPERATOR","FULFILLMENT_OPERATOR","CUSTOMER_SERVICE"};

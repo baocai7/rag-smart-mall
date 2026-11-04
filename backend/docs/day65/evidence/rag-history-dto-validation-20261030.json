@@ -1,0 +1,772 @@
+{
+  "gate": "NOT_EVALUATED",
+  "appTypeCheck": "PASS",
+  "contractTypeCheck": "PASS",
+  "tests": 129,
+  "testFiles": 34,
+  "newUnitTests": 0,
+  "updatedExistingTestFile": "tests/unit/rag-session-client.spec.ts",
+  "classes": [
+    {
+      "file": "tests/component/assistant-citation-version.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "citation snapshot version presentation shows the cited version without claiming it is the active version and keeps the product link",
+          "status": "passed"
+        },
+        {
+          "name": "citation snapshot version presentation keeps a source without a product readable while avoiding a new download link",
+          "status": "passed"
+        },
+        {
+          "name": "citation snapshot version presentation does not label a citation with no recorded version as v0 or current",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/component/common-state.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "AppButton does not emit click while loading",
+          "status": "passed"
+        },
+        {
+          "name": "FormErrorSummary exposes field errors as an alert",
+          "status": "passed"
+        },
+        {
+          "name": "AsyncState keeps forbidden distinct from empty",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/account-normalizer.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "account normalizer normalizes username and phone login accounts",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer scores password complexity without sending it anywhere",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer greets by local hour",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer calculates profile completeness aligning with C04 prototype 85% baseline",
+          "status": "passed"
+        },
+        {
+          "name": "formatRmb formats storefront prices without recomputing checkout totals",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/after-sale-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "C10 售后类型与输入校验契约 只开放与当前数据库约束一致的两种售后类型（隐藏换货）",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 申请售后时拦截空商品、空原因或少于 10 字的问题描述",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 订单在待付款或已取消等未支付状态下不可申请售后",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 售后申请成功后，生成 AS 开头服务单号，流转为 AFTER_SALE 并写入订单时间线",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 C09 订单详情页根据售后单号生成精准 AI 客服深链",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/assistant-citation-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Java knowledge citation wire contract maps the actual title, version and page fields while preserving large string IDs",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract prefers canonical snapshot fields when legacy aliases are also present",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract keeps legacy mock citation aliases working",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract uses the same mapping for legacy citation batches",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [0]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [-1]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [1.5]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [2]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [null]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [9007199254740992]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not infer a version or page when the snapshot omits them",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract retains snapshot metadata through a split real wire frame",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/assistant-stream-replay.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Assistant Chat SSE Reconnection & Replay Client replayAssistantStream 携带 Last-Event-ID 请求后端重放路径",
+          "status": "passed"
+        },
+        {
+          "name": "Assistant Chat SSE Reconnection & Replay Client 流式异常中断且已获取 traceId 时，透明触发重放恢复会话",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/backend-health.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "fetchBackendHealth reports UP from actuator",
+          "status": "passed"
+        },
+        {
+          "name": "fetchBackendHealth reports unreachable when the app is down",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/c-end-kernel.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "readCsrfToken reads XSRF-TOKEN without logging it",
+          "status": "passed"
+        },
+        {
+          "name": "formatYuan formats display strings only",
+          "status": "passed"
+        },
+        {
+          "name": "validateUploadFile rejects disallowed types before upload",
+          "status": "passed"
+        },
+        {
+          "name": "useAsyncTask maps 429 to rateLimited",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cancel-registry.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "CancelRegistry aborts the previous controller when replacing the same key",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cart-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "cart mapper maps backend cart items to storefront CartLine",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper maps invalidity codes to CartLineIssue",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper accepts mock CartLine arrays unchanged",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper normalizes backend snapshot payloads",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cart-merge.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "guestMergeNoteCopy uses merged titles and does not invent names",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/catalog-utils.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "scene mapping maps header scenes to category roots",
+          "status": "passed"
+        },
+        {
+          "name": "priceRangeId matches chip ranges from URL numbers",
+          "status": "passed"
+        },
+        {
+          "name": "highlightParts marks query hits without using HTML",
+          "status": "passed"
+        },
+        {
+          "name": "skuStockHintCopy uses stockHint without inventing counts",
+          "status": "passed"
+        },
+        {
+          "name": "specChipLabel adds real SKU prices only when an axis differs",
+          "status": "passed"
+        },
+        {
+          "name": "findCategory returns parent and ancestors",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/checkout-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "checkout mapper maps ready Day23 preview snapshots",
+          "status": "passed"
+        },
+        {
+          "name": "checkout mapper normalizes not-ready responses without tokens",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/csrf-cookie.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "CSRF recovery after a full page reload reads the double-submit cookie without an in-memory session",
+          "status": "passed"
+        },
+        {
+          "name": "CSRF recovery after a full page reload returns no token when the cookie is absent or malformed",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/fault-injection-and-degradation.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 1. MySQL 故障注入 (503 SERVICE_UNAVAILABLE) 捕获 503 服务不可用错误，并保留 traceId 且禁止伪造交易成功",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 2. Elasticsearch 故障注入 (SEARCH_UNAVAILABLE / 503) 捕获 ES 停机错误，阻断回退 MySQL 模糊全表扫",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 3. Embedding API 降级 (BM25_FALLBACK) 当语义向量不可用时，关键词搜索仍正常工作，状态标记为降级",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 4. Chat API / 配额耗尽 (MODEL_UNAVAILABLE / MODEL_QUOTA_EXHAUSTED) MODEL_UNAVAILABLE 错误事件使助手状态平滑进入 DEGRADED，不拖垮主流程",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 4. Chat API / 配额耗尽 (MODEL_UNAVAILABLE / MODEL_QUOTA_EXHAUSTED) 终态状态机在 DEGRADED 时继续生成 token 但不转为 COMPLETED",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 5. Redis 故障 / 限流 (RATE_LIMITED / 429) 解析 429 限流响应头中的 Retry-After 字段",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 6. MCP 工具调用故障 (MCP_TIMEOUT / MCP_UNAVAILABLE) 工具调用失败时标记 toolResult.degraded 并在 done 时维持 DEGRADED",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 7. MinIO 媒体上传故障 (MEDIA_UPLOAD_FAILED / 503) MinIO 宕机时上传抛出 503，任务不标记为 ACTIVE",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/guide-add-cart-feedback.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract useCartBadgeStore triggerBump triggers bumped state and resets after timeout",
+          "status": "passed"
+        },
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract useCartBadgeStore bump increments count and triggers bump animation",
+          "status": "passed"
+        },
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract cart.add updates lines and triggers badge bump animation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/guide-incremental-slots.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 初始状态为引导开场白，槽位为空",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 首轮自然语言提问抽取品类与场景，并支持增量保留",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 多轮自然语言增量输入合并预算与现货约束 (MERGE 模式)",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 自然语言支持品牌排除 (excludedBrands)",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 选择放宽快捷胶囊 (relax chip) 正确移除对应维度约束",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 完成导购推荐时输出带理由的推荐卡片与对比表",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) activeSlotItems 正确提取结构化偏好列表并支持直接通过 relaxConstraint 清除单维度",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/http-error.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "normalizeApiError keeps ApiError instances",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeApiError maps cancelled axios errors",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeApiError maps field errors and retry-after",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-logistics-fact.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isOrderLogisticsQuestion detects logistics intent and skips pure after-sale tickets",
+          "status": "passed"
+        },
+        {
+          "name": "extractOrderNoHint reads labeled or ZG order numbers",
+          "status": "passed"
+        },
+        {
+          "name": "buildOrderLogisticsFact labels source as order detail API not MCP",
+          "status": "passed"
+        },
+        {
+          "name": "buildOrderLogisticsFact explains unpaid / unshipped without inventing tracking",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "order mapper maps Day25 list summaries without address or timeline",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper maps Day25 detail with shipment timeline and paidAt from PAID event",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper maps Day30B shipment events and drops empty shipment shells",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper normalizes mock arrays and backend page envelopes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-utils.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "afterSaleTicket parses service ticket from timeline",
+          "status": "passed"
+        },
+        {
+          "name": "afterSaleTypeLabel parses type from timeline label",
+          "status": "passed"
+        },
+        {
+          "name": "orderHeadExtra shows 服务单 for after-sale orders",
+          "status": "passed"
+        },
+        {
+          "name": "orderStateHint keeps pending-pay countdown only in head tag",
+          "status": "passed"
+        },
+        {
+          "name": "shippedAt / progressSteps falls back to latest shipment event when timeline lacks SHIPPED",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/privacy-page-data.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) initializes default privacy preferences",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) persists preferences per user",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) manages 7-day account deregistration cooling-off lifecycle",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) generates downloadable JSON export file without memory leaks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/privacy-sessions.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "privacy prefs defaults to login protect and guide memory on",
+          "status": "passed"
+        },
+        {
+          "name": "privacy prefs keeps prefs per user",
+          "status": "passed"
+        },
+        {
+          "name": "clearGuideSessions removes only GUIDE records for that user",
+          "status": "passed"
+        },
+        {
+          "name": "sessionPreview summarizes guide rounds and recommendations from snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "guide session snapshot keeps preference tags and messages for restore",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/product-search-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "mapPublicProductSearch maps Day34D card fields and search meta",
+          "status": "passed"
+        },
+        {
+          "name": "mapPublicProductSearch keeps MSW suggest and marks BM25_FALLBACK degraded",
+          "status": "passed"
+        },
+        {
+          "name": "mapPublicProductSearch 支持原型 search.html 典型错别字（如 降噪尔机 → 降噪耳机）纠错映射",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/product-stock-fact.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isProductStockQuestion detects stock intent",
+          "status": "passed"
+        },
+        {
+          "name": "buildProductStockFact labels source as product detail API and uses stockHint copy",
+          "status": "passed"
+        },
+        {
+          "name": "buildProductStockFact handles off-sale without inventing stock",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/rag-session-client.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) listServerSessions 请求 /assistant/sessions 路径与分页参数",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) createServerSession 提交 productId 与 title",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) listServerSessionMessages 路径正确编码 sessionId",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) deleteServerSession 调用 DELETE 端点",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) claimServerSession 调用 POST /assistant/sessions/{sessionId}/claim 认领游客会话",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) submitAssistantFeedback 提交好评 (rating: 1)",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) submitAssistantFeedback 提交点踩并携带原因与留言 (rating: -1)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/recommend-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "recommend mapper assigns POPULAR/NEW/SCENE channels without SESSION or CF",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/refresh-single-flight.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "refresh single-flight shares one in-flight refresh",
+          "status": "passed"
+        },
+        {
+          "name": "refresh single-flight starts a new refresh after the previous one settles",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/safe-url.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isSafeReturnUrl accepts in-app paths only",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/search-es-down.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "search ES-down flag detects and strips the dev simulation marker",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sessions-page-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 初始原型演示会话集（INITIAL_DEMO_SESSIONS）结构完整对齐 sessions.html",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 seedDemoSessionsIfEmpty 仅在用户存储为空时播种，非空时不覆盖已有会话",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话分类 Tab 过滤规则契约（ALL=6，GUIDE=1，CHAT=3）",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话类型标签与视觉样式（sessionKindLabel / sessionKindClass）契约",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话列表摘要文本格式化（sessionPreview）涵盖导购、拒答、订单与引用问答",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话检索匹配契约（支持标题、摘要与偏好标签多维检索）",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 clearAllAssistantSessions 彻底清空当前用户会话，且不影响其它用户",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 exportSessionsJson 导出合法 JSON 数据且字段完备",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 assistant query contract: 支持 product 与 productId 别名兼容与上下文解析",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sse-parser.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "SSE parser reassembles frames split across chunks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sse-state.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "SSE state machine ignores tokens after a hard terminal status",
+          "status": "passed"
+        },
+        {
+          "name": "SSE state machine keeps degraded while generating remaining tokens",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/use-assistant-feedback.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "useAssistantChat - submitFeedback 机制 成功提交好评后保持 rating = 1 且状态正常",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 提交点踩并携带原因与备注",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 提交异常时自动回滚原有评分与原因并抛出异常",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 消息不存在时静默跳过",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "reportSha256": "9a14f5fe9411e396fa1ca5e6fc37a2b965619ab24dbe056893dc25f00e3bd022",
+  "lint": {
+    "status": "PASS",
+    "maxWarnings": 0,
+    "files": [
+      "src/api/domains/assistant/assistant.types.ts",
+      "tests/unit/rag-session-client.spec.ts",
+      "tests/contracts/rag-history.ts"
+    ]
+  },
+  "resolvedConfig": {
+    "checkedRoots": [
+      "./tests/contracts/rag-history.ts",
+      "./tests/unit/rag-session-client.spec.ts"
+    ],
+    "sha256": "7f331a4c7166946854febe00e92791a9182281c69407a4709b4f801849cb32f7"
+  },
+  "negativeControl": {
+    "root": "/private/tmp/mall-rag-message-dto-negative-20261030",
+    "changedFiles": [
+      "tests/contracts/rag-history.ts"
+    ],
+    "changedProbeSha256": "c7fca1803a7bde87c9a7fb832f90f2819d07265aedeade60be80012ca1f2edb3",
+    "exitCode": 2,
+    "expectedDiagnosticCodes": [
+      "TS2339",
+      "TS2339",
+      "TS2322"
+    ],
+    "result": "EXPECTED_REJECTION",
+    "scope": "Independent derivative removes only three expected-error comments; two forbidden role/seq fields and absent plan-as-object are rejected. Positive final inputs unchanged."
+  },
+  "logsSha256": {
+    "app-typecheck": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contract-typecheck": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests": "7776f518f029e0949bf808a4e9a681b120c5d59d6059883b164089fc5bf905b9",
+    "lint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "negative": "94b5ce38914a87adbf7322fc739cc31823b9ce3a2c7186fa28c14b16cb638f25"
+  },
+  "runtime": "Existing Node22.22.2 within projectengines",
+  "limitations": "Mocked HTTP transport and compile-only DTO boundaries. No runtime response validator/mapper or Java/HTTP/browser run added."
+}

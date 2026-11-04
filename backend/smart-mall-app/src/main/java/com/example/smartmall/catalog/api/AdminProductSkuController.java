@@ -9,7 +9,6 @@ import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -52,7 +51,7 @@ public class AdminProductSkuController {
                         request.enabled(), request.sort(), request.productVersion(), currentUserId()));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{skuId}").buildAndExpand(Long.toUnsignedString(result.skuId())).toUri();
-        return ResponseEntity.created(location)
+        return ResponseEntity.created(location).header("Cache-Control", "no-store")
                 .body(ApiResponse.ok(AdminProductDetailResponse.from(result.product())));
     }
 
@@ -70,7 +69,8 @@ public class AdminProductSkuController {
                         request.salePrice(), request.marketPrice(), request.weightGrams(),
                         request.enabled(), request.sort(), request.version(),
                         request.productVersion(), currentUserId()));
-        return ResponseEntity.ok(ApiResponse.ok(AdminProductDetailResponse.from(detail)));
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(AdminProductDetailResponse.from(detail)));
     }
 
     @DeleteMapping("/{skuId}")
@@ -80,17 +80,14 @@ public class AdminProductSkuController {
             @PathVariable String skuId,
             @RequestParam(required = false) Long version,
             @RequestParam(required = false) Long productVersion) {
+        long parsedProductId = parseId(productId, "productId");
+        long parsedSkuId = parseId(skuId, "skuId");
         if (version == null || productVersion == null || version < 0 || productVersion < 0) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     "version and productVersion must be greater than or equal to 0.");
         }
-        service.delete(
-                parseId(productId, "productId"),
-                parseId(skuId, "skuId"),
-                version,
-                productVersion,
-                currentUserId());
-        return ResponseEntity.noContent().build();
+        service.delete(parsedProductId, parsedSkuId, version, productVersion, currentUserId());
+        return ResponseEntity.noContent().header("Cache-Control", "no-store").build();
     }
 
     private List<ProductSkuSpecCommand> toSpecs(List<ProductSkuSpecRequest> specs) {
@@ -100,10 +97,9 @@ public class AdminProductSkuController {
     }
 
     private long currentUserId() {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Authenticated principal is unavailable"));
-        return principal.userId();
+        return currentPrincipalProvider.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 
     private long parseId(String value, String field) {

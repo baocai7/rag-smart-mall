@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface AdminHealthSnapshotPort {
 
+    boolean mayRead(long actorId);
+
     AdminHealthSnapshot snapshot();
 
     /** Optional operational queue data; lightweight test adapters may omit it. */

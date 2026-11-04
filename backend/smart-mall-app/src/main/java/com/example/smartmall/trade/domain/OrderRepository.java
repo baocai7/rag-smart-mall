@@ -12,6 +12,10 @@ public interface OrderRepository {
 
     Optional<PlacedOrder> findOwnedById(long userId, long orderId);
 
+    boolean canCreateOwnOrder(long actorId);
+
+    boolean canReadOwnOrder(long actorId);
+
     boolean lockActiveUser(long userId);
 
     Optional<CheckoutAddressRevision> lockOwnedAddress(long userId, long addressId);

@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T09:31:04+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Knowledge upload parse-before-authorize; invalid file/sourceId never hit currentManagerRole.",
+  "unit": {
+    "tests": 2408,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 246,
+    "newTests": 7,
+    "newClasses": 1,
+    "durationSeconds": 35.621,
+    "finishedAt": "2026-11-02T09:31:04+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 924.7,
+    "finishedAt": "2026-11-02T07:03:28+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "invalid-file-before-authorize"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "parsedBeforeAuthorize": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sourceId": "997731100",
+      "authorizedInvalidFile": "BUSINESS_RULE_VIOLATION"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. B21 UI remains a later slice."
+}

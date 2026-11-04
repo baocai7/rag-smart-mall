@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-11-01T08:00:05.144991+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after cleanup validate/findTask SQL, before HEAD. Claim/permit/complete audits and list/detail reads stay unchanged.",
+  "unit": {
+    "tests": 1732,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 3,
+    "newClasses": 0,
+    "durationSeconds": 24.483,
+    "finishedAt": "2026-11-01T15:57:46+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 21.12,
+    "finishedAt": "2026-11-01T15:59:37+08:00",
+    "applicationRequests": 73,
+    "previousCleanupRequests": 72,
+    "registrationRequestsUnchanged": 41,
+    "newCases": [
+      "permission-revoked-after-validate-read"
+    ],
+    "logins": 5,
+    "facts": {
+      "deletedMetadata": 11,
+      "protectedRegisteredObjects": 4,
+      "headCalls": 35,
+      "physicalDeleteDelegates": 8,
+      "lostCommitAcknowledgementsAfterActualCommit": 1,
+      "registeredVersionsUnchanged": 4,
+      "protectedRegisteredFiles": 4,
+      "completionAuditRows": 11,
+      "completedIntents": 11,
+      "deleteCalls": 11,
+      "fixtureOnlyObjectRestores": 6,
+      "fixtureOnlyObjectRemoval": 1,
+      "maxDeletePermissionsPerIntent": 3,
+      "naturalReplayAdditionalStorageCalls": 0,
+      "modelBudgetAttempts": 0,
+      "logicalClockAdvanceSeconds": 721,
+      "phaseOrder": "registration-http.json facts precede cleanup; this file records the subsequent cleanup phase"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic TXT/MinIO/JWT. Final check-to-response window and REQUIRES_NEW outer transaction limits remain. Registration HTTP 41 is a prior phase and not added to the 73 cleanup observations."
+}

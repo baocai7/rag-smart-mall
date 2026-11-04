@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_status_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_status_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-status"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-status"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-status-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-status"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-status"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "brandId": "998851001",
+    "enabled": false,
+    "version": 2
+  },
+  "generatedAt": "2026-11-03T08:21:35.682055Z",
+  "scope": "JWT/MySQL/Redis brand status write final authority; SQL updateStatus then independent committed PLATFORM_ADMIN role revocation rolls back the status. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

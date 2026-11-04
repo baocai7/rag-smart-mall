@@ -7,5 +7,6 @@ public record CreateAttributeCommand(
         String name,
         String valueType,
         String unit,
-        List<String> options) {
+        List<String> options,
+        long actorUserId) {
 }

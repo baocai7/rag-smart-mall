@@ -1,0 +1,61 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis knowledge upload; missing findSource then independent committed actor user_role revocation is 403 not 404.",
+  "generatedAt": "2026-11-03T10:50:41.701125Z",
+  "facts": {
+    "missingAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "sourceId": "999241100",
+    "authorizedMissing": "NOT_FOUND"
+  },
+  "requests": [
+    {
+      "case": "login-knowledge_upload_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-knowledge_upload_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-upload",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-upload",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-upload-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-upload-source",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-upload",
+      "status": 404
+    },
+    {
+      "case": "invalid-upload-source",
+      "status": 400
+    }
+  ]
+}

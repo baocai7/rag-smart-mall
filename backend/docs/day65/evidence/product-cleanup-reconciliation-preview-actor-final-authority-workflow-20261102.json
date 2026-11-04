@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "c79261a9f05634b743219aec6859cff22610a87807d150fc07cb51dc851220c0",
+  "scope": "JWT/MySQL/Redis cleanup reconciliation preview read final authority; inventory inspect then independent committed PLATFORM_ADMIN role revocation withholds the observation. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES inventory stubbed absent; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing cleanup reconciliation preview global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_recon_preview_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_recon_preview_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-reconciliation-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "taskId": "998571001",
+    "observation": "INDEX_ABSENT",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy inspect then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/catalog/index-cleanups/{taskId}/reconciliation-preview; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

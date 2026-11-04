@@ -12,7 +12,9 @@ import java.util.Locale;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -31,27 +33,31 @@ public class AlertEventService {
         this.principals = principals;
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public List<AlertEvent> list(String status, String severity, String component, String limit) {
-        long actorId = actorId();
-        authorize(actorId);
-        int size = 50;
-        if (limit != null && !limit.isBlank()) {
-            try { size = Integer.parseInt(limit.trim()); } catch (NumberFormatException ex) { throw validation(); }
-            if (size < 1 || size > 100) throw validation();
+        int size = size(limit);
+        String normalizedStatus = value(status, STATUSES);
+        String normalizedSeverity = value(severity, SEVERITIES);
+        String normalizedComponent = value(component, COMPONENTS);
+        try {
+            long actorId = actorId();
+            authorize(actorId);
+            List<AlertEvent> events = repository.find(normalizedStatus, normalizedSeverity, normalizedComponent, size);
+            authorize(actorId);
+            return events;
+        } catch (ApiException e) { throw e; }
+        catch (DataAccessException | TransactionException e) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Alert list is temporarily unavailable.");
         }
-        List<AlertEvent> events = repository.find(value(status, STATUSES), value(severity, SEVERITIES), value(component, COMPONENTS), size);
-        authorize(actorId);
-        return events;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
     public AlertEvent acknowledge(long id) {
         long actorId = actorId();
         authorize(actorId);
-        AlertEvent current = existing(id);
+        AlertEvent current = existing(actorId, id);
         if (!"OPEN".equals(current.status()) || !repository.acknowledge(id, actorId)) conflict();
-        AlertEvent updated = existing(id);
+        AlertEvent updated = existing(actorId, id);
         String role = authorize(actorId);
         repository.appendAudit(actorId, role, traceId(), "ALERT_ACKNOWLEDGED", id);
         return updated;
@@ -61,18 +67,28 @@ public class AlertEventService {
     public AlertEvent close(long id) {
         long actorId = actorId();
         authorize(actorId);
-        AlertEvent current = existing(id);
+        AlertEvent current = existing(actorId, id);
         if (!"ACKNOWLEDGED".equals(current.status()) || !repository.close(id)) conflict();
-        AlertEvent updated = existing(id);
+        AlertEvent updated = existing(actorId, id);
         String role = authorize(actorId);
         repository.appendAudit(actorId, role, traceId(), "ALERT_CLOSED", id);
         return updated;
     }
 
-    private AlertEvent existing(long id) {
+    private AlertEvent existing(long actorId, long id) {
         AlertEvent event = repository.findById(id);
-        if (event == null) throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Alert event was not found.");
+        if (event == null) {
+            authorize(actorId);
+            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Alert event was not found.");
+        }
         return event;
+    }
+    private int size(String limit) {
+        if (limit == null || limit.isBlank()) return 50;
+        final int size;
+        try { size = Integer.parseInt(limit.trim()); } catch (NumberFormatException ex) { throw validation(); }
+        if (size < 1 || size > 100) throw validation();
+        return size;
     }
     private String value(String value, Set<String> allowed) {
         if (value == null || value.isBlank()) return null;

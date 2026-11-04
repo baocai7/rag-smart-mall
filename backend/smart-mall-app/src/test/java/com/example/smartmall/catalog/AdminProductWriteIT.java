@@ -77,6 +77,7 @@ class AdminProductWriteIT {
         jdbcTemplate.update("DELETE FROM mall_category WHERE id IN (?, ?)",
                 CATEGORY_ID, OTHER_CATEGORY_ID);
         jdbcTemplate.update("DELETE FROM mall_brand WHERE id = ?", BRAND_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category
@@ -94,6 +95,8 @@ class AdminProductWriteIT {
                 VALUES (?, 'product_write_operator', '$2a$12$test-only-unused-hash',
                         'Product writer', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, brand_id, title, status, version,

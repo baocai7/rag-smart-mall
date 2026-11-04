@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-11-03T23:38:23+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Knowledge upload registration HTTP IT converted to actor sys_user_role revoke for PRODUCT_OPERATOR knowledge:manage checks via KnowledgeUploadRegistrationHost.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 52,
+    "finishedAt": "2026-11-03T23:38:23+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "failures": 0,
+    "firstRun": true,
+    "requests": 41,
+    "companionRequests": {
+      "knowledge-upload-cleanup-actor-final-authority-http.json": 76
+    },
+    "completed": true,
+    "revocationCases": [
+      {
+        "gate": "knowledge-upload-registration-actor-final-authority-http.json",
+        "case": "warm-revoked-upload",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-registration-actor-final-authority-http.json",
+        "case": "permission-revoked-after-put",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-registration-actor-final-authority-http.json",
+        "case": "permission-revoked-after-file-version-job-write",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-registration-actor-final-authority-http.json",
+        "case": "permission-revoked-after-receipt-audit",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "warm-current-grant-revoked",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-owned-list",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-owned-detail",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-missing-detail",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-validate-read",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-delete-attempt-audit",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-completed-claim-read",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-claim-audit",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-head",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-completion-audit",
+        "status": 403
+      },
+      {
+        "gate": "knowledge-upload-cleanup-actor-final-authority-http.json",
+        "case": "permission-revoked-after-completed-receipt-read",
+        "status": 403
+      }
+    ]
+  },
+  "skipped": {
+    "KnowledgeManagementAuthorityHttpIT": "original fails under pool=2 concurrent/RR"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 5,
+  "ddl": false,
+  "notes": "Hikari maximum-pool-size=4; original KnowledgeUploadRegistrationHttpIT retains global sys_role_permission strip for PRODUCT_OPERATOR knowledge:manage."
+}

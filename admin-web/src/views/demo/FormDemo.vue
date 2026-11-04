@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import IconPicker from '@/components/IconSelector/IconPicker.vue'
@@ -64,7 +65,7 @@ function handleReset(): void {
 </script>
 
 <template>
-  <div class="demo-form">
+  <div data-functional-page="FormDemo" class="demo-form">
     <div class="page-card">
       <h3 class="card-title">基础表单</h3>
       <div class="form-body">
@@ -305,7 +306,7 @@ select.form-input {
 .btn-primary {
   background: var(--el-color-primary);
   border-color: var(--el-color-primary);
-  color: #fff;
+  color: var(--on-accent-ink);
 }
 
 .btn-primary:hover {

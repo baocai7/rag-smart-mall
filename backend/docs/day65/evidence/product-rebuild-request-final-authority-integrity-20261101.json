@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T13:15:04+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/product-rebuild-request-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "75d0c6c4474879fc12f548a4802ef86e889e8db9e2fb361c13e6011d89b18b93",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

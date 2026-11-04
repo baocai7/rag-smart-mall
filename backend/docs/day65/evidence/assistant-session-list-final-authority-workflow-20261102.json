@@ -1,0 +1,73 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "773264c8459de85a551b67348666f42d99d34c631c17c7bcdebc32f2784f3f95",
+  "scope": "Actual JWT/MySQL/Redis assistant session list; SQL findOwnedActiveSessions then independent committed CUSTOMER role revocation withholds the rows.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest list path unchanged and not the HTTP window.",
+  "requestCount": 12,
+  "requests": [
+    {
+      "case": "login-session_list_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-session_list_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "create-owned-session",
+      "status": 201
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "customer-me",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-session-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-limit",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "listed": 1,
+    "sessionId": "01M6DM3T1NGJQQRBHDDP0VT61E",
+    "userId": "998071",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findOwnedActiveSessions then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; authenticated create then list; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

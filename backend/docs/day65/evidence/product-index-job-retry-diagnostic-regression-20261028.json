@@ -1,0 +1,139 @@
+{
+  "scope": "Actual JWT/SQL/ES point diagnostic of current read-generation document metadata; no models or mutation from diagnostic endpoint",
+  "facts": {
+    "metadataPortReadsOutsideSqlTransaction": 16,
+    "outboxWrites": 0,
+    "activeGeneration": 3,
+    "esExternalVersion": 5,
+    "diagnosticAuditWrites": 0,
+    "modelProvidersConfigured": false,
+    "esSourceVersion": 4,
+    "businessVersion": 4,
+    "maintenanceIntents": 0,
+    "confirmedProjectionVersion": 2,
+    "fixtures": [
+      "synthetic users/catalog and successful incremental history",
+      "explicit metadata-only documents, not a search quality dataset",
+      "role/grant revoke-restore and catalog-version mutation after read",
+      "read alias1-to3 switch barriers and persisted route3",
+      "close/reopen exact isolated generation3; no index deletion",
+      "all workers disabled, model endpoints blank"
+    ]
+  },
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "anonymous",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-with-both-grants",
+      "status": 403
+    },
+    {
+      "case": "operator-current-live-version",
+      "status": 200
+    },
+    {
+      "case": "admin-current",
+      "status": 200
+    },
+    {
+      "case": "scope-query",
+      "status": 400
+    },
+    {
+      "case": "duplicate-query",
+      "status": 400
+    },
+    {
+      "case": "noncanonical-id",
+      "status": 400
+    },
+    {
+      "case": "missing-sql-product",
+      "status": 404
+    },
+    {
+      "case": "missing-document",
+      "status": 200
+    },
+    {
+      "case": "tombstone-current",
+      "status": 200
+    },
+    {
+      "case": "draft-absent",
+      "status": 200
+    },
+    {
+      "case": "malformed-document",
+      "status": 200
+    },
+    {
+      "case": "external-version-conflict",
+      "status": 200
+    },
+    {
+      "case": "es-behind",
+      "status": 200
+    },
+    {
+      "case": "es-ahead",
+      "status": 200
+    },
+    {
+      "case": "off-sale-live-document",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "role-revoked-after-es-read",
+      "status": 403
+    },
+    {
+      "case": "product-changed-after-es-read",
+      "status": 409
+    },
+    {
+      "case": "alias-changed-after-es-read",
+      "status": 409
+    },
+    {
+      "case": "sql-route-alias-disagreement",
+      "status": 409
+    },
+    {
+      "case": "persisted-generation-three",
+      "status": 200
+    },
+    {
+      "case": "closed-active-index-unavailable",
+      "status": 503
+    },
+    {
+      "case": "dependency-restored",
+      "status": 200
+    },
+    {
+      "case": "openapi",
+      "status": 200
+    }
+  ],
+  "completed": true,
+  "limitations": "Synthetic catalog/metadata documents and explicit SQL/alias barriers; version equality is not content/vector/search quality or a distributed snapshot. Last incremental success is history across generations, not last publication time."
+}

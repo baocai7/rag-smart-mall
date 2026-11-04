@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T18:03:40+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-lock-source-missing-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "7007c83804b232f12957b1e83f61f0934c87b1367a5d008d0404287e4f3a7a49",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

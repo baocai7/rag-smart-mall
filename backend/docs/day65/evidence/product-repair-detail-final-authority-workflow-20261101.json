@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "1d52e2594b4b48e822c5a09d37a446f7953d6a23efeb7466638a74f162892955",
+  "scope": "Actual JWT/MySQL/Redis scoped repair detail; find then independent committed catalog:manage and index-job:manage revocation withholds job.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-repair_detail_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_detail_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-detail",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-detail",
+      "status": 403
+    },
+    {
+      "case": "admin-detail",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-detail-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-detail",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "invalid-detail-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "jobId": "997141001",
+    "productId": "997141002",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild/repair repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage and index-job:manage revoke after find",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# 后台 actor 角色撤销批量围栏
+
+把后台 37 个仍以全局剥离角色权限（DELETE sys_role_permission）撤权的 HTTP IT，转换为后期风格的 actor 角色撤销（只删该测试管理员自己的 sys_user_role、恢复时按原种子角色补回）。涉及：AdminHealth、AlertListFilter、AttributeCreate、AttributeList、DashboardCounts、DashboardHealth、DashboardTasks、FulfillmentClaimMissing、FulfillmentShipmentMissing、InventoryAdjustmentMissing、InventoryLedgerMissing、KnowledgeActionReceiptMissing、KnowledgeActivateInnerFind、KnowledgeChunkPreviewFilter、KnowledgeDisableInnerFind、KnowledgeIndexJobListFilter、KnowledgeLockSourceMissing、KnowledgePublicationDisableMissing、KnowledgePublicationMissing、KnowledgeSourceCreate、KnowledgeSourceListFilter、KnowledgeSourceMetadata、KnowledgeSourceProduct、KnowledgeSourceStatus、KnowledgeUploadMissingSource、KnowledgeUploadParse、KnowledgeVersionListFilter、McpTools、MockShipmentEventMissing、ModelBudgetSnapshot、OwnedFailedMediaRecoveryMissing、ProductCreateDuplicate、ProductIndexJobListFilter、ProductListFilter、ProductWriteMissingDetail、SearchAnalytics、ShipmentEventMissing。原 IT 全部保留；跳过审计日志/FAQ 列表/提示词模型（两名用户共享被撤角色）、清理 worker、知识管理大用例、上传注册、失败脱敏、平台设置、看板快捷入口与两条重建/修复 workflow。
+
+## 结果
+
+37 个 HTTP IT 同批首轮全过（18:50:56 结束），每个 11 次左右=2 登录+应用请求；撤权用例均 403，恢复后成功。全量单测 2930/295 类 00:28/18:51:57，生产无改动，新增 0 unit。62 声明输入/38 证据 HASHES_MATCH，manifest `3b6d247187a37ebcef5915156fae15810f7ea388fec565e337e9eb03be522ed8`。Gate NOT_EVALUATED；不触 Embedding、售后、模型生成，无 DDL/提交。

@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.function.Function;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -33,12 +35,18 @@ public class FulfillmentReadService {
         this.authorization = authorization;
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public List<WarehouseSummary> listWarehouses() {
-        return authorizedRead(repository::findWarehouses);
+        try {
+            return authorizedRead(repository::findWarehouses);
+        } catch (TransactionException exception) {
+            throw InventoryManagementAuthorization.unavailable();
+        }
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public InventoryBalancePage listInventory(InventoryListCriteria criteria) {
         InventorySearchQuery query = new InventorySearchQuery(
                 parseNullableId(criteria.warehouseId(), "warehouseId"),
@@ -46,28 +54,39 @@ public class FulfillmentReadService {
                 normalizeKeyword(criteria.q()),
                 parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE),
                 parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE));
-        return authorizedRead(scope -> repository.findInventory(scope, query));
+        try {
+            return authorizedRead(scope -> repository.findInventory(scope, query));
+        } catch (TransactionException exception) {
+            throw InventoryManagementAuthorization.unavailable();
+        }
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public InventoryLedgerPage listInventoryLedger(
             String inventoryId, InventoryLedgerCriteria criteria) {
         long parsedInventoryId = parseRequiredId(inventoryId, "inventoryId");
         int page = parseBoundedInteger(criteria.page(), "page", DEFAULT_PAGE, MAX_PAGE);
         int size = parseBoundedInteger(criteria.size(), "size", DEFAULT_SIZE, MAX_SIZE);
-        return authorizedRead(scope -> {
-            if (!repository.canReadInventory(scope, parsedInventoryId)) {
-                throw new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
-            }
-            InventoryLedgerPage result = repository.findInventoryLedger(
-                    scope, parsedInventoryId, page, size);
-            if (!repository.canReadInventory(scope, parsedInventoryId)) {
-                throw new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
-            }
-            return result;
-        });
+        try {
+            return authorizedRead(scope -> {
+                if (!repository.canReadInventory(scope, parsedInventoryId)) {
+                    authorization.recheck(scope);
+                    throw new ApiException(
+                            ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
+                }
+                InventoryLedgerPage result = repository.findInventoryLedger(
+                        scope, parsedInventoryId, page, size);
+                if (!repository.canReadInventory(scope, parsedInventoryId)) {
+                    authorization.recheck(scope);
+                    throw new ApiException(
+                            ErrorCode.RESOURCE_NOT_FOUND, "Inventory balance was not found.");
+                }
+                return result;
+            });
+        } catch (TransactionException exception) {
+            throw InventoryManagementAuthorization.unavailable();
+        }
     }
 
     private <T> T authorizedRead(Function<WarehouseAccessScope, T> query) {

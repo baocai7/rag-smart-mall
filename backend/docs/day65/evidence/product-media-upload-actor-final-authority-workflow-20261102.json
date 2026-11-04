@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "3a009df8e8d3905db11a1250d48266fc4487e48761c1331d96b954ed7f70f096",
+  "scope": "JWT/MySQL/Redis product media upload write final authority; SQL insertUploading then independent committed PLATFORM_ADMIN role revocation rolls back the ACTIVE row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing media upload global-strip HTTP IT remains. ObjectStorage put/delete stubbed.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_upload_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_upload_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-upload",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-upload",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-upload-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-media-upload",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-upload",
+      "status": 201
+    },
+    {
+      "case": "invalid-upload-file",
+      "status": 422
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998811",
+    "fileId": "2117254179936636930",
+    "originalName": "cover.png",
+    "status": "ACTIVE",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insertUploading then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/files/product-media; JWT/MySQL/Redis",
+      "Hikari pool size 3; three connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

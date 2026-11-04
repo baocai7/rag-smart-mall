@@ -11,7 +11,9 @@ import com.example.smartmall.trade.application.OrderLifecycleService;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -33,19 +35,33 @@ public class FulfillmentClaimService {
         this.orderLifecycleService = orderLifecycleService;
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public FulfillmentClaimView claim(String orderIdValue, String warehouseIdValue) {
         long orderId = positiveId(orderIdValue, "orderId");
         long warehouseId = positiveId(warehouseIdValue, "warehouseId");
-        WarehouseAccessScope scope = authorization.requireCurrentScope();
+        WarehouseAccessScope scope;
+        try {
+            scope = authorization.requireCurrentScope();
+        } catch (TransactionException exception) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "Fulfillment authorization is temporarily unavailable.");
+        }
         if (!repository.canAccessWarehouse(scope, warehouseId)) {
             throw new ApiException(
                     ErrorCode.ACCESS_DENIED,
                     "Warehouse is outside the current account scope.");
         }
 
-        OrderActionResult order = orderLifecycleService.startPickingByStaff(
-                scope.userId(), orderId);
+        OrderActionResult order;
+        try {
+            order = orderLifecycleService.startPickingByStaff(scope.userId(), orderId);
+        } catch (ApiException exception) {
+            if (exception.errorCode() == ErrorCode.RESOURCE_NOT_FOUND) {
+                authorization.recheck(scope);
+            }
+            throw exception;
+        }
         if (repository.findExistingClaim(orderId, warehouseId).isPresent()) {
             throw conflict("This order and warehouse group is already claimed.");
         }

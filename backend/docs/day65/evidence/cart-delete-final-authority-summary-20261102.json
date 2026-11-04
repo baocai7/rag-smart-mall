@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T14:36:22+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Customer cart DELETE same-actor DB CUSTOMER+cart:manage-own recheck after deleteItem; write then revoke is 403 and rolls back. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2579,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 267,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 26.326,
+    "finishedAt": "2026-11-02T14:36:22+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.4,
+    "finishedAt": "2026-11-02T14:35:52+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-cart-delete"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "skuId": "997951030",
+      "authorizedMissing": "NOT_FOUND"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Dead helpers remain a later slice. B21 UI remains a later slice."
+}

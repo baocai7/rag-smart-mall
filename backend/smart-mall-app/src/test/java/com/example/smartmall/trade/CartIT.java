@@ -33,6 +33,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -578,6 +581,15 @@ class CartIT {
     }
 
     private void addAfterBarrier(CountDownLatch ready, CountDownLatch start) {
+        var jwt = Jwt.withTokenValue("synthetic-cart-owner")
+                .header("alg", "none")
+                .subject(Long.toUnsignedString(OWNER_ID))
+                .claim("roles", List.of("CUSTOMER"))
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(
+                jwt, List.of(
+                        new SimpleGrantedAuthority("ROLE_CUSTOMER"),
+                        new SimpleGrantedAuthority("cart:manage-own"))));
         try {
             ready.countDown();
             if (!start.await(5, TimeUnit.SECONDS)) {
@@ -587,6 +599,8 @@ class CartIT {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Concurrent cart test was interrupted.", exception);
+        } finally {
+            SecurityContextHolder.clearContext();
         }
     }
 

@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis fulfillment claim; missing lockOrder then independent committed actor user_role revocation is 403 not 404.",
+  "generatedAt": "2026-11-03T10:49:32.857203Z",
+  "facts": {
+    "warehouseId": "999071003",
+    "orderId": "999071004",
+    "missingAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 3,
+    "embeddingBudgetAttempts": 0,
+    "authorizedMissing": "NOT_FOUND"
+  },
+  "requests": [
+    {
+      "case": "login-fulfillment_claim_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-fulfillment_claim_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-claim",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-claim",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-claim-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-fulfillment-claim",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-claim",
+      "status": 404
+    },
+    {
+      "case": "invalid-claim-id",
+      "status": 400
+    }
+  ]
+}

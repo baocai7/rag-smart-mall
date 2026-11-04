@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "7c08412d46491c5be13b6882399d886fc14b2bf8baa86e1eb66f6f8a0e794d8f",
+  "scope": "JWT/MySQL/Redis admin support queue read final authority; SQL findPage then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-support_queue_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-support_queue_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-support-queue",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-list-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "listed": 0,
+    "userId": "998321",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy findPage then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/cs/conversations; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

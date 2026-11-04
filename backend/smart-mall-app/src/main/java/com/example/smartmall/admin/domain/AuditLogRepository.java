@@ -4,6 +4,8 @@ import java.util.List;
 import java.time.LocalDateTime;
 
 public interface AuditLogRepository {
+    boolean mayRead(long actor);
+    boolean mayExport(long actor);
     List<AuditLogEntry> find(AuditLogQuery query);
 
     void appendExportRequest(long jobId, long actorUserId, String actorRoleCode, String traceId,

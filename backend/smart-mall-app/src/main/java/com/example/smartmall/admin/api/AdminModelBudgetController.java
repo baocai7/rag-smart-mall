@@ -1,10 +1,11 @@
 package com.example.smartmall.admin.api;
 
+import com.example.smartmall.admin.application.ModelBudgetSnapshotService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.model.ModelCallBudgetSnapshot;
-import com.example.smartmall.shared.model.ModelCallBudgetStatusPort;
 import java.time.Instant;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,15 +16,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiPaths.ADMIN + "/platform/model-budget")
 @PreAuthorize("hasAuthority('config:manage')")
 public class AdminModelBudgetController {
-    private final ModelCallBudgetStatusPort status;
+    private final ModelBudgetSnapshotService service;
 
-    public AdminModelBudgetController(ModelCallBudgetStatusPort status) {
-        this.status = status;
+    public AdminModelBudgetController(ModelBudgetSnapshotService service) {
+        this.service = service;
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<SnapshotResponse>> snapshot() {
-        return ResponseEntity.ok(ApiResponse.ok(SnapshotResponse.from(status.snapshot())));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(SnapshotResponse.from(service.read())));
     }
 
     public record SnapshotResponse(int chatLimit, int chatUsed, int embeddingLimit,

@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "fc06ae9f823a87854103c9bf4eaee9b12897d5cf9216a96cf4c0f80808ca4683",
+  "scope": "JWT/MySQL/Redis cleanup confirm read final authority; SQL activeJob during confirm then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES stubbed; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing cleanup preview list-read HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_confirm_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_confirm_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-confirm",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "itemCount": 0,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy confirm-phase activeJob then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/catalog/index-cleanup-candidates; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

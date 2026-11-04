@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T20:45:25+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductRebuildService.list REQUIRES_NEW/READ_COMMITTED/5s same-actor DB maintenance:manage recheck after list; read then actor role revoke is 403 and withholds the page. No model.",
+  "unit": {
+    "tests": 2898,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 26.146,
+    "finishedAt": "2026-11-02T20:45:25+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductRebuildServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.51,
+    "finishedAt": "2026-11-02T20:44:51+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-rebuild-list"
+    ],
+    "facts": {
+      "seededRows": 3,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998651",
+      "jobId": "998651001",
+      "itemCount": 1
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing rebuild list global-strip HTTP IT remains."
+}

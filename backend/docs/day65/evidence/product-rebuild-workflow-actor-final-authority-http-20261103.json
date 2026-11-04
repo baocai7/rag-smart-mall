@@ -1,0 +1,365 @@
+{
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "operator-maintenance-grant-without-platform-role",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "invalid-jwt-preview",
+      "status": 401
+    },
+    {
+      "case": "operator-permission-is-not-platform-role",
+      "status": 403
+    },
+    {
+      "case": "customer-preview",
+      "status": 403
+    },
+    {
+      "case": "initial-empty-preview",
+      "status": 200
+    },
+    {
+      "case": "current-maintenance-revocation",
+      "status": 403
+    },
+    {
+      "case": "restored-maintenance-same-jwt",
+      "status": 200
+    },
+    {
+      "case": "authorization-database-pool-unavailable",
+      "status": 503
+    },
+    {
+      "case": "database-recovered-preview",
+      "status": 200
+    },
+    {
+      "case": "admin-openapi-contract",
+      "status": 200
+    },
+    {
+      "case": "create-main-product",
+      "status": 201
+    },
+    {
+      "case": "upload-real-cover",
+      "status": 201
+    },
+    {
+      "case": "bind-main-cover",
+      "status": 201
+    },
+    {
+      "case": "create-main-sku",
+      "status": 201
+    },
+    {
+      "case": "submit-main-review",
+      "status": 200
+    },
+    {
+      "case": "publish-main-catalog-product",
+      "status": 200
+    },
+    {
+      "case": "create-draft-1",
+      "status": 201
+    },
+    {
+      "case": "create-draft-2",
+      "status": 201
+    },
+    {
+      "case": "create-draft-3",
+      "status": 201
+    },
+    {
+      "case": "create-draft-4",
+      "status": 201
+    },
+    {
+      "case": "create-draft-5",
+      "status": 201
+    },
+    {
+      "case": "create-draft-6",
+      "status": 201
+    },
+    {
+      "case": "create-draft-7",
+      "status": 201
+    },
+    {
+      "case": "create-draft-8",
+      "status": 201
+    },
+    {
+      "case": "create-draft-9",
+      "status": 201
+    },
+    {
+      "case": "create-draft-10",
+      "status": 201
+    },
+    {
+      "case": "create-draft-11",
+      "status": 201
+    },
+    {
+      "case": "create-draft-12",
+      "status": 201
+    },
+    {
+      "case": "create-draft-13",
+      "status": 201
+    },
+    {
+      "case": "create-draft-14",
+      "status": 201
+    },
+    {
+      "case": "create-draft-15",
+      "status": 201
+    },
+    {
+      "case": "create-draft-16",
+      "status": 201
+    },
+    {
+      "case": "create-draft-17",
+      "status": 201
+    },
+    {
+      "case": "create-draft-18",
+      "status": 201
+    },
+    {
+      "case": "create-draft-19",
+      "status": 201
+    },
+    {
+      "case": "create-draft-20",
+      "status": 201
+    },
+    {
+      "case": "create-draft-21",
+      "status": 201
+    },
+    {
+      "case": "create-draft-22",
+      "status": 201
+    },
+    {
+      "case": "preview-all-23-rows",
+      "status": 200
+    },
+    {
+      "case": "duplicate-confirmation",
+      "status": 400
+    },
+    {
+      "case": "client-index-scope-rejected",
+      "status": 400
+    },
+    {
+      "case": "query-scope-rejected",
+      "status": 400
+    },
+    {
+      "case": "cursor-duplicate-rejected",
+      "status": 400
+    },
+    {
+      "case": "noncanonical-detail-id",
+      "status": 400
+    },
+    {
+      "case": "missing-job",
+      "status": 404
+    },
+    {
+      "case": "request-cancellable-rebuild",
+      "status": 202
+    },
+    {
+      "case": "building-job-http-responsive",
+      "status": 200
+    },
+    {
+      "case": "early-publish-building-conflict",
+      "status": 409
+    },
+    {
+      "case": "concurrent-active-rebuild-conflict",
+      "status": 409
+    },
+    {
+      "case": "search-current-rebuilt-product",
+      "status": 200
+    },
+    {
+      "case": "cancel-building",
+      "status": 200
+    },
+    {
+      "case": "cancel-idempotent",
+      "status": 200
+    },
+    {
+      "case": "replay-cancelled-request",
+      "status": 202
+    },
+    {
+      "case": "changed-idempotent-content",
+      "status": 409
+    },
+    {
+      "case": "request-full-rebuild",
+      "status": 202
+    },
+    {
+      "case": "ready-job-detail",
+      "status": 200
+    },
+    {
+      "case": "history-first-page",
+      "status": 200
+    },
+    {
+      "case": "history-next-page",
+      "status": 200
+    },
+    {
+      "case": "concurrent-publish-b",
+      "status": 202
+    },
+    {
+      "case": "concurrent-publish-a",
+      "status": 202
+    },
+    {
+      "case": "published-confirmation-replay",
+      "status": 202
+    },
+    {
+      "case": "published-job-cannot-cancel",
+      "status": 409
+    },
+    {
+      "case": "search-current-rebuilt-product",
+      "status": 200
+    },
+    {
+      "case": "public-cover",
+      "status": 307
+    },
+    {
+      "status": 200,
+      "case": "signed-cover-bytes",
+      "scope": "isolated storage GET; URL omitted"
+    },
+    {
+      "case": "create-guide-guest",
+      "status": 201
+    },
+    {
+      "case": "read-guide-state",
+      "status": 200
+    },
+    {
+      "case": "confirm-guide-preferences",
+      "status": 200
+    },
+    {
+      "case": "guide-after-rebuild",
+      "status": 200
+    },
+    {
+      "case": "live-edit-outbox-rejection",
+      "status": 503
+    },
+    {
+      "case": "post-rebuild-product-update",
+      "status": 200
+    },
+    {
+      "case": "take-rebuilt-product-off-sale",
+      "status": 200
+    },
+    {
+      "case": "off-sale-hidden-after-rebuild",
+      "status": 200
+    },
+    {
+      "case": "create-guide-guest",
+      "status": 201
+    },
+    {
+      "case": "read-guide-state",
+      "status": 200
+    },
+    {
+      "case": "confirm-guide-preferences",
+      "status": 200
+    },
+    {
+      "case": "guide-after-rebuild",
+      "status": 200
+    }
+  ],
+  "completed": true,
+  "limitations": "Single JVM, synthetic identities/category/prompts and initial alias deployment fixtures; local synthetic models, 1s scan/heartbeat; SQL grant revocation and connection-pool fault fixtures; not formal provider/UI/capacity or process failover",
+  "scope": "Actual login/JWT, strict rebuild HTTP, automatically scheduled backfill/publication/acknowledgement and normal product worker; API-created catalog/media/SKU reaching search/guide",
+  "facts": {
+    "openApiRebuildGetResponses": {
+      "200": {
+        "description": "OK",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiResponseProductRebuildPage"
+            }
+          }
+        }
+      }
+    },
+    "automaticRebuildHeartbeatObserved": true,
+    "liveEditOutboxRollbackVerified": true,
+    "nullableBrandPreserved": true,
+    "activeGeneration": 3,
+    "productsCreatedThroughHttp": 23,
+    "cancelledRebuilds": 1,
+    "publishedRebuilds": 1,
+    "manifestAcknowledged": 23,
+    "finalBusinessVersion": 6,
+    "embeddingHttpCalls": 6,
+    "chatHttpCalls": 1,
+    "finalSearchVersion": 6,
+    "manualWorkerCalls": 0,
+    "productAliasFixtureCalls": 1,
+    "oldIndexRetained": true,
+    "publicationExtraEmbeddingCalls": 0,
+    "currentDatabaseRoleGateVerified": true,
+    "observedEmbeddingHttpCalls": 6,
+    "observedChatHttpCalls": 1
+  }
+}

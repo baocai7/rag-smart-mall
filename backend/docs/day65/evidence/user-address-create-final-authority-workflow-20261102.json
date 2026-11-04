@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "f61f575dd5dc0dd0ae42a47a3dfbd3507112e1ec4d31cb5192f42038c12eb3b0",
+  "scope": "Actual JWT/MySQL/Redis customer address create; SQL insert then independent committed CUSTOMER role revocation withholds the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-address_create_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-address_create_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "customer-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-address-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "listedAfterCreate": 1,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "addressId": "2117124411400437762",
+    "writeAfterRevocation": true,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy create then independent committed CUSTOMER role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

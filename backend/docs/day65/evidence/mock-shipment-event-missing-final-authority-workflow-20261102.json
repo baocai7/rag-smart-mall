@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "da90b2b47610020309cca372fc1e413060d93cf5fe5f7bed3a746a780666c490",
+  "scope": "Actual JWT/MySQL/Redis mock shipment event; missing findShipment then independent committed fulfillment:manage revocation is 403 not 404.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-mock_shipment_event_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-mock_shipment_event_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-mock-event",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-mock-event",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-mock-event-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-mock-shipment-event",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-mock-event",
+      "status": 404
+    },
+    {
+      "case": "invalid-mock-event-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "missingAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "shipmentId": "997821004",
+    "authorizedMissing": "NOT_FOUND",
+    "source": "MOCK_LOGISTICS",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; mock-events missing shipment then spy findShipment",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed fulfillment:manage revoke after empty findShipment",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

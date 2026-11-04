@@ -1,0 +1,67 @@
+{
+  "requests" : [ {
+    "case" : "login-guide_state_read_fence_auth_customer",
+    "status" : 200
+  }, {
+    "case" : "login-guide_state_read_fence_auth_admin",
+    "status" : 200
+  }, {
+    "case" : "create-owned-session",
+    "status" : 201
+  }, {
+    "case" : "seed-guide-state",
+    "status" : 200
+  }, {
+    "case" : "read-guide-state",
+    "status" : 200
+  }, {
+    "case" : "seed-prepare",
+    "status" : 200
+  }, {
+    "case" : "anonymous-guide-state",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-guide-state",
+    "status" : 403
+  }, {
+    "case" : "customer-me",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-guide-state-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-me",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-guide-state-read-reconcile",
+    "status" : 403
+  }, {
+    "case" : "read-unwritten-after-revoke",
+    "status" : 200
+  }, {
+    "case" : "grant-restored-guide-state",
+    "status" : 200
+  }, {
+    "case" : "missing-session",
+    "status" : 404
+  }, {
+    "case" : "invalid-session-id",
+    "status" : 400
+  } ],
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis assistant GET guide-state reconcile fence; SQL find then independent CUSTOMER role revocation withholds Redis reconcile on GET. Restored GET projects PENDING prepare without model.",
+  "generatedAt" : "2026-11-02T09:40:52.644240Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "readAfterRevocation" : true,
+    "sessionId" : "01M6DT442PV6TA99WNWZSJVB6W"
+  }
+}

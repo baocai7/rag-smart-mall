@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -194,7 +195,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="BrandList" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">品牌管理</h1>
@@ -306,7 +307,7 @@ onMounted(() => {
       </el-table>
     </div>
 
-    <el-dialog
+    <el-dialog data-functional-overlay="BrandList"
       v-model="dialogVisible"
       :title="dialogTitle"
       width="520px"
@@ -362,7 +363,7 @@ onMounted(() => {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--on-accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,8 +396,8 @@ onMounted(() => {
 
 .count-badge {
   font-size: 11.5px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 2px 7px;
   border-radius: 6px;
   font-weight: 500;
@@ -437,30 +438,30 @@ onMounted(() => {
 
 .btn-action--primary:hover {
   background: var(--cta);
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--danger {
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   border-color: #fecaca;
 }
 
 .btn-action--danger:hover {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--ghost {
   color: var(--muted);
   border-color: var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .btn-action--ghost:hover:not(:disabled) {
   color: var(--ink);
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .btn-action:disabled {

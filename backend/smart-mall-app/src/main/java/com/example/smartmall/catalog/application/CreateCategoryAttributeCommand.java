@@ -5,5 +5,6 @@ public record CreateCategoryAttributeCommand(
         long attributeId,
         boolean required,
         boolean sku,
-        int sortOrder) {
+        int sortOrder,
+        long actorUserId) {
 }

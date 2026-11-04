@@ -8,6 +8,8 @@ public interface UserAddressRepository {
 
     boolean lockActiveUser(long userId);
 
+    boolean canAccessOwnAddresses(long actorId);
+
     boolean hasActiveAddress(long userId);
 
     List<StoredUserAddress> findActiveByOwner(long userId);

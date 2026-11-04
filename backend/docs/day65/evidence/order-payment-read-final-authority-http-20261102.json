@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 12,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-order_pay_read_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-order_pay_read_auth_admin"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-payment"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-payment"
+    },
+    {
+      "status": 200,
+      "case": "customer-payment"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-payment-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-payment"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-order-payment"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-payment"
+    },
+    {
+      "status": 404,
+      "case": "missing-order"
+    },
+    {
+      "status": 400,
+      "case": "invalid-order-id"
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "authorizedMissing": "NOT_FOUND",
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "orderId": "998031100",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findLatestOwnedByOrder then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

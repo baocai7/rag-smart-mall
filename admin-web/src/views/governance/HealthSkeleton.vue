@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B24 平台治理 · 健康与任务 —— 深度对齐 mall-ui-prototype/admin/health.html。
  * 真实接入 /admin/platform/health 与 /admin/platform/alerts 接口。
@@ -238,7 +239,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page health-page">
+  <div data-functional-page="HealthSkeleton" class="admin-page health-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">健康与任务</h1>
@@ -424,7 +425,7 @@ onMounted(() => {
     </section>
 
     <!-- 死信处理弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="HealthSkeleton"
       v-model="deadLetterVisible"
       title="异步死信任务与 Outbox 故障恢复"
       width="680px"

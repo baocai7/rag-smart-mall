@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-media_upload_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_upload_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-upload",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-upload",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-upload-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-media-upload",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-upload",
+      "status": 201
+    },
+    {
+      "case": "invalid-upload-file",
+      "status": 422
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "originalName": "cover.png",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "fileId": "2117254179936636930",
+    "status": "ACTIVE"
+  },
+  "generatedAt": "2026-11-02T13:55:07.850148Z",
+  "scope": "JWT/MySQL/Redis product media upload write final authority; SQL insertUploading then independent committed PLATFORM_ADMIN role revocation rolls back the ACTIVE row. No model.",
+  "gate": "NOT_EVALUATED"
+}

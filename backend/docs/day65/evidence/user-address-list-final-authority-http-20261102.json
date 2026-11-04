@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-address_list_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-address_list_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "create-owned-address",
+      "status": 201
+    },
+    {
+      "case": "customer-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-address-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "readAfterRevocation": true,
+    "addressId": "2117123439114657794",
+    "listed": 1,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findActiveByOwner then independent committed CUSTOMER role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503; create then list",
+      "no existing business connections touched"
+    ]
+  }
+}

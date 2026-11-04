@@ -1,0 +1,72 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "79fc7c1909533010bed453396dff29ada3f7190349cbf06a7579eaa351a731a5",
+  "scope": "Actual JWT/MySQL/Redis customer order cancel; SQL cancelOrder then independent committed CUSTOMER role revocation rolls back the write.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 12,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-order_cancel_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-order_cancel_auth_admin"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-cancel"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-cancel"
+    },
+    {
+      "status": 200,
+      "case": "customer-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-cancel-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-read"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-order-cancel"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-cancel"
+    },
+    {
+      "status": 404,
+      "case": "missing-order"
+    },
+    {
+      "status": 400,
+      "case": "invalid-order-id"
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "authorizedMissing": "NOT_FOUND",
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "orderId": "998001100",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy cancelOrder then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

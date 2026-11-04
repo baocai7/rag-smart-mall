@@ -1,0 +1,210 @@
+{
+  "facts" : [ {
+    "snapshot" : {
+      "ai_guide_turn_commit" : 0,
+      "ai_trace" : 2,
+      "chatUsed" : 2,
+      "ai_chat_message" : 4,
+      "ai_message_citation" : 2,
+      "providerHttp" : 2
+    },
+    "case" : "disabled-chat-no-generation-side-effects"
+  }, {
+    "snapshot" : {
+      "ai_guide_turn_commit" : 0,
+      "ai_trace" : 3,
+      "chatUsed" : 3,
+      "ai_chat_message" : 6,
+      "ai_message_citation" : 3,
+      "providerHttp" : 3
+    },
+    "case" : "old-streams-history-replay-survive-entry-disable"
+  } ],
+  "scope" : "Actual app HTTP/settings/SSE/admission/history/SQL/Redis; synthetic retrieval fixture and loopback Chat provider; no ES recall/quality or formal provider acceptance",
+  "generatedAt" : "2026-11-04T07:48:56.165346Z",
+  "syntheticChatHttp" : 3,
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 200,
+    "case" : "login-5"
+  }, {
+    "status" : 200,
+    "case" : "public-compatible-default"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-management"
+  }, {
+    "status" : 403,
+    "case" : "operator-management-denied"
+  }, {
+    "status" : 403,
+    "case" : "high-claim-denied"
+  }, {
+    "status" : 201,
+    "case" : "create-user-session"
+  }, {
+    "status" : 201,
+    "case" : "create-guest-session"
+  }, {
+    "status" : 200,
+    "case" : "default-guest-chat"
+  }, {
+    "status" : 200,
+    "case" : "explicit-initial-guide-preference"
+  }, {
+    "status" : 200,
+    "case" : "disable-only-chat-while-stream-held"
+  }, {
+    "status" : 200,
+    "case" : "accepted-stream-finishes-after-switch"
+  }, {
+    "status" : 503,
+    "case" : "new-user-chat-disabled"
+  }, {
+    "status" : 503,
+    "case" : "new-guest-chat-disabled"
+  }, {
+    "status" : 200,
+    "case" : "guide-independent-of-chat-toggle"
+  }, {
+    "status" : 200,
+    "case" : "guide-confirmation-while-chat-disabled"
+  }, {
+    "status" : 200,
+    "case" : "chat-on-guide-and-guest-off"
+  }, {
+    "status" : 200,
+    "case" : "public-independent-switches"
+  }, {
+    "status" : 200,
+    "case" : "authenticated-chat-remains-enabled"
+  }, {
+    "status" : 200,
+    "case" : "read-state-before-blocked-guide"
+  }, {
+    "status" : 503,
+    "case" : "guest-flag-blocks-standard-chat"
+  }, {
+    "status" : 503,
+    "case" : "guide-chat-blocked-before-admission"
+  }, {
+    "status" : 503,
+    "case" : "guide-preview-blocked"
+  }, {
+    "status" : 503,
+    "case" : "confirmation-post-retry-also-blocked"
+  }, {
+    "status" : 503,
+    "case" : "guest-guide-preview-blocked"
+  }, {
+    "status" : 403,
+    "case" : "customer-cannot-publish-switches"
+  }, {
+    "status" : 200,
+    "case" : "blocked-guide-state-unchanged"
+  }, {
+    "status" : 200,
+    "case" : "disable-all-new-entries"
+  }, {
+    "status" : 200,
+    "case" : "public-all-disabled"
+  }, {
+    "status" : 503,
+    "case" : "all-disabled-user-chat"
+  }, {
+    "status" : 503,
+    "case" : "all-disabled-guide-post"
+  }, {
+    "status" : 200,
+    "case" : "owned-history-survives"
+  }, {
+    "status" : 200,
+    "case" : "owned-guest-history-survives"
+  }, {
+    "status" : 200,
+    "case" : "owned-user-replay-survives"
+  }, {
+    "status" : 200,
+    "case" : "owned-guest-replay-survives"
+  }, {
+    "status" : 404,
+    "case" : "replay-still-rejects-other-user"
+  }, {
+    "status" : 404,
+    "case" : "replay-still-rejects-other-guest"
+  }, {
+    "status" : 200,
+    "case" : "state-reset-allowed-while-disabled"
+  }, {
+    "status" : 400,
+    "case" : "public-query-rejected"
+  }, {
+    "status" : 400,
+    "case" : "admin-query-rejected"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-43"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-44"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-45"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-46"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-47"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-48"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-49"
+  }, {
+    "status" : 503,
+    "case" : "audit-failure-rolls-back-version"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-read"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-publish"
+  }, {
+    "status" : 200,
+    "case" : "public-projection-does-not-need-config-permission"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-public-settings-fail-closed"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-entry-fails-before-generation"
+  }, {
+    "status" : 503,
+    "case" : "database-unavailable-is-not-default-on"
+  }, {
+    "status" : 200,
+    "case" : "database-recovery"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-publication-a"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-publication-b"
+  }, {
+    "status" : 200,
+    "case" : "public-flags-match-published-winner"
+  } ]
+}

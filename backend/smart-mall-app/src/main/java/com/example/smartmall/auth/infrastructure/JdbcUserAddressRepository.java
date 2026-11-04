@@ -26,6 +26,16 @@ public class JdbcUserAddressRepository implements UserAddressRepository {
     }
 
     @Override
+    public boolean canAccessOwnAddresses(long actorId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE' AND r.role_code='CUSTOMER'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public boolean hasActiveAddress(long userId) {
         Integer count = jdbcTemplate.queryForObject("""
                 SELECT COUNT(*) FROM sys_user_address

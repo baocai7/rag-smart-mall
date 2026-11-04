@@ -1,0 +1,49 @@
+{
+  "allBasisCounts": {
+    "chain_single_item_listed": 7806,
+    "release_config": 58,
+    "release_floor": 4,
+    "release_model": 4,
+    "sample_purchase": 50,
+    "sample_purchase_per_metre": 8,
+    "sample_purchase_quantity_average": 16
+  },
+  "allRegionCounts": {
+    "CN-mainland": 140,
+    "HK": 7806
+  },
+  "inputSha256": {
+    "reviewed-samples.jsonl": "c15d5e3f80de8a8f27fe816cb64c53db361d0e55e83e69e6a3b9deec4481ebd9",
+    "sources.json": "a67b81a78b5716eabfe9a27424996062715ce36168b1eba1b5bafd1f36e656be"
+  },
+  "logicalRowsSha256": "28b0ab956af3b1991e67f2f11b878bde6686d721ced8f0c13681f7332b2d154c",
+  "newCategoryCounts": {
+    "PP-R给水管": 8,
+    "休闲裤": 1,
+    "帐篷": 7,
+    "手套": 1,
+    "智能门锁": 30,
+    "睡袋": 9,
+    "轮滑鞋": 8,
+    "运动帽": 4,
+    "运动袖套": 6
+  },
+  "newChannelCounts": {
+    "京东": 10,
+    "唯品会": 11,
+    "天猫": 8,
+    "拼多多": 6,
+    "未逐行披露": 30,
+    "淘宝": 4,
+    "淘宝/天猫": 4,
+    "苏宁易购": 1
+  },
+  "newDistinctBrandLabels": 62,
+  "newJsonlSha256": "df06fe7162908e81b24d1f68380d70f018d1e12a2bdb172cd10e78ea72dc1c86",
+  "newObservations": 74,
+  "retrievedOn": "2026-11-02",
+  "singleNamedPlatform": 40,
+  "totalRows": 7946,
+  "v1ManifestSha256": "09306fbf0c8f15e403ea0a6068cb07927008d1dc224d928511bf100aa6551331",
+  "version": "2026-11-02-v2"
+}

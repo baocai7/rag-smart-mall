@@ -27,6 +27,18 @@ public class JdbcUserRoleAdministrationRepository implements UserRoleAdministrat
     }
 
     @Override
+    public boolean mayManage(long actor) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                    JOIN sys_role_permission rp ON rp.role_id=r.id
+                    JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='rbac:manage'
+                    WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actor));
+    }
+
+    @Override
     public OptionalLong lockPlatformAdminRole() {
         Long roleId = jdbcTemplate.query(
                 "SELECT id FROM sys_role WHERE role_code = 'PLATFORM_ADMIN' AND status = 'ACTIVE' FOR UPDATE",

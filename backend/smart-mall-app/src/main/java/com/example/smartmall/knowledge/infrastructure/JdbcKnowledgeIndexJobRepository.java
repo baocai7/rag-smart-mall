@@ -7,6 +7,7 @@ import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobSummary;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexJobRetryState;
 import com.example.smartmall.knowledge.domain.KnowledgeIndexStage;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,6 +29,34 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
 
     public JdbcKnowledgeIndexJobRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public boolean mayManage(long actor) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL
+                    AND r.role_code IN ('CUSTOMER_SERVICE','PRODUCT_OPERATOR','PLATFORM_ADMIN'))
+                AND (SELECT COUNT(DISTINCT p.permission_code) FROM sys_user_role ur
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id
+                  WHERE ur.user_id=? AND p.permission_code IN ('knowledge:manage'))=1
+                """,Boolean.class,actor,actor));
+    }
+
+    @Override
+    public void auditRetry(long actor,String trace,long jobId,int retryCount,LocalDateTime nextRetryAt) {
+        jdbcTemplate.update("""
+                INSERT INTO sys_audit_log(id,trace_id,actor_user_id,actor_role_code,action_code,target_type,target_id,result_code,after_json)
+                VALUES (?,?,?,(SELECT r.role_code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id
+                  WHERE ur.user_id=? AND r.status='ACTIVE' AND r.role_code IN ('PLATFORM_ADMIN','PRODUCT_OPERATOR','CUSTOMER_SERVICE')
+                  ORDER BY CASE r.role_code WHEN 'PLATFORM_ADMIN' THEN 0 WHEN 'PRODUCT_OPERATOR' THEN 1 ELSE 2 END LIMIT 1),
+                  'KNOWLEDGE_INDEX_JOB_RETRY_REQUESTED','KNOWLEDGE_INDEX_JOB',?,'SUCCESS',
+                  JSON_OBJECT('status','RETRY_WAIT','retryCount',?,'nextRetryAt',?))
+                """,IdWorker.getId(),trace,actor,actor,Long.toString(jobId),retryCount,nextRetryAt.toString());
     }
 
     @Override
@@ -228,16 +257,19 @@ public class JdbcKnowledgeIndexJobRepository implements KnowledgeIndexJobReposit
     @Override
     public boolean scheduleRetry(long jobId, int expectedRetryCount, LocalDateTime nextRetryAt) {
         return jdbcTemplate.update("""
-                UPDATE ops_index_job
-                   SET status = 'RETRY_WAIT',
-                       retry_count = retry_count + 1,
-                       next_retry_at = ?,
-                       updated_at = CURRENT_TIMESTAMP(3)
-                 WHERE id = ?
-                   AND job_type = 'KNOWLEDGE_INDEX'
-                   AND status = 'FAILED'
-                   AND retry_count = ?
-                   AND retry_count < max_retry
+                UPDATE ops_index_job j
+                  JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
+                  JOIN ai_knowledge_source s ON s.id = v.source_id
+                   SET j.status = 'RETRY_WAIT', j.retry_count = j.retry_count + 1,
+                       j.next_retry_at = ?, j.error_code = NULL, j.error_message = NULL,
+                       j.finished_at = NULL, j.lease_owner = NULL,
+                       j.lease_until = NULL, j.heartbeat_at = NULL,
+                       j.updated_at = CURRENT_TIMESTAMP(3)
+                 WHERE j.id = ? AND j.job_type = 'KNOWLEDGE_INDEX'
+                   AND j.status = 'FAILED' AND j.retry_count = ?
+                   AND j.retry_count < j.max_retry AND j.stage <> 'DONE'
+                   AND s.deleted_at IS NULL AND s.status = 'ENABLED'
+                   AND v.status IN ('UPLOADED', 'PARSING', 'INDEXING', 'FAILED')
                 """, nextRetryAt, jobId, expectedRetryCount) == 1;
     }
 

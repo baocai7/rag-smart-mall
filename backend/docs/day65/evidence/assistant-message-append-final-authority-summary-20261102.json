@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T17:19:32+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Legacy RagConversationService.appendMessage/appendPendingAssistant same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before/after message insert; write then revoke is 403 and messages stay unwritten. Guest append stays owner-cookie only. REQUIRED/READ_COMMITTED/10s so guide-turn prepare rollback still joins. POST /assistant/chat/stream without guideTurn; grant-restored uses service.appendMessage without model.",
+  "unit": {
+    "tests": 2842,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 293,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 27.923,
+    "finishedAt": "2026-11-02T17:19:32+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 13.88,
+    "finishedAt": "2026-11-02T17:18:57+08:00",
+    "applicationRequests": 15,
+    "newCases": [
+      "permission-revoked-after-message-append"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DRVWST0V3V5V16T2HDDJWR",
+      "userId": "998201"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

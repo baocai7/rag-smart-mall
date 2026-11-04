@@ -1,0 +1,761 @@
+{
+  "gate": "NOT_EVALUATED",
+  "scope": "Six modified legacy action callers rerun in final command. Only safe HTTP case/status/scope observations retained; process configs/keys/log contents and raw provider/document data excluded.",
+  "journeys": [
+    {
+      "gate": "published-product-guide-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "login-1",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "created-product-search",
+          "status": 200
+        },
+        {
+          "case": "public-created-cover",
+          "status": 307
+        },
+        {
+          "case": "signed-created-cover-bytes",
+          "status": 200,
+          "scope": "local synthetic storage GET; URL omitted"
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-real-txt",
+          "status": 202
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "customer-cannot-publish",
+          "status": 403
+        },
+        {
+          "case": "publish-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "disable-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "rollback-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 409
+        },
+        {
+          "case": "off-sale-product",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "published-guide-history",
+          "status": 200
+        },
+        {
+          "case": "off-sale-image-denied",
+          "status": 404
+        }
+      ],
+      "requestCount": 41,
+      "rawGateSha256": "450c6bc6ff03faa472bc148a83bf5e615b656bcee7b5c9a987aa583e09226c76"
+    },
+    {
+      "gate": "product-process-crash-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-real-txt",
+          "status": 202
+        },
+        {
+          "case": "publish-product-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "crashed-product-query",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "restarted-product-history",
+          "status": 200
+        },
+        {
+          "case": "off-sale-after-restart",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "old-plan-retained-after-off-sale",
+          "status": 200
+        }
+      ],
+      "requestCount": 26,
+      "rawGateSha256": "94a86e4a5158edc905e1e45e339b2393692a9943306ff407a362e82103899c70"
+    },
+    {
+      "gate": "exhausted-index-jobs-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-first-txt",
+          "status": 202
+        },
+        {
+          "case": "job-RETRY_WAIT-1",
+          "status": 200
+        },
+        {
+          "case": "job-RETRY_WAIT-1",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "pending-failure-not-publishable",
+          "status": 409
+        },
+        {
+          "case": "job-RETRY_WAIT-2",
+          "status": 200
+        },
+        {
+          "case": "job-RETRY_WAIT-2",
+          "status": 200
+        },
+        {
+          "case": "job-RETRY_WAIT-3",
+          "status": 200
+        },
+        {
+          "case": "job-RETRY_WAIT-3",
+          "status": 200
+        },
+        {
+          "case": "job-FAILED-3",
+          "status": 200
+        },
+        {
+          "case": "job-FAILED-3",
+          "status": 200
+        },
+        {
+          "case": "exhausted-product-retry-rejected",
+          "status": 409
+        },
+        {
+          "case": "exhausted-knowledge-retry-rejected",
+          "status": 409
+        },
+        {
+          "case": "exhausted-knowledge-not-publishable",
+          "status": 409
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "off-sale-new-event",
+          "status": 200
+        },
+        {
+          "case": "upload-new-version-after-provider-recovery",
+          "status": 202
+        },
+        {
+          "case": "publish-new-verified-version",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        }
+      ],
+      "requestCount": 33,
+      "rawGateSha256": "fcdb164cfe84eb2a1c4c5ac50cc5ca420d0840b6b29f1b69af0066375682f063"
+    },
+    {
+      "gate": "product-postwrite-crash-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "postwrite-unconfirmed-product-query",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-real-txt",
+          "status": 202
+        },
+        {
+          "case": "publish-product-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "restarted-product-history",
+          "status": 200
+        },
+        {
+          "case": "off-sale-after-restart",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "old-plan-retained-after-off-sale",
+          "status": 200
+        }
+      ],
+      "requestCount": 26,
+      "rawGateSha256": "090eaec27c9f36bfdd6b3dc1ece7ab43abefb8f500de93a3005416e26ad6a02c"
+    },
+    {
+      "gate": "knowledge-process-crash-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-real-txt",
+          "status": 202
+        },
+        {
+          "case": "crashed-job-not-publishable",
+          "status": 409
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "recovered-job-query",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "publish-recovered-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "restarted-guide-history",
+          "status": 200
+        }
+      ],
+      "requestCount": 25,
+      "rawGateSha256": "25c14a2776901fdbd9b85906a61d4a86cbe8c309f94bf1a4a60b0176c3e301a5"
+    },
+    {
+      "gate": "retrying-product-guide-http",
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "create-product",
+          "status": 201
+        },
+        {
+          "case": "upload-main-image",
+          "status": 201
+        },
+        {
+          "case": "bind-main-image",
+          "status": 201
+        },
+        {
+          "case": "create-sku",
+          "status": 201
+        },
+        {
+          "case": "submit-review",
+          "status": 200
+        },
+        {
+          "case": "create-guest",
+          "status": 201
+        },
+        {
+          "case": "model-preference-preview",
+          "status": 200
+        },
+        {
+          "case": "confirm-preferences",
+          "status": 200
+        },
+        {
+          "case": "publish-product",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "create-product-knowledge",
+          "status": 201
+        },
+        {
+          "case": "upload-real-txt",
+          "status": 202
+        },
+        {
+          "case": "failed-index-not-publishable",
+          "status": 409
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "publish-recovered-knowledge",
+          "status": 200
+        },
+        {
+          "case": "guide-state",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "guide-turn",
+          "status": 200
+        },
+        {
+          "case": "retry-recovered-history",
+          "status": 200
+        },
+        {
+          "case": "off-sale-product",
+          "status": 200
+        }
+      ],
+      "requestCount": 27,
+      "rawGateSha256": "38c545d7bedc900e5b47ab4ff5d31252ef034873eee2f5dfd83c6623de517ae7"
+    }
+  ]
+}

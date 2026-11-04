@@ -2,8 +2,10 @@ package com.example.smartmall.trade.application;
 
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.domain.CartLine;
 import com.example.smartmall.trade.domain.CartRepository;
+import com.example.smartmall.trade.domain.CartSnapshot;
 import com.example.smartmall.trade.domain.CheckoutAddressRevision;
 import com.example.smartmall.trade.domain.CheckoutPreviewSnapshot;
 import com.example.smartmall.trade.domain.CheckoutPreviewStore;
@@ -14,7 +16,12 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CheckoutPreviewService {
@@ -27,6 +34,7 @@ public class CheckoutPreviewService {
     private final CheckoutPreviewTokenGenerator tokenGenerator;
     private final CheckoutPreviewProperties properties;
     private final Clock clock;
+    private final CurrentPrincipalProvider principals;
 
     public CheckoutPreviewService(
             CartRepository cartRepository,
@@ -34,26 +42,53 @@ public class CheckoutPreviewService {
             CheckoutPreviewStore previewStore,
             CheckoutPreviewTokenGenerator tokenGenerator,
             CheckoutPreviewProperties properties,
-            Clock clock) {
+            Clock clock,
+            CurrentPrincipalProvider principals) {
         this.cartRepository = cartRepository;
         this.checkoutRepository = checkoutRepository;
         this.previewStore = previewStore;
         this.tokenGenerator = tokenGenerator;
         this.properties = properties;
         this.clock = clock;
+        this.principals = principals;
     }
 
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public CheckoutPreviewResult create(long userId, long addressId) {
-        CheckoutAddressRevision address = checkoutRepository.findOwnedAddressRevision(userId, addressId)
-                .orElseThrow(() -> new ApiException(
-                        ErrorCode.RESOURCE_NOT_FOUND, "Address was not found."));
-        List<CartLine> selectedItems = cartRepository.findActiveCart(userId).items().stream()
-                .filter(CartLine::selected)
-                .toList();
-        if (selectedItems.isEmpty()) {
-            throw new ApiException(
-                    ErrorCode.STATE_CONFLICT, "No cart items are selected for checkout.");
+        try {
+            long actor = authorize();
+            if (actor != userId) {
+                throw denied();
+            }
+            CheckoutAddressRevision address = checkoutRepository
+                    .findOwnedAddressRevision(actor, addressId)
+                    .orElse(null);
+            if (address == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Address was not found.");
+            }
+            CartSnapshot cart = cartRepository.findActiveCart(actor);
+            List<CartLine> selectedItems = cart.items().stream()
+                    .filter(CartLine::selected)
+                    .toList();
+            if (selectedItems.isEmpty()) {
+                recheck(actor);
+                throw new ApiException(
+                        ErrorCode.STATE_CONFLICT, "No cart items are selected for checkout.");
+            }
+            recheck(actor);
+            return completePreview(actor, addressId, address, selectedItems);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
         }
+    }
+
+    private CheckoutPreviewResult completePreview(
+            long actor,
+            long addressId,
+            CheckoutAddressRevision address,
+            List<CartLine> selectedItems) {
 
         List<CheckoutPreviewResult.InvalidLine> invalidLines = selectedItems.stream()
                 .filter(line -> !line.valid())
@@ -74,7 +109,7 @@ public class CheckoutPreviewService {
         Instant expiresAt = issuedAt.plus(properties.ttl());
         String token = tokenGenerator.nextToken();
         CheckoutPreviewSnapshot snapshot = new CheckoutPreviewSnapshot(
-                userId,
+                actor,
                 addressId,
                 address.updatedAt(),
                 selectedItems.stream().map(CheckoutPreviewSnapshot.Item::from).toList(),
@@ -116,5 +151,33 @@ public class CheckoutPreviewService {
         return new ApiException(
                 ErrorCode.STATE_CONFLICT,
                 "Checkout preview is missing, expired, or does not belong to the current user.");
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!checkoutRepository.canCreateOwnOrder(actor)) {
+                throw denied();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw unavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer order permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Checkout preview is currently unavailable.");
     }
 }

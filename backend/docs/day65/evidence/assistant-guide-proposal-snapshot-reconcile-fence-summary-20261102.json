@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-11-02T17:45:07+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Legacy GuideProposalTransactionService.snapshot/check same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before Redis reconcile; POST then revoke is 403 and projection stays PENDING. Guest snapshot stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s. No model.",
+  "unit": {
+    "tests": 2864,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 0,
+    "newClasses": 0,
+    "durationSeconds": 24.924,
+    "finishedAt": "2026-11-02T17:45:07+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 11,
+    "strengthenedClass": "AssistantGuideProposalSnapshotAuthorityServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.68,
+    "finishedAt": "2026-11-02T17:44:34+08:00",
+    "applicationRequests": 20,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-guide-proposal-snapshot-reconcile"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DTAWAVPJ7HWV6TJS5GDD08",
+      "userId": "998251"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

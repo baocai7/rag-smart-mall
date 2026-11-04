@@ -1,0 +1,60 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis product list; filters parsed before authorize; SQL findPage then independent committed actor user_role revocation withholds the page.",
+  "generatedAt": "2026-11-03T10:46:52.674703Z",
+  "facts": {
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 4,
+    "embeddingBudgetAttempts": 0,
+    "total": 1
+  },
+  "requests": [
+    {
+      "case": "login-product_list_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-product_list_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-list-query",
+      "status": 400
+    }
+  ]
+}

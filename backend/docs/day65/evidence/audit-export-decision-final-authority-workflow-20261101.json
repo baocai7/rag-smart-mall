@@ -1,0 +1,155 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "53fc070d6e15ddf11e4dfede1ab6cbb6fb7ceb4e76e51dbcff336c9c2eca97c6",
+  "scope": "Actual JWT/MySQL/Redis audit log list/export-request/decision; find/findExportRequest/appendExportRequest/decideExport SQL then independent committed revocation withholds page/detail/write/decision.",
+  "limitations": "Synthetic audit-log/export-job fixtures; workers off; ES loopback; single JVM; not formal provider/quality/capacity/multi-instance or UI. Export download unchanged this slice.",
+  "requestCount": 32,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-audit_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-audit_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-audit_reviewer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-log-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-result"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-export-request"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-export-request"
+    },
+    {
+      "status": 200,
+      "case": "admin-export-request"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-export-request"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-audit-export-request"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-export-request"
+    },
+    {
+      "status": 400,
+      "case": "invalid-export-request-id"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-export-post"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-export-post"
+    },
+    {
+      "status": 202,
+      "case": "admin-export-post"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-export-append"
+    },
+    {
+      "status": 202,
+      "case": "grant-restored-export-post"
+    },
+    {
+      "status": 400,
+      "case": "invalid-export-reason"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-export-decision"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-export-decision"
+    },
+    {
+      "status": 422,
+      "case": "self-approve-export-decision"
+    },
+    {
+      "status": 200,
+      "case": "reviewer-export-decision"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-export-decision"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-export-decision"
+    },
+    {
+      "status": 400,
+      "case": "invalid-export-decision-reason"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "seededExportJobs": 2,
+    "seededReviewers": 1,
+    "readAfterRevocation": true,
+    "exportReadAfterRevocation": true,
+    "exportWriteAfterRevocation": true,
+    "exportDecisionAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic sys_audit_log rows, two AUDIT_EXPORT jobs, PLATFORM_ADMIN requester/reviewer and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed audit:export revoke after decideExport",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

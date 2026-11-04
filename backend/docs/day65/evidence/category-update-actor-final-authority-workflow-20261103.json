@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "aa4ec5b6dfc53e70db822984b8147de0840bfc5c8e8fac7edc04a9d9b6abfb44",
+  "scope": "Actual JWT/MySQL/Redis category update; fields parsed before authorize; SQL update then independent committed actor PLATFORM_ADMIN user_role revocation rolls back the row.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_update_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_update_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-update-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-category-update"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-body"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "categoryId": "998881001",
+    "name": "Updated category",
+    "version": 2,
+    "userId": "998881"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from CategoryUpdateAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

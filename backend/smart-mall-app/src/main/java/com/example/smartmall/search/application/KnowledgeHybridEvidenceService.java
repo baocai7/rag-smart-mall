@@ -20,6 +20,14 @@ public class KnowledgeHybridEvidenceService {
     }
 
     public KnowledgeEvidenceService.Decision evaluate(KnowledgeHybridSearchResult retrieval) {
+        return evaluate(retrieval,KnowledgeEvidenceService.DEFAULT_MAX_INJECTED_CHUNKS);
+    }
+
+    public KnowledgeEvidenceService.Decision evaluate(KnowledgeHybridSearchResult retrieval,int maxCitations) {
+        return evaluate(retrieval,maxCitations,KnowledgeEvidenceService.DEFAULT_MINIMUM_SCORE);
+    }
+
+    public KnowledgeEvidenceService.Decision evaluate(KnowledgeHybridSearchResult retrieval,int maxCitations,double minimumScore) {
         if (retrieval == null) {
             throw new IllegalArgumentException("Knowledge retrieval result is required.");
         }
@@ -41,7 +49,8 @@ public class KnowledgeHybridEvidenceService {
                     hit.pageFrom(), hit.pageTo(), hit.contentHash(), hit.content(), evidenceScore,
                     true, fused.indexOf(fusedHit) + 1);
         }).toList();
-        return evidenceService.evaluate(candidates);
+        return evidenceService.evaluate(candidates,KnowledgeEvidenceService.DEFAULT_MINIMUM_EVIDENCE,
+                minimumScore,maxCitations,KnowledgeEvidenceService.DEFAULT_MAX_QUOTE_LENGTH);
     }
 
     private static KnowledgeSearchHit preferVerifiedProjection(KnowledgeSearchHit first,
@@ -65,6 +74,8 @@ public class KnowledgeHybridEvidenceService {
     private static double semanticScore(List<KnowledgeSearchHit> semanticHits, String chunkId) {
         return semanticHits.stream().filter(hit -> hit.chunkId().equals(chunkId))
                 .mapToDouble(KnowledgeSearchHit::score).filter(score -> score >= 0 && score <= 1)
+                // ES cosine kNN returns (1 + cosine) / 2. Evidence uses nonnegative cosine, not _score.
+                .map(score -> Math.max(0.0d,2.0d*score-1.0d))
                 .findFirst().orElse(0.0d);
     }
 

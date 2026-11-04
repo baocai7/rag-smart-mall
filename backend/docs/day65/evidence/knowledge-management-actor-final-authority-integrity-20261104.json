@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-04T11:58:36+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-management-actor-final-authority-manifest-20261104.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "f11e65d228c5b6a97a3e0c2a051d1d1bc4684828362ff97baaf01f4276652ec3",
+    "sourceCount": 26,
+    "evidenceCount": 2,
+    "sourceOnly": false
+  }
+}

@@ -16,6 +16,9 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 class InventoryCurrentAuthorityReadTests {
     private static final WarehouseAccessScope SCOPE = new WarehouseAccessScope(956001, false);
@@ -33,12 +36,36 @@ class InventoryCurrentAuthorityReadTests {
     }
 
     @Test
+    void warehouseReadUsesShortReadCommittedReadOnlyTransaction() throws Exception {
+        var transaction = FulfillmentReadService.class.getMethod("listWarehouses")
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isTrue();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
+    }
+
+    @Test
     void warehousesUseCurrentDatabaseScopeAndRecheck() {
         var rows = List.of(new WarehouseSummary(11, "A", "Warehouse A", null, "ENABLED"));
         when(repository.findWarehouses(SCOPE)).thenReturn(rows);
         assertThat(service.listWarehouses()).isEqualTo(rows);
         verify(access, times(2)).findCurrentScope(956001);
         verify(repository).findWarehouses(SCOPE);
+    }
+
+    @Test
+    void inventoryReadUsesShortReadCommittedReadOnlyTransaction() throws Exception {
+        var transaction = FulfillmentReadService.class.getMethod("listInventory", InventoryListCriteria.class)
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isTrue();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
     }
 
     @Test
@@ -65,6 +92,19 @@ class InventoryCurrentAuthorityReadTests {
             return List.of(new WarehouseSummary(11, "A", "Private", null, "ENABLED"));
         });
         assertCode(service::listWarehouses, ErrorCode.ACCESS_DENIED);
+    }
+
+    @Test
+    void ledgerReadUsesShortReadCommittedReadOnlyTransaction() throws Exception {
+        var transaction = FulfillmentReadService.class.getMethod(
+                        "listInventoryLedger", String.class, InventoryLedgerCriteria.class)
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isTrue();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
     }
 
     @Test

@@ -1,0 +1,83 @@
+{
+  "baseline": "6734f35aefa76dfe73be2306fd36ba8c6c11bdd4",
+  "snapshot": "/private/tmp/dashboard-global-scope-20261030-x4f1x5a5",
+  "scope": "Git baseline plus only DashboardTaskReadSql and DashboardFulfillmentTasksHttpIT; excludes parallel B21/knowledge/UI/V22 and the later own shipment precision slice; not current shared-root validation.",
+  "inputCount": 1348,
+  "snapshotDrift": [],
+  "ownedSources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/DashboardTaskReadSql.java": "e7e2749c8579aea4dfe2b2705831ae2cd77e2b01992cf2236d3b9f350f49ee3e",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/DashboardFulfillmentTasksHttpIT.java": "422fcd4a88d1a15a05f538d6b2637fbe070c29508be1f756882cda2caa395a0f"
+  },
+  "unit": {
+    "tests": 18,
+    "newTests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSeconds": 7.666,
+    "finishedAt": "2026-10-30T19:15:15+08:00",
+    "processExitCode": "not retained by initial command wrapper; BUILD SUCCESS and XML counts retained"
+  },
+  "integration": {
+    "tests": 1,
+    "newMethods": 0,
+    "expandedExistingMethod": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "buildSeconds": 21.915,
+    "finishedAt": "2026-10-30T19:17:08+08:00",
+    "tcpObservations": 64,
+    "newReadObservations": 12,
+    "existingObservationsIncludingLogin": 52,
+    "loginRequests": 10,
+    "getRequests": 54,
+    "realProviderCalls": 0,
+    "assertedFacts": [
+      "Warm cached PLATFORM_ADMIN before and after SQL changes; same bearer token throughout.",
+      "Deleting admin membership narrows list/count to warehouse A: two groups; no warehouse mapping gives zero.",
+      "Disabling admin role or renaming admin code narrows list/count to two; restoring gives global four.",
+      "Actual admin plus false allWarehouses hint remains at two mapped groups in both repository entrypoints.",
+      "Existing order/group exclusion, warehouse move, strict query parameters, forged JWT role boundaries, pool exhaustion and recovery regressions remain passing."
+    ]
+  },
+  "approval": "Specific runtime execution approved only for new local MySQL/Redis, 939xxx synthetic fixtures, admin relation/status/code/warehouse-mapping temporary changes and restoration, exact relation DELETE, local HTTP/login, pool exhaustion/recovery and new-container auto-cleanup. Pulling disabled; no credential files, real provider or existing business DB.",
+  "limitations": [
+    "Only all-warehouse capability is revalidated in SQL; other cached B01 work roles and permissions remain outside this fix.",
+    "Disabled/soft-deleted user blocks the global branch; mapped fallback is unchanged, so no general disabled-user 403 claim. User ACTIVE/deleted branches were not newly injected in HTTP.",
+    "Existing REPEATABLE_READ count/page transaction uses its snapshot; not read-after-revocation immediate rejection, arbitrary delayed revocation or multi-instance proof.",
+    "Counts/list are separate HTTP requests; no global cross-request snapshot.",
+    "No UI, DDL, trade, security-chain or shared constructor changes; no system Gate or formal quality acceptance."
+  ],
+  "evidence": [
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-cases-20261030.json",
+      "sha256": "2130743ac23a7d6f22103013f3c78c59afb919e57342ab89266a71b231eb1839"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-http-20261030.json",
+      "sha256": "4b512e4a80453ef5b8ea19607c3435d880a6526c32a2dbc8f94b8571a42723a8"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-inputs-after-20261030.json",
+      "sha256": "5db57bc81da4fb0924898642cd8797610badb30ad46b56b8035a784285a6e46d"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-inputs-before-20261030.json",
+      "sha256": "8dcff54b206ddb48364cc0010ad48c9345bcc3f8bff12c0f1decedaeb5254c22"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-integration-20261030.log",
+      "sha256": "b6be4edff63f4af7875d8b40ecc130a671ab59aa413468cc82e9d9d7be2a0a48"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-sources-20261030.json",
+      "sha256": "579241f2aa7dcc282dc2aadd67863879d3d8ccafebb696d35bf512da2c8485b1"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-unit-20261030.log",
+      "sha256": "5459416ff086bfa602af7c086f60f604bfde9e38e1b99bf8bf9d62c470cb9293"
+    }
+  ]
+}

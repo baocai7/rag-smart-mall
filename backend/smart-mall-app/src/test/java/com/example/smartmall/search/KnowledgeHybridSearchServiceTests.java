@@ -49,6 +49,17 @@ class KnowledgeHybridSearchServiceTests {
     }
 
     @Test
+    void independentCapturedTopKValuesReachBothActualParallelSearchRoutes() {
+        when(scope.findVerifiedActiveVersionIds(null,null,10_000)).thenReturn(List.of("20"));
+        when(embedding.embed(List.of("Synthetic"))).thenReturn(List.of(new EmbeddingVector(0,List.of(1.0,0.0))));
+        var limits=new java.util.concurrent.ConcurrentHashMap<KnowledgeSearchRetriever,Integer>();
+        when(store.search(any(),any())).thenAnswer(inv->{KnowledgeSearchQuery q=inv.getArgument(1);limits.put(q.retriever(),q.limit());return new KnowledgeSearchPage(List.of(),0,false,q.retriever());});
+        service.search(contract,new KnowledgeHybridSearchQuery("Synthetic",null,null),
+                new com.example.smartmall.shared.model.KnowledgeRetrievalSettings(new java.math.BigDecimal("0.6"),2,7));
+        assertThat(limits).containsEntry(KnowledgeSearchRetriever.BM25,2).containsEntry(KnowledgeSearchRetriever.KNN,7).hasSize(2);
+    }
+
+    @Test
     void runsBothRetrieversOnlyWithinVerifiedActiveScope() {
         when(scope.findVerifiedActiveVersionIds(null, "3", 10_000)).thenReturn(List.of("20", "21"));
         when(embedding.embed(List.of("耳机"))).thenReturn(List.of(new EmbeddingVector(0, List.of(0.9, 0.1))));

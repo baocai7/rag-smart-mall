@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T20:11:26+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductIndexCleanupSnapshotService.load REQUIRES_NEW/READ_COMMITTED/5s same-actor DB maintenance:manage recheck after list; read then actor role revoke is 403 and withholds the page. REPEATABLE_READ hid committed user_role delete. No model.",
+  "unit": {
+    "tests": 2891,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 33.341,
+    "finishedAt": "2026-11-02T20:11:26+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductIndexCleanupSnapshotServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 19.18,
+    "finishedAt": "2026-11-02T20:10:42+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-cleanup-preview"
+    ],
+    "facts": {
+      "seededRows": 3,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998581",
+      "sourceJobId": "998581000",
+      "itemCount": 1
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing cleanup preview global-strip HTTP IT and confirm later-style HTTP IT remain. loadTarget/currentActor remain REPEATABLE_READ."
+}

@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T21:05:12+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "ProductRebuildService.cancel REQUIRES_NEW/READ_COMMITTED/10s same-actor DB maintenance:manage recheck after audit; write then actor role revoke is 403 and rolls back to PENDING. No model.",
+  "unit": {
+    "tests": 2902,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 27.915,
+    "finishedAt": "2026-11-02T21:05:12+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "ProductRebuildServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.64,
+    "finishedAt": "2026-11-02T21:04:35+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-rebuild-cancel"
+    ],
+    "facts": {
+      "seededRows": 3,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998691",
+      "jobId": "998691001",
+      "status": "CANCELLED"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice. Existing rebuild cancel global-strip HTTP IT remains."
+}

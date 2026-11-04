@@ -1,0 +1,204 @@
+{
+  "observations": [
+    {
+      "polls": 17,
+      "elapsedMs": 1685,
+      "stage": "review-auto-projected"
+    },
+    {
+      "polls": 11,
+      "elapsedMs": 1050,
+      "stage": "product-heartbeat-renewed"
+    },
+    {
+      "stage": "product-blocked",
+      "heartbeatRenewed": true,
+      "guideCandidates": 0,
+      "ownerPrefix": "product-"
+    },
+    {
+      "polls": 9,
+      "elapsedMs": 835,
+      "stage": "product-auto-projected"
+    },
+    {
+      "polls": 10,
+      "elapsedMs": 950,
+      "stage": "knowledge-heartbeat-renewed"
+    },
+    {
+      "stage": "knowledge-blocked",
+      "publishedEvidence": false,
+      "heartbeatRenewed": true,
+      "ownerPrefix": "knowledge-"
+    },
+    {
+      "polls": 3,
+      "elapsedMs": 209,
+      "stage": "knowledge-auto-completed"
+    },
+    {
+      "polls": 12,
+      "elapsedMs": 1155,
+      "stage": "off-sale-auto-projected"
+    },
+    {
+      "releasedBarriers": 2,
+      "indexJobRetryTotal": 0,
+      "stage": "barriers-and-retries-verified"
+    }
+  ],
+  "limitations": "One product/knowledge version, single JVM, 1s test scan/heartbeat and controlled provider barriers; explicit initial product alias fixture; no production latency SLA, crash/failover/multi-instance/capacity/real provider or UI acceptance",
+  "scope": "Actual production Spring schedulers, leases/heartbeat/executors and API-created product/media/knowledge reaching guide SSE/history; only local synthetic providers",
+  "generatedAt": "2026-10-29T13:17:44.969809Z",
+  "facts": {
+    "succeededIndexJobs": 4,
+    "providerBarriers": 2,
+    "manualWorkerCalls": 0,
+    "productAliasFixtureCalls": 1,
+    "productPublishedEvents": 3,
+    "chatHttpCalls": 4,
+    "earlyPublicationRejected": true,
+    "persistedCitations": 1,
+    "embeddingHttpCalls": 9,
+    "heartbeatRenewalsObserved": 2
+  },
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "create-product",
+      "status": 201
+    },
+    {
+      "case": "upload-main-image",
+      "status": 201
+    },
+    {
+      "case": "bind-main-image",
+      "status": 201
+    },
+    {
+      "case": "create-sku",
+      "status": 201
+    },
+    {
+      "case": "submit-review",
+      "status": 200
+    },
+    {
+      "case": "create-guest",
+      "status": 201
+    },
+    {
+      "case": "model-preference-preview",
+      "status": 200
+    },
+    {
+      "case": "confirm-preferences",
+      "status": 200
+    },
+    {
+      "case": "publish-product",
+      "status": 200
+    },
+    {
+      "case": "product-api-responsive-during-worker-io",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "create-product-knowledge",
+      "status": 201
+    },
+    {
+      "case": "upload-real-txt",
+      "status": 202
+    },
+    {
+      "case": "knowledge-job-api-responsive-during-io",
+      "status": 200
+    },
+    {
+      "case": "early-publish-rejected",
+      "status": 409
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "publish-completed-knowledge",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    },
+    {
+      "case": "scheduled-guide-history",
+      "status": 200
+    },
+    {
+      "case": "off-sale-product",
+      "status": 200
+    },
+    {
+      "case": "create-guest",
+      "status": 201
+    },
+    {
+      "case": "model-preference-preview",
+      "status": 200
+    },
+    {
+      "case": "confirm-preferences",
+      "status": 200
+    },
+    {
+      "case": "guide-state",
+      "status": 200
+    },
+    {
+      "case": "guide-turn",
+      "status": 200
+    }
+  ]
+}

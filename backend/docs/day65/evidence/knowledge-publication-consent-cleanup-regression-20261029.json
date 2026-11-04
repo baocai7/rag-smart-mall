@@ -1,0 +1,282 @@
+{
+  "scope": "Actual JWT/multipart/MySQL/Redis/private MinIO; logical test clock quiet/lease expiry; bounded explicit owned cleanup; all production HEAD/DELETE delegates outside SQL transactions",
+  "facts": {
+    "deleteCalls": 10,
+    "deletedMetadata": 10,
+    "protectedRegisteredObjects": 4,
+    "headCalls": 31,
+    "physicalDeleteDelegates": 7,
+    "lostCommitAcknowledgementsAfterActualCommit": 1,
+    "registeredVersionsUnchanged": 4,
+    "protectedRegisteredFiles": 4,
+    "completionAuditRows": 10,
+    "completedIntents": 10,
+    "fixtureOnlyObjectRestores": 5,
+    "fixtureOnlyObjectRemoval": 1,
+    "maxDeletePermissionsPerIntent": 3,
+    "naturalReplayAdditionalStorageCalls": 0,
+    "modelBudgetAttempts": 0,
+    "logicalClockAdvanceSeconds": 721,
+    "phaseOrder": "registration-http.json facts precede cleanup; this file records the subsequent cleanup phase"
+  },
+  "requests": [
+    {
+      "case": "openapi-closed-cleanup-contract",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "faq-only-list",
+      "status": 403
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "operator-owned-list",
+      "status": 200
+    },
+    {
+      "case": "owned-keyset-first",
+      "status": 200
+    },
+    {
+      "case": "owned-keyset-next",
+      "status": 200
+    },
+    {
+      "case": "foreign-admin-cannot-inspect",
+      "status": 404
+    },
+    {
+      "case": "foreign-service-cannot-inspect",
+      "status": 404
+    },
+    {
+      "case": "warm-current-grant-revoked",
+      "status": 403
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "extra-bucket-rejected",
+      "status": 400
+    },
+    {
+      "case": "duplicate-confirmation-rejected",
+      "status": 400
+    },
+    {
+      "case": "trailing-value-rejected",
+      "status": 400
+    },
+    {
+      "case": "unknown-list-query",
+      "status": 400
+    },
+    {
+      "case": "duplicate-list-limit",
+      "status": 400
+    },
+    {
+      "case": "noncanonical-id",
+      "status": 400
+    },
+    {
+      "case": "wrong-fingerprint",
+      "status": 409
+    },
+    {
+      "case": "recent-failure-protected",
+      "status": 409
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "registered-active-protected",
+      "status": 409
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "recent-inflight-upload-protected",
+      "status": 409
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "request-audit-failure-rolls-back-stale-transition",
+      "status": 503
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "simultaneous-cleanup-busy",
+      "status": 409
+    },
+    {
+      "case": "list-responsive-during-head",
+      "status": 200
+    },
+    {
+      "case": "expired-lease-reclaimed-once",
+      "status": 200
+    },
+    {
+      "case": "old-lease-observes-new-completed-receipt",
+      "status": 200
+    },
+    {
+      "case": "stalled-upload-resume-is-fenced",
+      "status": 409
+    },
+    {
+      "case": "foreign-admin-cannot-cleanup",
+      "status": 404
+    },
+    {
+      "case": "retained-failed-object-deleted",
+      "status": 200
+    },
+    {
+      "case": "natural-replay-without-storage",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "initially-absent-no-delete",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "bounded-delete-attempt-1",
+      "status": 503
+    },
+    {
+      "case": "bounded-delete-attempt-2",
+      "status": 503
+    },
+    {
+      "case": "bounded-delete-attempt-3",
+      "status": 503
+    },
+    {
+      "case": "no-fourth-delete",
+      "status": 409
+    },
+    {
+      "case": "budget-exhausted-can-confirm-absence",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "delete-applied-acknowledgement-lost",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-head",
+      "status": 403
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "restored-current-grant-can-resume",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "reference-added-after-head-protected",
+      "status": 409
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "unreferenced-resume",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "completion-audit-failure-retains-recoverable-intent",
+      "status": 503
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "completion-audit-retry-confirms-absence",
+      "status": 200
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "actual-completion-commit-acknowledgement-lost",
+      "status": 200
+    },
+    {
+      "case": "service-failed-upload-retained",
+      "status": 503
+    },
+    {
+      "case": "operator-cannot-clean-service-file",
+      "status": 404
+    },
+    {
+      "case": "owned-detail",
+      "status": 200
+    },
+    {
+      "case": "explicit-service-grant-cleans-owned-upload",
+      "status": 200
+    },
+    {
+      "case": "administrator-cleanup-audit-query",
+      "status": 200
+    },
+    {
+      "case": "service-cleanup-audit-denied",
+      "status": 403
+    }
+  ],
+  "completed": true,
+  "limitations": "Synthetic TXT and injected acknowledgement/audit/grant/reference faults; paused live PUT is resumed, no OS death; no actual ten-minute wait, arbitrary late PUT, external ABA, multi-instance/SLA or UI acceptance"
+}

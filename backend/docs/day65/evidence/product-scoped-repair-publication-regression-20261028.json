@@ -1,0 +1,258 @@
+{
+  "limitations": "Manual production poll invocation and current-principal/SQL lease/permission/trigger/alias fault fixtures; service rewiring is not OS process crash or operator HTTP/JWT",
+  "cases": [
+    {
+      "modelHttpRequests": 1,
+      "case": "unexpectedAliasIsHeldWithoutRemovingItAndCanRecoverAfterExplicitFixtureRestoration",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-b8a1b9ec_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 2,
+      "case": "currentCatalogVersionMustReachBuildingBeforeSwitchAndAcknowledgementNeverRegresses",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 2,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-7269021a_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "newCatalogRowAfterReadyMustBeCoveredByNormalDualWriteBeforePublication",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-2e78905d_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "sameManifestCountWithWrongVersionCannotPublish",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-6c4365dd_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 2,
+      "case": "explicitPublishSwitchesAliasAcknowledgesAndNextIncrementalUsesPersistedGeneration",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 2,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-79ada423_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "aliasSwitchedButSqlActivationRejectedRecoversWithNewServicesDespiteRevocation",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-b455abbc_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "actualAliasHttpResponseLossReconcilesWithoutAnotherEmbedding",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-ac396a41_product_v2"
+      ],
+      "responseLossAliasUpdates": 1,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 2,
+      "case": "lateOldPublicationCannotChangeAliasAfterAnotherGenerationHasPublished",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        },
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 2,
+      "activeGeneration": 3,
+      "aliasTargets": [
+        "rebuild-exec-769fb5e2_product_v3"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "revokedPublisherCannotSwitchUntilAnotherCurrentAdminExplicitlyReauthorizes",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-5c00d95b_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "expiredPublicationLeaseCanReconcileWithoutCostAndOldTokenCannotCommit",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-8f3ee143_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "concurrentExplicitPublishAndPollingProduceOneSwitchAndAudit",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-6d01d78b_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "acknowledgementFailureRollsBackVersionAndItemAndKeepsActiveSlotUntilRecovery",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-c6376e2d_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    },
+    {
+      "modelHttpRequests": 1,
+      "case": "publishAdmissionAuditRejectionLeavesReadyAndNoPublisher",
+      "applicationHttpRequests": 0,
+      "jobs": [
+        {
+          "status": "PUBLISHED",
+          "processed_count": 12,
+          "embedding_call_count": 3
+        }
+      ],
+      "dailyBudgetAttempts": 1,
+      "activeGeneration": 2,
+      "aliasTargets": [
+        "rebuild-exec-5d9f6800_product_v2"
+      ],
+      "responseLossAliasUpdates": 0,
+      "originalIndexRetained": true
+    }
+  ],
+  "scope": "Real MySQL/ES, actual local embedding adapter, full backfill then explicit publication/alias reconciliation/version acknowledgement"
+}

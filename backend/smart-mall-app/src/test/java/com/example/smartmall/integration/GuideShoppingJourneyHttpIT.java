@@ -34,6 +34,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={
+        // This long business journey shares one synthetic peer; quota behavior has its own HTTP/Redis gate.
+        "smart-mall.rag.request-rate.guest-requests-per-hour=1000","smart-mall.rag.request-rate.user-requests-per-hour=2000",
         "spring.main.banner-mode=off","logging.level.root=WARN","smart-mall.rag.recovery.enabled=false",
         "smart-mall.knowledge.index-worker.enabled=false","smart-mall.search.product-worker.enabled=false",
         "smart-mall.trade.order-timeout.enabled=false","smart-mall.admin.audit-export.enabled=false",

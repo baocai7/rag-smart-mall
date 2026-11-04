@@ -1,0 +1,80 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "0e3a607ba30aab0617d9ee4708e4215ccafc4e97d5c34dc49ef759bc86f2d696",
+  "scope": "Actual JWT/MySQL/Redis customer address update; SQL update then independent committed CUSTOMER role revocation withholds the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 14,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-address_update_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-address_update_auth_admin"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update"
+    },
+    {
+      "status": 201,
+      "case": "create-owned-address"
+    },
+    {
+      "status": 200,
+      "case": "customer-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-update-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-address-update"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update"
+    },
+    {
+      "status": 404,
+      "case": "missing-address"
+    },
+    {
+      "status": 400,
+      "case": "invalid-address-id"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-body"
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "authorizedMissing": "NOT_FOUND",
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "addressId": "2117129935835734018",
+    "writeAfterRevocation": true,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy update then independent committed CUSTOMER role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

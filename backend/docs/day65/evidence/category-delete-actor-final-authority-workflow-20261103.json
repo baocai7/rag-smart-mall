@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "7d7f17e352db1522bef7f97aa8982d37466ca35f49bd9dbf4b7924ca540808d2",
+  "scope": "Actual JWT/MySQL/Redis category delete; version parsed before authorize; SQL softDelete then independent committed actor PLATFORM_ADMIN user_role revocation rolls back the row.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_delete_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_delete_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-delete"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-delete"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-delete-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-category-delete"
+    },
+    {
+      "status": 204,
+      "case": "grant-restored-delete"
+    },
+    {
+      "status": 400,
+      "case": "invalid-delete-version"
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "categoryId": "998901001",
+    "deleted": true,
+    "version": 2,
+    "userId": "998901"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from CategoryDeleteAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-10-30T10:37:47.170620+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/assistant-request-rate-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "a367c9816cf80443dbe210e83495c5d38c179c0dba9c16b8bf2d462dfff951ff",
+    "sourceCount": 52,
+    "evidenceCount": 7,
+    "sourceOnly": false
+  },
+  "snapshot": {
+    "manifest": "backend/docs/day65/evidence/assistant-request-rate-snapshot-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "bedec7c760d4296a880a0fcdbdbe63e92d4046efe9377325cfd5d6ebcdc6ef01",
+    "sourceCount": 1427,
+    "evidenceCount": 7,
+    "sourceOnly": false
+  },
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity only; test success and scope come from sanitized reports and cases, not hashes alone."
+}

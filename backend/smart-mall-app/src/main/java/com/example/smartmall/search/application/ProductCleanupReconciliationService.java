@@ -19,7 +19,17 @@ public class ProductCleanupReconciliationService {
     private final ProductIndexInventory inventory;
     private final Clock clock;
     public ProductCleanupReconciliationService(ProductCleanupTaskService tasks,ProductIndexInventory inventory,Clock clock){this.tasks=tasks;this.inventory=inventory;this.clock=clock;}
-    public ReconciliationPreview preview(long id){return safe(()->{var t=tasks.detail(id);var o=inventory.inspect(t.index());return preview(t,o);});}
+    public ReconciliationPreview preview(long id){
+        if(id<=0)throw new ApiException(ErrorCode.VALIDATION_FAILED,"Invalid cleanup task request.");
+        return safe(()->{
+            long actor=tasks.authenticatedActor();
+            var t=tasks.detail(id);
+            var o=inventory.inspect(t.index());
+            var page=preview(t,o);
+            if(tasks.authenticatedActor()!=actor)throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform maintenance permission is required.");
+            return page;
+        });
+    }
     public ProductCleanupAdmissionService.TaskView confirm(long id,ProductCleanupAbsenceConfirmation c){if(c==null)throw invalid();return safe(()->{
         var t=tasks.detail(id);if(!t.index().physicalIndexName().equals(c.physicalIndex())||!t.indexUuid().equals(c.indexUuid()))throw conflict();String hash=confirmationHash(t,c);
         var replay=tasks.reconciliationReplay(id,hash);if(replay.isPresent())return ProductCleanupAdmissionService.view(replay.get());

@@ -1,0 +1,51 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis admin fulfillment shipment write final authority; SQL markShipmentShipped then independent committed PLATFORM_ADMIN role revocation rolls back the shipment. No model.",
+  "generatedAt" : "2026-11-02T10:35:14.468158Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "orderId" : "998371100",
+    "warehouseId" : "998371050",
+    "shipmentId" : "998371400",
+    "shipmentStatus" : "SHIPPED"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-fulfillment_ship_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-fulfillment_ship_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-ship"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-ship"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-ship-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-fulfillment-shipment"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-ship"
+  }, {
+    "status" : 400,
+    "case" : "invalid-shipment-id"
+  } ]
+}

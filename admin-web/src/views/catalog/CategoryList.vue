@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -316,7 +317,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="CategoryList" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">商品分类</h1>
@@ -593,7 +594,7 @@ onMounted(() => {
       </el-table>
     </div>
 
-    <el-dialog
+    <el-dialog data-functional-overlay="CategoryList"
       v-model="dialogVisible"
       :title="dialogTitle"
       width="520px"
@@ -685,7 +686,7 @@ onMounted(() => {
   height: 26px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--muted);
   cursor: pointer;
   display: flex;
@@ -696,8 +697,8 @@ onMounted(() => {
 
 .btn-tree-tool:hover {
   color: var(--ink);
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .tree-list {
@@ -728,7 +729,7 @@ onMounted(() => {
 }
 
 .tree-node:hover {
-  background: #f8fafc;
+  background: var(--bg);
   color: var(--cta);
 }
 
@@ -755,7 +756,7 @@ onMounted(() => {
 
 .tree-node__icon {
   flex: 0 0 auto;
-  color: #64748b;
+  color: var(--ink-2);
   transition: color 0.15s ease;
 }
 
@@ -774,8 +775,8 @@ onMounted(() => {
 .count-badge {
   flex: 0 0 auto;
   font-size: 11px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   padding: 1px 6px;
   border-radius: 10px;
   font-weight: 500;
@@ -783,7 +784,7 @@ onMounted(() => {
 }
 
 .tree-node--active .count-badge {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--cta);
 }
 
@@ -813,7 +814,7 @@ onMounted(() => {
 
 .prop-card {
   padding: 12px 14px;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
   display: flex;
@@ -854,7 +855,7 @@ onMounted(() => {
   gap: 8px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   color: #1e40af;
   font-size: 12.5px;
@@ -915,30 +916,30 @@ onMounted(() => {
 
 .btn-action--primary:hover {
   background: var(--cta);
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--danger {
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   border-color: #fecaca;
 }
 
 .btn-action--danger:hover {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
 }
 
 .btn-action--ghost {
   color: var(--muted);
   border-color: var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .btn-action--ghost:hover:not(:disabled) {
   color: var(--ink);
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .btn-action:disabled {

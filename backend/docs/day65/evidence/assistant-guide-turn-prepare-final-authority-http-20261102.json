@@ -1,0 +1,66 @@
+{
+  "scope" : "JWT/MySQL/Redis assistant guide-turn prepare; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds message admission. Restored write uses service.prepare without model.",
+  "generatedAt" : "2026-11-02T09:11:15.420612Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "sessionId" : "01M6DRDWHKD0W5M66Y8FP11D25"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-guide_turn_prepare_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "login-guide_turn_prepare_auth_admin"
+  }, {
+    "status" : 201,
+    "case" : "create-owned-session"
+  }, {
+    "status" : 200,
+    "case" : "seed-guide-state"
+  }, {
+    "status" : 200,
+    "case" : "read-guide-state"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-prepare"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-prepare"
+  }, {
+    "status" : 200,
+    "case" : "customer-me"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-prepare-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-me"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-guide-turn-prepare"
+  }, {
+    "status" : 200,
+    "case" : "prepare-unwritten-after-revoke"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-prepare"
+  }, {
+    "status" : 404,
+    "case" : "missing-session"
+  }, {
+    "status" : 400,
+    "case" : "invalid-session-id"
+  }, {
+    "status" : 400,
+    "case" : "invalid-message"
+  } ],
+  "completed" : true,
+  "gate" : "NOT_EVALUATED"
+}

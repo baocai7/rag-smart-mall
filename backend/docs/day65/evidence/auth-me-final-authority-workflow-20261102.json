@@ -1,0 +1,63 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "32da0695a01a68e75979b16228a7ba0e419ceefe629ebb60dfe5dfad626a67f7",
+  "scope": "Actual JWT/MySQL/Redis current-user read; SQL findActiveMe then independent committed CUSTOMER role revocation withholds the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 10,
+  "requests": [
+    {
+      "case": "login-auth_me_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-auth_me_auth_empty",
+      "status": 200
+    },
+    {
+      "case": "anonymous-me",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-me",
+      "status": 403
+    },
+    {
+      "case": "customer-me",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-me-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-auth-me",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-me",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "userId": "998041",
+    "fixtures": [
+      "CUSTOMER actor and empty-role wrong-role; spy findActiveMe then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

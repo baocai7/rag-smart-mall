@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-28T11:02:00.942226+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/product-index-job-retry-manifest-20261028.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "12df795d84c5f5fe6459f5de44be1e77dd8c423f20264c630fd8d23d9ad1ced8",
+    "sourceCount": 1322,
+    "evidenceCount": 9,
+    "sourceOnly": false
+  }
+}

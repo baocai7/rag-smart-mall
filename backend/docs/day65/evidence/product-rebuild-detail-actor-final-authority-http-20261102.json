@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-rebuild_detail_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-rebuild_detail_fence_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-detail"
+    },
+    {
+      "status": 200,
+      "case": "admin-detail"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-detail-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-rebuild-detail"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-detail"
+    },
+    {
+      "status": 400,
+      "case": "invalid-detail-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "jobId": "998661001",
+    "status": "FAILED"
+  },
+  "generatedAt": "2026-11-02T12:49:37.992363Z",
+  "scope": "JWT/MySQL/Redis rebuild detail final authority; SQL find then independent committed PLATFORM_ADMIN role revocation withholds the job. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

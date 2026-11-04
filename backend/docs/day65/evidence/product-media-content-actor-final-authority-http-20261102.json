@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-media_content_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-media_content_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-content"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-content"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-content-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-product-media-content"
+    },
+    {
+      "status": 307,
+      "case": "grant-restored-content"
+    },
+    {
+      "status": 400,
+      "case": "invalid-content-id"
+    }
+  ],
+  "facts": {
+    "fileId": "998821004",
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 6,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "location": "http://127.0.0.1:9000/synthetic-product-media/cover.png?X-Amz-Signature=test",
+    "redirected": true
+  },
+  "generatedAt": "2026-11-02T13:59:47.156460Z",
+  "scope": "JWT/MySQL/Redis product media content read final authority; SQL findManagedProductMedia then independent committed PLATFORM_ADMIN role revocation withholds the signed URL. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

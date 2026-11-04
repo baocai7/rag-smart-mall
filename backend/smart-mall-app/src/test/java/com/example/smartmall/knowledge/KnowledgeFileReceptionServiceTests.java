@@ -1,121 +1,97 @@
 package com.example.smartmall.knowledge;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
 import com.example.smartmall.file.application.FileObjectStorageService;
-import com.example.smartmall.knowledge.application.KnowledgeFileReceptionResult;
-import com.example.smartmall.knowledge.application.KnowledgeFileReceptionService;
-import com.example.smartmall.knowledge.domain.KnowledgeIndexJobWriteRepository;
-import com.example.smartmall.knowledge.domain.KnowledgeVersionWriteRepository;
-import com.example.smartmall.shared.error.ApiException;
-import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.file.application.KnowledgeUploadFileService.FileRef;
+import com.example.smartmall.knowledge.application.*;
+import com.example.smartmall.shared.error.*;
+import com.example.smartmall.shared.trace.TraceIdGenerator;
 import java.nio.file.Path;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import java.io.ByteArrayInputStream;
+import org.junit.jupiter.api.*;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 class KnowledgeFileReceptionServiceTests {
-
-    private static final long SOURCE_ID = 9_810_001L;
-    private static final long FILE_ID = 9_810_002L;
-    private static final long ACTOR_ID = 9_810_003L;
-    private final FileObjectStorageService fileStorage = mock(FileObjectStorageService.class);
-    private final KnowledgeVersionWriteRepository versions = mock(KnowledgeVersionWriteRepository.class);
-    private final KnowledgeIndexJobWriteRepository jobs = mock(KnowledgeIndexJobWriteRepository.class);
-    private KnowledgeFileReceptionService service;
-
-    @BeforeEach
-    void setUp() {
-        when(fileStorage.nextId()).thenReturn(FILE_ID);
-        when(versions.sourceAvailable(SOURCE_ID)).thenReturn(true);
-        when(versions.contentHashExists(eq(SOURCE_ID), any(byte[].class))).thenReturn(false);
-        when(versions.nextVersionNo(SOURCE_ID)).thenReturn(3);
-        service = new KnowledgeFileReceptionService(
-                fileStorage,
-                versions, jobs);
+    static final long SOURCE=9810001,FILE=9810002,ACTOR=9810003;
+    final FileObjectStorageService storage=mock(FileObjectStorageService.class);
+    final KnowledgeUploadRegistrationService registration=mock(KnowledgeUploadRegistrationService.class);
+    final KnowledgeManagementAuthorization authorization=mock(KnowledgeManagementAuthorization.class);
+    final KnowledgeManagementAuthorization.Manager actor=new KnowledgeManagementAuthorization.Manager(ACTOR,"PRODUCT_OPERATOR");
+    final KnowledgeFileReceptionService service=new KnowledgeFileReceptionService(storage,registration,authorization,new TraceIdGenerator());
+    KnowledgeUploadRegistrationService.Ticket ticket;
+    @BeforeEach void setup(){
+        when(authorization.requireManager()).thenReturn(actor);when(authorization.recheck(actor)).thenReturn(actor);
+        when(storage.nextId()).thenReturn(FILE);when(storage.bucket()).thenReturn("synthetic-unit");
+        when(registration.stage(eq(SOURCE),eq(actor),any(),anyString())).thenAnswer(i -> {
+            ticket=new KnowledgeUploadRegistrationService.Ticket(SOURCE,0,9810004,9810005,"KB-UNIT",i.getArgument(2),i.getArgument(3));return ticket;
+        });
+        when(registration.register(any(),eq(actor))).thenAnswer(i -> result());
+        when(registration.abandon(any())).thenReturn(true);
     }
-
-    @Test
-    void acceptsPdfAndCreatesVersionAndPendingJob() {
-        KnowledgeFileReceptionResult result = service.receive(SOURCE_ID, pdf(), ACTOR_ID);
-
-        assertThat(result.sourceId()).isEqualTo(SOURCE_ID);
-        assertThat(result.versionNo()).isEqualTo(3);
-        assertThat(result.fileId()).isEqualTo(FILE_ID);
-        assertThat(result.status()).isEqualTo("PENDING");
-        verify(fileStorage).createUploading(
-                eq(FILE_ID), anyString(), eq("guide.pdf"), eq("application/pdf"),
-                eq((long) pdfBytes().length), any(byte[].class), eq("KNOWLEDGE"), eq(ACTOR_ID));
-        verify(fileStorage).activate(FILE_ID);
-        verify(versions).insert(eq(result.versionId()), eq(SOURCE_ID), eq(3), eq(FILE_ID), any(byte[].class));
-        verify(jobs).insert(eq(result.jobId()), eq(result.jobNo()), any(byte[].class),
-                eq(result.versionId()), eq(ACTOR_ID));
+    @Test void acceptsPdfAndStagesBeforeStorageThenRegisters(){
+        var result=service.receive(SOURCE,pdf());assertThat(result.fileId()).isEqualTo(FILE);assertThat(result.status()).isEqualTo("PENDING");
+        assertThat(ticket.file().actorId()).isEqualTo(ACTOR);assertThat(ticket.file().originalName()).isEqualTo("guide.pdf");
+        var order=inOrder(registration,storage);order.verify(registration).stage(eq(SOURCE),eq(actor),any(),anyString());
+        order.verify(storage).put(anyString(),any(Path.class),eq("application/pdf"));order.verify(registration).register(eq(ticket),eq(actor));
+        verify(storage,never()).activate(anyLong());verify(storage,never()).delete(anyString());
     }
-
-    @Test
-    void storageFailureMarksFileFailedAndDoesNotCreateVersion() {
-        doThrow(new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "storage unavailable"))
-                .when(fileStorage).put(anyString(), any(Path.class), eq("application/pdf"));
-
-        assertThatThrownBy(() -> service.receive(SOURCE_ID, pdf(), ACTOR_ID))
-                .isInstanceOf(ApiException.class)
-                .satisfies(error -> assertThat(((ApiException) error).errorCode())
-                        .isEqualTo(ErrorCode.DEPENDENCY_UNAVAILABLE));
-        verify(fileStorage).fail(FILE_ID);
-        verify(versions).sourceAvailable(SOURCE_ID);
-        verifyNoInteractions(jobs);
+    @Test void storageFailureRetiresOnlyUnregisteredFileBeforeDeletion(){
+        doThrow(new IllegalStateException("private storage response")).when(storage).put(anyString(),any(),anyString());
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.DEPENDENCY_UNAVAILABLE);
+        var order=inOrder(registration,storage);order.verify(registration).abandon(any());order.verify(storage).delete(anyString());
+        verify(registration,never()).register(any(),any());
     }
-
-    @Test
-    void rejectsUnsupportedExtensionBeforeWritingMetadata() {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "guide.exe", "application/octet-stream", new byte[] {1, 2, 3});
-
-        assertThatThrownBy(() -> service.receive(SOURCE_ID, file, ACTOR_ID))
-                .isInstanceOf(ApiException.class)
-                .satisfies(error -> assertThat(((ApiException) error).errorCode())
-                        .isEqualTo(ErrorCode.BUSINESS_RULE_VIOLATION));
-        verify(versions).sourceAvailable(SOURCE_ID);
-        verifyNoInteractions(fileStorage, jobs);
+    @Test void unsupportedExtensionStopsBeforeStaging(){
+        expect(() -> service.receive(SOURCE,new MockMultipartFile("file","guide.exe","application/octet-stream",new byte[]{1})),ErrorCode.BUSINESS_RULE_VIOLATION);
+        verify(registration,never()).stage(anyLong(),any(),any(),anyString());verifyNoInteractions(authorization,storage);
     }
-
-    @Test
-    void rejectsDeletedOrMissingSourceBeforeReadingFile() {
-        when(versions.sourceAvailable(SOURCE_ID)).thenReturn(false);
-
-        assertThatThrownBy(() -> service.receive(SOURCE_ID, pdf(), ACTOR_ID))
-                .isInstanceOf(ApiException.class)
-                .satisfies(error -> assertThat(((ApiException) error).errorCode())
-                        .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND));
-        verifyNoInteractions(fileStorage, jobs);
+    @Test void missingSourceStopsBeforeReadingFile(){
+        doThrow(new ApiException(ErrorCode.RESOURCE_NOT_FOUND,"Knowledge source was not found.")).when(registration).preflight(SOURCE,actor);
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.RESOURCE_NOT_FOUND);verifyNoInteractions(storage);
     }
-
-    @Test
-    void rejectsDuplicateContentBeforeCreatingFileMetadata() {
-        when(versions.contentHashExists(eq(SOURCE_ID), any(byte[].class))).thenReturn(true);
-
-        assertThatThrownBy(() -> service.receive(SOURCE_ID, pdf(), ACTOR_ID))
-                .isInstanceOf(ApiException.class)
-                .satisfies(error -> assertThat(((ApiException) error).errorCode())
-                        .isEqualTo(ErrorCode.STATE_CONFLICT));
-        verifyNoInteractions(fileStorage, jobs);
+    @Test void duplicateContentStopsBeforeStoragePut(){
+        when(registration.stage(eq(SOURCE),eq(actor),any(),anyString())).thenThrow(new ApiException(ErrorCode.STATE_CONFLICT,"Duplicate content."));
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.STATE_CONFLICT);verify(storage,never()).put(anyString(),any(),anyString());
     }
-
-    private MockMultipartFile pdf() {
-        return new MockMultipartFile("file", "guide.pdf", "application/pdf", pdfBytes());
+    @Test void confirmedCommitAfterLostAcknowledgementReturnsOriginalReceiptAndPreservesObject(){
+        when(registration.register(any(),eq(actor))).thenThrow(new org.springframework.transaction.TransactionSystemException("private commit acknowledgement"));
+        when(registration.committed(any())).thenAnswer(i -> result());
+        assertThat(service.receive(SOURCE,pdf()).versionId()).isEqualTo(9810004);
+        verify(registration,never()).abandon(any());verify(storage,never()).delete(anyString());
     }
-
-    private byte[] pdfBytes() {
-        return "%PDF-1.7\nknowledge test".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+    @Test void unavailableCommitObservationNeverPermitsDeletion(){
+        when(registration.register(any(),eq(actor))).thenThrow(new org.springframework.transaction.TransactionSystemException("private commit acknowledgement"));
+        when(registration.committed(any())).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("private SQL"));
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.DEPENDENCY_UNAVAILABLE);
+        verify(registration,never()).abandon(any());verify(storage,never()).delete(anyString());
     }
+    @Test void failedAbandonTransactionNeverPermitsDeletion(){
+        doThrow(new IllegalStateException("private storage response")).when(storage).put(anyString(),any(),anyString());
+        when(registration.abandon(any())).thenThrow(new org.springframework.transaction.TransactionSystemException("private failure commit"));
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.DEPENDENCY_UNAVAILABLE);verify(storage,never()).delete(anyString());
+    }
+    @Test void currentPermissionIsRequiredBeforeAnySourceOrStorageWork(){
+        when(authorization.requireManager()).thenThrow(new ApiException(ErrorCode.ACCESS_DENIED,"Denied"));
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.ACCESS_DENIED);verifyNoInteractions(registration,storage);
+    }
+    @Test void emptyActualStreamIsRejectedEvenIfDeclaredSizeIsPositive()throws Exception {
+        var file=mock(MultipartFile.class);when(file.getOriginalFilename()).thenReturn("guide.txt");when(file.getContentType()).thenReturn("text/plain");
+        when(file.getSize()).thenReturn(1L);when(file.isEmpty()).thenReturn(false);when(file.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        expect(() -> service.receive(SOURCE,file),ErrorCode.BUSINESS_RULE_VIOLATION);verifyNoInteractions(storage);
+    }
+    @Test void controlCharactersInFilenameAreRejectedBeforeStaging(){
+        expect(() -> service.receive(SOURCE,new MockMultipartFile("file","guide\n.txt","text/plain",new byte[]{1})),ErrorCode.BUSINESS_RULE_VIOLATION);verifyNoInteractions(authorization,storage);
+    }
+    @Test void revokedPermissionAfterConfirmedCommitDoesNotDeleteRegisteredObject(){
+        when(registration.register(any(),eq(actor))).thenThrow(new org.springframework.transaction.TransactionSystemException("private commit acknowledgement"));
+        when(registration.committed(any())).thenAnswer(i -> result());
+        when(authorization.recheck(actor)).thenReturn(actor).thenThrow(new ApiException(ErrorCode.ACCESS_DENIED,"Denied"));
+        expect(() -> service.receive(SOURCE,pdf()),ErrorCode.ACCESS_DENIED);verify(registration,never()).abandon(any());verify(storage,never()).delete(anyString());
+    }
+    KnowledgeFileReceptionResult result(){return new KnowledgeFileReceptionResult(SOURCE,9810004,3,FILE,9810005,"KB-UNIT","PENDING");}
+    MockMultipartFile pdf(){return new MockMultipartFile("file","guide.pdf","application/pdf","%PDF-1.7\nsynthetic".getBytes(java.nio.charset.StandardCharsets.US_ASCII));}
+    void expect(org.assertj.core.api.ThrowableAssert.ThrowingCallable action,ErrorCode code){assertThatThrownBy(action).isInstanceOf(ApiException.class).satisfies(e -> assertThat(((ApiException)e).errorCode()).isEqualTo(code)).hasMessageNotContaining("private");}
 }

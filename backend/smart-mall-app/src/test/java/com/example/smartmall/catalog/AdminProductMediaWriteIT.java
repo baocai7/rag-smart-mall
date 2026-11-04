@@ -241,6 +241,8 @@ class AdminProductMediaWriteIT {
                 VALUES (?, 'media_write_operator', '$2a$12$test-only-unused-hash',
                         'Media write operator', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, title, status, version, created_by, updated_by)
@@ -280,6 +282,7 @@ class AdminProductMediaWriteIT {
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id BETWEEN ? AND ?",
                 MAIN_FILE_ID, INACTIVE_FILE_ID);
         jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
     }

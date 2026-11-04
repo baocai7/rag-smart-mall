@@ -1,0 +1,63 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "6030fdaa64766a081a3bc823553c1f900fdff37e5591d5754bb7c8d869e5c7e6",
+  "scope": "Actual JWT/MySQL/Redis brand list; SQL findAllManaged then independent committed actor user_role revocation withholds the rows.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_list_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_list_auth_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list-after-restore"
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "listed": 1,
+    "code": "BRAND_LIST_AUTH",
+    "userId": "998911"
+  },
+  "limitations": "Synthetic JWT fixtures; single JVM. Converted from BrandListAuthorityHttpIT (global strip) to actor user_role revoke; original remains."
+}

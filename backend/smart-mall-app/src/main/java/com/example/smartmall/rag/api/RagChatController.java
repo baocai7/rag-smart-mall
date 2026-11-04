@@ -5,6 +5,7 @@ import com.example.smartmall.rag.application.RagConversationOwnerResolver;
 import com.example.smartmall.rag.application.GuideChatStreamService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.model.AssistantEntryGate;
+import com.example.smartmall.shared.model.AssistantRequestRateGate;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -27,19 +28,27 @@ public class RagChatController {
     private final RagConversationOwnerResolver ownerResolver;
     private final GuideChatStreamService guideStreams;
     private final AssistantEntryGate entries;
+    private final AssistantRequestRateGate rates;
 
     public RagChatController(RagChatStreamService chatStreamService,
             RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams) {
         this(chatStreamService,ownerResolver,guideStreams,AssistantEntryGate.allowAll());
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public RagChatController(RagChatStreamService chatStreamService,
             RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams,AssistantEntryGate entries) {
+        this(chatStreamService,ownerResolver,guideStreams,entries,AssistantRequestRateGate.allowAll());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagChatController(RagChatStreamService chatStreamService,
+            RagConversationOwnerResolver ownerResolver,GuideChatStreamService guideStreams,AssistantEntryGate entries,
+            AssistantRequestRateGate rates) {
         this.chatStreamService = chatStreamService;
         this.ownerResolver = ownerResolver;
         this.guideStreams = guideStreams;
         this.entries = entries;
+        this.rates = rates;
     }
 
     @PostMapping(value = "/chat/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -47,6 +56,7 @@ public class RagChatController {
     public SseEmitter stream(@Valid @RequestBody ChatStreamRequest request,
             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         entries.check(request.guideTurn()!=null);
+        rates.check(httpRequest.getRemoteAddr());
         return request.guideTurn()==null ? chatStreamService.open(request, httpRequest, httpResponse)
                 : guideStreams.open(request,httpRequest,httpResponse);
     }

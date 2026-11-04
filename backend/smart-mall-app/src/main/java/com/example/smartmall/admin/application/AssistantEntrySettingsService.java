@@ -34,8 +34,18 @@ public class AssistantEntrySettingsService implements AssistantEntryGate {
     @Transactional(readOnly=true,propagation=Propagation.REQUIRES_NEW,isolation=Isolation.READ_COMMITTED,timeout=5)
     public AssistantEntryFlags capabilities(){return load();}
     private AssistantEntryFlags load(){try{return effective(repository.active()).flags();}catch(DataAccessException e){throw unavailable();}}
-    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ,timeout=5)
-    public Snapshot read(){authorize();try{return new Snapshot(effective(repository.active()),DEFAULTS,repository.history().stream().map(this::entry).toList());}catch(DataAccessException e){throw unavailable();}}
+    @Transactional(readOnly=true,isolation=Isolation.READ_COMMITTED,timeout=5)
+    public Snapshot read(){
+        long actor=authorize();
+        try{
+            var observed=repository.active();
+            var snapshot=new Snapshot(effective(observed),DEFAULTS,repository.history().stream().map(this::entry).toList());
+            var latest=repository.active();
+            recheck(actor);
+            if(!observed.equals(latest))throw conflict();
+            return snapshot;
+        }catch(DataAccessException e){throw unavailable();}
+    }
     @Transactional(isolation=Isolation.READ_COMMITTED,timeout=5)
     public Effective publish(int expectedVersion,AssistantEntryFlags flags) {
         if(expectedVersion<0 || expectedVersion==Integer.MAX_VALUE || flags==null)throw invalid();
@@ -46,10 +56,12 @@ public class AssistantEntrySettingsService implements AssistantEntryGate {
             int next=repository.nextVersion();if(next<1)throw unavailable();
             var inserted=repository.insert(next,json(flags),actor);var result=effective(Optional.of(inserted));
             repository.audit(actor,TraceContext.currentTraceId().orElseGet(traces::next),inserted.id(),json(previous.flags()),json(result.flags()));
+            recheck(actor);
             return result;
         }catch(DuplicateKeyException e){throw conflict();}catch(DataAccessException e){throw unavailable();}
     }
     private long authorize(){long actor=principals.current().filter(p->p.userId()>0).orElseThrow(()->new ApiException(ErrorCode.UNAUTHORIZED,"Authentication is required.")).userId();try{if(!repository.mayManage(actor))throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");return actor;}catch(DataAccessException e){throw unavailable();}}
+    private void recheck(long actor){if(authorize()!=actor)throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");}
     private Effective effective(Optional<Version> row){if(row.isEmpty())return new Effective(0,"COMPATIBILITY_DEFAULT",DEFAULTS,null);var v=row.get();if(v.version()<1||!"ACTIVE".equals(v.status())||v.effectiveAt()==null)throw unavailable();return new Effective(v.version(),"DATABASE_ACTIVE",parse(v),v.effectiveAt());}
     private Entry entry(Version v){if(v.version()<1||!Set.of("ACTIVE","RETIRED").contains(v.status())||v.effectiveAt()==null)throw unavailable();return new Entry(v.version(),v.status(),parse(v),v.effectiveAt());}
     private AssistantEntryFlags parse(Version v){if(v.sensitive()||v.valueJson()==null||v.valueJson().length()>256)throw unavailable();try{JsonNode n=JSON.readTree(v.valueJson());if(n==null||!n.isObject()||n.size()!=3||!bool(n.get("aiChat"))||!bool(n.get("aiGuide"))||!bool(n.get("guestAiChat")))throw unavailable();return new AssistantEntryFlags(n.get("aiChat").booleanValue(),n.get("aiGuide").booleanValue(),n.get("guestAiChat").booleanValue());}catch(java.io.IOException e){throw unavailable();}}

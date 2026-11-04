@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-dashboard_shortcuts_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-dashboard_shortcuts_auth_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-shortcuts"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-shortcuts"
+    },
+    {
+      "status": 200,
+      "case": "admin-shortcuts"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-shortcuts-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-shortcuts"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-dashboard-shortcuts"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-shortcuts"
+    },
+    {
+      "status": 400,
+      "case": "invalid-shortcuts-query"
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "firstCode": "PLATFORM_HEALTH",
+    "readAfterRevocation": true
+  },
+  "generatedAt": "2026-11-03T13:50:58.039951Z",
+  "scope": "Actual JWT/MySQL/Redis dashboard shortcuts; mayRead then independent committed health:read revocation withholds projection.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

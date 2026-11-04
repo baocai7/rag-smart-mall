@@ -1,0 +1,176 @@
+{
+  "facts" : {
+    "fixtureOrders" : 11,
+    "cancelledOrders" : 9,
+    "paidOrdersPreserved" : 1,
+    "pendingOrdersPreserved" : 1,
+    "releaseRows" : 9,
+    "reservedQuantity" : 4,
+    "versions" : 24,
+    "auditRows" : 24,
+    "history" : 20,
+    "exactBoundaryCancelled" : true,
+    "oneMillisecondInsideBoundaryPreservedBeforeShortening" : true,
+    "inflightBatchRetainsCapturedCutoff" : true,
+    "publicationAloneAddsCancellations" : 0,
+    "invalidConfigOrDatabaseOutageAddsOrderSelections" : 0,
+    "modelHttp" : 0
+  },
+  "scope" : "Real current-RBAC/governance HTTP and actual OrderTimeoutJob/MySQL row locks/inventory release. Fixed clock; explicit order/reservation fixtures. Repository spy delegates real SQL and only holds a batch after selection.",
+  "limitations" : "Scheduler method invoked directly with automatic initial delay held. New scenario does not create orders through checkout or prove wall-clock scheduling/multi-instance/capacity/UI; existing lifecycle/shopping regressions are separate. No external provider or production DB.",
+  "completed" : true,
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-read"
+  }, {
+    "status" : 403,
+    "case" : "customer-read"
+  }, {
+    "status" : 403,
+    "case" : "operator-publish"
+  }, {
+    "status" : 403,
+    "case" : "signed-high-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "deployment-default"
+  }, {
+    "status" : 200,
+    "case" : "publish-v1"
+  }, {
+    "status" : 200,
+    "case" : "publish-v2"
+  }, {
+    "status" : 200,
+    "case" : "publish-v3"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-active-withholds-management-read"
+  }, {
+    "status" : 400,
+    "case" : "unknown-query"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-14"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-15"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-16"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-17"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-18"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-19"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-20"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-21"
+  }, {
+    "status" : 400,
+    "case" : "duplicate-json"
+  }, {
+    "status" : 400,
+    "case" : "trailing-json"
+  }, {
+    "status" : 409,
+    "case" : "stale-version"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-publication-a"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-publication-b"
+  }, {
+    "status" : 503,
+    "case" : "audit-rejection-full-rollback"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-read"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-publish"
+  }, {
+    "status" : 200,
+    "case" : "publish-v5"
+  }, {
+    "status" : 200,
+    "case" : "publish-v6"
+  }, {
+    "status" : 200,
+    "case" : "publish-v7"
+  }, {
+    "status" : 200,
+    "case" : "publish-v8"
+  }, {
+    "status" : 200,
+    "case" : "publish-v9"
+  }, {
+    "status" : 200,
+    "case" : "publish-v10"
+  }, {
+    "status" : 200,
+    "case" : "publish-v11"
+  }, {
+    "status" : 200,
+    "case" : "publish-v12"
+  }, {
+    "status" : 200,
+    "case" : "publish-v13"
+  }, {
+    "status" : 200,
+    "case" : "publish-v14"
+  }, {
+    "status" : 200,
+    "case" : "publish-v15"
+  }, {
+    "status" : 200,
+    "case" : "publish-v16"
+  }, {
+    "status" : 200,
+    "case" : "publish-v17"
+  }, {
+    "status" : 200,
+    "case" : "publish-v18"
+  }, {
+    "status" : 200,
+    "case" : "publish-v19"
+  }, {
+    "status" : 200,
+    "case" : "publish-v20"
+  }, {
+    "status" : 200,
+    "case" : "publish-v21"
+  }, {
+    "status" : 200,
+    "case" : "publish-v22"
+  }, {
+    "status" : 200,
+    "case" : "publish-v23"
+  }, {
+    "status" : 200,
+    "case" : "publish-v24"
+  }, {
+    "status" : 200,
+    "case" : "bounded-history-final"
+  } ]
+}

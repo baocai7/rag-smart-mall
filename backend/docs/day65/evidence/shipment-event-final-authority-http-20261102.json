@@ -1,0 +1,52 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis admin shipment event write final authority; SQL insertShipmentEvent then independent committed PLATFORM_ADMIN role revocation rolls back the event. No model.",
+  "generatedAt" : "2026-11-02T10:40:01.378269Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "orderId" : "998381100",
+    "warehouseId" : "998381050",
+    "shipmentId" : "998381400",
+    "eventId" : "2117205079446872066",
+    "eventType" : "TRANSIT"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-shipment_event_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-shipment_event_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-event"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-event"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-event-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-shipment-event"
+  }, {
+    "status" : 201,
+    "case" : "grant-restored-event"
+  }, {
+    "status" : 400,
+    "case" : "invalid-event-id"
+  } ]
+}

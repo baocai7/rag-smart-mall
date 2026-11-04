@@ -1,0 +1,44 @@
+{
+  "result": "HASHES_MATCH",
+  "checkedEvidence": [
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-cases-20261030.json",
+      "sha256": "2130743ac23a7d6f22103013f3c78c59afb919e57342ab89266a71b231eb1839"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-http-20261030.json",
+      "sha256": "4b512e4a80453ef5b8ea19607c3435d880a6526c32a2dbc8f94b8571a42723a8"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-inputs-after-20261030.json",
+      "sha256": "5db57bc81da4fb0924898642cd8797610badb30ad46b56b8035a784285a6e46d"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-inputs-before-20261030.json",
+      "sha256": "8dcff54b206ddb48364cc0010ad48c9345bcc3f8bff12c0f1decedaeb5254c22"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-integration-20261030.log",
+      "sha256": "b6be4edff63f4af7875d8b40ecc130a671ab59aa413468cc82e9d9d7be2a0a48"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-sources-20261030.json",
+      "sha256": "579241f2aa7dcc282dc2aadd67863879d3d8ccafebb696d35bf512da2c8485b1"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-unit-20261030.log",
+      "sha256": "5459416ff086bfa602af7c086f60f604bfde9e38e1b99bf8bf9d62c470cb9293"
+    },
+    {
+      "path": "backend/docs/day65/evidence/dashboard-global-scope-validation-20261030.json",
+      "sha256": "19fee5d96d08103d065135149bc22c74e8aae2d776e8cdca5850101f47930cc1"
+    }
+  ],
+  "ownedSources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/admin/infrastructure/DashboardTaskReadSql.java": "e7e2749c8579aea4dfe2b2705831ae2cd77e2b01992cf2236d3b9f350f49ee3e",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/DashboardFulfillmentTasksHttpIT.java": "422fcd4a88d1a15a05f538d6b2637fbe070c29508be1f756882cda2caa395a0f"
+  },
+  "snapshotInputCount": 1348,
+  "snapshotDrift": [],
+  "scope": "Eight evidence artifacts and two current source files match the tested candidate; shared docs were updated by independent insertion only."
+}

@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "63eae09e3c0227472c76ec530b566b0c985f3d78863f11beaa2952317b78a751",
+  "scope": "JWT/MySQL/Redis admin user role replace write final authority; SQL replaceRoles then independent committed PLATFORM_ADMIN role revocation rolls back the assignment. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-user_role_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-user_role_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-me",
+      "status": 200
+    },
+    {
+      "case": "anonymous-roles",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-roles",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-roles-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-user-role-replace",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-user-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "targetUserId": "998413",
+    "roleCode": "CUSTOMER_SERVICE",
+    "userId": "998411",
+    "fixtures": [
+      "PLATFORM_ADMIN actor, CUSTOMER wrong-role, CUSTOMER target; spy replaceRoles then independent committed PLATFORM_ADMIN user_role revoke",
+      "PUT /admin/users/{userId}/roles; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

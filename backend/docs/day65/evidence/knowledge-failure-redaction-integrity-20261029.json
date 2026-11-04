@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-29T06:02:48.789123+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-failure-redaction-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "46f02a48211d8ee4fa11a2e5d53e9636bdc7575d942d2d5c8da90d6acc6a6e04",
+    "sourceCount": 31,
+    "evidenceCount": 11,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-failure-redaction-isolated-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "31cca441d743a43dd9351d1a8cc6404f5ed71331aabec0859873ac86e7456582",
+    "sourceCount": 1382,
+    "evidenceCount": 9,
+    "sourceOnly": false
+  },
+  "scope": "Two independent checked roots; no assertion of full ongoing shared tree immutability."
+}

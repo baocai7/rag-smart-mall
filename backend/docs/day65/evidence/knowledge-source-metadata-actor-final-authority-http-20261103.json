@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis knowledge source metadata; filters parsed before authorize; SQL updateMetadata then independent committed actor user_role revocation rolls back the row.",
+  "generatedAt": "2026-11-03T10:47:15.556727Z",
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 3,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sourceId": "999211100",
+    "title": "Updated knowledge source",
+    "version": 1
+  },
+  "requests": [
+    {
+      "case": "login-knowledge_source_meta_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-knowledge_source_meta_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-metadata",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-metadata",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-metadata-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-knowledge-source-metadata",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-metadata",
+      "status": 200
+    },
+    {
+      "case": "invalid-metadata-body",
+      "status": 400
+    }
+  ]
+}

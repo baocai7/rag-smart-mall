@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -374,7 +375,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page shipping-page">
+  <div data-functional-page="Shipping" class="admin-page shipping-page">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -619,7 +620,7 @@ onMounted(() => {
     </div>
 
     <!-- 追加物流事件抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="Shipping"
       v-model="eventDrawerVisible"
       :title="`追加物流事件节点 · ${targetTrackingNo || form.trackingNo || '运单'}`"
       size="500px"
@@ -752,7 +753,7 @@ onMounted(() => {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 20px;
-  background: #eff6ff;
+  background: var(--bg);
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
   font-size: 12px;
@@ -775,7 +776,7 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 12px 14px;
@@ -794,7 +795,7 @@ onMounted(() => {
 .notice-content p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
   line-height: 1.4;
 }
 
@@ -814,12 +815,12 @@ onMounted(() => {
   padding: 10px 4px;
   border-radius: 8px;
   border: 1px solid var(--border-color, #e2e8f0);
-  background: #ffffff;
+  background: var(--surface);
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 12px;
   font-weight: 500;
-  color: #475569;
+  color: var(--ink);
 }
 .carrier-chip:hover {
   border-color: var(--primary, #2563eb);
@@ -827,7 +828,7 @@ onMounted(() => {
 }
 .carrier-chip.active {
   border-color: var(--primary, #2563eb);
-  background: #eff6ff;
+  background: var(--bg);
   color: var(--primary, #2563eb);
   font-weight: 600;
   box-shadow: 0 0 0 1px var(--primary, #2563eb);
@@ -848,14 +849,14 @@ onMounted(() => {
   font-weight: 500;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #334155;
+  background: var(--bg);
+  color: var(--ink);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .btn-gen-no:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: var(--bg);
+  border-color: var(--line);
 }
 
 .grid-2 {
@@ -876,7 +877,7 @@ onMounted(() => {
   border-radius: 8px;
   border: none;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   transition: all 0.2s ease;
@@ -893,7 +894,7 @@ onMounted(() => {
 
 /* 发货凭据卡片 */
 .ship-credential-card {
-  background: #f0fdf4;
+  background: var(--bg);
   border: 1px solid #bbf7d0;
   border-radius: 8px;
   padding: 14px 16px;
@@ -917,10 +918,10 @@ onMounted(() => {
   align-items: center;
 }
 .cred-label {
-  color: #64748b;
+  color: var(--ink-2);
 }
 .cred-value {
-  color: #1e293b;
+  color: var(--ink);
 }
 .cred-highlight {
   color: #15803d;
@@ -930,7 +931,7 @@ onMounted(() => {
   display: inline-block;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #dcfce7;
+  background: var(--bg);
   color: #15803d;
   font-size: 11px;
   font-weight: 600;
@@ -951,8 +952,8 @@ onMounted(() => {
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 .event-text {
   display: flex;
@@ -965,7 +966,7 @@ onMounted(() => {
 }
 .event-time {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .btn-table-action {
@@ -979,7 +980,7 @@ onMounted(() => {
   transition: background 0.2s;
 }
 .btn-table-action:hover {
-  background: #eff6ff;
+  background: var(--bg);
 }
 
 /* 异常订单提醒条 */
@@ -987,7 +988,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fef2f2;
+  background: var(--bg);
   border: 1px solid #fecaca;
   border-radius: 8px;
   padding: 12px 16px;
@@ -1011,7 +1012,7 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   background: #dc2626;
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   padding: 6px 14px;
   border-radius: 6px;
@@ -1034,7 +1035,7 @@ onMounted(() => {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 6px;
   font-size: 12px;
@@ -1058,7 +1059,7 @@ onMounted(() => {
   gap: 6px;
   padding: 11px;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   border-radius: 6px;
   font-size: 14px;
@@ -1080,8 +1081,8 @@ onMounted(() => {
   justify-content: center;
   gap: 6px;
   padding: 10px;
-  background: #f8fafc;
-  color: #334155;
+  background: var(--bg);
+  color: var(--ink);
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 13px;
@@ -1090,7 +1091,7 @@ onMounted(() => {
   transition: all 0.2s;
 }
 .btn-ghost-block:hover:not(:disabled) {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 .btn-ghost-block:disabled {
   opacity: 0.5;

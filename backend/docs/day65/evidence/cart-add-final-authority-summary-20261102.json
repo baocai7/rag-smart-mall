@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T14:28:45+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Customer cart POST same-actor DB CUSTOMER+cart:manage-own recheck after createItem; write then revoke is 403 and rolls back. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2559,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 265,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 29.54,
+    "finishedAt": "2026-11-02T14:28:45+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 14.81,
+    "finishedAt": "2026-11-02T14:28:12+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-cart-add"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "skuId": "997931030",
+      "listedAfterCreate": 1
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Cart update/delete remain a later slice. B21 UI remains a later slice."
+}

@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "JWT/MySQL/Redis scoped repair detail read final authority; SQL find then independent committed PLATFORM_ADMIN role revocation withholds the job. No model.",
+  "generatedAt": "2026-11-02T12:21:48.352945Z",
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "jobId": "998601001",
+    "productId": "998601200",
+    "status": "FAILED"
+  },
+  "requests": [
+    {
+      "case": "login-repair_detail_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_detail_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-detail",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-detail",
+      "status": 403
+    },
+    {
+      "case": "admin-detail",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-detail-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-detail",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "invalid-detail-query",
+      "status": 400
+    }
+  ]
+}

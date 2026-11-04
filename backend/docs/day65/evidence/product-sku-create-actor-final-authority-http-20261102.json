@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "case": "login-sku_create_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_create_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-create",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ],
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "JWT/MySQL/Redis SKU create write final authority; SQL insert then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "generatedAt": "2026-11-02T13:29:35.240125Z",
+  "facts": {
+    "productId": "998751001",
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 4,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "skuCode": "SKU_CREATE_FENCE"
+  }
+}

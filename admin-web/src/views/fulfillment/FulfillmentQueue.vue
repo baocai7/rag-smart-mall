@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -280,7 +281,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page fulfillment-queue">
+  <div data-functional-page="FulfillmentQueue" class="admin-page fulfillment-queue">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -525,7 +526,7 @@ onMounted(() => {
     </div>
 
     <!-- 批量打印拣货单预览弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="FulfillmentQueue"
       v-model="batchPrintDialogVisible"
       title="批量打印拣货单预览"
       width="640px"
@@ -631,7 +632,7 @@ onMounted(() => {
 }
 .order-id-sub {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
   font-family: monospace;
 }
 .tag-exception {
@@ -642,7 +643,7 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 600;
   border-radius: 4px;
-  background: #fef2f2;
+  background: var(--bg);
   color: #dc2626;
   border: 1px solid #fecaca;
   cursor: pointer;
@@ -653,7 +654,7 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 600;
   border-radius: 4px;
-  background: #fff7ed;
+  background: var(--bg);
   color: #c2410c;
   border: 1px solid #ffedd5;
 }
@@ -689,8 +690,8 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
-  color: #94a3b8;
+  background: var(--bg);
+  color: var(--ink-2);
 }
 .prod-desc {
   min-width: 0;
@@ -708,7 +709,7 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   margin-top: 3px;
 }
 
@@ -726,11 +727,11 @@ onMounted(() => {
   color: var(--ink, #1e293b);
 }
 .rec-icon {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 .receiver-phone {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   font-family: monospace;
 }
 
@@ -741,7 +742,7 @@ onMounted(() => {
 }
 .time-text {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 /* 状态徽标微胶囊 */
@@ -755,7 +756,7 @@ onMounted(() => {
   font-weight: 500;
 }
 .status-pill--paid {
-  background: #fffbeb;
+  background: var(--bg);
   color: #b45309;
   border: 1px solid #fde68a;
 }
@@ -763,7 +764,7 @@ onMounted(() => {
   background: #f59e0b;
 }
 .status-pill--picking {
-  background: #eff6ff;
+  background: var(--bg);
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
 }
@@ -786,7 +787,7 @@ onMounted(() => {
   border-radius: 6px;
   border: none;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -810,7 +811,7 @@ onMounted(() => {
 }
 .selected-summary {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 /* 弹窗内容样式 */
@@ -818,7 +819,7 @@ onMounted(() => {
   display: flex;
   gap: 14px;
   align-items: center;
-  background: #f8fafc;
+  background: var(--bg);
   padding: 14px 16px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
@@ -836,7 +837,7 @@ onMounted(() => {
 .print-dialog-header p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .pick-list {
@@ -849,7 +850,7 @@ onMounted(() => {
 .pick-item-card {
   padding: 12px 14px;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
@@ -869,18 +870,18 @@ onMounted(() => {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 12px;
-  background: #eff6ff;
+  background: var(--bg);
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
 }
 .pick-recipient {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 .pick-goods {
   font-size: 13px;
   color: var(--ink, #1e293b);
-  background: #f8fafc;
+  background: var(--bg);
   padding: 6px 10px;
   border-radius: 6px;
 }

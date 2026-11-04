@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-11-01T18:54:42.214988+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after prompt template list read; templates withheld on denial.",
+  "unit": {
+    "tests": 1859,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 229,
+    "newTests": 7,
+    "newClasses": 0,
+    "durationSeconds": 31.968,
+    "finishedAt": "2026-11-01T18:54:19+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 19.42,
+    "finishedAt": "2026-11-01T18:53:40+08:00",
+    "applicationRequests": 18,
+    "newCases": [
+      "permission-revoked-after-prompt-templates"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "templateRows": 1,
+      "readAfterRevocation": true,
+      "templateReadAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "fixtures": [
+        "reference ai_model_profile and ai_prompt_template rows, PLATFORM_ADMIN and CUSTOMER accounts",
+        "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+        "SQL role grant revoke/restore including separate-thread committed config:manage revoke after findTemplates",
+        "both Hikari connections deliberately held; no existing business connections touched"
+      ]
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window and REQUIRES_NEW outer transaction limits remain. Prompt versions/writes, MCP/health remain later slices."
+}

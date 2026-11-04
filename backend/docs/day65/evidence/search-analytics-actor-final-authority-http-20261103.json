@@ -1,0 +1,86 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis search analytics list/trends; findPage/findDailyTrends SQL then independent committed revocation withholds page/points.",
+  "generatedAt": "2026-11-03T10:49:55.804341Z",
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "trendReadAfterRevocation": true
+  },
+  "requests": [
+    {
+      "case": "login-analytics_operator",
+      "status": 200
+    },
+    {
+      "case": "login-analytics_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "operator-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-search-analytics-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-outcome",
+      "status": 400
+    },
+    {
+      "case": "anonymous-trends",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-trends",
+      "status": 403
+    },
+    {
+      "case": "operator-trends",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-trends-revoked",
+      "status": 403
+    },
+    {
+      "case": "permission-revoked-after-search-analytics-trends",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-trends",
+      "status": 200
+    },
+    {
+      "case": "invalid-trends-range",
+      "status": 400
+    }
+  ]
+}

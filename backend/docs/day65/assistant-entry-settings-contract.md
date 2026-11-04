@@ -30,3 +30,7 @@ GET/POST `/api/v1/admin/platform/assistant-entry-settings`：方法 `config:mana
 证据 `evidence/assistant-entry-settings-{http,summary,build-inputs,manifest,freshness}-20261027.json`：948实际运行输入，949声明Java/迁移/POM（含3份未重跑的既有本轮单测源码）与3证据一次HASHES_MATCH，14自有Java/两YAML匹配。运行包含捕获的V17/V18与并行B05普通源码，其业务不由本专项验收。快照不锁定持续共享根；无共享target/env/认证/前端拷贝，原临时日志hash只说明归档时存在。
 
 运行时另批准本次新MySQL/Redis及合成数据清理、5身份、固定开关/限定审计拒写触发器、隔离权限/坏配置修复、本机Chat服务与自身线程关闭、新会话/提案/回放Redis键的正常重置清理。不触及既有数据。正式provider/正式资料、独立质量、UI/容量/多实例与全角色系统Gate仍待；不自动提交或推送。
+
+## 2026-10-30 管理授权与快照更新
+
+管理read现使用短READ_COMMITTED，在ACTIVE/history后重读ACTIVE并复核同actor当前权限；撤权403、ACTIVE变动409，不返回混合快照。publish在审计真实写入后最终复核，已提交撤权/末次依赖故障阻止成功并回滚旧退役/新版本/审计。运行时消费者、默认/额度/超时/入口语义、路由与严格JSON不变。新三参数合并场景34HTTP及原各自场景已回归；完整1483unit/4IT与边界见platform-settings-authority-contract.md及2026-10-30报告。历史证据按原时点保留，系统Gate仍NOT_EVALUATED。

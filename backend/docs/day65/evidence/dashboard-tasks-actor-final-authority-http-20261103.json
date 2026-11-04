@@ -1,0 +1,60 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis dashboard tasks; findPage then independent committed actor user_role revocation withholds page.",
+  "generatedAt": "2026-11-03T10:47:26.966370Z",
+  "facts": {
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "metric": "PLATFORM_ALERTS"
+  },
+  "requests": [
+    {
+      "case": "login-dashboard_tasks_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-dashboard_tasks_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-tasks",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-tasks",
+      "status": 403
+    },
+    {
+      "case": "admin-tasks",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-tasks-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-tasks",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-dashboard-tasks",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-tasks",
+      "status": 200
+    },
+    {
+      "case": "invalid-tasks-query",
+      "status": 400
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T17:30:45+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Legacy GuideTurnTransactionService.project same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before/after Redis reconcile; write then revoke is 403 and projection stays PENDING. Guest project stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/10s. No model.",
+  "unit": {
+    "tests": 2864,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 26.787,
+    "finishedAt": "2026-11-02T17:30:45+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.62,
+    "finishedAt": "2026-11-02T17:30:13+08:00",
+    "applicationRequests": 19,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-guide-turn-project"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DSGHATCA46BG5D7YTTB8QD",
+      "userId": "998221"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T15:56:30+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant session list same-actor DB CUSTOMER+ai-session:manage-own recheck after findOwnedActiveSessions; read then revoke is 403. Guest list stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s.",
+  "unit": {
+    "tests": 2702,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 280,
+    "newTests": 9,
+    "newClasses": 1,
+    "durationSeconds": 32.865,
+    "finishedAt": "2026-11-02T15:56:30+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 19.3,
+    "finishedAt": "2026-11-02T15:55:53+08:00",
+    "applicationRequests": 12,
+    "newCases": [
+      "permission-revoked-after-session-list"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "listed": 1,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DM3T1NGJQQRBHDDP0VT61E",
+      "userId": "998071"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Other RAG owner writes/reads and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

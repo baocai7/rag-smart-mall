@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "e88c3eeec8e1e713c1d6f5f1b7847cfbe7ffbafc23c475aa3bd65d61a49a84e0",
+  "scope": "Actual JWT/MySQL/Redis product media content; SQL findManagedProductMedia then independent committed catalog:manage revocation withholds the signed URL.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; signed URL stubbed; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_content_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_content_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-content",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-content",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-content-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-media-content",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-content",
+      "status": 307
+    },
+    {
+      "case": "invalid-content-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fileId": "997711004",
+    "redirected": true,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production product media ACTIVE seed",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1; signed URL stubbed",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after findManagedProductMedia",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

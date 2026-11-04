@@ -1,0 +1,72 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "2eb33a3f9b46f4c7a3714c166bd2f239a5063d5b1383283439d813e77a898ab8",
+  "scope": "Actual JWT/MySQL/Redis customer address delete; SQL softDelete then independent committed CUSTOMER role revocation withholds the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 12,
+  "requests": [
+    {
+      "case": "login-address_delete_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-address_delete_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "create-owned-address",
+      "status": 201
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-address-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "missing-address",
+      "status": 404
+    },
+    {
+      "case": "invalid-address-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "addressId": "2117136377363927042",
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "authorizedMissing": "NOT_FOUND",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy softDelete then independent committed CUSTOMER role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

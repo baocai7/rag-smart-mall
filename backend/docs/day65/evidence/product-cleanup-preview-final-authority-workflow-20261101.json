@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b30a38dfad0583d14fec52cd1478197ae490244a25b1fd6171613e739cbe6da4",
+  "scope": "Actual JWT/MySQL/Redis cleanup preview; SQL list then independent committed maintenance:manage revocation withholds the page.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; inventory observation stubbed; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_preview_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_preview_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "itemCount": 0,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild repository",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; inventory observation stubbed; ES loopback port1; namespace cleanup-preview-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after list",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

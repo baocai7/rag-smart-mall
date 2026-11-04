@@ -1,0 +1,71 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "c35be00976777400af84660f093b90e611e63a71bb43e0b77fddc1042befd529",
+  "scope": "JWT/MySQL/Redis admin inventory adjustment write final authority; SQL insertAdjustment then independent committed PLATFORM_ADMIN role revocation rolls back the ADJUST. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-inventory_adjust_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-inventory_adjust_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-adjustment"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-adjustment"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-adjustment-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-inventory-adjustment"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-adjustment"
+    },
+    {
+      "status": 400,
+      "case": "invalid-adjustment-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "warehouseId": "998401050",
+    "inventoryId": "998401070",
+    "ledgerId": "2117207650878156801",
+    "afterOnHand": 11,
+    "userId": "998401",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy insertAdjustment then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/inventory/{inventoryId}/adjustments; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

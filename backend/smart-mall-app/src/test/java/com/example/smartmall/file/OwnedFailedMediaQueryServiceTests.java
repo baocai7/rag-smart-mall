@@ -8,7 +8,10 @@ import com.example.smartmall.shared.security.*;
 import com.example.smartmall.shared.error.*;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessResourceFailureException;
 class OwnedFailedMediaQueryServiceTests {
     final CurrentPrincipalProvider principal=mock(CurrentPrincipalProvider.class);
     final FailedProductMediaRepository repo=mock(FailedProductMediaRepository.class);
@@ -24,4 +27,26 @@ class OwnedFailedMediaQueryServiceTests {
     @Test void countFailureCannotBecomeZero(){actor();when(repo.countOwnedFailed(7,"bucket")).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("synthetic"));assertThatThrownBy(()->service.list(1,10)).isInstanceOf(org.springframework.dao.DataAccessResourceFailureException.class);}
     @Test void pageFailureCannotBecomeEmptySuccess(){actor();when(repo.countOwnedFailed(7,"bucket")).thenReturn(10L);when(repo.findOwnedFailed(7,"bucket",1,10)).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("synthetic"));assertThatThrownBy(()->service.list(1,10)).isInstanceOf(org.springframework.dao.DataAccessResourceFailureException.class);}
     @Test void missingBucketScopeIsUnavailable(){actor();var missing=new OwnedFailedMediaQueryService(principal,repo,new MinioProperties(false,null,null,null,null));error(()->missing.list(1,10),ErrorCode.DEPENDENCY_UNAVAILABLE);verify(repo,never()).countOwnedFailed(anyLong(),any());}
+    @Test void listReadThenCurrentGrantRevocationWithholdsPage(){
+        actor();var after=new AtomicBoolean();
+        when(repo.canManageCatalog(7)).thenAnswer(i->!after.get());
+        when(repo.countOwnedFailed(7,"bucket")).thenReturn(1L);
+        when(repo.findOwnedFailed(7,"bucket",1,10)).thenAnswer(i->{after.set(true);return List.of(new FailedProductMediaRepository.FailedSummary(1,Instant.EPOCH,8,"image/png"));});
+        error(()->service.list(1,10),ErrorCode.ACCESS_DENIED);
+    }
+    @Test void listReadThenIdentityChangeWithholdsPage(){
+        var id=new AtomicLong(7);
+        when(principal.current()).thenAnswer(i->Optional.of(new CurrentPrincipal(id.get(),Set.of("PLATFORM_ADMIN"),Set.of("catalog:manage"))));
+        when(repo.canManageCatalog(anyLong())).thenReturn(true);
+        when(repo.countOwnedFailed(7,"bucket")).thenReturn(0L);
+        when(repo.findOwnedFailed(7,"bucket",1,10)).thenAnswer(i->{id.set(8);return List.of();});
+        error(()->service.list(1,10),ErrorCode.ACCESS_DENIED);
+    }
+    @Test void listReadThenAuthorizationDependencyFailureIsNotEmptySuccess(){
+        actor();
+        when(repo.canManageCatalog(7)).thenReturn(true).thenThrow(new DataAccessResourceFailureException("private SQL detail"));
+        when(repo.countOwnedFailed(7,"bucket")).thenReturn(0L);
+        when(repo.findOwnedFailed(7,"bucket",1,10)).thenReturn(List.of());
+        assertThatThrownBy(()->service.list(1,10)).isInstanceOf(DataAccessResourceFailureException.class).hasMessageNotContaining("Catalog permission");
+    }
 }

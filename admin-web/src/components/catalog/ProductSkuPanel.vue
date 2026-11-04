@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -505,7 +506,7 @@ function specsText(sku: AdminProductSku): string {
 </script>
 
 <template>
-  <section class="card panel">
+  <section data-functional-page="ProductSkuPanel" class="card panel">
     <div class="panel__head">
       <h3 class="h3">规格与 SKU</h3>
       <!-- 非 DRAFT / OFF_SALE 时禁用新增；disabled 按钮不派发事件，包一层 span 让 tooltip 生效 -->
@@ -653,7 +654,7 @@ function specsText(sku: AdminProductSku): string {
       <code>409 / ERR-006</code>；请用种子数据或到库存页做现存调整。
     </p>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="560px" destroy-on-close>
+    <el-dialog data-functional-overlay="ProductSkuPanel" v-model="dialogVisible" :title="dialogTitle" width="560px" destroy-on-close>
       <!-- 分类未配置影响 SKU 的属性：如实说明，并禁止提交 -->
       <div v-if="!canSubmit && !templateLoading" class="notice notice--info form-notice">
         <div class="notice__body">

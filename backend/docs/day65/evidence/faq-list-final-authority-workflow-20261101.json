@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "5e8880a4f45be198db0d64fdf4248b58cf5af6a417dfc6833a5fcc3f78b16b08",
+  "scope": "Actual JWT/MySQL/Redis FAQ list; findPage SQL then independent committed revocation withholds page.",
+  "limitations": "Synthetic FAQ fixtures; workers off; ES loopback; single JVM; not FAQ detail/write, formal provider/quality/capacity/multi-instance or UI.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-faq_list_agent"
+    },
+    {
+      "status": 200,
+      "case": "login-faq_list_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "agent-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status"
+    }
+  ],
+  "facts": {
+    "seededRows": 1,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic ai_faq row, CUSTOMER_SERVICE agent and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed faq:manage revoke after findPage",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

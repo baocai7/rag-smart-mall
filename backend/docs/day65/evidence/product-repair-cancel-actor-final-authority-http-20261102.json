@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-repair_cancel_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-repair_cancel_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-detail"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-cancel"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-cancel"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-cancel-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-repair-cancel"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-cancel"
+    },
+    {
+      "status": 400,
+      "case": "invalid-cancel-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "jobId": "998631001",
+    "productId": "998631200",
+    "status": "CANCELLED"
+  },
+  "generatedAt": "2026-11-02T12:34:36.935465Z",
+  "scope": "JWT/MySQL/Redis scoped repair cancel write final authority; SQL audit then independent committed PLATFORM_ADMIN role revocation rolls back cancellation. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

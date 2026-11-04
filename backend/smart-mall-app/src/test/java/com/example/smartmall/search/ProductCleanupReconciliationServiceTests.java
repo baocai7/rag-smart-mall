@@ -1,9 +1,9 @@
 package com.example.smartmall.search;
 import static org.assertj.core.api.Assertions.*;import static org.mockito.Mockito.*;import static com.example.smartmall.search.ProductCleanupTestData.*;
-import com.example.smartmall.search.application.*;import com.example.smartmall.search.domain.*;import com.example.smartmall.shared.error.*;import java.time.*;import java.util.*;import org.junit.jupiter.api.*;
+import com.example.smartmall.search.application.*;import com.example.smartmall.search.domain.*;import com.example.smartmall.shared.error.*;import java.time.*;import java.util.*;import java.util.concurrent.atomic.AtomicLong;import org.junit.jupiter.api.*;import org.springframework.dao.DataAccessResourceFailureException;
 class ProductCleanupReconciliationServiceTests{
  final ProductCleanupTaskService tasks=mock(ProductCleanupTaskService.class);final ProductIndexInventory inventory=mock(ProductIndexInventory.class);final ProductCleanupReconciliationService service=new ProductCleanupReconciliationService(tasks,inventory,Clock.fixed(NOW.toInstant(ZoneOffset.UTC),ZoneOffset.UTC));final ProductCleanupTask row=task("REVIEW_REQUIRED",1);
- @BeforeEach void setup(){when(tasks.detail(100)).thenReturn(row);when(tasks.reconcile(eq(row),any(),anyString())).thenReturn(task("COMPLETED",1));}
+ @BeforeEach void setup(){when(tasks.authenticatedActor()).thenReturn(7L);when(tasks.detail(100)).thenReturn(row);when(tasks.reconcile(eq(row),any(),anyString())).thenReturn(task("COMPLETED",1));}
  ProductCleanupAbsenceConfirmation command(ProductCleanupReconciliationService.ReconciliationPreview p){return new ProductCleanupAbsenceConfirmation(p.physicalIndex(),p.indexUuid(),p.observedIndexUuid(),p.observationFingerprint(),"CONFIRM_ORIGINAL_ABSENT");}
  @Test void missingOriginalIsConfirmedOnlyAfterTwoMatchingObservations(){when(inventory.inspect(any())).thenReturn(new ProductIndexInventory.Observation(false,null,false));var p=service.preview(100);assertThat(p.canReconcile()).isTrue();assertThat(p.observation()).isEqualTo("INDEX_ABSENT");assertThat(service.confirm(100,command(p)).status()).isEqualTo("COMPLETED");verify(tasks).reconcile(eq(row),eq(new ProductIndexInventory.Observation(false,null,false)),matches("[a-f0-9]{64}"));}
  @Test void replacementWithAliasesCanBeObservedWithoutGrantingDeletion(){when(inventory.inspect(any())).thenReturn(new ProductIndexInventory.Observation(true,"replacement",true));var p=service.preview(100);assertThat(p.observation()).isEqualTo("UUID_REPLACED");assertThat(p.canReconcile()).isTrue();service.confirm(100,command(p));verify(tasks).reconcile(eq(row),eq(new ProductIndexInventory.Observation(true,"replacement",true)),anyString());}
@@ -11,4 +11,23 @@ class ProductCleanupReconciliationServiceTests{
  @Test void metadataChangingBetweenReadsDoesNotConcludeTask(){var absent=new ProductIndexInventory.Observation(false,null,false);when(inventory.inspect(any())).thenReturn(absent);var c=command(service.preview(100));when(inventory.inspect(any())).thenReturn(absent,new ProductIndexInventory.Observation(true,"replacement",false));assertThatThrownBy(()->service.confirm(100,c)).isInstanceOf(ApiException.class).satisfies(e->assertThat(((ApiException)e).errorCode()).isEqualTo(ErrorCode.STATE_CONFLICT));verify(tasks,never()).reconcile(any(),any(),anyString());}
  @Test void completedReplayUsesStoredProofAndSkipsElasticsearch(){var c=new ProductCleanupAbsenceConfirmation(NS+"_product_v2","uuid-2",null,HASH,"CONFIRM_ORIGINAL_ABSENT");when(tasks.reconciliationReplay(eq(100L),anyString())).thenReturn(Optional.of(task("COMPLETED",1)));assertThat(service.confirm(100,c).status()).isEqualTo("COMPLETED");verifyNoInteractions(inventory);}
  @Test void unavailableObservationCannotBecomeAbsence(){when(inventory.inspect(any())).thenThrow(new IllegalStateException("Synthetic private upstream body"));assertThatThrownBy(()->service.preview(100)).isInstanceOf(ApiException.class).hasMessage("Cleanup observation could not be confirmed.");verify(tasks,never()).reconcile(any(),any(),anyString());}
+ ProductIndexInventory.Observation absent(){return new ProductIndexInventory.Observation(false,null,false);}
+ void code(Runnable operation,ErrorCode expected){assertThatThrownBy(operation::run).isInstanceOf(ApiException.class).satisfies(e->assertThat(((ApiException)e).errorCode()).isEqualTo(expected));}
+ @Test void previewUsesNeverTransactionBoundary() throws Exception {
+  var method = ProductCleanupReconciliationService.class.getMethod("preview", long.class)
+          .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+  assertThat(method).isNull();
+  var type = ProductCleanupReconciliationService.class
+          .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+  assertThat(type).isNotNull();
+  assertThat(type.propagation())
+          .isEqualTo(org.springframework.transaction.annotation.Propagation.NEVER);
+ }
+ @Test void invalidReconciliationPreviewIsRejectedBeforeAuthorization(){code(()->service.preview(0),ErrorCode.VALIDATION_FAILED);verify(tasks,never()).authenticatedActor();verify(tasks,never()).detail(anyLong());verify(inventory,never()).inspect(any());}
+ @Test void currentDatabaseRevocationStopsReconciliationPreviewBeforeObservation(){when(tasks.authenticatedActor()).thenThrow(new ApiException(ErrorCode.ACCESS_DENIED,"Current platform maintenance permission is required."));code(()->service.preview(100),ErrorCode.ACCESS_DENIED);verify(inventory,never()).inspect(any());}
+ @Test void reconciliationPreviewThenCurrentGrantRevocationWithholdsObservation(){when(inventory.inspect(any())).thenAnswer(i->{when(tasks.authenticatedActor()).thenThrow(new ApiException(ErrorCode.ACCESS_DENIED,"Current platform maintenance permission is required."));return absent();});code(()->service.preview(100),ErrorCode.ACCESS_DENIED);verify(inventory).inspect(any());}
+ @Test void currentDatabaseRevocationDuringDetailStopsReconciliationPreviewBeforeObservation(){when(tasks.detail(100)).thenThrow(new ApiException(ErrorCode.ACCESS_DENIED,"Current platform maintenance permission is required."));code(()->service.preview(100),ErrorCode.ACCESS_DENIED);verify(inventory,never()).inspect(any());}
+ @Test void reconciliationPreviewThenIdentityChangeWithholdsObservation(){var id=new AtomicLong(7);when(tasks.authenticatedActor()).thenAnswer(i->id.get());when(inventory.inspect(any())).thenAnswer(i->{id.set(8);return absent();});code(()->service.preview(100),ErrorCode.ACCESS_DENIED);}
+ @Test void reconciliationPreviewThenAuthorizationDependencyFailureIsUnavailable(){when(inventory.inspect(any())).thenAnswer(i->{when(tasks.authenticatedActor()).thenThrow(new DataAccessResourceFailureException("private pool details"));return absent();});code(()->service.preview(100),ErrorCode.DEPENDENCY_UNAVAILABLE);}
+ @Test void absentAuthenticationDuringReconciliationPreviewRecheckStopsObservation(){when(inventory.inspect(any())).thenAnswer(i->{when(tasks.authenticatedActor()).thenThrow(new ApiException(ErrorCode.UNAUTHORIZED,"Authentication is required."));return absent();});code(()->service.preview(100),ErrorCode.UNAUTHORIZED);}
 }

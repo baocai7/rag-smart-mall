@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-rebuild_preview_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-rebuild_preview_fence_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-preview"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-preview"
+    },
+    {
+      "status": 200,
+      "case": "admin-preview"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-preview-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-preview"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-rebuild-preview"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-preview"
+    },
+    {
+      "status": 400,
+      "case": "invalid-preview-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "activeGeneration": 1
+  },
+  "generatedAt": "2026-11-02T12:54:41.514060Z",
+  "scope": "JWT/MySQL/Redis rebuild preview final authority; SQL projectionCounts then independent committed PLATFORM_ADMIN role revocation withholds the snapshot. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

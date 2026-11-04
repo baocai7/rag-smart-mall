@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b18223f85ae1249c6a8d9e9381bf41f1f9a34cd54e39143139d9116f1bb5f200",
+  "scope": "JWT/MySQL/Redis product status write final authority; SQL status update then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing product status global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-product_status_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-product_status_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-status"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-status"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-status-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-product-status"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-status"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status-body"
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998741",
+    "productId": "998741001",
+    "status": "PENDING_REVIEW",
+    "mysqlVersion": 3,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy updateStatus then independent committed PLATFORM_ADMIN user_role revoke",
+      "PATCH /admin/products/{productId}/status; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

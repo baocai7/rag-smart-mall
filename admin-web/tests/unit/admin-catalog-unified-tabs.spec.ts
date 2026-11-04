@@ -54,11 +54,13 @@ describe('B02 商品目录 (catalog.html) 统一导航与 B03/B05 跨模块联�
     app.use(router)
     app.mount(container)
 
-    const tabs = container.querySelectorAll('.tab-item')
+    const tabs = container.querySelectorAll('[role="tab"]')
     expect(tabs.length).toBe(3)
-    expect(tabs[0].textContent?.trim()).toBe('分类树')
-    expect(tabs[1].textContent?.trim()).toBe('品牌')
-    expect(tabs[2].textContent?.trim()).toBe('属性模板')
+    expect(tabs[0].textContent?.trim()).toBe('商品分类树')
+    expect(tabs[1].textContent?.trim()).toBe('品牌库')
+    expect(tabs[2].textContent?.trim()).toBe('属性规格模板')
+
+    expect(Array.from(tabs, (tab) => tab.getAttribute('href'))).toEqual(['/catalog/categories', '/catalog/brands', '/catalog/attributes'])
 
     // 默认在 /catalog/categories 下激活第一项
     expect(tabs[0].classList.contains('active')).toBe(true)

@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T10:09:08+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Category write same-actor DB catalog:manage recheck after empty findManagedById; missing then revoke is 403 not 404 and rolls back the row.",
+  "unit": {
+    "tests": 2450,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 252,
+    "newTests": 7,
+    "newClasses": 1,
+    "durationSeconds": 34.631,
+    "finishedAt": "2026-11-02T10:09:08+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 20.45,
+    "finishedAt": "2026-11-02T10:08:29+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-missing-category-detail"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "code": "CAT_DETAIL_AUTH",
+      "authorizedMissing": "NOT_FOUND"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. B21 UI remains a later slice."
+}

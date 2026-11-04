@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-01T08:22:41.104046+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after product index job list/detail SQL; assembled page/view withheld on denial including missing detail. Retry write path stays unchanged this slice.",
+  "unit": {
+    "tests": 1751,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 6,
+    "newClasses": 0,
+    "durationSeconds": 23.858,
+    "finishedAt": "2026-11-01T16:21:56+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.29,
+    "finishedAt": "2026-11-01T16:22:19+08:00",
+    "applicationRequests": 33,
+    "previousRetryRequests": 30,
+    "newCases": [
+      "permission-revoked-after-product-index-job-list",
+      "permission-revoked-after-product-index-job-detail",
+      "permission-revoked-after-missing-product-index-job-detail"
+    ],
+    "logins": 3,
+    "facts": {
+      "retryAuditRows": 4,
+      "queuedProductJobs": 4,
+      "indexWritePortCalls": 0,
+      "queuedOutboxEvents": 4,
+      "concurrentConflicts": 1,
+      "concurrentAccepted": 1,
+      "exhaustedRetryCount": 3,
+      "embeddingBudgetAttempts": 0,
+      "postUpdateRevocationRolledBack": true,
+      "chatBudgetAttempts": 0,
+      "queueCounters": {
+        "998300": 2,
+        "998306": 1,
+        "998302": 2,
+        "998301": 2
+      },
+      "fixtures": [
+        "synthetic failed job/outbox pairs and wrong-scope rows",
+        "real JWT, custom wrong-role user with both grants",
+        "SQL role grant revoke/restore including separate-thread committed revoke after queue writes",
+        "audit rejection trigger creation/removal",
+        "both Hikari connections deliberately held; no existing business connections touched",
+        "all workers disabled, model endpoints blank, ES loopback port1 and no index writes"
+      ],
+      "modelBudgetAttempts": 0
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic jobs/JWT. Final check-to-response window and REQUIRES_NEW outer transaction limits remain. Other independent current-authority windows and B21 admin UI remain later slices."
+}

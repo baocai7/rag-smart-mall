@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-01T07:46:06.539016+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/knowledge-upload-cleanup-claim-audit-final-authority-manifest-20261101.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "ff6c46a4c1ffb2cf3c14d2d2395644c5ce7eda3024160cb6e65a3eebfecd4e06",
+    "sourceCount": 29,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Hashes alone do not prove behavior or system Gate acceptance."
+}

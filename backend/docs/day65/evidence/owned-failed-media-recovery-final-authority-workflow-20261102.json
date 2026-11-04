@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b41523ab346b2d37f3cb3ab8174e666a300c6f93db4b54ea061986a1dc5b833b",
+  "scope": "JWT/MySQL/Redis owned failed media recovery write final authority; SQL markDeleted then independent committed PLATFORM_ADMIN role revocation rolls back the DELETED status. Storage delete is stubbed. No model.",
+  "limitations": "Synthetic JWT fixtures; MinIO object delete stubbed; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing MinIO-backed recovery HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-failed_media_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-failed_media_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-recovery",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-recovery",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-recovery-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-failed-media-recovery",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-recovery",
+      "status": 200
+    },
+    {
+      "case": "invalid-recovery-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "fileId": "998421500",
+    "recoveryState": "DELETED",
+    "userId": "998421",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy markDeleted then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/files/{fileId}/recovery; storage delete stubbed; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

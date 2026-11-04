@@ -32,7 +32,8 @@ public class AdminSearchAnalyticsController {
     @PreAuthorize("hasAuthority('catalog:manage')")
     public ResponseEntity<ApiResponse<List<SearchAnalyticsTrendPoint>>> dailyTrends(
             @RequestParam String from, @RequestParam String to) {
-        return ResponseEntity.ok(ApiResponse.ok(trendService.daily(from, to)));
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.ok(trendService.daily(from, to)));
     }
 
     @GetMapping
@@ -45,7 +46,8 @@ public class AdminSearchAnalyticsController {
             @RequestParam(required = false) String mode,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(SearchAnalyticsPageResponse.from(
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.ok(SearchAnalyticsPageResponse.from(
                 service.list(from, to, queryFingerprint, outcome, mode, page, size))));
     }
 

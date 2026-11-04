@@ -32,7 +32,7 @@ public class AdminKnowledgeVersionController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(KnowledgeVersionPageResponse.from(
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(KnowledgeVersionPageResponse.from(
                 service.list(sourceId, status, page, size))));
     }
 
@@ -42,6 +42,6 @@ public class AdminKnowledgeVersionController {
             @PathVariable String versionId,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(chunkPreviewService.preview(versionId, page, size)));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(chunkPreviewService.preview(versionId, page, size)));
     }
 }

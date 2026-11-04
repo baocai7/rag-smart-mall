@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "dcb6a49c5a57a29c88390e99b3bf2531b34d476ecb3fde4cf3c9ba8bf2ff8326",
+  "scope": "Actual JWT/MySQL/Redis attribute list; SQL findAllManaged then independent committed catalog:manage revocation withholds the rows.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-attr_list_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-attr_list_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-attribute-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list-after-restore",
+      "status": 401
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "code": "ATTR_LIST_AUTH",
+    "listed": 1,
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production attribute list TEXT seed",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after findAllManaged",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

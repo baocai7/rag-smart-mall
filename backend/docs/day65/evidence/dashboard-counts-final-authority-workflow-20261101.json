@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "30f30dfff6e33d817534b80c6725724067a1b55aaf5b190f61b43c8ae461f6ec",
+  "scope": "Actual JWT/MySQL/Redis dashboard counts; counts then independent committed health:read revocation withholds projection.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-dashboard_counts_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-dashboard_counts_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-counts",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-counts",
+      "status": 403
+    },
+    {
+      "case": "admin-counts",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-counts-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-counts",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-dashboard-counts",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-counts",
+      "status": 200
+    },
+    {
+      "case": "invalid-counts-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "metric": "PLATFORM_ALERTS",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production dashboard counts repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed health:read revoke after counts",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

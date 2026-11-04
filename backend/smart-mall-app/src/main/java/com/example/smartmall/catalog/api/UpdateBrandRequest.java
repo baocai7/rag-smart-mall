@@ -24,6 +24,6 @@ public record UpdateBrandRequest(
             descriptionValue = description.textValue();
         }
         return new UpdateBrandCommand(
-                name, descriptionSpecified, descriptionValue, sort, version);
+                name, descriptionSpecified, descriptionValue, sort, version, 0);
     }
 }

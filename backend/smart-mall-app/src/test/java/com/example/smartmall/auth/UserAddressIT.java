@@ -312,8 +312,8 @@ class UserAddressIT {
 
         mockMvc.perform(patch("/api/v1/users/me/addresses/{addressId}/default", second)
                         .header(HttpHeaders.AUTHORIZATION, bearer(token(OWNER_ID, "address_owner"))))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.code").value("ERR-017"));
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("ERR-009"));
 
         assertThat(defaultAddressIds(OWNER_ID)).containsExactly(first);
     }

@@ -94,8 +94,7 @@ class AdminProductListIT {
                 .andExpect(jsonPath("$.code").value("ERR-003"));
 
         mockMvc.perform(get("/api/v1/admin/products")
-                        .with(jwt().authorities(
-                                new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(catalogManager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(4))
                 .andExpect(jsonPath("$.data.items.length()").value(4))
@@ -118,7 +117,7 @@ class AdminProductListIT {
 
     @Test
     void listFiltersKeywordCategoryStatusAndPaginates() throws Exception {
-        var authorized = jwt().authorities(new SimpleGrantedAuthority("catalog:manage"));
+        var authorized = catalogManager();
 
         mockMvc.perform(get("/api/v1/admin/products")
                         .param("q", "Alpha")
@@ -167,8 +166,7 @@ class AdminProductListIT {
     private void assertBadRequest(String name, String value) throws Exception {
         mockMvc.perform(get("/api/v1/admin/products")
                         .param(name, value)
-                        .with(jwt().authorities(
-                                new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(catalogManager()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ERR-001"));
     }
@@ -194,6 +192,8 @@ class AdminProductListIT {
                 VALUES (?, 'admin_product_list_operator', '$2a$12$test-only-unused-hash',
                         'Admin product list operator', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
 
         insertProduct(DRAFT_PRODUCT_ID, "TEST-ADMIN-DRAFT", ROOT_CATEGORY_ID, BRAND_A_ID,
                 "Alpha draft", "DRAFT", 1, 0, "2026-09-27 10:00:00", false);
@@ -257,7 +257,13 @@ class AdminProductListIT {
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CHILD_CATEGORY_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id IN (?, ?)",
                 ROOT_CATEGORY_ID, OTHER_CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
+    }
+
+    private org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor catalogManager() {
+        return jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private static String base64(String value) {

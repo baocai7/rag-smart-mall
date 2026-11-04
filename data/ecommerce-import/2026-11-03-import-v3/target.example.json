@@ -1,0 +1,12 @@
+{
+  "environment": "dev",
+  "database": "smart_mall",
+  "mysqlContainer": "填入本地开发MySQL容器名",
+  "mysqlUser": "填入有导入权限的本地开发数据库用户",
+  "docker": "/Applications/Docker.app/Contents/Resources/bin/docker",
+  "minioEndpoint": "http://127.0.0.1:9000",
+  "bucket": "smart-mall-dev",
+  "actorId": 1,
+  "publish": false,
+  "indexingAuthorized": false
+}

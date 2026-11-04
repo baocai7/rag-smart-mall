@@ -1,0 +1,77 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "90693ab3168341d3ee7c01fcb5d3fe5f4b36693ec81f98b2cc7449adcb9bd1e5",
+  "scope": "Actual JWT/MySQL/Redis assistant stream replay; SQL findOwnedAssistantStream then independent committed CUSTOMER role revocation withholds the rows.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest cookie replay path unchanged and not the HTTP window. Replay controller signature stays 3-arg; JSON error paths omit Accept text/event-stream because anyRequest denyAll would otherwise map unhandled SSE exceptions to 403.",
+  "requestCount": 13,
+  "requests": [
+    {
+      "case": "login-stream_replay_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-stream_replay_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "create-owned-session",
+      "status": 201
+    },
+    {
+      "case": "anonymous-replay",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replay",
+      "status": 403
+    },
+    {
+      "case": "customer-me",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-replay-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-stream-replay",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replay",
+      "status": 200
+    },
+    {
+      "case": "missing-stream",
+      "status": 404
+    },
+    {
+      "case": "invalid-trace-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "sessionId": "01M6DNG04R23BDDDS4B24NH037",
+    "traceId": "01M6STRM000000000000000001",
+    "userId": "998111",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findOwnedAssistantStream then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; authenticated create then seeded ASSISTANT COMPLETED stream; empty Redis replay is valid 200 SSE; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

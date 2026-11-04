@@ -1,0 +1,201 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "443c4940c47d77fa6e42f359401b662e59ae2111086637de51bc4258dad0556b",
+  "scope": "Actual JWT/MySQL/Redis FAQ list/detail/create/draft/update; findPage/findDetail/create/createDraftVersion/updateDraft SQL then independent committed revocation withholds page/detail/write.",
+  "limitations": "Synthetic FAQ fixtures; workers off; ES loopback; single JVM; not FAQ submit/approve, formal provider/quality/capacity/multi-instance or UI.",
+  "requestCount": 43,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-faq_list_agent"
+    },
+    {
+      "status": 200,
+      "case": "login-faq_list_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "agent-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-detail"
+    },
+    {
+      "status": 200,
+      "case": "agent-detail"
+    },
+    {
+      "status": 404,
+      "case": "missing-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-detail"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-faq-detail"
+    },
+    {
+      "status": 400,
+      "case": "invalid-faq-id"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 201,
+      "case": "agent-create"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-title"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-create-product"
+    },
+    {
+      "status": 404,
+      "case": "missing-create-product"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-draft"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-draft"
+    },
+    {
+      "status": 200,
+      "case": "agent-draft"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-draft"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-draft"
+    },
+    {
+      "status": 400,
+      "case": "invalid-draft-faq-id"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-faq-draft"
+    },
+    {
+      "status": 404,
+      "case": "missing-faq-draft"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update-draft"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update-draft"
+    },
+    {
+      "status": 200,
+      "case": "agent-update-draft"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-update-draft"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update-draft"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-draft-id"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-faq-update-draft"
+    },
+    {
+      "status": 404,
+      "case": "missing-faq-update-draft"
+    }
+  ],
+  "facts": {
+    "seededRows": 1,
+    "createdRows": 2,
+    "draftRows": 2,
+    "updateDraftRows": 2,
+    "readAfterRevocation": true,
+    "detailReadAfterRevocation": true,
+    "createWriteAfterRevocation": true,
+    "draftWriteAfterRevocation": true,
+    "updateDraftWriteAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic ai_faq row, CUSTOMER_SERVICE agent and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed faq:manage revoke after updateDraft",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

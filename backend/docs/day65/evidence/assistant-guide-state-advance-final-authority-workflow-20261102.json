@@ -1,0 +1,42 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b3b27a46a57430a178c02d93a4cc1ca2d83e4e111101a2f938d2243cd1f53f76",
+  "scope": "JWT/MySQL/Redis assistant guide-state advance; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds Redis compareAndSet. Advance is legacy internal; HTTP verifies unwritten state.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest advance path unchanged. Guide turn chat POST remains later. P1 after-sale remains later.",
+  "requestCount": 18,
+  "requests": [
+    {"case": "login-guide_advance_auth_customer", "status": 200},
+    {"case": "login-guide_advance_auth_admin", "status": 200},
+    {"case": "create-owned-session", "status": 201},
+    {"case": "seed-guide-state", "status": 200},
+    {"case": "read-guide-state", "status": 200},
+    {"case": "anonymous-advance", "status": 401},
+    {"case": "wrong-role-advance", "status": 403},
+    {"case": "customer-me", "status": 200},
+    {"case": "warm-jwt-advance-revoked", "status": 403},
+    {"case": "warm-auth-db-unavailable", "status": 503},
+    {"case": "sql-restored-me", "status": 200},
+    {"case": "permission-revoked-after-guide-state-advance", "status": 403},
+    {"case": "advance-unwritten-after-revoke", "status": 200},
+    {"case": "grant-restored-advance", "status": 200},
+    {"case": "grant-restored-read", "status": 200},
+    {"case": "missing-session", "status": 404},
+    {"case": "invalid-session-id", "status": 400},
+    {"case": "invalid-slots", "status": 400}
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sessionId": "01M6DQW2NAHBP0CYYE9DRS3YDW",
+    "userId": "998181",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findOwnedActiveSessionForUpdate then independent committed CUSTOMER user_role revoke",
+      "legacy GuideStateService.advance has no public HTTP write; JWT/MySQL/Redis via service+GET confirm; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

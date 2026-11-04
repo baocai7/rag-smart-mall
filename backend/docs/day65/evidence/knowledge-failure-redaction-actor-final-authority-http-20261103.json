@@ -1,0 +1,285 @@
+{
+  "facts": {
+    "preservedVersionRows": 31,
+    "knownFailureKinds": 21,
+    "sourceVersion": 0,
+    "preservedTaskRows": 31,
+    "cleanNoFailureRows": 1,
+    "orphanDiagnosticRows": 1,
+    "newAuditRows": 0,
+    "unknownFailureCases": 8,
+    "newModelBudgetAttempts": 0,
+    "diagnosticsRetainedInDatabase": true,
+    "responseMetadataAndPaginationPreserved": true,
+    "noRawDiagnosticsInRecordedResponses": true
+  },
+  "scope": "Actual login/JWT/MySQL/Redis; seeded historical raw diagnostics; version list/page/filter and task list/detail responses; current role and SQL failure boundaries",
+  "limitations": "Synthetic historical records; workers disabled; no new parser/provider/storage failure, real secret, UI or full system acceptance. Raw diagnostics/codes are retained in SQL fixture but omitted from this artifact.",
+  "completed": true,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 200,
+      "case": "login"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-version-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-job-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-job-detail"
+    },
+    {
+      "status": 403,
+      "case": "faq-only-version-list"
+    },
+    {
+      "status": 403,
+      "case": "faq-only-job-list"
+    },
+    {
+      "status": 403,
+      "case": "faq-only-job-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-version-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-job-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-job-detail"
+    },
+    {
+      "status": 200,
+      "case": "operator-all-version-errors"
+    },
+    {
+      "status": 200,
+      "case": "explicit-service-all-version-errors"
+    },
+    {
+      "status": 200,
+      "case": "administrator-all-version-errors"
+    },
+    {
+      "status": 200,
+      "case": "redacted-version-page-one"
+    },
+    {
+      "status": 200,
+      "case": "redacted-version-page-two"
+    },
+    {
+      "status": 200,
+      "case": "failed-version-filter"
+    },
+    {
+      "status": 200,
+      "case": "review-version-filter"
+    },
+    {
+      "status": 200,
+      "case": "operator-all-task-errors"
+    },
+    {
+      "status": 200,
+      "case": "explicit-service-task-detail"
+    },
+    {
+      "status": 200,
+      "case": "administrator-task-detail"
+    },
+    {
+      "status": 200,
+      "case": "task-version-filter"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-0"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-1"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-2"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-3"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-4"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-5"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-6"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-7"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-8"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-9"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-10"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-11"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-12"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-13"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-14"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-15"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-16"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-17"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-18"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-19"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-20"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-21"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-22"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-23"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-24"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-25"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-26"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-27"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-28"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-29"
+    },
+    {
+      "status": 200,
+      "case": "task-detail-case-30"
+    },
+    {
+      "status": 403,
+      "case": "warm-revoked-version-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-revoked-task-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-revoked-task-detail"
+    },
+    {
+      "status": 503,
+      "case": "sql-unavailable-version-list"
+    },
+    {
+      "status": 503,
+      "case": "sql-unavailable-task-list"
+    },
+    {
+      "status": 503,
+      "case": "sql-unavailable-task-detail"
+    },
+    {
+      "status": 200,
+      "case": "restored-version-list"
+    },
+    {
+      "status": 200,
+      "case": "restored-task-list"
+    },
+    {
+      "status": 200,
+      "case": "restored-task-detail"
+    },
+    {
+      "status": 404,
+      "case": "missing-task-detail"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "801784052ab04e6b3ee07c82f511aa2c3605b6266e173395aefae41b4e7f3ab0",
+  "scope": "JWT/MySQL/Redis admin warehouse list read final authority; SQL findWarehouses then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 10,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-warehouse_list_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-warehouse_list_auth_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-warehouse-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "listed": 1,
+    "warehouseId": "998331001",
+    "userId": "998331",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy findWarehouses then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/warehouses; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

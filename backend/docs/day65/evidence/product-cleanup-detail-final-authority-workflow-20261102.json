@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "3e9d5519277ca91e5c9aa4215f988e557b8823f755a022560bf6f3ab9cac648a",
+  "scope": "JWT/MySQL/Redis cleanup task detail read final authority; SQL find then independent committed PLATFORM_ADMIN role revocation withholds the task. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing cleanup detail global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-cleanup_detail_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-cleanup_detail_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-detail"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-detail-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-cleanup-detail"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-detail"
+    },
+    {
+      "status": 400,
+      "case": "invalid-detail-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "taskId": "998511001",
+    "status": "PENDING",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy find then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/catalog/index-cleanups/{taskId}; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

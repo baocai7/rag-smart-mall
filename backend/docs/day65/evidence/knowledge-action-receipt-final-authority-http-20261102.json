@@ -1,0 +1,51 @@
+{
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-knowledge_receipt_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-knowledge_receipt_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-receipt"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-receipt"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-receipt-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-knowledge-receipt"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-receipt"
+  }, {
+    "status" : 400,
+    "case" : "invalid-receipt-body"
+  } ],
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "readAfterRevocation" : true,
+    "sourceId" : "998451100",
+    "versionId" : "998451200",
+    "observation" : "UNCONFIRMED",
+    "observedVersionStatus" : "ACTIVE"
+  },
+  "generatedAt" : "2026-11-02T11:13:01.987742Z",
+  "scope" : "JWT/MySQL/Redis knowledge action receipt read final authority; version lookup then independent committed PLATFORM_ADMIN role revocation withholds the observation. No model.",
+  "gate" : "NOT_EVALUATED",
+  "completed" : true
+}

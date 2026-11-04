@@ -1,0 +1,61 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-cleanup_worker_target_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-cleanup_worker_target_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-worker-target"
+    },
+    {
+      "status": 404,
+      "case": "grant-restored-missing-worker-target"
+    },
+    {
+      "status": 400,
+      "case": "invalid-worker-target"
+    }
+  ],
+  "facts": {
+    "sourceJobId": "999411000",
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "missingAfterRevocation": true,
+    "authorizedMissing": "NOT_FOUND"
+  },
+  "generatedAt": "2026-11-03T13:50:32.133022Z",
+  "scope": "Actual JWT/MySQL/Redis cleanup worker target; missing find then independent committed maintenance:manage revocation is 403 not 404.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

@@ -1080,6 +1080,105 @@ class FulfillmentQueueIT {
         return "/api/v1/admin/fulfillment/shipments/" + shipmentId + "/mock-events";
     }
 
+    @Test
+    void subMillisecondEventsUseStoredPrecisionForReplayAndOrdering() throws Exception {
+        String admin = signedBearer(ADMIN_ID);
+        for (boolean mockLogistics : new boolean[] {false, true}) {
+            long shipment = signedClaim(mockLogistics ? ORDER_THREE_ID : ORDER_ONE_ID,
+                    mockLogistics ? WAREHOUSE_TWO_ID : WAREHOUSE_ONE_ID, admin);
+            String url = mockLogistics ? mockEventUrl(shipment) : eventUrl(shipment);
+            Instant incoming = Instant.parse("2026-10-30T08:09:10.123456789Z");
+            Instant stored = Instant.parse("2026-10-30T08:09:10.123Z");
+            String body = eventBody("PICKED", incoming, "Precision depot", "Synthetic precision event", true);
+            var first = precisionEvent(url, admin, body, 201, false, stored);
+            String eventId = first.path("eventId").asText();
+            assertThat(latestEventTime(shipment)).isEqualTo(stored);
+
+            assertThat(precisionEvent(url, admin, body, 200, true, stored).path("eventId").asText())
+                    .isEqualTo(eventId);
+            String fractionVariant = eventBody("PICKED", Instant.parse("2026-10-30T08:09:10.123999999Z"),
+                    "Precision depot", "Synthetic precision event", true);
+            assertThat(precisionEvent(url, admin, fractionVariant, 200, true, stored).path("eventId").asText())
+                    .isEqualTo(eventId);
+            assertThat(eventCount(shipment)).isEqualTo(1);
+
+            precisionEvent(url, admin, eventBody("PICKED", incoming, "Precision depot",
+                    "Different synthetic description", true), 201, false, stored);
+            precisionEvent(url, admin, eventBody("TRANSIT", Instant.parse("2026-10-30T08:09:10.124999999Z"),
+                    "Precision depot", "Later synthetic event", true), 201, false,
+                    Instant.parse("2026-10-30T08:09:10.124Z"));
+            assertThat(precisionEvent(url, admin, body, 200, true, stored).path("eventId").asText())
+                    .isEqualTo(eventId);
+            mockMvc.perform(post(url).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                            .content(eventBody("TRANSIT", Instant.parse("2026-10-30T08:09:10.122999999Z"),
+                                    "Precision depot", "Earlier synthetic event", true)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.code").value("ERR-007"));
+            assertThat(eventCount(shipment)).isEqualTo(3);
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM mall_shipment_event WHERE shipment_id = ? AND source = ?",
+                    Integer.class, shipment, mockLogistics ? "MOCK_LOGISTICS" : "MALL")).isEqualTo(3);
+        }
+    }
+
+    @Test
+    void concurrentSubMillisecondVariantsReplayOneStoredEvent() throws Exception {
+        String admin = signedBearer(ADMIN_ID);
+        for (boolean mockLogistics : new boolean[] {false, true}) {
+            long shipment = signedClaim(mockLogistics ? ORDER_THREE_ID : ORDER_ONE_ID,
+                    mockLogistics ? WAREHOUSE_TWO_ID : WAREHOUSE_ONE_ID, admin);
+            String url = mockLogistics ? mockEventUrl(shipment) : eventUrl(shipment);
+            CountDownLatch ready = new CountDownLatch(2);
+            CountDownLatch start = new CountDownLatch(1);
+            ExecutorService executor = Executors.newFixedThreadPool(2);
+            try {
+                List<Future<org.springframework.test.web.servlet.MvcResult>> requests = new java.util.ArrayList<>();
+                for (String timestamp : List.of("2026-10-30T08:09:10.123100001Z", "2026-10-30T08:09:10.123900009Z")) {
+                    String body = eventBody("PICKED", Instant.parse(timestamp), "Concurrent precision depot",
+                            "Synthetic concurrent precision event", true);
+                    requests.add(executor.submit(() -> {
+                        ready.countDown();
+                        if (!start.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                            throw new IllegalStateException("Synthetic event start timed out.");
+                        }
+                        return mockMvc.perform(post(url).header("Authorization", admin)
+                                .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
+                    }));
+                }
+                assertThat(ready.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+                start.countDown();
+                var first = requests.get(0).get(10, java.util.concurrent.TimeUnit.SECONDS);
+                var second = requests.get(1).get(10, java.util.concurrent.TimeUnit.SECONDS);
+                assertThat(List.of(first.getResponse().getStatus(), second.getResponse().getStatus()))
+                        .containsExactlyInAnyOrder(201, 200);
+                var firstData = objectMapper.readTree(first.getResponse().getContentAsString()).path("data");
+                var secondData = objectMapper.readTree(second.getResponse().getContentAsString()).path("data");
+                assertThat(firstData.path("eventId").asText()).isEqualTo(secondData.path("eventId").asText());
+                assertThat(List.of(firstData.path("replayed").asBoolean(), secondData.path("replayed").asBoolean()))
+                        .containsExactlyInAnyOrder(false, true);
+                Instant stored = Instant.parse("2026-10-30T08:09:10.123Z");
+                assertThat(Instant.parse(firstData.path("eventTime").asText())).isEqualTo(stored);
+                assertThat(Instant.parse(secondData.path("eventTime").asText())).isEqualTo(stored);
+                assertThat(latestEventTime(shipment)).isEqualTo(stored);
+                assertThat(eventCount(shipment)).isEqualTo(1);
+            } finally {
+                start.countDown();
+                executor.shutdownNow();
+            }
+        }
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode precisionEvent(String url, String bearer,
+            String body, int expectedStatus, boolean replayed, Instant expectedTime) throws Exception {
+        var response = mockMvc.perform(post(url).header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expectedStatus))
+                .andExpect(jsonPath("$.data.replayed").value(replayed)).andReturn();
+        var data = objectMapper.readTree(response.getResponse().getContentAsString()).path("data");
+        assertThat(Instant.parse(data.path("eventTime").asText())).isEqualTo(expectedTime);
+        return data;
+    }
+
     private String eventBody(
             String eventType,
             Instant eventTime,

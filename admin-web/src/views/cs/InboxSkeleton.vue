@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B14 咨询队列 —— 完整全功能高拟真流转与防冲突控制。
  * 严格对照原型 inbox.html 与 PRD 业务规则：
@@ -109,7 +110,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page cs-inbox-page">
+  <div data-functional-page="InboxSkeleton" class="admin-page cs-inbox-page">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -366,7 +367,7 @@ onMounted(() => {
   font-weight: 500;
 }
 .agent-status-pill--idle {
-  background: #f0fdf4;
+  background: var(--bg);
   color: #15803d;
   border: 1px solid #bbf7d0;
 }
@@ -374,7 +375,7 @@ onMounted(() => {
   background: #16a34a;
 }
 .agent-status-pill--busy {
-  background: #fffbeb;
+  background: var(--bg);
   color: #b45309;
   border: 1px solid #fde68a;
 }
@@ -397,7 +398,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 8px;
   padding: 10px 14px;
@@ -427,7 +428,7 @@ onMounted(() => {
 
 .priority-pills {
   display: flex;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 3px;
   border-radius: 6px;
   gap: 2px;
@@ -438,17 +439,17 @@ onMounted(() => {
   padding: 5px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
 }
 .pill-btn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 .pill-btn.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
@@ -472,8 +473,8 @@ onMounted(() => {
 }
 .channel-badge {
   font-size: 12px;
-  color: #475569;
-  background: #f8fafc;
+  color: var(--ink);
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 4px;
   border: 1px solid #e2e8f0;
@@ -484,7 +485,7 @@ onMounted(() => {
   gap: 6px;
 }
 .summary-icon {
-  color: #94a3b8;
+  color: var(--ink-2);
   flex-shrink: 0;
 }
 .summary-text {
@@ -497,7 +498,7 @@ onMounted(() => {
   gap: 4px;
   font-size: 12px;
   color: #b45309;
-  background: #fffbeb;
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 12px;
   border: 1px solid #fde68a;
@@ -509,14 +510,14 @@ onMounted(() => {
   font-size: 11px;
 }
 .trigger-badge--red {
-  background: #fef2f2;
+  background: var(--bg);
   color: #dc2626;
   border: 1px solid #fecaca;
   font-weight: 600;
 }
 .trigger-badge--gray {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .btn-takeover {
@@ -524,7 +525,7 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   padding: 5px 12px;
   border-radius: 6px;
@@ -546,7 +547,7 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   background: #f59e0b;
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   padding: 5px 12px;
   border-radius: 6px;
@@ -556,7 +557,7 @@ onMounted(() => {
 }
 .tag-busy {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 .tag-resolved {
   font-size: 12px;

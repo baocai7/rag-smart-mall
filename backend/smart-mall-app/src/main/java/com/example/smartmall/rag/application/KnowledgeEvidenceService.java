@@ -33,8 +33,8 @@ public class KnowledgeEvidenceService {
             throw new IllegalArgumentException("RRF candidates must not be null.");
         }
         validateRrfOrder(rrfCandidates);
-        if (maxInjectedChunks < 1 || maxInjectedChunks > EvidencePolicy.DEFAULT_MAX_INJECTED_CHUNKS) {
-            throw new IllegalArgumentException("maxInjectedChunks must be between 1 and 8.");
+        if (maxInjectedChunks < 1 || maxInjectedChunks > EvidencePolicy.MAX_SUPPORTED_EVIDENCE) {
+            throw new IllegalArgumentException("maxInjectedChunks must be between 1 and 10.");
         }
         List<Candidate> window = rrfCandidates.stream().limit(maxInjectedChunks).toList();
         java.util.Map<String, Integer> rrfRanks = window.stream()

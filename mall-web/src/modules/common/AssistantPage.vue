@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { citationVersionLabel } from '@/utils/assistant-citations'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
@@ -642,7 +643,7 @@ onMounted(async () => {
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                       <path d="M14 2v6h6" />
                     </svg>
-                    <span>{{ cite.sourceFile }}{{ cite.page ? ` · ${cite.page}` : '' }}{{ cite.score != null ? ` · 相关度 ${cite.score.toFixed(2)}` : '' }}</span>
+                    <span>{{ cite.sourceFile }}{{ citationVersionLabel(cite.version) }}{{ cite.page ? ` · ${cite.page}` : '' }}{{ cite.score != null ? ` · 相关度 ${cite.score.toFixed(2)}` : '' }}</span>
                   </RouterLink>
                 </div>
                 <div

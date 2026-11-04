@@ -25,7 +25,7 @@ class ProductRebuildLegacyContractIT {
         jdbc.update("INSERT INTO ops_product_index_rebuild(id,job_no,namespace,requested_by,idempotency_key,request_hash,source_generation,target_generation,embedding_dimensions,max_products,max_embedding_calls) VALUES (990010,'PR-LEGACY','legacy-rebuild',990001,UNHEX('00000000000000000000000000000001'),UNHEX(REPEAT('ab',32)),1,2,2,1,3)");
         jdbc.update("INSERT INTO ops_product_index_state(namespace,active_generation,last_allocated_generation,embedding_dimensions,building_job_id) VALUES ('legacy-rebuild',1,2,2,990010)");
         var latest=Flyway.configure().dataSource(ds).locations("classpath:db/migration").placeholderReplacement(false).cleanDisabled(true).load();
-        assertThat(latest.migrate().migrationsExecuted).isEqualTo(4);assertThat(latest.migrate().migrationsExecuted).isZero();
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(5);assertThat(latest.migrate().migrationsExecuted).isZero();
         assertThat(jdbc.queryForObject("SELECT contract_hash FROM ops_product_index_rebuild WHERE id=990010",byte[].class)).isNull();assertThat(jdbc.queryForObject("SELECT published_by FROM ops_product_index_rebuild WHERE id=990010",Long.class)).isNull();assertThat(jdbc.queryForObject("SELECT publish_attempts FROM ops_product_index_rebuild WHERE id=990010",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT repair_product_id FROM ops_product_index_rebuild WHERE id=990010",Long.class)).isNull();
         assertThat(jdbc.queryForObject("SELECT repair_source_job_id FROM ops_product_index_rebuild WHERE id=990010",Long.class)).isNull();

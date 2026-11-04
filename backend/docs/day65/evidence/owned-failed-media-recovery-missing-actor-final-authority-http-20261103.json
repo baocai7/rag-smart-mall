@@ -1,0 +1,61 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis failed media recovery; missing findOwnedKey then independent committed actor user_role revocation is 403 not 404.",
+  "generatedAt": "2026-11-03T10:50:30.239239Z",
+  "facts": {
+    "missingAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "fileId": "999301004",
+    "authorizedMissing": "NOT_FOUND"
+  },
+  "requests": [
+    {
+      "case": "login-failed_media_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-failed_media_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-recovery",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-recovery",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-recovery-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-failed-media-recovery",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-recovery",
+      "status": 404
+    },
+    {
+      "case": "invalid-recovery-id",
+      "status": 400
+    }
+  ]
+}

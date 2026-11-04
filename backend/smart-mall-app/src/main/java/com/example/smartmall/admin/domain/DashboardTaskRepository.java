@@ -7,6 +7,7 @@ import java.util.Set;
 public interface DashboardTaskRepository {
     Set<String> SAFE_ERROR_CODES=Set.of("EMBEDDING_UNAVAILABLE","INDEX_UNAVAILABLE","MODEL_QUOTA_EXHAUSTED",
             "MODEL_DAILY_CALL_LIMIT","WORKER_TIMEOUT","LEASE_EXPIRED","KNOWLEDGE_SOURCE_DISABLED","INDEX_JOB_FAILED");
+    boolean mayRead(long actor, DashboardMetric metric);
     Page findPage(DashboardTaskQuery query);
     Page findFulfillmentPage(DashboardTaskQuery query,long userId,boolean allWarehouses);
     record Page(long total,List<Row> items) {

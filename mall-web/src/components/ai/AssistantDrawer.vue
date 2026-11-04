@@ -7,6 +7,7 @@ import { useAssistantUiStore } from '@/stores/assistantUi'
 import { useAuthStore } from '@/stores/auth'
 import type { ProductSummary } from '@/types/catalog'
 import type { ChatMessage } from '@/types/assistant'
+import { citationVersionLabel } from '@/utils/assistant-citations'
 import {
   createAssistantSessionId,
   inferChatKind,
@@ -243,7 +244,7 @@ watch(
             :key="`${cite.sourceFile}-${index}`"
             :to="cite.productId ? `/product/${cite.productId}` : '/search'"
           >
-            {{ cite.sourceFile }}{{ cite.page ? ` · ${cite.page}` : '' }}
+            {{ cite.sourceFile }}{{ citationVersionLabel(cite.version) }}{{ cite.page ? ` · ${cite.page}` : '' }}
           </RouterLink>
         </div>
         <div

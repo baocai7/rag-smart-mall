@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B16 客服与质量 · FAQ 管理 —— 深度对齐 mall-ui-prototype/admin/faq.html。
  * 真实对接 /admin/cs/faqs 接口，支持版本审核流转、近 7 天命中统计展示与知识库 RAG 自动同步。
@@ -254,7 +255,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page faq-page">
+  <div data-functional-page="FaqSkeleton" class="admin-page faq-page">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -488,7 +489,7 @@ onMounted(() => {
     </div>
 
     <!-- 新建 FAQ 对话框 -->
-    <el-dialog v-model="createVisible" title="新建标准 FAQ 问答对" width="580px" destroy-on-close>
+    <el-dialog data-functional-overlay="FaqSkeleton" v-model="createVisible" title="新建标准 FAQ 问答对" width="580px" destroy-on-close>
       <el-form label-position="top">
         <el-form-item label="问答标题 / 概述 *" required>
           <el-input
@@ -543,7 +544,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 版本流转与详情抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="FaqSkeleton"
       v-model="detailVisible"
       :title="`FAQ 详情与版本溯源 · ${currentDetail?.faq.title || '加载中…'}`"
       size="640px"
@@ -666,7 +667,7 @@ onMounted(() => {
 .faq-snippet {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -674,8 +675,8 @@ onMounted(() => {
 }
 .product-badge {
   font-size: 12px;
-  color: #334155;
-  background: #f8fafc;
+  color: var(--ink);
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 4px;
   border: 1px solid #e2e8f0;
@@ -685,8 +686,8 @@ onMounted(() => {
   font-size: 12px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 .hits-num {
   font-weight: 600;
@@ -721,26 +722,26 @@ onMounted(() => {
   color: var(--primary, #2563eb);
 }
 .btn-action--primary:hover {
-  background: #eff6ff;
+  background: var(--bg);
 }
 .btn-action--success {
   color: #16a34a;
   font-weight: 600;
 }
 .btn-action--success:hover {
-  background: #f0fdf4;
+  background: var(--bg);
 }
 .btn-action--danger {
   color: #dc2626;
 }
 .btn-action--danger:hover {
-  background: #fef2f2;
+  background: var(--bg);
 }
 .btn-action--muted {
-  color: #64748b;
+  color: var(--ink-2);
 }
 .btn-action--muted:hover {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 
 .table-footer {
@@ -753,14 +754,14 @@ onMounted(() => {
 }
 .summary-text {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .notice-strip {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 8px;
   padding: 10px 14px;
@@ -787,7 +788,7 @@ onMounted(() => {
   gap: 12px;
   align-items: center;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
   flex-wrap: wrap;
 }
 .version-list-title {
@@ -803,7 +804,7 @@ onMounted(() => {
 }
 .ver-card--active {
   border-color: #2563eb;
-  background: #f8faff;
+  background: var(--surface);
 }
 .ver-card-top {
   display: flex;
@@ -826,13 +827,13 @@ onMounted(() => {
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #dcfce7;
+  background: var(--bg);
   color: #15803d;
   font-weight: 600;
 }
 .ver-content {
   font-size: 13px;
-  color: #334155;
+  color: var(--ink);
   line-height: 1.5;
 }
 .ver-content p {
@@ -852,7 +853,7 @@ onMounted(() => {
   gap: 4px;
   font-size: 11px;
   color: #2563eb;
-  background: #eff6ff;
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 4px;
 }

@@ -5,11 +5,16 @@ import com.example.smartmall.search.domain.SearchAnalyticsQuery;
 import com.example.smartmall.search.domain.SearchAnalyticsRepository;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Set;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -24,12 +29,14 @@ public class SearchAnalyticsQueryService {
     private static final String FINGERPRINT_PATTERN = "hmac:v1:[0-9a-f]{64}";
 
     private final SearchAnalyticsRepository repository;
+    private final CurrentPrincipalProvider principals;
 
-    public SearchAnalyticsQueryService(SearchAnalyticsRepository repository) {
+    public SearchAnalyticsQueryService(SearchAnalyticsRepository repository, CurrentPrincipalProvider principals) {
         this.repository = repository;
+        this.principals = principals;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public SearchAnalyticsPage list(String from, String to, String queryFingerprint,
             String outcome, String mode, String page, String size) {
         LocalDateTime parsedFrom = parseTime(from, "from");
@@ -41,10 +48,41 @@ public class SearchAnalyticsQueryService {
         if (fingerprint != null && !fingerprint.matches(FINGERPRINT_PATTERN)) {
             throw validation("queryFingerprint must be a versioned HMAC fingerprint.");
         }
-        return repository.findPage(new SearchAnalyticsQuery(parsedFrom, parsedTo, fingerprint,
+        var query = new SearchAnalyticsQuery(parsedFrom, parsedTo, fingerprint,
                 parseEnum(outcome, OUTCOMES, "outcome"), parseEnum(mode, MODES, "mode"),
                 parseBoundedInteger(page, "page", DEFAULT_PAGE, MAX_PAGE),
-                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
+                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE));
+        try {
+            long actor = authorize();
+            var result = repository.findPage(query);
+            recheck(actor);
+            return result;
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.")).userId();
+        if (!repository.mayManage(actor)) {
+            throw denied();
+        }
+        return actor;
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current catalog permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Search analytics are currently unavailable.");
     }
 
     private LocalDateTime parseTime(String value, String field) {

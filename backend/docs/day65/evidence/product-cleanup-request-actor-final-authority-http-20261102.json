@@ -1,0 +1,50 @@
+{
+  "requests" : [ {
+    "case" : "login-cleanup_request_fence_admin",
+    "status" : 200
+  }, {
+    "case" : "login-cleanup_request_fence_customer",
+    "status" : 200
+  }, {
+    "case" : "admin-candidates",
+    "status" : 200
+  }, {
+    "case" : "anonymous-request",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-request",
+    "status" : 403
+  }, {
+    "case" : "warm-jwt-request-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-candidates",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-cleanup-request",
+    "status" : 403
+  }, {
+    "case" : "grant-restored-request",
+    "status" : 202
+  }, {
+    "case" : "invalid-request-query",
+    "status" : 400
+  } ],
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "taskId" : "2117225098033598466",
+    "sourceJobId" : "998551000",
+    "status" : "PENDING"
+  },
+  "generatedAt" : "2026-11-02T11:59:34.179113Z",
+  "scope" : "JWT/MySQL/Redis cleanup request write final authority; SQL audit then independent committed PLATFORM_ADMIN role revocation rolls back the task. No model.",
+  "gate" : "NOT_EVALUATED",
+  "completed" : true
+}

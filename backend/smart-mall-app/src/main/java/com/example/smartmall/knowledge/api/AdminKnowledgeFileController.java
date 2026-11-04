@@ -3,7 +3,6 @@ package com.example.smartmall.knowledge.api;
 import com.example.smartmall.knowledge.application.KnowledgeFileReceptionService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +19,10 @@ import org.springframework.web.multipart.MultipartFile;
 public class AdminKnowledgeFileController {
 
     private final KnowledgeFileReceptionService service;
-    private final CurrentPrincipalProvider principalProvider;
 
     public AdminKnowledgeFileController(
-            KnowledgeFileReceptionService service, CurrentPrincipalProvider principalProvider) {
+            KnowledgeFileReceptionService service) {
         this.service = service;
-        this.principalProvider = principalProvider;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -33,14 +30,16 @@ public class AdminKnowledgeFileController {
     public ResponseEntity<ApiResponse<KnowledgeFileReceptionResponse>> receive(
             @PathVariable String sourceId,
             @RequestPart("file") MultipartFile file) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
+        return ResponseEntity.status(HttpStatus.ACCEPTED).header("Cache-Control","no-store")
                 .body(ApiResponse.ok(KnowledgeFileReceptionResponse.from(
-                        service.receive(parseId(sourceId), file, currentUserId()))));
+                        service.receive(parseId(sourceId), file))));
     }
 
     private long parseId(String value) {
         try {
-            return Long.parseUnsignedLong(value);
+            long id=Long.parseUnsignedLong(value);
+            if(id<=0)throw new NumberFormatException();
+            return id;
         } catch (NumberFormatException exception) {
             throw new com.example.smartmall.shared.error.ApiException(
                     com.example.smartmall.shared.error.ErrorCode.VALIDATION_FAILED,
@@ -48,9 +47,4 @@ public class AdminKnowledgeFileController {
         }
     }
 
-    private long currentUserId() {
-        return principalProvider.current()
-                .orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"))
-                .userId();
-    }
 }

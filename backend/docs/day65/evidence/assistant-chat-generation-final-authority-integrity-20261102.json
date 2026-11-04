@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-02T12:16:26.000000+00:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/assistant-chat-generation-final-authority-manifest-20261102.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "3458b55c6756b805d5ca46d5c00f586e191663c7d3cb0d940aa9b5d4a863e621",
+    "sourceCount": 30,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "snapshot": null,
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154",
+  "limitations": "Declared byte integrity of this slice only. No isolated /private/tmp full-tree snapshot this round. Full surefire suite skipped to avoid target/ conflict with the cleanup later-style window. Hashes alone do not prove behavior or system Gate acceptance."
+}

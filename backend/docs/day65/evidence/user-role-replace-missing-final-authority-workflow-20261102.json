@@ -1,0 +1,73 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "7c637bb477228a83f496ea675b9dd8921abc0a54ba93f3561d7ce58a4981c9b8",
+  "scope": "Actual JWT/MySQL/Redis user role replace; missing lockUser then independent committed rbac:manage revocation is 403 not 404.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 12,
+  "requests": [
+    {
+      "case": "login-user_role_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-user_role_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-me",
+      "status": 200
+    },
+    {
+      "case": "anonymous-roles",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-roles",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-roles-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-user-role",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-user",
+      "status": 404
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-user-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "missingAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "missingUserId": "997831004",
+    "targetUserId": "997833",
+    "authorizedMissing": "NOT_FOUND",
+    "fixtures": [
+      "PLATFORM_ADMIN actor, CUSTOMER, and CUSTOMER target; missing user then spy lockUser",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Actor sys_user_role revoke/restore including separate-thread committed revoke after empty lockUser",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

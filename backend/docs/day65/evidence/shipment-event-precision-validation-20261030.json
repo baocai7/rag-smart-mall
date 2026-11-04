@@ -1,0 +1,94 @@
+{
+  "baseCommit": "6734f35aefa76dfe73be2306fd36ba8c6c11bdd4",
+  "snapshotPath": "/private/tmp/shipment-event-precision-20261030-t8i1tytp",
+  "scope": "Git 6734f35 ordinary baseline plus only the three shipment precision files; excludes current parallel knowledge/rate-limit/UI/V22 changes; not shared-root full validation.",
+  "inputs": 1349,
+  "snapshotDrift": [],
+  "ownedSources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/fulfillment/application/ShipmentEventService.java": {
+      "snapshot": "5104bacddd13720bb1847eaea5dd2d5e641f361ccb5a38eb7a928b026185e8d8",
+      "current": "5104bacddd13720bb1847eaea5dd2d5e641f361ccb5a38eb7a928b026185e8d8"
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/ShipmentEventPrecisionTests.java": {
+      "snapshot": "80ae8647bc15dc8ef358f824135692a55899533a2c739bf273574ac5b5bc9881",
+      "current": "80ae8647bc15dc8ef358f824135692a55899533a2c739bf273574ac5b5bc9881"
+    },
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/fulfillment/FulfillmentQueueIT.java": {
+      "snapshot": "95f02e838598564ae9d3dd138bc11e58eebc293f3e283cafea834ba2f57bf54a",
+      "current": "95f02e838598564ae9d3dd138bc11e58eebc293f3e283cafea834ba2f57bf54a"
+    }
+  },
+  "unit": {
+    "tests": 60,
+    "newParameterizedInvocations": 16,
+    "newParameterizedMethods": 8,
+    "existingAuthorityRegression": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSeconds": 7.845,
+    "finishedAt": "2026-10-30T18:19:57+08:00"
+  },
+  "integration": {
+    "tests": 8,
+    "newMethods": 2,
+    "existingMethods": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSeconds": 14.94,
+    "finishedAt": "2026-10-30T18:27:53+08:00",
+    "transport": "MockMvc; new methods use signed Bearer, actual verification/RBAC and isolated MySQL/Redis. Some existing regression methods inject JWT principals. No TCP application server or login requests.",
+    "ordinaryAndMockSources": "Both new methods loop MALL and MOCK_LOGISTICS; loops are not additional JUnit methods.",
+    "assertedFacts": [
+      "First response, stored DATETIME(3) and replay share truncated milliseconds.",
+      "Exact input and alternate submillisecond fraction replay the same ID; count stays one.",
+      "Different description within same millisecond creates a distinct event.",
+      "Retry of original existing event after later event still replays; new earlier event returns 422 ERR-007 without inserting.",
+      "Two real concurrent requests per source, with different fractions of same millisecond, produce statuses 201/200, same ID, replay false/true, one row.",
+      "Six old regressions preserve authorization revocation rollback, Mock gate without order-read permission, visibility and two-warehouse shipping."
+    ]
+  },
+  "approvals": {
+    "runtime": "Specific escalated execution approved for eight isolated IT methods, new MySQL/Redis containers, 9829100000000001-based synthetic fixtures, temporary permission/role restore, four synthetic cache keys, bounded fixture DELETE and new-container auto-cleanup.",
+    "images": "mysql:8.0.36 and redis:7.2.14-alpine, pulling disabled.",
+    "noExistingDatabase": true,
+    "realProviderCalls": 0,
+    "tcpApplicationRequests": 0,
+    "loginRequests": 0,
+    "noRealCredentialFilesRead": true
+  },
+  "limitations": [
+    "Not a current shared-root/full backend test; V1-V21 baseline only.",
+    "No data migration or normalization of historical rows.",
+    "Automatic claim/shipping timestamps outside append are unchanged.",
+    "No proof of arbitrary delayed revocation, multi-instance deployment, formal provider/data/UI or system Gate.",
+    "DuplicateKeyException fallback remains unit branch evidence; concurrent IT uses shipment row locking, not forced key collision."
+  ],
+  "evidence": [
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-unit-20261030.log",
+      "sha256": "9309df2dff73ac9189209bc203fd52ddbf3213b6f47b2e705d09c1cd8f0b19c6"
+    },
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-integration-20261030.log",
+      "sha256": "2d3288a6f99e0bebc7f5d00a30f4b8e0fafdf9b835732bc1ab90af2e30e3230a"
+    },
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-inputs-before-20261030.json",
+      "sha256": "65dc668b5c3143a53d273298ba22ceb9e6ce1210dcd5451ce82e74b99dc6e6bf"
+    },
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-inputs-after-20261030.json",
+      "sha256": "26aa69edb80de5bad1f5d8b21a5aad206d323464cfb1e7ab1c27043b011883d9"
+    },
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-cases-20261030.json",
+      "sha256": "813e33b973b896310fd189974ca931a17ff4fa72a43d11147f1e5d77681943c5"
+    },
+    {
+      "path": "backend/docs/day65/evidence/shipment-event-precision-sources-20261030.json",
+      "sha256": "876d1b1c35bea79c0adc5908b5f1cdee34b620e64c685231edd92d73c54dfb1d"
+    }
+  ]
+}

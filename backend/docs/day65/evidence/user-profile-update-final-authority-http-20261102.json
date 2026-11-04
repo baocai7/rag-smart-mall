@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-profile_update_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-profile_update_auth_admin"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-update"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-update"
+    },
+    {
+      "status": 200,
+      "case": "customer-read"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-update-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-read"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-profile-update"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-update"
+    },
+    {
+      "status": 400,
+      "case": "invalid-update-body"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "userId": "997911",
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "nickname": "Updated profile",
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy updateNickname then independent committed CUSTOMER role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

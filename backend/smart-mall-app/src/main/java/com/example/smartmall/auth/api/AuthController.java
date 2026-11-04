@@ -1,5 +1,7 @@
 package com.example.smartmall.auth.api;
 
+import com.example.smartmall.auth.application.AuthMeService;
+import com.example.smartmall.auth.application.AuthMeService.AuthUserView;
 import com.example.smartmall.auth.application.AuthSessionService;
 import com.example.smartmall.auth.application.AuthWorkflowService;
 import com.example.smartmall.auth.application.InvalidSessionException;
@@ -8,19 +10,14 @@ import com.example.smartmall.auth.application.LoginUserCommand;
 import com.example.smartmall.auth.application.RegisterUserCommand;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
-import com.example.smartmall.shared.security.CurrentPrincipal;
-import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Comparator;
-import java.util.List;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,17 +31,17 @@ public class AuthController {
     private final AuthWorkflowService workflowService;
     private final AuthSessionService sessionService;
     private final AuthCookieManager cookieManager;
-    private final CurrentPrincipalProvider currentPrincipalProvider;
+    private final AuthMeService authMeService;
 
     public AuthController(
             AuthWorkflowService workflowService,
             AuthSessionService sessionService,
             AuthCookieManager cookieManager,
-            CurrentPrincipalProvider currentPrincipalProvider) {
+            AuthMeService authMeService) {
         this.workflowService = workflowService;
         this.sessionService = sessionService;
         this.cookieManager = cookieManager;
-        this.currentPrincipalProvider = currentPrincipalProvider;
+        this.authMeService = authMeService;
     }
 
     @PostMapping("/register")
@@ -105,14 +102,14 @@ public class AuthController {
 
     @GetMapping("/me")
     @PreAuthorize("hasAuthority('catalog:read')")
-    public ResponseEntity<ApiResponse<AuthUserResponse>> me(@AuthenticationPrincipal Jwt jwt) {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
-                .orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"));
-        AuthUserResponse user = new AuthUserResponse(
-                Long.toUnsignedString(principal.userId()),
-                jwt.getClaimAsString("username"),
-                principal.roles().stream().sorted().toList(),
-                principal.permissions().stream().sorted(Comparator.naturalOrder()).toList());
-        return ResponseEntity.ok(ApiResponse.ok(user));
+    public ResponseEntity<ApiResponse<AuthUserResponse>> me() {
+        AuthUserView current = authMeService.current();
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(new AuthUserResponse(
+                        Long.toUnsignedString(current.id()),
+                        current.username(),
+                        current.roles(),
+                        current.permissions())));
     }
 }

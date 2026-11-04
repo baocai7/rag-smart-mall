@@ -102,8 +102,7 @@ class DashboardHealthHttpIT {
         } finally { docker.unpauseContainerCmd(REDIS.getContainerId()).exec(); }
         assertThat(data(health("redis-probe-recovered",admin,200)).path("infrastructure").path("redis").asText()).isEqualTo("UP");
         try(var one=pool.getConnection();var two=pool.getConnection()) {
-            var down=data(health("mysql-pool-probe-down",admin,200));
-            assertThat(down.path("infrastructure").path("database").asText()).isEqualTo("DOWN");assertThat(down.path("status").asText()).isEqualTo("DOWN");
+            health("mysql-pool-auth-unavailable",admin,503);
         }
         assertThat(data(health("database-probe-recovered",admin,200)).path("infrastructure").path("database").asText()).isEqualTo("UP");
         assertThat(budget.snapshot().chatUsed()).isZero();assertThat(budget.snapshot().embeddingUsed()).isZero();

@@ -1,0 +1,211 @@
+{
+  "scope" : "New isolated MySQL/Redis, real HTTP login and settings publication/current budget endpoint; internal production budget.consume/snapshot calls without provider traffic",
+  "generatedAt" : "2026-11-04T07:49:35.026187Z",
+  "limitations" : "No fees, arbitrary configuration, real provider or current database writes; no frontend/full-system acceptance; counters and cap read are not a distributed transaction",
+  "internalChecks" : [ {
+    "embedding" : 1,
+    "case" : "production-internal-budget-admissions",
+    "chat" : 1
+  }, {
+    "case" : "published-caps-gate-production-admission",
+    "chatBlocked" : true,
+    "embeddingSecondAllowedThirdBlocked" : true
+  }, {
+    "recoveredChatUsed" : 1,
+    "case" : "redis-pause-production-budget-fails-closed",
+    "recoveredEmbeddingUsed" : 2
+  } ],
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-read"
+  }, {
+    "status" : 403,
+    "case" : "customer-read"
+  }, {
+    "status" : 403,
+    "case" : "operator-publish"
+  }, {
+    "status" : 403,
+    "case" : "signed-high-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "initial-effective"
+  }, {
+    "status" : 200,
+    "case" : "used-before-publication"
+  }, {
+    "status" : 200,
+    "case" : "publish-zero-chat"
+  }, {
+    "status" : 200,
+    "case" : "new-limits-old-used"
+  }, {
+    "status" : 400,
+    "case" : "unknown-query"
+  }, {
+    "status" : 400,
+    "case" : "publish-query-denied"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-14"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-15"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-16"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-17"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-18"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-19"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-20"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-21"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-22"
+  }, {
+    "status" : 400,
+    "case" : "strict-body-23"
+  }, {
+    "status" : 409,
+    "case" : "stale-version"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-publication-a"
+  }, {
+    "status" : 409,
+    "case" : "concurrent-publication-b"
+  }, {
+    "status" : 200,
+    "case" : "concurrent-publish-preserves-used"
+  }, {
+    "status" : 503,
+    "case" : "audit-rejection-rolls-back-retirement-and-insert"
+  }, {
+    "status" : 200,
+    "case" : "publish-after-audit-recovery"
+  }, {
+    "status" : 200,
+    "case" : "zero-embedding-keeps-used"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-read"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked-publish"
+  }, {
+    "status" : 200,
+    "case" : "actor-role-restored"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-active-settings-read"
+  }, {
+    "status" : 503,
+    "case" : "corrupt-active-settings-budget"
+  }, {
+    "status" : 200,
+    "case" : "settings-repair"
+  }, {
+    "status" : 503,
+    "case" : "database-pool-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "database-recovery"
+  }, {
+    "status" : 503,
+    "case" : "redis-outage-budget"
+  }, {
+    "status" : 200,
+    "case" : "redis-recovery"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-4"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-5"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-6"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-7"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-8"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-9"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-10"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-11"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-12"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-13"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-14"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-15"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-16"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-17"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-18"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-19"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-20"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-21"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-22"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-23"
+  }, {
+    "status" : 200,
+    "case" : "version-history-publication-24"
+  }, {
+    "status" : 200,
+    "case" : "bounded-history"
+  }, {
+    "status" : 200,
+    "case" : "final-used-preserved"
+  } ]
+}

@@ -5,5 +5,6 @@ public record UpdateBrandCommand(
         boolean descriptionSpecified,
         String description,
         Integer sortOrder,
-        Long expectedVersion) {
+        Long expectedVersion,
+        long actorUserId) {
 }

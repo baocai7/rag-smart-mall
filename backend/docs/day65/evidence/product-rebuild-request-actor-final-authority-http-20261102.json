@@ -1,0 +1,62 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "JWT/MySQL/Redis rebuild request write final authority; SQL audit then independent committed PLATFORM_ADMIN role revocation rolls back the job. No model.",
+  "generatedAt": "2026-11-02T12:59:43.062395Z",
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "jobId": "2117240234781798402",
+    "status": "PENDING",
+    "jobCount": 1
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-rebuild_request_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-rebuild_request_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-preview"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-request"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-request"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-request-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-preview"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-rebuild-request"
+    },
+    {
+      "status": 202,
+      "case": "grant-restored-request"
+    },
+    {
+      "status": 400,
+      "case": "invalid-request-query"
+    }
+  ]
+}

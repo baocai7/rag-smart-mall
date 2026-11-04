@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * 通用占位组件（诚实占位，不伪造数据）。
  *
@@ -24,7 +25,7 @@ const title = computed<string>(() => (route.meta.title as string) || '')
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="ModulePlaceholder" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">{{ title }}</h1>

@@ -1,0 +1,94 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 18,
+  "previousAnalyticsRequests": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-analytics_operator"
+    },
+    {
+      "status": 200,
+      "case": "login-analytics_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "operator-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-search-analytics-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-outcome"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-trends"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-trends"
+    },
+    {
+      "status": 200,
+      "case": "operator-trends"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-trends-revoked"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-search-analytics-trends"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-trends"
+    },
+    {
+      "status": 400,
+      "case": "invalid-trends-range"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "trendReadAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic mall_search_log rows and PRODUCT_OPERATOR/CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed revoke after findDailyTrends",
+      "both Hikari connections deliberately held for list auth; no existing business connections touched"
+    ]
+  }
+}

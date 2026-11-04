@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-11-03T22:47:45+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Product repair workflow HTTP IT converted to actor sys_user_role revoke for PLATFORM_ADMIN maintenance:manage checks via ProductRepairWorkflowHost.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 33,
+    "finishedAt": "2026-11-03T22:47:45+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "failures": 0,
+    "firstRun": true,
+    "requests": 53,
+    "companionRequests": {
+      "product-index-cleanup-actor-final-authority-http.json": 19,
+      "product-index-deletion-actor-final-authority-http.json": 32,
+      "product-index-reconciliation-actor-final-authority-http.json": 20,
+      "product-scoped-repair-actor-final-authority-http.json": 38
+    },
+    "completed": true,
+    "revocationCases": [
+      {
+        "gate": "product-repair-workflow-actor-final-authority-http.json",
+        "case": "repair-current-permission-revoked",
+        "status": 403
+      },
+      {
+        "gate": "product-index-cleanup-actor-final-authority-http.json",
+        "case": "cleanup-current-permission-revoked",
+        "status": 403
+      },
+      {
+        "gate": "product-index-deletion-actor-final-authority-http.json",
+        "case": "deletion-current-permission-revoked",
+        "status": 403
+      },
+      {
+        "gate": "product-index-reconciliation-actor-final-authority-http.json",
+        "case": "reconciliation-replay-current-permission",
+        "status": 403
+      },
+      {
+        "gate": "product-scoped-repair-actor-final-authority-http.json",
+        "case": "scoped-repair-warm-jwt-revoked-detail",
+        "status": 403
+      }
+    ]
+  },
+  "skipped": {
+    "KnowledgeManagementAuthorityHttpIT": "original fails under pool=2 concurrent/RR",
+    "KnowledgeUploadRegistrationHttpIT": "coupled to OwnedKnowledgeUploadCleanupHttpScenario"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 6,
+  "ddl": false,
+  "notes": "Hikari maximum-pool-size=4 and cleanup unavailable holds 4 connections; original ProductRepairWorkflowHttpIT retains global sys_role_permission strip."
+}

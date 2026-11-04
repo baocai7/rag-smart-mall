@@ -1,0 +1,148 @@
+{
+  "limitations" : "Preserved passing dependency baseline; expiry delay is direct repository verification; no current root compile, raw conversation access, ticket takeover, UI or system acceptance",
+  "generatedAt" : "2026-11-04T07:19:51.565387Z",
+  "scope" : "Real local HTTP/login/JWT/RBAC with isolated MySQL/Redis; production metadata query and explicit synthetic permission/status fixtures",
+  "facts" : {
+    "initialActiveSessions" : 3,
+    "twoUserOwnersAndGuest" : true,
+    "chatMessageRowsUnchanged" : 1,
+    "privateFieldsNotSelected" : true,
+    "ticketRows" : 0,
+    "countListPredicateAgreement" : true,
+    "stableTieBreak" : true,
+    "sameJwtExplicitCacheInvalidation" : true,
+    "expiryBoundary" : {
+      "scope" : "Direct repository with real JDBC and REPEATABLE_READ; injected SELECT SLEEP(2) after count, not an HTTP sample",
+      "nextHttpTotal" : 3,
+      "snapshotCountAndRows" : 4
+    },
+    "dbFailureStatus" : 503
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-1"
+  }, {
+    "status" : 200,
+    "case" : "login-2"
+  }, {
+    "status" : 200,
+    "case" : "login-3"
+  }, {
+    "status" : 200,
+    "case" : "login-4"
+  }, {
+    "status" : 200,
+    "case" : "login-5"
+  }, {
+    "status" : 200,
+    "case" : "login-6"
+  }, {
+    "status" : 200,
+    "case" : "login-7"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-denied"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-1"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-2"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-3"
+  }, {
+    "status" : 403,
+    "case" : "other-work-role-denied-4"
+  }, {
+    "status" : 403,
+    "case" : "signed-high-role-claim-denied"
+  }, {
+    "status" : 200,
+    "case" : "support-page-one"
+  }, {
+    "status" : 200,
+    "case" : "support-page-two-other-user"
+  }, {
+    "status" : 200,
+    "case" : "support-beyond-last-page"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 200,
+    "case" : "explicit-admin-customer-service-work-roles"
+  }, {
+    "status" : 403,
+    "case" : "support-cannot-read-platform-work-area"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-19"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-20"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-21"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-22"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-23"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-24"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-25"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-26"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-27"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-28"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-29"
+  }, {
+    "status" : 400,
+    "case" : "strict-query-30"
+  }, {
+    "status" : 200,
+    "case" : "maximum-bounded-page"
+  }, {
+    "status" : 200,
+    "case" : "read-permission-present"
+  }, {
+    "status" : 403,
+    "case" : "same-jwt-actor-role-revoked"
+  }, {
+    "status" : 200,
+    "case" : "same-jwt-actor-role-restored"
+  }, {
+    "status" : 200,
+    "case" : "new-request-excludes-expired-boundary"
+  }, {
+    "status" : 200,
+    "case" : "closed-guest-fixture-disappears"
+  }, {
+    "status" : 200,
+    "case" : "count-and-list-predicates-agree"
+  }, {
+    "status" : 503,
+    "case" : "warm-authorization-query-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "query-db-recovery"
+  }, {
+    "status" : 503,
+    "case" : "cold-authorization-db-failure"
+  }, {
+    "status" : 200,
+    "case" : "cold-authorization-db-recovery"
+  } ]
+}

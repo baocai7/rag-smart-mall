@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-10-30T04:24:36.149020+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Existing session/message DTO senderType/sequenceNo/citations and nullable/history-projection declarations; narrow static contract check in existing type-check script",
+  "owned": {
+    "src/api/domains/assistant/assistant.types.ts": "a366946f2804efc91b75c83e7a960b11a29ad382e8dde85a0adecd004a6e4753",
+    "tests/unit/rag-session-client.spec.ts": "78c8efbe0eaa5d3c19bad43cbb503bca252f6cf465dc5dfc74118f0b5b237016",
+    "tests/contracts/rag-history.ts": "d955940f78ed589bb5fb5a3c793f3a3ebfedd243937e94b51ef39d7ae74af890",
+    "tsconfig.rag-contract.json": "caf5b2b2d4d50fcd663b69fa4247804803376dfcfc4d94b5d1dd0ff9f9d196b8",
+    "package.json": "a01f08109076728757b43349e8f36c38a0a6431bb20fc40c7b7fc8b5734ab909"
+  },
+  "newFiles": 2,
+  "modifiedFiles": 3,
+  "sourceCount": 278,
+  "typeChecks": {
+    "app": "PASS",
+    "ragContract": "PASS",
+    "checkedRoots": [
+      "./tests/contracts/rag-history.ts",
+      "./tests/unit/rag-session-client.spec.ts"
+    ],
+    "expectedErrorGuards": 3,
+    "negativeControl": "EXPECTED_REJECTION/exit2/2xTS2339+1xTS2322"
+  },
+  "frontend": {
+    "tests": 129,
+    "files": 34,
+    "newTests": 0,
+    "updatedExistingTransportTests": 2,
+    "lintFiles": 3,
+    "node": "22.22.2"
+  },
+  "counting": "Existing129 tests/34files rerun; no new Vitest/Java/HTTP cases. Three static guards and expected negative derivative are not added as unit tests. Prior24unit/1IT,1459/85backend and342admin-web not rerun.",
+  "javaChanged": false,
+  "ddlChanged": false,
+  "uiChanged": false,
+  "runtimeApiChanged": false,
+  "typeDetails": [
+    "Actual sequenceNo/senderType with four Java sender enums and five statuses, citations array and nullable/omitted snapshot fields; old role/seq aliases absent.",
+    "NONE/UNAVAILABLE plan fields absent/null; AVAILABLE carries public opaque readonly plan plus historical=true. Consumers must narrow plan content before interpreting/acting.",
+    "Session nullable title/productId/expiresAt may be omitted under current Java NON_NULL; status follows ACTIVE/CLOSED/DELETED.",
+    "Existing app tsconfig excludes tests, so new narrow config explicitly checks the typed fixture and compile-only probe, integrated into type-check script without new dependencies."
+  ],
+  "referencedExistingHttpEvidence": {
+    "file": "citation-wire-projection-backend-workflow-20261030.json",
+    "sha256": "1c0cde8f36786d626213b723444e8ebb5acbc9a521ffa373109543e18de73e56",
+    "scope": "Prior actual wire/history HTTP comparison retained as evidence, not rerun or claimed as new HTTP cases."
+  },
+  "remainingWork": [
+    "Audit next existing P0 backend parameter consumers, especially B21 retrieval settings; keep concurrently pending embedding changes untouched",
+    "Full B08/version compare/browser and P1 history admission, formal data/provider quality/capacity/multi-instance and system gates"
+  ],
+  "limitations": [
+    "Type declarations and compile gate do not validate arbitrary runtime JSON; transport still passes server data through without normalization.",
+    "Historical guide plan is an opaque public object boundary, not a new typed plan renderer or proof of plan semantics; existing server allowlisted projection unchanged.",
+    "Static/transport mock tests do not enable P1 history UI or prove deployed browser acceptance. Existing dependencies linked, not independently fixed.",
+    "No Java/schema/runtime/UI change, real provider/env/credentials, installation, business DB operation, push or deployment. Hashes are scoped point integrity, gates NOT_EVALUATED."
+  ]
+}

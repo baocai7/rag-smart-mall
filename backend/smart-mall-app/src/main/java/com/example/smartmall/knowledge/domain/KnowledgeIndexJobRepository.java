@@ -5,6 +5,10 @@ import java.util.List;
 
 public interface KnowledgeIndexJobRepository {
 
+    boolean mayManage(long actor);
+
+    void auditRetry(long actor, String trace, long jobId, int retryCount, LocalDateTime nextRetryAt);
+
     KnowledgeIndexJobPage findPage(KnowledgeIndexJobQuery query);
 
     KnowledgeIndexJobSummary findDetail(long jobId);

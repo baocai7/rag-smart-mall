@@ -1,0 +1,637 @@
+{
+  "generatedAt": "2026-11-03T18:51:57+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "37 existing global role-permission-strip admin HTTP ITs converted to actor sys_user_role revoke; production unchanged.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 0,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-03T18:51:57+08:00"
+  },
+  "http": {
+    "classes": 37,
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "finishedAt": "2026-11-03T18:50:56+08:00",
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "AdminHealthFinalAuthorityHttpIT",
+        "slug": "admin-health-actor-final-authority",
+        "requests": 10,
+        "seconds": 11.627,
+        "revokedCases": [
+          [
+            "warm-jwt-health-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-admin-health",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "AlertListFilterFinalAuthorityHttpIT",
+        "slug": "alert-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.536,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-alert-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "AttributeCreateFinalAuthorityHttpIT",
+        "slug": "attribute-create-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.445,
+        "revokedCases": [
+          [
+            "warm-jwt-create-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-attribute-create",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "AttributeListFinalAuthorityHttpIT",
+        "slug": "attribute-list-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.367,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-attribute-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "DashboardCountsFinalAuthorityHttpIT",
+        "slug": "dashboard-counts-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.537,
+        "revokedCases": [
+          [
+            "warm-jwt-counts-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-dashboard-counts",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "DashboardHealthFinalAuthorityHttpIT",
+        "slug": "dashboard-health-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.479,
+        "revokedCases": [
+          [
+            "warm-jwt-health-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-dashboard-health",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "DashboardTasksFinalAuthorityHttpIT",
+        "slug": "dashboard-tasks-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.417,
+        "revokedCases": [
+          [
+            "warm-jwt-tasks-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-dashboard-tasks",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "FulfillmentClaimMissingFinalAuthorityHttpIT",
+        "slug": "fulfillment-claim-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.402,
+        "revokedCases": [
+          [
+            "warm-jwt-claim-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-fulfillment-claim",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "FulfillmentShipmentMissingFinalAuthorityHttpIT",
+        "slug": "fulfillment-shipment-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.418,
+        "revokedCases": [
+          [
+            "warm-jwt-ship-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-fulfillment-shipment",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "InventoryAdjustmentMissingFinalAuthorityHttpIT",
+        "slug": "inventory-adjustment-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.446,
+        "revokedCases": [
+          [
+            "warm-jwt-adjustment-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-inventory-adjustment",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "InventoryLedgerMissingFinalAuthorityHttpIT",
+        "slug": "inventory-ledger-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 16.539,
+        "revokedCases": [
+          [
+            "warm-jwt-ledger-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-inventory-ledger",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeActionReceiptMissingFinalAuthorityHttpIT",
+        "slug": "knowledge-action-receipt-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.469,
+        "revokedCases": [
+          [
+            "warm-jwt-receipt-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-receipt",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeActivateInnerFindFinalAuthorityHttpIT",
+        "slug": "knowledge-activate-inner-find-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.453,
+        "revokedCases": [
+          [
+            "warm-jwt-publish-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-inner-missing-activate",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeChunkPreviewFilterFinalAuthorityHttpIT",
+        "slug": "knowledge-chunk-preview-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.273,
+        "revokedCases": [
+          [
+            "warm-jwt-preview-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-chunk-preview",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeDisableInnerFindFinalAuthorityHttpIT",
+        "slug": "knowledge-disable-inner-find-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.51,
+        "revokedCases": [
+          [
+            "warm-jwt-disable-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-inner-missing-disable",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeIndexJobListFilterFinalAuthorityHttpIT",
+        "slug": "knowledge-index-job-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.421,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-job-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeLockSourceMissingFinalAuthorityHttpIT",
+        "slug": "knowledge-lock-source-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.424,
+        "revokedCases": [
+          [
+            "warm-jwt-disable-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-source-lock",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgePublicationDisableMissingFinalAuthorityHttpIT",
+        "slug": "knowledge-disable-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.545,
+        "revokedCases": [
+          [
+            "warm-jwt-disable-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-disable",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgePublicationMissingFinalAuthorityHttpIT",
+        "slug": "knowledge-publication-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.579,
+        "revokedCases": [
+          [
+            "warm-jwt-publish-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-publication",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeSourceCreateFinalAuthorityHttpIT",
+        "slug": "knowledge-source-create-actor-final-authority",
+        "requests": 11,
+        "seconds": 12.058,
+        "revokedCases": [
+          [
+            "warm-jwt-create-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-source-create",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeSourceListFilterFinalAuthorityHttpIT",
+        "slug": "knowledge-source-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.522,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-source-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeSourceMetadataFinalAuthorityHttpIT",
+        "slug": "knowledge-source-metadata-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.268,
+        "revokedCases": [
+          [
+            "warm-jwt-metadata-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-source-metadata",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeSourceProductFinalAuthorityHttpIT",
+        "slug": "knowledge-source-product-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.536,
+        "revokedCases": [
+          [
+            "warm-jwt-product-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-source-product",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeSourceStatusFinalAuthorityHttpIT",
+        "slug": "knowledge-source-status-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.606,
+        "revokedCases": [
+          [
+            "warm-jwt-status-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-source-status",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeUploadMissingSourceFinalAuthorityHttpIT",
+        "slug": "knowledge-upload-missing-source-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.462,
+        "revokedCases": [
+          [
+            "warm-jwt-upload-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-upload-source",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeUploadParseFinalAuthorityHttpIT",
+        "slug": "knowledge-upload-parse-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.581,
+        "revokedCases": [
+          [
+            "warm-jwt-upload-revoked",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "KnowledgeVersionListFilterFinalAuthorityHttpIT",
+        "slug": "knowledge-version-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.507,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-knowledge-version-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "McpToolsFinalAuthorityHttpIT",
+        "slug": "mcp-tools-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.45,
+        "revokedCases": [
+          [
+            "warm-jwt-tools-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-mcp-tools",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "MockShipmentEventMissingFinalAuthorityHttpIT",
+        "slug": "mock-shipment-event-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.365,
+        "revokedCases": [
+          [
+            "warm-jwt-mock-event-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-mock-shipment-event",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ModelBudgetSnapshotFinalAuthorityHttpIT",
+        "slug": "model-budget-snapshot-actor-final-authority",
+        "requests": 10,
+        "seconds": 11.431,
+        "revokedCases": [
+          [
+            "warm-jwt-snapshot-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-model-budget-snapshot",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "OwnedFailedMediaRecoveryMissingFinalAuthorityHttpIT",
+        "slug": "owned-failed-media-recovery-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.32,
+        "revokedCases": [
+          [
+            "warm-jwt-recovery-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-failed-media-recovery",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ProductCreateDuplicateFinalAuthorityHttpIT",
+        "slug": "product-create-duplicate-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.533,
+        "revokedCases": [
+          [
+            "warm-jwt-create-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-duplicate-product-no",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ProductIndexJobListFilterFinalAuthorityHttpIT",
+        "slug": "product-index-job-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.387,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-product-job-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ProductListFilterFinalAuthorityHttpIT",
+        "slug": "product-list-filter-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.376,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-product-list",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ProductWriteMissingDetailFinalAuthorityHttpIT",
+        "slug": "product-write-missing-detail-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.316,
+        "revokedCases": [
+          [
+            "warm-jwt-create-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-product-detail",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "SearchAnalyticsFinalAuthorityHttpIT",
+        "slug": "search-analytics-actor-final-authority",
+        "requests": 18,
+        "seconds": 11.478,
+        "revokedCases": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-search-analytics-list",
+            403
+          ],
+          [
+            "warm-jwt-trends-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-search-analytics-trends",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "ShipmentEventMissingFinalAuthorityHttpIT",
+        "slug": "shipment-event-missing-actor-final-authority",
+        "requests": 11,
+        "seconds": 11.528,
+        "revokedCases": [
+          [
+            "warm-jwt-event-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-shipment-event",
+            403
+          ]
+        ]
+      }
+    ]
+  },
+  "skipped": {
+    "AuditLogAuthorityHttpIT": "two actors share revoked role",
+    "FaqListAuthorityHttpIT": "two actors share revoked role",
+    "PromptModelsAuthorityHttpIT": "two actors share revoked role",
+    "ProductCleanupWorkerTargetAuthorityHttpIT": "worker-owned",
+    "KnowledgeManagementAuthorityHttpIT": "13 revoke statements",
+    "KnowledgeFailureRedactionHttpIT": "non-standard",
+    "KnowledgeUploadRegistrationHttpIT": "non-standard",
+    "PlatformSettingsAuthorityHttpIT": "non-standard",
+    "DashboardShortcutsAuthorityHttpIT": "no revoke",
+    "ProductRebuildWorkflowHttpIT": "workflow",
+    "ProductRepairWorkflowHttpIT": "workflow"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 37,
+  "ddl": false
+}

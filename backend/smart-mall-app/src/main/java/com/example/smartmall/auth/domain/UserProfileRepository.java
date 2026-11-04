@@ -4,6 +4,8 @@ import java.util.Optional;
 
 public interface UserProfileRepository {
 
+    boolean canAccessOwnProfile(long actorId);
+
     Optional<StoredUserProfile> findActiveById(long userId);
 
     boolean updateNickname(long userId, String nickname, long expectedVersion);

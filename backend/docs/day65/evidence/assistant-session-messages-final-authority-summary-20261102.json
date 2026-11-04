@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T16:00:54+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant session messages same-actor DB CUSTOMER+ai-session:manage-own recheck after findOwnedMessages; read then revoke is 403. Guest messages stay owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s.",
+  "unit": {
+    "tests": 2712,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 281,
+    "newTests": 10,
+    "newClasses": 1,
+    "durationSeconds": 27.13,
+    "finishedAt": "2026-11-02T16:00:54+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.83,
+    "finishedAt": "2026-11-02T16:00:20+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-session-messages"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "listed": 0,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DMBYJ9S1MXCZQ1E3P11RFZ",
+      "userId": "998081"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Feedback write and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

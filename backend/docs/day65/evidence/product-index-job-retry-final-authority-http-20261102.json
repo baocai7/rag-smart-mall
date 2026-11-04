@@ -1,0 +1,49 @@
+{
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-product_retry_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-product_retry_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-retry"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-retry"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-retry-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-product-retry"
+  }, {
+    "status" : 202,
+    "case" : "grant-restored-retry"
+  }, {
+    "status" : 400,
+    "case" : "invalid-retry-id"
+  } ],
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "jobId" : "998471400",
+    "status" : "RETRY_WAIT"
+  },
+  "generatedAt" : "2026-11-02T11:20:06.619926Z",
+  "scope" : "JWT/MySQL/Redis product index job retry write final authority; SQL scheduleRetry then independent committed PLATFORM_ADMIN role revocation rolls back RETRY_WAIT. No model.",
+  "gate" : "NOT_EVALUATED",
+  "completed" : true
+}

@@ -134,15 +134,18 @@ class HttpResourceBoundariesIT {
     }
 
     @Test
-    void rbacCacheHitAndRedisBudgetReadSucceedWhenDatabasePoolIsFull() throws Exception {
+    void modelBudgetSnapshotRequiresDatabaseEvenWhenRbacCacheIsWarm() throws Exception {
         assertThat(get(BUDGET_PATH, adminToken).statusCode()).isEqualTo(200);
         assertThat(rbacCache.find(ADMIN)).isPresent();
         var held = borrowEntirePool();
         try {
             var response = get(BUDGET_PATH, adminToken);
-            observe("rbac_cache_hit_saturated_pool", response);
-            assertThat(response.statusCode()).isEqualTo(200);
+            observe("rbac_cache_hit_saturated_pool_model_budget_db_recheck", response);
+            assertThat(response.statusCode()).isEqualTo(503);
+            assertThat(response.headers().firstValue("Retry-After")).contains("1");
+            assertThat(response.headers().firstValue("Cache-Control")).contains("no-store");
         } finally { release(held); }
+        assertThat(get(BUDGET_PATH, adminToken).statusCode()).isEqualTo(200);
     }
 
     @Test
@@ -199,7 +202,21 @@ class HttpResourceBoundariesIT {
     void committedRoleRevocationInvalidatesCachedAuthoritiesForTheSameSignedJwt() throws Exception {
         assertThat(get(BUDGET_PATH, adminToken).statusCode()).isEqualTo(200);
         assertThat(rbacCache.find(ADMIN)).isPresent();
-        roles.replaceRoles(new ReplaceUserRolesCommand(ADMIN, Set.of("CUSTOMER"), ACTOR, Set.of("PLATFORM_ADMIN")));
+        var jwt = org.springframework.security.oauth2.jwt.Jwt.withTokenValue("synthetic-actor")
+                .header("alg", "none")
+                .subject(Long.toUnsignedString(ACTOR))
+                .claim("roles", List.of("PLATFORM_ADMIN"))
+                .build();
+        var authentication = new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(
+                jwt, List.of(
+                        new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"),
+                        new org.springframework.security.core.authority.SimpleGrantedAuthority("rbac:manage")));
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(authentication);
+        try {
+            roles.replaceRoles(new ReplaceUserRolesCommand(ADMIN, Set.of("CUSTOMER"), ACTOR, Set.of("PLATFORM_ADMIN")));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
         assertThat(rbacCache.find(ADMIN)).isEmpty();
         assertThat(get(BUDGET_PATH, adminToken).statusCode()).isEqualTo(403);
         assertThat(rbacCache.find(ADMIN).orElseThrow().roles()).containsExactly("CUSTOMER");

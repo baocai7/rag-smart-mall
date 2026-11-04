@@ -1,0 +1,17 @@
+{
+  "brands": {
+    "HUAWEI": "华为",
+    "OPPO": "OPPO",
+    "REDMI": "红米",
+    "TMALLGENIE": "天猫精灵",
+    "XIAOMI": "小米"
+  },
+  "categories": {
+    "PHONE": "智能手机",
+    "PURIFIER": "空气净化器",
+    "SPEAKER": "智能音箱",
+    "TABLET": "平板电脑",
+    "TVBOX": "电视盒子",
+    "WATCH": "智能手表"
+  }
+}

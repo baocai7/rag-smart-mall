@@ -4,5 +4,6 @@ public record CreateBrandCommand(
         String code,
         String name,
         String description,
-        Integer sortOrder) {
+        Integer sortOrder,
+        long actorUserId) {
 }

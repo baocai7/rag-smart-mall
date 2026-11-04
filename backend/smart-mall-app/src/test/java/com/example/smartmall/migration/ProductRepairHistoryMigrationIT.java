@@ -29,8 +29,8 @@ class ProductRepairHistoryMigrationIT {
         insert(jdbc,997013,2,5,"CANCELLED",55L);
         var before=jdbc.queryForList("SELECT id,status,source_generation,target_generation,repair_product_id,repair_source_job_id,requested_by,embedding_call_count FROM ops_product_index_rebuild ORDER BY id");
         var latest=Flyway.configure().dataSource(ds).locations("classpath:db/migration").placeholderReplacement(false).cleanDisabled(true).load();
-        assertThat(latest.migrate().migrationsExecuted).isEqualTo(1);
-        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("21");
+        assertThat(latest.migrate().migrationsExecuted).isEqualTo(2);
+        assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("22");
         assertThat(latest.migrate().migrationsExecuted).isZero();latest.validate();
         assertThat(jdbc.queryForList("SELECT id,status,source_generation,target_generation,repair_product_id,repair_source_job_id,requested_by,embedding_call_count FROM ops_product_index_rebuild ORDER BY id")).isEqualTo(before);
         var repo=new JdbcProductRebuildRepository(jdbc);var tx=new TransactionTemplate(new DataSourceTransactionManager(ds));
@@ -40,11 +40,11 @@ class ProductRepairHistoryMigrationIT {
         assertThat(otherProduct).isEmpty();
         var plan=jdbc.queryForMap("EXPLAIN SELECT id FROM ops_product_index_rebuild FORCE INDEX (idx_product_repair_product_history) WHERE namespace='repair-history-it' AND repair_product_id=55 AND id<997013 ORDER BY id DESC LIMIT 2");
         assertThat(plan.get("key")).isEqualTo("idx_product_repair_product_history");
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'",Integer.class)).isEqualTo(80);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'",Integer.class)).isEqualTo(81);
         var p=Path.of("target/gates/product-scoped-repair-migration.json");Files.createDirectories(p.toAbsolutePath().getParent());
-        new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(p.toFile(),Map.of("fromVersion",20,"toVersion",21,"newMigrations",1,
-                "businessTables",80,"preservedHistoryRows",4,"repairHistoryIds",List.of("997013","997011"),"beforeCursorIds",List.of("997011"),
-                "explainKey",plan.get("key"),"repeatedMigrations",0,"scope","Actual isolated MySQL V20-to-V21 additive index migration; full/repair scope,status,source,requester,budget preserved"));
+        new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(p.toFile(),Map.of("fromVersion",20,"toVersion",22,"newMigrations",2,
+                "businessTables",81,"preservedHistoryRows",4,"repairHistoryIds",List.of("997013","997011"),"beforeCursorIds",List.of("997011"),
+                "explainKey",plan.get("key"),"repeatedMigrations",0,"scope","Actual isolated MySQL V20-to-V22 additive migrations; full/repair scope,status,source,requester,budget preserved"));
     }
     void insert(JdbcTemplate jdbc,long id,int source,int target,String status,Long product) {
         jdbc.update("""

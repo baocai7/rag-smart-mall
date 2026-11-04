@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 public interface FaqRepository {
 
+    boolean mayManage(long actorId);
+
     FaqPage findPage(Long productId, String status, int page, int size);
 
     FaqDetail findDetail(long faqId);

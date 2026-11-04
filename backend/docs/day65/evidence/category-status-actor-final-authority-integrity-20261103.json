@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-11-03T16:49:46+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/category-status-actor-final-authority-manifest-20261103.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "ae01759b22ab5b0e0eba33019333531cd2a25f1ad3f43b8d9f4c1e261bb82373",
+    "sourceCount": 28,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "verifierSha256": "d9e5532d75f44529aecf83e8757af46c401e7aef99b2fda77665ff51c1214154"
+}

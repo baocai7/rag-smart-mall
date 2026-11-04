@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "ba1150edc3bd8211ed186adc2c7364100a81d0fa493962a5cfc014e33a85c285",
+  "scope": "JWT/MySQL/Redis knowledge source detail read final authority; SQL findById then independent committed PLATFORM_ADMIN role revocation withholds the source. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Production detail transaction already REQUIRES_NEW.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-knowledge_source_detail_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-knowledge_source_detail_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-detail"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-detail-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-knowledge-source-detail"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-detail"
+    },
+    {
+      "status": 400,
+      "case": "invalid-detail-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "sourceId": "998491100",
+    "status": "ENABLED",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy findById then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/knowledge/sources/{sourceId}; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

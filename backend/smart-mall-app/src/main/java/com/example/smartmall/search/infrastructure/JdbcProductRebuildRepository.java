@@ -94,13 +94,15 @@ public class JdbcProductRebuildRepository implements ProductRebuildRepository {
         requireOne(jdbc.update("UPDATE ops_product_index_state SET building_job_id=?,last_allocated_generation=?,revision=revision+1,updated_at=? WHERE namespace=? AND building_job_id IS NULL AND last_allocated_generation<?",jobId,targetGeneration,now,namespace,targetGeneration));
     }
     @Override public void audit(long actor,String trace,long jobId,String action,String safeJson){
+        String role=jdbc.queryForObject("""
+                SELECT r.role_code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id
+                  WHERE ur.user_id=? AND r.status='ACTIVE' AND r.role_code IN ('PLATFORM_ADMIN','PRODUCT_OPERATOR')
+                  ORDER BY CASE r.role_code WHEN 'PLATFORM_ADMIN' THEN 0 ELSE 1 END LIMIT 1
+                """,String.class,actor);
         jdbc.update("""
                 INSERT INTO sys_audit_log(id,trace_id,actor_user_id,actor_role_code,action_code,target_type,target_id,result_code,after_json)
-                VALUES (?,?,?,(SELECT r.role_code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id
-                  WHERE ur.user_id=? AND r.status='ACTIVE' AND r.role_code IN ('PLATFORM_ADMIN','PRODUCT_OPERATOR')
-                  ORDER BY CASE r.role_code WHEN 'PLATFORM_ADMIN' THEN 0 ELSE 1 END LIMIT 1),
-                  ?,'PRODUCT_INDEX_REBUILD',?,'SUCCESS',CAST(? AS JSON))
-                """,IdWorker.getId(),trace,actor,actor,action,Long.toString(jobId),safeJson);
+                VALUES (?,?,?,?,?,'PRODUCT_INDEX_REBUILD',?,'SUCCESS',CAST(? AS JSON))
+                """,IdWorker.getId(),trace,actor,role,action,Long.toString(jobId),safeJson);
     }
     @Override public Optional<ProductRebuildClaim> claim(String namespace,String owner,String token,LocalDateTime now,LocalDateTime until){
         var candidates=jdbc.query("SELECT "+COLUMNS+" FROM ops_product_index_state s STRAIGHT_JOIN ops_product_index_rebuild j ON s.building_job_id=j.id AND s.namespace=j.namespace WHERE s.namespace=? AND s.active_generation=j.source_generation AND s.embedding_dimensions=j.embedding_dimensions AND j.status IN ('PENDING','BUILDING') AND (j.lease_owner IS NULL OR j.lease_until IS NULL OR j.lease_until<=?) AND (j.next_attempt_at IS NULL OR j.next_attempt_at<=?) ORDER BY j.id LIMIT 1 FOR UPDATE SKIP LOCKED",this::row,namespace,now,now);

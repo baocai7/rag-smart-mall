@@ -114,6 +114,8 @@ class CategoryIT {
                 VALUES (?, 'category_operator_test', '$2a$12$test-only-unused-hash',
                         'Category operator', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, title, status, created_by, updated_by)
@@ -159,7 +161,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-003"));
 
         mockMvc.perform(get("/api/v1/admin/categories")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(8))
                 .andExpect(jsonPath("$.data[*].code", hasItem("TEST_DISABLED_ROOT")))
@@ -175,7 +177,7 @@ class CategoryIT {
     @Test
     void adminCanCreateAndUpdateCategoryWithOptimisticLock() throws Exception {
         mockMvc.perform(post("/api/v1/admin/categories")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("""
@@ -191,7 +193,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.data.version").value(0));
 
         mockMvc.perform(post("/api/v1/admin/categories")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"code\":\"TEST_ROOT_A\",\"name\":\"Duplicate\"}"))
@@ -199,7 +201,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-006"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"name\":\" Renamed child \",\"sort\":4,\"version\":0}"))
@@ -209,7 +211,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.data.version").value(1));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"name\":\"Stale\",\"version\":0}"))
@@ -220,7 +222,7 @@ class CategoryIT {
     @Test
     void movingCategoryRewritesDescendantHierarchyAndRejectsCycles() throws Exception {
         mockMvc.perform(patch("/api/v1/admin/categories/{id}", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"parentId\":\"9500001\",\"version\":0}"))
@@ -243,7 +245,7 @@ class CategoryIT {
                 .isEqualTo(1);
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}", ROOT_B_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"parentId\":\"9500004\",\"version\":0}"))
@@ -262,7 +264,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-003"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", HIDDEN_DESCENDANT_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":true,\"version\":0}"))
@@ -272,7 +274,7 @@ class CategoryIT {
         jdbcTemplate.update("UPDATE mall_category SET path = '/9500001/' WHERE id = ?",
                 DISABLED_CHILD_ID);
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", DISABLED_CHILD_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":true,\"version\":0}"))
@@ -280,7 +282,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", GRANDCHILD_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":false,\"version\":0}"))
@@ -289,7 +291,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.data.version").value(1));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":false,\"version\":0}"))
@@ -298,7 +300,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.data.version").value(1));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":true,\"version\":0}"))
@@ -306,7 +308,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-006"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}", CHILD_Z_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"parentId\":\"9500007\",\"version\":0}"))
@@ -318,13 +320,13 @@ class CategoryIT {
     void deleteIsSoftAndBlockedByChildrenOrProducts() throws Exception {
         mockMvc.perform(delete("/api/v1/admin/categories/{id}", DISABLED_ROOT_ID)
                         .queryParam("version", "0")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":false,\"version\":0}"))
@@ -332,7 +334,7 @@ class CategoryIT {
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", GRANDCHILD_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":false,\"version\":0}"))
@@ -340,12 +342,12 @@ class CategoryIT {
 
         mockMvc.perform(delete("/api/v1/admin/categories/{id}", GRANDCHILD_ID)
                         .queryParam("version", "1")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(patch("/api/v1/admin/categories/{id}/status", CHILD_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf())
                         .contentType(APPLICATION_JSON)
                         .content("{\"enabled\":false,\"version\":0}"))
@@ -353,26 +355,33 @@ class CategoryIT {
 
         mockMvc.perform(delete("/api/v1/admin/categories/{id}", CHILD_A_ID)
                         .queryParam("version", "1")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         mockMvc.perform(delete("/api/v1/admin/categories/{id}", DISABLED_CHILD_ID)
                         .queryParam("version", "0")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/admin/categories")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].code", not(hasItem("TEST_DISABLED_CHILD"))));
     }
 
     private void deleteTestProductData() {
         jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
+    }
+
+    private org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor manager() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private void deleteTestCategories() {

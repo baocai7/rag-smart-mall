@@ -1,0 +1,49 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis cleanup task detail read final authority; SQL find then independent committed PLATFORM_ADMIN role revocation withholds the task. No model.",
+  "generatedAt" : "2026-11-02T11:40:36.829056Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "readAfterRevocation" : true,
+    "taskId" : "998511001",
+    "status" : "PENDING"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-cleanup_detail_fence_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-cleanup_detail_fence_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-detail"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-detail"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-detail-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-detail"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-cleanup-detail"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-detail"
+  }, {
+    "status" : 400,
+    "case" : "invalid-detail-query"
+  } ]
+}

@@ -1,0 +1,72 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "38d03bfd8034581282f8d6174aed2903955563d9eaea22c7cfabfe0821cf5d7c",
+  "scope": "Actual JWT/MySQL/Redis customer order pay; SQL markOrderPaid then independent committed CUSTOMER role revocation rolls back the write.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 12,
+  "requests": [
+    {
+      "case": "login-order_pay_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-order_pay_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "anonymous-pay",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-pay",
+      "status": 403
+    },
+    {
+      "case": "customer-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-pay-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-read",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-order-pay",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-pay",
+      "status": 201
+    },
+    {
+      "case": "missing-order",
+      "status": 404
+    },
+    {
+      "case": "invalid-order-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "writeAfterRevocation": true,
+    "orderId": "998021100",
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "authorizedMissing": "NOT_FOUND",
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy markOrderPaid then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

@@ -2,13 +2,15 @@ package com.example.smartmall.trade.api;
 
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.application.CartAddResult;
 import com.example.smartmall.trade.application.CartService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Positive;
 import java.net.URI;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -39,8 +41,8 @@ public class CartController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<CartResponse>> get() {
-        return ResponseEntity.ok(ApiResponse.ok(CartResponse.from(
-                cartService.get(currentUserId()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                CartResponse.from(cartService.get())));
     }
 
     @PostMapping("/items")
@@ -50,25 +52,28 @@ public class CartController {
                 currentUserId(), request.skuId(), request.quantity());
         ApiResponse<CartResponse> response = ApiResponse.ok(CartResponse.from(result.cart()));
         if (!result.created()) {
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response);
         }
         return ResponseEntity.created(URI.create(ApiPaths.BASE + "/cart/items/"
-                + Long.toUnsignedString(request.skuId()))).body(response);
+                + Long.toUnsignedString(request.skuId())))
+                .cacheControl(CacheControl.noStore())
+                .body(response);
     }
 
     @PatchMapping("/items/{skuId}")
     public ResponseEntity<ApiResponse<CartResponse>> update(
-            @PathVariable @Positive long skuId,
+            @PathVariable String skuId,
             @Valid @RequestBody UpdateCartItemRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(CartResponse.from(cartService.update(
-                currentUserId(), skuId, request.quantity(), request.selected()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                CartResponse.from(cartService.update(
+                        currentUserId(), parseSkuId(skuId), request.quantity(), request.selected()))));
     }
 
     @DeleteMapping("/items/{skuId}")
     public ResponseEntity<ApiResponse<CartResponse>> delete(
-            @PathVariable @Positive long skuId) {
-        return ResponseEntity.ok(ApiResponse.ok(CartResponse.from(
-                cartService.delete(currentUserId(), skuId))));
+            @PathVariable String skuId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                CartResponse.from(cartService.delete(currentUserId(), parseSkuId(skuId)))));
     }
 
     private long currentUserId() {
@@ -76,5 +81,18 @@ public class CartController {
                 .orElseThrow(() -> new IllegalStateException(
                         "Authenticated principal is unavailable"));
         return principal.userId();
+    }
+
+    private long parseSkuId(String value) {
+        try {
+            long id = Long.parseUnsignedLong(value.trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+            return id;
+        } catch (RuntimeException exception) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    "skuId must be a positive integer within the supported ID range.");
+        }
     }
 }

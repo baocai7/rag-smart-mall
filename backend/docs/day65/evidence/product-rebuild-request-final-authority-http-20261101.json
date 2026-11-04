@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-rebuild_request_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-rebuild_request_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-request",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-request",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-request-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-rebuild-request",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-request",
+      "status": 202
+    },
+    {
+      "case": "invalid-request-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "jobCount": 1,
+    "jobId": "2116881389760835585",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production rebuild admission repository",
+      "real JWT, MySQL 8.0.36, Redis; workers delayed; model endpoints loopback; ES loopback port1; namespace rebuild-request-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

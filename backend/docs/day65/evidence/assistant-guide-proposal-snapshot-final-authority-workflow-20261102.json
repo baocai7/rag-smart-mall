@@ -1,0 +1,41 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "1625a4cd5623465da91a0487830472c0c59343dfeb0b82da881eb0d1d1580e33",
+  "scope": "Actual JWT/MySQL/Redis assistant guide-proposal snapshot; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds MERGE issue. Explicit 仅看有货, no model. Admin non-owner stays 404.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest cookie snapshot path unchanged and not the HTTP window. Model REPLACE preview and chat POST remain later. P1 after-sale remains later.",
+  "requestCount": 17,
+  "requests": [
+    {"case": "login-guide_snapshot_auth_customer", "status": 200},
+    {"case": "login-guide_snapshot_auth_admin", "status": 200},
+    {"case": "create-owned-session", "status": 201},
+    {"case": "seed-guide-state", "status": 200},
+    {"case": "read-guide-state", "status": 200},
+    {"case": "anonymous-snapshot", "status": 401},
+    {"case": "wrong-role-snapshot", "status": 404},
+    {"case": "customer-me", "status": 200},
+    {"case": "warm-jwt-snapshot-revoked", "status": 403},
+    {"case": "warm-auth-db-unavailable", "status": 503},
+    {"case": "sql-restored-me", "status": 200},
+    {"case": "permission-revoked-after-guide-proposal-snapshot", "status": 403},
+    {"case": "snapshot-unwritten-after-revoke", "status": 200},
+    {"case": "grant-restored-snapshot", "status": 200},
+    {"case": "missing-session", "status": 404},
+    {"case": "invalid-session-id", "status": 400},
+    {"case": "invalid-revision", "status": 400}
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sessionId": "01M6DQB17ETRFJ5SDB9NEWJH9N",
+    "userId": "998171",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role stays 404 at ownership; spy findOwnedActiveSessionForUpdate then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; PUT empty guide-state then POST MERGE 仅看有货 snapshot fence; Redis issue withheld; no model; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

@@ -21,6 +21,7 @@ import com.example.smartmall.auth.infrastructure.MybatisRbacRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserRoleAdministrationRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserAddressRepository;
 import com.example.smartmall.auth.infrastructure.JdbcUserProfileRepository;
+import com.example.smartmall.admin.application.AdminHealthSnapshotPort;
 import com.example.smartmall.admin.domain.AuditLogRepository;
 import com.example.smartmall.admin.domain.AlertEventRepository;
 import com.example.smartmall.bootstrap.model.RedisModelCallBudget;
@@ -76,7 +77,9 @@ import com.example.smartmall.search.application.PublicProductSearchResult;
 import com.example.smartmall.search.domain.ProductSearchUnavailableException;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -119,6 +122,9 @@ class SmartMallApplicationTests {
     private AuditLogRepository auditLogRepository;
 
     @MockitoBean
+    private AdminHealthSnapshotPort adminHealthSnapshotPort;
+
+    @MockitoBean
     private AlertEventRepository alertEventRepository;
 
     @MockitoBean
@@ -129,6 +135,9 @@ class SmartMallApplicationTests {
 
     @MockitoBean
     private RedisModelCallBudget modelCallBudgetStatusPort;
+
+    @MockitoBean
+    private com.example.smartmall.admin.domain.ModelBudgetSettingsRepository modelBudgetSettingsRepository;
 
     @MockitoBean
     private McpToolRegistryService mcpToolRegistryService;
@@ -194,6 +203,9 @@ class SmartMallApplicationTests {
     private PlatformTransactionManager transactionManager;
 
     @MockitoBean
+    private com.example.smartmall.shared.model.AssistantRequestRateGate assistantRequestRateGate;
+
+    @MockitoBean
     private PublicProductSearchService publicProductSearchService;
 
     @MockitoBean
@@ -250,7 +262,7 @@ class SmartMallApplicationTests {
         var manager = jwt().jwt(token -> token.subject("7")).authorities(
                 new org.springframework.security.core.authority.SimpleGrantedAuthority("knowledge:manage"));
         when(knowledgePublication.publish(org.mockito.ArgumentMatchers.eq(22L), org.mockito.ArgumentMatchers.eq(0),
-                any(com.example.smartmall.shared.security.CurrentPrincipal.class), org.mockito.ArgumentMatchers.anyBoolean()))
+                any(com.example.smartmall.shared.security.CurrentPrincipal.class), org.mockito.ArgumentMatchers.anyBoolean(), any(com.example.smartmall.knowledge.domain.KnowledgeVersionActionConsent.class)))
                 .thenReturn(new com.example.smartmall.knowledge.domain.KnowledgeVersionActionResult(22, 33, "ACTIVE", 1, null));
         for (String action : List.of("publish", "disable", "rollback")) {
             String url = "/api/v1/admin/knowledge/versions/22/" + action;
@@ -265,7 +277,7 @@ class SmartMallApplicationTests {
                     .andExpect(status().isBadRequest());
         }
         mockMvc.perform(post("/api/v1/admin/knowledge/versions/22/publish").with(manager)
-                        .contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0}"))
+                        .contentType(APPLICATION_JSON).content("{\"expectedSourceVersion\":0,\"confirmation\":\"PUBLISH_KNOWLEDGE_VERSION:22:0\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.versionId").value("22"))
                 .andExpect(jsonPath("$.data.sourceVersion").value(1));
         mockMvc.perform(post("/api/v1/admin/knowledge/versions/0/publish").with(manager)
@@ -456,8 +468,15 @@ class SmartMallApplicationTests {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/admin/platform/health").with(jwt()))
                 .andExpect(status().isForbidden());
+        when(adminHealthSnapshotPort.mayRead(anyLong())).thenReturn(true);
+        when(adminHealthSnapshotPort.snapshot()).thenReturn(new AdminHealthSnapshotPort.AdminHealthSnapshot(
+                "UP", Map.of("application", "UP"),
+                Map.of("chat", new AdminHealthSnapshotPort.ModelSnapshot("NOT_CONFIGURED", null, null))));
+        when(adminHealthSnapshotPort.taskSnapshot()).thenReturn(
+                new AdminHealthSnapshotPort.AdminTaskSnapshot(List.of(), List.of()));
         mockMvc.perform(get("/api/v1/admin/platform/health")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("health:read"))))
+                        .with(jwt().jwt(token -> token.subject("7"))
+                                .authorities(new SimpleGrantedAuthority("health:read"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").exists())
                 .andExpect(jsonPath("$.data.components").exists())
@@ -468,6 +487,7 @@ class SmartMallApplicationTests {
 
     @Test
     void auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest() throws Exception {
+        when(auditLogRepository.mayRead(7)).thenReturn(true);
         when(auditLogRepository.find(any())).thenReturn(List.of());
         mockMvc.perform(get("/api/v1/admin/platform/audit-logs"))
                 .andExpect(status().isUnauthorized());
@@ -509,6 +529,7 @@ class SmartMallApplicationTests {
     void governanceReadEndpointsPassUrlAndMethodAuthorization() throws Exception {
         when(modelCallBudgetStatusPort.snapshot()).thenReturn(
                 new ModelCallBudgetSnapshot(100, 5, 200, 10, java.time.Instant.parse("2026-10-22T00:00:00Z")));
+        when(modelBudgetSettingsRepository.mayManage(anyLong())).thenReturn(true);
         when(mcpToolRegistryService.list(null)).thenReturn(List.of());
         when(searchAnalyticsQueryService.list(null, null, null, null, null, null, null))
                 .thenReturn(new com.example.smartmall.search.domain.SearchAnalyticsPage(
@@ -516,8 +537,12 @@ class SmartMallApplicationTests {
         when(searchAnalyticsTrendService.daily("2026-10-20", "2026-10-21"))
                 .thenReturn(List.of());
 
-        assertGovernanceReadRequiresAuthority(
-                "/api/v1/admin/platform/model-budget", "config:manage");
+        mockMvc.perform(get("/api/v1/admin/platform/model-budget")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/admin/platform/model-budget").with(jwt())).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/platform/model-budget")
+                        .with(jwt().jwt(token -> token.subject("7"))
+                                .authorities(new SimpleGrantedAuthority("config:manage"))))
+                .andExpect(status().isOk());
         assertGovernanceReadRequiresAuthority("/api/v1/admin/mcp/tools", "config:manage");
         assertGovernanceReadRequiresAuthority(
                 "/api/v1/admin/catalog/search-analytics", "catalog:manage");

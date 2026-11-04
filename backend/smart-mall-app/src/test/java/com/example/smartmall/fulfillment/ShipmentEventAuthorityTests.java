@@ -36,6 +36,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 class ShipmentEventAuthorityTests {
     private static final Instant TIME = Instant.parse("2026-10-29T06:00:00Z");
@@ -47,6 +50,31 @@ class ShipmentEventAuthorityTests {
     private final ShipmentEventService service = new ShipmentEventService(repository, warehouses, ids, authorization);
     private final AppendShipmentEventCommand command = new AppendShipmentEventCommand(
             "19", " transit ", TIME, " Synthetic location ", " Synthetic parcel update ", false);
+
+    @Test
+    void mallAppendUsesShortReadCommittedWriteTransaction() throws Exception {
+        var transaction = ShipmentEventService.class.getMethod("append", AppendShipmentEventCommand.class)
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isFalse();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
+    }
+
+    @Test
+    void mockAppendUsesShortReadCommittedWriteTransaction() throws Exception {
+        var transaction = ShipmentEventService.class.getMethod(
+                "appendFromMockLogistics", AppendShipmentEventCommand.class)
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isFalse();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
+    }
 
     @ParameterizedTest
     @CsvSource({"false,UNAUTHORIZED", "false,ACCESS_DENIED", "false,DEPENDENCY_UNAVAILABLE",

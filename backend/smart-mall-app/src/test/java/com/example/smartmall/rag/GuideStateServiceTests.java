@@ -5,9 +5,12 @@ import static org.mockito.Mockito.*;
 import com.example.smartmall.rag.application.*;
 import com.example.smartmall.rag.domain.*;
 import com.example.smartmall.shared.error.*;
+import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class GuideStateServiceTests {
@@ -17,7 +20,13 @@ class GuideStateServiceTests {
     final ConversationOwner owner=new ConversationOwner(7L,null);
     final Clock clock=Clock.fixed(Instant.parse("2026-10-24T00:00:00Z"),ZoneOffset.UTC);
     final GuideTurnProjectionService projections=mock(GuideTurnProjectionService.class);
-    final GuideStateService service=new GuideStateService(sessions,store,new GuideStateProperties(null,null),clock,projections);
+    final CurrentPrincipalProvider principals=mock(CurrentPrincipalProvider.class);
+    final GuideStateService service=new GuideStateService(sessions,store,new GuideStateProperties(null,null),clock,projections,principals);
+    @BeforeEach void actor(){
+        when(principals.current()).thenReturn(Optional.of(new CurrentPrincipal(
+                7, Set.of("CUSTOMER"), Set.of("ai-session:manage-own"))));
+        when(sessions.canManageOwnSession(7)).thenReturn(true);
+    }
     GuideSlots slots(){return new GuideSlots("7",BigDecimal.ONE,BigDecimal.TEN,"commute",Map.of("color","black"),List.of("Excluded"),true);}
     void owned(int seconds){when(sessions.findOwnedActiveSessionForUpdate(NO,owner,LocalDateTime.ofInstant(clock.instant(),ZoneOffset.UTC)))
             .thenReturn(Optional.of(new ChatSession(1,NO,7L,null,"synthetic","ACTIVE",null,LocalDateTime.ofInstant(clock.instant().plusSeconds(seconds),ZoneOffset.UTC),0,null,null)));}
@@ -69,6 +78,7 @@ class GuideStateServiceTests {
         code(()->service.read(NO,owner),ErrorCode.DEPENDENCY_UNAVAILABLE);
         code(()->service.replaceSlots(NO,owner,REV,slots()),ErrorCode.DEPENDENCY_UNAVAILABLE);
         code(()->service.reset(NO,owner,REV),ErrorCode.DEPENDENCY_UNAVAILABLE);
+        code(()->service.advance(NO,owner,REV,slots()),ErrorCode.DEPENDENCY_UNAVAILABLE);
         verifyNoInteractions(store);
     }
 }

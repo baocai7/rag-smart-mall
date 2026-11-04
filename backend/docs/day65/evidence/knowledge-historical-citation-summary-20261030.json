@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-10-30T04:05:37.089730+00:00",
+  "completedLocalDate": "2026-10-30",
+  "gate": "NOT_EVALUATED",
+  "scope": "Real SSE-created historical citations through existing owner HTTP across disable/reactivation/replacement, cache/DB faults and claim/soft-delete lifecycle",
+  "unit": {
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 2,
+    "classes": [
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagConversationOwnerResolverTests",
+        "seconds": 0.039,
+        "cases": [
+          "guestOwnerResolutionRequiresGuestCookie",
+          "convertsAuthenticatedPrincipalToUserOwnerWithoutGuestHash",
+          "existingOwnerResolutionReusesValidGuestCookie",
+          "createsHttpOnlyGuestCookieAndReusesItsHash",
+          "authenticatedOwnerTakesPrecedenceOverGuestCookie",
+          "rejectsMissingPrincipalWithoutCreatingGuestFallback",
+          "rotatesMalformedGuestCookie",
+          "existingOwnerResolutionRejectsMissingGuestCookieWithoutMintingOne"
+        ],
+        "reportSha256": "abfc5cd0f0a545f55c226eb59fa618ee63c03eb01ea2daa6893646ca8147442d"
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagConversationServiceTests",
+        "seconds": 0.313,
+        "cases": [
+          "claimsOnlyAnActiveGuestSessionForAnAuthenticatedUser",
+          "validatesProductTitleContentTraceMetadataAndTokenCount",
+          "listsOwnedSessionsWithBoundedLimit",
+          "rejectsMissingOrAmbiguousOwner",
+          "savesGuestFeedbackThroughTheSameOwnerScopedRepository",
+          "appendsGuestMessageWithoutSenderUserId",
+          "appendsUserMessageWithOwnerAndDefaultsStatus",
+          "hidesMissingOrWrongOwnerSessionAsNotFound",
+          "softDeletesOwnedSessionAndHidesWrongOwner",
+          "rejectsInvalidFeedbackBeforeRepository",
+          "resolvesOnlyAnOwnedAssistantStreamByValidatedTraceId",
+          "ownerHashAccessorCannotMutateOwner",
+          "savesAuthenticatedFeedbackWithNormalizedValues",
+          "listsOwnedMessagesWithOneLookaheadAndValidatesLimit",
+          "createsGuestSessionWithThirtyDayExpiryAndDefaultTitle",
+          "rejectsClaimWithoutBothGuestProofAndJwtOwner"
+        ],
+        "reportSha256": "f5c71a589c378c8cc981a8b3698e73ce865bdc009d87e2d1fbcc8be74cdd317a"
+      }
+    ]
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 1,
+    "classes": [
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.integration.KnowledgePublicationJourneyHttpIT",
+        "seconds": 29.689,
+        "cases": [
+          "reviewedFaqIsInvisibleUntilVerifiedPublicationAndDisableRevokesStaleEsEvidence"
+        ],
+        "reportSha256": "5a44656ff8bb133282f4416afe99cecd2acd8076abacc01fdb42661ae65a7a0f"
+      }
+    ]
+  },
+  "newUnitTests": 0,
+  "newJUnitClasses": 0,
+  "newHttpObservations": 32,
+  "counting": "24 existing owner/conversation units andone expanded real publication IT; five recorded HTTP artifacts contain142observations total=old110+new32. Not added to previous1459unit/85IT; frontend342 from prior stage not rerun. New32 includesone admin login and31other HTTP operations.",
+  "ownedSources": {
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/KnowledgeHistoricalCitationHttpScenario.java": "f752bff5d6ffa417c0183238eba75f77c80d0490c593c91ab7575247364a3b7f",
+    "backend/smart-mall-app/src/test/java/com/example/smartmall/integration/KnowledgePublicationJourneyHttpIT.java": "5f31222691db49950f28c40ccd12418a4ce3a8c8731624f5c590b40dc3fefa51"
+  },
+  "newJavaCount": 1,
+  "modifiedJavaCount": 1,
+  "productionChanged": false,
+  "frontendChanged": false,
+  "inputCount": 1421,
+  "independentSourceCount": 1404,
+  "supplementalInputCount": 17,
+  "primarySourceCount": 27,
+  "unchangedMigrations": 22,
+  "newMigrations": [],
+  "httpCounts": {
+    "workflow": 32,
+    "journey-regression": 27,
+    "authority-regression": 31,
+    "consent-regression": 30,
+    "result-regression": 22
+  },
+  "facts": {
+    "actualAnswerHistories": 2,
+    "actualPersistedCitationRows": 2,
+    "originalVersionFinalStatus": "DISABLED",
+    "currentSourceVersion": 13,
+    "historyMessages": 4,
+    "historyCitationSnapshotRowsUnchanged": true,
+    "claimAuditRows": 1,
+    "claimedSessionSoftDeleted": true,
+    "streamCacheExpiredBeforeSqlHistoryRead": true,
+    "guestHistoryIndependentOfRedisAvailability": true,
+    "databaseOutageNeverEmptySuccess": true,
+    "newModelHttpCalls": 0,
+    "publishedAnswerSnapshotSha256": "c1a3baaa5d592b99c34ec6d42465ca624f9eaaab542d9fbe3f34dbd91e532ad9",
+    "rollbackAnswerSnapshotSha256": "ceeb677cddeb7c5c037f7e06ef4cbc9a42fa2a14c7e7486e62a1887f8cd14f8f",
+    "storedMessagesAndCitationsSha256": "53b270fcd6e7682cf91d8e9d58e28708c5f71aad6ad2fdfdf79acb2b5b05c124"
+  },
+  "attempts": [
+    {
+      "log": "backend-knowledge-historical-citation-20261030.log",
+      "logSha256": "4e43c948975e5011608eb0980362941919919e8e44c89239fc21a402ee438971",
+      "unit": 24,
+      "integration": 1,
+      "failures": 1,
+      "result": "TEST_FIXTURE_FAILURE",
+      "note": "Before historical baselines: new helper incorrectly expected internal traceId in first SSE accepted data. Actual wire contains sessionId/messageId; fixed fixture to read persisted trace by accepted message ID. No production change; failed copy retained."
+    },
+    {
+      "log": "backend-knowledge-historical-citation-final-20261030.log",
+      "logSha256": "556a6eed2c20c54b47b6a167431c2c0f8e222d5e951ea6cf0e4996a2b8c29e5a",
+      "unit": 24,
+      "integration": 1,
+      "result": "BUILD_SUCCESS",
+      "totalTime": "37.886s",
+      "finishedLocal": "2026-10-30T12:04:05+08:00"
+    }
+  ],
+  "remainingWork": [
+    "Existing P0 client citation mapping sourceTitle/pageNo/sourceVersion to title/page/version and visible version labels",
+    "Actual browser/role acceptance, B08 version compare and any P1 history admission remain separately gated",
+    "Formal provider/data quality, independent capacity/multi-instance and system gates"
+  ],
+  "limitations": [
+    "Two actual synthetic answers from one original FAQ version/two indexed versions; not all files/providers, arbitrary history lengths or formal quality.",
+    "Snapshot history is historical evidence, not current knowledge validity or permission to download private files. Live retrieval remains ACTIVE-only.",
+    "Guest/user owner mismatch is existing200empty rather than404; no admin bypass. Claim/soft delete are existing APIs, no new P1 feature/UI.",
+    "Cache expiry/Redis pause/pool saturation are controlled faults. No OS death/multi-instance/capacity or browser acceptance.",
+    "No production source/schema/frontend change, real credentials/provider, business database migration, push or deployment. Hashes prove declared point integrity, gates NOT_EVALUATED."
+  ]
+}

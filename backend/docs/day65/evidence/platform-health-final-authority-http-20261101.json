@@ -1,0 +1,61 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 10,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-admin_health_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-admin_health_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-health"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-health"
+    },
+    {
+      "status": 200,
+      "case": "admin-health"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-health-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-health"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-admin-health"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-health"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "queueRows": 3,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "reference ops queues and PLATFORM_ADMIN/CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed health:read revoke after taskSnapshot",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

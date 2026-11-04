@@ -7,7 +7,6 @@ import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
-import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -49,7 +48,7 @@ public class AdminProductMediaController {
                         request.altText(), request.productVersion(), currentUserId()));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{fileId}").buildAndExpand(Long.toUnsignedString(fileId)).toUri();
-        return ResponseEntity.created(location)
+        return ResponseEntity.created(location).header("Cache-Control", "no-store")
                 .body(ApiResponse.ok(AdminProductDetailResponse.from(detail)));
     }
 
@@ -65,7 +64,8 @@ public class AdminProductMediaController {
                 new ReplaceProductMediaCommand(
                         request.mediaType(), request.main(), request.sort(), request.altText(),
                         request.productVersion(), currentUserId()));
-        return ResponseEntity.ok(ApiResponse.ok(AdminProductDetailResponse.from(detail)));
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(AdminProductDetailResponse.from(detail)));
     }
 
     @DeleteMapping("/{fileId}")
@@ -74,23 +74,20 @@ public class AdminProductMediaController {
             @PathVariable String productId,
             @PathVariable String fileId,
             @RequestParam(required = false) Long productVersion) {
+        long parsedProductId = parseId(productId, "productId");
+        long parsedFileId = parseId(fileId, "fileId");
         if (productVersion == null || productVersion < 0) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     "productVersion must be greater than or equal to 0.");
         }
-        service.delete(
-                parseId(productId, "productId"),
-                parseId(fileId, "fileId"),
-                productVersion,
-                currentUserId());
-        return ResponseEntity.noContent().build();
+        service.delete(parsedProductId, parsedFileId, productVersion, currentUserId());
+        return ResponseEntity.noContent().header("Cache-Control", "no-store").build();
     }
 
     private long currentUserId() {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Authenticated principal is unavailable"));
-        return principal.userId();
+        return currentPrincipalProvider.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 
     private long parseId(String value, String field) {

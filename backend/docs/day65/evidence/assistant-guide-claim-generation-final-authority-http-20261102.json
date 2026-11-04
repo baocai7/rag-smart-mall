@@ -1,0 +1,69 @@
+{
+  "gate" : "NOT_EVALUATED",
+  "completed" : true,
+  "requests" : [ {
+    "case" : "login-guide_claim_generation_auth_customer",
+    "status" : 200
+  }, {
+    "case" : "login-guide_claim_generation_auth_admin",
+    "status" : 200
+  }, {
+    "case" : "create-owned-session",
+    "status" : 201
+  }, {
+    "case" : "seed-guide-state",
+    "status" : 200
+  }, {
+    "case" : "read-guide-state",
+    "status" : 200
+  }, {
+    "case" : "seed-prepare-project",
+    "status" : 200
+  }, {
+    "case" : "anonymous-claim",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-claim",
+    "status" : 403
+  }, {
+    "case" : "customer-me",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-claim-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-me",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-guide-generation-claim",
+    "status" : 403
+  }, {
+    "case" : "claim-unwritten-after-revoke",
+    "status" : 200
+  }, {
+    "case" : "grant-restored-claim",
+    "status" : 200
+  }, {
+    "case" : "missing-session",
+    "status" : 404
+  }, {
+    "case" : "invalid-session-id",
+    "status" : 400
+  }, {
+    "case" : "invalid-request-id",
+    "status" : 400
+  } ],
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "sessionId" : "01M6DS58VXWFWTWCEYXQHK9R70"
+  },
+  "generatedAt" : "2026-11-02T09:24:01.694098Z",
+  "scope" : "JWT/MySQL/Redis assistant guide generation claim; SQL findOwnedActiveSessionForUpdate then independent committed CUSTOMER role revocation withholds PENDING to STREAMING. Restored write uses claimGeneration without model."
+}

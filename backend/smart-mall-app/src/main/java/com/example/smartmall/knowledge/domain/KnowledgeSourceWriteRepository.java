@@ -2,6 +2,9 @@ package com.example.smartmall.knowledge.domain;
 
 public interface KnowledgeSourceWriteRepository extends KnowledgeSourceDetailRepository {
 
+    void auditSource(long actorId, String actorRole, String traceId, String action,
+            KnowledgeSourceSummary before, KnowledgeSourceSummary after);
+
     boolean productAvailable(long productId);
 
     void insert(long id, String sourceCode, Long productId, String sourceType,

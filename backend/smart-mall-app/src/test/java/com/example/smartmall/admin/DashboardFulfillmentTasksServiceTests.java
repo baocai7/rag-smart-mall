@@ -6,18 +6,25 @@ import com.example.smartmall.admin.application.DashboardTasksService;
 import com.example.smartmall.admin.domain.*;
 import com.example.smartmall.shared.error.*;
 import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.time.*;
 import java.util.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 
 class DashboardFulfillmentTasksServiceTests {
     final DashboardTaskRepository repository=mock(DashboardTaskRepository.class);
-    final DashboardTasksService service=new DashboardTasksService(repository,Clock.systemUTC());
+    final CurrentPrincipalProvider principals=mock(CurrentPrincipalProvider.class);
+    final DashboardTasksService service=new DashboardTasksService(repository,Clock.systemUTC(),principals);
     final DashboardTaskQuery query=new DashboardTaskQuery(DashboardMetric.FULFILLMENT_WAITING,1,10);
     final CurrentPrincipal worker=new CurrentPrincipal(7,Set.of("FULFILLMENT_OPERATOR"),Set.of("fulfillment:manage"));
     DashboardTaskRepository.Row row(String warehouse,String status) { return new DashboardTaskRepository.Row("9:"+warehouse,"9","FULFILLMENT_GROUP",status,LocalDateTime.of(2026,10,25,0,0),null,warehouse); }
     void denied(CurrentPrincipal actor) { assertThatThrownBy(()->service.read(actor,query)).isInstanceOfSatisfying(ApiException.class,e->assertThat(e.errorCode()).isEqualTo(ErrorCode.ACCESS_DENIED)); }
+    @BeforeEach void currentGrant() {
+        when(principals.current()).thenReturn(Optional.of(worker));
+        when(repository.mayRead(anyLong(), any())).thenReturn(true);
+    }
     @Test void fulfillmentWorkRoleIsRequiredEvenForAnAdministrator() {
         for(String role:List.of("PLATFORM_ADMIN","PRODUCT_OPERATOR","CUSTOMER_SERVICE","CUSTOMER")) denied(new CurrentPrincipal(7,Set.of(role),worker.permissions()));
         verifyNoInteractions(repository);

@@ -32,6 +32,18 @@ public class ActuatorAdminHealthSnapshotAdapter implements AdminHealthSnapshotPo
     }
 
     @Override
+    public boolean mayRead(long actorId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='health:read'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public AdminHealthSnapshot snapshot() {
         HealthComponent aggregate = healthEndpoint.health();
         Map<String, String> components = new LinkedHashMap<>();

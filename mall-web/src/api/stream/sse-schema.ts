@@ -4,6 +4,18 @@ import type { SseFrame } from './sse-parser'
 
 const EnvelopeSchema = z.record(z.string(), z.unknown())
 
+function citationFrom(row: Record<string, unknown>): Citation {
+  const version = row.sourceVersion ?? row.version
+  const page = row.pageNo ?? row.page
+  return {
+    ...(row as Citation),
+    sourceFile: String(row.sourceTitle ?? row.sourceFile ?? row.sourceId ?? '知识来源'),
+    version: typeof version === 'number' && Number.isSafeInteger(version) && version > 0 ? version : undefined,
+    page: page == null ? undefined : String(page),
+    snippet: row.snippet == null && row.quote == null ? undefined : String(row.snippet ?? row.quote),
+  }
+}
+
 function parseRawEvent(frame: SseFrame): AssistantSseEvent | null {
   try {
     const raw = frame.data ? JSON.parse(frame.data) : {}
@@ -32,31 +44,14 @@ function parseRawEvent(frame: SseFrame): AssistantSseEvent | null {
       case 'citation':
         return {
           type: 'citation',
-          citation: {
-            ...(body as Citation),
-            sourceFile: String(body.sourceFile ?? body.sourceId ?? '知识来源'),
-            page: body.page == null ? undefined : String(body.page),
-            snippet:
-              body.snippet == null && body.quote == null
-                ? undefined
-                : String(body.snippet ?? body.quote),
-          },
+          citation: citationFrom(body),
         }
       case 'citations':
         return {
           type: 'citations',
           citations: Array.isArray(body.items)
             ? body.items.map((item) => {
-                const row = EnvelopeSchema.parse(item)
-                return {
-                  ...(row as Citation),
-                  sourceFile: String(row.sourceFile ?? row.sourceId ?? '知识来源'),
-                  page: row.page == null ? undefined : String(row.page),
-                  snippet:
-                    row.snippet == null && row.quote == null
-                      ? undefined
-                      : String(row.snippet ?? row.quote),
-                }
+                return citationFrom(EnvelopeSchema.parse(item))
               })
             : [],
         }

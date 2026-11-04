@@ -4,6 +4,7 @@ import com.example.smartmall.mcp.application.McpToolRegistryService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import java.util.List;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,8 @@ public class AdminMcpToolController {
     @GetMapping("/tools")
     public ResponseEntity<ApiResponse<List<ToolResponse>>> tools(
             @RequestParam(required = false) String roleCode) {
-        return ResponseEntity.ok(ApiResponse.ok(service.list(roleCode).stream()
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(service.list(roleCode).stream()
                 .map(ToolResponse::from).toList()));
     }
 

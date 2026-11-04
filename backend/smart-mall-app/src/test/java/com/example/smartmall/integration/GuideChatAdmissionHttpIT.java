@@ -149,14 +149,14 @@ class GuideChatAdmissionHttpIT {
     void retriesPendingProjectionButNeverReclaimsAnAmbiguousGenerationStart()throws Exception{
         var s=session(user);String revision=initialize(s),id=UUID.randomUUID().toString();var body=body(s,id,revision);
         var owner=new ConversationOwner(USER,null);
-        transactions.prepareChat(s.no(),owner,id,revision,"保修是什么",null,null);
+        asOwner();transactions.prepareChat(s.no(),owner,id,revision,"保修是什么",null,null);
         var docker=DockerClientFactory.instance().client();docker.pauseContainerCmd(REDIS.getContainerId()).exec();
         try{send("guide-redis-outage-after-sql-admission",s,user,null,body,null,503);}
         finally{docker.unpauseContainerCmd(REDIS.getContainerId()).exec();}
         send("guide-exact-retry-after-redis-recovery",s,user,null,body,null,200);
         assertThat(CALLS.get()).isEqualTo(1);assertThat(count(s)).isEqualTo(2);
         var lost=session(user);String base=initialize(lost),request=UUID.randomUUID().toString();
-        transactions.prepareChat(lost.no(),owner,request,base,"保修是什么",null,null);transactions.project(lost.no(),owner,request);
+        asOwner();transactions.prepareChat(lost.no(),owner,request,base,"保修是什么",null,null);transactions.project(lost.no(),owner,request);
         var claimed=transactions.claimGeneration(lost.no(),owner,request);assertThat(claimed.claimed()).isTrue();
         var ambiguous=send("guide-claimed-before-stream-no-automatic-regeneration",lost,user,null,body(lost,request,base),null,409);
         assertThat(header(ambiguous,"X-Assistant-Message-Id")).isEqualTo(claimed.assistant().messageNo());
@@ -165,7 +165,7 @@ class GuideChatAdmissionHttpIT {
         assertThat(recovery.recoverBatch()).isEqualTo(1);assertThat(status(claimed.assistant().messageNo())).isEqualTo("FAILED");
         send("guide-failed-claim-with-no-replay-stays-conflict",lost,user,null,body(lost,request,base),null,409);assertThat(CALLS.get()).isEqualTo(1);
         var superseded=session(user);String old=initialize(superseded),pendingId=UUID.randomUUID().toString();
-        transactions.prepareChat(superseded.no(),owner,pendingId,old,"保修是什么",null,null);
+        asOwner();transactions.prepareChat(superseded.no(),owner,pendingId,old,"保修是什么",null,null);
         reset(superseded,state(superseded).path("revision").asText());
         send("guide-pending-generation-fenced-by-reset",superseded,user,null,body(superseded,pendingId,old),null,409);
         assertThat(CALLS.get()).isEqualTo(1);
@@ -198,6 +198,12 @@ class GuideChatAdmissionHttpIT {
         assertThat(CALLS.get()).isEqualTo(2);
     }
 
+    private void asOwner(){
+        String raw=user.startsWith("Bearer ")?user.substring(7):user;
+        var jwt=context.getBean(org.springframework.security.oauth2.jwt.JwtDecoder.class).decode(raw);
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt,java.util.List.of()));
+    }
     private Session session(String token)throws Exception{
         var response=callJson("guide-create-session","POST","/assistant/sessions",token,null,Map.of(),null,201);
         String no=JSON.readTree(response.body()).path("data").path("sessionId").asText();

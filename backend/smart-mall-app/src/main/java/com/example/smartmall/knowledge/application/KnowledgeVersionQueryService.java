@@ -8,7 +8,11 @@ import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
 import java.util.Set;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 public class KnowledgeVersionQueryService {
@@ -21,18 +25,26 @@ public class KnowledgeVersionQueryService {
             "UPLOADED", "PARSING", "INDEXING", "ACTIVE", "FAILED", "NEEDS_REVIEW", "DISABLED");
 
     private final KnowledgeVersionRepository repository;
+    private final KnowledgeManagementAuthorization authorization;
 
-    public KnowledgeVersionQueryService(KnowledgeVersionRepository repository) {
+    public KnowledgeVersionQueryService(KnowledgeVersionRepository repository, KnowledgeManagementAuthorization authorization) {
         this.repository = repository;
+        this.authorization = authorization;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeVersionPage list(String sourceId, String status, String page, String size) {
-        return repository.findPage(new KnowledgeVersionQuery(
+        var query=new KnowledgeVersionQuery(
                 parseId(sourceId),
                 parseStatus(status),
                 parseBoundedInteger(page, "page", DEFAULT_PAGE, MAX_PAGE),
-                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
+                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE));
+        try {
+            var actor=authorization.requireManager();
+            var result=repository.findPage(query);
+            authorization.recheck(actor);
+            return result;
+        } catch(DataAccessException | TransactionException exception) {throw KnowledgeManagementAuthorization.unavailable();}
     }
 
     private long parseId(String value) {
@@ -40,7 +52,9 @@ public class KnowledgeVersionQueryService {
             throw validation("sourceId is required.");
         }
         try {
-            return Long.parseUnsignedLong(value.trim());
+            long id=Long.parseUnsignedLong(value.trim());
+            if(id<=0)throw new NumberFormatException();
+            return id;
         } catch (NumberFormatException exception) {
             throw validation("sourceId must be an unsigned integer within the supported ID range.");
         }

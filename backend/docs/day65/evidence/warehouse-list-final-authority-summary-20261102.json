@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T18:17:54+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "FulfillmentReadService.listWarehouses REQUIRES_NEW/READ_COMMITTED/5s same-actor DB inventory:manage recheck after findWarehouses; list then revoke is 403 and withholds the page. No model.",
+  "unit": {
+    "tests": 2865,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 25.493,
+    "finishedAt": "2026-11-02T18:17:54+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "InventoryCurrentAuthorityReadTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.64,
+    "finishedAt": "2026-11-02T18:17:21+08:00",
+    "applicationRequests": 10,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-warehouse-list"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "listed": 1,
+      "userId": "998331",
+      "warehouseId": "998331001"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

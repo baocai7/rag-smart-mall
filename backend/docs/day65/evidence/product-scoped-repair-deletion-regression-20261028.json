@@ -1,0 +1,163 @@
+{
+  "scope": "Actual login/JWT cleanup confirmation, automatically scheduled deletion/reauthorization/cancellation over exact synthetic generations2/4",
+  "completed": true,
+  "limitations": "Initial alias/reference identities and prior history/role/alias faults are explicit fixtures. Worker/port spy barriers control races; no manual worker calls. Not production deletion, independent quality, capacity or multi-instance.",
+  "baselineRepairHttpObservations": 53,
+  "requests": [
+    {
+      "case": "deletion-anonymous-history",
+      "status": 401
+    },
+    {
+      "case": "deletion-operator-history",
+      "status": 403
+    },
+    {
+      "case": "deletion-customer-history",
+      "status": 403
+    },
+    {
+      "case": "deletion-read-fresh-candidates",
+      "status": 200
+    },
+    {
+      "case": "deletion-read-fresh-candidates",
+      "status": 200
+    },
+    {
+      "case": "deletion-duplicate-field",
+      "status": 400
+    },
+    {
+      "case": "deletion-confirmation-exact",
+      "status": 400
+    },
+    {
+      "case": "deletion-query-scope",
+      "status": 400
+    },
+    {
+      "case": "deletion-operator-cannot-confirm",
+      "status": 403
+    },
+    {
+      "case": "deletion-uuid-conflict",
+      "status": 409
+    },
+    {
+      "case": "deletion-read-fresh-candidates",
+      "status": 200
+    },
+    {
+      "case": "deletion-active-protected",
+      "status": 409
+    },
+    {
+      "case": "deletion-current-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "deletion-concurrent-admission-a",
+      "status": 202
+    },
+    {
+      "case": "deletion-concurrent-admission-b",
+      "status": 202
+    },
+    {
+      "case": "deletion-during-remote-guard",
+      "status": 200
+    },
+    {
+      "case": "deletion-too-late-to-cancel",
+      "status": 409
+    },
+    {
+      "case": "deletion-resume-still-protected",
+      "status": 409
+    },
+    {
+      "case": "deletion-read-fresh-candidates",
+      "status": 200
+    },
+    {
+      "case": "deletion-explicit-reauthorization",
+      "status": 202
+    },
+    {
+      "case": "deletion-completed-detail",
+      "status": 200
+    },
+    {
+      "case": "deletion-original-request-replay",
+      "status": 202
+    },
+    {
+      "case": "deletion-cancellable-task",
+      "status": 202
+    },
+    {
+      "case": "deletion-cancel-before-first-permit",
+      "status": 200
+    },
+    {
+      "case": "deletion-cancel-natural-replay",
+      "status": 200
+    },
+    {
+      "case": "deletion-cancelled-request-replay",
+      "status": 202
+    },
+    {
+      "case": "deletion-read-fresh-candidates",
+      "status": 200
+    },
+    {
+      "case": "deletion-reconfirm-cancelled-task",
+      "status": 202
+    },
+    {
+      "case": "deletion-history-page1",
+      "status": 200
+    },
+    {
+      "case": "deletion-history-page2",
+      "status": 200
+    },
+    {
+      "case": "deletion-openapi",
+      "status": 200
+    },
+    {
+      "case": "deletion-current-search-unchanged",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "extraModelCalls": 0,
+    "completedCleanupTasks": 2,
+    "removalPortInvocations": 3,
+    "activeGeneration": 6,
+    "retainedGenerations": [
+      1,
+      3,
+      5,
+      6
+    ],
+    "independentHeartbeatObserved": true,
+    "manualWorkerCalls": 0,
+    "cleanupAuditRows": 11,
+    "reservedDeleteAttempts": 3,
+    "actualDeletedGenerations": [
+      2,
+      4
+    ],
+    "explicitFixtures": [
+      "port and worker barriers",
+      "new alias on confirmed target2 then removal",
+      "database maintenance permission revoke/restore",
+      "preexisting preview history fixtures"
+    ]
+  },
+  "archiveScopeNote": "Ordered phase-local observations: administrator repair53 (Embedding8), preview19, explicit deletion32, reconciliation20, then operator scoped repair38 (extraEmbedding2, final active12). Earlier retained/deleted generation and active6 facts are earlier observations, not the final operator phase state."
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B26 搜索分析 —— 严格对照原型 analytics.html 与 PRD 业务规则：
  * 1. 明确空态（数据量未达 500 次阈值时明确展示空态及阈值说明，而非假图表）
@@ -155,7 +156,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page analytics-page">
+  <div data-functional-page="AnalyticsSkeleton" class="admin-page analytics-page">
     <!-- 页面顶部（对齐原型 admin-top） -->
     <div class="admin-top">
       <div>
@@ -256,7 +257,7 @@ onMounted(() => {
       <div class="grid-2 mt-16">
         <section class="card panel">
           <h3 class="h3" style="margin-bottom: 14px">热门查询词 Top 10</h3>
-          <table class="data">
+          <div class="functional-table-scroll"><table class="data">
             <thead>
               <tr>
                 <th>查询词</th>
@@ -283,12 +284,12 @@ onMounted(() => {
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section class="card panel">
           <h3 class="h3" style="margin-bottom: 14px">零结果查询（需优化）</h3>
-          <table class="data">
+          <div class="functional-table-scroll"><table class="data">
             <thead>
               <tr>
                 <th>查询词</th>
@@ -326,7 +327,7 @@ onMounted(() => {
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
       </div>
     </div>
@@ -392,7 +393,7 @@ onMounted(() => {
           <!-- 按日趋势表 -->
           <section class="card panel">
             <h3 class="h3" style="margin-bottom: 12px">每日搜索趋势（近 {{ trends.length }} 天）</h3>
-            <table class="data">
+            <div class="functional-table-scroll"><table class="data">
               <thead>
                 <tr>
                   <th>日期</th>
@@ -418,7 +419,7 @@ onMounted(() => {
                   <td style="text-align: right">{{ row.averageLatencyMs.toFixed(1) }} ms</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           </section>
 
           <!-- 隐私与脱敏指引卡片 -->
@@ -442,7 +443,7 @@ onMounted(() => {
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
             <h3 class="h3" style="margin: 0">脱敏搜索遥测明细流水（共 {{ totalLogs }} 条）</h3>
           </div>
-          <table class="data">
+          <div class="functional-table-scroll"><table class="data">
             <thead>
               <tr>
                 <th style="width: 70px">ID</th>
@@ -494,7 +495,7 @@ onMounted(() => {
                 <td style="font-size: 12px">{{ new Date(row.createdAt).toLocaleString() }}</td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
 
           <AdminPagination
             v-model:current-page="page"
@@ -536,7 +537,7 @@ onMounted(() => {
 }
 .trend {
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
 }
 .filter-row {
   display: flex;
@@ -547,7 +548,7 @@ onMounted(() => {
 .notice-body {
   font-size: 13px;
   line-height: 1.8;
-  color: #606266;
+  color: var(--ink-2);
 }
 .notice-body ul {
   margin: 8px 0 0;

@@ -40,13 +40,18 @@ public class ModelBudgetSettingsService implements ModelCallBudgetLimitsProvider
         catch (DataAccessException ex) { throw unavailable(); }
     }
 
-    @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ, timeout=5)
+    @Transactional(readOnly=true, isolation=Isolation.READ_COMMITTED, timeout=5)
     public Snapshot read() {
-        authorize();
+        long actor=authorize();
         try {
-            var active=effective(repository.active());
+            var observed=repository.active();
+            var active=effective(observed);
             var history=repository.history().stream().map(this::entry).toList();
-            return new Snapshot(active,defaults,history);
+            var snapshot=new Snapshot(active,defaults,history);
+            var latest=repository.active();
+            recheck(actor);
+            if(!observed.equals(latest))throw conflict();
+            return snapshot;
         } catch (DataAccessException ex) { throw unavailable(); }
     }
 
@@ -64,6 +69,7 @@ public class ModelBudgetSettingsService implements ModelCallBudgetLimitsProvider
             var result=effective(Optional.of(inserted));
             repository.audit(actor,TraceContext.currentTraceId().orElseGet(traceIds::next),inserted.id(),
                     json(previous.limits()),json(result.limits()));
+            recheck(actor);
             return result;
         } catch (DuplicateKeyException ex) { throw conflict(); }
         catch (DataAccessException ex) { throw unavailable(); }
@@ -76,6 +82,9 @@ public class ModelBudgetSettingsService implements ModelCallBudgetLimitsProvider
             if(!repository.mayManage(actor)) throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");
             return actor;
         } catch (DataAccessException ex) { throw unavailable(); }
+    }
+    private void recheck(long actor) {
+        if(authorize()!=actor)throw new ApiException(ErrorCode.ACCESS_DENIED,"Current platform configuration permission is required.");
     }
     private Effective effective(Optional<Version> version) {
         if(version.isEmpty()) return new Effective(0,"DEPLOYMENT_DEFAULT",defaults,null);

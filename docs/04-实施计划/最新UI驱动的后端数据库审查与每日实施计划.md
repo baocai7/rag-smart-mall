@@ -1,5 +1,1657 @@
 # 智能购物商城最新 UI 驱动的后端、数据库与每日实施计划
 
+### 2026-11-04 BE 知识管理大用例 actor 角色撤销
+
+- 知识管理大用例 HTTP IT 转为删除 PRODUCT_OPERATOR 测试操作员自己的 sys_user_role；连接池调至 4，sql-unavailable 占满 4 连接；重试写后撤权改为 scheduleRetry 后 DriverManager revokeDirect（与 KnowledgeIndexJobRetryFinalAuthority 同窗）。原 IT 保留全局 sys_role_permission 剥离（pool=2 下 RR 探针仍失败）。
+- 1 个 HTTP IT 首轮全过（97 次请求，11:57:00）；撤权用例均 403、恢复后成功。全量单测 2930/295 类 00:28/11:58:36。26 输入/2 证据 HASHES_MATCH，manifest `f11e65d228c5b6a97a3e0c2a051d1d1bc4684828362ff97baaf01f4276652ec3`。
+- 下一项：核对其它已放行独立窗口或模型聊天生成；P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 知识上传登记 actor 角色撤销
+
+- 知识上传登记 HTTP IT 抽 KnowledgeUploadRegistrationHost 后转为删除 PRODUCT_OPERATOR 测试操作员自己的 sys_user_role；清理场景共用 host。原 IT 保留全局 sys_role_permission 剥离。连接池调至 4。知识管理大用例仍跳过。
+- 1 个 HTTP IT 首轮全过（登记闸 41 次+清理伴生 76，23:21:16）；撤权用例均 403、恢复后成功。全量单测 2930/295 类 00:52/23:38:23。30 输入/3 证据 HASHES_MATCH，manifest `002e7e8155118bafe36a555780dfe633e6eea1d855f441a12c5e90ac91804242`。
+- 下一项：评估知识管理大用例（原 IT 在 pool=2 下并发/RR 已失败）或其它已放行独立窗口；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 修复 workflow actor 角色撤销
+
+- 修复 workflow HTTP IT 抽 ProductRepairWorkflowHost 后转为删除 PLATFORM_ADMIN 测试管理员自己的 sys_user_role；清理/删除/对账/作用域场景共用 host。原 workflow IT 保留全局 sys_role_permission 剥离。连接池调至 4 且 cleanup unavailable 占满 4 连接。知识管理大用例 / 上传登记仍跳过。
+- 1 个 HTTP IT 首轮全过（主闸 53 次请求+伴生 109，22:46:18）；撤权用例均 403、恢复后成功。全量单测 2930/295 类 00:33/22:47:45。31 输入/6 证据 HASHES_MATCH，manifest `465f62620d23f9b38e87f0a5177c4c597a81b23d5a8db607516500ed90808005`。
+- 下一项：评估知识上传登记接口抽取，或其它已放行独立窗口；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 全量重建 workflow actor 角色撤销
+
+- 全量重建 workflow HTTP IT 的当前 maintenance:manage 撤权改为删除 PLATFORM_ADMIN 测试管理员自己的 sys_user_role，恢复时补回角色；保留给 PRODUCT_OPERATOR 临时授予 maintenance:manage 的夹具。原 workflow IT 保留。修复 workflow / 知识管理大用例 / 上传登记因场景类硬耦合或原 IT 已失败而跳过。
+- 1 个 HTTP IT 首轮全过（81 次请求，22:26:04）；撤权用例 403、恢复后成功。全量单测 2930/295 类 00:28/22:26:52。26 输入/2 证据 HASHES_MATCH，manifest `1bde04bc4b1d0e76e711fd0067a0eed5bb1e1b30bf18fb4cc7a977fce4485199`。
+- 下一项：抽取修复 workflow 场景接口后转换；或评估知识上传登记接口抽取；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 非标后台窗口 actor 角色撤销
+
+- 把清理 worker 目标缺失、平台设置、看板快捷入口、知识失败脱敏四个非标 HTTP IT 转为删除测试管理员自己的 sys_user_role；看板快捷入口的部分权限撤与全撤均改为删角色。原 IT 保留。跳过知识管理大用例（原 IT 在 pool=2 下并发/进程内 RR 探针已失败）、上传登记（清理场景硬耦合原类）、重建/修复 workflow。
+- 4 个 HTTP IT 首轮全过；全量单测 2930/295 类 00:28/21:51:29。29 输入/5 证据 HASHES_MATCH，manifest `6714d902b808877eb548c582190c3a6f2df61ac52a7db4b8b99f0a66f0c6e622`。
+- 下一项：评估知识管理大用例与上传登记是否值得单独改造；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 共享角色后台窗口 actor 角色撤销
+
+- 审计日志、FAQ 列表、提示词模型三个 HTTP IT 各有主管理员与复核人两名同角色合成用户；转换为删除这两名用户自己的 sys_user_role（恢复时补回原角色），不再全局剥离角色权限。审计导出的单权限撤销（只拿掉 audit:export）保持原角色权限粒度。原 IT 保留，生产无改动。
+- 3 个 HTTP IT 首轮全过（21:11:35 结束），撤权用例均 403、恢复后成功；全量单测 2930/295 类 00:31/21:12:32。28 输入/4 证据 HASHES_MATCH，manifest `81f796f759a728aec02d004aa96493e21c6dedd9516452832611e617530a66ba`。
+- 下一项：剩余非标用例（知识管理大用例、上传注册、失败脱敏、平台设置）逐个评估；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 后台 actor 角色撤销批量围栏
+
+- 把后台 37 个仍以全局剥离角色权限（DELETE sys_role_permission）撤权的 HTTP IT，转换为后期风格的 actor 角色撤销（只删该测试管理员自己的 sys_user_role、恢复时按原种子角色补回）。涉及：AdminHealth、AlertListFilter、AttributeCreate、AttributeList、DashboardCounts、DashboardHealth、DashboardTasks、FulfillmentClaimMissing、FulfillmentShipmentMissing、InventoryAdjustmentMissing、InventoryLedgerMissing、KnowledgeActionReceiptMissing、KnowledgeActivateInnerFind、KnowledgeChunkPreviewFilter、KnowledgeDisableInnerFind、KnowledgeIndexJobListFilter、KnowledgeLockSourceMissing、KnowledgePublicationDisableMissing、KnowledgePublicationMissing、KnowledgeSourceCreate、KnowledgeSourceListFilter、KnowledgeSourceMetadata、KnowledgeSourceProduct、KnowledgeSourceStatus、KnowledgeUploadMissingSource、KnowledgeUploadParse、KnowledgeVersionListFilter、McpTools、MockShipmentEventMissing、ModelBudgetSnapshot、OwnedFailedMediaRecoveryMissing、ProductCreateDuplicate、ProductIndexJobListFilter、ProductListFilter、ProductWriteMissingDetail、SearchAnalytics、ShipmentEventMissing。原 IT 全部保留；跳过审计日志/FAQ 列表/提示词模型（两名用户共享被撤角色）、清理 worker、知识管理大用例、上传注册、失败脱敏、平台设置、看板快捷入口与两条重建/修复 workflow。
+- 37 个 HTTP IT 同批首轮全过（18:50:56 结束），每个 11 次左右=2 登录+应用请求；撤权用例均 403，恢复后成功。全量单测 2930/295 类 00:28/18:51:57，生产无改动，新增 0 unit。62 声明输入/38 证据 HASHES_MATCH，manifest `3b6d247187a37ebcef5915156fae15810f7ea388fec565e337e9eb03be522ed8`。
+- 下一项：审计日志/FAQ 列表/提示词模型三项需手工指定 actor 后转换；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。
+
+### 2026-11-03 BE 类目启用上级缺失的当前授权（actor 角色撤销）
+
+- 既有 PATCH `/admin/categories/{categoryId}/status` 已在 `上级 findForUpdate 空结果` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN+PRODUCT_OPERATOR 的 sys_user_role）围栏：上级缺失后撤权 403 非 404，成功 200，事务无法开启 503，非法 ID 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998971，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-enable-missing-ancestor-actor-final-authority 契约/证据。下一项核对其它已放行独立窗口；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `610aa7f9935a`）
+
+### 2026-11-03 BE 类目写后详情缺失的当前授权（actor 角色撤销）
+
+- 既有 POST `/admin/categories` 已在 `findManagedById 空结果` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN+PRODUCT_OPERATOR 的 sys_user_role）围栏：详情缺失后撤权 403 非 404 且同事务回滚，成功 201，事务无法开启 503，非法请求体 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998961，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-write-missing-detail-actor-final-authority 契约/证据。下一项类目启用上级缺失 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `c7038a260248`）
+
+### 2026-11-03 BE 品牌写后详情缺失的当前授权（actor 角色撤销）
+
+- 既有 POST `/admin/brands` 已在 `findManagedById 空结果` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN+PRODUCT_OPERATOR 的 sys_user_role）围栏：详情缺失后撤权 403 非 404 且同事务回滚，成功 201，事务无法开启 503，非法请求体 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998951，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 brand-write-missing-detail-actor-final-authority 契约/证据。下一项类目写后详情缺失 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `e8a7bc45c64e`）
+
+### 2026-11-03 BE 类目属性创建写后的当前授权（actor 角色撤销）
+
+- 既有 POST `/admin/categories/{categoryId}/attributes` 已在 `insertBinding` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN 的 sys_user_role）围栏：写后撤权 403 且同事务回滚，成功 201，事务无法开启 503，非法请求体 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过11秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998941，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-attribute-create-actor-final-authority 契约/证据。下一项品牌写后详情缺失 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `ce62776ad30f`）
+
+### 2026-11-03 BE 类目属性列表读后的当前授权（actor 角色撤销）
+
+- 既有 GET `/admin/categories/{categoryId}/attributes` 已在 `findManagedByCategory` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN 的 sys_user_role）围栏：读后撤权 403 且不返回列表，非法 ID 400，成功 200，事务无法开启 503，非法 ID 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过11秒。新行程11次=2登录+9应用；读后独立撤权403，恢复后成功。终态 userId 998931，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-attribute-list-actor-final-authority 契约/证据。下一项类目属性创建写后 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `573574e155f3`）
+
+### 2026-11-03 BE 类目列表读后的当前授权（actor 角色撤销）
+
+- 既有 GET `/admin/categories` 已在 `findAllManaged` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN 的 sys_user_role）围栏：读后撤权 403 且不返回列表，成功 200，事务无法开启 503，非法请求 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过11秒。新行程11次=2登录+9应用；读后独立撤权403，恢复后成功。终态 userId 998921，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-list-actor-final-authority 契约/证据。下一项类目属性列表读后 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `a1ef510604a6`）
+
+### 2026-11-03 BE 品牌列表读后的当前授权（actor 角色撤销）
+
+- 既有 GET `/admin/brands` 已在 `findAllManaged` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED；本项把原全局权限剥离 HTTP IT 转为写/读后独立提交 actor 角色撤销（删除该用户 PLATFORM_ADMIN 的 sys_user_role）围栏：读后撤权 403 且不返回列表，成功 200，事务无法开启 503，非法请求 400。原 HTTP IT 保持。
+- 新1unit、工作区全量2930unit/295类00:28/18:10:45（七项同批）；相关IT首轮通过16秒。新行程11次=2登录+9应用；读后独立撤权403，恢复后成功。终态 userId 998911，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 brand-list-actor-final-authority 契约/证据。下一项类目列表读后 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `5158593ca6ea`）
+
+### 2026-11-03 BE 类目软删除写后的当前授权（actor 角色撤销）
+
+- 既有 DELETE `/admin/categories/{categoryId}?version=` 已在 `softDelete` 后再核同一 actor 当前 DB `catalog:manage`，类目写服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor PLATFORM_ADMIN 角色撤销 HTTP 围栏：撤权 403 且同事务回滚行仍存活，成功 204，事务无法开启 503，非法版本 400。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2923unit/295类00:29/16:49:46（类目四项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998901，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-delete-actor-final-authority 契约/证据。下一项类目列表/属性 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `4d3496e49796`）
+
+### 2026-11-03 BE 类目启停写后的当前授权（actor 角色撤销）
+
+- 既有 PATCH `/admin/categories/{categoryId}/status` 已在 `updateStatus` 后再核同一 actor 当前 DB `catalog:manage`，类目写服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor PLATFORM_ADMIN 角色撤销 HTTP 围栏：撤权 403 且同事务回滚状态，成功 200 enabled false，事务无法开启 503，非法请求体 400。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2923unit/295类00:29/16:49:46（类目四项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998891，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-status-actor-final-authority 契约/证据。下一项类目软删除 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `ae01759b22ab`）
+
+### 2026-11-03 BE 类目更新写后的当前授权（actor 角色撤销）
+
+- 既有 PATCH `/admin/categories/{categoryId}` 已在 `update` 后再核同一 actor 当前 DB `catalog:manage`，类目写服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor PLATFORM_ADMIN 角色撤销 HTTP 围栏：撤权 403 且同事务回滚名称与版本，成功 200 version 2，事务无法开启 503，非法请求体 400。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2923unit/295类00:29/16:49:46（类目四项同批）；相关IT首轮通过17秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998881，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-update-actor-final-authority 契约/证据。下一项类目启停 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `7d365ce8e951`）
+
+### 2026-11-03 BE 类目创建写后的当前授权（actor 角色撤销）
+
+- 既有 POST `/admin/categories` 已在 `insert` 后再核同一 actor 当前 DB `catalog:manage`，类目写服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor PLATFORM_ADMIN 角色撤销 HTTP 围栏：撤权 403 且同事务回滚计数仍 0，成功 201 DISABLED，事务无法开启 503，非法请求体 400。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2923unit/295类00:29/16:49:46（类目四项同批）；相关IT首轮通过12秒。新行程11次=2登录+9应用；写后独立撤权403，恢复后成功。终态 userId 998871，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 category-create-actor-final-authority 契约/证据。下一项类目更新 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `a61caabdaecd`）
+
+### 2026-11-03 BE 品牌软删除写后的当前授权（actor 角色撤销）
+
+- 既有 DELETE `/admin/brands/{brandId}?version=` 已在 `softDelete` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor 角色撤销 HTTP 围栏：撤权 403 且同事务回滚行仍存活，事务无法开启 503，非法版本 400，成功 204。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2919unit/295类00:29/16:39:58；相关IT首轮通过00:17/16:39:19。新行程11次=2登录+9应用；写后独立撤权403且行仍存活、版本仍1，恢复后204。终态 userId 998861、brandId 998861001、deleted true，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 brand-delete-actor-final-authority 契约/证据。下一项类目创建 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `29de3b3ec152`）
+
+### 2026-11-03 BE 品牌启停写后的当前授权（actor 角色撤销）
+
+- 既有 PATCH `/admin/brands/{brandId}/status` 已在 `updateStatus` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW/READ_COMMITTED/十秒；本项补写后独立提交 actor 角色撤销 HTTP 围栏：撤权 403 且同事务回滚，事务无法开启 503，非法请求体 400，成功 200。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2918unit/295类00:30/16:38:28；相关IT首轮通过00:20/16:21:38。新行程11次=2登录+9应用；写后独立撤权403且状态仍ENABLED、版本仍1，恢复后200 enabled false version 2。终态 userId 998851、brandId 998851001，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 brand-status-actor-final-authority 契约/证据。下一项品牌删除 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `22a9420fcc6f`）
+
+### 2026-11-03 BE 品牌更新写后的当前授权（actor 角色撤销）
+
+- PATCH `/admin/brands/{brandId}` 原先已在 `update` 后再核同一 actor 当前 DB `catalog:manage`，服务已独立 REQUIRES_NEW；本项补写后独立提交 actor 角色撤销围栏，撤权403且回滚，事务无法开启503，非法请求体400。
+- 新1unit、工作区全量2917unit/295类；相关IT第二轮通过00:18/16:13:54（首轮因 Docker 停止/容器断连未发出请求），全量00:36/16:17:39。新行程11次=2登录+9应用；写后独立撤权403且名称仍原值、版本仍1，恢复后200 version 2。终态 userId 998841、brandId 998841001、name Updated brand fence、writeAfterRevocation true，模型0。
+- 3 自有 Java 生产无语义改动 2 测/当前 28/4 证据 HASHES_MATCH。见 brand-update-actor-final-authority 契约/证据。下一项品牌启停 later-style；模型聊天生成、P1 售后、B21 UI 仍后续，不触待批 Embedding。（manifest `fb183044112f`）
+
+### 2026-11-02 BE 品牌创建写后的当前授权（actor 角色撤销）
+
+- POST `/admin/brands` 原先已在 `insert` 后再核同一 actor 当前 DB `catalog:manage`，品牌写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚计数仍 0，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改更新/启停/删除。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2916unit/295类与1相关IT首轮全过00:28/22:05:15、00:17/22:04:46；新行程11次=2登录+9应用。写后独立撤权403且计数仍0，恢复后201 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998831、brandId 2117256605993336834、code BRAND_CREATE_FENCE、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH（manifest `558bd3397677`）；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-create-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项品牌更新 later-style；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体内容读后的当前授权（actor 角色撤销）
+
+- GET `/admin/files/{fileId}/content` 原先已在 `findManagedProductMedia` 后再核同一 actor 当前 DB `catalog:manage`，访问服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回 Location，事务无法开启 503。非法 ID 400。售后仍属 P1。本项不改上传或媒体关联写。既有全局权限剥离 HTTP IT 保持。签名器桩化。
+- 新1unit、工作区全量2915unit/295类与1相关IT首轮全过00:28/22:00:16、00:16/21:59:47；新行程11次=2登录+9应用。读后独立撤权403且不返回 Location，恢复后307；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 userId 998821、fileId 998821004、redirected true、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-content-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体上传写后的当前授权（actor 角色撤销）
+
+- POST `/admin/files/product-media` 原先已在 `insertUploading` 后再核同一 actor 当前 DB `catalog:manage`，上传服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且不留下 ACTIVE 行，事务无法开启 503。非法文件名 422。售后仍属 P1。本项不改内容读取或媒体关联写。既有全局权限剥离 HTTP IT 保持。对象存储 put/delete 桩化。
+- 新1unit、工作区全量2914unit/295类与1相关IT首轮全过00:29/21:55:36、00:17/21:55:07；新行程11次=2登录+9应用。写后独立撤权403且 ACTIVE 仍0，恢复后201；匿名401、错误角色403、暖JWT 403、池满503、非法文件名422保持；终态 userId 998811、fileId 2117254179936636930、originalName cover.png、status ACTIVE、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-upload-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体删除写后的当前授权（actor 角色撤销）
+
+- DELETE `/admin/products/{productId}/media/{fileId}` 原先已在 `delete` 后再核同一 actor 当前 DB `catalog:manage`，媒体写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚关联仍存活、文件对象仍在，事务无法开启 503。非法版本 400。售后仍属 P1。本项不改创建/替换。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2913unit/295类与1相关IT首轮全过00:27/21:50:05、00:17/21:49:37；新行程11次=2登录+9应用。写后独立撤权403且关联仍存活、文件对象仍在，恢复后204；匿名401、错误角色403、暖JWT 403、池满503、非法版本400保持；终态 userId 998801、productId 998801001、fileId 998801004、deleted true、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-delete-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体替换写后的当前授权（actor 角色撤销）
+
+- PUT `/admin/products/{productId}/media/{fileId}` 原先已在 `update` 后再核同一 actor 当前 DB `catalog:manage`，媒体写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚说明仍为原值，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改创建/删除。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2912unit/295类与1相关IT首轮全过00:28/21:45:49、00:16/21:45:18；新行程11次=2登录+9应用。写后独立撤权403且说明仍为原值，恢复后200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998791、productId 998791001、fileId 998791004、altText Replaced alt、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-replace-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体创建写后的当前授权（actor 角色撤销）
+
+- POST `/admin/products/{productId}/media` 原先已在 `insert` 后再核同一 actor 当前 DB `catalog:manage`，媒体写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚计数仍 0，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改替换/删除。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2911unit/295类与1相关IT首轮全过00:26/21:43:16、00:17/21:42:47；新行程11次=2登录+9应用。写后独立撤权403且计数仍0，恢复后201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998781、productId 998781001、fileId 998781004、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-create-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 删除写后的当前授权（actor 角色撤销）
+
+- DELETE `/admin/products/{productId}/skus/{skuId}` 原先已在 `softDelete` 后再核同一 actor 当前 DB `catalog:manage`，SKU 写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚行仍存活，事务无法开启 503。非法版本 400。售后仍属 P1。本项不改创建/替换。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2910unit/295类与1相关IT首轮全过00:27/21:40:16、00:16/21:39:47；新行程11次=2登录+9应用。写后独立撤权403且行仍存活，恢复后204；匿名401、错误角色403、暖JWT 403、池满503、非法版本400保持；终态 userId 998771、productId 998771001、skuId 998771002、deleted true、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-delete-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 替换写后的当前授权（actor 角色撤销）
+
+- PUT `/admin/products/{productId}/skus/{skuId}` 原先已在 `update` 后再核同一 actor 当前 DB `catalog:manage`，SKU 写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚编码仍为原值，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改创建/删除。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2909unit/295类与1相关IT首轮全过00:26/21:35:15、00:16/21:34:37；新行程11次=2登录+9应用。写后独立撤权403且编码仍为原值，恢复后200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998761、productId 998761001、skuId 998761002、skuCode SKU_REPLACE_FENCE、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-replace-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 创建写后的当前授权（actor 角色撤销）
+
+- POST `/admin/products/{productId}/skus` 原先已在 `insert` 后再核同一 actor 当前 DB `catalog:manage`，SKU 写服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚不插入，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改替换/删除。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2908unit/295类与1相关IT首轮全过00:29/21:30:13、00:16/21:29:35；新行程11次=2登录+9应用。写后独立撤权403且计数仍0，恢复后201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998751、productId 998751001、skuCode SKU_CREATE_FENCE、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-create-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品状态写后的当前授权（actor 角色撤销）
+
+- PATCH `/admin/products/{productId}/status` 原先已在 `updateStatus` 后再核同一 actor 当前 DB `catalog:manage`，状态服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 DRAFT，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改创建/更新。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2907unit/295类与1相关IT首轮全过00:26/21:25:20、00:16/21:24:44；新行程11次=2登录+9应用。写后独立撤权403且状态仍 DRAFT，恢复后200 PENDING_REVIEW；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998741、productId 998741001、status PENDING_REVIEW、mysqlVersion 3、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-status-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品更新写后的当前授权（actor 角色撤销）
+
+- PATCH `/admin/products/{productId}` 原先已在 `update` 后再核同一 actor 当前 DB `catalog:manage`，更新服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚标题仍为原值，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改创建/状态。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2906unit/295类与1相关IT首轮全过00:26/21:21:18、00:17/21:20:42；新行程11次=2登录+9应用。写后独立撤权403且标题仍为原值，恢复后200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998731、productId 998731001、title Updated product、mysqlVersion 3、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-update-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品创建写后的当前授权（actor 角色撤销）
+
+- POST `/admin/products` 原先已在 `insert` 后再核同一 actor 当前 DB `catalog:manage`，创建服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚不插入，事务无法开启 503。非法请求体 400。售后仍属 P1。本项不改更新/状态。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2905unit/295类与1相关IT首轮全过00:26/21:18:38、00:16/21:18:01；新行程11次=2登录+9应用。写后独立撤权403且计数仍0，恢复后201 DRAFT；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 998721、productId 2117244840890929153、status DRAFT、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-create-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引诊断读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/products/{productId}/index-diagnostic` 原先已在 `lastIncremental` 后再核同一 actor 当前 DB `catalog:manage` 与 `index-job:manage`，快照服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，并把快照读隔离改为 READ_COMMITTED，读后撤权 403 且不返回诊断，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改清理/修复/重建。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2904unit/295类与1相关IT首轮全过00:26/21:14:54、00:17/21:14:15；新行程11次=2登录+9应用。读后独立撤权403且不返回诊断，恢复后200；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998711、productId 998711001、readAfterRevocation true，模型0。
+- 3自有Java1生产隔离改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-index-diagnostic-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建发布写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-rebuilds/{jobId}/publish` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，发布服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 READY，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/受理/取消。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2903unit/295类与1相关IT首轮全过00:27/21:10:24、00:16/21:09:49；新行程11次=2登录+9应用。写后独立撤权403且任务仍 READY，恢复后202 PUBLISHING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998701、jobId 998701001、status PUBLISHING、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-publish-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建取消写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-rebuilds/{jobId}/cancel` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，取消服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 PENDING，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/受理/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2902unit/295类与1相关IT首轮全过00:27/21:05:12、00:17/21:04:35；新行程11次=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998691、jobId 998691001、status CANCELLED、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-cancel-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建受理写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-rebuilds` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，受理服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚任务计数仍 0，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2901unit/295类与1相关IT首轮全过00:27/21:00:18、00:17/20:59:43；新行程11次=2登录+9应用。写后独立撤权403且任务计数仍 0，恢复后202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998681、jobId 2117240234781798402、status PENDING、jobCount 1、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-request-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建预览读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/index-rebuilds/preview` 原先已在 `projectionCounts` 后再核同一 actor 当前 DB `maintenance:manage`，预览服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回预览，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/受理/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2900unit/295类与1相关IT首轮全过00:26/20:55:16、00:17/20:54:41；新行程11次=2登录+9应用。读后独立撤权403且不返回预览，恢复后200 activeGeneration 1；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998671、activeGeneration 1、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-preview-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建详情读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/index-rebuilds/{jobId}` 原先已在 `find` 后再核同一 actor 当前 DB `maintenance:manage`，详情服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回任务，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/预览/受理/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2899unit/295类与1相关IT首轮全过00:27/20:50:13、00:16/20:49:38；新行程11次=2登录+9应用。读后独立撤权403且不返回任务，恢复后200 FAILED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998661、jobId 998661001、status FAILED、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-detail-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 全量重建列表读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/index-rebuilds` 原先已在 `list` 后再核同一 actor 当前 DB `maintenance:manage`，列表服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回页，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/预览/受理/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2898unit/295类与1相关IT首轮全过00:26/20:45:25、00:17/20:44:51；新行程11次=2登录+9应用。读后独立撤权403且不返回页，恢复后200 itemCount 1；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998651、jobId 998651001、itemCount 1、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-list-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复发布写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/products/{productId}/index-repairs/{jobId}/publish` 原先已在 `audit` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，发布服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 READY，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/受理/取消。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2897unit/295类与1相关IT首轮全过00:27/20:40:17、00:16/20:39:39；新行程11次=2登录+9应用。写后独立撤权403且任务仍 READY，恢复后202 PUBLISHING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998641、productId 998641200、jobId 998641001、status PUBLISHING、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-publish-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复取消写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/products/{productId}/index-repairs/{jobId}/cancel` 原先已在 `audit` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，取消服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 PENDING，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/受理/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2896unit/295类与1相关IT首轮全过00:27/20:35:14、00:16/20:34:36；新行程11次=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998631、productId 998631200、jobId 998631001、status CANCELLED、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-cancel-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复受理写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/products/{productId}/index-repairs` 原先已在 `audit` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，受理服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。审计 `INSERT … SELECT sys_user_role` 会挡住 actor 角色撤销。本项拆开角色查找与审计写入并补该围栏，写后撤权 403 且同事务回滚任务计数仍 0，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/预览/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2895unit/295类与1相关IT第二轮全过00:26/20:32:43、00:16/20:32:07；新行程11次=2登录+9应用。写后独立撤权403且任务计数仍 0，恢复后202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998621、productId 998621200、sourceJobId 998621000、status PENDING、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-request-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复预览读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/products/{productId}/index-repairs/preview` 原先已在目录 `snapshot` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，预览服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回预览，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/详情/受理/取消/发布。缺失商品 403 非 404 保持。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2894unit/295类与1相关IT首轮全过00:28/20:25:42、00:17/20:25:04；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 activeGeneration 2；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998611、productId 998611200、sourceJobId 998611000、activeGeneration 2、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-preview-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复详情读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/products/{productId}/index-repairs/{jobId}` 原先已在 `find` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，详情服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回详情，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/预览/受理/取消/发布。缺失查找 403 非 404 保持。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2893unit/295类与1相关IT首轮全过00:27/20:22:24、00:17/20:21:48；新行程11次=2登录+9应用。读后独立撤权403，恢复后200 FAILED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998601、productId 998601200、jobId 998601001、status FAILED、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-detail-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 单品修复列表读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/products/{productId}/index-repairs` 原先已在 `listRepairs` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，列表服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回页，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改预览/详情/受理/取消/发布。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2892unit/295类与1相关IT首轮全过00:28/20:18:29、00:17/20:17:53；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 itemCount 1；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998591、productId 998591200、jobId 998591001、itemCount 1、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-list-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理候选预览读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/index-cleanup-candidates` 原先已在快照 `load` 后再核同一 actor 当前 DB `maintenance:manage`，也已有确认阶段 later-style 围栏，但 `load` 事务为 REPEATABLE_READ，读后独立提交 actor 角色撤销会被同一事务快照挡住。本项把 `load` 改为独立 REQUIRES_NEW/READ_COMMITTED/五秒短读事务并补该围栏，读后撤权 403 且不返回页，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改确认/领取/取消/恢复/对账。既有全局权限剥离 HTTP IT 与确认 later-style HTTP IT 保持。`loadTarget`/`currentActor` 仍 REPEATABLE_READ。
+- 新1unit、工作区全量2891unit/295类与1相关IT首轮全过00:33/20:11:26、00:19/20:10:42；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 itemCount 1；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998581、sourceJobId 998581000、itemCount 1、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-preview-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理对账预览读后的当前授权（actor 角色撤销）
+
+- GET `/admin/catalog/index-cleanups/{taskId}/reconciliation-preview` 原先已在 ES `inspect` 后再核同一 actor 当前 DB `maintenance:manage`，预览服务保持 NEVER，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回观察，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改对账写/详情/列表。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2890unit/295类与1相关IT首轮全过00:35/20:07:44、00:17/20:07:05；新行程11次=2登录+9应用。读后独立撤权403，恢复后200 INDEX_ABSENT；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998571、taskId 998571001、observation INDEX_ABSENT、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-reconciliation-preview-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务对账写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-cleanups/{taskId}/reconcile` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，对账服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 REVIEW_REQUIRED，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/列表/领取/取消/恢复/受理。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2889unit/295类与1相关IT首轮全过00:32/20:04:36、00:19/20:04:01；新行程11次=2登录+9应用。写后独立撤权403且任务仍 REVIEW_REQUIRED，恢复后200 COMPLETED/ABSENT_CONFIRMED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998561、taskId 998561001、sourceJobId 998561000、status COMPLETED、outcome ABSENT_CONFIRMED、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-reconcile-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务受理写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-cleanups` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，受理服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚任务计数仍 0，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/列表/领取/取消/恢复。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2888unit/295类与1相关IT首轮全过00:29/20:00:09、00:16/19:59:36；新行程11次=2登录+9应用。写后独立撤权403且任务计数仍 0，恢复后202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998551、sourceJobId 998551000、status PENDING、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-request-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务恢复写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-cleanups/{taskId}/resume` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，恢复服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 REVIEW_REQUIRED，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/列表/领取/取消。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2887unit/295类与1相关IT首轮全过00:26/19:55:19、00:16/19:54:50；新行程11次=2登录+9应用。写后独立撤权403且任务仍 REVIEW_REQUIRED，恢复后202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998541、taskId 998541001、sourceJobId 998541000、status PENDING、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-resume-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务取消写后的当前授权（actor 角色撤销）
+
+- POST `/admin/catalog/index-cleanups/{taskId}/cancel` 原先已在 `audit` 后再核同一 actor 当前 DB `maintenance:manage`，取消服务已独立 REQUIRES_NEW，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚仍 PENDING，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/列表/领取/恢复。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2886unit/295类与1相关IT首轮全过00:25/19:51:07、00:16/19:50:31；新行程11次=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998531、taskId 998531001、status CANCELLED、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-cancel-actor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务列表读后的当前授权
+
+- GET `/admin/catalog/index-cleanups` 原先已在 `list` 后再核同一 actor 当前 DB `maintenance:manage`，列表服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回页，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改详情/领取/取消/恢复。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2885unit/295类与1相关IT首轮全过00:26/19:45:05、00:17/19:44:34；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 itemCount 1；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998521、taskId 998521001、itemCount 1、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理任务详情读后的当前授权
+
+- GET `/admin/catalog/index-cleanups/{taskId}` 原先已在 `find` 后再核同一 actor 当前 DB `maintenance:manage`，详情服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回详情，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改列表/领取/取消/恢复。缺失查找 403 非 404 保持。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2884unit/295类与1相关IT首轮全过00:26/19:41:24、00:16/19:40:36；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998511、taskId 998511001、status PENDING、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引清理确认读后的当前授权
+
+- GET `/admin/catalog/index-cleanup-candidates` 原先已在快照 `load` 后再核同一 actor 当前 DB `maintenance:manage`，但 ES 观察之后的 `confirm` 未独立 REQUIRES_NEW，也未在路由核对后再核当前授权。现确认独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，路由核对后再核，撤权 403 且不返回页，事务无法开启 503。非法查询 400。售后仍属 P1。本项不改领取/取消/恢复。既有预览列表读后 HTTP IT 保持。
+- 新2unit、工作区全量2883unit/295类与1相关IT通过00:26/19:38:07、00:16/19:37:35；新行程11次=2登录+9应用。确认后独立撤权403，恢复后200；匿名401、错误角色403、暖JWT 403、池满503、非法查询400保持；终态 userId 998501、itemCount 0、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-confirm-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识来源详情读后的当前授权
+
+- GET `/admin/knowledge/sources/{sourceId}` 原先已在 `findById` 后再核同一 actor 当前 DB `knowledge:manage`，详情服务已独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。本项补该围栏，读后撤权 403 且不返回详情，事务无法开启 503。非法 sourceId 400。售后仍属 P1。本项不改列表/CRUD。缺失查找 403 非 404 保持。
+- 新2unit、工作区全量2881unit/295类与1相关IT首轮全过00:26/19:30:51、00:16/19:30:19；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 ENABLED；匿名401、错误角色403、暖JWT 403、池满503、非法sourceId 400保持；终态 userId 998491、sourceId 998491100、status ENABLED、readAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识来源列表读后的当前授权
+
+- GET `/admin/knowledge/sources` 原先已在 `findPage` 后再核同一 actor 当前 DB `knowledge:manage`，列表服务已独立 REQUIRES_NEW，但授权 SQL `currentManagerRole` 未独立 REQUIRES_NEW，也缺少读后独立提交 actor 角色撤销后期风格 HTTP 围栏。现授权查找独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回页，事务无法开启 503。非法 status 400。售后仍属 P1。本项不改来源详情/CRUD。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2879unit/295类与1相关IT首轮全过00:26/19:25:50、00:16/19:25:15；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 total 1；匿名401、错误角色403、暖JWT 403、池满503、非法status 400保持；终态 userId 998481、sourceId 998481100、total 1、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品索引任务重试写后的当前授权
+
+- POST `/admin/catalog/index-jobs/{jobId}/retry` 原先已在 `scheduleRetry` 后再核同一 actor 当前 DB `catalog:manage`+`index-job:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚 RETRY_WAIT，事务无法开启 503。非法 jobId 400。售后仍属 P1。本项不改列表/详情读。缺失查找 403 非 404 保持。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2878unit/295类与1相关IT首轮全过00:25/19:20:56、00:16/19:20:06；新行程11次=2登录+9应用。写后独立撤权403且任务仍FAILED，恢复后202且 RETRY_WAIT；匿名401、错误角色403、暖JWT 403、池满503、非法jobId 400保持；终态 userId 998471、jobId 998471400、status RETRY_WAIT、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-index-job-retry-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识索引任务重试写后的当前授权
+
+- POST `/admin/knowledge/jobs/{jobId}/retry` 原先已在 `scheduleRetry` 后再核同一 actor 当前 DB `knowledge:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交 actor 角色撤销后期风格 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚 RETRY_WAIT，事务无法开启 503。非法 jobId 400。售后仍属 P1。本项不改列表/详情读。缺失查找 403 非 404 保持。既有全局权限剥离 HTTP IT 保持。
+- 新1unit、工作区全量2877unit/295类与1相关IT首轮全过00:26/19:16:40、00:16/19:16:05；新行程11次=2登录+9应用。写后独立撤权403且任务仍FAILED，恢复后202且 RETRY_WAIT；匿名401、错误角色403、暖JWT 403、池满503、非法jobId 400保持；终态 userId 998461、jobId 998461400、status RETRY_WAIT、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-index-job-retry-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识动作回执读后的当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/{operation}/result` 原先已在 `observe` 后再核同一 actor 当前 DB `knowledge:manage`，但仓储读事务为 NEVER，也缺少读后独立提交撤权后期风格 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回观察，事务无法开启 503。非法确认体 400。售后仍属 P1。本项不改发布/停用/来源 CRUD。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2876unit/295类与1相关IT首轮全过00:25/19:13:34、00:16/19:13:01；新行程11次=2登录+9应用。读后独立撤权403，恢复后200且 UNCONFIRMED；匿名401、错误角色403、暖JWT 403、池满503、非法确认体400保持；终态 userId 998451、sourceId 998451100、versionId 998451200、observation UNCONFIRMED、observedVersionStatus ACTIVE、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-action-receipt-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识版本发布写后的当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/publish` 原先已在仓储写入 ACTIVE 后再核同一 actor 当前 DB `knowledge:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交撤权后期风格 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚 ACTIVE，事务无法开启 503。非法确认体 400。索引核验打桩。售后仍属 P1。回滚与发布共用 `activate`。本项不改停用/来源 CRUD。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2875unit/295类与1相关IT首轮全过00:25/19:10:21、00:17/19:09:49；新行程11次=2登录+9应用。写后独立撤权403且版本仍INDEXING，恢复后200且 ACTIVE；匿名401、错误角色403、暖JWT 403、池满503、非法确认体400保持；终态 userId 998441、sourceId 998441100、versionId 998441200、status ACTIVE、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-publication-activate-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识版本停用写后的当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/disable` 原先已在仓储写入 DISABLED 后再核同一 actor 当前 DB `knowledge:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交撤权后期风格 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚 DISABLED，事务无法开启 503。非法确认体 400。售后仍属 P1。本项不改发布/回滚/来源 CRUD。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2874unit/295类与1相关IT首轮全过00:26/19:05:56、00:17/19:05:23；新行程11次=2登录+9应用。写后独立撤权403且版本仍ACTIVE，恢复后200且 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法确认体400保持；终态 userId 998431、sourceId 998431100、versionId 998431200、status DISABLED、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-publication-disable-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 失败媒资恢复写后的当前授权
+
+- POST `/admin/files/{fileId}/recovery` 原先已独立 `REQUIRES_NEW` 并在 `markDeleted` 后再核同一 actor 当前 DB `catalog:manage`，但缺少写后独立提交撤权后期风格 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚 DELETED，事务无法开启 503。非法 fileId 400。对象存储 delete 打桩。售后仍属 P1。本项不改上传/发现。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2873unit/295类与1相关IT首轮全过00:26/19:01:47、00:16/19:01:15；新行程11次=2登录+9应用。写后独立撤权403且文件仍FAILED，恢复后200且 DELETED；匿名401、错误角色403、暖JWT 403、池满503、非法fileId 400保持；终态 userId 998421、fileId 998421500、recoveryState DELETED、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见owned-failed-media-recovery-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 用户角色替换写后的当前授权
+
+- PUT `/admin/users/{userId}/roles` 原先已独立 `REQUIRES_NEW` 并在写入后再核同一 actor 当前 DB `rbac:manage`，但缺少写后独立提交撤权 HTTP 围栏。本项补该围栏，写后撤权 403 且同事务回滚角色替换，事务无法开启 503。非法 userId 400。售后仍属 P1。本项不改登录/鉴权读。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2872unit/295类与1相关IT首轮全过00:25/18:55:36、00:16/18:55:03；新行程11次=2登录+9应用。写后独立撤权403且目标仍CUSTOMER，恢复后替换200且 CUSTOMER_SERVICE；匿名401、错误角色403、暖JWT 403、池满503、非法userId 400保持；终态 userId 998411、targetUserId 998413、roleCode CUSTOMER_SERVICE、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-role-replace-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 库存调整写后的当前授权
+
+- POST `/admin/inventory/{inventoryId}/adjustments` 原先已在调整写入后再核同一 actor 当前 DB `inventory:manage`，但 TransactionTemplate 传播为默认 REQUIRED，也缺少写后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚在手与 ADJUST 台账，事务无法开启 503。非法 inventoryId 400。售后仍属 P1。本项不改仓/库存/台账读。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2871unit/295类与1相关IT首轮全过00:26/18:50:48、00:16/18:50:14；新行程11次=2登录+9应用。写后独立撤权403且在手仍10，恢复后调整200且 afterOnHand 11；匿名401、错误角色403、暖JWT 403、池满503、非法inventoryId 400保持；终态 userId 998401、warehouseId 998401050、inventoryId 998401070、ledgerId 2117207650878156801、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见inventory-adjustment-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE Mock 物流事件写后的当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/mock-events` 原先已独立 `REQUIRES_NEW` 并在写入后再核同一 actor 当前 DB Mock 物流范围，但缺少写后独立提交撤权 HTTP 围栏。本项补该围栏，不改生产语义。写后撤权 403 且同事务回滚 MOCK_LOGISTICS 事件，事务无法开启 503。非法 shipmentId 400。售后仍属 P1。本项不改商城物流事件/认领/发货。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2870unit/295类与1相关IT首轮全过00:26/18:45:27、00:17/18:44:53；新行程11次=2登录+9应用。写后独立撤权403且事件行数0，恢复后新建201且 MOCK_LOGISTICS；匿名401、错误角色403、暖JWT 403、池满503、非法shipmentId 400保持；终态 userId 998391、orderId 998391100、warehouseId 998391050、shipmentId 998391400、eventId 2117206304011661313、eventType TRANSIT、source MOCK_LOGISTICS、writeAfterRevocation true，模型0。
+- 3自有Java生产无语义改动2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见mock-shipment-event-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 履约物流事件写后的当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/events` 原先已在事件写入后再核同一 actor 当前 DB `fulfillment:manage`，但商城写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚事件，事务无法开启 503。非法 shipmentId 400。Mock 物流已独立 REQUIRES_NEW，本项不改。售后仍属 P1。本项不改认领/发货。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2869unit/295类与1相关IT首轮全过00:25/18:40:33、00:16/18:40:01；新行程11次=2登录+9应用。写后独立撤权403且事件行数0，恢复后新建201；匿名401、错误角色403、暖JWT 403、池满503、非法shipmentId 400保持；终态 userId 998381、orderId 998381100、warehouseId 998381050、shipmentId 998381400、eventId 2117205079446872066、eventType TRANSIT、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见shipment-event-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 履约发货写后的当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/ship` 原先已在发货写入后再核同一 actor 当前 DB `fulfillment:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚发货与库存扣减，事务无法开启 503。非法 shipmentId 400。售后仍属 P1。本项不改认领/发货事件。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2868unit/295类与1相关IT首轮全过00:26/18:35:48、00:17/18:35:14；新行程11次=2登录+9应用。写后独立撤权403且发货单仍PICKING，恢复后发货200且SHIPPED；匿名401、错误角色403、暖JWT 403、池满503、非法shipmentId 400保持；终态 userId 998371、orderId 998371100、warehouseId 998371050、shipmentId 998371400、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见fulfillment-shipment-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 履约认领写后的当前授权
+
+- POST `/admin/fulfillment/orders/{orderId}/warehouses/{warehouseId}/claim` 原先已在 `insertClaim` 后再核同一 actor 当前 DB `fulfillment:manage`，但写事务未独立 `REQUIRES_NEW`，也缺少写后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒短事务，写后撤权 403 且同事务回滚认领与拣货，事务无法开启 503。非法 orderId 400。售后仍属 P1。本项不改发货/发货事件。缺失查找 403 非 404 保持。
+- 既有事务注解加强、工作区全量2867unit/295类与1相关IT首轮全过00:26/18:32:21、00:16/18:31:44；新行程11次=2登录+9应用。写后独立撤权403且发货单回滚，恢复后认领201且 claimed 1；匿名401、错误角色403、暖JWT 403、池满503、非法orderId 400保持；终态 userId 998361、orderId 998361100、warehouseId 998361050、shipmentId 2117202996123529217、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见fulfillment-claim-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 库存台账读后的当前授权
+
+- GET `/admin/inventory/{inventoryId}/logs` 原先已在 `findInventoryLedger` 前后核同一 actor 当前 DB `inventory:manage`，但只读事务未独立 `REQUIRES_NEW`，也缺少读后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回台账页，事务无法开启 503。非法 inventoryId 400。售后仍属 P1。本项不改仓库列表/库存分页。缺失查找 403 非 404 保持。
+- 新1unit、工作区全量2867unit/295类与1相关IT首轮全过00:26/18:26:29、00:17/18:25:55；新行程11次=2登录+9应用。读后独立撤权403，恢复后列表200且 listed 1；匿名401、错误角色403、暖JWT 403、池满503、非法inventoryId 400保持；终态 userId 998351、inventoryId 998351070、warehouseId 998351050、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见inventory-ledger-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 库存分页读后的当前授权
+
+- GET `/admin/inventory` 原先已在 `findInventory` 前后核同一 actor 当前 DB `inventory:manage`，但只读事务未独立 `REQUIRES_NEW`，也缺少读后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回库存页，事务无法开启 503。非法 warehouseId 400。售后仍属 P1。本项不改仓库列表/台账。
+- 新1unit、工作区全量2866unit/295类与1相关IT首轮全过00:27/18:20:59、00:17/18:20:25；新行程11次=2登录+9应用。读后独立撤权403，恢复后列表200且 listed 1；匿名401、错误角色403、暖JWT 403、池满503、非法warehouseId 400保持；终态 userId 998341、inventoryId 998341070、warehouseId 998341050、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见inventory-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 仓库列表读后的当前授权
+
+- GET `/admin/warehouses` 原先已在 `findWarehouses` 前后核同一 actor 当前 DB `inventory:manage`，但只读事务未独立 `REQUIRES_NEW`，也缺少读后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回仓库页，事务无法开启 503。售后仍属 P1。本项不改库存分页/台账。
+- 新1unit、工作区全量2865unit/295类与1相关IT首轮全过00:25/18:17:54、00:17/18:17:21；新行程10次=2登录+8应用。读后独立撤权403，恢复后列表200且 listed 1；匿名401、错误角色403、暖JWT 403、池满503保持；终态 userId 998331、warehouseId 998331001、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见warehouse-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 客服队列读后的当前授权
+
+- GET `/admin/cs/conversations` 原先已在 `findPage` 前后核同一 actor 当前 DB `cs-conversation:read`，但只读事务未独立 `REQUIRES_NEW`，也缺少读后独立提交撤权 HTTP 围栏。现独立 REQUIRES_NEW/READ_COMMITTED/五秒只读短事务，读后撤权 403 且不返回队列页，事务无法开启 503。非法 intent 400。售后仍属 P1。
+- 既有事务注解加强、工作区全量2864unit/295类与1相关IT首轮全过00:27/18:12:11、00:16/18:11:32；新行程11次=2登录+9应用。读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、池满503、非法intent 400保持；终态 userId 998321、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见support-queue-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购回合受理投影围栏
+
+- 内部 `GuideTurnTransactionService.prepare` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，二次受理撤权仍可能把已有 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。二次受理撤权 403 且首笔投影仍 PENDING、Redis 不 apply。游客受理保持 cookie 归属。恢复后先内部 project 再受理，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:26/18:06:22、00:17/18:05:49；新行程20次=2登录+18应用。二次受理独立撤权403且首笔投影仍PENDING，恢复后投影APPLIED且消息4；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/消息400保持；终态 sessionId 01M6DVHSJ9RDGQGYTRRCNTDSGB、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-turn-prepare-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态推进投影围栏
+
+- 内部 `GuideStateService.advance` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。推进撤权 403 且投影仍 PENDING、Redis 不 apply。游客推进保持 cookie 归属。无公开 HTTP 写。恢复后先内部 project 再推进，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:26/18:01:10、00:16/18:00:32；新行程21次=2登录+19应用。写后独立撤权403且投影仍PENDING，恢复后投影APPLIED且GET回合2；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/槽位400保持；终态 sessionId 01M6DV84DWZ3W6A02F04X8FFSP、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-advance-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态重置投影围栏
+
+- POST `/assistant/sessions/{sessionId}/guide-state/reset` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。重置撤权 403 且投影仍 PENDING、Redis 不 apply。游客重置保持 cookie 归属。恢复后先内部 project 再重置，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:27/17:58:05、00:17/17:57:29；新行程20次=2登录+18应用。写后独立撤权403且投影仍PENDING，恢复后投影APPLIED、修订变化且回合0；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/修订400保持；终态 sessionId 01M6DV2HVMVGC7QYW7AM4KZBHA、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-reset-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态替换投影围栏
+
+- PUT `/assistant/sessions/{sessionId}/guide-state` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。替换撤权 403 且投影仍 PENDING、Redis 不 apply。游客替换保持 cookie 归属。恢复后先内部 project 再替换，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:26/17:55:08、00:17/17:54:36；新行程20次=2登录+18应用。写后独立撤权403且投影仍PENDING，恢复后投影APPLIED且修订变化；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/槽位400保持；终态 sessionId 01M6DTX8G5988C8QXBK6SET0E3、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-replace-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案确认投影围栏
+
+- POST `/assistant/sessions/{sessionId}/guide-proposals/confirm` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。确认撤权 403 且投影仍 PENDING、Redis 不 apply。游客确认保持 cookie 归属。恢复后先内部 project 再确认，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:30/17:51:49、00:18/17:51:12；新行程22次=2登录+20应用。写后独立撤权403且投影仍PENDING，恢复后投影APPLIED且修订变化；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/确认400保持；终态 sessionId 01M6DTQ1003W8XV72H48065C1C、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-confirm-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案签发投影围栏
+
+- 内部 `GuideProposalTransactionService.issue` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。签发撤权 403 且投影仍 PENDING、Redis 不落、不签发提案。游客签发保持 cookie 归属。管理员非归属保持 404。恢复后先内部 project 再显式仅看有货签发，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:25/17:48:44、00:17/17:48:11；新行程20次=2登录+18应用。写后独立撤权403且投影仍PENDING、无提案键，恢复后投影APPLIED且提案键非空；匿名401、错误角色404、暖JWT 403、池满503、缺失404、非法会话号/修订400保持；终态 sessionId 01M6DTHG40C6NBQMQCDTNGFH55、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-issue-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案预检投影围栏
+
+- POST `/assistant/sessions/{sessionId}/guide-proposals` 的 snapshot/check 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。预检撤权 403 且投影仍 PENDING、Redis 不落、不签发提案。游客预检保持 cookie 归属。管理员非归属保持 404。恢复后先内部 project 再 MERGE「仅看有货」，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:25/17:45:07、00:17/17:44:34；新行程20次=2登录+18应用。写后独立撤权403且投影仍PENDING、无提案键，恢复后投影APPLIED且MERGE REVIEW_REQUIRED；匿名401、错误角色404、暖JWT 403、池满503、缺失404、非法会话号/修订400保持；终态 sessionId 01M6DTAWAVPJ7HWV6TJS5GDD08、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-snapshot-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态读投影围栏
+
+- GET `/assistant/sessions/{sessionId}/guide-state` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。读后撤权 403 且投影仍 PENDING、Redis 不落。游客读保持 cookie 归属。恢复后走 GET，不启动模型。售后仍属 P1。撤权后未写入确认用 SQL PENDING 与消息读。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:26/17:41:26、00:17/17:40:52；新行程17次=2登录+15应用。写后独立撤权403且投影仍PENDING，恢复后GET回合1、投影APPLIED；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号400保持；终态 sessionId 01M6DT442PV6TA99WNWZSJVB6W、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-read-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购生成认领投影围栏
+
+- 内部 `GuideTurnTransactionService.claimGeneration` 对登录顾客原先在锁定之后先 `reconcile` 再核当前 DB 会话管理权限，撤权仍可能把 PENDING 写入 Redis；现把同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own` 复核挪到 `reconcile` 之前。写后撤权 403 且投影仍 PENDING、助手仍 PENDING、Redis 不落。游客认领保持 cookie 归属。恢复后先内部 project 再 claimGeneration，不启动模型。售后仍属 P1。GET 导购状态会 reconcile，未写入确认用 SQL PENDING。
+- 既有11unit加强、工作区全量2864unit/295类与1相关IT首轮全过00:28/17:35:35、00:17/17:34:54；新行程18次=2登录+16应用。写后独立撤权403且投影仍PENDING、助手仍PENDING，恢复后投影APPLIED、助手STREAMING；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/请求号400保持；终态 sessionId 01M6DSS6R16273N6KPEHBFPBJ4、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-claim-generation-reconcile-fence契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购投影写后当前授权
+
+- 内部 `GuideTurnTransactionService.project` 对登录顾客原先仅凭 JWT 归属把 PENDING 投影到 Redis，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定之后、`reconcile` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且投影仍 PENDING、Redis 不落。游客投影保持 cookie 归属。恢复后走内部 project，不启动模型。售后仍属 P1。GET 导购状态会 reconcile，未写入确认用 SQL PENDING。
+- 新11unit、工作区全量2864unit/295类与1相关IT首轮全过00:27/17:30:45、00:18/17:30:13；新行程19次=2登录+17应用。写后独立撤权403且投影仍PENDING，恢复后投影APPLIED且GET回合1；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/请求号400保持；终态 sessionId 01M6DSGHATCA46BG5D7YTTB8QD、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-turn-project-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购生成认领写后当前授权
+
+- 内部 `GuideTurnTransactionService.claimGeneration` 对登录顾客原先仅凭 JWT 归属把 PENDING 转为 STREAMING，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与状态转换前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且助手仍 PENDING。游客认领保持 cookie 归属。恢复后走内部 claimGeneration，不启动模型。售后仍属 P1。
+- 新11unit、工作区全量2853unit/294类与1相关IT首轮全过00:26/17:24:49、00:17/17:24:18；新行程18次=2登录+16应用。写后独立撤权403且助手仍PENDING，恢复后认领且STREAMING；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/请求号400保持；终态 sessionId 01M6DS58VXWFWTWCEYXQHK9R70、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-claim-generation-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；导购投影/模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手消息追加写后当前授权
+
+- 内部 `RagConversationService.appendMessage` / `appendPendingAssistant` 对登录顾客原先仅凭 JWT 归属写消息，写入后不再核当前 DB 会话管理权限；现独立 READ_COMMITTED/10 秒 REQUIRED 在锁定与消息插入前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且消息不落。游客追加保持 cookie 归属。恢复后走内部 append，不启动模型。售后仍属 P1。
+- 新11unit、工作区全量2842unit/293类与1相关IT首轮全过00:28/17:19:32、00:14/17:18:57；新行程15次=2登录+13应用。写后独立撤权403且消息仍0，恢复后追加且消息1；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/消息400保持；终态 sessionId 01M6DRVWST0V3V5V16T2HDDJWR、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-message-append-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购回合受理写后当前授权
+
+- POST `/assistant/chat/stream` 带 `guideTurn` 的 SQL 受理对登录顾客原先仅凭 JWT 归属写消息与受理行，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与消息/受理写入前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且消息不落。游客受理保持 cookie 归属。恢复后走内部 prepare，不启动模型。售后仍属 P1。
+- 新11unit、工作区全量2831unit/292类与1相关IT首轮全过00:27/17:12:55、00:13/17:11:18；新行程17次=2登录+15应用。写后独立撤权403且消息仍0，恢复后受理且消息2；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/消息400保持；终态 sessionId 01M6DRDWHKD0W5M66Y8FP11D25、writeAfterRevocation true，模型0。
+- 5自有Java1生产4测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-turn-prepare-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；导购消息追加/模型聊天生成或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态内部推进写后当前授权
+
+- 内部 `GuideStateService.advance` 对登录顾客原先仅凭 JWT 归属写 Redis 回合，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与 `compareAndSet` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且 Redis 不落。无公开 HTTP 写。游客推进保持 cookie 归属。售后仍属 P1。
+- 新11unit、工作区全量2820unit/291类与1相关IT首轮全过00:29/17:02:11、00:18/17:01:31；新行程18次=2登录+16应用。写后独立撤权403且回合仍0，恢复后推进且GET回合1；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/槽位400保持；终态 sessionId 01M6DQW2NAHBP0CYYE9DRS3YDW、writeAfterRevocation true，模型0。
+- 5自有Java1生产4测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-advance-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；导购回合聊天或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案预检读后当前授权
+
+- POST `/assistant/sessions/{sessionId}/guide-proposals` 的 snapshot/check 对登录顾客原先仅凭 JWT 归属锁定状态，读后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒在锁定后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。撤权 403 且不进入签发。空会话 404，管理员非归属保持 404。游客预检保持 cookie 归属。显式 MERGE「仅看有货」不调模型。售后仍属 P1。
+- 新11unit、工作区全量2809unit/290类与1相关IT首轮全过00:28/16:52:48、00:17/16:52:13；新行程17HTTP=2登录+15应用。写后独立撤权403且Redis无提案键，恢复后签发200；匿名401、错误角色404、暖JWT 403、池满503、缺失404、非法会话号/修订400保持；终态 sessionId 01M6DQB17ETRFJ5SDB9NEWJH9N、writeAfterRevocation true，模型0。
+- 4自有Java1生产3测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-snapshot-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；模型 REPLACE 或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案签发写后当前授权
+
+- POST `/assistant/sessions/{sessionId}/guide-proposals` 对登录顾客原先仅凭 JWT 归属签发 Redis 提案，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与 `issue`/`issueExplicit` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且 Redis 不落。游客签发保持 cookie 归属。显式 MERGE「仅看有货」不调模型。售后仍属 P1。
+- 新11unit、工作区全量2798unit/289类与1相关IT首轮全过00:29/16:48:03、00:18/16:47:22；新行程17HTTP=2登录+15应用。写后独立撤权403且Redis无提案键，恢复后签发200；匿名401、错误角色404、暖JWT 403、池满503、缺失404、非法会话号/消息400保持；终态 sessionId 01M6DQ257Y3YXMCR8GYB1N1PPY、writeAfterRevocation true，模型0。
+- 4自有Java1生产3测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-issue-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；check/snapshot 或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购提案确认写后当前授权
+
+- POST `/assistant/sessions/{sessionId}/guide-proposals/confirm` 对登录顾客原先仅凭 JWT 归属 apply Redis 提案，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与 `apply` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且 Redis 不落。游客确认保持 cookie 归属。售后仍属 P1。
+- 新11unit、工作区全量2787unit/288类与1相关IT首轮全过00:30/16:42:45、00:18/16:42:07；新行程17HTTP=2登录+15应用。写后独立撤权403且修订不变，恢复后确认200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/确认400保持；终态 sessionId 01M6DPRHZN5GQZJKHHZKYH9GB1、writeAfterRevocation true，模型0。
+- 4自有Java1生产3测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-proposal-confirm-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；预览/issue 或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态重置写后当前授权
+
+- POST `/assistant/sessions/{sessionId}/guide-state/reset` 对登录顾客原先仅凭 JWT 归属写 Redis 空槽围栏，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与 `compareAndSet` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且 Redis 不落。游客重置保持 cookie 归属。售后仍属 P1。
+- 新11unit、工作区全量2776unit/287类与1相关IT首轮全过00:28/16:37:06、00:18/16:36:27；新行程15HTTP=2登录+13应用。写后独立撤权403且 initialized 仍 false，恢复后重置200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/修订400保持；终态 sessionId 01M6DPE5Y98QZT46MTKNBZY0GN、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-reset-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；提案或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态写后当前授权
+
+- PUT `/assistant/sessions/{sessionId}/guide-state` 对登录顾客原先仅凭 JWT 归属写 Redis 槽位，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒在锁定与 `compareAndSet` 前后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且 Redis 不落。游客替换保持 cookie 归属。售后仍属 P1。
+- 新11unit、工作区全量2765unit/286类与1相关IT首轮全过00:27/16:33:03、00:17/16:32:29；新行程15HTTP=2登录+13应用。写后独立撤权403且 initialized 仍 false，恢复后替换200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号/槽位400保持；终态 sessionId 01M6DP6XD2JH1FK047XS9Y4KT3、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-replace-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；reset/提案或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 导购状态读当前授权
+
+- GET `/assistant/sessions/{sessionId}/guide-state` 对登录顾客原先仅凭 JWT 归属读 Redis 导购状态，查找后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。读后撤权 403。游客导购状态保持 cookie 归属。缺失 Redis 状态仍 200。售后仍属 P1。
+- 新11unit、工作区全量2754unit/285类与1相关IT首轮全过00:26/16:27:15、00:17/16:26:37；新行程13HTTP=2登录+11应用。读后独立撤权403，恢复后读取200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法会话号400保持；终态 sessionId 01M6DNW540JWVXGWYAC73K9TRS、readAfterRevocation true，模型0。
+- 4自有Java1生产3测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-guide-state-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；导购状态写/提案或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手流回放读当前授权
+
+- GET `/assistant/chat/stream/{traceId}/replay` 对登录顾客原先仅凭 JWT 归属回放，查找后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。读后撤权 403。游客回放保持 cookie 归属。空 Redis 回放仍 200 SSE。售后仍属 P1。
+- 新11unit、工作区全量2743unit/284类与1相关IT首轮全过00:33/16:20:44、00:19/16:20:02；新行程13HTTP=2登录+11应用。读后独立撤权403，恢复后回放200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法traceId 400保持；终态 sessionId 01M6DNG04R23BDDDS4B24NH037、traceId 01M6STRM000000000000000001、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-stream-replay-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；导购状态/提案或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手会话创建写后当前授权
+
+- POST `/assistant/sessions` 对登录顾客原先仅凭 JWT 归属创建，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且创建回滚。游客创建保持 cookie 签发。售后仍属 P1。
+- 新9unit、工作区全量2732unit/283类与1相关IT首轮全过00:31/16:11:40、00:18/16:11:03；新行程11HTTP=2登录+9应用。写后独立撤权403且 ownedCount 0，恢复后创建201；匿名201、错误角色403、暖JWT 403、池满503、非法productId 400保持；终态 sessionId 01M6DMZJQM1H8J74XWWS127EM9、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-session-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；流读或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手反馈写后当前授权
+
+- POST `/assistant/feedback` 对登录顾客原先仅凭 JWT 归属写反馈，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且反馈回滚。游客反馈保持原归属校验。售后仍属 P1。
+- 新11unit、工作区全量2723unit/282类与1相关IT首轮全过00:30/16:06:59、00:17/16:06:22；新行程13HTTP=2登录+11应用。写后独立撤权403且反馈行0，恢复后写入200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法messageId 400保持；终态 sessionId 01M6DMPZZNK3WTFEXX6K5TSTPJ、messageId 01M6FEED000000000000000001、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-feedback-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；其它RAG创建/流读或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手会话消息读当前授权
+
+- GET `/assistant/sessions/{sessionId}/messages` 对登录顾客原先仅凭 JWT 归属读消息，查找后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。读后撤权 403。游客消息读保持原归属校验。空历史仍 200。售后仍属 P1。
+- 新10unit、工作区全量2712unit/281类与1相关IT首轮全过00:27/16:00:54、00:18/16:00:20；新行程13HTTP=2登录+11应用。读后独立撤权403，恢复后读取200且 listed 0；匿名401、错误角色403、暖JWT 403、池满503、非法会话号400、非法limit 400保持；终态 sessionId 01M6DMBYJ9S1MXCZQ1E3P11RFZ、readAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-session-messages-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；反馈写或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手会话列表读当前授权
+
+- GET `/assistant/sessions` 对登录顾客原先仅凭 JWT 归属列表，查找后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。读后撤权 403。游客列表保持原归属校验。售后仍属 P1。
+- 新9unit、工作区全量2702unit/280类与1相关IT首轮全过00:33/15:56:30、00:19/15:55:53；新行程12HTTP=2登录+10应用。读后独立撤权403，恢复后列表200且 listed 1；匿名401、错误角色403、暖JWT 403、池满503、非法limit 400保持；终态 sessionId 01M6DM3T1NGJQQRBHDDP0VT61E、readAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-session-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；其它RAG消息读/反馈写或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手会话删除写后当前授权
+
+- DELETE `/assistant/sessions/{sessionId}` 对登录顾客原先仅凭 JWT 归属软删，写入后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且删除回滚。游客删除保持原归属校验。售后仍属 P1。
+- 新11unit、工作区全量2693unit/279类与1相关IT首轮全过00:29/15:52:38、00:19/15:52:04；新行程13HTTP=2登录+11应用。写后独立撤权403且会话仍为ACTIVE，恢复后删除200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 sessionId 01M6DKWTENDPEPJ7GT9F95GEN5、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-session-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；其它RAG归属写/读或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 助手会话认领写后当前授权
+
+- POST `/assistant/sessions/{sessionId}/claim` 原先仅 JWT `isAuthenticated()`，认领后不再核当前 DB 会话管理权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `ai-session:manage-own`。写后撤权 403 且认领回滚。PreAuthorize 仍 `isAuthenticated()`。售后仍属 P1。
+- 新10unit、工作区全量2682unit/278类与1相关IT首轮全过00:27/15:47:08、00:17/15:46:30；新行程13HTTP=2登录+11应用。写后独立撤权403且会话仍为游客，恢复后认领200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 sessionId 01M6DKJK8ME2T0Z1F369V3B6X8、writeAfterRevocation true，模型0。
+- 7自有Java4生产3测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见assistant-session-claim-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；其它RAG归属写或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 未使用私有助手清理
+
+- 购物车、资料、地址、品牌写、商品媒体写、SKU 写删除当前授权内联后不再调用的私有助手。无新 HTTP 窗口。分类写 `requireForUpdate(id, actor)` 仍保留。售后仍属 P1。
+- 新8unit、工作区全量2672unit/277类首轮全过00:25/15:39:46；HTTP不适用。终态 removedHelpers 8，模型0。
+- 7自有Java6生产1测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见dead-helper-removal契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 当前用户读当前授权
+
+- GET `/auth/me` 原先仅 JWT `catalog:read`，查找后不再核当前 DB 读权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `catalog:read`。读后撤权 403。售后仍属 P1。
+- 新8unit、工作区全量2664unit/276类与1相关IT首轮全过00:26/15:31:09、00:17/15:30:31；新行程10HTTP=2登录+8应用。读后独立撤权403，恢复后读取200；匿名401、无角色403、暖JWT 403、池满503保持；终态 userId 998041、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见auth-me-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；死代码助手清理或 P1 售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单支付最新读当前授权
+
+- GET `/orders/{orderId}/payment` 原先仅 JWT `CUSTOMER` 且 `order:read-own`，查找后不再核当前 DB 读权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `order:read-own`。读后撤权 403。本项不改售后。
+- 新10unit、工作区全量2656unit/275类与1相关IT首轮全过00:26/15:25:28、00:16/15:24:54；新行程12HTTP=2登录+10应用。读后独立撤权403，恢复后读取200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 orderId 998031100、authorizedMissing NOT_FOUND、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-payment-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；死代码助手清理或售后与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单支付写后当前授权
+
+- POST `/payments/mock-pay` 原先仅 JWT `CUSTOMER` 且 `order:pay-own`，写入后不再核当前 DB 支付权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `order:pay-own`。写后撤权 403 且支付回滚。本项不改支付最新读。
+- 新10unit、工作区全量2646unit/274类与1相关IT首轮全过00:59/15:21:21、00:17/15:20:06；新行程12HTTP=2登录+10应用。写后独立撤权403且状态仍为PENDING_PAYMENT、支付行0，恢复后支付201；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 orderId 998021100、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-pay-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；支付最新读或死代码助手清理与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单确认写后当前授权
+
+- POST `/orders/{orderId}/confirm` 原先仅 JWT `CUSTOMER` 且 `order:confirm-own`，写入后不再核当前 DB 确认权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `order:confirm-own`。写后撤权 403 且确认回滚。本项不改支付。
+- 新10unit、工作区全量2636unit/273类与1相关IT首轮全过00:26/15:15:39、00:16/15:14:56；新行程12HTTP=2登录+10应用。写后独立撤权403且状态仍为SHIPPED，恢复后确认200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 orderId 998011100、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-confirm-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；支付或死代码助手清理与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单取消写后当前授权
+
+- POST `/orders/{orderId}/cancel` 原先仅 JWT `CUSTOMER` 且 `order:cancel-own`，写入后不再核当前 DB 取消权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `order:cancel-own`。写后撤权 403 且取消回滚。本项不改订单确认。
+- 新10unit、工作区全量2626unit/272类与1相关IT首轮全过00:27/15:11:43、00:17/15:11:03；新行程12HTTP=2登录+10应用。写后独立撤权403且状态仍为PENDING_PAYMENT，恢复后取消200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 orderId 998001100、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-cancel-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；订单确认或支付与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单详情读当前授权
+
+- GET `/orders/{orderId}` 原先仅 JWT `CUSTOMER` 且 `order:read-own`，查找后不再核当前 DB 订单读取权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `order:read-own`。读后撤权 403。本项不改订单取消/确认。
+- 新9unit、工作区全量2616unit/271类与1相关IT首轮全过00:27/15:01:25、00:17/15:00:45；新行程12HTTP=2登录+10应用。读后独立撤权403，恢复后详情200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 orderId 997991100、authorizedMissing NOT_FOUND、readAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；订单取消或确认与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单列表读当前授权
+
+- GET `/orders` 原先仅 JWT `CUSTOMER` 且 `order:read-own`，查找后不再核当前 DB 订单读取权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `order:read-own`。读后撤权 403。本项不改订单详情/取消。
+- 新8unit、工作区全量2607unit/270类与1相关IT首轮全过00:26/14:57:12、00:17/14:56:35；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后列表200且listed 1；匿名401、错误角色403、暖JWT 403、池满503、非法状态400保持；终态 userId 997981、listed 1、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；订单详情或取消与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客订单创建写后当前授权
+
+- POST `/orders` 原先仅 JWT `CUSTOMER` 且 `order:create`，写入后不再核当前 DB 下单权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `order:create`。写后撤权 403 且订单回滚。本项不改订单列表/详情/取消。
+- 新10unit、工作区全量2599unit/269类与1相关IT首轮全过00:27/14:51:11、00:16/14:50:22；新行程13HTTP=2登录+11应用。写后独立撤权403且订单回滚，恢复后创建201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 orderId 2117147278037065730、orderCount 1、writeAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见order-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；订单列表/详情或取消与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客结账预览当前授权
+
+- POST `/checkout-previews` 原先仅 JWT `CUSTOMER` 且 `order:create`，查找后不再核当前 DB 下单权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `order:create`。读后撤权 403 且不写入预览。本项不改订单创建。
+- 新10unit、工作区全量2589unit/268类与1相关IT首轮全过00:27/14:42:14、00:17/14:41:43；新行程13HTTP=2登录+11应用。读后独立撤权403，恢复后预览200且ready；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法请求体400保持；终态 addressId 2117145094318800898、ready true、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见checkout-preview-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；订单创建与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客购物车删行写后当前授权
+
+- DELETE `/cart/items/{skuId}` 原先仅 JWT `CUSTOMER` 且 `cart:manage-own`，删除后不再核当前 DB 顾客购物车权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `cart:manage-own`。写后撤权 403 且删行回滚。本项不改购物车读或加购/改数量。
+- 新10unit、工作区全量2579unit/267类与1相关IT首轮全过00:26/14:36:22、00:17/14:35:52；新行程13HTTP=2登录+11应用。写后独立撤权403且行仍存活，恢复后删除200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 skuId 997951030、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见cart-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；死代码助手清理与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客购物车改数量写后当前授权
+
+- PATCH `/cart/items/{skuId}` 原先仅 JWT `CUSTOMER` 且 `cart:manage-own`，更新后不再核当前 DB 顾客购物车权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `cart:manage-own`。写后撤权 403 且数量回滚。本项不改购物车读或加购/删行。
+- 新10unit、工作区全量2569unit/266类与1相关IT首轮全过00:26/14:33:09、00:17/14:32:39；新行程14HTTP=2登录+12应用。写后独立撤权403且数量回滚，恢复后更新200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400、非法请求体400保持；终态 skuId 997941030、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见cart-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；购物车删行与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客购物车加购写后当前授权
+
+- POST `/cart/items` 原先仅 JWT `CUSTOMER` 且 `cart:manage-own`，写入后不再核当前 DB 顾客购物车权限；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER` + `cart:manage-own`。写后撤权 403 且加购回滚。本项不改购物车读或其它写。
+- 新10unit、工作区全量2559unit/265类与1相关IT首轮全过00:30/14:28:45、00:15/14:28:12；新行程11HTTP=2登录+9应用。写后独立撤权403且行回滚，恢复后加购201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 skuId 997931030、listedAfterCreate 1、writeAfterRevocation true，模型0。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见cart-add-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；购物车改数量/删行与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客购物车读当前授权
+
+- GET `/cart` 原先仅 JWT `CUSTOMER` 且 `cart:manage-own`，查找后不再核当前 DB 顾客购物车权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER` + `cart:manage-own`。读后撤权 403。本项不改购物车写。
+- 新7unit、工作区全量2549unit/264类与1相关IT首轮全过00:37/14:21:23、00:23/14:20:38；新行程10HTTP=2登录+8应用。读后独立撤权403，恢复后读取200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 userId 997921、listed 0、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见cart-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；购物车写与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客资料更新写后当前授权
+
+- PATCH `/users/me` 原先仅 JWT `CUSTOMER`，更新后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER`。写后撤权 403 且昵称回滚。本项不改购物车。
+- 新10unit、工作区全量2542unit/263类与1相关IT首轮全过00:32/14:16:34、00:30/14:15:52；新行程11HTTP=2登录+9应用。写后独立撤权403且昵称回滚，恢复后更新200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 userId 997911、nickname Updated profile、writeAfterRevocation true，模型0。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-profile-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；购物车与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客资料读当前授权
+
+- GET `/users/me` 原先仅 JWT `CUSTOMER`，查找后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER`。读后撤权 403。本项不改资料写或购物车。
+- 新8unit、工作区全量2532unit/262类与1相关IT首轮全过00:41/14:12:31、00:21/14:11:39；新行程10HTTP=2登录+8应用。读后独立撤权403，恢复后读取200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 userId 997901、nickname Synthetic profile、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-profile-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；资料更新/购物车与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客地址删除写后当前授权
+
+- DELETE `/users/me/addresses/{addressId}` 原先仅 JWT `CUSTOMER`，软删除后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER`。写后撤权 403 且软删除回滚。本项不改资料/购物车。
+- 新10unit、工作区全量2524unit/261类与1相关IT首轮全过00:33/14:07:45、00:22/14:07:02；新行程12HTTP=2登录+10应用。写后独立撤权403且行仍存活，恢复后删除204；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 addressId 2117136377363927042、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-address-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；用户资料/购物车与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客地址默认写后当前授权
+
+- PATCH `/users/me/addresses/{addressId}/default` 原先仅 JWT `CUSTOMER`，设默认后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER`。写后撤权 403 且默认回滚。本项不改删除或资料/购物车。
+- 新10unit、工作区全量2514unit/260类与1相关IT首轮全过00:23/14:03:16、00:16/14:02:37；新行程13HTTP=2登录+11应用。写后独立撤权403且默认回滚，恢复后设默认200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400保持；终态 addressId 2117135266741600257、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-address-default-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；地址删除与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客地址更新写后当前授权
+
+- PATCH `/users/me/addresses/{addressId}` 原先仅 JWT `CUSTOMER`，更新后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER`。写后撤权 403 且更新回滚。本项不改默认/删除或资料/购物车。
+- 新10unit、工作区全量2504unit/259类与1相关IT首轮全过00:34/13:42:27、00:21/13:41:26；新行程14HTTP=2登录+12应用。写后独立撤权403且标签回滚，恢复后更新200；匿名401、错误角色403、暖JWT 403、池满503、缺失404、非法ID 400、非法请求体400保持；终态 addressId 2117129935835734018、authorizedMissing NOT_FOUND、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-address-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；地址默认/删除与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客地址创建写后当前授权
+
+- POST `/users/me/addresses` 原先仅 JWT `CUSTOMER`，插入后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB `CUSTOMER`。写后撤权 403 且插入回滚。本项不改更新/默认/删除或资料/购物车。
+- 新8unit、工作区全量2494unit/258类与1相关IT首轮全过00:24/13:20:12、00:13/13:19:28；新行程11HTTP=2登录+9应用。写后独立撤权403且行回滚，恢复后创建201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体400保持；终态 addressId 2117124411400437762、listedAfterCreate 1、writeAfterRevocation true，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-address-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；地址更新/默认/删除与 B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 顾客地址列表读当前授权
+
+- GET `/users/me/addresses` 原先仅 JWT `CUSTOMER`，列表 SQL 后不再核当前 DB 顾客身份；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `CUSTOMER`。列表后撤权 403。本项不改地址写或资料/购物车。
+- 新7unit、工作区全量2486unit/257类与1相关IT首轮全过00:24/13:16:10、00:13/13:15:37；新行程11HTTP=2登录+9应用。列表后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 addressId 2117123439114657794、listed 1、readAfterRevocation true，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-address-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；地址写/B21 管理 UI 仍为后续切片，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 模型预算快照读当前授权
+
+- GET `/admin/platform/model-budget` 原先仅 JWT `config:manage`，Redis 快照后不再核当前 DB 权限；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `config:manage`。快照后撤权 403。本项不改预算限额发布或其它平台配置写。
+- 新7unit、工作区全量2479unit/256类与1相关IT修齐后全过00:31/13:08:56、00:16/11:20:15；新行程10HTTP=2登录+8应用。快照后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 chatLimit 2、embeddingLimit 3、readAfterRevocation true，模型0。
+- 7自有Java2生产5测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见model-budget-snapshot-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 用户角色替换缺失当前授权
+
+- PUT `/admin/users/{userId}/roles` 原先仅 JWT `rbac:manage`，空 `lockUser` 直接 404；现独立 REQUIRES_NEW/READ_COMMITTED/10 秒后再核同 actor 当前 DB 权限。空用户撤权时 403 非 404。字段仍先规范化。本项不改角色矩阵种子或其它管理写。
+- 新8unit、工作区全量2472unit/255类与1相关IT修齐后全过00:26/11:15:16、00:12/11:14:41；新行程12HTTP=2登录+10应用。缺失用户后独立撤权403，恢复后缺失404、目标替换200；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 missingUserId 997831004、targetUserId 997833、authorizedMissing NOT_FOUND，模型0。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见user-role-replace-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE Mock 物流事件缺失当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/mock-events` 原先缺少独立 HTTP 证据，且 mock 写入未独立 REQUIRES_NEW；现独立 REQUIRES_NEW/READ_COMMITTED/5 秒后再核同 actor 当前 DB `fulfillment:manage`。空运单撤权时 403 非 404。字段仍先规范化。本项不改商城运单事件或发货/认领。
+- 新7unit、工作区全量2464unit/254类与1相关IT首轮全过00:33/10:18:45、00:20/10:18:08；新行程11HTTP=2登录+9应用。缺失运单后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 shipmentId 997821004、source MOCK_LOGISTICS、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见mock-shipment-event-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目启用缺失祖先当前授权
+
+- PATCH `/admin/categories/{categoryId}/status` 启用原先空祖先 `findForUpdate` 直接 404；现查找后再核同 actor 当前 DB 权限。空祖先撤权时 403 非 404。字段仍先规范化。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/更新/软删除或品牌写。
+- 新7unit、工作区全量2457unit/253类与1相关IT首轮全过00:34/10:13:59、00:18/10:13:19；新行程11HTTP=2登录+9应用。缺失祖先后独立撤权403且子类目仍DISABLED，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 categoryId 997811002、parentId 997811001、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-enable-missing-ancestor-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目写后缺失详情当前授权
+
+- POST `/admin/categories` 原先空 `findManagedById` 直接 404；现写后再核同 actor 当前 DB 权限。空详情撤权时 403 非 404 并回滚插入。字段仍先规范化。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改更新/启停/软删除或品牌写。
+- 新7unit、工作区全量2450unit/252类与1相关IT首轮全过00:34/10:09:08、00:20/10:08:29；新行程11HTTP=2登录+9应用。缺失详情后独立撤权403且行回滚，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法code 400保持；终态 code CAT_DETAIL_AUTH、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-write-missing-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌写后缺失详情当前授权
+
+- POST `/admin/brands` 原先空 `findManagedById` 直接 404；现写后再核同 actor 当前 DB 权限。空详情撤权时 403 非 404 并回滚插入。字段仍先规范化。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改更新/启停/软删除或类目写。
+- 新7unit、工作区全量2443unit/251类与1相关IT首轮全过00:35/10:02:41、00:19/10:02:01；新行程11HTTP=2登录+9应用。缺失详情后独立撤权403且行回滚，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法code 400保持；终态 code BRAND_DETAIL_AUTH、writeAfterRevocation true，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-write-missing-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 履约认领缺失订单当前授权
+
+- POST `/admin/fulfillment/orders/{orderId}/warehouses/{warehouseId}/claim` 原先空 `lockOrder` 直接 404；现缺失订单后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。字段仍先规范化。独立 READ_COMMITTED/5 秒短事务。本项不改发货、发货事件或 mock 物流写路径语义。
+- 新7unit、工作区全量2436unit/250类与1相关IT首轮全过00:35/09:56:54、00:19/09:56:09；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 orderId 997781004、warehouseId 997781003、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见fulfillment-claim-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 履约发货缺失查找当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/ship` 原先空 `findShipment` 直接 404；现查找后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。字段仍先规范化。独立 READ_COMMITTED/5 秒短事务。本项不改认领、发货事件或 mock 物流写路径语义。
+- 新7unit、工作区全量2429unit/249类与1相关IT首轮全过00:35/09:51:31、00:20/09:50:51；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 shipmentId 997771004、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见fulfillment-shipment-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 发货事件缺失查找当前授权
+
+- POST `/admin/fulfillment/shipments/{shipmentId}/events` 原先空 `findShipment` 直接 404；现查找后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。字段仍先规范化。独立 READ_COMMITTED/5 秒短事务。本项不改认领、发货或 mock 物流写路径语义。
+- 新7unit、工作区全量2422unit/248类与1相关IT首轮全过00:34/09:45:54、00:19/09:45:16；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 shipmentId 997761004、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见shipment-event-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 库存调整缺失查找当前授权
+
+- POST `/admin/inventory/{inventoryId}/adjustments` 原先空 `lockAccessibleInventory` 直接 404；现查找后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。字段与幂等键仍先规范化。独立 READ_COMMITTED/5 秒短事务。本项不改仓库列表、库存列表或台账读。
+- 新7unit、工作区全量2415unit/247类与1相关IT首轮全过00:35/09:41:50、00:21/09:41:08；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 inventoryId 997751004、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见inventory-adjustment-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 库存台账缺失查找当前授权
+
+- GET `/admin/inventory/{inventoryId}/logs` 原先空 `canReadInventory` 直接 404；现查找后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。ID 与分页仍先规范化。独立 READ_COMMITTED/5 秒只读短事务。本项不改仓库列表、库存列表或调整写。
+- 新7unit、工作区全量2408unit/246类与1相关IT首轮全过00:38/09:37:35、00:20/09:36:49；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 inventoryId 997741004、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见inventory-ledger-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识文件受理解析先于授权
+
+- POST `/admin/knowledge/sources/{sourceId}/versions` 原先可能在校验前查当前 `knowledge:manage`；现非法 sourceId/文件先规范化。非法 ID 400、非法文件 422，且不调用 `currentManagerRole`。写成功路径 stage 后再核保持。本项不改缺失来源或存储 PUT。
+- 新7unit、工作区全量2408unit/246类与1相关IT首轮全过00:35/09:31:04、15:24/07:03:28；新行程11HTTP=2登录+9应用。非法文件在授权前422，恢复后仍422；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 sourceId 997731100、authorizedInvalidFile BUSINESS_RULE_VIOLATION，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-parse-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 本人失败媒体恢复缺失查找当前授权
+
+- POST `/admin/files/{fileId}/recovery` 原先空 `findOwnedKey` 直接 404；现查找后再核同 actor 当前 DB 权限。空结果撤权时 403 非 404。确认与 fileId 仍先规范化。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改列表发现或存储 DELETE。
+- 新2unit、工作区全量2394unit/244类与1相关IT首轮全过00:37/05:19:54、00:19/05:18:54；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 fileId 997721004、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见owned-failed-media-recovery-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体内容读后当前授权
+
+- GET `/admin/files/{fileId}/content` 原先仅 JWT `catalog:manage`；现 ID 先规范化，真实 `findManagedProductMedia` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不返回 Location。缺失文件撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。本项不改上传或媒体关联写。
+- 新7unit、工作区全量2392unit/244类与1相关IT首轮全过00:34/05:14:56、00:15/05:14:16；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照307；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 fileId 997711004、redirected true，模型0。既有管理文件容器 IT 3/3 同步通过。
+- 5自有Java1生产3测1控制器/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-content-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体上传写后当前授权
+
+- POST `/admin/files/product-media` 原先仅 JWT `catalog:manage`；现文件先规范化，真实 `insertUploading` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不留下 ACTIVE 行。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改内容读取或媒体关联写。
+- 新7unit、工作区全量2385unit/243类与1相关IT次轮全过00:49/04:51:27、00:15/04:52:16；新行程11HTTP=2登录+9应用。写后独立撤权403且 ACTIVE 仍0，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法文件名422保持；终态 originalName cover.png、status ACTIVE，模型0。既有上传容器 IT 4/4 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-upload-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目列表读后当前授权
+
+- GET `/admin/categories` 原先仅 JWT `catalog:manage`；现真实 `findAllManaged` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不返回行。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。本项不改创建/更新/启停/软删除或文件上传。
+- 新7unit、工作区全量2378unit/243类与1相关IT首轮全过00:36/04:38:27、00:20/04:37:37；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 code CAT_LIST_AUTH、listed 1，模型0。既有类目容器 IT 7/7 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌列表读后当前授权
+
+- GET `/admin/brands` 原先仅 JWT `catalog:manage`；现真实 `findAllManaged` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不返回行。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。本项不改创建/更新/启停/软删除或类目/文件上传。
+- 新7unit、工作区全量2371unit/242类与1相关IT首轮全过00:36/04:33:49、00:20/04:32:58；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 code BRAND_LIST_AUTH、listed 1，模型0。既有品牌容器 IT 10/10 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目属性列表读后当前授权
+
+- GET `/admin/categories/{categoryId}/attributes` 原先仅 JWT `catalog:manage`；现 ID 先规范化，真实查找后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不返回行。缺失类目撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。本项不改创建/属性字典/文件上传。
+- 新7unit、工作区全量2364unit/241类与1相关IT次轮全过00:34/04:29:22、00:20/04:28:31；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法ID 400保持；终态 categoryId 997671001、attributeId 997671004，模型0。既有类目属性容器 IT 6/6 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-attribute-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 属性列表读后当前授权
+
+- GET `/admin/attributes` 原先仅 JWT `catalog:manage`；现真实 `findAllManaged` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且不返回行。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。本项不改创建/类目属性/文件上传。
+- 新7unit、工作区全量2357unit/240类与1相关IT首轮全过00:38/04:24:19、00:20/04:23:24；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503保持；终态 code ATTR_LIST_AUTH、listed 1，模型0。既有属性容器 IT 6/6 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见attribute-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目属性创建写后当前授权
+
+- POST `/admin/categories/{categoryId}/attributes` 原先仅 JWT `catalog:manage`；现 ID 与排序先规范化，真实 `insertBinding` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失类目/属性撤权时 403 非 404。绑定冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改列表/属性字典/文件上传。
+- 新7unit、工作区全量2350unit/239类与1相关IT首轮全过00:35/04:19:52、00:20/04:19:00；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 categoryId 997651001、attributeId 997651004，模型0。既有类目属性容器 IT 6/6 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-attribute-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 属性创建写后当前授权
+
+- POST `/admin/attributes` 原先仅 JWT `catalog:manage`；现编码、名称、值类型、单位与选项先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。编码冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改列表/类目属性/文件上传。
+- 新7unit、工作区全量2343unit/238类与1相关IT首轮全过00:37/04:14:52、00:21/04:13:47；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 attributeId 2116987076432162817、code ATTR_CREATE_AUTH、enabled true，模型0。既有属性容器 IT 6/6 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见attribute-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体删除写后当前授权
+
+- DELETE `/admin/products/{productId}/media/{fileId}` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `delete` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法版本 400 不访问仓储。缺失商品/关联撤权时 403 非 404。在售商品撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/替换。
+- 新7unit、工作区全量2336unit/237类与1相关IT首轮全过00:36/04:08:36、00:22/04:07:38；新行程11HTTP=2登录+9应用。写后独立撤权403且关联仍存活，恢复后204且文件对象仍在；匿名401、错误角色403、暖JWT 403、池满503、非法版本 400保持；终态 productId 997631001、fileId 997631004、deleted true，模型0。既有媒体容器 IT 5/5 同步通过。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体替换写后当前授权
+
+- PUT `/admin/products/{productId}/media/{fileId}` 原先仅 JWT `catalog:manage`；现媒体类型、主图约束、排序与说明先规范化，真实 `update` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品/关联/文件撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/删除。
+- 新7unit、工作区全量2329unit/237类与1相关IT首轮全过00:35/04:04:48、00:20/04:03:55；新行程11HTTP=2登录+9应用。写后独立撤权403且说明仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997621001、fileId 997621004、altText Replaced alt，模型0。既有媒体容器 IT 5/5 同步通过。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-replace-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品媒体创建写后当前授权
+
+- POST `/admin/products/{productId}/media` 原先仅 JWT `catalog:manage`；现媒体类型、主图约束、排序与说明先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品/文件撤权时 403 非 404。已关联撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改替换/删除。
+- 新7unit、工作区全量2322unit/237类与1相关IT首轮全过00:38/04:01:16、00:20/04:00:18；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997611001、fileId 997611004，模型0。既有媒体容器 IT 5/5 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-media-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 软删除写后当前授权
+
+- DELETE `/admin/products/{productId}/skus/{skuId}` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `softDelete` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法版本 400 不访问仓储。缺失商品/SKU 撤权时 403 非 404。仍启用或仍有订单引用撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/替换或媒体写。
+- 新7unit、工作区全量2315unit/236类与1相关IT首轮全过00:57/03:55:31、00:31/03:54:10；新行程11HTTP=2登录+9应用。写后独立撤权403且行仍存活，恢复后204；匿名401、错误角色403、暖JWT 403、池满503、非法版本 400保持；终态 productId 997601001、skuId 997601002、deleted true，模型0。既有 SKU 容器 IT 6/6 同步通过。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 替换写后当前授权
+
+- PUT `/admin/products/{productId}/skus/{skuId}` 原先仅 JWT `catalog:manage`；现编码、条码、价格、重量与排序先规范化，真实 `update` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品/SKU 撤权时 403 非 404。编码冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/删除或媒体写。
+- 新7unit、工作区全量2308unit/236类与1相关IT首轮全过00:71/03:50:28、00:21/03:48:17；新行程11HTTP=2登录+9应用。写后独立撤权403且编码仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997591001、skuId 997591002、skuCode SKU_REPLACE_AUTH，模型0。既有 SKU 容器 IT 6/6 同步通过。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-replace-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE SKU 创建写后当前授权
+
+- POST `/admin/products/{productId}/skus` 原先仅 JWT `catalog:manage`；现编码、条码、价格、重量与排序先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品撤权时 403 非 404。编码冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改替换/删除或媒体写。
+- 新7unit、工作区全量2301unit/236类与1相关IT首轮全过00:35/03:12:09、00:21/03:10:48；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997581001、skuCode SKU_CREATE_AUTH，模型0。既有 SKU 容器 IT 6/6 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-sku-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品创建编号冲突当前授权
+
+- POST `/admin/products` 编号已存在或插入撞键原先直接 409；现冲突后再核同 actor 当前 DB `catalog:manage`。撤权403 非 409 且不插入，仍授权的冲突 409。本项不改 SKU/媒体写。
+- 新7unit、工作区全量2294unit/235类与1相关IT首轮全过00:34/02:58:26、00:21/02:57:45；新行程11HTTP=2登录+9应用。冲突后独立撤权403且计数仍1，恢复后快照409；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997571001、productNo PRODUCT-DUP-AUTH，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-create-duplicate-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 商品写后缺失详情当前授权
+
+- POST `/admin/products` 与 PATCH `/admin/products/{productId}` 写入后 `requireDetail` 空结果原先直接 404；现空详情后再核同 actor 当前 DB `catalog:manage`。撤权403 非 404 且同事务回滚，仍授权的缺失 404。查找失败 503。本项不改 SKU/媒体详情或编码冲突窗口。
+- 新7unit、工作区全量2287unit/235类与1相关IT首轮全过00:34/02:53:07、00:20/02:52:20；新行程11HTTP=2登录+9应用。缺失详情后独立撤权403且计数仍0，恢复后快照201 DRAFT；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 2116966588574113793 DRAFT，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-write-missing-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目软删除写后最终授权
+
+- DELETE `/admin/categories/{categoryId}` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `softDelete` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法版本 400 不访问仓储。缺失类目撤权时 403 非 404。仍启用或仍有子类目/商品引用撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/更新/启停。
+- 新7unit、工作区全量2280unit/235类与1相关IT首轮全过00:34/02:47:48、00:20/02:46:57；新行程11HTTP=2登录+9应用。写后独立撤权403且行仍存活，恢复后204；匿名401、错误角色403、暖JWT 403、池满503、非法版本 400保持；终态 categoryId 997551001、deleted true、version 2，模型0。既有类目容器 IT 7/7 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目启停写后最终授权
+
+- PATCH `/admin/categories/{categoryId}/status` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `updateStatus` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失类目撤权时 403 非 404。仍有启用子孙撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。启停不是删除授权。本项不改创建/更新/软删除。
+- 新7unit、工作区全量2273unit/235类与1相关IT首轮全过00:35/02:43:34、00:20/02:42:43；新行程11HTTP=2登录+9应用。写后独立撤权403且状态仍为ENABLED，恢复后快照200 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 categoryId 997541001、enabled false、version 2，模型0。既有类目容器 IT 7/7 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-status-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目创建写后最终授权
+
+- POST `/admin/categories` 原先仅 JWT `catalog:manage`；现编码与文案先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失父类目撤权时 403 非 404。编码冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。创建不是删除/启停授权。本项不改更新/启停/软删除。
+- 新7unit、工作区全量2266unit/235类与1相关IT首轮全过00:42/02:38:22、00:20/02:37:00；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 categoryId 2116962727746666498、code CAT_CREATE_AUTH、enabled false，模型0。既有类目容器 IT 7/7 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 类目更新写后最终授权
+
+- PATCH `/admin/categories/{categoryId}` 原先仅 JWT `catalog:manage`；现指定字段先规范化，真实 `update` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失类目/父类目撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。更新不是删除/启停授权。本项不改创建/启停/软删除。
+- 新7unit、工作区全量2259unit/235类与1相关IT首轮全过00:33/02:32:32、00:20/02:31:54；新行程11HTTP=2登录+9应用。写后独立撤权403且名称仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 categoryId 997521001、name Updated category、version 2，模型0。既有类目容器 IT 7/7 同步通过。
+- 7自有Java4生产3测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见category-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌软删除写后最终授权
+
+- DELETE `/admin/brands/{brandId}` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `softDelete` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失品牌撤权时 403 非 404。仍启用或仍有商品引用撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。本项不改创建/更新/启停。
+- 新7unit、工作区全量2252unit/234类与1相关IT首轮全过00:34/02:23:50、00:20/02:23:09；新行程11HTTP=2登录+9应用。写后独立撤权403且行仍存活，恢复后204；匿名401、错误角色403、暖JWT 403、池满503、非法版本 400保持；终态 brandId 997511001、deleted true、version 2，模型0。既有品牌容器 IT 10/10 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-delete-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌启停写后最终授权
+
+- PATCH `/admin/brands/{brandId}/status` 原先仅 JWT `catalog:manage`；现版本先规范化，真实 `updateStatus` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失品牌撤权时 403 非 404。在售占用撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。启停不是删除授权。本项不改创建/更新/软删除。
+- 新7unit、工作区全量2245unit/234类与1相关IT首轮全过00:34/02:19:57、00:20/02:19:19；新行程11HTTP=2登录+9应用。写后独立撤权403且状态仍为ENABLED，恢复后快照200 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 brandId 997501001、enabled false、version 2，模型0。既有品牌容器 IT 10/10 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-status-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌创建写后最终授权
+
+- POST `/admin/brands` 原先仅 JWT `catalog:manage`；现编码与文案先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。编码冲突撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。创建不是删除/启停授权。本项不改更新/启停用/软删除。
+- 新7unit、工作区全量2238unit/234类与1相关IT首轮全过00:34/02:16:10、00:20/02:15:31；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 brandId 2116957264380506113、code BRAND_CREATE_AUTH、enabled false，模型0。既有品牌容器 IT 10/10 同步通过。
+- 6自有Java3生产3测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 品牌更新写后最终授权
+
+- PATCH `/admin/brands/{brandId}` 原先仅 JWT `catalog:manage`；现指定字段先规范化，真实 `update` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失品牌撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。更新不是删除/启停授权。本项不改创建/启停用/软删除。
+- 新7unit、工作区全量2231unit/234类与1相关IT首轮全过00:36/02:10:54、00:20/02:08:57；新行程11HTTP=2登录+9应用。写后独立撤权403且名称仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 brandId 997481001、name Updated brand、version 2，模型0。既有品牌容器 IT 10/10 同步通过。
+- 7自有Java4生产3测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见brand-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 知识动作回执缺失查找当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/{operation}/result` 原先先查当前 `knowledge:manage`，缺失 `observe` 直接 404；现真实查找后再核同 actor 当前 DB 权限。撤权403/身份改变403，非法字段 400 不访问仓储。缺失版本撤权时 403 非 404。仍授权的缺失版本 404。NEVER 事务。本项不改发布/停用执行。
+- 新7unit、工作区全量2196unit/232类与1相关IT首轮全过00:34/00:37:14、00:20/00:28:49；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 versionId 997431200、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-action-receipt-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-02 BE 索引清理工人目标加载当前授权
+
+- 工人 `loadTargetForActor` 原先先查当前 `maintenance:manage` 再校验目标 id，缺失 `find` 直接 404；现 id 先规范化，真实查找后再核同 actor 当前 DB 权限。撤权403/身份改变403，非法 id 400 不访问仓储。缺失任务撤权时 403 非 404。找到后撤权 403 且不返回快照。仍授权的缺失任务 404。独立 READ_COMMITTED/5 秒。本项不改 HTTP `load`/`loadTarget`。
+- 新7unit、工作区全量2189unit/232类与1相关IT次轮全过00:36/00:24:33、00:16/00:06:57；新行程11次=2登录+9应用。缺失查找后独立撤权403，恢复后404；匿名401、错误角色403、暖JWT 403、池满503、非法目标 400保持；终态 sourceJobId 997421000、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-worker-target-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识停用缺失查找当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/disable` 原先先查当前 `knowledge:manage`，缺失 `findPublication` 直接 404；现真实查找后再核同 actor 当前 DB 权限。撤权403/身份改变403，非法字段 400 不访问仓储。缺失版本撤权时 403 非 404。找到后撤权 403 且不写入。仍授权的缺失版本 404。NEVER 事务。本项不改发布/回滚。
+- 新7unit、工作区全量2182unit/232类与1相关IT首轮全过00:23/23:58:49、00:16/23:58:19；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 versionId 997411200、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-disable-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识发布缺失查找当前授权
+
+- POST `/admin/knowledge/versions/{versionId}/publish` 原先先查当前 `knowledge:manage`，缺失 `findPublication` 直接 404；现真实查找后再核同 actor 当前 DB 权限。撤权403/身份改变403，非法字段 400 不访问仓储。缺失版本撤权时 403 非 404。找到后撤权 403 且不调 ES。仍授权的缺失版本 404。NEVER 事务。本项不改停用路径。
+- 新7unit、工作区全量2175unit/232类与1相关IT次轮全过00:28/23:53:36、00:16/23:53:03；新行程11HTTP=2登录+9应用。缺失查找后独立撤权403，恢复后快照404；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 versionId 997401200、authorizedMissing NOT_FOUND，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-publication-missing-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识来源状态写后最终授权
+
+- PATCH `/admin/knowledge/sources/{sourceId}/status` 原先先查当前 `knowledge:manage` 再解析状态；现 status/version 先规范化，真实 `updateStatus` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失来源撤权时 403 非 404。同状态撤权时 403 非 409。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。状态流转不是删除/发布授权。本项不改创建/元数据/商品绑定。
+- 新7unit、工作区全量2168unit/232类与1相关IT首轮全过00:24/23:47:07、00:16/23:46:27；新行程11HTTP=2登录+9应用。写后独立撤权403且状态仍为ENABLED，恢复后快照200 DISABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 sourceId 997391100、status DISABLED、version 1，模型0。既有来源容器 IT 17/17 同步通过。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-status-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识来源商品绑定写后最终授权
+
+- PUT `/admin/knowledge/sources/{sourceId}/product` 原先先查当前 `knowledge:manage` 再解析 productId；现 productId/version 先规范化，真实 `updateProduct` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失来源/商品撤权时 403 非 404。已收版本撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。商品绑定不是删除/发布授权。本项不改创建/元数据/状态。
+- 新7unit、工作区全量2161unit/232类与1相关IT首轮全过00:23/23:43:19、00:16/23:42:40；新行程11HTTP=2登录+9应用。写后独立撤权403且 productId 仍为空，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 sourceId 997381100、productId 997381001、version 1，模型0。既有来源容器 IT 17/17 同步通过。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-product-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对知识来源状态写或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识来源元数据更新写后最终授权
+
+- PATCH `/admin/knowledge/sources/{sourceId}` 原先先查当前 `knowledge:manage` 再解析字段；现类型/标题先规范化，真实 `updateMetadata` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失来源撤权时 403 非 404。已收版本撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。元数据更新不是删除/发布授权。本项不改创建/商品绑定/状态。
+- 新7unit、工作区全量2154unit/232类与1相关IT首轮全过00:23/23:40:11、00:16/23:39:28；新行程11HTTP=2登录+9应用。写后独立撤权403且标题仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 sourceId 997371100、title Updated knowledge source、version 1，模型0。既有来源容器 IT 17/17 同步通过。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-metadata-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对知识来源商品绑定/状态写或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识来源创建写后最终授权
+
+- POST `/admin/knowledge/sources` 原先先查当前 `knowledge:manage` 再解析字段；现编号/类型/标题先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。创建不是删除/发布授权。本项不改更新/状态。
+- 新7unit、工作区全量2147unit/232类与1相关IT首轮全过00:23/23:36:32、00:16/23:35:51；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201 ENABLED；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 sourceId 2116917131056848898 ENABLED，模型0。既有来源容器 IT 17/17 同步通过。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对知识来源更新写或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品状态写后最终授权
+
+- PATCH `/admin/products/{productId}/status` 原先仅 JWT `catalog:manage`；现目标状态先规范化，真实 `updateStatus` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法状态 400 不访问仓储。缺失商品/详情撤权时 403 非 404。上架未就绪撤权时 403 非 422。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。出站失败 503。状态流转不是删除授权。本项不改创建/更新字段。
+- 新7unit、工作区全量2140unit/232类与1相关IT首轮全过00:24/23:26:14、00:16/23:25:35；新行程11HTTP=2登录+9应用。写后独立撤权403且状态仍为DRAFT，恢复后快照200 PENDING_REVIEW；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997351001、status PENDING_REVIEW、mysqlVersion 3，模型0。既有状态容器 IT 6/6 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-status-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品更新写后最终授权
+
+- PATCH `/admin/products/{productId}` 原先仅 JWT `catalog:manage`；现指定字段先规范化，真实 `update` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失商品/类目/品牌撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。更新不是删除/上架授权。本项不改状态流转。
+- 新7unit、工作区全量2133unit/231类与1相关IT次轮全过00:26/23:21:06、00:17/23:20:35；新行程11HTTP=2登录+9应用。写后独立撤权403且标题仍为原值，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 997341001、title Updated product、mysqlVersion 3，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-update-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品状态写或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品创建写后最终授权
+
+- POST `/admin/products` 原先仅 JWT `catalog:manage`；现编号与文案先规范化，真实 `insert` 后再核同 actor 当前 DB 权限。撤权403/身份改变403 且同事务回滚，非法字段 400 不访问仓储。缺失类目/品牌撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。创建不是删除/上架授权。本项不改更新。
+- 新7unit、工作区全量2126unit/231类与1相关IT首轮全过00:31/23:16:39、00:17/23:16:02；新行程11HTTP=2登录+9应用。写后独立撤权403且计数仍0，恢复后快照201 DRAFT；匿名401、错误角色403、暖JWT 403、池满503、非法请求体 400保持；终态 productId 2116912138857824258 DRAFT，模型0。既有商品写容器 IT 同步通过。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品更新写或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品管理列表过滤先解析与读后最终授权
+
+- GET `/admin/products` 原先仅 JWT `catalog:manage`；现过滤先规范化，真实 `findPage` 后再核同 actor 当前 DB 权限。撤权403/身份改变403，非法过滤 400 不访问仓储。详情缺失撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。列表不是删除授权。
+- 新8unit、工作区全量2119unit/231类与1相关IT首轮全过00:26/23:07:00、00:17/23:05:46；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。既有列表/详情容器 IT 同步通过。
+- 8自有Java4生产4测/当前33/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识块预览过滤先解析与读后最终授权
+
+- GET `/admin/knowledge/versions/{versionId}/chunks/preview` 原先先查当前 `knowledge:manage` 再解析 versionId/page/size；现路径与分页先规范化，真实 `parseVersion` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。缺失文档撤权时 403 非解析失败。NEVER 事务、不持久化、不调 ES。预览不是删除/发布授权。
+- 新7unit、工作区全量2111unit/230类与1相关IT首轮全过00:25/23:00:48、00:17/23:00:16；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-chunk-preview-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识来源列表过滤先解析与读后最终授权
+
+- GET `/admin/knowledge/sources` 原先先查当前 `knowledge:manage` 再解析 productId/status/page/size；现过滤先规范化，真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。详情 sourceId 先解析；缺失来源撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。列表不是删除授权。
+- 新7unit、工作区全量2104unit/230类与1相关IT首轮全过00:26/22:57:02、00:17/22:56:30；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-source-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识版本列表过滤先解析与读后最终授权
+
+- GET `/admin/knowledge/versions` 原先先查当前 `knowledge:manage` 再解析 sourceId/status/page/size；现过滤先规范化，真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。列表不是删除授权。
+- 新7unit、工作区全量2097unit/230类与1相关IT首轮全过00:27/22:52:20、00:16/22:51:45；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-version-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品索引任务列表过滤先解析与读后最终授权
+
+- GET `/admin/catalog/index-jobs` 原先先查当前 `catalog:manage` 与 `index-job:manage` 再解析 productId/jobType/status/stage/page/size；现过滤先规范化，真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。详情/重试 jobId 先解析；缺失任务撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。列表不是删除授权。
+- 新7unit、工作区全量2090unit/230类与1相关IT首轮全过00:31/22:48:11、00:17/22:47:35；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-index-job-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 知识索引任务列表过滤先解析与读后最终授权
+
+- GET `/admin/knowledge/jobs` 原先先查当前 `knowledge:manage` 再解析 versionId/status/stage/page/size；现过滤先规范化，真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。详情/重试 jobId 先解析；缺失任务撤权时 403 非 404。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。列表不是删除授权。
+- 新7unit、工作区全量2083unit/230类与1相关IT首轮全过00:28/22:45:18、00:18/22:44:45；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 total 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-index-job-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 平台告警列表过滤先解析与读后最终授权
+
+- GET `/admin/platform/alerts` 原先先查当前 `alert:manage` 再解析 status/severity/component/limit；现过滤先规范化，真实 `find` 后再核同 actor 当前权限。撤权403/身份改变403，非法过滤 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读短事务。确认/关闭缺失告警撤权时 403 非 404。列表不是删除授权。
+- 新7unit、工作区全量2076unit/230类与1相关IT首轮全过00:28/22:41:51、00:17/22:41:12；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 alertId 997261001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见alert-list-filter-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品索引诊断读后最终授权
+
+- GET `/admin/catalog/products/{productId}/index-diagnostic` 原仅 JWT `catalog:manage` 与 `index-job:manage` 及 SQL 读前核权；现路径先校验，真实商品/投影/路由后再核同 actor 当前权限。撤权403/身份改变403，缺失商品撤权时 403 非 404，最终授权依赖失败 503，不返回诊断。非法额外查询 400。独立 REQUIRES_NEW/REPEATABLE_READ/5 秒只读短事务。诊断不是删除/重建授权。
+- 新7unit、工作区全量2069unit/230类与1相关IT首轮全过00:27/22:35:08、00:17/22:34:32；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 productId 997251001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-index-diagnostic-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 索引清理对账预览读后最终授权
+
+- GET `/admin/catalog/index-cleanups/{taskId}/reconciliation-preview` 原仅 JWT `maintenance:manage` 及详情读后核权后直接观察索引；现路径先校验，真实 `detail`/`inspect` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回观察。非法额外查询 400。预览不是删除授权。
+- 新7unit、工作区全量2062unit/230类与1相关IT首轮全过00:28/22:30:57、00:17/22:30:26；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200 INDEX_ABSENT；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 taskId 997241001，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-reconciliation-preview-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 索引清理候选预览读后最终授权
+
+- GET `/admin/catalog/index-cleanup-candidates` 原仅 JWT `maintenance:manage` 且 SQL 快照先授权再校验分页；现筛选先校验，真实 `list`/`collect` 后再核同 actor 当前权限。撤权403/身份改变403，缺失目标撤权时 403 非 404，最终授权依赖失败 503，不返回页。非法额外查询 400。独立 REQUIRES_NEW/REPEATABLE_READ/5 秒只读短事务。预览不是删除授权。
+- 新7unit、工作区全量2055unit/230类与1相关IT首轮全过00:26/22:25:29、00:16/22:24:59；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 items 0，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-preview-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 索引清理对账写后最终授权
+
+- POST `/admin/catalog/index-cleanups/{taskId}/reconcile` 原仅 JWT `maintenance:manage` 后直接把 REVIEW_REQUIRED/CANCELLED 标为 COMPLETED；现真实 `complete`/`audit` 或 COMPLETED 幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，缺失任务撤权时 403 非 404，最终授权依赖失败 503，不返回 COMPLETED。路径与请求体先校验，非法额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。`reconciliationReplay` 同步读后复核。本项不发送 DELETE。
+- 新7unit、工作区全量2048unit/230类与1相关IT首轮全过00:27/22:21:20、00:17/22:20:49；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 REVIEW_REQUIRED，恢复后快照200 COMPLETED/ABSENT_CONFIRMED；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 taskId 997221001、sourceJobId 997221000 COMPLETED，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-reconcile-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理快照解析或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 索引清理恢复写后最终授权
+
+- POST `/admin/catalog/index-cleanups/{taskId}/resume` 原仅 JWT `maintenance:manage` 后直接把 REVIEW_REQUIRED/CANCELLED 写回 PENDING；现真实 `resume`/`audit` 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，缺失任务撤权时 403 非 404，最终授权依赖失败 503，不返回 PENDING。路径与请求体先校验，非法额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。
+- 新7unit、工作区全量2041unit/230类与1相关IT首轮全过00:25/22:16:34、00:17/22:16:03；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 REVIEW_REQUIRED，恢复后快照202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 taskId 997211001、sourceJobId 997211000 PENDING，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-resume-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理对账/快照解析或其它已放行独立窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 索引清理受理写后最终授权
+
+- POST `/admin/catalog/index-cleanups` 原仅 JWT `maintenance:manage` 后直接插入清理任务；现真实 `insert`/`audit` 或幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 PENDING。路径与请求体先校验，非法额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。`replay` 同步读后复核。
+- 新7unit、工作区全量2034unit/230类与1相关IT次轮全过00:28/22:13:27、00:18/22:12:52；新行程11HTTP=2登录+9应用。写后独立撤权403且任务计数仍 0，恢复后快照202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 sourceJobId 997201000 PENDING，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-request-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理恢复写剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复受理写后最终授权
+
+- POST `/admin/catalog/products/{productId}/index-repairs` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接插入修复任务；现真实 `insert`/`configureRepair`/`bind`/`audit` 或幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 PENDING。路径与请求体先校验，非法 productId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失商品撤权时 403 非 404。平台管理员受理同步写后复核。
+- 新7unit、工作区全量2027unit/230类与1相关IT首轮全过00:26/22:07:07、00:17/22:06:34；新行程11HTTP=2登录+9应用。写后独立撤权403且修复任务计数仍 0，恢复后快照202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 productId 997191001 PENDING，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-request-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写/恢复剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复预览读后最终授权
+
+- GET `/admin/catalog/products/{productId}/index-repairs/preview` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接读已发布代数与目录快照；现真实 `publishedGeneration`/`snapshot`/`projectionCounts` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回预览。路径先校验，非法 productId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒短事务。缺失商品撤权时 403 非 404。平台管理员预览同步读后复核。
+- 新7unit、工作区全量2020unit/230类与1相关IT首轮全过00:27/22:03:26、00:17/22:02:52；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 productId 997181001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-preview-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写/恢复或单品修复受理写剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复发布写后最终授权
+
+- POST `/admin/catalog/products/{productId}/index-repairs/{jobId}/publish` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接开始发布；现真实 `beginPublication`/`audit` 或幂等 replay/重授权后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 PUBLISHING。路径与请求体先校验，非法 productId/jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量2013unit/230类与1相关IT次轮全过00:26/21:58:24、00:17/21:57:51；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 READY，恢复后快照202 PUBLISHING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997171001，productId 997171002 PUBLISHING，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-publish-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写/恢复或单品修复预览/受理写剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复取消写后最终授权
+
+- POST `/admin/catalog/products/{productId}/index-repairs/{jobId}/cancel` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接终止任务；现真实 `terminate`/`audit` 或 CANCELLED 幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 CANCELLED。路径与请求体先校验，非法 productId/jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量2006unit/230类与1相关IT首轮全过00:27/21:52:44、00:16/21:52:12；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后快照200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997161001，productId 997161002 CANCELLED，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-cancel-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写/恢复或单品修复预览/受理写/发布剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品索引清理任务取消写后最终授权
+
+- POST `/admin/catalog/index-cleanups/{taskId}/cancel` 原仅 JWT `maintenance:manage` 后直接终止任务；现真实 `cancel`/`audit` 或 CANCELLED 幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 CANCELLED。路径与请求体先校验，非法 taskId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1999unit/230类与1相关IT首轮全过00:28/21:47:57、00:19/21:47:25；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后快照200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 taskId 997151001 CANCELLED，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-cancel-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写/恢复或单品修复预览/写后剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复详情读后最终授权
+
+- GET `/admin/catalog/products/{productId}/index-repairs/{jobId}` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接返回命名空间绑定修复任务；现真实 `find` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回详情。路径与 query 先校验，非法 productId/jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1992unit/230类与1相关IT首轮全过00:25/21:42:10、00:16/21:41:40；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997141001，productId 997141002，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写或单品修复预览/写后剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 单品修复列表读后最终授权
+
+- GET `/admin/catalog/products/{productId}/index-repairs` 原仅 JWT `catalog:manage` 与 `index-job:manage` 后直接返回商品绑定历史页；现真实 `listRepairs` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回页。路径与筛选先校验，非法 productId/cursor/limit 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1985unit/230类与1相关IT首轮全过00:25/21:38:18、00:17/21:37:49；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 items 0，productId 997131001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-repair-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写或单品修复预览/详情/写后剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品索引清理任务详情读后最终授权
+
+- GET `/admin/catalog/index-cleanups/{taskId}` 原仅 JWT `maintenance:manage` 后直接返回任务；现真实 `find` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回详情。路径与 query 先校验，非法 taskId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1978unit/230类与1相关IT首轮全过00:23/21:33:14、00:16/21:32:47；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 taskId 997121001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理受理写或单品修复剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品索引清理任务列表读后最终授权
+
+- GET `/admin/catalog/index-cleanups` 原仅 JWT `maintenance:manage` 后直接返回任务页；现真实 `list` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回页。筛选先校验，非法 cursor/limit 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1971unit/230类与1相关IT首轮全过00:25/21:29:53、00:16/21:28:34；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 items 0，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-cleanup-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理详情/受理写或单品修复剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建发布写后最终授权
+
+- POST `/admin/catalog/index-rebuilds/{id}/publish` 原仅 JWT `maintenance:manage` 后直接开始发布；现真实 `beginPublication`/`audit` 或幂等 replay/重授权后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 PUBLISHING。路径与请求体先校验，非法 jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1964unit/230类与1相关IT首轮全过00:24/21:22:23、00:16/21:21:55；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 READY，恢复后快照202 PUBLISHING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997101001 PUBLISHING，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-publish-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理/单品修复剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建取消写后最终授权
+
+- POST `/admin/catalog/index-rebuilds/{id}/cancel` 原仅 JWT `maintenance:manage` 后直接终止任务；现真实 `terminate`/`audit` 或 CANCELLED 幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 CANCELLED。路径与请求体先校验，非法 jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1957unit/230类与1相关IT首轮全过00:25/21:17:48、00:16/21:17:17；新行程11HTTP=2登录+9应用。写后独立撤权403且任务仍 PENDING，恢复后快照200 CANCELLED；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997091001 CANCELLED，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-cancel-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建发布写后当前授权或清理/修复剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建受理写后最终授权
+
+- POST `/admin/catalog/index-rebuilds` 原仅 JWT `maintenance:manage` 后直接插入任务；现真实 `insert`/`bind`/`audit` 或幂等 replay 后再核同 actor 当前权限。撤权403/身份改变403 且同事务回滚，最终授权依赖失败 503，不返回 PENDING。请求体先校验，非法 JSON 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/10 秒短事务。
+- 新7unit、工作区全量1950unit/230类与1相关IT首轮全过00:24/21:14:19、00:16/21:13:50；新行程11HTTP=2登录+9应用。写后独立撤权403且任务回滚0，恢复后快照202 PENDING；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobCount 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-request-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建取消/发布写后当前授权或清理/修复剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建详情读后最终授权
+
+- GET `/admin/catalog/index-rebuilds/{id}` 原仅 JWT `maintenance:manage` 后直接返回任务；现真实 `find` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回详情。路径与 query 先校验，非法 jobId 或额外查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。缺失任务撤权时 403 非 404。
+- 新7unit、工作区全量1943unit/230类与1相关IT首轮全过00:25/21:08:54、00:16/21:07:45；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 jobId 997071001，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建受理写后当前授权或清理/修复剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建列表读后最终授权
+
+- GET `/admin/catalog/index-rebuilds` 原仅 JWT `maintenance:manage` 后直接返回历史页；现真实 `list` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回页。筛选先校验，非法 cursor/limit 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1936unit/230类与1相关IT首轮全过00:25/21:03:20、00:16/21:02:49；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 items 0，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建详情或受理写后当前授权或清理/修复剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 商品重建预览读后最终授权
+
+- GET `/admin/catalog/index-rebuilds/preview` 原仅 JWT `maintenance:manage` 后直接返回预览；现真实 `projectionCounts` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回预览。筛选先校验，额外 query 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1929unit/230类与1相关IT首轮全过00:25/20:57:50、00:16/20:57:18；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态 activeGeneration 1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-rebuild-preview-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建列表/详情或受理写后当前授权或清理/修复剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 工作台快捷入口读后最终授权
+
+- GET `/admin/dashboard?view=shortcuts` 原仅 JWT 工作角色与对应权限后直接返回静态入口；现真实 `mayRead` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回入口。筛选先校验，非法查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1922unit/230类与1相关IT首轮全过00:23/20:51:09、00:16/20:49:28；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态入口 PLATFORM_HEALTH，模型0。
+- 5自有Java3生产2测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见dashboard-shortcuts-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品重建/清理/修复剩余当前授权窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 工作台任务读后最终授权
+
+- GET `/admin/dashboard?view=tasks` 原仅 JWT 工作角色与对应权限后直接返回任务页；现真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回任务。筛选先校验，非法查询 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。非法投影与任务 SQL 失败 503 保持。
+- 新7unit、工作区全量1915unit/230类与1相关IT首轮全过00:24/20:45:33、00:16/20:45:03；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态指标 PLATFORM_ALERTS，模型0。
+- 8自有Java3生产5测/当前33/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见dashboard-tasks-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对工作台快捷入口当前授权或商品重建剩余窗口；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 工作台计数读后最终授权
+
+- GET `/admin/dashboard` 原仅 JWT 工作角色与对应权限后直接返回计数；现真实 `counts` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回计数。筛选先校验，查询参数 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。计数 SQL 失败 200 UNAVAILABLE 保持。
+- 新7unit、工作区全量1908unit/230类与1相关IT首轮全过00:24/20:40:47、00:16/20:40:07；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法查询 400保持；终态指标 PLATFORM_ALERTS，模型0。
+- 5自有Java3生产2测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见dashboard-counts-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对工作台快捷入口或任务当前授权；B21 管理 UI 仍为前端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 工作台健康读后最终授权
+
+- GET `/admin/dashboard?view=health` 原仅 JWT 工作角色与 `health:read` 后直接返回投影；现真实 `snapshot` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回投影。筛选先校验，非法 view 400。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。探测失败 200 UNAVAILABLE 保持。
+- 新7unit、工作区全量1901unit/230类与1相关IT首轮全过00:24/20:33:47、00:16/20:32:51；新行程11HTTP=2登录+9应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503、非法view 400保持；终态投影 status UNKNOWN，模型0。
+- 4自有Java1生产3测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见dashboard-health-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 平台健康读后最终授权
+
+- GET `/admin/platform/health` 原仅 JWT `health:read` 后直接返回快照；现真实 `snapshot`/`taskSnapshot` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回健康。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。Dashboard 健康 JWT 窗口本项不覆盖。
+- 新7unit、工作区全量1894unit/230类与1相关IT首轮全过00:24/20:28:37、00:16/20:28:07；新行程10HTTP=2登录+8应用。读后独立撤权403，恢复后快照200；匿名401、错误角色403、暖JWT 403、池满503保持；终态参考队列3，模型0。
+- 8自有Java4生产4测/当前33/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见platform-health-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Dashboard 健康当前授权或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE MCP工具列表读后最终授权
+
+- GET `/admin/mcp/tools` 原仅 JWT `config:manage` 后直接返回注册表；现真实 `findActive` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回工具。筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。
+- 新7unit、工作区全量1887unit/229类与1相关IT首轮全过00:24/20:22:42、00:16/20:22:11；新行程11HTTP=2登录+9应用。列表读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、池满503、非法roleCode 400保持；终态参考工具3，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见mcp-tools-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Prompt激活写后最终授权
+
+- POST `/admin/ai/prompt-versions/{versionId}/activation` 原仅 JWT `config:manage` 后直接激活；现真实 `activate` 后再核同 actor 当前权限。撤权403/身份改变403，激活与审计回滚，最终授权依赖失败 503，不返回 ACTIVE。版本查无也先复核再 404。编号先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。作者自审仍 422。
+- 新7unit、工作区全量1880unit/229类与1相关IT首轮全过00:24/20:18:17、00:16/20:17:46；新行程43HTTP=3登录+40应用。激活写后独立撤权403且目标仍DRAFT，版本查无后撤权403而非404，第二管理员恢复后激活200；匿名401、错误角色403、自审422、查无404、非法编号400保持；终态参考模型配置2、模板1、已保留草稿2、已激活2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见prompt-activate-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 MCP 工具 GET 或 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Prompt草稿写后最终授权
+
+- POST `/admin/ai/prompt-templates/{templateCode}/versions` 原仅 JWT `config:manage` 后直接写入 DRAFT；现真实 `createDraft` 后再核同 actor 当前权限。撤权403/身份改变403，草稿与创建审计回滚，最终授权依赖失败 503，不返回 DRAFT。模板查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。激活写本项不覆盖。
+- 新7unit、工作区全量1873unit/229类与1相关IT首轮全过00:26/20:13:15、00:51/20:12:40；新行程33HTTP=2登录+31应用。草稿写后独立撤权403且正文残留0，模板查无后撤权403而非404，恢复后草稿200；匿名401、错误角色403、查无404、非法正文400保持；终态参考模型配置2、模板1、已保留草稿2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见prompt-draft-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Prompt 激活写后授权或 MCP 工具 GET 或 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Prompt版本列表读后最终授权
+
+- GET `/admin/ai/prompt-templates/{templateCode}/versions` 原仅 JWT `config:manage` 后直接返回版本正文；现真实 `findVersions` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回版本。编号与筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。草稿/激活写本项不覆盖。
+- 新7unit、工作区全量1866unit/229类与1相关IT首轮全过00:42/18:57:57、00:19/18:57:07；新行程25HTTP=2登录+23应用。版本读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、非法status 400保持；终态参考模型配置2、模板1、版本1，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见prompt-versions-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Prompt 草稿/激活写后授权或 MCP 工具 GET 或 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Prompt模板列表读后最终授权
+
+- GET `/admin/ai/prompt-templates` 原仅 JWT `config:manage` 后直接返回模板；现真实 `findTemplates` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回模板。筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。版本 GET 与草稿/激活写本项不覆盖。
+- 新7unit、工作区全量1859unit/229类与1相关IT首轮全过00:31/18:54:19、00:19/18:53:40；新行程18HTTP=2登录+16应用。模板读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、非法status 400保持；终态参考模型配置2、模板1，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见prompt-templates-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Prompt 版本读后授权或 MCP 工具 GET 或 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Prompt模型列表读后最终授权
+
+- GET `/admin/ai/models` 原仅 JWT `config:manage` 后直接返回模型配置；现真实 `findModelProfiles` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回配置。筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒只读。模板/版本 GET 与草稿/激活写本项不覆盖。
+- 新7unit、工作区全量1852unit/229类与1相关IT首轮全过15:46/18:49:40、00:19/18:50:40；新行程11HTTP=2登录+9应用。列表读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、池满503、非法capability 400保持；终态参考模型配置2，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见prompt-models-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对 Prompt 模板/版本读后授权或 MCP 工具 GET 或 Admin 健康或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ审批写后最终授权
+
+- POST `/admin/cs/faqs/{faqId}/versions/{versionId}/approve` 原仅 JWT `faq:manage` 后直接入队审批；现真实 `approveAndEnqueue` 后再核同 actor 当前权限。撤权403/身份改变403，审批标记、知识版本、索引作业与审批审计回滚，最终授权依赖失败 503，不返回已审详情。FAQ 查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。作者自审冲突保持。
+- 新7unit、工作区全量1845unit/229类与1相关IT首轮全过00:24/18:01:41、00:17/18:02:10；新行程61HTTP=3登录+58应用。审批写后独立撤权403且审批人为空，FAQ查无后撤权403而非404，恢复后审批202；匿名401、错误角色403、自审409、查无404、非法编号400保持；终态合成FAQ3、已审版本2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-approve-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ提交写后最终授权
+
+- POST `/admin/cs/faqs/{faqId}/versions/{versionId}/submit` 原仅 JWT `faq:manage` 后直接把 DRAFT 改为 PENDING_REVIEW；现真实 `submit` 后再核同 actor 当前权限。撤权403/身份改变403，状态改写、FAQ 版本号与提交审计回滚，最终授权依赖失败 503，不返回待审。FAQ 查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。审批本项不覆盖。
+- 新7unit、工作区全量1838unit/229类与1相关IT首轮全过00:24/17:55:21、00:16/17:55:48；新行程51HTTP=2登录+49应用。提交写后独立撤权403且版本仍为DRAFT，FAQ查无后撤权403而非404，恢复后提交200；匿名401、错误角色403、查无404、非法编号400保持；终态合成FAQ3、待审版本2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-submit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ草稿更新写后最终授权
+
+- PUT `/admin/cs/faqs/{faqId}/versions/{versionId}` 原仅 JWT `faq:manage` 后直接改写 DRAFT；现真实 `updateDraft` 后再核同 actor 当前权限。撤权403/身份改变403，问答改写、FAQ 版本号与更新审计回滚，最终授权依赖失败 503，不返回已改草稿。FAQ 查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。提交/审批本项不覆盖。
+- 新7unit、工作区全量1831unit/229类与1相关IT首轮全过00:24/17:36:36、00:16/17:37:00；新行程43HTTP=2登录+41应用。更新写后独立撤权403且问题残留0，FAQ查无后撤权403而非404，恢复后更新200；匿名401、错误角色403、查无404、非法编号400保持；终态合成FAQ3、草稿版本2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-update-draft-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ草稿写后最终授权
+
+- POST `/admin/cs/faqs/{faqId}/versions` 原仅 JWT `faq:manage` 后直接写入 DRAFT 新版；现真实 `createDraftVersion` 后再核同 actor 当前权限。撤权403/身份改变403，新版、FAQ 版本号与草稿审计回滚，最终授权依赖失败 503，不返回新草稿。FAQ 查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。更新草稿/提交/审批本项不覆盖。
+- 新7unit、工作区全量1824unit/229类与1相关IT首轮全过00:26/17:32:25、00:17/17:32:52；新行程35HTTP=2登录+33应用。草稿写后独立撤权403且问题残留0，FAQ查无后撤权403而非404，恢复后草稿200；匿名401、错误角色403、查无404、非法编号400保持；终态合成FAQ3、草稿版本2，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-draft-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ创建写后最终授权
+
+- POST `/admin/cs/faqs` 原仅 JWT `faq:manage` 后直接写入 DRAFT；现真实 `create` 后再核同 actor 当前权限。撤权403/身份改变403，FAQ、首版与创建审计回滚，最终授权依赖失败 503，不返回新建详情。商品查无也先复核再 404。字段先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。草稿/提交/审批本项不覆盖。
+- 新7unit、工作区全量1817unit/229类与1相关IT首轮全过00:24/17:28:20、00:16/17:28:45；新行程27HTTP=2登录+25应用。创建写后独立撤权403且标题残留0，商品查无后撤权403而非404，恢复后创建201；匿名401、错误角色403、查无商品404、空白标题400保持；终态合成FAQ3，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-create-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ详情读后最终授权
+
+- GET `/admin/cs/faqs/{faqId}` 原仅 JWT `faq:manage` 后直接查详情；现真实 `findDetail` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回详情。查无也先复核再 404。编号先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒。写接口本项不覆盖。
+- 新6unit、工作区全量1810unit/229类与1相关IT首轮全过00:32/17:22:16、00:16/17:22:40；新行程19HTTP=2登录+17应用。详情读后独立撤权403，查无后撤权403而非404，恢复后详情200；匿名401、错误角色403、查无404、非法编号400保持；终态合成FAQ1，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-detail-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE FAQ列表读后最终授权
+
+- GET `/admin/cs/faqs` 原仅 JWT `faq:manage` 后直接翻页；现真实 `findPage` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回页。筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/5 秒。详情/写接口本项不覆盖。
+- 新7unit、工作区全量1804unit/229类与1相关IT首轮全过00:32/17:19:01、00:16/17:19:25；新行程11HTTP=2登录+9应用。列表读后独立撤权403，恢复后列表200；匿名401、错误角色403、非法status400保持；终态合成FAQ1，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见faq-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE Embedding超时配置读写后最终授权
+
+- Embedding 超时配置管理原仅开始 `mayManage`；现 `read` 在 ACTIVE/历史后再核同 actor，`publish` 在真实审计后再核。撤权403/身份改变403，写后旧退役/新版本/审计回滚，ACTIVE 中途变化409。独立 READ_COMMITTED/5 秒。不应用待批客户端超时补丁，不新增 Security 精确匹配，管理 HTTP 仍 denyAll。
+- 新8unit、工作区全量1797unit/228类与1相关IT首轮全过00:31/17:06:01、00:15/17:15:15；新行程8服务观察。读后独立撤权403，写后独立撤权回滚1版本/1审计，恢复后发布2/2；终态模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding客户端保持，本轮无独立全树副本。见embedding-timeout-settings-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它已放行独立当前授权窗口或 B21 管理 UI 后端接线，不触待批 Embedding 客户端/安全匹配，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+### 2026-11-01 BE 审计导出下载写后最终授权
+
+- GET `/admin/platform/audit-logs/export-requests/{requestId}/download` 原仅 JWT `audit:export` 后直接标记已下载并返回流；现真实 `markDownloaded` 后再核同 actor 当前权限。撤权403/身份改变403，下载标记与下载审计回滚，最终授权依赖失败 503，不返回文件。查无可下载对象也先复核再 409。编号先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒。
+- 新6unit、工作区全量1789unit/228类与1相关IT首轮全过00:31/17:01:28、00:16/17:01:54；新行程38HTTP=3登录+35应用。下载写后独立撤权403，恢复后下载200；匿名401、错误角色403、非法编号400保持；终态合成审计行2、导出作业2、可下载作业2、审批人1，模型0。
+- 3自有Java1生产2测/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见audit-export-download-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 审计导出审批写后最终授权
+
+- PATCH `/admin/platform/audit-logs/export-requests/{requestId}/decision` 原仅 JWT `audit:export` 后直接写入审批；现真实 `decideExport` 后再核同 actor 当前权限。撤权403/身份改变403，作业与审批审计回滚，最终授权依赖失败 503，不返回 APPROVED/REJECTED。查无申请也先复核再 404。编号/理由先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒；GET 下载仍仅 JWT 入口，本项不覆盖。
+- 新6unit、工作区全量1783unit/228类与1相关IT首轮全过00:31/16:56:30、00:17/16:56:57；新行程32HTTP=3登录+29应用。审批写后独立撤权403，恢复后审批200；匿名401、错误角色403、自审422、过短理由400保持；终态合成审计行2、导出作业2、审批人1，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见audit-export-decision-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对审计导出下载或其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 审计导出申请写后最终授权
+
+- POST `/admin/platform/audit-logs/export-requests` 原仅 JWT `audit:read` 后直接写入 PENDING；现真实 `appendExportRequest` 后再核同 actor 当前权限。撤权403/身份改变403，作业与申请审计回滚，最终授权依赖失败 503，不返回 PENDING。理由/确认词/筛选先校验，非法参数 400 不访问仓储。独立 REQUIRES_NEW/READ_COMMITTED/10 秒；PATCH 审批/GET 下载仍仅 JWT 入口，本项不覆盖。
+- 新5unit、工作区全量1777unit/228类与1相关IT首轮全过00:31/16:50:45、00:17/16:51:17；新行程24HTTP=2登录+22应用。申请写后独立撤权403，恢复后申请202；匿名401、错误角色403、过短理由400保持；终态合成审计行2、导出作业1，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见audit-export-request-write-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对审计导出审批/下载或其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 审计导出申请详情读后最终授权
+
+- GET `/admin/platform/audit-logs/export-requests/{requestId}` 原仅 JWT `audit:read` 后直接返回作业详情或 404；现真实 `findExportRequest` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回已读详情。查无详情也先复核再 404。编号先解析，非法参数 400 不访问仓储。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；POST 申请/PATCH 审批/GET 下载仍仅 JWT 入口，本项不覆盖。
+- 新6unit、工作区全量1772unit/228类与1相关IT首轮全过00:32/16:44:10、00:16/16:44:45；新行程18HTTP=2登录+16应用。详情/缺失详情读后独立撤权两次403，恢复后详情200；匿名401、错误角色403、非法编号400保持；终态合成审计行2、导出作业1，模型0。
+- 4自有Java2生产2测/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见audit-export-request-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对审计导出申请写后授权或审批/下载或其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 审计日志列表读后最终授权
+
+- GET `/admin/platform/audit-logs` 原仅 JWT `audit:read` 后直接返回脱敏页；现真实 `find` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回已读页。筛选先解析，非法参数 400 不访问仓储。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；导出申请/审批/下载仍仅 JWT 入口，本项不覆盖。
+- 新5unit、工作区全量1766unit/228类与1相关IT首轮全过00:30/16:38:48、00:16/16:39:14；新行程11HTTP=2登录+9应用。列表读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、满池503、非法resultCode 400保持；终态合成审计行2，模型0。
+- 7自有Java4生产3测/当前32/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见audit-log-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对审计导出或其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B26 搜索分析趋势读后最终授权
+
+- GET `/admin/catalog/search-analytics/trends` 原仅 JWT `catalog:manage` 后直接返回按日填空聚合；现真实 `findDailyTrends` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回已读点。日期先解析，非法或超范围 400 不访问仓储。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；列表 GET 读后授权保持。
+- 新5unit、工作区全量1761unit/228类与1相关IT首轮全过00:24/16:33:26、00:16/16:33:56；分析18HTTP=前11+本项7。趋势读后独立撤权403，恢复后趋势200；匿名401、错误角色403、暖JWT 403、非法区间400保持；终态合成检索日志2行，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见search-analytics-trends-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B26 搜索分析列表读后最终授权
+
+- GET `/admin/catalog/search-analytics` 原仅 JWT `catalog:manage` 后直接返回装配页；现真实 `findPage` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回已读页。筛选先解析，非法参数 400 不访问仓储。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；趋势 GET 仍仅 JWT 入口，本项不覆盖。
+- 新5unit、工作区全量1756unit/228类与1相关IT首轮全过00:24/16:27:56、00:16/16:28:27；新行程11HTTP=2登录+9应用。列表读后独立撤权403，恢复后列表200；匿名401、错误角色403、暖JWT 403、满池503、非法outcome 400保持；终态合成检索日志2行，模型0。
+- 6自有Java4生产2测/当前31/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见search-analytics-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对搜索分析趋势读后授权或其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B05 商品索引任务列表/详情读后最终授权
+
+- GET `/admin/catalog/index-jobs` 与详情原仅读前当前权限后直接返回装配页/详情；现真实 `findPage`/`findDetail` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败 503，不返回已读内容；查无详情也先复核再 404。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；重试写后授权与审计边界不变。
+- 新6unit、工作区全量1751unit/228类与1相关IT首轮全过00:24/16:21:56、00:16/16:22:19；重试33HTTP=前30+本项3。列表/详情/缺失详情读后独立撤权三次403，恢复后原404与重试/审计链保持；终态4队列对/4审计，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见product-index-job-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 本人失败媒体恢复写后最终授权
+
+- POST `/admin/files/{fileId}/recovery` 原仅读前 `catalog:manage` 后直接调用内核；现真实 `markDeleted` 后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败保持 DataAccess，不返回 DELETED。独立 REQUIRES_NEW/READ_COMMITTED/10 秒；元数据同事务回滚，存储 DELETE 事务外；列表 GET 与上传补偿边界不变。
+- 新3unit、工作区全量1745unit/228类与1相关IT首轮全过00:24/16:18:08、00:24/16:18:47；恢复24HTTP=前23+本项1。写后独立撤权403且元数据回滚 FAILED，恢复后 SQL 拒绝500、重试200 DELETED、再次 ALREADY；终态 1 ACTIVE/0 FAILED/1 DELETED/1 对象，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见owned-failed-media-recovery-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对商品索引任务列表/详情读后授权或其它独立当前授权窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE 本人失败媒体列表读后最终授权
+
+- GET `/admin/files/product-media/failed` 原仅读前 `catalog:manage` 后直接返回装配页；现真实 `countOwnedFailed`/`findOwnedFailed` 装配后再核同 actor 当前权限。撤权403/身份改变403，最终授权依赖失败保持 DataAccess，不返回已读页。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；恢复 POST、上传补偿与存储事务外边界不变。
+- 新3unit、工作区全量1742unit/228类与1相关IT首轮全过00:25/16:11:48、00:24/16:12:18；发现28HTTP=前27+本项1。列表读后独立撤权403，恢复后 GET 发现 ID 与确认恢复200；终态本人可见 FAILED 2、外人 FAILED 保留、1 ACTIVE 对象，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见owned-failed-media-list-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对本人失败媒体恢复写后授权或其它独立当前授权窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理领取已完成捷径读后最终授权
+
+- 领取发现 COMPLETED 时原直接返回完成视图；现真实锁定 `findTask` 与完成校验装配后再核同 actor 当前权限。撤权403/依赖503，不返回完成视图，不开始 HEAD/DELETE。领取审计、删除许可、完成、列表详情、HEAD 校验与回执恢复边界不变。
+- 新3unit、工作区全量1739unit/228类与1相关IT首轮全过00:26/16:07:34、00:24/16:08:04；清理76HTTP=前75+本项1，登记41不变。捷径读后独立撤权403且无额外存储调用，恢复后自然重放200；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD35/DELETE11/委托8，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-claim-completed-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理完成回执读取读后最终授权
+
+- 回执原在读到 COMPLETED 后直接返回视图；现真实 `findTask` 与完成校验装配后再核同 actor 当前权限。撤权403/依赖503，不返回完成视图。编排把回执路径 403 升为最终失败，不再被提交回执丢失的 503 盖住；未完成仍 null 以便 defer。领取、删除许可、完成审计、列表详情与 HEAD 校验边界不变。
+- 新4unit、工作区全量1736unit/228类与1相关IT首轮全过00:25/16:04:08、00:21/16:04:40；清理75HTTP=前73+本项2，登记41不变。回执读后独立撤权403且完成意图已提交，恢复后自然重放200；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD35/DELETE11/委托8，模型0。
+- 5自有Java2生产3测/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-receipt-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对领取已完成捷径读后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理 HEAD 校验读后最终授权
+
+- 校验原在锁定自有文件/RUNNING 租约后直接返回地址；现真实 `findTask` 与围栏后再核同 actor 当前权限。撤权403/依赖503，不返回地址。已领取租约 defer 为 PENDING，不开始 HEAD/DELETE；领取、删除许可、完成与列表详情边界不变。
+- 新3unit、工作区全量1732unit/228类与1相关IT首轮全过00:24/15:57:46、00:21/15:59:37；清理73HTTP=前72+本项1，登记41不变。校验读后独立撤权403且无HEAD/DELETE，恢复后原删除确认200；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD35/DELETE11/委托8，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-validate-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理完成回执读取读后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理列表/详情读后最终授权
+
+- 列表/详情原仅读前授权，现真实 `listOwned`/`findOwned` 装配后再核同 actor 当前权限；查无详情也先复核再 404。撤权403/依赖503，不返回已读内容。独立只读 REQUIRES_NEW/READ_COMMITTED/5 秒；领取、删除许可、完成与存储事务外边界不变。
+- 新9unit、工作区全量1729unit/228类与1相关IT首轮全过00:24/15:51:38、00:21/15:52:08；清理72HTTP=前69+本项3，登记41不变。读后独立撤权三次403，缺失详情不回404；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD35/DELETE11/委托8，模型0。
+- 3自有Java2改/当前28/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-read-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对其它独立当前授权窗口或 B21 管理 UI 后端接线，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理删除许可审计后最终授权
+
+- 许可原在次数/REVIEW 写后、审计前复核；现真实 `KNOWLEDGE_UPLOAD_DELETE_ATTEMPT_REGISTERED` 与 `KNOWLEDGE_UPLOAD_CLEANUP_REVIEW_REQUIRED` 后再核同 actor 当前权限。撤权403/依赖503，次数、REVIEW 与审计同事务回滚。已领取租约 defer 为 PENDING，不开始 DELETE；领取、完成与存储事务外边界不变。
+- 新8unit、工作区全量1720unit/228类与1相关IT首轮全过00:25/15:48:10、00:21/15:48:35；清理69HTTP=前68+本项1，登记41不变。ATTEMPT 审计实际新增后独立撤权403，次数回滚为0且无DELETE，恢复后原删除确认200；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD35/DELETE11/委托8，模型0。
+- 4自有Java3改/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-permit-audit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理列表/详情读后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理领取审计后最终授权
+
+- 领取原在意图插入/RUNNING 租约写后、审计前复核；现真实 `KNOWLEDGE_UPLOAD_CLEANUP_REQUESTED` 与 `KNOWLEDGE_UPLOAD_CLEANUP_CLAIMED` 后再核同 actor 当前权限。撤权403/依赖503，意图、租约与审计同事务回滚。未形成可 defer 租约，不开始 HEAD/DELETE；删除许可、完成与存储事务外边界不变。
+- 新8unit、工作区全量1712unit/228类与1相关IT首轮全过00:25/15:45:05、00:21/15:45:30；清理68HTTP=前67+本项1，登记41不变。CLAIMED 审计实际新增后独立撤权403，无意图残留且无存储调用，恢复后原缺失确认200；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD34/DELETE11/委托8，模型0。
+- 4自有Java3改/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-claim-audit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理删除许可审计后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 清理完成审计后最终授权
+
+- 完成原在文件 DELETED/意图 COMPLETED 写后、审计前复核；现真实 `KNOWLEDGE_UPLOAD_CLEANUP_COMPLETED` 后再核同 actor 当前权限。撤权403/依赖503，删除标记、完成意图与审计同事务回滚。物理 DELETE 在事务外，保留 FAILED/PENDING 供确认缺失；领取/删除许可、列表详情与存储事务外边界不变。
+- 新5unit/1类、工作区全量1704unit/228类与1相关IT首轮全过00:25/15:39:17、00:21/15:39:51；清理67HTTP=前64+本项3，登记41不变。完成审计实际新增后独立撤权403，FAILED/PENDING/回执0，恢复后确认缺失200且无第二次DELETE；终态11完成意图/11审计/11DELETED，4已登记文件/对象保留，HEAD34/DELETE11/委托8，模型0。
+- 5自有Java1新4改/当前30/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-cleanup-audit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理领取或删除许可审计后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-11-01 BE-B07 上传最终登记审计后最终授权
+
+- 登记原在激活/版本/任务写后、审计前复核；现真实 `KNOWLEDGE_VERSION_RECEIVED` 后再核同 actor 当前权限。撤权403/依赖503，文件激活、版本、任务与审计同事务回滚。`committed()`/`abandon()`、URL/字段/202、hash 去重、存储事务外边界不变。
+- 新5unit/1类、工作区全量1699unit/227类与1相关IT首轮全过00:25/15:27:28、00:24/15:26:07；登记41HTTP=前40+本项1，五登录。审计实际新增后独立撤权403，基线1版本/1审计保持，恢复后原成功/写后撤权/确认丢失/补偿通过；终态4登记/4审计/4ACTIVE+9FAILED/5对象，puts13/删除9完成8，模型0。
+- 4自有Java1新3改/当前29/4证据 HASHES_MATCH；V1–V22/三POM/安全配置/Embedding保持，本轮无独立全树副本。见knowledge-upload-audit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对清理完成审计后授权或其它独立窗口，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-10-31 BE-B06/B07 写入审计后最终授权
+
+- 来源创建/元数据/商品绑定/启停、知识任务retry保留原审计前复核，真实审计后再核同actor当前权限；撤权403/依赖503，业务/版本/任务/租约/次数时间与审计同事务回滚。URL/CAS/成功角色/预算/退避不变，REQUIRED外层事务与最后检查窗口仍在。
+- 新15unit/1类、最终1694unit/226类+2相关IT/2类首轮全过01:09/12:39:30；原管理97HTTP=前92+新五审计后撤权，旧retry50共147TCP观察，五外层RR读服务检查单列。审计实际新增后独立撤权，五分支403与快照全回滚，创建无残留，恢复后原成功/CAS/终态retry通过；模型0。
+- 4自有Java1新3改/1488输入稳定，当前29/4证据与快照1471/4 HASHES_MATCH，17资源另核；V1–V22/三POM/安全配置/Embedding保持。见knowledge-write-audit-final-authority契约/证据/报告，无新DDL/真实库秘密/提交推送部署。下一项核对上传登记审计后授权与提交核实/补偿，UI/正式质量容量/多实例/系统Gate待，持续目标活动。
+
+
+### 2026-10-31 BE-B06/B07 五类读取返回前授权
+
+- 来源列表/详情、版本列表、任务列表/详情原仅读前授权，现读后同actor当前DB复核；查空详情也先复核再404。五入口独立只读REQUIRES_NEW/RC/5秒，外层RR不传播旧权限快照；内部只看已提交数据、嵌套增加连接需求，最终响应窗口/count-items非原子仍在，写入/retry/原preview不改。
+- 新17unit，全1679unit/225类首快照全过，旧重试/失败摘要2IT通过；扩展管理IT外层JWT夹具未标认证致401而失败，仅修夹具后单IT通过27.713秒/12:34:49。三个不同IT分两命令，不称一次整体全绿；92管理HTTP=69旧+23新、五读后撤权/两查空/池满恢复通过，另五外层RR服务检查单列，旧50/66共208TCP观察、模型0。
+- 5自有Java1新4改/1487输入稳定；当前30/6证据与最终快照1470/6 HASHES_MATCH，17资源另核；V1–V22/三POM/安全配置/Embedding不变。见knowledge-read-final-authority契约/证据/当日报告，无新DDL/真实库秘密/提交推送部署。UI/正式质量容量/多实例/系统Gate仍待；下一项核对来源写入/任务retry审计后授权，持续目标保持活动。
+
+
+### 2026-10-31 BE-B21 知识检索参数与组合快照
+
+- 新knowledge-retrieval-settings组发布阈值/两路topK，默认0.72/10/10、阈值0..1最多六小数/topK整数1..10；完整旧三键兼容到首次组发布，组version0与旧键版本分开，部分/坏配置503。当前管理员最终授权/CAS审计/历史20；无DDL/种子改写。
+- 普通问答检索前、导购摘录阶段组合捕获引用+检索参数，独立RC双读变化拒绝；真实两路窗口/阈值及整答共用。修复ES raw_score需2*score-1后非负夹值，raw0.8/cos0.6通过0.5被0.7/0.72拒绝，零阈值可放行有效关键词/零分候选。生成中发布保留快照、下一答新值、历史回放保持；旧显式兼容重载检索默认边界见契约。
+- 最终1662unit/224类、21相关IT/8类首轮全过03:34/11:59:25，新47unit/1IT81HTTP；实际Prompt[5,10,7,1,10,1]、导购[3,0]、37引用/v24审计24/历史20，本机Chat6/Embedding17。七参数授权74/旧知识142购物155引用70保留51共573TCP观察，12传输/3存储IT单列；非正式质量或全部新增。
+- 29自有Java16新13改/1486输入稳定，当前54/8证据与快照1469/8 HASHES_MATCH，17资源另核；另一聊天Dashboard两变化非本项归属。V1–V22/三POM/原Embedding客户端保持，Security仅精确新增本路由，原待批Embedding补丁未应用。契约/knowledge-retrieval-settings-*20261031/当日报告已归档，无既有库/秘密/提交推送部署。
+- B21仍部分完成：原待批Embedding、管理UI、末次授权窗口/外层事务及正式质量容量/多实例/系统Gate待；下一轮按后端计划核对独立缺口继续，持续目标保持活动。
+
+
+### 2026-10-30 BE-B01 工作台全仓能力当前管理员复核
+
+- 缓存admin曾直接绕过仓库映射。现共用DashboardTaskReadSql对allWarehouses=true另查当前ACTIVE未删账户/ACTIVE PLATFORM_ADMIN关系，失败退当前映射，false仍只映射；OR括号保持原任务过滤。仅一生产文件/一旧HTTP测试改动，不碰另一聊天B21/知识/安全迁移/UI或target。
+- 18既有unit首轮通过7.666秒/19:15:15，1扩展IT首轮通过21.915秒/19:17:08；64TCP观察=10登录54GET，新增12GET/旧52含登录，非新增JUnit。暖缓存前后仍含admin，撤关系/禁角色/改角色码均退本仓2，无映射0，恢复全仓4；计数/明细一致，false hint两仓储各2。旧严格参数/伪高JWT/过滤/调仓/满池503恢复保留，模型0。
+- Git6734f35+两自有文件独立1348输入无漂移；见dashboard-global-scope-validation-20261030、专用契约/当日报告。新MySQLRedis/939xxx合成夹具/临时关系角色恢复/精确关系清理/新容器清理已具体获批，不拉镜像/真实认证/provider/既有库。先在任务tmp准备验证，再通过运行时具体审批写回项目，保留所有并行改动；非共享根全量/V22或后续物流精度验收，未提交推送。
+- 仅收窄全仓能力；其他B01工作角色/grant仍有缓存，账户禁用/软删后的映射退路不改，不声称通用403，两个账户分支未新增HTTP注入。RR快照读取后撤权/请求间一致性/多实例/UI/正式质量容量/系统Gate仍待，不重跑已完成旧测量。原Embedding精确补丁仍待原答复。
+
+
+### 2026-10-30 BE-B21 订单支付保留参数与扫描消费者
+
+- 新 order-payment-retention-settings 固定 trade.pending-payment-retention，默认30/整数5..120，严格确认/CAS/当前管理员读后写后复核/版本审计；沿用部署 pending-payment-timeout 并收紧为5..120整分钟。每批选单前一次读策略和时刻，查询/行锁复核同cutoff，下一批新值作用所有仍待付旧/新订单；发布本身不取消/释放/启停扫描，在途批次保留旧值，不承诺逐单冻结期限，不恢复已取消订单。
+- 最终不可变快照首轮1615unit/219类、11相关IT/5类全过，02:25/19:11:11；新30unit/4类、1IT51治理HTTP。11订单最终9取消+1已付+1待付，9释放/9SYSTEM状态变更、reserved4；精确边界/差1ms、批次中发布、坏配置/池耗尽不选单、重复扫描已验。新场景直接调真实任务、固定Clock/SQL夹具，仓储spy委托真SQL仅屏障，不宣称墙钟/新checkout验收。
+- 六类最终授权64HTTP、各六组读后撤权/审计后回滚/读时发布冲突，12版本12审计；旧引用70购物155，总340TCP观察，7既有MockMvc/SQL生命周期含支付竞争另列，不相加。新场景/授权/生命周期模型0，旧回归合成provider另列。先前1615unit通过单列不累计。
+- 16自有Java12新4改、1470输入稳定；当前41声明/6数据证据与快照1453/6 HASHES_MATCH，17资源另核。V1–V22/三POM/Embedding客户端保持，Security精确新增GET/POST本参数；待批Embedding未应用。契约/证据order-payment-retention-settings及当日报告，无新DDL/现有库/前端/提交推送部署。
+- B21仍部分完成：原相似度/两路topK配置实际消费者与单回答一致性、管理UI风险说明/发布接线、末次授权窗口/外层事务、正式质量容量/多实例与系统Gate待。下一项只读核对已有检索键/硬编码窗口与完整要求后继续实现，不扩改保护补丁，持续目标保持活动。
+
+### 2026-10-30 BE-B21 回答引用额度与实际证据选择
+
+- 新 answer-citation-settings 固定 rag.answer-citation-limit，默认 5、整数 1..10；严格确认/CAS/版本审计/当前管理员读后写后复核。普通 RAG 检索前捕获一次，真实证据窗口/Prompt/trace/hits/citation/SSE 使用同一 selected；导购摘录阶段一次快照、整答共用，额度耗尽保留剩余卡片并明确 CITATION_LIMIT_REACHED。分数/Prompt 总长与每商品一条/每答三卡保持，不要求凑满。
+- 最终 1585 unit/215 类、17 IT/6 类全过，03:58/19:01:40；新 38 unit（五新类 34+旧类 4）/1 HTTP IT70观察。真实 Prompt `[5,1,10,1,10]`，生成中发布保留十条、下答新值、导购 `[1,3]`、历史与回放不重算，SQL citation31、v24/24审计/历史20；新场景合成 Chat/Embedding5/11，外部 provider0。
+- 五参数真实平台授权54HTTP（各五组读后撤权/写后回滚/读时发布冲突，最终10版本10审计），旧限流74/购物155/知识142分列，总495观察，非JUnit/全新增；另12传输IT通过，不加入门禁JSON观察数。前两次unit各三夹具错误、第三次17IT八失败三错误独立保留；最终修测试夹具及传输压力额度，生产门禁/20与100默认未放宽。
+- 28自有Java14新14改、1458输入稳定，当前53声明/7证据与快照1441/7 HASHES_MATCH，17资源另核。V1–V22/三POM/Embedding客户端不变；精确新增参数GET/POST安全路由，原待批Embedding补丁未应用。契约 answer-citation-settings、同名前缀证据与当日报告已归档，无新DDL/前端/现有库/提交推送部署。
+- B21仍部分完成：其他检索/阈值/订单保留、管理UI/正式质量容量/多实例与系统Gate待；最终授权到commit/响应及外层事务限制保持。下一项核对订单支付保留参数与现有扫描取消任务，明确对已存在待支付订单的影响后接消费者，持续开发目标保持活动。
+
+### 2026-10-30 BE-B21 助手每小时请求额度与实际准入
+
+- 管理 GET/POST assistant-request-rate-settings 与固定 assistant.hourly-request-limits，20/100 部署默认、游客 1..10000/账号更大至 100000；严格确认/CAS/版本审计、当前管理员读后/写后复核。游客按连接 peer/账号按 UID 用途分离 HMAC，普通/导购流及模型预览共用 Redis TIME 整点小时原子额度，发布不重置。确认/所属历史/GET 回放不消耗；重发/下游失败照计，预览+流两次，非成功问题/费用。
+- 最终 1547 应用 unit/210 类、11 IT/6 类全过，02:41/18:37:29；新 48 unit/6 类、7 IT/2 类，74 新 HTTP 含 4 登录。Redis 48 并发恰好 10 准入；最终 v24/24 审计/历史 20，升降保留用量、同 peer 换 cookie/转发头无旁路、账号隔离、损坏/故障关闭通过。Redis 超时 503 后排队计数恢复时 4→5，业务调用增量 0，不许将 503 解释为一定未扣次数。
+- 扩展平台授权四键读后撤权/写审计后撤权全回滚/读时发布一致性 44 HTTP，最终 8 版本/8 审计；既有入口 61、购物 155、知识五阶段共 142 重跑，总 476 HTTP 非 JUnit/全新增。新准入场景业务服务显式 mock/模型 0，旧 RAG/导购真实业务回归使用本机合成 provider，不能说整命令模型 0；并行物流 16 unit 不归本轮增量。
+- 27 自有 Java/21 新6改，1444 输入稳定；当前 52 声明/7 数据证据与快照 1427/7 HASHES_MATCH，17 资源另核，V1–V22/三 POM/原 Embedding 客户端不变。Security 仅新增本限流参数精确两方法路由，原待批 Embedding 补丁未应用；未新 DDL/真实库/前端/安装/提交推送部署。证据 assistant-request-rate-*20261030/专用契约/当日报告，失败尝试分列且保留。
+- B21 仍部分完成：其他检索/阈值/引用数/保留参数、真实管理 UI、末次授权窗口/外层事务、正式质量容量/多实例与系统 Gate 待。下一项继续核对引用数等参数的真实消费者与单请求配置快照，不触原待批 Embedding 补丁。
+
+
+### 2026-10-30 BE-B11 物流事件毫秒精度与自然重放
+
+- 普通/MOCK事件原输入纳秒而DATETIME(3)落库毫秒，原键重试可能查不到或误判倒退。现仅ShipmentEventService参数边界截断毫秒，查重/排序/写入/首响应同值；同毫秒小数变体重放，同毫秒不同内容可新增，旧键在新事件后仍可重放。Controller/安全/JDBC/迁移/trade/UI未改。
+- 新8参数化方法/16执行与旧授权38/Mock6共60单测首轮全过，7.845秒/18:19:57；新2与旧6共8IT首轮全过，14.940秒/18:27:53。两source实际SQL验证落库/重放/前一毫秒拒绝，两线程并发201/200同ID一行；原授权撤回回滚、可见性和双仓发货保持。MockMvc+签名Bearer/实际验签RBAC/MySQLRedis，新TCP/登录/模型0，不把循环/旧阶段/另一聊天总数相加。
+- Git6734f35普通基线+三自有文件独立快照1349输入前后稳定，当前三源码匹配，7引用档integrity匹配；见shipment-event-precision-validation-20261030、专用契约与当日报告。获本轮具体新MySQLRedis/限定合成夹具/权限恢复/缓存/固定ID清理/新容器清理审批；不拉镜像、真实凭证/provider或现有库。非当前共享根全量/V22验收，未提交推送。
+- 历史行、自动领取/发货时间未迁移/修改；末次授权窗口/外层事务/多实例、正式质量容量/UI及系统Gate仍待。下一独立候选B01工作台缓存admin全仓旁路，先核对当前合约/并行归属；本轮未扩改。另一聊天继续B21限流/知识及其在途安全迁移UI，不接手/发消息或共用target；原Embedding问题待原答复。
+
+### 2026-10-30 BE-B21 已接通参数最终授权与一致快照
+
+- 审查消费者发现预算/Chat超时/入口管理仅开始授权。现三类read短RC5秒，ACTIVE/history后重读ACTIVE并复核同actor；撤权403优先、配置变409无混合snapshot。publish在真实audit写完后复核，已提交撤权/末次故障回滚旧退役/新版本/审计。五运行时方法体、预算/默认/超时/入口消费者不变，不新增路径/参数或嵌套连接。
+- 新24unit/1HTTP IT（34观察含2登录）；最终1483unit/203类、4IT/4类通过，01:51/13:14:27。三组真实读后撤权/写后撤权回滚/读时另HTTP发布v2冲突与恢复均验，最终三键6版本/6审计，池满503恢复。旧预算64/Chat34/入口61另计，共193HTTP不是193JUnit，不加旧85IT/前端计数。
+- 新场景模型/预算键0；旧Chat4+入口3为回环合成模型，不能写整命令模型0。7Java1新6改/1422输入稳定，当前32/6证据与快照1405分别HASHES_MATCH，17资源单核，V1–V22/Embedding客户端/安全保护源保持；首Container导入编译失败0测试，显式导入另冻final通过。见platform-settings-authority契约/证据及当日报告，无新前端/既有库/推送部署。
+- B21其余检索/阈值/限流/保留参数和真实管理UI仍待；下一项先锁定实际要求/默认与单请求配置快照，再做消费者，不触待批Embedding补丁。末次检查/提交响应窗口、外层事务、任意历史修改/多实例/正式质量容量与系统Gate未关闭。
+
+### 2026-10-30 既有消息DTO与窄范围静态契约门禁
+
+- 修商城senderType/sequenceNo/citations、四发送方/五消息状态/三会话状态及可空省略字段；quote_snapshot允许NULL，引用大ID不转Number。AVAILABLE计划公开对象/historical=true与NONE/UNAVAILABLE作判别联合，内容保持unknown需收窄，不新增plan渲染/执行语义。
+- 原应用tsconfig只含src，现新窄配置实际检查探针/现有传输测试，纳入type-check脚本。三负向守卫（role/seq/无plan对象读取）在独立去注释副本真实退出2，2xTS2339+1xTS2322；正副本不变，预期拒绝不计unit失败/数量。
+- 应用+契约类型检查、129既有测试/34文件及3TS文件lint全过，无新unit/HTTP。5文件2新3改，278输入两份各自稳定，当前5自有匹配；7未变Java/SQL锚点/4证据HASHES_MATCH，旧HTTP仅引用，未重跑旧后端全量/管理端。见rag-history-dto契约/证据及当日报告；无Java/DDL/运行时/UI变化、安装/既有库/推送/部署。
+- DTO接线局部完成；下一项只读复核B21参数实际消费者与并行/保护范围，避开待原具体答复的Embedding补丁。完整B08/UI/版本对比、正式质量容量/多实例/P1与系统Gate继续待验。
+
+### 2026-10-30 既有P0引用SSE字段与来源版本接线
+
+- Java真实wire sourceTitle/sourceVersion/pageNo现正确投影sourceFile/version/page，单条/旧批量共用，保留quote片段/大ID字符串；旧mock别名兼容，非法/缺失版本不猜值。助手全页/抽屉/引用列表显示“来源版本 vN”，只表达引用快照，无新私有下载或P1历史功能。
+- 新12unit/3DOM，商城类型检查/129测试（34文件）与7文件lint全过；DOM引用列表与其他两处共同格式调用/typecheck分开，不当作全页浏览器验收。Node22.22.2在engines内，依赖未安装。另1个真实发布旅程IT通过39.037秒/12:13:40，新增断言两个实际SSE与历史HTTP引用逐字段相等；历史32/旧110为重跑，无新增HTTP或Java单测，旧1459/85/342不累加。
+- 商城3新4改/276输入稳定，后端仅1测试改/1421输入稳定，1404与2证据及当前29/4证据分别HASHES_MATCH，额外17资源另核，TS/Vue手工hash不扩宽校验器。Java生产/V1–V22不变，未部署/迁移现有库/推送；见citation-wire-projection契约/证据与接线报告。
+- 下一项审查商城既有消息DTO的role/seq与Java senderType/sequenceNo/citations不一致；仅修已有类型契约，不提前接P1历史页面。完整B08/UI/版本对比、协调发布/正式质量容量/多实例及系统Gate继续待验。
+
+### 2026-10-30 BE-B08 历史引用真实HTTP追溯
+
+- 仅新helper/原旅程插桩，两份测试文件，验证已有owner消息接口，不增加P1历史功能或角色旁路。两个实际SSE答案基线逐字段匹配持久citation，停用/回滚/替换后四消息/两引用快照及HTTP数据不变；新检索仍ACTIVE-only。
+- 新32HTTP观察（含1登录）验证真实缓存到期/replay409与历史保留、Redis暂停仍可读、SQL池满503恢复、其他游客/运营/管理员200空、认领后旧cookie失效/新owner内容保持、owner现有DELETE软删后隐藏而另一会话可读。来源13/版本审计13保持，claim审计1另计，历史读取模型新增0。
+- 最终24既有unit/2类和1扩展IT全过，37.886秒/12:04:05；不是32JUnit，也不与旧1459unit/85IT或前端342相加。首轮误读accepted wire字段在baseline前失败，仅修夹具另冻final通过。1421输入稳定，当前27/7证据与快照1404分别HASHES_MATCH，额外17资源另核，生产/DDL/UI不改，V1–V22保持；见knowledge-historical-citation契约/证据及当日报告。
+- 下一项修既有P0商城引用字段映射：真实sourceTitle/pageNo/sourceVersion未映射到sourceFile/page/version，标题退化ID且页码/版本未显示。仅修已有契约和版本呈现，不新增P1历史页面；B08/UI、协调发布/正式质量容量/多实例及系统Gate仍待。
+
+### 2026-10-30 BE-B08 动作提交结果明确核实
+
+- 新只读POST /knowledge/versions/{id}/{publish|rollback|disable}/result复用原严格确认体，当前DB R4/R6读前/返回前复核；精确本人/目标/动作/来源确认和原因审计，COMMITTED给原结果，UNCONFIRMED显式null仅表示暂未证实，不能确定失败。当前观察状态与历史结果分开，不借当前ACTIVE推断提交；核实不写状态/审计/ES/模型。
+- 管理端保存本页原请求，提供明确核实并阻止重复动作；输入后来修改不改变核实内容，未证实或依赖失败保留；明确结束提示不代表失败。上下文只在组件内存，页面卸载不支持恢复；本轮未部署。
+- 最终1459unit/203类、85IT/17类全过（03:33，11:50:45），管理端类型检查/342测试通过；新54unit/21仓储IT用例/22HTTP观察/9前端测试。真实commit后独立连接观察再响应故障503可查回执；后续状态变化/审计拒写/暖撤权/读后撤权/池满503恢复均验。六个此前其他旅程未重跑，不累加先前70或失败尝试。
+- 1420输入稳定，当前37输入/13证据与快照1403分别HASHES_MATCH，额外17资源/前端179另核；自有12Java（10新2改）/4前端修改，无并行额外输入差异，V1–V22未改。首轮4IT失败、前端类型检查与另一次编译失败均保留并修正后独立副本复验；见knowledge-action-result契约/证据和当日报告。
+- B08仍部分满足；下一项完整历史引用真实HTTP/UI追溯。受控故障不证明任意OS死亡，多实例/正式质量容量/协调发布及G3/G4/P0继续待验，无既有库迁移或提交推送。
+
+### 2026-10-29 BE-B08 明确确认与回滚原因事务审计
+
+- 修复回滚弹窗原因未传API：发布/停用/回滚严格绑定操作、目标与来源版本confirmation，回滚reason规范后1..500码点；service/JDBC入口均复核，旧未确认请求400。当前R4/R6授权、ES核验/单ACTIVE规则不变，原因及hash与状态/实际角色/trace同事务，审计失败或写后撤权全回滚。管理端增加文字确认，捕获打开弹窗时来源版本；取消不请求，拒绝保留输入。
+- 最终固定副本1405unit/201类、70IT/22类全过（14:05，21:28:16），管理端类型检查与333测试/40文件通过；自身新增68unit、1直接仓储IT用例、30真实HTTP观察、9前端测试。其他91unit增量为并行履约/客服，不归本项；初定向/失败尝试不累加，目录测试旧选择器仅维护测试后独立最终副本复验。
+- 后端1410输入稳定，快照1393与当前49输入/14证据分别HASHES_MATCH，额外17资源和前端179输入单核；自有24Java（7新17改）/5前端文件，V1–V22未改。原归档保留，v2追加归属澄清；见knowledge-publication-consent契约/证据及当日报告。无部署或现有库迁移。
+- B08保持部分完成：提交结果不确定的回执核实、完整历史引用HTTP/UI、协调客户端/后端发布、正式资料质量容量与多实例/系统Gate继续待验。下一项先推进提交结果核实，不将503当作确定未提交，也不将2条SQL引用保留等同完整追溯。
+
+### 2026-10-29 BE-7.4 黄金集材料声明离线检查准备
+
+- 新增独立`check_golden_materials.py`、最终31项新测试、两条合成元数据和专用文档；父实现/集成，两个子代理分测试/文档，另作只读复核。只核对80条目标分层20/15/15/10/20、主标注声明、分层复核至少4/3/3/2/4、记录摘要绑定与分歧解决日期，不读取问题/答案/qrels/标注原文，不接P1管理接口。
+- `declarationStatus=COMPLETE`仅表示声明机械完整；gate/formalDatasetReview固定NOT_EVALUATED、dataAuthenticity/reviewerIdentity固定NOT_VERIFIED。不同ID/日期/hash不能证明真人、独立性、正确标签或真实资料，不能用字段校验关闭黄金集复核或系统Gate。
+- 初30/30后只读复核发现超长JSON整数可能逃出固定错误分类；仅新工具限制整数转换长度/包装ValueError并新增1测试，重新冻结6输入，final31/31通过0.010秒，无失败/错误/跳过，30+31不相加。两版实际CLI仍仅同2条合成元数据、声明标注1/复核1/INCOMPLETE；另独立冻结零case超长整数探针，实际退出2/INVALID_JSON/无stderr。完整数量正例只测试聚合计数，未生成80条记录，旧指标25不改不跑。
+- 1MiB输入白名单、隐藏路径/符号链接/非普通文件拒绝，输出独占新文件，不覆盖/删除，测试临时材料保留；DB/模型/HTTP/Maven/Docker为0，无安全/迁移/UI/并行文件改动。final6输入执行后两根匹配，另1探针前后匹配；初/最终日志与源字节包均归档，见golden-materials-tool-validation-final-20261029、专用契约和当日报告。新切片未提交推送。
+- 正式80条真实分层材料、至少16条独立人类复核及分歧结论、真实资料/参数冻结、具体授权后的正式运行/质量容量与全角色UI仍待。P0/G4/G5保持未关闭；无新增真实资料/许可时不重复本轮30、旧25/CLI或hash轮询，也不提前接收P1。Embedding原保护补丁仍待原答复。
+
+### 2026-10-29 BE-B14 只读咨询队列当前授权
+
+- 先核对P0/P1 Gate和并行范围，仅补B14，未提前接收B15/P1。3份main给原GET/筛选/脱敏DTO增加正身份与当前ACTIVE非删账户/ACTIVE角色csread查前查后复核；任意显式grant角色保留，无CS/admin白名单。只读RC5秒，授权DB故障固定503/撤权403，查询故障沿原全局；不改安全/迁移/RAG/UI或另聊天文件。
+- 首49定向(23新/3旧unit、18启动、5架构)通过17.509秒；HTTP编译2.092秒。首IT因Docker socket目标不存在在容器/应用前报1环境错误/HTTP0；获批启动现有Docker并确认就绪后同源码1IT通过20.500秒，19:30:05结束。49未重跑，不计2不同IT或首轮全绿。
+- 最终44真实TCP观察(5登录39 GET)=旧30回归+新14。暖cache下五类账户/角色/权限撤回403无data及恢复、自定义角色仅csread登录读取、真实查询5条后另一autoCommit连接已提交撤权403不泄露/恢复、池满503恢复均验。8存储/5可见/cs_ticket0/模型0；合成MCP/trace/反馈不冒充实际执行或provider故障。
+- Git ef32ae7 V1–V21+自有依赖、本轮unit1030/HTTP1031输入无漂移、6源码匹配。见support-queue-authority-validation-20261029、专用契约及当日报告；非当前共享根全量/并行V22验证，无新迁移或提交推送。
+- count/items非原子，最后授权到响应有窗口/REQUIRED受外层影响；UI整链/正式质量容量/多实例/系统Gate仍待。后续先核对7.4正式评测输入/独立复核准备，不能用合成80条或字段校验代替人工黄金与独立复核。P1仍待Gate，不重复已测授权；Embedding原具体保护补丁仍待原答复。
+
+### 2026-10-29 BE-B11 队列与物流事件当前授权
+
+- 两子代理分别改队列/事件，父代理补Mock授权和集成；避开并行knowledge/file/search/UI/安全/迁移及共享target。队列/普通事件当前ACTIVE账户/角色双grant，DBadmin才全仓；Mock仅当前ACTIVE admin+fulfillment:manage，不新增order读取权限。
+- 队列RC5秒、查询前和脱敏映射后复核；事件RC5秒，新写/自然键重放/唯一键回退三返回分支均复核对应权限和锁定shipment仓库，原CREATED/时间/查重/source/visibility保持。顾客timeline继续订单getOwned后调用，不套员工guard或改trade。
+- 首127定向全过（新unit68=队列24/事件38/Mock6，影响回归36、启动18、架构5），17.748秒；首30IT(旧26新4)全过17.896秒，14:14:51结束。真实读后撤权队列无内容、新事件写后回滚、已有重放撤权/恢复、Mock无order权限仍可用且cachedadmin降权拒绝均验；唯一键回退仅unit，不冒称真实竞态。
+- MockMvc+签名Bearer/RBAC/MySQLRedis，非真实登录/TCP；TCP/登录/模型新增0，不并入旧122观察。1028独立输入无漂移/9源码匹配，基线ef32ae7 V1–V21+自有依赖，不含并行V22/知识新实现，不声称共享根全量。见fulfillment-queue-event-validation-20261029、契约及当日报告。
+- count/headers各时点过滤映射、loadLines沿头部、最后不比映射集合；读后调仓/total-items原子性、提交窗口、外层REQUIRED、多实例/UI/质量容量/P1/系统Gate仍待。新改动未提交推送；下轮按独立实际功能/验证缺口选片，不重复已有授权场景。旧Embedding精确许可仍待原答复。
+
+### 2026-10-29 BE-B06/B07 知识版本与任务公开失败摘要
+
+- 版本列表原先直接透传SQL error_code/error_message，现与任务列表/详情共用API白名单：21种精确代码/固定摘要，未知非null代码含空白/大小写/换行变体统一通用失败，null代码抑制孤立诊断。任务原15摘要保持，补识别实际读取/完整性/内联/来源停用6种；不修改数据库/解析器/worker诊断或其余DTO字段、分页筛选/状态机与授权。
+- 新32unit/1类及1真实登录JWT/MySQL/Redis HTTP IT。66观察含5登录，31组历史版本/任务覆盖21认可、8未知、孤立/无错误各1；运营/管理员/获权客服读取、分页/失败/待审核筛选、逐份任务详情，匿名/FAQ-only/错误角色/暖缓存撤权拒绝、连接池满503与恢复均验。完整原始SQL行保留，来源version0、审计/模型新增0；不冒充31类实际provider故障。
+- 最终同命令1246unit/195类、63相关IT/16类通过，03:42、14:02:08结束；35定向不累加。原清理64/上传40/来源69/发布27+31/重试50/调度34均回归，阶段终态独立，不混作新增脱敏HTTP。
+- 1399复制输入前后无漂移，快照1382 Java/SQL/POM、额外17资源/config/seed单独hash；当前6自有Java+22迁移+3POM=31与11证据，两根HASHES_MATCH。4新增/2修改Java，无新迁移，V1–V22不变；前清理后无额外并行Java差异，其他模块内容仍只作上下文。见knowledge-failure-redaction契约/summary/snapshot-inputs及当日报告，系统Gate均NOT_EVALUATED。
+- B06/B07继续部分完成。已定位下一项B08：回滚UI收集reason但API client仅发送expectedSourceVersion，后端请求亦无明确确认/原因字段，实际原因未通过此契约落审计；先核对高风险交互/审计需求再实现。UI、正式资料/provider质量、容量/多实例/G3/G4/P0仍待，无真实秘密/既有库操作/外部提交或部署。
+
+### 2026-10-29 BE-B07 自有失败与停滞知识上传的明确清理
+
+- 新增本人知识上传列表/详情/明确清理三入口，当前DB R3/R4/R6+knowledge:manage，管理员也不越owner；闭合指纹/确认请求、正Long/分页、no-store及实际OpenAPI。10分钟静默期/合法元数据/所有已知引用保护，ACTIVE登记文件不可清理。
+- 短RC事务将过期UPLOADING转FAILED、创建唯一意图/审计/60秒token租约，防原上传恢复激活；HEAD/DELETE在实际SQL事务外且之前复核授权/指纹/引用/租约。每意图最多3次持久删除许可，预算尽后可确认缺失、无第4次DELETE；无自动清理worker。
+- 真实JWT/MySQL/Redis/MinIO覆盖暂停实际PUT后的过期接管/旧token/上传恢复409、请求审计回滚、HEAD后撤权/新增引用、删除确认丢失、完成审计回滚及实际commit完成后确认丢失；自然重放0额外存储。逻辑Clock前移721秒，不冒充OS死亡或真实等待，最终检查至外部请求仍有窗口。
+- 新清理64HTTP观察=63业务API+1OpenAPI，10意图/10完成审计/10 DELETED，原4ACTIVE/4对象字节hash保留，版本/任务/上传审计各4不变；HEAD31/DELETE端口10（3故意不执行/7实际委托），5次SDK夹具补对象/1次移除另记。上传旧40HTTP为前阶段，不能混写终态；worker关闭/模型0仅证明受理和清理。
+- 新44unit/3类；最终固定副本1214unit/194类与62不同相关IT/15类通过，13:48:55结束。首命令1214/34后发现部分类筛选名不符，第二命令仅补缺失5类/28IT，不重复、不累加前两次44或首次2IT。新迁移IT验证V21→V22保留3文件/1引用、重复0、约束与81业务表。
+- 1395复制输入前后无漂移；独立校验1378 Java/SQL/POM，额外17资源/config/seed单独hash；当前原工作区19自有Java+22迁移+3POM=44，10证据，两边HASHES_MATCH。其他21个库存/告警/履约Java差异不归本轮。见knowledge-upload-cleanup专用契约、summary/snapshot-inputs及当日报告，系统Gate均NOT_EVALUATED。
+- V22纯追加意图表/约束与在线文件owner状态索引，不改V1–V21，无既有库迁移；发布DDL元数据锁/容量及回退保留历史仍须评估。B06/B07仍部分完成，下一项其他知识版本DTO原始错误脱敏与B08明确确认/原因，UI/正式资料/provider质量/多实例/G3/G4/P0仍待，无外部提交或部署。
+
+### 2026-10-29 BE-B11 领取、发货当前授权与事务回滚
+
+- 本聊天两个子代理分别推进claim/ship，父代理新增DB授权端口及集成；不接手另一聊天知识上传恢复/安全/迁移或共用target。当前ACTIVE非删账户+ACTIVE角色权限并集包含fulfillment:manage及order:read-authorized，显式自定义角色与跨角色组合可用；当前DB ACTIVE admin才全仓，目标仓仍ENABLED/当前映射，不信缓存admin。
+- 两写服务RC/5秒，scope actor贯穿原订单动作/库存流水。领取写完订单状态/日志和shipment/items后、发货写完库存/流水/订单项/shipment/event及最后一仓订单迁移后，再查权限和目标仓；403使事实全回滚，原state/version/预留/重复tracking规则保留，trade核心/接口不改。
+- 新36unit、启动18、最终架构5，共59不同定向通过；最终26IT(旧21/新5)通过18.068秒、13:15:16结束。首compile漏白名单已有TestAccessTokens在测试前停止；首54/26通过后架构1项发现测试auth-domain依赖，改中性probe与既有缓存helper、不放宽断言，再验5架构及同26IT通过；不累计52IT。
+- 新5场景为MockMvc+真实签名Bearer/RBAC/Redis/MySQL：暖缓存撤任一权限/禁用账户角色、cached admin降权、自定义双grant仅本仓，以及领取/发货真实写后另一连接提交撤权403/完整回滚/恢复；旧双仓旅程/连接KILL恢复也回归。非实际登录/TCP HTTP，新增TCP/登录/模型请求均0，不并入旧122TCP。
+- Git ef32ae7基线+前阶段自有依赖及本轮代码，1025独立输入无漂移、11自有源码匹配；fulfillment-authority-validation-20261029/专用契约/当日报告及原始日志归档。不是共享根全量；无新迁移/安全/真实库/provider或新提交推送。
+- 最后检查到提交有窗口，REQUIRED可能继承外层事务；不推断任意晚到/多实例永久原子撤权。下一独立候选队列读取及timeline/event/mock-events当前权限，须先核对原合约；B11整项/P1/质量容量/UI/系统Gate未关闭。旧Embedding精确许可仍待原人类答复。
+
+### 2026-10-29 BE-B07 知识上传暂存、原子登记与提交结果核实
+
+- 上传继续原multipart路由/响应字段，移除调用方actor参数，当前DB R3/R4/R6+knowledge:manage贯穿预检/暂存/存储前/最终登记前后；FAQ-only和错误角色拒绝，额外获权客服可上传。成功no-store，路径ID正Long；实际空流和控制字符文件名拒绝，原10MiB/MIME/签名/内容hash规则保留。
+- 修复旧FileObjectLifecycle.activate独立REQUIRES_NEW提前提交的问题：先短事务锁启用来源/查重/持久UPLOADING，存储put在实际SQL事务外，最终短READ_COMMITTED事务复核来源版本/权限，文件模块MANDATORY激活与版本、PENDING任务、KNOWLEDGE_VERSION_RECEIVED审计同提交。来源锁串行分配versionNo，不自动发布/不改来源版本。
+- 失败先核实登记结果；只能锁定完全匹配的自有UPLOADING/FAILED元数据、排除所有已知引用并提交FAILED后，才在事务外删除自有对象。真实审计拒写、put后及文件/版本/job写后撤权、put期间来源状态/元数据变化均回滚/拒绝并补偿；不会删除ACTIVE或有引用的登记文件。
+- 真实数据库完成commit后注入两次确认丢失：完整回执可查则恢复原202和已分配版本号；检查不可用则503但保留ACTIVE文件/版本/任务/审计/对象，随后同内容409不重复建任务。并发相同内容两次已暂存/put，202+409只登记一份，失败方仅清自身随机key；已登记原字节持续核验保留。
+- 新40应用HTTP含5登录/2来源创建/实际私有MinIO预览；存储端口put12、delete尝试8/委托完成7，不等于SDK底层HTTP次数。最终12文件元数据=4ACTIVE+8FAILED，4版本/4任务/4上传审计、版本号1..4，5物理对象=4登记+1失败清理保留；模型预算/分块0、worker关闭仅证明受理，失败对象明确恢复继续待办。
+- 最终不可变快照1134应用单测/188类及48相关IT/11类通过，02:46、2026-10-29 12:51结束；上传自身新增20unit/2类、1HTTP IT，其他库存/告警共享改动不归本轮。25定向、两次失败2IT、专项2通过和共享目录1134/48均不累加：两次失败为事务代理设桩和未先预热运营JWT缓存的夹具问题。
+- 共享目录首轮虽全过，但期间其他模块测试输入变化，改在独立target不可变复制复验。1360复制输入前后无漂移；独立校验器覆盖快照1348 Java/SQL/build及当前工作区36声明输入（12自有Java+21迁移+3POM），其余12配置/测试资源/seed另作复制前后hash。两边HASHES_MATCH、8份证据，当前自有12与快照一致；不声称整个共享工作区停止变化。V1–V21不变，无新迁移/既有库迁移。
+- B07继续部分完成：暂存/原子受理与谨慎补偿已验，下一项明确失败/中断知识上传的当前授权查看和恢复，保留静默期、引用/归属/审计及未知删除结果边界。其他版本DTO脱敏、B08确认/原因、UI/正式资料/provider/质量容量/多实例/G3/G4/P0仍待；无真实秘密/provider、外部提交或部署。
+
+### 2026-10-29 BE-B11/B24 并发库存与告警当前授权
+
+- 按人类明确并发指示，本聊天独占告警和库存服务/授权仓储/对应测试，两子代理分工、父代理集成；另一聊天继续知识上传与提交补偿。未改并行知识/搜索/安全/迁移或共享target。
+- 告警当前DB ACTIVE账户/角色实际alert:manage前后复核，READ_COMMITTED/5秒状态与实际授权角色审计同事务，成功no-store；显式自定义grant保留，旧审计失败500/状态规则保留。库存当前DB权限和管理员身份、SQL仓库范围、调整/幂等重放写后与目标复核；缓存admin降权不全仓，原inventory:manage自定义授权契约保留。
+- 70不同定向分阶段通过：普通单元47（告警24/库存23）、架构5、启动路由18。首轮14IT通过后发现实现额外角色门槛比旧契约窄，移除并补显式自定义角色真实HTTP，再仅复验库存12通过；不同IT仍14，不相加26。最后12IT 36.236秒，2026-10-29 12:48:47结束；首次父reactor缺子目录在测试前停止，改-f模块后成功。
+- 最终适用TCP应用HTTP122：告警新47/旧36、库存最终39，库存初31不再相加、MockMvc不计TCP；模型0。四个真实JDBC读/写后独立连接已提交撤权点403及回滚、冷暖满池503/恢复、最终6告警审计/3CLOSED和4库存流水通过。
+- Git ef32ae7普通基线叠加自有代码，HTTP1015输入前后无漂移，19自有源码匹配；见parallel-authority-validation-20261029、专用契约及当日B11/B24报告。不是当前共享根全量或P0 Gate。读取中途调仓不回溯已读列表，total/items非原子快照；最后复核至提交/响应仍有窗口，不推断多实例。
+- 新切片尚未提交/推送；原Embedding具体补丁仍待原人类答复，不重复问。下一独立候选为B11领取/发货当前授权复核，先查并行归属；正式资料/provider/独立质量/容量/UI及P1仍待。
+
+### 2026-10-28 BE-B06 来源管理当前授权、事务审计与私有预览
+
+- B06/B07来源CRUD/列表/详情、版本列表和分块预览新增当前DB授权：ACTIVE未删除用户、ACTIVE客服/运营/管理员角色及活动角色授予的knowledge:manage。默认FAQ-only和错误工作角色带grant403，额外获权客服无需商品双权限；B08发布范围不扩大。
+- 来源写入短READ_COMMITTED/5s事务先授权，保留规范化/乐观版本/接收版本后禁止改资料或商品归属，实际写入后再次复核同actor，再同提交KNOWLEDGE_SOURCE_*审计。create移除调用方actor形参，实际角色取当前SQL；审计保留身份/类型/商品/状态/版本及标题/描述SHA-256，不写原文，中文UTF-8摘要实际核验。
+- 真实触发器拒写使创建/元数据/商品归属/停用四类503全回滚；停用失败连同任务/版本/错误/租约一起回滚。来源写后另一线程已提交撤权403回滚；并发停用200+409/一次审计。最终8来源审计、正常来源版本5/夹具来源2，管理员兼CUSTOMER仍记PLATFORM_ADMIN。
+- 停用沿用同事务终止未完成任务/版本，并补清heartbeat_at；启用来源不会恢复预算或自动重启，明确旧任务retry才排队，次数1→2、版本仍FAILED。新夹具最终2来源/8来源审计/1重试审计，Embedding/Chat预算0、分块/Outbox/重建/清理新增0，worker关闭仅证明受理与状态事务。
+- 私有预览Propagation.NEVER，解析前及返回前当前授权；实际内联解析委托器断言无SQL事务，读后已提交撤权403且无预览内容。来源/版本筛选与预览ID为1..Long.MAX_VALUE，非法0/负数/unsigned溢出400，写版本必须0..2147483646；成功no-store，SQL故障固定503。
+- 首轮18专项中旧17通过/新HTTP1因实际安全白名单漏PATCH /knowledge/sources/*/status而失败403；仅补这一精确authenticated路由，新增匿名401/错误角色403后18专项全过。旧MockMvc补持久运营身份/明确关闭worker及provider/AFTER_CLASS清理，未引入生产审计删除接口。
+- 最终同一命令1070应用单测/182类、47相关IT/10类全部通过，02:31、20:34结束；新增36unit/2类及1HTTP IT/69观察（5登录/2审计查询）。44定向与两轮18专项不累加，旧26/37/69IT并非本轮全量复跑。1331 Java/SQL/build输入前后无漂移，19本轮源码/6份证据一次HASHES_MATCH；配置/seed仅归档时hash，V1–V21不变，无既有库迁移。
+- B06/B07保持部分完成：上传仍缺当前权限/审计且SQL事务包住对象存储，提交失败补偿边界需继续实现；版本其他错误DTO脱敏、B08确认/原因、UI/正式资料/provider/独立质量容量/多实例/G3/G4/P0仍待。下一项复核上传staging/最终登记/提交未知与补偿，沿用文件模块已有模式；无真实秘密/provider、外部提交或部署。
+
+### 2026-10-28 BE-B08 知识发布当前权限与事务审计角色
+
+- 依据功能分配B08 R4/R6，publish/rollback/disable现在要求当前DB ACTIVE未删除用户、ACTIVE商品运营/管理员角色及活动角色授予的knowledge:manage。FAQ-only、明确获knowledge权限的客服、错误角色带grant均403；B07客服任务权限不扩成B08发布权限，默认授权不改。
+- 服务在真实ES验证前检查当前权限；验证仍在SQL事务外。最终activate/disable短READ_COMMITTED/5s事务在来源加锁前及版本/来源写入后、审计前再次检查；保留完整已验证快照比对、每来源单ACTIVE、旧版停用和来源版本CAS。
+- 仓储接口移除调用方actorRole参数，审计使用当前SQL实际角色（管理员优先于运营），不再按缓存角色排序。真实审计拒写503回滚状态/时间/来源版本；真实ES验证后撤权403阻止提交，写入后另一线程已提交撤权403回滚整个事务。成功no-store，SQL依赖固定503，sourceVersion最大可更新值2147483646。
+- 扩展真实FAQ发布IT新增31HTTP（3登录/2审计查询），并发停用200+409/一次审计；管理员兼有CUSTOMER角色仍记PLATFORM_ADMIN。新增4成功动作/4审计、4真实ES验证读取，Embedding/Chat新增0。先前27HTTP源版本3/审计3是前阶段快照，新阶段最终源版本7/审计7、ACTIVE/1物理文档/1分块/2历史引用。
+- 最终同一命令1034应用单测/180类及26相关IT/6类全部通过，01:50、19:48结束；新增8unit、2直接仓储IT，既有真实HTTP扩展31观察。15定向/16专项不累加，之前37/69IT未全数重跑。1325 Java/SQL/build输入执行前后无漂移，8本轮源码/5份证据由独立校验器HASHES_MATCH绑定；配置/seed仅归档时hash。
+- 无新迁移，V1–V21不变，隔离空库回放/重复迁移仍通过；既有业务库未迁移。当前权限是受理点复核，不保证撤权与提交永久原子，也不把ES验证和SQL提交变成分布式事务。
+- B08改为部分满足：当前授权/审计/已有发布链已验，明确确认/原因与UI、正式资料/provider/独立质量容量/多实例/G3/G4/P0仍待。下一项B06来源CRUD/版本查询仍仅依赖缓存权限且写入缺少当前actor和同事务审计，继续补齐；上传的网络存储/补偿边界单独处理。本轮无真实秘密/provider、外部提交或部署。
+
+### 2026-10-28 BE-B07 知识任务当前授权、生命周期重试与审计
+
+- 知识任务列表/详情/retry保留knowledge:manage入口，服务逐次查询当前DB ACTIVE用户、ACTIVE客服/运营/管理员角色及活动角色授予的knowledge:manage。默认FAQ客服不自动增权；单独获知识权限的客服无需商品双权限，错误角色带grant仍403。暖JWT撤权、停用用户/角色均拒绝。
+- retry使用5s READ_COMMITTED事务：授权→原失败状态/剩余预算→joined CAS校验启用未删除来源、UPLOADED/PARSING/INDEXING/FAILED版本、非DONE任务及当前次数→排队/清旧故障租约→再授权→KNOWLEDGE_INDEX_JOB_RETRY_REQUESTED审计同提交。真实拒写503及入队后另一连接已提交撤权403均完全回滚；并发202+409/一次审计。
+- 不重置原累计预算或30/60/120秒退避，不改变来源/版本状态、不自动发布；排队后重复409。缺失/非知识/删除来源404；停用来源、ACTIVE版本、DONE及耗尽409。0/负数/unsigned溢出在version筛选/详情/retry均400，Long.MAX_VALUE仍可用。成功no-store，错误摘要仅返回固定允许清单文案，未知码转通用失败且不暴露存储原文。
+- 新50实际HTTP含5登录、2审计查询，最终5排队/5审计、实际角色与trace/UTC毫秒nextAt一致，客服不增加audit:read。已耗尽仍3，版本9 FAILED/1 ACTIVE保持；新夹具关闭调度、领取端口0，模型预算/分块/Outbox/重建/清理新增0，仅证明受理排队。
+- 最终同一命令1026应用单测/180类及37相关IT/9类全部通过；新增14unit/1类及3IT用例（新HTTP1、既有repository新增2）。20定向与两轮12专项不累加；真实发布27、调度34、耗尽33、商品重试30为当前独立回归，不宣称旧18/69IT全数重跑。
+- 首轮12专项11过/1测试末尾误判常驻WorkerService应不存在；改为调度器不存在且claimBatch从未调用后12全过，再完成37全回归。声明1324 Java/SQL/build输入执行前后无漂移，9本轮源码、6份证据由独立校验器HASHES_MATCH绑定；V1–V21不变，配置/seed仅归档时hash。
+- B07改为部分满足：任务授权/重试后端已验，上传/来源/版本其他入口当前授权仍待，UI/真实资料/provider/独立质量容量与G3/G4/P0未关闭。已确认下一项版本发布/回滚/停用沿用缓存身份且最终事务无当前权限复核，继续补齐。无既有业务库迁移、真实凭证/provider、外部提交或部署。
+
+### 2026-10-28 BE-B05 旧商品任务当前授权与重试事务审计
+
+- 旧/index-jobs列表/详情/重试现查当前DB ACTIVE用户、ACTIVE商品运营/管理员角色及catalog:manage/index-job:manage双权限，JWT入口仍index-job:manage。暖缓存撤权、带双grant但错误角色403；成功no-store，原筛选/分页/字段保留。
+- retry短READ_COMMITTED事务先授权，校验原FAILED/关联DEAD/未耗尽及job-event类型/商品/版本/计数一致，更新两队列后再次授权，再写PRODUCT_INDEX_JOB_RETRY_REQUESTED审计。真实拒写503和另一线程已提交撤权403均回滚两队列。
+- 审计actor/实际角色、请求trace、新次数/UTC毫秒nextRetryAt与响应及两队列一致；管理员查询可见4条，运营没有因此获得audit:read。并发202+409/一次增量和审计，排队后重复409。缺失/非商品retry改为契约404，状态不符/无或错配Outbox/耗尽仍409，不重置次数或30/60/120秒退避。
+- 新30HTTP最终4队列对/4审计，次数2/2/2/1，耗尽仍3，模型预算/ES写端口0。worker关闭只证明排队注册，不宣称索引已完成；已受理事件也不因之后撤权自动取消，当前权限检查不是与提交永久原子撤权。
+- 最终同一命令1012应用单测/179类及18相关IT/8类全部通过；新增6unit/1实际HTTP IT（30请求含3登录、2审计查询），旧MockMvc3例补持久身份与生命周期。13定向、8专项及首轮1012/18不累加，前一阶段69IT未全数重跑。1322声明Java/SQL/build输入执行前后无漂移，7本轮源码/9份证据由独立校验器HASHES_MATCH绑定；V1–V21未改，YAML/seed仅归档时hash。
+- 首轮1012/18断言全过，但旧MockMvc容器销毁后缓存上下文仍调度审计worker访问旧DB；补无关worker/provider关闭、AFTER_CLASS清理及零审计worker断言后，同范围全复验，已知旧调度栈最终0。原日志/输入hash保留，正式结论绑定修正后源码。
+- B05旧重试后端缺口已补，UI/正式保留/资料与质量容量、B07及G3/G4/P0仍部分完成。下一项知识任务源码也发现当前授权/审计与unsigned-ID边界缺口，先复核FAQ/知识管理角色范围再实施。本轮无迁移、真实provider/秘密、外部提交或部署。
+
+### 2026-10-28 BE-B05 运营单商品修复、明确发布与恢复
+
+- 新增产品路径/catalog/products/{productId}/index-repairs的预览/受理/历史/详情/取消/明确发布；当前DB ACTIVE商品运营/管理员及catalog:manage/index-job:manage双权限。六字段REPAIR只从路径取商品，四字段发布须PUBLISH_REPAIR，闭合JSON/no-store/独立OpenAPI；全量及其他商品路径任务404，不能借此执行全量或清理。
+- 受理、worker领取/预留/READY、发布切换按持久任务实际operation授权。FULL/cleanup仍仅maintenance管理员；REPAIR可用原管理员维护权或独立运营双权限。单撤maintenance并不撤销仍有效的修复权限；原管理员入口仍检查维护权，停止新修复许可须撤回对应角色/catalog/index权限。
+- 沿用已发布同契约源、目标唯一重算/其他向量严格复用、O(N)新代复制/全覆盖验证与明确alias发布，不改业务版本/不为其他商品自动付费补算。幂等/namespace锁/预算/审计保留；取消后的目标调用不退款。新操作审计记录真实PRODUCT_OPERATOR，不再硬写PLATFORM_ADMIN；历史收尾无当前活动角色时可空。
+- 实际自动调度新增38HTTP：4运营任务（2成功发布/1READY后取消/1预留前撤权失败），新增本机Embedding2、删除端口新增0、手工worker0；业务版本4未变，原目标同版本损坏修复、非目标源内容保留、墓碑0调用，最终active12。切换前撤权保持PUBLISHING/alias6，管理员明确重新授权后恢复；并发同键一任务/一审计、审计故障回滚、范围404/历史游标均断言。
+- 新V21仅加(namespace,repair_product_id,id)商品历史索引，INPLACE/LOCK=NONE；实际V20→21保留4旧全量/repair历史的范围/状态/来源/请求人/预算，EXPLAIN使用新索引，重复迁移0，80业务表。V15/V17升级/旧无契约任务终止也通过；既有业务库未迁移。
+- 最终同一命令1006应用单测/179类及69IT/16类全部通过；新增27unit（service9/预留2/切换1/闭合controller15）、1个V20升级IT，扩展既有HTTP38请求。74定向及4专项IT不累加。1321声明Java/SQL/build输入执行前后无漂移，20本轮源码与16份证据经独立校验器HASHES_MATCH绑定；V1–V20不变，仅追加V21。YAML/seed仅归档时hash。
+- 首轮74定向73通过/1Mockito重复设桩递归错误，改doAnswer后同74通过；首轮新IT编译AssertJ泛型歧义、0用例执行，局部变量修正后4专项与最终全回归通过。旧管理员53/预览19/删除32/核对20在新运营38之前，原模型8与新增2分列；历史active6/保留事实不是新阶段终态。
+- 发布先迁移21并升级全部worker，再启用运营意图；旧worker会按旧管理员规则拒绝运营任务，不支持混合旧二进制。回退停用执行并保留索引/任务/所有代；小型EXPLAIN/LOCK=NONE不等于生产metadata锁/容量验收。SQL/ES非原子，不能撤回已许可在途网络调用；任意手工ABA/跨实例晚到边界仍待。
+- B05继续部分完成：运营修复后端链已验，UI/正式保留/真实资料与独立质量/容量/多实例/全角色和G3/G4/P0未关闭。下一项核对旧index-jobs重试入口的当前DB授权与事务审计，保持普通失败重试和新明确重建的语义区分；无真实provider/秘密/外部提交或部署。
+
 ### 2026-10-28 BE-B05 商品实时索引版本对账
 
 - 新增GET /api/v1/admin/catalog/products/{productId}/index-diagnostic，规范正Long、无query/namespace/generation覆盖，JSON/no-store和独立OpenAPI。当前DB ACTIVE商品运营/管理员角色及catalog:manage/index-job:manage双权限；带双grant但角色不符仍403，暖JWT撤权和ES读取后撤权均阻止返回。
@@ -1058,10 +2710,10 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 | B02 分类品牌 | 商品运营/管理员 | 分类树、品牌、属性、启停用 | 商品目录表 | 满足 |
 | B03 商品列表 | 商品运营/管理员 | 筛选、分页、上下架、同步状态 | 商品、SKU、索引任务 | 满足 |
 | B04 商品编辑 | 商品运营/管理员 | 草稿、SKU、媒体、规格、发布门禁 | 商品/SKU/文件/Outbox | 满足 |
-| B05 索引同步 | 商品运营/管理员 | 对账、重试、单品/全量重建 | Outbox、索引/维护任务、代际/重建分项、cleanup意图和mall_search_log | **部分满足**：运营/管理员实时只读版本对账、既有失败重试及管理员全量/单品、发布、精确UUID清理/核对已验；当前979单测/14相关IT通过（前阶段67IT不重计）。运营单商品修复执行/UI、正式保留/质量/容量/多实例仍待，无生产删除。 |
-| B06 知识列表 | 运营/客服/管理员 | 来源、版本、状态、绑定商品、预览 | 知识源/版本/分块 | 满足 |
-| B07 上传任务 | 运营/客服/管理员 | 上传、解析进度、失败原因、重试 | 文件、知识版本、索引任务 | 满足 |
-| B08 版本回滚 | 商品运营/管理员 | 版本对比、发布、停用、回滚 | 知识版本、任务、审计 | P1 满足 |
+| B05 索引同步 | 商品运营/管理员 | 对账、重试、单品/全量重建 | Outbox、索引/维护任务、代际/重建分项、cleanup意图和mall_search_log | **部分满足**：实时对账、运营修复/发布、旧任务当前授权/事务重试审计及管理员全量/清理/核对已验；当前1012单测/18相关IT通过（旧69不重计）。UI/正式保留/资料质量/容量/多实例仍待，无生产删除。 |
+| B06 知识列表 | 运营/客服/管理员 | 来源、版本、状态、绑定商品、预览 | 知识源/版本/分块、审计 | **部分满足**：来源授权审计、版本查询/私有预览、上传登记/本人失败清理及版本/任务公开失败摘要已验；UI/正式资料质量仍待。 |
+| B07 上传任务 | 运营/客服/管理员 | 上传、解析进度、失败原因、重试 | 文件、知识版本、索引任务、清理意图、审计 | **部分满足**：当前授权/原子登记/回执核实、本人失败/停滞上传有界明确清理及公开失败摘要已验，固定副本1246单测/63相关IT通过；B08确认/UI/正式质量/多实例仍待。 |
+| B08 版本回滚 | 商品运营/管理员 | 版本对比、发布、停用、回滚 | 知识版本、任务、审计 | **部分满足**：当前授权/确认原因审计/本人结果核实、旧引用32HTTP、P0引用SSE/版本呈现与消息DTO静态接线局部已验；范围见各knowledge/citation-wire/rag-history-dto契约。完整UI/版本对比、协调发布与正式质量容量仍待。 |
 | B09 待履约 | 仓储/管理员 | 仓库范围、待拣货、最小 PII | 订单、库存、仓库授权 | 满足 |
 | B10 发货物流 | 仓储 | 承运商、单号、商品项、确认发货 | 发货单/事件/库存日志 | 满足 |
 | B11 库存盘点 | 仓储/管理员 | 现存/预占/可售、调整原因、流水 | 库存/库存日志 | 满足 |
@@ -1074,7 +2726,7 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 | B18 质量报表 | 客服/管理员 | 引用、拒答、检索、延迟指标 | trace、retrieval、eval | P1 满足 |
 | B19 黄金集 | 客服/管理员 | 数据集、问题、来源、运行评测 | `ai_eval_*` | P1 满足 |
 | B20 用户角色 | 管理员 | 禁用、角色分配、最后管理员保护 | RBAC 表、审计 | 满足 |
-| B21 系统参数 | 管理员 | 阈值、topK、超时、功能开关、版本发布 | `sys_config` | 表结构可承载；每日模型调用上限、Chat请求超时、问答/导购/游客入口开关的版本/审计/实际消费者已专项通过，其他参数/检索/Embedding超时及前端发布仍待；Chat请求超时不是全SSE期限 |
+| B21 系统参数 | 管理员 | 阈值、topK、超时、功能开关、版本发布 | `sys_config` | **部分满足**：预算/Chat超时/AI入口/小时限流/回答引用/订单支付保留/知识阈值与两路topK已有版本审计及实际消费者、最终授权与一致快照；最新1662unit/21相关IT，新检索81HTTP，见knowledge-retrieval-settings契约。真实管理UI仍待，Embedding保护补丁待原具体答复；保留参数作用下一批全部待付订单，Chat请求超时非全SSE期限，503计数确认不确定。 |
 | B22 模型 Prompt | 管理员 | 外部模型档案、Prompt 版本、激活/回滚 | model/prompt 表 | P1 满足 |
 | B23 MCP 策略 | 管理员 | 工具、Schema、角色、超时、调用日志 | MCP 表 | 表满足，UI/seed 需 DB-03 对齐 |
 | B24 健康任务 | 管理员 | MySQL/Redis/ES/MinIO/Model API/MCP、任务重试 | 任务/告警 + Actuator | 满足；不得再显示 Ollama |
@@ -1233,6 +2885,8 @@ Day 01-Day 05 必须执行 100 次依赖探针：Chat 非流式 20 次、流式 
 前端页面完成定义：视觉与 `mall-ui-prototype` 对齐；不直接 import `mocks/*`；正常/加载/空/错误/无权限状态可触发；API/SSE 契约测试通过；桌面 1440px 与移动 390px 无溢出；关键流程保留截图和 traceId。
 
 ### 7.4 实验协议与指标采集
+
+2026-10-29新增独立材料声明检查工具`check_golden_materials.py`及最终31项测试，契约见`backend/docs/day65/golden-materials-contract.md`。检查80条分层、主标注与至少16条分层复核声明的内部一致性；只演示2条合成元数据，原指标工具不改。COMPLETE只是机械声明完整，真实资料/真人身份/独立性/标签正确性未验证，formalDatasetReview与gate仍NOT_EVALUATED；以下人工材料、复核和真实运行要求均未由工具替代。
 
 2026-10-27新增离线来源级指标计算工具及25项合成测试，见backend/tools/retrieval-eval/README.md和backend/docs/day65/retrieval-metrics-contract.md；仅为以下协议的计算准备，不替代80条标注、独立复核、实际检索/模型运行与系统验收。MRR明确为输入排名窗口内的观测值；工具不实现B19/P1管理功能。
 

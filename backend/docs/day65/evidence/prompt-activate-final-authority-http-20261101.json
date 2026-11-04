@@ -1,0 +1,200 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 43,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-prompt_models_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-prompt_models_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-models"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-models"
+    },
+    {
+      "status": 200,
+      "case": "admin-models"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-models-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-models"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-models"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-models"
+    },
+    {
+      "status": 400,
+      "case": "invalid-capability"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-templates"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-templates"
+    },
+    {
+      "status": 200,
+      "case": "admin-templates"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-templates-revoked"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-templates"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-templates"
+    },
+    {
+      "status": 400,
+      "case": "invalid-template-status"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-versions"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-versions"
+    },
+    {
+      "status": 200,
+      "case": "admin-versions"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-versions-revoked"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-versions"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-versions"
+    },
+    {
+      "status": 400,
+      "case": "invalid-version-status"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-draft"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-draft"
+    },
+    {
+      "status": 200,
+      "case": "admin-draft"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-draft"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-draft"
+    },
+    {
+      "status": 400,
+      "case": "invalid-draft-content"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-prompt-draft"
+    },
+    {
+      "status": 404,
+      "case": "missing-prompt-draft"
+    },
+    {
+      "status": 200,
+      "case": "login-prompt_models_reviewer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-activate"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-activate"
+    },
+    {
+      "status": 422,
+      "case": "self-activate"
+    },
+    {
+      "status": 200,
+      "case": "reviewer-activate"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-activate"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-activate"
+    },
+    {
+      "status": 400,
+      "case": "invalid-activation-id"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-prompt-activate"
+    },
+    {
+      "status": 404,
+      "case": "missing-prompt-activate"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "templateRows": 1,
+    "versionRows": 1,
+    "draftRows": 2,
+    "activatedRows": 2,
+    "readAfterRevocation": true,
+    "templateReadAfterRevocation": true,
+    "versionReadAfterRevocation": true,
+    "draftWriteAfterRevocation": true,
+    "activateWriteAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "reference ai_model_profile, ai_prompt_template and ai_prompt_version rows, PLATFORM_ADMIN author/reviewer and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after activate",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -399,7 +400,7 @@ async function handleDelete(item: AdminProductMedia): Promise<void> {
 </script>
 
 <template>
-  <section class="card panel media-panel">
+  <section data-functional-page="ProductMediaPanel" class="card panel media-panel">
     <div class="panel__head">
       <h3 class="h3">媒体（{{ props.media.length }}）</h3>
       <!-- 非 DRAFT / OFF_SALE 时禁用上传；disabled 按钮不派发事件，包一层 span 让 tooltip 生效 -->
@@ -497,7 +498,7 @@ async function handleDelete(item: AdminProductMedia): Promise<void> {
     <el-empty v-else description="暂无媒体" />
 
     <!-- 第二步：上传成功后确认关联（刻意与上传分开） -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ProductMediaPanel"
       v-model="linkDialogVisible"
       title="关联已上传文件"
       width="560px"
@@ -579,7 +580,7 @@ async function handleDelete(item: AdminProductMedia): Promise<void> {
     </el-dialog>
 
     <!-- 编辑：文件不可更换，只能调整类型 / 主图 / 排序 / 替代文字 -->
-    <el-dialog v-model="editDialogVisible" title="编辑媒体" width="560px" destroy-on-close>
+    <el-dialog data-functional-overlay="ProductMediaPanel" v-model="editDialogVisible" title="编辑媒体" width="560px" destroy-on-close>
       <p class="caption form-notice">文件不可更换，只能调整类型、主图、排序与替代文字。</p>
 
       <el-form ref="editFormRef" :model="editForm" :rules="mediaFormRules" label-width="96px">

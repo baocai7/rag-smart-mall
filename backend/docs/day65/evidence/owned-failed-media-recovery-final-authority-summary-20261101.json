@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-01T08:19:15.093204+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after owned failed-media recovery markDeleted SQL; success withheld on denial and metadata rolled back. List read path stays unchanged this slice.",
+  "unit": {
+    "tests": 1745,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 3,
+    "newClasses": 0,
+    "durationSeconds": 23.751,
+    "finishedAt": "2026-11-01T16:18:08+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 23.87,
+    "finishedAt": "2026-11-01T16:18:47+08:00",
+    "applicationRequests": 24,
+    "previousRecoveryRequests": 23,
+    "newCases": [
+      "permission-revoked-after-owned-failed-recovery-write"
+    ],
+    "logins": 3,
+    "facts": {
+      "finalActive": 1,
+      "finalFailed": 0,
+      "finalDeleted": 1,
+      "storedObjects": 1,
+      "minioGets": 3,
+      "writeRolledBackToFailed": true,
+      "modelBudgetAttempts": 0
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic PNG/MinIO/JWT. Final check-to-response window, REQUIRES_NEW outer transaction, and storage DELETE outside SQL remain. Product index job list/detail read-after-auth is a later independent slice."
+}

@@ -28,7 +28,14 @@ final class DashboardTaskReadSql {
                 JOIN mall_order_address a ON a.order_id=g.order_id
                 WHERE w.status='ENABLED' AND NOT EXISTS
                   (SELECT 1 FROM mall_shipment sh WHERE sh.order_id=g.order_id AND sh.warehouse_id=g.warehouse_id)
-                """ + (allWarehouses?"":" AND EXISTS (SELECT 1 FROM sys_user_warehouse uw WHERE uw.user_id=:userId AND uw.warehouse_id=g.warehouse_id)");
+                """ + " AND (" + (allWarehouses ? """
+                EXISTS (SELECT 1 FROM sys_user scope_user
+                  JOIN sys_user_role scope_assignment ON scope_assignment.user_id=scope_user.id
+                  JOIN sys_role scope_role ON scope_role.id=scope_assignment.role_id
+                  WHERE scope_user.id=:userId AND scope_user.status='ACTIVE' AND scope_user.deleted_at IS NULL
+                    AND scope_role.status='ACTIVE' AND scope_role.role_code='PLATFORM_ADMIN') OR
+                """ : "")
+                + "EXISTS (SELECT 1 FROM sys_user_warehouse uw WHERE uw.user_id=:userId AND uw.warehouse_id=g.warehouse_id))";
     }
     static String count(DashboardMetric metric) { return "SELECT COUNT(*) "+fromWhere(metric); }
 }

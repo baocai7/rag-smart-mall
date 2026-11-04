@@ -40,6 +40,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 class FulfillmentShipmentAuthorityTests {
     private final FulfillmentShipmentRepository repository = mock(FulfillmentShipmentRepository.class);
@@ -200,6 +203,18 @@ class FulfillmentShipmentAuthorityTests {
 
         verify(repository, never()).insertShipmentEvent(any());
         verify(orders, never()).markShippedByStaff(anyLong(), anyLong(), anyInt());
+    }
+
+    @Test
+    void shipUsesShortReadCommittedWriteTransaction() throws Exception {
+        var transaction = FulfillmentShipmentService.class.getMethod("ship", ShipFulfillmentCommand.class)
+                .getAnnotation(Transactional.class);
+
+        assertThat(transaction).isNotNull();
+        assertThat(transaction.readOnly()).isFalse();
+        assertThat(transaction.propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+        assertThat(transaction.isolation()).isEqualTo(Isolation.READ_COMMITTED);
+        assertThat(transaction.timeout()).isEqualTo(5);
     }
 
     @Test

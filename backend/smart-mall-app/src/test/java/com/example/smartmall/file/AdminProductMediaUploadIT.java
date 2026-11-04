@@ -106,11 +106,16 @@ class AdminProductMediaUploadIT {
     @BeforeEach
     void resetState() {
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE created_by = ?", OPERATOR_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO sys_user (id, username, password_hash, nickname, status)
                 VALUES (?, 'media_upload_operator', '$2a$12$test-only-unused-hash',
                         'Media upload operator', 'ACTIVE')
+                """, OPERATOR_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_role(user_id, role_id)
+                SELECT ?, id FROM sys_role WHERE role_code = 'PRODUCT_OPERATOR'
                 """, OPERATOR_ID);
     }
 

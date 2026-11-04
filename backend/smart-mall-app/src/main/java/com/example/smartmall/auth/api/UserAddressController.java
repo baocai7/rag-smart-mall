@@ -5,12 +5,14 @@ import com.example.smartmall.auth.application.UpdateUserAddressCommand;
 import com.example.smartmall.auth.application.UserAddressService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Positive;
 import java.net.URI;
 import java.util.List;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -41,10 +43,10 @@ public class UserAddressController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<UserAddressResponse>>> list() {
-        List<UserAddressResponse> addresses = addressService.list(currentUserId()).stream()
+        List<UserAddressResponse> addresses = addressService.list().stream()
                 .map(UserAddressResponse::from)
                 .toList();
-        return ResponseEntity.ok(ApiResponse.ok(addresses));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(addresses));
     }
 
     @PostMapping
@@ -58,37 +60,51 @@ public class UserAddressController {
                         request.addressLabel(), request.defaultAddress())));
         return ResponseEntity
                 .created(URI.create(ApiPaths.BASE + "/users/me/addresses/" + response.id()))
+                .cacheControl(CacheControl.noStore())
                 .body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{addressId}")
     public ResponseEntity<ApiResponse<UserAddressResponse>> update(
-            @PathVariable @Positive long addressId,
+            @PathVariable String addressId,
             @Valid @RequestBody UpdateUserAddressRequest request) {
         UserAddressResponse response = UserAddressResponse.from(addressService.update(
                 new UpdateUserAddressCommand(
-                        currentUserId(), addressId, request.receiver(), request.phone(),
+                        currentUserId(), parseAddressId(addressId), request.receiver(), request.phone(),
                         request.provinceCode(), request.cityCode(), request.districtCode(),
                         request.detail(), request.addressLabel())));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{addressId}/default")
     public ResponseEntity<ApiResponse<UserAddressResponse>> setDefault(
-            @PathVariable @Positive long addressId) {
-        return ResponseEntity.ok(ApiResponse.ok(UserAddressResponse.from(
-                addressService.setDefault(currentUserId(), addressId))));
+            @PathVariable String addressId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                UserAddressResponse.from(addressService.setDefault(currentUserId(), parseAddressId(addressId)))));
     }
 
     @DeleteMapping("/{addressId}")
-    public ResponseEntity<Void> delete(@PathVariable @Positive long addressId) {
-        addressService.delete(currentUserId(), addressId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> delete(@PathVariable String addressId) {
+        addressService.delete(currentUserId(), parseAddressId(addressId));
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }
 
     private long currentUserId() {
         CurrentPrincipal principal = currentPrincipalProvider.current()
                 .orElseThrow(() -> new IllegalStateException("Authenticated principal is unavailable"));
         return principal.userId();
+    }
+
+    private long parseAddressId(String value) {
+        try {
+            long id = Long.parseUnsignedLong(value.trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+            return id;
+        } catch (RuntimeException exception) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    "addressId must be a positive integer within the supported ID range.");
+        }
     }
 }

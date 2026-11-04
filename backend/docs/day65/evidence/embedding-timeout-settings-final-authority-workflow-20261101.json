@@ -1,0 +1,59 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "5271dfba2c1cc847704ec9ff99e1d2c542205b30acc78c343c64ad477a6e688b",
+  "scope": "Actual MySQL/Redis embedding timeout settings read/publish; history/audit SQL then independent committed revocation withholds snapshot and rolls back publication.",
+  "limitations": "Service-layer observations, not management HTTP. Security matchers and Embedding client timeout patch not applied. Synthetic fixtures; workers off; single JVM; not formal provider/quality/capacity/multi-instance or UI.",
+  "requestCount": 8,
+  "requests": [
+    {
+      "status": 200,
+      "case": "initial-deployment-default"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication"
+    },
+    {
+      "status": "REVOKED",
+      "case": "actual-history-read-then-grant-revoked-barrier"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked"
+    },
+    {
+      "status": 200,
+      "case": "read-restored"
+    },
+    {
+      "status": "REVOKED",
+      "case": "actual-audit-write-then-grant-revoked-barrier"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked"
+    },
+    {
+      "status": 200,
+      "case": "publish-restored"
+    }
+  ],
+  "facts": {
+    "readAfterCommittedRevocationWithheld": true,
+    "writtenAuditRevocationRolledBack": true,
+    "durableVersions": 2,
+    "durableAuditRows": 2,
+    "clientPatchApplied": false,
+    "securityMatchersAdded": false,
+    "modelHttp": 0,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic PLATFORM_ADMIN account 954001 and sys_config embedding timeout versions",
+      "real MySQL 8.0.36, Redis; workers off; model endpoints blank",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after history/audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

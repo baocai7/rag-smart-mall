@@ -55,6 +55,8 @@ import org.testcontainers.junit.jupiter.*;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.main.banner-mode=off", "logging.level.root=WARN",
+        "smart-mall.rag.request-rate.guest-requests-per-hour=1000",
+        "smart-mall.rag.request-rate.user-requests-per-hour=2000",
         "smart-mall.rag.stream.timeout=4s", "smart-mall.rag.stream.pool-size=1",
         "smart-mall.rag.stream.queue-capacity=2", "smart-mall.rag.sse.heartbeat-interval=100ms",
         "smart-mall.chat.model-name=synthetic-model", "smart-mall.chat.api-key=synthetic-placeholder",

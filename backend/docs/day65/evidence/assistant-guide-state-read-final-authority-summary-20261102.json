@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T16:27:15+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant guide-state read same-actor DB CUSTOMER+ai-session:manage-own recheck after findOwnedActiveSessionForUpdate and Redis read; read then revoke is 403. Guest guide-state stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/5s. PUT/reset remain later.",
+  "unit": {
+    "tests": 2754,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 285,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 26.497,
+    "finishedAt": "2026-11-02T16:27:15+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 17.45,
+    "finishedAt": "2026-11-02T16:26:37+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-guide-state-read"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DNW540JWVXGWYAC73K9TRS",
+      "userId": "998121"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Guide-state writes/proposals/chat POST and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

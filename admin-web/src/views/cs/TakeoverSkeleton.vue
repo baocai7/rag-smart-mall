@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B15 会话接管台 —— 完整全功能高拟真接管工作台。
  * 严格对照原型 takeover.html 与 PRD 业务规则：
@@ -231,7 +232,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page takeover-page" v-loading="loading">
+  <div data-functional-page="TakeoverSkeleton" class="admin-page takeover-page" v-loading="loading">
     <!-- 统一标准顶栏 -->
     <div class="admin-top">
       <div>
@@ -473,7 +474,7 @@ onMounted(() => {
     </div>
 
     <!-- 代客申请售后弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="TakeoverSkeleton"
       v-model="afterSaleDialogVisible"
       title="代客办理申请售后"
       width="480px"
@@ -518,7 +519,7 @@ onMounted(() => {
   font-weight: 500;
 }
 .takeover-status-pill--active {
-  background: #fffbeb;
+  background: var(--bg);
   color: #b45309;
   border: 1px solid #fde68a;
 }
@@ -526,7 +527,7 @@ onMounted(() => {
   background: #f59e0b;
 }
 .takeover-status-pill--done {
-  background: #f0fdf4;
+  background: var(--bg);
   color: #15803d;
   border: 1px solid #bbf7d0;
 }
@@ -560,7 +561,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #f8fafc;
+  background: var(--bg);
 }
 
 .msg-item {
@@ -581,15 +582,15 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   font-size: 12px;
   padding: 4px 14px;
   border-radius: 20px;
   border: 1px solid #e2e8f0;
 }
 .sys-icon {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .msg-avatar {
@@ -603,15 +604,15 @@ onMounted(() => {
   font-size: 14px;
 }
 .user-avatar {
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 .assistant-avatar {
-  background: #ede9fe;
+  background: var(--bg);
   color: #7c3aed;
 }
 .agent-avatar {
-  background: #dbeafe;
+  background: var(--bg);
   color: #2563eb;
 }
 
@@ -628,10 +629,10 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 .msg-time {
-  color: #94a3b8;
+  color: var(--ink-2);
   font-size: 11px;
 }
 
@@ -644,20 +645,20 @@ onMounted(() => {
   word-break: break-word;
 }
 .user-bubble {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   border: 1px solid #e2e8f0;
   border-top-left-radius: 2px;
 }
 .assistant-bubble {
-  background: #f5f3ff;
+  background: var(--bg);
   color: #4c1d95;
   border: 1px solid #ddd6fe;
   border-top-left-radius: 2px;
 }
 .agent-bubble {
   background: #2563eb;
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border-top-right-radius: 2px;
 }
 
@@ -667,7 +668,7 @@ onMounted(() => {
   gap: 4px;
   font-size: 11px;
   color: #dc2626;
-  background: #fef2f2;
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 4px;
   border: 1px solid #fecaca;
@@ -678,7 +679,7 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--ink-2);
   margin-top: 2px;
 }
 
@@ -687,7 +688,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #ffffff;
+  background: var(--surface);
   border-top: 1px solid #e2e8f0;
   flex-wrap: wrap;
 }
@@ -696,27 +697,27 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 .chip-tag {
   font-size: 12px;
   padding: 3px 10px;
   border-radius: 14px;
-  background: #f1f5f9;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
-  color: #334155;
+  color: var(--ink);
   cursor: pointer;
   transition: all 0.2s;
 }
 .chip-tag:hover {
-  background: #eff6ff;
+  background: var(--bg);
   border-color: #bfdbfe;
   color: #1d4ed8;
 }
 
 .chat-input-bar {
   padding: 12px 16px;
-  background: #ffffff;
+  background: var(--surface);
   border-top: 1px solid #e2e8f0;
 }
 .input-box-wrap {
@@ -728,7 +729,7 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   background: var(--primary, #2563eb);
-  color: #ffffff;
+  color: var(--on-accent-ink);
   border: none;
   padding: 0 18px;
   border-radius: 6px;
@@ -772,10 +773,10 @@ onMounted(() => {
   justify-content: space-between;
 }
 .info-lbl {
-  color: #64748b;
+  color: var(--ink-2);
 }
 .info-val {
-  color: #1e293b;
+  color: var(--ink);
   font-weight: 500;
 }
 .text-red {
@@ -786,7 +787,7 @@ onMounted(() => {
 }
 
 .ai-suggestion-box {
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 10px 12px;
@@ -795,12 +796,12 @@ onMounted(() => {
 .suggestion-text {
   font-size: 12px;
   line-height: 1.5;
-  color: #334155;
+  color: var(--ink);
   margin: 0 0 6px;
 }
 .suggestion-meta {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 .btn-insert-quote {
   width: 100%;
@@ -819,16 +820,16 @@ onMounted(() => {
   padding: 9px 12px;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 13px;
-  color: #334155;
+  color: var(--ink);
   cursor: pointer;
   transition: all 0.2s;
 }
 .btn-tool:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
 }
 .btn-tool:disabled {
   opacity: 0.5;

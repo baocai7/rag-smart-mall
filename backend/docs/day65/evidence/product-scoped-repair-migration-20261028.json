@@ -1,0 +1,17 @@
+{
+  "repeatedMigrations": 0,
+  "beforeCursorIds": [
+    "997011"
+  ],
+  "repairHistoryIds": [
+    "997013",
+    "997011"
+  ],
+  "explainKey": "idx_product_repair_product_history",
+  "fromVersion": 20,
+  "newMigrations": 1,
+  "preservedHistoryRows": 4,
+  "businessTables": 80,
+  "scope": "Actual isolated MySQL V20-to-V21 additive index migration; full/repair scope,status,source,requester,budget preserved",
+  "toVersion": 21
+}

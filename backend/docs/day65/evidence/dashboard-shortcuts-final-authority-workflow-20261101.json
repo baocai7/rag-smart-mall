@@ -1,0 +1,67 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "b37bb911dc6af8a9400bda961bfd29b70cd1c8a8c73e9721a2c7c657e3020c5f",
+  "scope": "Actual JWT/MySQL/Redis dashboard shortcuts; mayRead then independent committed health:read revocation withholds projection.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-dashboard_shortcuts_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-dashboard_shortcuts_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-shortcuts",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-shortcuts",
+      "status": 403
+    },
+    {
+      "case": "admin-shortcuts",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-shortcuts-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-shortcuts",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-dashboard-shortcuts",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-shortcuts",
+      "status": 200
+    },
+    {
+      "case": "invalid-shortcuts-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "firstCode": "PLATFORM_HEALTH",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production dashboard shortcut repository",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed health:read revoke after mayRead",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

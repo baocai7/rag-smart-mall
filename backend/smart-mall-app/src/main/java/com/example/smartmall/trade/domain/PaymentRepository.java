@@ -6,6 +6,10 @@ import java.util.Optional;
 
 public interface PaymentRepository {
 
+    boolean canPayOwnOrder(long actorId);
+
+    boolean canReadOwnOrder(long actorId);
+
     Optional<PaymentRecord> findByIdempotencyKey(String idempotencyKey);
 
     Optional<PaymentRecord> findLatestOwnedByOrder(long userId, long orderId);

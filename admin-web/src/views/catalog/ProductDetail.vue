@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -620,7 +621,7 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div data-functional-page="ProductDetail" class="admin-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">{{ pageTitle }}</h1>
@@ -679,45 +680,7 @@ onBeforeRouteLeave(async () => {
           发布前置校验（对应原型 product-edit.html 的 publishGate 区块）。
           ⚠️ 这是**本地预检**：只依据本页已加载的详情与分类列表，后端才是权威判定。
         -->
-        <section v-if="showPrecheck" class="card panel precheck">
-          <div class="section__head">
-            <h3 class="h3">发布前置校验</h3>
-            <RouterLink
-              v-if="!hasKnowledgeBinding && product"
-              :to="`/knowledge/sources?productId=${encodeURIComponent(product.id)}`"
-              class="btn btn--ghost btn--sm"
-            >
-              去绑定知识文档
-            </RouterLink>
-          </div>
-          <ul class="precheck__list">
-            <li
-              v-for="item in precheckItems"
-              :key="item.label"
-              class="precheck__item"
-              :class="item.ok ? 'precheck__item--ok' : 'precheck__item--bad'"
-            >
-              <span class="precheck__mark" aria-hidden="true">{{ item.ok ? '✓' : '✗' }}</span>
-              <span class="precheck__label">{{ item.label }}</span>
-              <span class="caption">—— {{ item.hint }}</span>
-              <RouterLink
-                v-if="item.actionTo && !item.ok"
-                :to="item.actionTo"
-                class="precheck__action-link"
-              >
-                {{ item.actionLabel }}
-              </RouterLink>
-            </li>
-          </ul>
-          <p class="caption precheck__note">
-            仅为前端本地预检，<strong>以后端校验为准</strong>：后端在「发布上架」时还会校验媒体文件本身的
-            生效状态等本页拿不到的条件；被拒时以后端返回的说明为准。
-          </p>
-          <p class="caption precheck__note">
-            ⚠️ <strong>「能上架」不等于「C 端能买」</strong>：C 端加购还要求该 SKU 有库存行；
-            新建 SKU 不会自动产生库存，请到「订单履约 → 库存盘点调整」补现存，或使用种子数据。
-          </p>
-        </section>
+
 
         <div class="detail-grid">
           <!-- 左栏 -->
@@ -883,6 +846,46 @@ onBeforeRouteLeave(async () => {
 
           <!-- 右栏 -->
           <div>
+<section v-if="showPrecheck" class="card panel precheck">
+          <div class="section__head">
+            <h3 class="h3">发布前置校验</h3>
+            <RouterLink
+              v-if="!hasKnowledgeBinding && product"
+              :to="`/knowledge/sources?productId=${encodeURIComponent(product.id)}`"
+              class="btn btn--ghost btn--sm"
+            >
+              去绑定知识文档
+            </RouterLink>
+          </div>
+          <ul class="precheck__list">
+            <li
+              v-for="item in precheckItems"
+              :key="item.label"
+              class="precheck__item"
+              :class="item.ok ? 'precheck__item--ok' : 'precheck__item--bad'"
+            >
+              <span class="precheck__mark" aria-hidden="true">{{ item.ok ? '✓' : '✗' }}</span>
+              <span class="precheck__label">{{ item.label }}</span>
+              <span class="caption">—— {{ item.hint }}</span>
+              <RouterLink
+                v-if="item.actionTo && !item.ok"
+                :to="item.actionTo"
+                class="precheck__action-link"
+              >
+                {{ item.actionLabel }}
+              </RouterLink>
+            </li>
+          </ul>
+          <p class="caption precheck__note">
+            仅为前端本地预检，<strong>以后端校验为准</strong>：后端在「发布上架」时还会校验媒体文件本身的
+            生效状态等本页拿不到的条件；被拒时以后端返回的说明为准。
+          </p>
+          <p class="caption precheck__note">
+            ⚠️ <strong>「能上架」不等于「C 端能买」</strong>：C 端加购还要求该 SKU 有库存行；
+            新建 SKU 不会自动产生库存，请到「订单履约 → 库存盘点调整」补现存，或使用种子数据。
+          </p>
+        </section>
+
             <!--
               媒体区块：网格 + 上传 / 设为主图 / 编辑 / 删除已抽成独立组件。
               图片经组件的 AuthedImage 带鉴权取 blob 展示（不能直接 <img src>）。

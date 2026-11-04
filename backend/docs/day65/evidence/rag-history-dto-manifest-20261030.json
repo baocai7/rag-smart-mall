@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-10-30T04:24:36.152139+00:00",
+  "gate": "NOT_EVALUATED",
+  "sources": {
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagMessageResponse.java": "f98a445a9f4465ed3aef9d5b4756d157cb0c20c16b2801e362759b01303a1413",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagMessageCitationResponse.java": "01c98037da1eb715b0746de8dc5fa69c670a92f4f28b5740daaa0ad30c259ab1",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/api/RagSessionResponse.java": "fc1b4d20704304218b62a483d92be8cbe87c23952bf035ef80f8315afab78196",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/domain/GuidePlanProjection.java": "a20212e76cdd6703c391f032d8393e07a1e7ff1cbdd92bb6e54a75058a8c1436",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/domain/ChatSenderType.java": "1025005fc6e428fbb8ce5dc48c9fd878acf09d8d2d4518c7ed870a1eb7e1b325",
+    "backend/smart-mall-app/src/main/java/com/example/smartmall/rag/domain/ChatMessageStatus.java": "d97e49e4d6b3cd6e2321328d49c549f7cf9c537e8b7b5a0a715cd6e6bff0c8b0",
+    "backend/smart-mall-app/src/main/resources/db/migration/V1__baseline_schema.sql": "6e7c61ab8f0475c15227f0564413dd2f9c957a40f01b36e64de94d0954aff1e8"
+  },
+  "evidence": {
+    "rag-history-dto-validation-20261030.json": "2ec48a9fe1b27a2cb50820bdfe6b0a9b18c49b864857a3f9ee0d9c6350dacd19",
+    "rag-history-dto-snapshot-inputs-20261030.json": "cc5dcd69df8761a7fd4ddbdabc31a64a0b24f016ea5743c3ef59aded06bbeb2c",
+    "rag-history-dto-summary-20261030.json": "7df7cee77f14fbd632d13bfebe5d485832a1f5337b5c11d6cd933667a9330d4c",
+    "citation-wire-projection-backend-workflow-20261030.json": "1c0cde8f36786d626213b723444e8ebb5acbc9a521ffa373109543e18de73e56"
+  },
+  "verificationScope": "Seven unchanged Java/SQL contract anchors; TS/config/package278 andfive owned sources manually verified separately. One immutable prior HTTP evidence reference is reused, not newly executed."
+}

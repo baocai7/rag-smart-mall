@@ -1,0 +1,76 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "d82af61644f2f8e4e5233f58524d1567255e81867b8d4a5094e3c3133afc7b39",
+  "scope": "Actual JWT/MySQL/Redis customer checkout preview; SQL find then independent committed CUSTOMER role revocation withholds the snapshot.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 13,
+  "requests": [
+    {
+      "case": "login-checkout_preview_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-checkout_preview_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "create-owned-address",
+      "status": 201
+    },
+    {
+      "case": "create-owned-item",
+      "status": 201
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-read",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-checkout-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "missing-address",
+      "status": 404
+    },
+    {
+      "case": "invalid-preview-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "ready": true,
+    "addressId": "2117145094318800898",
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findActiveCart then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B18 RAG 质量报表 —— 完整全功能高拟真度量与可观测性工作台。
  * 严格对照原型 quality.html：
@@ -66,7 +67,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page quality-page" v-loading="loading">
+  <div data-functional-page="QualitySkeleton" class="admin-page quality-page" v-loading="loading">
     <!-- 顶栏 -->
     <div class="page-header">
       <div class="header-left">
@@ -361,7 +362,7 @@ onMounted(() => {
 /* 时间范围分段按钮 */
 .segmented-range {
   display: flex;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 3px;
   border-radius: 8px;
   gap: 2px;
@@ -373,19 +374,19 @@ onMounted(() => {
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .range-btn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .range-btn.active {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   font-weight: 600;
 }
@@ -400,7 +401,7 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px 16px;
@@ -424,7 +425,7 @@ onMounted(() => {
 .kpi-unit {
   font-size: 14px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .text-primary {
@@ -455,12 +456,12 @@ onMounted(() => {
 }
 
 .badge-pass {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
 .badge-danger {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
@@ -473,11 +474,11 @@ onMounted(() => {
 }
 
 .trend-neutral {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .kpi-sub {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 /* 双卡片网格 */
@@ -489,7 +490,7 @@ onMounted(() => {
 }
 
 .panel-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 16px;
@@ -512,12 +513,12 @@ onMounted(() => {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .panel-subtitle {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   margin-left: 8px;
 }
 
@@ -553,18 +554,18 @@ onMounted(() => {
 }
 
 .progress-title {
-  color: #475569;
+  color: var(--ink);
   font-weight: 500;
 }
 
 .progress-val {
-  color: #0f172a;
+  color: var(--ink);
   font-family: ui-monospace, monospace;
 }
 
 .panel-foot-info {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   padding-top: 12px;
   border-top: 1px dashed #e2e8f0;
 }
@@ -572,15 +573,15 @@ onMounted(() => {
 /* 意图表格 */
 .intent-name {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .ratio-pill {
   font-size: 12px;
-  background: #f1f5f9;
+  background: var(--bg);
   padding: 2px 6px;
   border-radius: 4px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .citation-rate {
@@ -597,7 +598,7 @@ onMounted(() => {
 }
 
 .text-muted {
-  color: #94a3b8;
+  color: var(--ink-2);
   font-size: 12px;
 }
 
@@ -605,7 +606,7 @@ onMounted(() => {
 .event-time {
   font-family: ui-monospace, monospace;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .event-name-box {
@@ -616,7 +617,7 @@ onMounted(() => {
 
 .event-name {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .inspect-link {
@@ -631,12 +632,12 @@ onMounted(() => {
 
 .impact-text {
   font-size: 13px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .duration-text {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 @media (max-width: 1200px) {

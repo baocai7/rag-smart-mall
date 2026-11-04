@@ -6,6 +6,8 @@ import java.util.Optional;
 
 public interface RagConversationRepository {
 
+    boolean canManageOwnSession(long actorId);
+
     ChatSession createSession(long id, String sessionNo, ConversationOwner owner, Long productId,
             String title, LocalDateTime now, LocalDateTime expiresAt);
 

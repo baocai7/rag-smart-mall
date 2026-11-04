@@ -7,6 +7,7 @@ import com.example.smartmall.admin.domain.AuditLogRepository;
 import com.example.smartmall.admin.domain.AuditExportRequest;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -24,8 +25,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import com.example.smartmall.file.application.FileObjectStorageService;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -37,29 +42,81 @@ public class AuditLogService {
     private final ObjectMapper mapper;
     private final TraceIdGenerator ids;
     private final FileObjectStorageService fileStorage;
+    private final CurrentPrincipalProvider principals;
 
     @org.springframework.beans.factory.annotation.Autowired
     public AuditLogService(AuditLogRepository repository, ObjectMapper mapper, TraceIdGenerator ids,
-            FileObjectStorageService fileStorage) {
+            FileObjectStorageService fileStorage, CurrentPrincipalProvider principals) {
         this.repository = repository;
         this.mapper = mapper;
         this.ids = ids;
         this.fileStorage = fileStorage;
+        this.principals = principals;
     }
 
-    public AuditLogService(AuditLogRepository repository, ObjectMapper mapper, TraceIdGenerator ids) {
-        this(repository, mapper, ids, null);
+    public AuditLogService(AuditLogRepository repository, ObjectMapper mapper, TraceIdGenerator ids,
+            CurrentPrincipalProvider principals) {
+        this(repository, mapper, ids, null, principals);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public AuditLogPage list(String actorUserId, String actionCode, String targetType, String targetId,
             String resultCode, String traceId, String from, String to, String cursor, String limit) {
         AuditLogQuery query = query(actorUserId, actionCode, targetType, targetId, resultCode,
                 traceId, from, to, cursor, limit);
-        List<AuditLogEntry> rows = repository.find(query);
-        boolean more = rows.size() > query.limit() - 1;
-        List<AuditLogEntry> items = more ? rows.subList(0, query.limit() - 1) : rows;
-        return new AuditLogPage(items, more, more ? encode(items.getLast()) : null);
+        try {
+            long actor = authorize();
+            List<AuditLogEntry> rows = repository.find(query);
+            boolean more = rows.size() > query.limit() - 1;
+            List<AuditLogEntry> items = more ? rows.subList(0, query.limit() - 1) : rows;
+            var page = new AuditLogPage(items, more, more ? encode(items.getLast()) : null);
+            recheck(actor);
+            return page;
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.")).userId();
+        if (!repository.mayRead(actor)) {
+            throw denied();
+        }
+        return actor;
+    }
+
+    private void recheckExport(long actor) {
+        if (authorizeExport() != actor) {
+            throw deniedExport();
+        }
+    }
+
+    private long authorizeExport() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.")).userId();
+        if (!repository.mayExport(actor)) {
+            throw deniedExport();
+        }
+        return actor;
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current audit permission is required.");
+    }
+
+    private ApiException deniedExport() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current audit export permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Audit logs are currently unavailable.");
     }
 
     private AuditLogQuery query(String actorUserId, String actionCode, String targetType, String targetId,
@@ -83,7 +140,7 @@ public class AuditLogService {
                 decoded == null ? null : decoded.id(), pageSize + 1);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public ExportRequestResult requestExport(long actorId, Set<String> roles, String reason,
             String confirmationText,
             String actorUserId, String actionCode, String targetType, String targetId,
@@ -95,7 +152,6 @@ public class AuditLogService {
         if (!"EXPORT AUDIT LOGS".equals(confirmationText)) {
             throw validation("confirmationText must exactly match EXPORT AUDIT LOGS.");
         }
-        // Reuse query validation without running an unnecessary audit-table read.
         query(actorUserId, actionCode, targetType, targetId, resultCode, traceId, from, to, null, "1");
         Map<String, Object> filters = new LinkedHashMap<>();
         put(filters, "actorUserId", actorUserId); put(filters, "actionCode", actionCode);
@@ -103,6 +159,8 @@ public class AuditLogService {
         put(filters, "resultCode", resultCode); put(filters, "traceId", traceId);
         put(filters, "from", from); put(filters, "to", to);
         try {
+            long actor = authorize();
+            if (actor != actorId) throw denied();
             long id = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
             String role = roles.contains("PLATFORM_ADMIN") ? "PLATFORM_ADMIN"
                     : roles.stream().sorted().findFirst().orElse(null);
@@ -111,27 +169,36 @@ public class AuditLogService {
             scope.put("filters", filters);
             scope.put("reason", cleanReason);
             scope.put("redacted", true);
-            repository.appendExportRequest(id, actorId, role, requestTraceId, mapper.writeValueAsString(scope),
+            repository.appendExportRequest(id, actor, role, requestTraceId, mapper.writeValueAsString(scope),
                     confirmationHash(id, confirmationText));
+            recheck(actor);
             return new ExportRequestResult(Long.toUnsignedString(id), "PENDING");
         } catch (JsonProcessingException ex) {
             throw new ApiException(ErrorCode.INTERNAL_ERROR, "Export request could not be recorded.");
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public AuditExportRequest exportRequest(String requestId) {
         Long parsed = optionalId(requestId, "requestId");
         if (parsed == null) throw validation("requestId is required.");
-        long id = parsed;
-        AuditExportRequest request = repository.findExportRequest(id);
-        if (request == null) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Audit export request was not found.");
+        try {
+            long actor = authorize();
+            AuditExportRequest request = repository.findExportRequest(parsed);
+            if (request == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Audit export request was not found.");
+            }
+            recheck(actor);
+            return request;
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
         }
-        return request;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public ExportDecisionResult decideExport(String requestId, long reviewerId, boolean approve,
             String reason) {
         Long parsed = optionalId(requestId, "requestId");
@@ -140,43 +207,65 @@ public class AuditLogService {
         if (cleanReason.length() < 5 || cleanReason.length() > 500) {
             throw validation("decision reason must contain between 5 and 500 characters.");
         }
-        AuditExportRequest request = repository.findExportRequest(parsed);
-        if (request == null) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Audit export request was not found.");
+        try {
+            long actor = authorizeExport();
+            if (actor != reviewerId) throw deniedExport();
+            AuditExportRequest request = repository.findExportRequest(parsed);
+            if (request == null) {
+                recheckExport(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Audit export request was not found.");
+            }
+            if (request.requestedBy() != null && request.requestedBy() == reviewerId) {
+                throw new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION,
+                        "The requester cannot approve their own audit export.");
+            }
+            String traceId = TraceContext.currentTraceId().orElseGet(ids::next);
+            if (!repository.decideExport(parsed, request.requestedBy() == null ? 0 : request.requestedBy(),
+                    actor, approve, cleanReason.isBlank() ? null : cleanReason, traceId)) {
+                throw new ApiException(ErrorCode.STATE_CONFLICT,
+                        "Audit export request is no longer pending.");
+            }
+            recheckExport(actor);
+            return new ExportDecisionResult(Long.toUnsignedString(parsed), approve ? "APPROVED" : "REJECTED");
+        } catch (DataAccessException | TransactionException e) {
+            throw unavailable();
         }
-        if (request.requestedBy() != null && request.requestedBy() == reviewerId) {
-            throw new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION,
-                    "The requester cannot approve their own audit export.");
-        }
-        String traceId = TraceContext.currentTraceId().orElseGet(ids::next);
-        if (!repository.decideExport(parsed, request.requestedBy() == null ? 0 : request.requestedBy(),
-                reviewerId, approve, cleanReason.isBlank() ? null : cleanReason, traceId)) {
-            throw new ApiException(ErrorCode.STATE_CONFLICT,
-                    "Audit export request is no longer pending.");
-        }
-        return new ExportDecisionResult(Long.toUnsignedString(parsed), approve ? "APPROVED" : "REJECTED");
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public ExportDownload downloadExport(String requestId, long actorId) {
         Long parsed = optionalId(requestId, "requestId");
         if (parsed == null) throw validation("requestId is required.");
-        AuditLogRepository.AuditExportDownload download = repository.findExportDownload(parsed);
-        if (download == null) {
-            throw new ApiException(ErrorCode.STATE_CONFLICT,
-                    "Audit export is unavailable, expired, or already downloaded.");
-        }
-        InputStream stream = fileStorage.get(download.objectKey());
-        String traceId = TraceContext.currentTraceId().orElseGet(ids::next);
+        InputStream stream = null;
         try {
-            if (!repository.markDownloaded(parsed, actorId, traceId)) {
+            long actor = authorizeExport();
+            if (actor != actorId) throw deniedExport();
+            AuditLogRepository.AuditExportDownload download = repository.findExportDownload(parsed);
+            if (download == null) {
+                recheckExport(actor);
                 throw new ApiException(ErrorCode.STATE_CONFLICT,
                         "Audit export is unavailable, expired, or already downloaded.");
             }
+            stream = fileStorage.get(download.objectKey());
+            String traceId = TraceContext.currentTraceId().orElseGet(ids::next);
+            if (!repository.markDownloaded(parsed, actor, traceId)) {
+                throw new ApiException(ErrorCode.STATE_CONFLICT,
+                        "Audit export is unavailable, expired, or already downloaded.");
+            }
+            recheckExport(actor);
+            return new ExportDownload(stream, download.contentType(), download.originalName(), download.sizeBytes());
+        } catch (DataAccessException | TransactionException e) {
+            closeQuietly(stream);
+            throw unavailable();
         } catch (RuntimeException ex) {
-            try { stream.close(); } catch (java.io.IOException ignored) { }
+            closeQuietly(stream);
             throw ex;
         }
-        return new ExportDownload(stream, download.contentType(), download.originalName(), download.sizeBytes());
+    }
+
+    private void closeQuietly(InputStream stream) {
+        if (stream == null) return;
+        try { stream.close(); } catch (java.io.IOException ignored) { }
     }
 
     private String confirmationHash(long id, String confirmationText) {

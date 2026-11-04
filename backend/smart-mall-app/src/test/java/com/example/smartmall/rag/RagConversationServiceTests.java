@@ -21,6 +21,8 @@ import com.example.smartmall.rag.domain.RagMessageView;
 import com.example.smartmall.rag.domain.RagOwnedAssistantStream;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
@@ -28,6 +30,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,13 +50,18 @@ class RagConversationServiceTests {
     private RagConversationRepository repository;
     @Mock
     private TraceIdGenerator idGenerator;
+    @Mock
+    private CurrentPrincipalProvider principals;
 
     private RagConversationService service;
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(principals.current()).thenReturn(Optional.of(
+                new CurrentPrincipal(7, Set.of("CUSTOMER"), Set.of("ai-session:manage-own"))));
+        org.mockito.Mockito.lenient().when(repository.canManageOwnSession(7)).thenReturn(true);
         service = new RagConversationService(repository, idGenerator, new ObjectMapper(),
-                Clock.fixed(Instant.parse("2026-10-14T12:00:00Z"), ZoneOffset.UTC));
+                Clock.fixed(Instant.parse("2026-10-14T12:00:00Z"), ZoneOffset.UTC), principals);
     }
 
     @Test

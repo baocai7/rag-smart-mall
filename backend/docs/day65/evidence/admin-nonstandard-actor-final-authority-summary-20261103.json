@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-03T21:51:29+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Four remaining nonstandard admin HTTP ITs converted to actor sys_user_role revoke.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-03T21:51:29+08:00"
+  },
+  "http": {
+    "classes": 4,
+    "failures": 0,
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "ProductCleanupWorkerTargetFinalAuthorityHttpIT",
+        "slug": "product-cleanup-worker-target-actor-final-authority",
+        "requests": 11
+      },
+      {
+        "class": "PlatformSettingsFinalAuthorityHttpIT",
+        "slug": "platform-settings-actor-final-authority",
+        "requests": 74
+      },
+      {
+        "class": "DashboardShortcutsFinalAuthorityHttpIT",
+        "slug": "dashboard-shortcuts-actor-final-authority",
+        "requests": 11
+      },
+      {
+        "class": "KnowledgeFailureRedactionFinalAuthorityHttpIT",
+        "slug": "knowledge-failure-redaction-actor-final-authority",
+        "requests": 66
+      }
+    ]
+  },
+  "skipped": {
+    "KnowledgeManagementAuthorityHttpIT": "original IT already fails concurrent/direct RR under pool=2; actor conversion deferred",
+    "KnowledgeUploadRegistrationHttpIT": "OwnedKnowledgeUploadCleanupHttpScenario hard-coupled to original class/IDs",
+    "ProductRebuildWorkflowHttpIT": "workflow",
+    "ProductRepairWorkflowHttpIT": "workflow"
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 4,
+  "ddl": false
+}

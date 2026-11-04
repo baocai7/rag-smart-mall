@@ -1,0 +1,62 @@
+{
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-category_detail_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-category_detail_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-category-detail"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "facts": {
+    "categoryId": "2117559615944458241",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "code": "CAT_DETAIL_AUTH",
+    "authorizedMissing": "NOT_FOUND"
+  },
+  "generatedAt": "2026-11-03T10:08:49.467729Z",
+  "scope": "Actual JWT/MySQL/Redis category create; missing findManagedById then independent committed actor user_role revocation is 403 not 404 and rolls back the row.",
+  "gate": "NOT_EVALUATED",
+  "completed": true
+}

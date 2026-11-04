@@ -17,3 +17,5 @@ V19 纯前向 DDL 增加 repair_product_id / repair_source_job_id、来源任务
 两次新增单测在Mockito未完成桩设置中构造会读取mock的快照失败，提前正确ID/版本夹具后通过。HTTP首次因新增@Repository final导致CGLIB启动失败，移除final后复验通过，不能归为纯测试错误。新增读取单测首次GetResponse泛型推断编译失败，显式JsonNode后39通过。当前同一命令893应用单测/165类及45IT（12类）全通过，新增13unit/1HTTPIT；定向39单测与此前3IT被覆盖，不重复累加。完整输入1264项在执行前后无漂移，29本轮源、8证据由独立校验器HASHES_MATCH绑定。既有并行模型设置用例包含在总数中，不全归本轮新写。B05/UI/清理/正式provider质量/容量/多实例与系统Gate保持未完成。
 
 证据product-single-repair-*20261027保留完整回归、修复53应用HTTP/8模型HTTP和其他回归的各自范围；原始XML环境、JWT、密码、签名URL或日志正文不归档。声明范围为Java/迁移/build，YAML与seed仅归档时另记hash，不宣称运行前已覆盖。所有Gate继续NOT_EVALUATED。
+
+2026-10-28后续：运营商品范围入口及执行授权见 [product-scoped-repair-contract.md](product-scoped-repair-contract.md)。本文件原管理员阶段计数/授权入口保留，worker当前按实际operation复核独立修复权限；全量/清理维护权限不扩大。

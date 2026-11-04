@@ -1,0 +1,49 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis owned failed media recovery write final authority; SQL markDeleted then independent committed PLATFORM_ADMIN role revocation rolls back the DELETED status. Storage delete is stubbed. No model.",
+  "generatedAt" : "2026-11-02T11:01:15.190709Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "fileId" : "998421500",
+    "recoveryState" : "DELETED"
+  },
+  "requests" : [ {
+    "case" : "login-failed_media_auth_admin",
+    "status" : 200
+  }, {
+    "case" : "login-failed_media_auth_customer",
+    "status" : 200
+  }, {
+    "case" : "admin-list",
+    "status" : 200
+  }, {
+    "case" : "anonymous-recovery",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-recovery",
+    "status" : 403
+  }, {
+    "case" : "warm-jwt-recovery-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-list",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-failed-media-recovery",
+    "status" : 403
+  }, {
+    "case" : "grant-restored-recovery",
+    "status" : 200
+  }, {
+    "case" : "invalid-recovery-id",
+    "status" : 400
+  } ]
+}

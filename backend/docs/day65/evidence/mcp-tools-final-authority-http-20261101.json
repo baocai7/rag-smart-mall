@@ -1,0 +1,65 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-mcp_tools_admin",
+      "status": 200
+    },
+    {
+      "case": "login-mcp_tools_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-tools",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-tools",
+      "status": 403
+    },
+    {
+      "case": "admin-tools",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-tools-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-tools",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-mcp-tools",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-tools",
+      "status": 200
+    },
+    {
+      "case": "invalid-role-code",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "toolRows": 3,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "reference ai_mcp_tool, ai_mcp_tool_version and ai_mcp_tool_role rows, PLATFORM_ADMIN and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after findActive",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

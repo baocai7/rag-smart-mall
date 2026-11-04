@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-11-01T07:41:11.567744+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after actual KNOWLEDGE_UPLOAD_CLEANUP_COMPLETED audit SQL; original completion transaction rolls file/intent/audit back on denial/failure. Physical delete stays outside SQL; later absence confirmation recovers the intent.",
+  "unit": {
+    "tests": 1704,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 5,
+    "newClasses": 1,
+    "durationSeconds": 24.582,
+    "finishedAt": "2026-11-01T15:39:17+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 20.62,
+    "finishedAt": "2026-11-01T15:39:51+08:00",
+    "applicationRequests": 67,
+    "previousCleanupRequests": 64,
+    "registrationRequestsUnchanged": 41,
+    "newCases": [
+      "permission-revoked-after-completion-audit",
+      "completion-audit-authority-retry-confirms-absence"
+    ],
+    "logins": 5,
+    "facts": {
+      "completionAuditRows": 11,
+      "protectedRegisteredFiles": 4,
+      "registeredVersionsUnchanged": 4,
+      "lostCommitAcknowledgementsAfterActualCommit": 1,
+      "physicalDeleteDelegates": 8,
+      "headCalls": 34,
+      "protectedRegisteredObjects": 4,
+      "deletedMetadata": 11,
+      "deleteCalls": 11,
+      "completedIntents": 11,
+      "fixtureOnlyObjectRestores": 6,
+      "fixtureOnlyObjectRemoval": 1,
+      "maxDeletePermissionsPerIntent": 3,
+      "naturalReplayAdditionalStorageCalls": 0,
+      "modelBudgetAttempts": 0,
+      "logicalClockAdvanceSeconds": 721,
+      "phaseOrder": "registration-http.json facts precede cleanup; this file records the subsequent cleanup phase"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 4,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic TXT/MinIO/JWT. Final check-to-commit window and REQUIRES_NEW outer transaction limits remain. Registration HTTP 41 is a prior phase and not added to the 67 cleanup observations."
+}

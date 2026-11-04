@@ -1,10 +1,12 @@
 package com.example.smartmall.file.application;
 
+import com.example.smartmall.file.domain.FailedProductMediaRepository;
 import com.example.smartmall.file.domain.FileObjectIdGenerator;
 import com.example.smartmall.file.domain.ObjectStorage;
 import com.example.smartmall.file.infrastructure.storage.MinioProperties;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -21,7 +23,12 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -42,18 +49,25 @@ public class ProductMediaUploadService {
     private final FileObjectLifecycleService lifecycleService;
     private final ObjectStorage objectStorage;
     private final MinioProperties minioProperties;
+    private final FailedProductMediaRepository catalogAuthority;
+    private final CurrentPrincipalProvider principals;
 
     public ProductMediaUploadService(
             FileObjectIdGenerator idGenerator,
             FileObjectLifecycleService lifecycleService,
             ObjectStorage objectStorage,
-            MinioProperties minioProperties) {
+            MinioProperties minioProperties,
+            FailedProductMediaRepository catalogAuthority,
+            CurrentPrincipalProvider principals) {
         this.idGenerator = idGenerator;
         this.lifecycleService = lifecycleService;
         this.objectStorage = objectStorage;
         this.minioProperties = minioProperties;
+        this.catalogAuthority = catalogAuthority;
+        this.principals = principals;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public UploadedProductMedia upload(MultipartFile file, long actorUserId) {
         String originalName = normalizeOriginalName(file.getOriginalFilename());
         String extension = extension(originalName);
@@ -80,39 +94,56 @@ public class ProductMediaUploadService {
             if (!expectedContentType.equals(detectContentType(copied.signature()))) {
                 throw invalid("The file content signature does not match its MIME type.");
             }
-            lifecycleService.createUploading(
-                    fileId,
-                    minioProperties.bucket(),
-                    objectKey,
-                    originalName,
-                    expectedContentType,
-                    copied.sizeBytes(),
-                    copied.sha256(),
-                    actorUserId);
             try {
-                objectStorage.put(
-                        minioProperties.bucket(), objectKey, temporaryFile, expectedContentType);
-            } catch (RuntimeException exception) {
-                failQuietly(fileId);
-                if (exception instanceof ApiException apiException) {
-                    throw apiException;
+                long actor = authorize();
+                if (actor != actorUserId) {
+                    throw denied();
                 }
+                lifecycleService.createUploading(
+                        fileId,
+                        minioProperties.bucket(),
+                        objectKey,
+                        originalName,
+                        expectedContentType,
+                        copied.sizeBytes(),
+                        copied.sha256(),
+                        actorUserId);
+                try {
+                    recheck(actor);
+                } catch (ApiException exception) {
+                    if (exception.errorCode() == ErrorCode.ACCESS_DENIED) {
+                        failQuietly(fileId);
+                    }
+                    throw exception;
+                }
+                try {
+                    objectStorage.put(
+                            minioProperties.bucket(), objectKey, temporaryFile, expectedContentType);
+                } catch (RuntimeException exception) {
+                    failQuietly(fileId);
+                    if (exception instanceof ApiException apiException) {
+                        throw apiException;
+                    }
+                    throw storageUnavailable();
+                }
+                try {
+                    lifecycleService.activate(fileId);
+                } catch (RuntimeException exception) {
+                    compensateObject(fileId, objectKey);
+                    failQuietly(fileId);
+                    throw exception;
+                }
+                return new UploadedProductMedia(
+                        fileId,
+                        originalName,
+                        expectedContentType,
+                        copied.sizeBytes(),
+                        HexFormat.of().formatHex(copied.sha256()),
+                        "ACTIVE");
+            } catch (DataAccessException | TransactionException exception) {
+                failQuietly(fileId);
                 throw unavailable();
             }
-            try {
-                lifecycleService.activate(fileId);
-            } catch (RuntimeException exception) {
-                compensateObject(fileId, objectKey);
-                failQuietly(fileId);
-                throw exception;
-            }
-            return new UploadedProductMedia(
-                    fileId,
-                    originalName,
-                    expectedContentType,
-                    copied.sizeBytes(),
-                    HexFormat.of().formatHex(copied.sha256()),
-                    "ACTIVE");
         } finally {
             deleteTemporaryFile(temporaryFile, fileId);
         }
@@ -275,11 +306,36 @@ public class ProductMediaUploadService {
         }
     }
 
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        if (!catalogAuthority.canManageCatalog(actor)) {
+            throw denied();
+        }
+        return actor;
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current catalog permission is required.");
+    }
+
     private ApiException invalid(String message) {
         return new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION, message);
     }
 
     private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                "Product media administration is currently unavailable.");
+    }
+
+    private ApiException storageUnavailable() {
         return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
                 "File storage is temporarily unavailable.");
     }

@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-02T16:06:59+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Assistant feedback same-actor DB CUSTOMER+ai-session:manage-own recheck after saveOwnedFeedback; write then revoke is 403 and row rolls back. Guest feedback stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2723,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 282,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 30.105,
+    "finishedAt": "2026-11-02T16:06:59+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.77,
+    "finishedAt": "2026-11-02T16:06:22+08:00",
+    "applicationRequests": 13,
+    "newCases": [
+      "permission-revoked-after-feedback"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DMPZZNK3WTFEXX6K5TSTPJ",
+      "messageId": "01M6FEED000000000000000001",
+      "userId": "998091"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Other RAG writes and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

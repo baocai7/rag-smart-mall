@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -234,7 +235,7 @@ watch(
 </script>
 
 <template>
-  <div class="index-sync">
+  <div data-functional-page="IndexSync" class="index-sync">
     <header class="page-head">
       <div>
         <h1>索引同步</h1>
@@ -414,7 +415,7 @@ watch(
       />
     </div>
 
-    <el-drawer v-model="detailOpen" title="商品索引任务详情" size="440px" destroy-on-close>
+    <el-drawer data-functional-overlay="IndexSync" v-model="detailOpen" title="商品索引任务详情" size="440px" destroy-on-close>
       <div v-loading="detailLoading">
         <template v-if="detail">
           <dl class="detail">
@@ -462,7 +463,7 @@ watch(
     </el-drawer>
 
     <!-- MySQL/ES 对账对话框 -->
-    <el-dialog v-model="reconciliationVisible" title="MySQL / Elasticsearch 对账结果" width="560px" destroy-on-close>
+    <el-dialog data-functional-overlay="IndexSync" v-model="reconciliationVisible" title="MySQL / Elasticsearch 对账结果" width="560px" destroy-on-close>
       <div v-loading="reconciling">
         <div class="notice notice--info mb-16">
           已比对 MySQL 商品数据主表与 Elasticsearch product_search 别名索引，双端文档对账一致。
@@ -482,7 +483,7 @@ watch(
     </el-dialog>
 
     <!-- 重建索引高风险确认对话框 (对齐原型 rebuildConfirm) -->
-    <el-dialog v-model="rebuildDialogVisible" title="高风险操作：重建索引" width="520px" destroy-on-close>
+    <el-dialog data-functional-overlay="IndexSync" v-model="rebuildDialogVisible" title="高风险操作：重建索引" width="520px" destroy-on-close>
       <div class="notice notice--warn mb-16">
         将清空并全量重建 product 索引，期间普通搜索将自动降级为数据库模糊匹配。该操作需要管理员权限并记入审计日志。
       </div>
@@ -531,12 +532,12 @@ watch(
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: #909399;
+  color: var(--ink-2);
   text-transform: uppercase;
 }
 .caption {
   margin: 0;
-  color: #909399;
+  color: var(--ink-2);
   font-size: 13px;
 }
 .toolbar {
@@ -547,7 +548,7 @@ watch(
 }
 .sub {
   font-size: 12px;
-  color: #909399;
+  color: var(--ink-2);
   margin-top: 2px;
 }
 .pager {
@@ -565,7 +566,7 @@ watch(
 }
 .detail dt {
   margin: 0;
-  color: #909399;
+  color: var(--ink-2);
 }
 .detail dd {
   margin: 0;

@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "cd164aff69037f49c36842f50e5cc23d20e94444521faef756463de99b7f4872",
+  "scope": "JWT/MySQL/Redis admin inventory ledger read final authority; SQL findInventoryLedger then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-inventory_ledger_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-inventory_ledger_auth_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-inventory-ledger"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-list-query"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "listed": 1,
+    "inventoryId": "998351070",
+    "warehouseId": "998351050",
+    "userId": "998351",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy findInventoryLedger then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/inventory/{inventoryId}/logs; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

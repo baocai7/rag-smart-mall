@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-03T16:17:39+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "BrandWriteService.update REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage recheck after update; write then actor role revoke is 403 and rolls back.",
+  "unit": {
+    "tests": 2917,
+    "classCount": 295,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 1,
+    "durationSeconds": 36,
+    "finishedAt": "2026-11-03T16:17:39+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "durationSeconds": 17.688,
+    "finishedAt": "2026-11-03T16:13:54+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "attempt": 2,
+    "facts": {
+      "seededRows": 3,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "writeAfterRevocation": true,
+      "userId": "998841",
+      "brandId": "998841001",
+      "name": "Updated brand fence",
+      "version": 2
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false
+}

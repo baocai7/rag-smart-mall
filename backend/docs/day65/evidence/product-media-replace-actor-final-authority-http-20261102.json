@@ -1,0 +1,62 @@
+{
+  "scope": "JWT/MySQL/Redis product media replace write final authority; SQL update then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-media_replace_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_replace_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-replace",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replace",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-replace-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-media-replace",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-replace-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "productId": "998791001",
+    "writeAfterRevocation": true,
+    "embeddingBudgetAttempts": 0,
+    "fileId": "998791004",
+    "altText": "Replaced alt"
+  },
+  "generatedAt": "2026-11-02T13:45:18.657508Z"
+}

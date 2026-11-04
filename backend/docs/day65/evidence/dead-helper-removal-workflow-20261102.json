@@ -1,0 +1,20 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": null,
+  "scope": "Remove unused private helpers left after current-authority inlining. No new HTTP route.",
+  "limitations": "Unit reflection only. Not B21 UI, formal provider/quality/capacity/multi-instance. No HTTP IT because this slice does not add or change an HTTP window.",
+  "requestCount": 0,
+  "requests": [],
+  "facts": {
+    "removedHelpers": 8,
+    "httpNotApplicable": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "Reflection-only unit assertions that unused private helpers are gone",
+      "no new HTTP window; current-authority paths unchanged",
+      "no existing business connections touched"
+    ]
+  }
+}

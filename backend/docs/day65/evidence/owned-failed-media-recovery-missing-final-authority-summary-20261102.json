@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T05:19:54+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Owned failed media recovery same-actor DB catalog:manage recheck after empty findOwnedKey; missing then revoke is 403 not 404.",
+  "unit": {
+    "tests": 2394,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 244,
+    "newTests": 2,
+    "newClasses": 0,
+    "durationSeconds": 37.487,
+    "finishedAt": "2026-11-02T05:19:54+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 19.43,
+    "finishedAt": "2026-11-02T05:18:54+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-missing-failed-media-recovery"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "missingAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "fileId": "997721004",
+      "authorizedMissing": "NOT_FOUND"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. B21 UI remains a later slice."
+}

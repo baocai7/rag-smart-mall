@@ -112,6 +112,11 @@ export interface KnowledgeIndexJobRetryResult {
 
 export interface KnowledgeVersionActionPayload {
   expectedSourceVersion: number
+  confirmation: string
+}
+
+export interface KnowledgeVersionRollbackPayload extends KnowledgeVersionActionPayload {
+  reason: string
 }
 
 export interface KnowledgeVersionActionResult {
@@ -120,6 +125,15 @@ export interface KnowledgeVersionActionResult {
   status: string
   sourceVersion: number
   replacedVersionId: string | null
+}
+
+export type KnowledgeVersionOperation = 'publish' | 'rollback' | 'disable'
+
+export interface KnowledgeVersionActionObservation {
+  observation: 'COMMITTED' | 'UNCONFIRMED'
+  receipt: { auditId: string; recordedAt: string; result: KnowledgeVersionActionResult } | null
+  observedVersionStatus: string
+  observedSourceVersion: number
 }
 
 export const KNOWLEDGE_SOURCE_STATUSES = ['ENABLED', 'DISABLED'] as const
@@ -302,7 +316,7 @@ export const adminKnowledgeApi = {
    */
   publishVersion(versionId: string, expectedSourceVersion: number) {
     return apiClient
-      .post(ADMIN_KNOWLEDGE_ENDPOINTS.publishVersion(versionId), { expectedSourceVersion })
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.publishVersion(versionId), { expectedSourceVersion, confirmation: `PUBLISH_KNOWLEDGE_VERSION:${versionId}:${expectedSourceVersion}` })
       .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
   },
 
@@ -310,9 +324,9 @@ export const adminKnowledgeApi = {
    * Day40/B08：回滚指定历史版本（DISABLED）为 ACTIVE。
    * 需传递 expectedSourceVersion 作乐观锁。
    */
-  rollbackVersion(versionId: string, expectedSourceVersion: number) {
+  rollbackVersion(versionId: string, expectedSourceVersion: number, reason: string) {
     return apiClient
-      .post(ADMIN_KNOWLEDGE_ENDPOINTS.rollbackVersion(versionId), { expectedSourceVersion })
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.rollbackVersion(versionId), { expectedSourceVersion, confirmation: `ROLLBACK_KNOWLEDGE_VERSION:${versionId}:${expectedSourceVersion}`, reason })
       .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
   },
 
@@ -322,7 +336,21 @@ export const adminKnowledgeApi = {
    */
   disableVersion(versionId: string, expectedSourceVersion: number) {
     return apiClient
-      .post(ADMIN_KNOWLEDGE_ENDPOINTS.disableVersion(versionId), { expectedSourceVersion })
+      .post(ADMIN_KNOWLEDGE_ENDPOINTS.disableVersion(versionId), { expectedSourceVersion, confirmation: `DISABLE_KNOWLEDGE_VERSION:${versionId}:${expectedSourceVersion}` })
       .then((raw) => unwrapEnvelope<KnowledgeVersionActionResult>(raw))
+  },
+
+  /** 仅核实本人原动作的提交事实；UNCONFIRMED 不等于确定失败，不重发动作。 */
+  verifyVersionAction(versionId: string, operation: KnowledgeVersionOperation, expectedSourceVersion: number, reason?: string) {
+    const endpoint = {
+      publish: ADMIN_KNOWLEDGE_ENDPOINTS.publishVersion,
+      rollback: ADMIN_KNOWLEDGE_ENDPOINTS.rollbackVersion,
+      disable: ADMIN_KNOWLEDGE_ENDPOINTS.disableVersion,
+    }[operation](versionId)
+    return apiClient.post(`${endpoint}/result`, {
+      expectedSourceVersion,
+      confirmation: `${operation.toUpperCase()}_KNOWLEDGE_VERSION:${versionId}:${expectedSourceVersion}`,
+      ...(operation === 'rollback' ? { reason } : {}),
+    }).then((raw) => unwrapEnvelope<KnowledgeVersionActionObservation>(raw))
   },
 }

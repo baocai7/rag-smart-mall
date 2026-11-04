@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 12,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-order_confirm_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-order_confirm_auth_admin"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-confirm"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-confirm"
+    },
+    {
+      "status": 200,
+      "case": "customer-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-confirm-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-read"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-order-confirm"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-confirm"
+    },
+    {
+      "status": 404,
+      "case": "missing-order"
+    },
+    {
+      "status": 400,
+      "case": "invalid-order-id"
+    }
+  ],
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "authorizedMissing": "NOT_FOUND",
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "orderId": "998011100",
+    "writeAfterRevocation": true,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy completeOrder then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

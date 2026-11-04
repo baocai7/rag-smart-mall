@@ -9,6 +9,7 @@ import com.example.smartmall.catalog.domain.ProductStatusRepository.ProductStatu
 import com.example.smartmall.catalog.domain.ProductStatusRepository.PublicationReadiness;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -20,7 +21,11 @@ import java.util.Comparator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -42,65 +47,88 @@ public class ProductStatusService {
     private final TraceIdGenerator idGenerator;
     private final ObjectMapper objectMapper;
     private final Clock clock;
+    private final CurrentPrincipalProvider principals;
 
     public ProductStatusService(
             ProductStatusRepository repository,
             ProductAdministrationRepository administrationRepository,
             TraceIdGenerator idGenerator,
             ObjectMapper objectMapper,
-            Clock clock) {
+            Clock clock,
+            CurrentPrincipalProvider principals) {
         this.repository = repository;
         this.administrationRepository = administrationRepository;
         this.idGenerator = idGenerator;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.principals = principals;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public ProductStatusChangeResult change(long productId, ChangeProductStatusCommand command) {
         String targetStatus = normalizeStatus(command.targetStatus());
-        LockedProduct current = repository.findForUpdate(productId).orElseThrow(this::notFound);
-        if (current.version() != command.expectedVersion()) {
-            throw conflict("Product was changed by another request.");
-        }
-        if (!ALLOWED_TRANSITIONS.getOrDefault(current.status(), Set.of()).contains(targetStatus)) {
-            throw ruleViolation(
-                    "Product status cannot change from " + current.status() + " to " + targetStatus + ".");
-        }
-        if (ON_SALE.equals(targetStatus)) {
-            requirePublicationReadiness(repository.publicationReadiness(
-                    current.id(), current.categoryId()));
-        }
+        try {
+            long actor = authorize();
+            if (actor != command.actorUserId()) {
+                throw denied();
+            }
+            LockedProduct current = repository.findForUpdate(productId).orElse(null);
+            if (current == null) {
+                recheck(actor);
+                throw notFound();
+            }
+            if (current.version() != command.expectedVersion()) {
+                throw conflict("Product was changed by another request.");
+            }
+            if (!ALLOWED_TRANSITIONS.getOrDefault(current.status(), Set.of()).contains(targetStatus)) {
+                throw ruleViolation(
+                        "Product status cannot change from " + current.status() + " to " + targetStatus + ".");
+            }
+            if (ON_SALE.equals(targetStatus)) {
+                PublicationReadiness readiness = repository.publicationReadiness(
+                        current.id(), current.categoryId());
+                if (!readiness.ready()) {
+                    recheck(actor);
+                    requirePublicationReadiness(readiness);
+                }
+            }
 
-        LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
-        long nextVersion = current.version() + 1;
-        if (!repository.updateStatus(
-                current.id(), targetStatus, current.version(), command.actorUserId(), now)) {
-            throw conflict("Product was changed by another request.");
+            LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
+            long nextVersion = current.version() + 1;
+            if (!repository.updateStatus(
+                    current.id(), targetStatus, current.version(), command.actorUserId(), now)) {
+                throw conflict("Product was changed by another request.");
+            }
+
+            String eventId = idGenerator.next();
+            repository.appendOutbox(new ProductOutboxEvent(
+                    eventId,
+                    current.id(),
+                    nextVersion,
+                    ON_SALE.equals(targetStatus) ? "PRODUCT_UPSERT" : "PRODUCT_DELETE",
+                    outboxPayload(current.id(), targetStatus, nextVersion),
+                    now));
+            repository.appendAudit(new ProductStatusAudit(
+                    TraceContext.currentTraceId().orElseGet(idGenerator::next),
+                    command.actorUserId(),
+                    auditRole(command.actorRoles()),
+                    current.id(),
+                    current.status(),
+                    targetStatus,
+                    current.version(),
+                    nextVersion,
+                    now));
+
+            ManagedProductDetail detail = administrationRepository.findDetail(current.id()).orElse(null);
+            if (detail == null) {
+                recheck(actor);
+                throw notFound();
+            }
+            recheck(actor);
+            return new ProductStatusChangeResult(detail, eventId);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
         }
-
-        String eventId = idGenerator.next();
-        repository.appendOutbox(new ProductOutboxEvent(
-                eventId,
-                current.id(),
-                nextVersion,
-                ON_SALE.equals(targetStatus) ? "PRODUCT_UPSERT" : "PRODUCT_DELETE",
-                outboxPayload(current.id(), targetStatus, nextVersion),
-                now));
-        repository.appendAudit(new ProductStatusAudit(
-                TraceContext.currentTraceId().orElseGet(idGenerator::next),
-                command.actorUserId(),
-                auditRole(command.actorRoles()),
-                current.id(),
-                current.status(),
-                targetStatus,
-                current.version(),
-                nextVersion,
-                now));
-
-        ManagedProductDetail detail = administrationRepository.findDetail(current.id())
-                .orElseThrow(this::notFound);
-        return new ProductStatusChangeResult(detail, eventId);
     }
 
     private String normalizeStatus(String value) {
@@ -114,9 +142,6 @@ public class ProductStatusService {
     }
 
     private void requirePublicationReadiness(PublicationReadiness readiness) {
-        if (readiness.ready()) {
-            return;
-        }
         StringBuilder message = new StringBuilder("Product cannot be published:");
         if (!readiness.categoryEnabled()) {
             message.append(" category must be enabled;");
@@ -149,6 +174,29 @@ public class ProductStatusService {
             return "PRODUCT_OPERATOR";
         }
         return roles.stream().sorted(Comparator.naturalOrder()).findFirst().orElse(null);
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required.")).userId();
+        if (!administrationRepository.mayManage(actor)) {
+            throw denied();
+        }
+        return actor;
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current catalog permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Product administration is currently unavailable.");
     }
 
     private ApiException notFound() {

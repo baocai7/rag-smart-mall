@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-01T08:14:47.115756+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after owned failed-media list SQL; assembled page withheld on denial. Recovery write path stays unchanged this slice.",
+  "unit": {
+    "tests": 1742,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 228,
+    "newTests": 3,
+    "newClasses": 0,
+    "durationSeconds": 24.777,
+    "finishedAt": "2026-11-01T16:11:48+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 23.84,
+    "finishedAt": "2026-11-01T16:12:18+08:00",
+    "applicationRequests": 28,
+    "previousDiscoveryRequests": 27,
+    "newCases": [
+      "permission-revoked-after-owned-failed-list"
+    ],
+    "logins": 3,
+    "facts": {
+      "ownerVisibleFailed": 2,
+      "recoveredDeleted": 1,
+      "foreignFailedPreserved": true,
+      "storedObjects": 1,
+      "idSource": "GET failed page1 item; no SQL lookup",
+      "minioGets": 2,
+      "modelBudgetAttempts": 0
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic PNG/MinIO/JWT. Final check-to-response window and REQUIRES_NEW outer transaction limits remain. Recovery write-after-auth is a later independent slice."
+}

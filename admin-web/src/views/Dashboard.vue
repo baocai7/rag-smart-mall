@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { useUserStore } from '@/stores/user'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -7,7 +8,7 @@ const settingsStore = useSettingsStore()
 </script>
 
 <template>
-  <div class="dashboard-page">
+  <div data-functional-page="Dashboard" class="dashboard-page">
     <div class="welcome-card">
       <h2>欢迎使用 {{ settingsStore.systemName }}</h2>
       <p>{{ userStore.realName }}，祝你工作愉快！</p>
@@ -39,28 +40,28 @@ const settingsStore = useSettingsStore()
 .welcome-card {
   border-radius: var(--app-radius, 8px);
   padding: 28px 32px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 html.dark .welcome-card {
-  background: #1f1f1f;
+  background: var(--primary);
 }
 
 .welcome-card h2 {
   margin: 0 0 6px;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 html.dark .welcome-card h2 {
-  color: #e5e5e5;
+  color: var(--ink-2);
 }
 
 .welcome-card p {
   margin: 0;
-  color: #6b7280;
+  color: var(--ink-2);
   font-size: 14px;
 }
 
@@ -71,7 +72,7 @@ html.dark .welcome-card h2 {
 }
 
 .stat-card {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--app-radius, 8px);
   padding: 20px;
   text-align: center;
@@ -79,7 +80,7 @@ html.dark .welcome-card h2 {
 }
 
 html.dark .stat-card {
-  background: #1f1f1f;
+  background: var(--primary);
 }
 
 .stat-value {
@@ -90,7 +91,7 @@ html.dark .stat-card {
 
 .stat-label {
   font-size: 13px;
-  color: #9ca3af;
+  color: var(--ink-2);
   margin-top: 4px;
 }
 </style>

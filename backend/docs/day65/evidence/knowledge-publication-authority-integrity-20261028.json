@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-28T11:48:44.494301+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-publication-authority-manifest-20261028.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "975852ba458104f118123d0582b6538641949ee052b34a9cec6e27bb03103010",
+    "sourceCount": 1325,
+    "evidenceCount": 5,
+    "sourceOnly": false
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B23 MCP 工具策略与注册表 —— 深度对齐 mall-ui-prototype/admin/mcp.html。
  * 真实接入 /admin/mcp/tools ACTIVE 注册表查询。
@@ -89,7 +90,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page mcp-page">
+  <div data-functional-page="McpSkeleton" class="admin-page mcp-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">MCP 工具策略</h1>
@@ -233,7 +234,7 @@ onMounted(() => {
     </section>
 
     <!-- Schema 弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="McpSkeleton"
       v-model="schemaVisible"
       title="MCP 工具契约 Schema 详情"
       width="720px"

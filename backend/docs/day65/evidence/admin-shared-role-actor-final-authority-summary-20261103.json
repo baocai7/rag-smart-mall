@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-11-03T21:12:32+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Audit log / FAQ list / prompt models HTTP ITs converted to actor sys_user_role revoke for both same-role synthetic actors; audit export-only revoke stays role-permission scoped.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "durationSeconds": 31,
+    "finishedAt": "2026-11-03T21:12:32+08:00"
+  },
+  "http": {
+    "classes": 3,
+    "failures": 0,
+    "finishedAt": "2026-11-03T21:11:35+08:00",
+    "firstRun": true,
+    "rows": [
+      {
+        "class": "AuditLogFinalAuthorityHttpIT",
+        "requests": 38,
+        "revoked": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-audit-log-list",
+            403
+          ],
+          [
+            "permission-revoked-after-audit-export-request",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-audit-export-request",
+            403
+          ],
+          [
+            "permission-revoked-after-audit-export-append",
+            403
+          ],
+          [
+            "permission-revoked-after-audit-export-decision",
+            403
+          ],
+          [
+            "permission-revoked-after-audit-export-download",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "FaqListFinalAuthorityHttpIT",
+        "requests": 61,
+        "revoked": [
+          [
+            "warm-jwt-list-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-list",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-detail",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-faq-detail",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-create",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-create-product",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-faq-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-update-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-faq-update-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-submit",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-faq-submit",
+            403
+          ],
+          [
+            "permission-revoked-after-faq-approve",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-faq-approve",
+            403
+          ]
+        ]
+      },
+      {
+        "class": "PromptModelsFinalAuthorityHttpIT",
+        "requests": 43,
+        "revoked": [
+          [
+            "warm-jwt-models-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-prompt-models",
+            403
+          ],
+          [
+            "warm-jwt-templates-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-prompt-templates",
+            403
+          ],
+          [
+            "warm-jwt-versions-revoked",
+            403
+          ],
+          [
+            "permission-revoked-after-prompt-versions",
+            403
+          ],
+          [
+            "permission-revoked-after-prompt-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-prompt-draft",
+            403
+          ],
+          [
+            "permission-revoked-after-prompt-activate",
+            403
+          ],
+          [
+            "permission-revoked-after-missing-prompt-activate",
+            403
+          ]
+        ]
+      }
+    ]
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 3,
+  "ddl": false
+}

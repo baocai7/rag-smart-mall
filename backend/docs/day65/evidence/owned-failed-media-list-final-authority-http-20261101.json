@@ -1,0 +1,129 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 28,
+  "previousDiscoveryRequests": 27,
+  "requests": [
+    {
+      "case": "login",
+      "status": 200
+    },
+    {
+      "case": "login-media_other",
+      "status": 200
+    },
+    {
+      "case": "login-media_customer",
+      "status": 200
+    },
+    {
+      "case": "baseline-upload",
+      "status": 201
+    },
+    {
+      "case": "actual-upload-orphan-generated",
+      "status": 500
+    },
+    {
+      "case": "anonymous",
+      "status": 401
+    },
+    {
+      "case": "customer-denied",
+      "status": 403
+    },
+    {
+      "case": "owner-list-while-storage-paused",
+      "status": 200
+    },
+    {
+      "case": "discover-id-over-http",
+      "status": 200
+    },
+    {
+      "case": "stable-tie-page-two",
+      "status": 200
+    },
+    {
+      "case": "stable-tie-page-three",
+      "status": 200
+    },
+    {
+      "case": "other-operator-own-scope",
+      "status": 200
+    },
+    {
+      "case": "past-end-bounded",
+      "status": 200
+    },
+    {
+      "case": "invalid-query-?creatorId=949002",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?status=FAILED",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=1&page=1",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?size=51",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=201",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?page=0",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?size=",
+      "status": 400
+    },
+    {
+      "case": "invalid-query-?%6fwner=949002",
+      "status": 400
+    },
+    {
+      "case": "recent-listed-is-not-eligible",
+      "status": 409
+    },
+    {
+      "case": "listed-file-storage-outage",
+      "status": 503
+    },
+    {
+      "case": "same-jwt-current-permission-denial",
+      "status": 403
+    },
+    {
+      "case": "permission-revoked-after-owned-failed-list",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "recover-http-discovered-id",
+      "status": 200
+    },
+    {
+      "case": "after-recovery-list-excludes-deleted",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "ownerVisibleFailed": 2,
+    "recoveredDeleted": 1,
+    "foreignFailedPreserved": true,
+    "storedObjects": 1,
+    "idSource": "GET failed page1 item; no SQL lookup",
+    "minioGets": 2,
+    "modelBudgetAttempts": 0
+  }
+}

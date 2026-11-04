@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T19:16:40+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "KnowledgeIndexJobQueryService.retry REQUIRES_NEW/READ_COMMITTED/5s same-actor DB knowledge:manage recheck after scheduleRetry; write then revoke is 403 and rolls back. No model.",
+  "unit": {
+    "tests": 2877,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 25.591,
+    "finishedAt": "2026-11-02T19:16:40+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "KnowledgeIndexJobQueryServiceTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.21,
+    "finishedAt": "2026-11-02T19:16:05+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-knowledge-retry"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "userId": "998461",
+      "jobId": "998461400",
+      "status": "RETRY_WAIT"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

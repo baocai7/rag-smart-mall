@@ -100,6 +100,8 @@ class BrandIT {
                 VALUES (?, 'brand_operator_test', '$2a$12$test-only-unused-hash',
                         'Brand operator', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, brand_id, title, status, created_by, updated_by)
@@ -175,7 +177,7 @@ class BrandIT {
     @Test
     void adminBrandListReturnsManagementFieldsInStableOrder() throws Exception {
         mockMvc.perform(get("/api/v1/admin/brands")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].id").value(Long.toString(BRAND_A_ID)))
@@ -192,7 +194,7 @@ class BrandIT {
     @Test
     void createsDisabledBrandWithNormalizedFields() throws Exception {
         mockMvc.perform(post("/api/v1/admin/brands")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -216,7 +218,7 @@ class BrandIT {
     @Test
     void deletedBrandCodeRemainsReserved() throws Exception {
         mockMvc.perform(post("/api/v1/admin/brands")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"code":"test_brand_deleted","name":"Replacement"}
@@ -228,7 +230,7 @@ class BrandIT {
     @Test
     void updatesMutableFieldsAndClearsDescriptionWithOptimisticLock() throws Exception {
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -249,7 +251,7 @@ class BrandIT {
         assertThat(description).isNull();
 
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Stale update","version":1}
@@ -270,7 +272,7 @@ class BrandIT {
                 .andExpect(jsonPath("$.code").value("ERR-001"));
 
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"version":1}
@@ -279,7 +281,7 @@ class BrandIT {
                 .andExpect(jsonPath("$.code").value("ERR-001"));
 
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID)
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Missing version"}
@@ -293,7 +295,7 @@ class BrandIT {
         jdbcTemplate.update("UPDATE mall_product SET status = 'ON_SALE' WHERE id = ?", PRODUCT_ID);
 
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID + "/status")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"enabled":false,"version":1}
@@ -303,7 +305,7 @@ class BrandIT {
 
         jdbcTemplate.update("UPDATE mall_product SET status = 'OFF_SALE' WHERE id = ?", PRODUCT_ID);
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_A_ID + "/status")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"enabled":false,"version":1}
@@ -313,7 +315,7 @@ class BrandIT {
                 .andExpect(jsonPath("$.data.version").value(2));
 
         mockMvc.perform(patch("/api/v1/admin/brands/" + BRAND_B_ID + "/status")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage")))
+                        .with(manager())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"enabled":true,"version":2}
@@ -327,39 +329,46 @@ class BrandIT {
     void deleteRequiresDisabledUnreferencedBrandAndCurrentVersion() throws Exception {
         mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_A_ID)
                         .param("version", "1")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         jdbcTemplate.update("UPDATE mall_brand SET status = 'DISABLED' WHERE id = ?", BRAND_A_ID);
         mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_A_ID)
                         .param("version", "1")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("ERR-007"));
 
         mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_B_ID)
                         .param("version", "1")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ERR-006"));
 
         mockMvc.perform(delete("/api/v1/admin/brands/" + BRAND_B_ID)
                         .param("version", "2")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/admin/brands")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("catalog:manage"))))
+                        .with(manager()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].code", not(hasItem("TEST_BRAND_B"))));
     }
 
     private void deleteTestData() {
         jdbcTemplate.update("DELETE FROM mall_product WHERE id IN (?, ?)", PRODUCT_ID, PRODUCT_B_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM mall_brand WHERE brand_code LIKE 'TEST\\_BRAND\\_%'");
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+    }
+
+    private org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor manager() {
+        return jwt()
+                .jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private static String base64(String value) {

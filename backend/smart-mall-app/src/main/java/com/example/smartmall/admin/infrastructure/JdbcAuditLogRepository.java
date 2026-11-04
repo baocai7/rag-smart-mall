@@ -30,6 +30,30 @@ public class JdbcAuditLogRepository implements AuditLogRepository {
     }
 
     @Override
+    public boolean mayRead(long actor) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                    JOIN sys_role_permission rp ON rp.role_id=r.id
+                    JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='audit:read'
+                    WHERE u.id=:actor AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, new MapSqlParameterSource("actor", actor), Boolean.class));
+    }
+
+    @Override
+    public boolean mayExport(long actor) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                    JOIN sys_user_role ur ON ur.user_id=u.id
+                    JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+                    JOIN sys_role_permission rp ON rp.role_id=r.id
+                    JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='audit:export'
+                    WHERE u.id=:actor AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, new MapSqlParameterSource("actor", actor), Boolean.class));
+    }
+
+    @Override
     public List<AuditLogEntry> find(AuditLogQuery q) {
         StringBuilder where = new StringBuilder(" WHERE 1=1");
         MapSqlParameterSource p = new MapSqlParameterSource();

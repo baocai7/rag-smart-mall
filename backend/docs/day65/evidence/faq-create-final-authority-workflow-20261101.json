@@ -1,0 +1,133 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "bfc687df3cc1499e49b1bee1bdfaac264f7f6d12f888e121106aa5f41e22902e",
+  "scope": "Actual JWT/MySQL/Redis FAQ list/detail/create; findPage/findDetail/create SQL then independent committed revocation withholds page/detail/write.",
+  "limitations": "Synthetic FAQ fixtures; workers off; ES loopback; single JVM; not FAQ draft/submit/approve, formal provider/quality/capacity/multi-instance or UI.",
+  "requestCount": 27,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-faq_list_agent"
+    },
+    {
+      "status": 200,
+      "case": "login-faq_list_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "agent-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-status"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-detail"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-detail"
+    },
+    {
+      "status": 200,
+      "case": "agent-detail"
+    },
+    {
+      "status": 404,
+      "case": "missing-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-detail"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-detail"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-faq-detail"
+    },
+    {
+      "status": 400,
+      "case": "invalid-faq-id"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 201,
+      "case": "agent-create"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-faq-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-title"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-create-product"
+    },
+    {
+      "status": 404,
+      "case": "missing-create-product"
+    }
+  ],
+  "facts": {
+    "seededRows": 1,
+    "createdRows": 2,
+    "readAfterRevocation": true,
+    "detailReadAfterRevocation": true,
+    "createWriteAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic ai_faq row, CUSTOMER_SERVICE agent and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed faq:manage revoke after create",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

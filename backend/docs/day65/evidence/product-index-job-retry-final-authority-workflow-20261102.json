@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "fb5871f851157970c6b813d6d300e57dd7b9e13ac7f9323832238f26b6d42dac",
+  "scope": "JWT/MySQL/Redis product index job retry write final authority; SQL scheduleRetry then independent committed PLATFORM_ADMIN role revocation rolls back RETRY_WAIT. No model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing product index job retry lifecycle HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-product_retry_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-product_retry_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-retry"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-retry"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-retry-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-product-retry"
+    },
+    {
+      "status": 202,
+      "case": "grant-restored-retry"
+    },
+    {
+      "status": 400,
+      "case": "invalid-retry-id"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "jobId": "998471400",
+    "status": "RETRY_WAIT",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy scheduleRetry then independent committed PLATFORM_ADMIN user_role revoke",
+      "POST /admin/catalog/index-jobs/{jobId}/retry; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

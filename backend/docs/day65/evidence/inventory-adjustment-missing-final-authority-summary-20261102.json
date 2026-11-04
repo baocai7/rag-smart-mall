@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T09:41:50+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Inventory adjustment same-actor DB inventory:manage recheck after empty lockAccessibleInventory; missing then revoke is 403 not 404.",
+  "unit": {
+    "tests": 2415,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 247,
+    "newTests": 7,
+    "newClasses": 1,
+    "durationSeconds": 35.861,
+    "finishedAt": "2026-11-02T09:41:50+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 21.11,
+    "finishedAt": "2026-11-02T09:41:08+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-missing-inventory-adjustment"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "missingAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "inventoryId": "997751004",
+      "authorizedMissing": "NOT_FOUND"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. B21 UI remains a later slice."
+}

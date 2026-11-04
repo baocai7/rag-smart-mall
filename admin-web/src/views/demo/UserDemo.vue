@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { usePermissionStore } from '@/stores/permission'
@@ -76,7 +77,7 @@ const hasPermission = (perm: string): boolean => permissionStore.hasPermission(p
 </script>
 
 <template>
-  <div class="user-demo">
+  <div data-functional-page="UserDemo" class="user-demo">
     <div class="notice notice--warn">
       <div class="notice__body">
         <div class="notice__title">示例页 · 非真实数据</div>
@@ -94,7 +95,7 @@ const hasPermission = (perm: string): boolean => permissionStore.hasPermission(p
         <button v-if="hasPermission('system:user:add')" class="btn btn-primary" @click="handleAdd">新增用户</button>
       </div>
 
-      <table class="data-table">
+      <div class="functional-table-scroll"><table class="data-table">
         <thead>
           <tr>
             <th>用户名</th>
@@ -120,7 +121,7 @@ const hasPermission = (perm: string): boolean => permissionStore.hasPermission(p
             </td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
 
     <Teleport to="body">
@@ -168,8 +169,8 @@ const hasPermission = (perm: string): boolean => permissionStore.hasPermission(p
 .search-input:focus { border-color: var(--el-color-primary); }
 .btn { height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); font-size: 13px; cursor: pointer; transition: all 0.2s; background: var(--surface); color: var(--ink-2); }
 .btn:hover { border-color: var(--el-color-primary); color: var(--el-color-primary); }
-.btn-primary { background: var(--el-color-primary); border-color: var(--el-color-primary); color: #fff; margin-left: auto; }
-.btn-primary:hover { opacity: 0.9; color: #fff; }
+.btn-primary { background: var(--el-color-primary); border-color: var(--el-color-primary); color: var(--on-accent-ink); margin-left: auto; }
+.btn-primary:hover { opacity: 0.9; color: var(--on-accent-ink); }
 .data-table { width: 100%; border-collapse: collapse; }
 .data-table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--primary-softer); }
 .data-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--line); color: var(--ink-2); }

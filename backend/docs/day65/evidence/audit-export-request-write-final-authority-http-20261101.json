@@ -1,0 +1,119 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 24,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-audit_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-audit_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-list"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-list"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-list-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-log-list"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-list"
+    },
+    {
+      "status": 400,
+      "case": "invalid-result"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-export-request"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-export-request"
+    },
+    {
+      "status": 200,
+      "case": "admin-export-request"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-export-request"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-missing-audit-export-request"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-export-request"
+    },
+    {
+      "status": 400,
+      "case": "invalid-export-request-id"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-export-post"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-export-post"
+    },
+    {
+      "status": 202,
+      "case": "admin-export-post"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-audit-export-append"
+    },
+    {
+      "status": 202,
+      "case": "grant-restored-export-post"
+    },
+    {
+      "status": 400,
+      "case": "invalid-export-reason"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "seededExportJobs": 1,
+    "readAfterRevocation": true,
+    "exportReadAfterRevocation": true,
+    "exportWriteAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic sys_audit_log rows, AUDIT_EXPORT job and PLATFORM_ADMIN/CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed revoke after find/findExportRequest/appendExportRequest",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

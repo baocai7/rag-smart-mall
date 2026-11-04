@@ -82,7 +82,7 @@ public record GuidePlanSnapshot(String outcome,String reason,int guideRound,int 
             if("AVAILABLE".equals(state)) {
                 if(!"EXACT_PRODUCT_QUOTE".equals(reason) || quote==null || quote.isBlank() || quote.length()>500
                         || quote.chars().anyMatch(Character::isISOControl) || citationOrdinal==null || citationOrdinal<1 || citationOrdinal>3)throw invalid();
-            } else if(!"UNAVAILABLE".equals(state) || !Set.of("NO_PRODUCT_EVIDENCE","RETRIEVAL_UNAVAILABLE","INVALID_EVIDENCE").contains(reason)
+            } else if(!"UNAVAILABLE".equals(state) || !Set.of("NO_PRODUCT_EVIDENCE","RETRIEVAL_UNAVAILABLE","INVALID_EVIDENCE","CITATION_LIMIT_REACHED").contains(reason)
                     || quote!=null || citationOrdinal!=null)throw invalid();
         }
     }

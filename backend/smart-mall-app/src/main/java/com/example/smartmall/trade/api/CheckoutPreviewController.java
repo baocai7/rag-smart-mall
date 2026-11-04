@@ -8,6 +8,7 @@ import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.trade.application.CheckoutPreviewService;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,8 +35,8 @@ public class CheckoutPreviewController {
     public ResponseEntity<ApiResponse<CheckoutPreviewResponse>> create(
             @Valid @RequestBody CreateCheckoutPreviewRequest request) {
         long addressId = parseId(request.addressId());
-        return ResponseEntity.ok(ApiResponse.ok(CheckoutPreviewResponse.from(
-                service.create(currentUserId(), addressId))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                CheckoutPreviewResponse.from(service.create(currentUserId(), addressId))));
     }
 
     private long parseId(String value) {

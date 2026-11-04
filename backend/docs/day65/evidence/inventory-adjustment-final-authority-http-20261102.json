@@ -1,0 +1,51 @@
+{
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-inventory_adjust_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-inventory_adjust_auth_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-adjustment"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-adjustment"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-adjustment-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-inventory-adjustment"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-adjustment"
+  }, {
+    "status" : 400,
+    "case" : "invalid-adjustment-id"
+  } ],
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "warehouseId" : "998401050",
+    "inventoryId" : "998401070",
+    "ledgerId" : "2117207650878156801",
+    "afterOnHand" : 11
+  },
+  "generatedAt" : "2026-11-02T10:50:14.452607Z",
+  "scope" : "JWT/MySQL/Redis admin inventory adjustment write final authority; SQL insertAdjustment then independent committed PLATFORM_ADMIN role revocation rolls back the ADJUST. No model.",
+  "gate" : "NOT_EVALUATED",
+  "completed" : true
+}

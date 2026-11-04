@@ -1,0 +1,68 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "ece4c5dd5334dd3ca3e2e01d2ea918921363aaab747d981e57ebc7beeffcb7ac",
+  "scope": "Actual JWT/MySQL/Redis knowledge source create; filters parsed before authorize; SQL insert then independent committed knowledge:manage revocation rolls back the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-knowledge_source_create_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-knowledge_source_create_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-knowledge-source-create",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "sourceId": "2116917131056848898",
+    "status": "ENABLED",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production knowledge source create",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed knowledge:manage revoke after insert",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

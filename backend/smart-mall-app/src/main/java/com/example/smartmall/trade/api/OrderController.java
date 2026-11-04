@@ -17,6 +17,7 @@ import com.example.smartmall.trade.application.OrderReadService;
 import com.example.smartmall.trade.domain.OrderAddressCiphers;
 import com.example.smartmall.trade.domain.PlacedOrder;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -86,7 +87,7 @@ public class OrderController {
         if (result.replayed()) {
             builder.header(ApiHeaders.IDEMPOTENT_REPLAYED, "true");
         }
-        return builder.body(ApiResponse.ok(body));
+        return builder.cacheControl(CacheControl.noStore()).body(ApiResponse.ok(body));
     }
 
     @GetMapping
@@ -95,8 +96,8 @@ public class OrderController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(OrderPageResponse.from(
-                orderReadService.listOwned(currentUserId(), status, page, size))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                OrderPageResponse.from(orderReadService.listOwned(currentUserId(), status, page, size))));
     }
 
     @GetMapping("/{orderId}")
@@ -104,10 +105,11 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> detail(
             @PathVariable String orderId) {
         PlacedOrder order = orderReadService.getOwned(currentUserId(), parseOrderId(orderId));
-        return ResponseEntity.ok(ApiResponse.ok(OrderResponse.from(
-                order,
-                addressSnapshot(order),
-                shipmentTimelineService.findLatestForOrder(order.id()))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
+                OrderResponse.from(
+                        order,
+                        addressSnapshot(order),
+                        shipmentTimelineService.findLatestForOrder(order.id()))));
     }
 
     @PostMapping("/{orderId}/cancel")
@@ -119,15 +121,22 @@ public class OrderController {
                 currentUserId(),
                 parseOrderId(orderId),
                 request == null ? null : request.reason());
-        return actionResponse(result);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .header(ApiHeaders.IDEMPOTENT_REPLAYED, Boolean.toString(result.replayed()))
+                .body(ApiResponse.ok(OrderActionResponse.from(result)));
     }
 
     @PostMapping("/{orderId}/confirm")
     @PreAuthorize("hasRole('CUSTOMER') and hasAuthority('order:confirm-own')")
     public ResponseEntity<ApiResponse<OrderActionResponse>> confirm(
             @PathVariable String orderId) {
-        return actionResponse(orderLifecycleService.confirmOwned(
-                currentUserId(), parseOrderId(orderId)));
+        OrderActionResult result = orderLifecycleService.confirmOwned(
+                currentUserId(), parseOrderId(orderId));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .header(ApiHeaders.IDEMPOTENT_REPLAYED, Boolean.toString(result.replayed()))
+                .body(ApiResponse.ok(OrderActionResponse.from(result)));
     }
 
     private ResponseEntity<ApiResponse<OrderActionResponse>> actionResponse(

@@ -1,0 +1,60 @@
+{
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "Actual JWT/MySQL/Redis dashboard counts; counts then independent committed actor user_role revocation withholds projection.",
+  "generatedAt": "2026-11-03T10:45:32.743018Z",
+  "facts": {
+    "readAfterRevocation": true,
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "metric": "PLATFORM_ALERTS"
+  },
+  "requests": [
+    {
+      "case": "login-dashboard_counts_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-dashboard_counts_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-counts",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-counts",
+      "status": 403
+    },
+    {
+      "case": "admin-counts",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-counts-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-counts",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-dashboard-counts",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-counts",
+      "status": 200
+    },
+    {
+      "case": "invalid-counts-query",
+      "status": 400
+    }
+  ]
+}

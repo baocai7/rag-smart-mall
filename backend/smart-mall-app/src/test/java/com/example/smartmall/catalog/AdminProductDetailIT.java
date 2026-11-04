@@ -144,7 +144,8 @@ class AdminProductDetailIT {
     }
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor catalogManager() {
-        return jwt().authorities(new SimpleGrantedAuthority("catalog:manage"));
+        return jwt().jwt(token -> token.subject(Long.toString(OPERATOR_ID)))
+                .authorities(new SimpleGrantedAuthority("catalog:manage"));
     }
 
     private void insertFixtures() {
@@ -166,6 +167,8 @@ class AdminProductDetailIT {
                 VALUES (?, 'admin_product_detail_operator', '$2a$12$test-only-unused-hash',
                         'Admin product detail operator', 'ACTIVE')
                 """, OPERATOR_ID);
+        jdbcTemplate.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",
+                OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_product
                   (id, product_no, category_id, brand_id, title, subtitle, selling_points,
@@ -238,6 +241,7 @@ class AdminProductDetailIT {
         jdbcTemplate.update("DELETE FROM mall_attribute WHERE id = ?", ATTRIBUTE_ID);
         jdbcTemplate.update("DELETE FROM mall_brand WHERE id = ?", BRAND_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
     }
 

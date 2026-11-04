@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-01T07:28:25.673150+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after actual KNOWLEDGE_VERSION_RECEIVED audit SQL; original registration transaction rolls file/version/job/audit back on denial/failure. Existing committed() observation and abandon compensation unchanged.",
+  "unit": {
+    "tests": 1699,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 227,
+    "newTests": 5,
+    "newClasses": 1,
+    "durationSeconds": 24.922,
+    "finishedAt": "2026-11-01T15:27:28+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 24.18,
+    "finishedAt": "2026-11-01T15:26:07+08:00",
+    "applicationRequests": 41,
+    "previousRegistrationRequests": 40,
+    "newCases": [
+      "permission-revoked-after-receipt-audit"
+    ],
+    "logins": 5,
+    "facts": {
+      "physicalObjects": 5,
+      "storagePuts": 13,
+      "registeredJobs": 4,
+      "retainedFailedObjects": 1,
+      "failedFiles": 9,
+      "registeredVersions": 4,
+      "completedDeletions": 8,
+      "activeFiles": 4,
+      "deletionAttempts": 9,
+      "receiptAuditRows": 4,
+      "postRegistrationWriteRevocationRolledBack": true,
+      "postRegistrationAuditRevocationRolledBack": true,
+      "lostCommitAcknowledgementsAfterActualCommit": 2,
+      "confirmedCommitRecovered202": 1,
+      "unobservableCommitReturned503ButPreserved": 1,
+      "concurrentAccepted": 1,
+      "concurrentConflicts": 1,
+      "modelBudgetAttempts": 0,
+      "persistedChunks": 0,
+      "fixtures": [
+        "realJWT/MySQL/MinIO;explicitlygrantedCS upload,FAQ-only/wrongrole/currentrevocationdenied",
+        "allstorageput/get/delete delegates assert no actualSQLtransaction",
+        "transactionmanagercommit delegate finishes actual new registrationcommit before synthetic acknowledgementfailure",
+        "matching receipt resolves202; unavailable receipt observation leaves ACTIVEfile/version/job/audit/object intact",
+        "source status/metadata changes useactualHTTPwhileputdelegatereturns,not SQL businessfieldrewrite",
+        "unregistereddeletefailure preserves FAILEDmetadata andoneobject for later authorizedrecovery;not an automaticcleanupsuccessclaim"
+      ]
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic TXT/MinIO/JWT. Final check-to-commit window and REQUIRED/REQUIRES_NEW outer transaction limits remain. Cleanup HTTP is a prior phase and not added to the 41 observations."
+}

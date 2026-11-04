@@ -3,11 +3,13 @@ package com.example.smartmall.catalog.api;
 import com.example.smartmall.catalog.application.BrandAdministrationService;
 import com.example.smartmall.catalog.application.BrandWriteService;
 import com.example.smartmall.catalog.application.CreateBrandCommand;
+import com.example.smartmall.catalog.application.UpdateBrandCommand;
 import com.example.smartmall.catalog.application.UpdateBrandStatusCommand;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -29,11 +31,13 @@ public class AdminBrandController {
 
     private final BrandAdministrationService brandAdministrationService;
     private final BrandWriteService brandWriteService;
+    private final CurrentPrincipalProvider principals;
 
     public AdminBrandController(BrandAdministrationService brandAdministrationService,
-            BrandWriteService brandWriteService) {
+            BrandWriteService brandWriteService, CurrentPrincipalProvider principals) {
         this.brandAdministrationService = brandAdministrationService;
         this.brandWriteService = brandWriteService;
+        this.principals = principals;
     }
 
     @GetMapping
@@ -42,19 +46,18 @@ public class AdminBrandController {
         List<AdminBrandResponse> response = brandAdministrationService.list().stream()
                 .map(AdminBrandResponse::from)
                 .toList();
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PostMapping
     @PreAuthorize("hasAuthority('catalog:manage')")
     public ResponseEntity<ApiResponse<AdminBrandResponse>> create(
             @Valid @RequestBody CreateBrandRequest request) {
-        AdminBrandResponse response = AdminBrandResponse.from(brandWriteService.create(
-                new CreateBrandCommand(
-                        request.code(), request.name(), request.description(), request.sort())));
+        AdminBrandResponse response = AdminBrandResponse.from(
+                brandWriteService.create(toCreateCommand(request)));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{brandId}").buildAndExpand(response.id()).toUri();
-        return ResponseEntity.created(location).body(ApiResponse.ok(response));
+        return ResponseEntity.created(location).header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{brandId}")
@@ -63,8 +66,8 @@ public class AdminBrandController {
             @PathVariable String brandId,
             @Valid @RequestBody UpdateBrandRequest request) {
         AdminBrandResponse response = AdminBrandResponse.from(
-                brandWriteService.update(parseId(brandId), request.toCommand()));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+                brandWriteService.update(parseId(brandId), toUpdateCommand(request)));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PatchMapping("/{brandId}/status")
@@ -74,8 +77,8 @@ public class AdminBrandController {
             @Valid @RequestBody UpdateBrandStatusRequest request) {
         AdminBrandResponse response = AdminBrandResponse.from(
                 brandWriteService.updateStatus(parseId(brandId),
-                        new UpdateBrandStatusCommand(request.enabled(), request.version())));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+                        new UpdateBrandStatusCommand(request.enabled(), request.version(), currentActor())));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @DeleteMapping("/{brandId}")
@@ -87,8 +90,25 @@ public class AdminBrandController {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     "version must be greater than or equal to 0.");
         }
-        brandWriteService.delete(parseId(brandId), version);
-        return ResponseEntity.noContent().build();
+        brandWriteService.delete(parseId(brandId), version, currentActor());
+        return ResponseEntity.noContent().header("Cache-Control", "no-store").build();
+    }
+
+    private CreateBrandCommand toCreateCommand(CreateBrandRequest request) {
+        return new CreateBrandCommand(request.code(), request.name(), request.description(),
+                request.sort(), currentActor());
+    }
+
+    private UpdateBrandCommand toUpdateCommand(UpdateBrandRequest request) {
+        var command = request.toCommand();
+        return new UpdateBrandCommand(command.name(), command.descriptionSpecified(), command.description(),
+                command.sortOrder(), command.expectedVersion(), currentActor());
+    }
+
+    private long currentActor() {
+        return principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 
     private long parseId(String brandId) {

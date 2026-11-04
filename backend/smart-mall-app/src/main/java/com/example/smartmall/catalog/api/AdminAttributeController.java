@@ -5,6 +5,9 @@ import com.example.smartmall.catalog.application.AttributeWriteService;
 import com.example.smartmall.catalog.application.CreateAttributeCommand;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -22,11 +25,14 @@ public class AdminAttributeController {
 
     private final AttributeAdministrationService attributeAdministrationService;
     private final AttributeWriteService attributeWriteService;
+    private final CurrentPrincipalProvider principals;
 
     public AdminAttributeController(AttributeAdministrationService attributeAdministrationService,
-            AttributeWriteService attributeWriteService) {
+            AttributeWriteService attributeWriteService,
+            CurrentPrincipalProvider principals) {
         this.attributeAdministrationService = attributeAdministrationService;
         this.attributeWriteService = attributeWriteService;
+        this.principals = principals;
     }
 
     @GetMapping
@@ -35,7 +41,7 @@ public class AdminAttributeController {
         List<AdminAttributeResponse> response = attributeAdministrationService.list().stream()
                 .map(AdminAttributeResponse::from)
                 .toList();
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.ok(response));
     }
 
     @PostMapping
@@ -45,9 +51,16 @@ public class AdminAttributeController {
         AdminAttributeResponse response = AdminAttributeResponse.from(attributeWriteService.create(
                 new CreateAttributeCommand(
                         request.code(), request.name(), request.valueType(),
-                        request.unit(), request.options())));
+                        request.unit(), request.options(), currentUserId())));
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{attributeId}").buildAndExpand(response.id()).toUri();
-        return ResponseEntity.created(location).body(ApiResponse.ok(response));
+        return ResponseEntity.created(location).header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(response));
+    }
+
+    private long currentUserId() {
+        return principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 }

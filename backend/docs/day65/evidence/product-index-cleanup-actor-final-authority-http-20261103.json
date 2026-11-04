@@ -1,0 +1,107 @@
+{
+  "limitations": "Synthetic history aging/absent-target/foreign-namespace fixtures and intentional SQL/alias faults; prior real repair chain separate; not cleanup deletion, formal UI/retention approval/capacity or multi-instance",
+  "completed": true,
+  "scope": "Actual administrator cleanup preview HTTP over real generation history/ES metadata; no delete implementation or execution",
+  "facts": {
+    "activeProtectedGeneration": 6,
+    "absentGeneration": 7,
+    "knownTaskTargets": 6,
+    "extraModelCalls": 0,
+    "retentionDays": 7,
+    "actualIndexDeletes": 0,
+    "rollbackProtectedGeneration": 3,
+    "remoteReadChecksOutsideSqlTransaction": 48,
+    "eligibleGenerations": [
+      2,
+      4
+    ],
+    "aliasedProtectedGeneration": 5,
+    "explicitFixtures": [
+      "eight-day synthetic history aging",
+      "absent target7 and foreign namespace history",
+      "non-read alias on generation5",
+      "SQL revision drift during remote read",
+      "malformed read alias filter restored",
+      "SQL permission revoke/restore and connection pool exhaustion"
+    ]
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "cleanup-building-protection"
+    },
+    {
+      "status": 401,
+      "case": "cleanup-anonymous"
+    },
+    {
+      "status": 403,
+      "case": "cleanup-operator-with-maintenance"
+    },
+    {
+      "status": 403,
+      "case": "cleanup-customer"
+    },
+    {
+      "status": 400,
+      "case": "cleanup-query-namespace-rejected"
+    },
+    {
+      "status": 400,
+      "case": "cleanup-query-duplicate"
+    },
+    {
+      "status": 400,
+      "case": "cleanup-query-limit"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-retention-protected"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-old-terminal-candidates"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-page-one"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-page-two"
+    },
+    {
+      "status": 403,
+      "case": "cleanup-current-permission-revoked"
+    },
+    {
+      "status": 409,
+      "case": "cleanup-route-changed-during-es-read"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-route-refreshed"
+    },
+    {
+      "status": 503,
+      "case": "cleanup-invalid-read-alias"
+    },
+    {
+      "status": 503,
+      "case": "cleanup-database-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-recovered"
+    },
+    {
+      "status": 403,
+      "case": "cleanup-post-is-not-authorized"
+    },
+    {
+      "status": 200,
+      "case": "cleanup-openapi"
+    }
+  ],
+  "baselineRepairHttpObservations": 53
+}

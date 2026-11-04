@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-04T15:53:06+08:00",
+  "gate": "NOT_EVALUATED",
+  "current": {
+    "manifest": "backend/docs/day65/evidence/platform-settings-actor-final-authority-manifest-20261104.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "de403e2811b309f4888b0b43f4c557f6a52f7e54bf98b6fa92aaec50ee8cd067",
+    "sourceCount": 32,
+    "evidenceCount": 8,
+    "sourceOnly": false
+  }
+}

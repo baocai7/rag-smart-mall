@@ -1,0 +1,50 @@
+{
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis admin inventory list read final authority; SQL findInventory then independent committed PLATFORM_ADMIN role revocation withholds the page. No model.",
+  "generatedAt" : "2026-11-02T10:20:25.463089Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "readAfterRevocation" : true,
+    "listed" : 1,
+    "inventoryId" : "998341070",
+    "warehouseId" : "998341050"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-inventory_list_auth_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-inventory_list_auth_customer"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-list"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-list"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-list-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-list"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-inventory-list"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-list"
+  }, {
+    "status" : 400,
+    "case" : "invalid-list-query"
+  } ]
+}

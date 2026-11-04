@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "724585cdb31d5c7336a8fc32fcda18bf77ac31322b2808bf941b7a3f442b2bc1",
+  "scope": "JWT/MySQL/Redis SKU delete write final authority; SQL softDelete then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing SKU delete global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-sku_delete_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_delete_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "invalid-delete-version",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 5,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998771",
+    "productId": "998771001",
+    "skuId": "998771002",
+    "deleted": true,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy softDelete then independent committed PLATFORM_ADMIN user_role revoke",
+      "DELETE /admin/products/{productId}/skus/{skuId}; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

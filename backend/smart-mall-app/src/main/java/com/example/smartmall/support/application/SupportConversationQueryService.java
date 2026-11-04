@@ -12,7 +12,9 @@ import java.util.Locale;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -28,7 +30,8 @@ public class SupportConversationQueryService {
         this.principals = principals;
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED, timeout = 5)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
     public SupportConversationPage list(String from, String to, String intent, String satisfaction,
             String knowledgeHit, String toolFailed, String status, String page, String size) {
         LocalDateTime start = time(from, "from"), end = time(to, "to");
@@ -41,12 +44,17 @@ public class SupportConversationQueryService {
                 bool(knowledgeHit, "knowledgeHit"), bool(toolFailed, "toolFailed"),
                 code(status, Set.of("ACTIVE", "CLOSED"), "status"),
                 number(page, 1, 10_000, "page"), number(size, 20, 100, "size"));
-        long actor=principals.current().filter(p -> p.userId()>0).orElseThrow(() ->
-                new ApiException(ErrorCode.UNAUTHORIZED,"Authentication is required.")).userId();
-        authorize(actor);
-        SupportConversationPage result=repository.findPage(query);
-        authorize(actor);
-        return result;
+        try {
+            long actor=principals.current().filter(p -> p.userId()>0).orElseThrow(() ->
+                    new ApiException(ErrorCode.UNAUTHORIZED,"Authentication is required.")).userId();
+            authorize(actor);
+            SupportConversationPage result=repository.findPage(query);
+            authorize(actor);
+            return result;
+        } catch (TransactionException exception) {
+            throw new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    "Conversation queue is currently unavailable.");
+        }
     }
 
     private void authorize(long actor) {

@@ -9,6 +9,8 @@ import java.util.HexFormat;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
@@ -16,6 +18,23 @@ public class JdbcKnowledgeVersionLifecycleRepository implements KnowledgeVersion
     private final JdbcTemplate jdbc;
 
     public JdbcKnowledgeVersionLifecycleRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    @Override
+    public String currentPublisherRole(long actorId) {
+        return jdbc.query("""
+                SELECT r.role_code FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id = u.id
+                  JOIN sys_role r ON r.id = ur.role_id AND r.status = 'ACTIVE'
+                 WHERE u.id = ? AND u.status = 'ACTIVE' AND u.deleted_at IS NULL
+                   AND r.role_code IN ('PLATFORM_ADMIN', 'PRODUCT_OPERATOR')
+                   AND EXISTS (SELECT 1 FROM sys_user_role granted
+                     JOIN sys_role gr ON gr.id = granted.role_id AND gr.status = 'ACTIVE'
+                     JOIN sys_role_permission rp ON rp.role_id = gr.id
+                     JOIN sys_permission p ON p.id = rp.permission_id
+                     WHERE granted.user_id = u.id AND p.permission_code = 'knowledge:manage')
+                 ORDER BY CASE r.role_code WHEN 'PLATFORM_ADMIN' THEN 0 ELSE 1 END LIMIT 1
+                """, rs -> rs.next() ? rs.getString(1) : null, actorId);
+    }
 
     @Override
     public Optional<KnowledgeVersionPublication> findPublication(long versionId) {
@@ -46,11 +65,13 @@ public class JdbcKnowledgeVersionLifecycleRepository implements KnowledgeVersion
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeVersionActionResult activate(KnowledgeVersionPublication verified, int expectedSourceVersion,
-            long actorId, String actorRole, String traceId, boolean rollback, LocalDateTime now) {
-        lockSource(verified.sourceId(), expectedSourceVersion, true);
-        var current = findPublication(verified.versionId()).orElseThrow(this::notFound);
+            long actorId, String traceId, boolean rollback, LocalDateTime now, KnowledgeVersionActionConsent consent) {
+        requireConsent(consent,verified.versionId(),expectedSourceVersion,rollback?KnowledgeVersionActionConsent.Operation.ROLLBACK:KnowledgeVersionActionConsent.Operation.PUBLISH);
+        requirePublisher(actorId);
+        var current = requireFound(verified.versionId(), actorId);
+        lockSource(verified.sourceId(), expectedSourceVersion, true, actorId);
         if (!verified.equals(current) || !(rollback ? "DISABLED" : "INDEXING").equals(current.status())) {
             throw conflict();
         }
@@ -66,33 +87,62 @@ public class JdbcKnowledgeVersionLifecycleRepository implements KnowledgeVersion
                     disabled_at = NULL, updated_at = ? WHERE id = ? AND status = ?
                 """, actorId, now, now, current.versionId(), current.status()) != 1) throw conflict();
         bumpSource(current.sourceId(), expectedSourceVersion);
-        audit(current.versionId(), actorId, actorRole, traceId,
+        audit(current.versionId(), actorId, requirePublisher(actorId), traceId,
                 rollback ? "KNOWLEDGE_VERSION_ROLLBACK" : "KNOWLEDGE_VERSION_PUBLISHED",
-                current.status(), "ACTIVE", expectedSourceVersion, previous, now);
+                current.status(), "ACTIVE", expectedSourceVersion, previous, now, consent);
         return new KnowledgeVersionActionResult(current.versionId(), current.sourceId(), "ACTIVE",
                 expectedSourceVersion + 1, previous);
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeVersionActionResult disable(long versionId, int expectedSourceVersion,
-            long actorId, String actorRole, String traceId, LocalDateTime now) {
-        var initial = findPublication(versionId).orElseThrow(this::notFound);
-        lockSource(initial.sourceId(), expectedSourceVersion, false);
-        var current = findPublication(versionId).orElseThrow(this::notFound);
+            long actorId, String traceId, LocalDateTime now, KnowledgeVersionActionConsent consent) {
+        requireConsent(consent,versionId,expectedSourceVersion,KnowledgeVersionActionConsent.Operation.DISABLE);
+        requirePublisher(actorId);
+        var initial = requireFound(versionId, actorId);
+        lockSource(initial.sourceId(), expectedSourceVersion, false, actorId);
+        var current = requireFound(versionId, actorId);
         if (!"ACTIVE".equals(current.status())) throw conflict();
         if (jdbc.update("UPDATE ai_knowledge_version SET status = 'DISABLED', disabled_at = ?, updated_at = ? WHERE id = ? AND status = 'ACTIVE'",
                 now, now, versionId) != 1) throw conflict();
         bumpSource(current.sourceId(), expectedSourceVersion);
-        audit(versionId, actorId, actorRole, traceId, "KNOWLEDGE_VERSION_DISABLED", "ACTIVE", "DISABLED",
-                expectedSourceVersion, null, now);
+        audit(versionId, actorId, requirePublisher(actorId), traceId, "KNOWLEDGE_VERSION_DISABLED", "ACTIVE", "DISABLED",
+                expectedSourceVersion, null, now, consent);
         return new KnowledgeVersionActionResult(versionId, current.sourceId(), "DISABLED", expectedSourceVersion + 1, null);
     }
 
-    private void lockSource(long sourceId, int expectedVersion, boolean requireEnabled) {
+    private void requireConsent(KnowledgeVersionActionConsent consent,long id,int sourceVersion,KnowledgeVersionActionConsent.Operation operation){
+        if(consent==null)throw new ApiException(ErrorCode.VALIDATION_FAILED,"Explicit knowledge action confirmation is required.");
+        consent.requireMatches(id,sourceVersion,operation);
+    }
+    private String requirePublisher(long actorId) {
+        String role = currentPublisherRole(actorId);
+        if (role == null) {
+            throw new ApiException(ErrorCode.ACCESS_DENIED, "Current knowledge publication permission is required.");
+        }
+        return role;
+    }
+
+    private KnowledgeVersionPublication requireFound(long versionId, long actorId) {
+        var found = findPublication(versionId);
+        if (found.isEmpty()) {
+            requirePublisher(actorId);
+            throw notFound();
+        }
+        return found.get();
+    }
+
+    private void lockSource(long sourceId, int expectedVersion, boolean requireEnabled, long actorId) {
+        if (expectedVersion < 0 || expectedVersion == Integer.MAX_VALUE) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Source version is outside the supported update range.");
+        }
         var sources = jdbc.query("SELECT version, status FROM ai_knowledge_source WHERE id = ? AND deleted_at IS NULL FOR UPDATE",
                 (rs, row) -> new SourceState(rs.getInt(1), rs.getString(2)), sourceId);
-        if (sources.isEmpty()) throw notFound();
+        if (sources.isEmpty()) {
+            requirePublisher(actorId);
+            throw notFound();
+        }
         var source = sources.getFirst();
         if (source.version() != expectedVersion || (requireEnabled && !"ENABLED".equals(source.status()))) throw conflict();
     }
@@ -103,17 +153,17 @@ public class JdbcKnowledgeVersionLifecycleRepository implements KnowledgeVersion
     }
 
     private void audit(long versionId, long actorId, String role, String traceId, String action,
-            String before, String after, int sourceVersion, Long previous, LocalDateTime now) {
+            String before, String after, int sourceVersion, Long previous, LocalDateTime now, KnowledgeVersionActionConsent consent) {
         jdbc.update("""
                 INSERT INTO sys_audit_log
                     (id, trace_id, actor_user_id, actor_role_code, action_code, target_type, target_id,
                      result_code, before_json, after_json, created_at)
                 VALUES (?, ?, ?, ?, ?, 'AI_KNOWLEDGE_VERSION', ?, 'SUCCESS',
                     JSON_OBJECT('status', ?, 'sourceVersion', ?),
-                    JSON_OBJECT('status', ?, 'sourceVersion', ?, 'replacedVersionId', ?), ?)
+                    JSON_OBJECT('status', ?, 'sourceVersion', ?, 'replacedVersionId', ?, 'confirmedAction', ?, 'confirmationSha256', ?, 'reason', ?, 'reasonSha256', ?), ?)
                 """, IdWorker.getId(), traceId, actorId, role, action, Long.toUnsignedString(versionId),
                 before, sourceVersion, after, sourceVersion + 1,
-                previous == null ? null : Long.toUnsignedString(previous), now);
+                previous == null ? null : Long.toUnsignedString(previous), consent.operation().name(),consent.confirmationSha256(),consent.reason(),consent.reasonSha256(),now);
     }
 
     private ApiException notFound() { return new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge version was not found."); }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -478,7 +479,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-loading="loading" class="admin-page dashboard-page">
+  <div data-functional-page="Home" v-loading="loading" class="admin-page dashboard-page">
     <!-- 顶部欢迎与系统状态大横幅 -->
     <div class="dashboard-hero card">
       <div class="dashboard-hero__main">
@@ -707,7 +708,7 @@ onMounted(() => {
         </div>
 
         <div class="table-container">
-          <table class="data modern-table">
+          <div class="functional-table-scroll"><table class="data modern-table">
             <thead>
               <tr>
                 <th>订单编号</th>
@@ -753,7 +754,7 @@ onMounted(() => {
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </div>
       </section>
 
@@ -863,7 +864,7 @@ onMounted(() => {
     </div>
 
     <!-- 待办任务明细抽屉 -->
-    <el-drawer
+    <el-drawer data-functional-overlay="Home"
       v-model="taskDrawerVisible"
       :title="selectedMetric ? `${formatMetricCodeLabel(selectedMetric)} · 待办明细` : '待办明细'"
       size="480px"
@@ -915,7 +916,7 @@ onMounted(() => {
 
 html.dark .dashboard-hero {
   background: linear-gradient(135deg, rgba(36, 35, 34, 0.95) 0%, rgba(27, 26, 25, 0.85) 100%);
-  border-color: #3a3835;
+  border-color: var(--line);
 }
 
 .dashboard-hero__main {
@@ -937,7 +938,7 @@ html.dark .dashboard-hero {
   font-size: 12px;
   font-weight: 600;
   color: #0284c7;
-  background: #e0f2fe;
+  background: var(--bg);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -957,7 +958,7 @@ html.dark .greeting-badge {
 .greeting-subtitle {
   margin: 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--ink-2);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -970,7 +971,7 @@ html.dark .greeting-badge {
 }
 
 .role-divider {
-  color: #cbd5e1;
+  color: var(--ink-2);
 }
 
 .dashboard-hero__actions {
@@ -989,7 +990,7 @@ html.dark .greeting-badge {
   border-radius: 999px;
   cursor: pointer;
   border: 1px solid #d1fae5;
-  background: #ecfdf5;
+  background: var(--bg);
   color: #065f46;
   transition: all 0.2s;
 }
@@ -1024,13 +1025,13 @@ html.dark .greeting-badge {
 }
 
 html.dark .dashboard-shortcuts {
-  border-top-color: #3a3835;
+  border-top-color: var(--line);
 }
 
 .shortcuts-label {
   font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .shortcuts-list {
@@ -1043,28 +1044,28 @@ html.dark .dashboard-shortcuts {
   padding: 4px 12px;
   font-size: 12px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--bg);
+  color: var(--ink);
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .shortcut-chip:hover {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--cta, #0071e3);
   border-color: var(--cta, #0071e3);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 html.dark .shortcut-chip {
-  background: #2b2a28;
-  color: #c9c6c1;
-  border-color: #3a3835;
+  background: var(--primary);
+  color: var(--ink-2);
+  border-color: var(--line);
 }
 
 html.dark .shortcut-chip:hover {
-  background: #353330;
+  background: var(--primary);
   color: #38bdf8;
   border-color: #38bdf8;
 }
@@ -1101,7 +1102,7 @@ html.dark .shortcut-chip:hover {
 
 .title-tip {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   margin-left: 4px;
 }
 
@@ -1114,7 +1115,7 @@ html.dark .shortcut-chip:hover {
 .task-card {
   padding: 12px 14px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1122,18 +1123,18 @@ html.dark .shortcut-chip:hover {
 
 .task-card:hover {
   transform: translateY(-2px);
-  background: #ffffff;
+  background: var(--surface);
   border-color: var(--cta, #0071e3);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 html.dark .task-card {
-  background: #1e1d1c;
-  border-color: #3a3835;
+  background: var(--primary);
+  border-color: var(--line);
 }
 
 html.dark .task-card:hover {
-  background: #272625;
+  background: var(--primary);
 }
 
 .task-card__header {
@@ -1145,7 +1146,7 @@ html.dark .task-card:hover {
 
 .task-name {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
   font-weight: 500;
 }
 
@@ -1156,12 +1157,12 @@ html.dark .task-card:hover {
 }
 
 .task-badge--active {
-  background: #e0f2fe;
+  background: var(--bg);
   color: #0369a1;
 }
 
 .task-badge--err {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
@@ -1214,7 +1215,7 @@ html.dark .task-card:hover {
 .metric-label {
   font-size: 13px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .metric-icon-wrap {
@@ -1226,12 +1227,12 @@ html.dark .task-card:hover {
   justify-content: center;
 }
 
-.metric-icon--blue { background: #eff6ff; color: #2563eb; }
-.metric-icon--emerald { background: #ecfdf5; color: #059669; }
-.metric-icon--indigo { background: #eef2ff; color: #4f46e5; }
-.metric-icon--amber { background: #fffbeb; color: #d97706; }
-.metric-icon--cyan { background: #ecfeff; color: #0891b2; }
-.metric-icon--purple { background: #faf5ff; color: #9333ea; }
+.metric-icon--blue { background: var(--bg); color: #2563eb; }
+.metric-icon--emerald { background: var(--bg); color: #059669; }
+.metric-icon--indigo { background: var(--bg); color: #4f46e5; }
+.metric-icon--amber { background: var(--bg); color: #d97706; }
+.metric-icon--cyan { background: var(--bg); color: #0891b2; }
+.metric-icon--purple { background: var(--bg); color: #9333ea; }
 
 html.dark .metric-icon--blue { background: #172554; color: #60a5fa; }
 html.dark .metric-icon--emerald { background: #064e3b; color: #34d399; }
@@ -1262,7 +1263,7 @@ html.dark .metric-number--money {
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   margin-top: auto;
 }
 
@@ -1328,8 +1329,8 @@ html.dark .metric-number--money {
 
 .section-badge {
   font-size: 11px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg);
+  color: var(--ink-2);
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -1355,7 +1356,7 @@ html.dark .metric-number--money {
 }
 
 .dot-divider {
-  color: #cbd5e1;
+  color: var(--ink-2);
   font-size: 12px;
 }
 
@@ -1372,20 +1373,20 @@ html.dark .metric-number--money {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   font-size: 12px;
   font-weight: 600;
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--bg);
+  color: var(--ink);
   padding: 2px 6px;
   border-radius: 4px;
 }
 
 html.dark .order-code {
-  background: #2b2a28;
-  color: #c9c6c1;
+  background: var(--primary);
+  color: var(--ink-2);
 }
 
 .warehouse-name {
   font-size: 13px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .goods-cell {
@@ -1411,7 +1412,7 @@ html.dark .order-code {
   align-items: center;
   font-size: 13px;
   margin-bottom: 6px;
-  color: #475569;
+  color: var(--ink);
 }
 
 .progress-val {
@@ -1421,13 +1422,13 @@ html.dark .order-code {
 
 .progress-bar {
   height: 7px;
-  background: #e2e8f0;
+  background: var(--bg);
   border-radius: 999px;
   overflow: hidden;
 }
 
 html.dark .progress-bar {
-  background: #3a3835;
+  background: var(--primary);
 }
 
 .progress-bar__inner {
@@ -1444,7 +1445,7 @@ html.dark .progress-bar {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #f0fdf4;
+  background: var(--bg);
   border: 1px solid #bbf7d0;
   color: #166534;
   font-size: 12px;
@@ -1469,17 +1470,17 @@ html.dark .rebuild-notice {
   justify-content: space-between;
   align-items: center;
   padding: 8px 10px;
-  background: #f8fafc;
+  background: var(--bg);
   border-radius: 6px;
   font-size: 13px;
 }
 
 html.dark .stats-item {
-  background: #1e1d1c;
+  background: var(--primary);
 }
 
 .stats-item__label {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .stats-item__value {
@@ -1538,7 +1539,7 @@ html.dark .stats-item {
 .task-detail-target {
   margin: 6px 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .task-detail-footer {
@@ -1550,6 +1551,6 @@ html.dark .stats-item {
 
 .task-detail-time {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 </style>

@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "e24ff64a35abf1f54fd8e3d714133ec93e6ee1f1d439215262467cfbe7ce228d",
+  "scope": "Actual JWT/MySQL/Redis cleanup resume; audit then independent committed maintenance:manage revocation rolls back reauthorization.",
+  "limitations": "Synthetic JWT fixtures; workers delayed; inventory observation stubbed; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-cleanup_resume_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-cleanup_resume_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-candidates",
+      "status": 200
+    },
+    {
+      "case": "anonymous-resume",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-resume",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-resume-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-detail",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-cleanup-resume",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-resume",
+      "status": 202
+    },
+    {
+      "case": "invalid-resume-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 3,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "taskId": "997211001",
+    "sourceJobId": "997211000",
+    "status": "PENDING",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production cleanup repository",
+      "real JWT, MySQL 8.0.36, Redis; workers delayed; inventory observation stubbed; ES loopback port1; namespace cleanup-resume-authority-it",
+      "SQL role grant revoke/restore including separate-thread committed maintenance:manage revoke after audit",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

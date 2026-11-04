@@ -60,6 +60,7 @@ class GuideTurnCommitIT {
     @BeforeEach void fixtures(){
         if (initialized) return;
         jdbc.update("INSERT INTO sys_user(id,username,password_hash,nickname,status) VALUES (931001,'guide_turn_owner','unused','Synthetic owner','ACTIVE'),(931002,'guide_turn_other','unused','Synthetic other','ACTIVE')");
+        jdbc.update("INSERT INTO sys_user_role(user_id,role_id) SELECT 931001,id FROM sys_role WHERE role_code='CUSTOMER'");
         jdbc.execute("CREATE TABLE guide_turn_fault (id INT PRIMARY KEY,block_insert BOOLEAN NOT NULL,block_update BOOLEAN NOT NULL)");
         jdbc.update("INSERT INTO guide_turn_fault VALUES (1,0,0)");
         jdbc.execute("""
@@ -74,7 +75,20 @@ class GuideTurnCommitIT {
                 """);
         initialized=true;
     }
-    @AfterEach void resetFaults(){jdbc.update("UPDATE guide_turn_fault SET block_insert=0,block_update=0 WHERE id=1");}
+    @AfterEach void resetFaults(){
+        jdbc.update("UPDATE guide_turn_fault SET block_insert=0,block_update=0 WHERE id=1");
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+    @BeforeEach void actor(){
+        org.springframework.security.core.context.SecurityContextHolder.setStrategyName(
+                org.springframework.security.core.context.SecurityContextHolder.MODE_INHERITABLETHREADLOCAL);
+        var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("synthetic-guide-turn")
+                .header("alg","none").subject("931001")
+                .issuedAt(java.time.Instant.parse("2026-11-02T00:00:00Z"))
+                .expiresAt(java.time.Instant.parse("2026-11-03T00:00:00Z")).build();
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt,List.of()));
+    }
 
     @Test @Timeout(60)
     void sameRequestIsIdempotentAndSnapshotsSurviveAllAssistantTransitions()throws Exception{
@@ -187,7 +201,7 @@ class GuideTurnCommitIT {
     @Test @Timeout(60)
     void currentOwnershipAndConcurrentRevisionFenceAdmission()throws Exception{
         var fixture=session(OWNER);var other=new ConversationOwner(931002L,null);
-        code(()->turns.commit(fixture.no(),other,UUID.randomUUID().toString(),fixture.state().revision(),"Other owner"),ErrorCode.RESOURCE_NOT_FOUND);
+        code(()->turns.commit(fixture.no(),other,UUID.randomUUID().toString(),fixture.state().revision(),"Other owner"),ErrorCode.ACCESS_DENIED);
         var executor=Executors.newFixedThreadPool(2);
         try {
             Callable<Boolean> attempt=()->{try {turns.commit(fixture.no(),OWNER,UUID.randomUUID().toString(),fixture.state().revision(),"Synthetic race");return true;}

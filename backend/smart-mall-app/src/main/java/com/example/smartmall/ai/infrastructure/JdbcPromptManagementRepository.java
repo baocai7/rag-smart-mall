@@ -20,6 +20,18 @@ public class JdbcPromptManagementRepository implements PromptManagementRepositor
     public JdbcPromptManagementRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @Override
+    public boolean mayManage(long actorId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM sys_user u
+                  JOIN sys_user_role ur ON ur.user_id=u.id
+                  JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE' AND r.role_code='PLATFORM_ADMIN'
+                  JOIN sys_role_permission rp ON rp.role_id=r.id
+                  JOIN sys_permission p ON p.id=rp.permission_id AND p.permission_code='config:manage'
+                  WHERE u.id=? AND u.status='ACTIVE' AND u.deleted_at IS NULL)
+                """, Boolean.class, actorId));
+    }
+
+    @Override
     public List<ModelProfile> findModelProfiles(String capability, String status) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, profile_code, provider, capability, model_name, base_url_config_key,

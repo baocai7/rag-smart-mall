@@ -1,0 +1,1809 @@
+{
+  "gate": "NOT_EVALUATED",
+  "root": "/private/tmp/admin-knowledge-action-result-final-20261030",
+  "sourceCount": 179,
+  "sourceHashes": {
+    "index.html": "d2821c58e6f8f8176698af0c908f2b5a99c8911304429b60a8803d643e96fa0c",
+    "package-lock.json": "ac8c37072a9f412067185248741e0f4fa218371ae818fd7eb2744d124d9b83a0",
+    "package.json": "910528318baa7639d1f04b0ef89bd2437d9be775a9ea707e95c1f02d91b9857a",
+    "public/favicon.ico": "3878a3f453acf8ded4a3a99824ad5f233c359e938404f6eb5411a3094b40c083",
+    "src/App.vue": "5fd0acc8c6c8a6bcc15373773cdb6c8361f7db566453cf0bb49b865245875a85",
+    "src/api/admin-ai.ts": "d0257999257ab62ffab25b4fe045c0d6c9f1c32a29fd8ddc4b6e5fd33d834d7e",
+    "src/api/admin-analytics.ts": "9f742448b77dae20c40d293b59f2c62eb42b90bf1e140e9ca8fb6633c3cdd754",
+    "src/api/admin-attribute.ts": "bc586dacf79c77486ebcb94d20468121082a9aee94c27b9c65713caeb0c931f2",
+    "src/api/admin-audit.ts": "7d51ca43ab69586de94c299d0eda147adc92531e6c5d4f7d834bc2bfc5838c90",
+    "src/api/admin-brand.ts": "316c22f3731f9cd31f301b66c165476cbf5738f0195b0d2a9072b31d3c4e6e56",
+    "src/api/admin-category.ts": "000a044a9cf56cfdd9c717dd1bc307069b96eaeb0f21aace0a6bcd88858fac35",
+    "src/api/admin-cs.ts": "19dad189df81baba66d2309e84be28ea04831861babc745e7ead26a29db63e34",
+    "src/api/admin-dashboard.ts": "ee50a94c2170006518c2cbcb6f64eed1873e475e63caecbce6609bd43b6e07f0",
+    "src/api/admin-faq.ts": "52afcb9a70a94038bc8cf6f81ab72b5ce88fabef8c03b144204e027ae96c0c2a",
+    "src/api/admin-feedback.ts": "2f30fd52009acc3b6a10ca8fb36c2d1aff297878409615530b794bf28dc38d9c",
+    "src/api/admin-file.ts": "65fd21c9a7f2b40b54e6a48802dff9e129d54af9fe25516542ee42906b455ab8",
+    "src/api/admin-fulfillment.ts": "dd493ee08bf8b3cdeb2ce43585e2217f0433258a2774e7775bb798e602b327a2",
+    "src/api/admin-health.ts": "95bd7ce8a111e5b39784295f75178c076c0d85b1865a34fa75338571e60eb48e",
+    "src/api/admin-inventory.ts": "1f4801872b2585c3bce725ec0c43af8eea66563ae96fee88e8bba633dc022475",
+    "src/api/admin-knowledge.ts": "c2c2d814e06cd1424047a47db4660a69654b98d2122468bcae6ca3c5e7ecb281",
+    "src/api/admin-mcp.ts": "c50a10eded11a3893ae66ac875a4745c12efc150da094cb0bddc411166ba19e8",
+    "src/api/admin-model-budget.ts": "717e59604119368ede066feeb05dfeeb74e132d347d55980699701ccd45c78e3",
+    "src/api/admin-product-index.ts": "f5d08ac5e108d4c24565cdff0b06d98aa2b241c5f02d85f17e80375db120a546",
+    "src/api/admin-product.ts": "312da6c81149f20df0534c662b45586bbab5e46f341a6e4e722eca70e59ae5e1",
+    "src/api/admin-quality.ts": "e5723721710e404a0116bc4ac851f730aa74f0e4842bb1172d7efd851dc764fa",
+    "src/api/admin-user.ts": "fa7dfb9ec6ca48bbd735dc99faefe0c14d3b11cd602b03f78c4e4fff2fa60edf",
+    "src/api/apiClient.ts": "afbf89d2f60efbd6b0c594708ccaac10e24a329909eceb63e8728a5519b2202c",
+    "src/api/auth.ts": "e9ba55431704602ee2328c59f36038804812c05699ce7801337dd0975ef114ed",
+    "src/api/endpoints.ts": "6013a42f1f911d01e44184f46b2d3c0b4f8f558ff6eec41c45053df289c4b85d",
+    "src/api/envelope.ts": "b8518a428b741c57fb8616620078a9acf202a90583eb40faea4a29146253cc8a",
+    "src/api/error-messages.ts": "402dde1a39b420e3e9ba174dce98b7d66a7d605b20a7d2877b5a0be27ad765b1",
+    "src/api/index.ts": "6e26237af60f65ac8d09694230c3a9d63d055dd64d7fc2805be453cabf9e7bf7",
+    "src/assets/topography.svg": "d8f8ee343125e7687a7f55288d5cebb42e4f26089258bf7b7101bae7091f4db9",
+    "src/auto-imports.d.ts": "b03c1af2fc4009ca4726bb0a0229892dc11363dfa30528b3759ace9977166c9f",
+    "src/components.d.ts": "8e29286a408ca59792a29604779a513b2da50b20eac94383c1c3cb448b153b44",
+    "src/components/AuthedImage/index.vue": "e3ff7e7eff7d25af3de5a91601c92fb15612fbc8f4b9ae1205a16aea873e94f9",
+    "src/components/IconSelector/IconPicker.vue": "62ca332f2e31106c8a59f5afef95104af4a78755f89fa9d742857ff7c1f21fab",
+    "src/components/IconSelector/index.vue": "314a130852dea103203f3e8746fa8808d9f9e2aa3197d2c2c021f036ed3b17f3",
+    "src/components/ImagePicker/index.vue": "3a16b9544bff195cb6d2349875fcabaad7095b6ec0ea4c7a1e2e37b99d7e6093",
+    "src/components/Layout/Breadcrumb.vue": "a9a42b6d1b34946aed3e90af2179a10719f49e31b389d02e22720c6c71a08a51",
+    "src/components/Layout/Footer.vue": "59a4ead50cdf11a8666ea486810b3813e6fe22ca0e72a96b3a499d0fa117f738",
+    "src/components/Layout/MainLayout.vue": "aa8974844e1b37f17394655068604abde07c787cccb553f93e42ba5f9e9970ee",
+    "src/components/Layout/Navbar.vue": "888515146f72e1cd3837ac5ebb20889a04898b3815e92d4ae5e902584653e146",
+    "src/components/Layout/Sidebar.vue": "3cbf2789a9e0c81b43200b2cee1a4380e6deda2eee70d384cefbafa223189035",
+    "src/components/Layout/TagsView.vue": "d6925dd7c26a8138ff395f603d02b3579be1deac723fb3a2d3b7797e48ecbb86",
+    "src/components/Login/Illustration1.vue": "f852b93922c9381eac3711f45d03b06cf87c3de379268b39a6a20696165bde3e",
+    "src/components/Login/Illustration2.vue": "2dd575407aca1814d2414fad491fac52cbc99f572726f5e53da749d99f61bc67",
+    "src/components/Login/Illustration3.vue": "69e70269bb692e9d386f9c4252375cd712e136259f457cb337b884afdab4d3da",
+    "src/components/RichEditor/index.vue": "daeebd465c2be6a98d4793be5bc636e484a2b2c2f5626cfbbd17b225831b6217",
+    "src/components/Settings/SettingsPanel.vue": "ce525f0f985bf7b89a77c722a3e669558168299e76e464b5b23d3cdddbafc1ce",
+    "src/components/Watermark/index.vue": "e4c700cbf6c553c95c0a04817c9ba22dfc5e1c24f5c0a739580ab58b02f81588",
+    "src/components/catalog/ProductMediaPanel.vue": "69410b8914c75d185ad1f711ad752434ee0cbc1d638082dce841c33564ca13b1",
+    "src/components/catalog/ProductSkuPanel.vue": "0511312efcfd1a57a7f30b94cf4b859a70e5c16fc91f236b865608a372403f60",
+    "src/components/common/AdminPagination.vue": "abfdfbf01f6206e36d91d5ed90db3533a4986bcb5365273e851325cb51a1a994",
+    "src/config/admin-menu.ts": "b76e22648f37a801fa8e6327be4fe7f4053814238203db2cf6a1e2af65986b6a",
+    "src/data/iconList.ts": "a3ef67dfc2fe46467804ea5bacf2585a431cf6da066eef4aab3a02871f959d15",
+    "src/directives/lazyLoad.ts": "49b7d8ea0854db8ad4caaf9a36d7c6c45a5ffb55735ea9c61f6cb4f1ce82093f",
+    "src/env.d.ts": "029b9c82a87623e5e4f23f21bb828fc45d2bb19959ca9792697f696833b15f0d",
+    "src/main.ts": "2b1198a5294f98877ed976a9b83fde4e953849662dfa8ac269f9815c641a3b6d",
+    "src/plugins/element-plus.ts": "f29202d2f2c5c2de11e5fb9d58d6eff3f09cbbfabddc28aeec79a4141c68e13a",
+    "src/router/index.ts": "96417bcd4d0090ba0a739127b68ede0952df1990d60d6ac2d099b2df822de1bd",
+    "src/router/routes.ts": "3095630b68ca868e199c36b7bb5c16168d3fcd5d97f635bffbae0cab90dadf3f",
+    "src/stores/permission.ts": "3fac1fd372a2bace480b4164b0ffc27b60c5147e30f3ff065d328c68b84864c2",
+    "src/stores/settings.ts": "e1d15637eb4541c9f5eeb8220e26d1ff8a82f3925aabcd8a104b8e0167afb97d",
+    "src/stores/tagsView.ts": "2ba9742a3e99713bd09651d5e08bd382a9e9b06256eaa918d520d4f3eac136d0",
+    "src/stores/user.ts": "34399be7d41b03a9e45cc919e6155bf17ba76ce7656af3f1c327aa49cb026276",
+    "src/styles/global.scss": "f08aefdd4f8090063e28f53222156d9db0d6b45172dff4150b81ba30ce001c6e",
+    "src/types/auth.ts": "0b679f44ab280251bd1eb45c2ef75e7e4648ea0e9a2d74cb13da6b4024704d14",
+    "src/types/menu.ts": "b13ac5c69d3b845ba9f96c0cb1f5e9e90479ca4b6f98fdf83acfbb660958b72f",
+    "src/types/wangeditor-editor-for-vue.d.ts": "d8210b29817b014b90e1ff7feba440a00b08031c928feb546612015139f0971c",
+    "src/utils/cache.ts": "6a65ce9141acd67a6ad468b8dcd091419969036b25ec94ae7673e6809d68bcfa",
+    "src/utils/category-options.ts": "7588e139a31a1a0bb56fb7e8466d20b96aa6368328d45eebd619207b418e8f14",
+    "src/utils/desensitize.ts": "51d753d2760b23ba348ae4fef0adcac6109c5c4e3e1423b01345c3c786dea05a",
+    "src/utils/errorHandler.ts": "446e7a242e72dff4a57275a13076e3784c62ae3fc213d415a6158f540e5c36d7",
+    "src/utils/index.ts": "4c71fc1430ba1e26b5af7dfa90edc4ff5dace4794acc140f37b8ae587cd44969",
+    "src/utils/logger.ts": "e32b201441b8a94d0cd00a770a99fa5a9723f4e27b658f759ca4c55974a68ac2",
+    "src/utils/performance.ts": "15ceb900a1d2214ad08bdf52cb721e1acf60d20687003bfbaa0c73ba0facb565",
+    "src/utils/permissions.ts": "31e38dcbb5fa3311a5cc6c4e46e999042688afc582846cd76d89039cb8974c99",
+    "src/utils/timeUtils.ts": "3f8f3e36737740b0d2dc6512e5acae22850bd3112d09fbbb0b527b1274f6b35b",
+    "src/utils/validators.ts": "947043801373ee5b70c93d26b7956f4b3f9084df4d21a22791f8bf599f61d352",
+    "src/views/Dashboard.vue": "1f6a1d323041c6af68dd613aa7521afa24891e440b38604b6a64be619c25b19f",
+    "src/views/Home.vue": "2abe110630c4e59fb330fa7f8eab033385f9266920413aca7f6991927ae6c9f0",
+    "src/views/IconsView.vue": "2209dc3f6a14af3d3322346387da6f2613c0302aa1e3844590999768986ccd40",
+    "src/views/ImageManager.vue": "fcacc6d4672d7a9d201e843b032ec220476a8fd10c3e375ed71ab227ce41e035",
+    "src/views/Login.vue": "b92e6c762e75058d0058dd80888ba292f4a4858dcff4260d35861d4774388f32",
+    "src/views/NotFound.vue": "fd9b6a3b97ea1c829ed3e7e58ac0af10f168792bb1dc513e8b4fa60354ee9b7c",
+    "src/views/Profile.vue": "5aa8ae2835b2447d130511ae7105c17f53ce7348f0d1e0f391834d837c28ebd4",
+    "src/views/catalog/AttributeList.vue": "234b50513d844dd2b41bfeee56739ac9a08cdc1d37f308e9d9c07bd704e8ab1a",
+    "src/views/catalog/BrandList.vue": "28332d485acaa4cc6616e49fcaa5a28e94028c2bde413cc08df05eec10b3975b",
+    "src/views/catalog/CatalogTabs.vue": "40327a632b55b2ab14060c1a01c022955a8a4be4ad01167e677cdddfcfffa09b",
+    "src/views/catalog/CategoryList.vue": "247c9de8a5b18c36030fa12ff782d6dabc4e73217968aeed3af4d54abd43b5f7",
+    "src/views/catalog/IndexSync.vue": "2c8a80677f5ffcc03714b27ed6b01fd096e05e97ad25f8d6e20f9f51a688d76b",
+    "src/views/catalog/ProductDetail.vue": "a355c3f352b9c79292f8374453d8f5bf5aff169e2730dbe9a1737e4d2c5fbd7f",
+    "src/views/catalog/ProductList.vue": "156896a14a6fcaad8887fb88ba6b66340c9972334ee9cb210c3ea6c9b46d688e",
+    "src/views/common/ModulePlaceholder.vue": "60c102de4e29a9e2d92f41e3e52ea201a8fc93f3bf1ac4af3512758fa71b4928",
+    "src/views/cs/FaqSkeleton.vue": "00606edd2e32872948626c50dc6c0d5adbe63d79eb78d82d6167e5c89813fb67",
+    "src/views/cs/FeedbackSkeleton.vue": "f8bc1c1ca5d45e396275645e5ea21c4fff1fcc07cd96d9955c7149df0b1cfa1c",
+    "src/views/cs/GoldenSetSkeleton.vue": "e309543b1ad7302310342bd658d844872184ffb10e3a88c826a572f918d4f1fd",
+    "src/views/cs/InboxSkeleton.vue": "487737224b768aa6222152c36c6928fb480ddde8e8055586ec186b6f6745025f",
+    "src/views/cs/QualitySkeleton.vue": "fd0d484a353f21ad50e9e31feeb16b6ab41ca899550db8a40c5e549055c4eee6",
+    "src/views/cs/TakeoverSkeleton.vue": "43007f9e55471e21220331e70bdfae853122a86f4293a3f4b99420224078611d",
+    "src/views/cs/faq-data.ts": "5ca514d4d57b6858b6c254b185361e3a2c869747ae34ea8b02f29bb096b39e7e",
+    "src/views/cs/feedback-data.ts": "a03b1a945f25537c102bb174c4404e02f2cb2ab72d333b4f350f38343b139218",
+    "src/views/cs/golden-set-data.ts": "cc49e54434a12cdc3212b4072b91e291687a89f62e10e35b234dd1ff5d13b969",
+    "src/views/cs/inbox-data.ts": "525db1f92a750175bd6c1c166b5f4dd8f782b71160e9362cd2bf728ebdc4ea3b",
+    "src/views/cs/quality-data.ts": "f839d3452f897fba28b2842d8348d86f54f037fb21ce3d149582a29785d273d9",
+    "src/views/demo/AdvancedComponentsDemo.vue": "40cbe35efb13cd9efa7d068c7965e37c67844fdfcf08356a802546cbe4df1bdb",
+    "src/views/demo/FormDemo.vue": "281707426884c11187f35b0fb7331c085bf5936015ba1f421474fa23f3c7ec08",
+    "src/views/demo/TableDemo.vue": "fa9b4cd71ba87fafaeaac046f38a66771b374a3d41590089edd6bacb61227b0c",
+    "src/views/demo/UserDemo.vue": "e6838f79d6f1a4ff2a2fe8b5678224617cbce4545713327d8113ce0e01d0e6b8",
+    "src/views/fulfillment/ExceptionsSkeleton.vue": "2587dfc103c7acb4621e6ddf9e017da39dd1f908cf0a5df5e33049c2590086fb",
+    "src/views/fulfillment/FulfillmentQueue.vue": "b74b02bb13183daab0c093c4b971a1dd88804db942466cabd71fd318eff93a7d",
+    "src/views/fulfillment/Inventory.vue": "029fc4a499e520a00d83629fef279b1e449fb72e7b46d2366511a7447ba25de0",
+    "src/views/fulfillment/ReturnsSkeleton.vue": "1a5dc5452ccf76940fd15c319fe0c58696f245c5cefdef26db62c5048809013b",
+    "src/views/fulfillment/Shipping.vue": "2149776d51d76a6575f0f9aef4d01c7a6a5c64de4454af8bb0dd2700338bd89b",
+    "src/views/fulfillment/shipping-data.ts": "6b10b368e7ab729da48b4259140736cc28938da547b483a0d9232c4933545673",
+    "src/views/governance/AnalyticsSkeleton.vue": "c819c1524f4e65fb2bf80f20c354d70844e8349dd84058337542749e183e100a",
+    "src/views/governance/AuditSkeleton.vue": "b21eca1b4ab11df77237cfa50072c89edf944017349ee32045249d812383bcad",
+    "src/views/governance/HealthSkeleton.vue": "650a72056c8f50a0a48ef86e9611999ed03ca6442ab2a5bf8b1ab0e9c145bd19",
+    "src/views/governance/McpSkeleton.vue": "8a11b2d22f2ea8bd48fad60f8c0e805262c17a08b39405c2541cd4c9491315f8",
+    "src/views/governance/ModelsSkeleton.vue": "f62bf19dfa557514b0cc7be1e80ca98217058c12d5bb9be672ee4da47815049b",
+    "src/views/governance/SettingsSkeleton.vue": "24e33db38e2a844ccaf7c98c1a8bf8f739f3a212a7ff6c1fe6b200fc36ffeab2",
+    "src/views/governance/analytics-data.ts": "b9285d7427f3ae2d98cb76a44a6704a88929b1957a05a8007c53feee0fc04d82",
+    "src/views/governance/audit-data.ts": "223bd7548c917eafe40a1db265469c83c79c7a65783c86fd9d5b2419c4016cc5",
+    "src/views/governance/health-data.ts": "e34822ddf793446416608b265377b375b6cc94a25a0605e829cb8053cfa7d09f",
+    "src/views/governance/mcp-data.ts": "fc079d6ce76195167cd28cf007c9cf5990159a2c374c97e67f163fe3278acfca",
+    "src/views/governance/models-data.ts": "09cf4527726539241b82ba8446977e057b25c6b54cb95b5ff6218cfcd79f4e07",
+    "src/views/governance/settings-data.ts": "e7a6e4411eaeeceb0babd4073d5d7792c20c65433d654c6466a0811f2dcea02a",
+    "src/views/knowledge/KnowledgeJobs.vue": "35e6ef2080e937fe0511dc3f1bf3df4cbe7e2d8b4208c058f3d88dd0dfee923a",
+    "src/views/knowledge/KnowledgeSources.vue": "5492c11652057d997d5c65f2b4d8bcb354bc6710a33f1ef9d69a7b00e3613db5",
+    "src/views/knowledge/KnowledgeVersions.vue": "ac66c64be3dd860813615f232adee65daeebba5cf51cfc3cc716f2b8a8b49acd",
+    "src/views/knowledge/knowledge-sources-data.ts": "e589be46d98a7cedd2fb02679b98e7de40a4cc1ee5e500837554ec4f2023884a",
+    "src/views/knowledge/knowledge-versions-data.ts": "bcaba52239460f00f24a9c6fab99f25885196f2c62f6968e1f27577de5af8c93",
+    "src/views/system/UserRole.vue": "21a25331d6f86a4ee84dde8c1f2d21106d24980f9bd260f67a29f14fc384ae89",
+    "tests/component/knowledge-rollback-consent.spec.ts": "15bdb5ed7ab7147f2b385c6f6f0ed247bf0457ad14153c252141186f520426b6",
+    "tests/unit/admin-ai-endpoints.spec.ts": "f63f2050a9937056e6cc7ba094aea3a49e3082548c940718c76461a291afdfd7",
+    "tests/unit/admin-analytics-contract.spec.ts": "280b77db1a8a13f07810cdac4c06ed5d03118d7c2268c8ecb832874a68cc7700",
+    "tests/unit/admin-audit-log-contract.spec.ts": "f9719411868ddf387523ec97d33d533375832071c97a34f21c358aa71ef530a3",
+    "tests/unit/admin-catalog-unified-tabs.spec.ts": "4ad686f9787fd0419d560f1d23853c547ec9c4b79af4958e6dbc205f43b253f5",
+    "tests/unit/admin-cs-takeover.spec.ts": "64dd99b23fe1f34a0d3509219b6af3f4d8bf45e090ef640771d7ded26de9d8f2",
+    "tests/unit/admin-dashboard.spec.ts": "ff86966a8e3a044ddc52b6f39c65c07d6a5b1b8807943b52c79fea00ae0a2d0a",
+    "tests/unit/admin-endpoints.spec.ts": "d5cf71fdf4ada2423b620b22d29d3ed65bf13e7d366809006a0f5458a28b0786",
+    "tests/unit/admin-faq-contract.spec.ts": "edd0ef85d7d753f121cf5ad08e60155832d1062b81af4d59abd919cf96ff2d38",
+    "tests/unit/admin-faq-endpoints.spec.ts": "96822fa2b4c7cbfb8e885135240ca9cb50773c9aac45df18bc8c54afcb7dff17",
+    "tests/unit/admin-feedback-contract.spec.ts": "e46dcc8b16aef4482819940e3c8a34905364521180f1fa2d4823b0bee3724ed4",
+    "tests/unit/admin-feedback.spec.ts": "a8f48b0cb2cbf9917841e6e4ec042d9f46e7603520f06b2abddf5f9e56e78481",
+    "tests/unit/admin-file-upload.spec.ts": "a952a847797c1634f521d391e6c0a32a93e7212b31cd845599f4e71392ef6644",
+    "tests/unit/admin-fulfillment-endpoints.spec.ts": "3e0a107ace15bbb04f0ce5df751ad3cbdb93da4867752dc72279c3b8a61be313",
+    "tests/unit/admin-fulfillment-exceptions-returns.spec.ts": "04a4ad572b5d40c23c1fd69c65ef1b39d53e3d72fdc3c8c47d6cab080f45e135",
+    "tests/unit/admin-fulfillment-queue-contract.spec.ts": "c219c3981f3e327ad8ae71b585745e0f615656e842b96e742a2a125ce52a5252",
+    "tests/unit/admin-fulfillment-shipping-contract.spec.ts": "2aa14dc56aa57cd7ac6caa0c4f5f104691138e00901e834ec39785ce1f0c8f3f",
+    "tests/unit/admin-governance-endpoints.spec.ts": "d3c48a659bc5b2a4f1fc324b17309f7bf0971b6ff34205da203759a67d3fd877",
+    "tests/unit/admin-health-contract.spec.ts": "c7a6f841e5efb232014cbd3f40779c2bd949d830d0277ab865a22c2818dc5706",
+    "tests/unit/admin-inbox-takeover-contract.spec.ts": "fc1d9d423424e1559c8c2a05156bf70f8f9557fb9f45ecf832ac4cfac46d0497",
+    "tests/unit/admin-inventory-adjustment-contract.spec.ts": "c108a28fcb96da85e56d212749680dd0a2a2c16f619eb808d04004de3310a0bc",
+    "tests/unit/admin-inventory-endpoints.spec.ts": "8be0f39a233348d217701fe1be0944ec4cde46c00d33709ebd1a9fce0c886aff",
+    "tests/unit/admin-knowledge-action-consent.spec.ts": "1e8438c0f36df9725b6affa26feef0aa1dbd8b7b13defdf694621e829b63e517",
+    "tests/unit/admin-knowledge-endpoints.spec.ts": "8d301ab73ca742a4d76efe98809e226ef29320239bbce157d7c93b0ddb67907d",
+    "tests/unit/admin-knowledge-sources-contract.spec.ts": "b3b1403d6f3ab4d30f2742a02669c698edb965c1c461766468cd589eee3b5491",
+    "tests/unit/admin-knowledge-versions-contract.spec.ts": "5f474924d1848ba893b566c69554968c1c6af73fea0284ab437b7f22a4c9dbe3",
+    "tests/unit/admin-mcp-contract.spec.ts": "9be2b13bc975fcaf7124f218dd2904ed63e117ba992e3dfcbb322a16ee77362b",
+    "tests/unit/admin-models-contract.spec.ts": "48578136254b2ea866041036718db4e6067480f2fb04fe28c1125a31ac9317dc",
+    "tests/unit/admin-product-contract.spec.ts": "6bb0200fe7cb36e613ff2f24ba9e78cf6d701cbc44bb39e2fb6e3009779d9da4",
+    "tests/unit/admin-product-edit-knowledge-gate.spec.ts": "e03f02262329c2d2b22f3c5432efc07421e43cf4b2862df6e98baf52b975e5a0",
+    "tests/unit/admin-product-index-endpoints.spec.ts": "7e2a6ccaf0bdc592700e933438c7ca8068d9787eb76b8858d4ccb946b8ae3006",
+    "tests/unit/admin-product-request.spec.ts": "12960ad848017a4ecffcb15d688d49390e585c9b3415fb1f6f708fca22ec21b8",
+    "tests/unit/admin-quality-golden-set.spec.ts": "f375a267ef3708fbf462e88902232a156b6b3c1bd6b4a789960f487c227dda2f",
+    "tests/unit/admin-settings-contract.spec.ts": "95d8ff580f8a93317db9f30639c0d54e59df864a67147e788b1206e22cb56838",
+    "tests/unit/admin-skeleton-routes.spec.ts": "baf45f3b9b313dbbe723b580e3704e4ae779024b430ceccefa4873385df88493",
+    "tests/unit/admin-user-roles.spec.ts": "2d227f03970a5f222c9269f00ea6dc16d2689c85c849fa35bb213a661c267162",
+    "tests/unit/category-options.spec.ts": "4f55a14c9403e5199533a95e6ef595fd215d82a088f3aba89511521339d2874c",
+    "tests/unit/envelope.spec.ts": "00c23e739b120ddfef5933c1095348b9f32d5995d57432ec9926c4daf270e336",
+    "tests/unit/error-messages.spec.ts": "50d25912298df4b1af1ffc61bd1d787c23bb5b5acce6721295da4cba60a6d9c6",
+    "tests/unit/security-and-desensitize.spec.ts": "5a4e355c2a6c828daf79d89f79db131d68dc9981fbaef354cfd4bfc670416063",
+    "tsconfig.app.json": "324781d48867ba04034fda8752631c592293c3ba3491533ba9187c63d6f1dd78",
+    "tsconfig.json": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808",
+    "tsconfig.node.json": "14e7a0e8ba0e453d8b117866063be1c301e43380ff18ae4883ea711514308ed0",
+    "vite.config.ts": "fa98889c9ef2e90094ab6bae56ba18dc659cabc42c345528257b90c60e81bfa5",
+    "vitest.config.ts": "15fc53e280ddc023f4a570f342479fb8fdbb16154d5323eeb92029e1d3015a5c"
+  },
+  "ownedSourceHashes": {
+    "admin-web/src/api/admin-knowledge.ts": "c2c2d814e06cd1424047a47db4660a69654b98d2122468bcae6ca3c5e7ecb281",
+    "admin-web/src/views/knowledge/KnowledgeVersions.vue": "ac66c64be3dd860813615f232adee65daeebba5cf51cfc3cc716f2b8a8b49acd",
+    "admin-web/tests/unit/admin-knowledge-action-consent.spec.ts": "1e8438c0f36df9725b6affa26feef0aa1dbd8b7b13defdf694621e829b63e517",
+    "admin-web/tests/component/knowledge-rollback-consent.spec.ts": "15bdb5ed7ab7147f2b385c6f6f0ed247bf0457ad14153c252141186f520426b6"
+  },
+  "typeCheck": "PASS",
+  "testCount": 342,
+  "fileCount": 40,
+  "newTests": 9,
+  "reportSha256": "6c407a162000cb381194610057a50d0c63aacd1d1791045abc20f4305f611ad0",
+  "classes": [
+    {
+      "file": "tests/component/knowledge-rollback-consent.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "rollback reason and typed confirmation validates typed '发布生效' and freezes its source version before waiting",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation validates typed '停用版本' and freezes its source version before waiting",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation requires both fields and sends the source version captured when the dialog opened",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation keeps the entered reason and dialog after a rejected backend mutation",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation cancel leaves the action unsubmitted",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation verifies the captured request after response loss without repeating the rollback",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation keeps an unconfirmed observation pending and never calls it a failed operation",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation retains the original attempt when result verification is unavailable",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation offers a result check for 'publish' using the original source version",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation offers a result check for 'disable' using the original source version",
+          "status": "passed"
+        },
+        {
+          "name": "rollback reason and typed confirmation requires an explicit decision to end an unconfirmed check before a new action",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-ai-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) models omits empty query and encodes capability/status",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) templates and versions encode paths properly",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) createDraft and activateVersion encode path parameters",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) adminAiApi listModels parses model profile list",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) adminAiApi listTemplates and versions call corresponding endpoints",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_AI_ENDPOINTS (B20 模型档案与 B22 Prompt 管理) adminAiApi createDraft and activateVersion post properly",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-analytics-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B26 搜索分析契约与领域规范 应当正确挂载路由元数据且对齐原型 analytics.html",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 数据阈值应严格符合 IA 规范（>= 500 次方为积累完成）",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 搜索结果状态标签与样式映射契约应严谨正确",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 检索模式多路召回展示契约应符合搜索系统定义",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 零结果率与多日耗时聚合算法应具备防除以零与精确舍入能力",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 原型基线数据集应满足热门词与零结果高拟真展示需求",
+          "status": "passed"
+        },
+        {
+          "name": "B26 搜索分析契约与领域规范 应当正确对外暴露 adminAnalyticsApi 检索遥测契约接口",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-audit-log-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 审计日志路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 时间格式化器正确渲染 MM-DD HH:mm 审计规范",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 操作人格式化器准确识别系统与人员角色",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 操作动作映射正确反映业务类型并提供友好中文",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 资源格式化与 TraceId 压缩符合原型规格",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 高风险导出校验门禁严格拦截理由过短与确认字符串不符",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 脱敏策略与操作选项配置健全",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 adminAuditApi 导出接口完整暴露",
+          "status": "passed"
+        },
+        {
+          "name": "B25 审计日志 (audit.html) 领域模型与高风险导出安全门禁 支持根据 traceId 或 kw 识别链路追踪标识",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-catalog-unified-tabs.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B02 商品目录 (catalog.html) 统一导航与 B03/B05 跨模块联动 B02 与 B05 相关路由均已正确注册并归属于商品与目录",
+          "status": "passed"
+        },
+        {
+          "name": "B02 商品目录 (catalog.html) 统一导航与 B03/B05 跨模块联动 CatalogTabs 组件挂载时正确渲染三项标签页及链接",
+          "status": "passed"
+        },
+        {
+          "name": "B02 商品目录 (catalog.html) 统一导航与 B03/B05 跨模块联动 B02 模块三大列表视图 (CategoryList, BrandList, AttributeList) 均导出有效 SFC 定义",
+          "status": "passed"
+        },
+        {
+          "name": "B02 商品目录 (catalog.html) 统一导航与 B03/B05 跨模块联动 B03 ProductList 视图组件正确导出并对齐原型规范",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-cs-takeover.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Admin CS 咨询队列与人工接管台 (B14/B15) getInbox 默认返回预设工单队列，并支持优先级筛选",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 咨询队列与人工接管台 (B14/B15) getStats 返回坐席接管统计与排队数量",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 咨询队列与人工接管台 (B14/B15) getDetail 返回工单上下文、多角色会话流与知识库建议",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 咨询队列与人工接管台 (B14/B15) 严格实施 PRD 单一活动工单约束（0/1）：已有活动工单时再次接管抛出冲突异常",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 咨询队列与人工接管台 (B14/B15) 办结释放工单后，能够接管新的工单并发送坐席回复",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-dashboard.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 AI 服务质量接口返回今日大盘指标（回答总数 1,842、引用命中率 96.2%、边界拒答 23 次）",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 AI 降级事件接口返回可用事件列表以驱动大盘降级次数统计",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 用户点踩反馈统计接口返回待标注与已标注分布以驱动点踩次数统计",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 运营台原型指标常数契约（今日订单 128、今日 GMV ¥46,209、索引健康 99.2%/96.8%）",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 角色与权限快速待办入口生成策略测试",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 全部管理端角色代码枚举覆盖契约",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) getCounts 成功返回角色待办指标数组与结构",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) getHealth 成功返回基础设施与模型健康聚合状态",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) getShortcuts 成功返回已授权站内快捷路径",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) getTasks 成功返回指定待办指标的分页任务明细",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) 预设高拟真基线常数完整有效",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) 格式化辅助函数正确映射状态徽章与指标文案",
+          "status": "passed"
+        },
+        {
+          "name": "B01 运营工作台（Home Dashboard）质量与业务指标契约测试 Day56 / Day65 B01 工作台新契约 (Counts, Health, Shortcuts, Tasks) 工作台核心卡片与健康探针下钻路由映射闭环一致性",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 无参数时不带问号",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 按 q / categoryId / status / page / size 顺序拼接",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 空字符串的关键词不拼进参数（避免 q= 触发后端全表扫描式查询语义）",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 page / size 用 `!= null` 判断：0 也会被拼出来（与后端语义一致）",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 中文关键词被 URL 编码",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 list —— 只在有值时才拼参数 空格按表单规则编码为 +",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 单商品路径 detail / update / changeStatus",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 单商品路径 id 会被转义，不会拼出越界路径",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 单商品路径 创建商品是集合路径，不带 id",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 SKU 路径 新增 SKU 挂在商品下",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 SKU 路径 整体替换 SKU（PUT 用）",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 SKU 路径 删除 SKU 必须同时带 version 与 productVersion",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 媒体路径 新增关联 / 整体替换",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 媒体路径 删除关联**只带 productVersion**（媒体项自身没有乐观锁版本）",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_ENDPOINTS 路径构造 媒体路径 删除 SKU 与删除媒体的查询参数不对称 —— 这是后端契约，不要\"统一\"",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FILE_ENDPOINTS 上传端点是固定的集合路径，方法为 POST（multipart）",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FILE_ENDPOINTS 取内容按 fileId 拼路径",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-faq-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 FAQ 管理路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 FAQ 状态标签映射精准对应已发布、待审核与已停用",
+          "status": "passed"
+        },
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 FAQ 版本展示格式化准确反映生效与草稿版本",
+          "status": "passed"
+        },
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 适用商品名称解析器正确映射特定商品与全店通用",
+          "status": "passed"
+        },
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 原型 4 条基线问答用例完整对齐",
+          "status": "passed"
+        },
+        {
+          "name": "B16 FAQ 管理 (faq.html) 领域模型与 RAG 知识版本流转 adminFaqApi 完整导出查询、详情、创建与审核发布接口",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-faq-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_FAQ_ENDPOINTS (B16 FAQ 管理) list omits empty query",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FAQ_ENDPOINTS (B16 FAQ 管理) list encodes query parameters",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FAQ_ENDPOINTS (B16 FAQ 管理) create and detail encode path",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FAQ_ENDPOINTS (B16 FAQ 管理) version endpoints encode faqId and versionId",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-feedback-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B17 反馈标注领域契约测试 (feedback.html) B17 反馈标注路由应正确注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B17 反馈标注领域契约测试 (feedback.html) 5 大核心归因分类应具备完备的标签映射与闭环路由导流",
+          "status": "passed"
+        },
+        {
+          "name": "B17 反馈标注领域契约测试 (feedback.html) 标注成功后的操作通知文案应与原型提示一致",
+          "status": "passed"
+        },
+        {
+          "name": "B17 反馈标注领域契约测试 (feedback.html) 原型已标注基线统计应符合 12 条已标注分布",
+          "status": "passed"
+        },
+        {
+          "name": "B17 反馈标注领域契约测试 (feedback.html) adminFeedbackApi 应提供获取列表、统计、标注与撤销的完整契约",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-feedback.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Admin CS 反馈标注 (B17) getFeedbacks 默认返回全部反馈，并支持按 PENDING / ANNOTATED 状态过滤",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) annotate 能够将待标注反馈标记为指定类别并记录操作人与时间",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) reset 能够撤销已标注状态，退回 PENDING 待办队列",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) getStats 准确统计待标注、已标注及 5 大核心类别分布",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) 不存在的反馈 ID 标注或重置时正确抛出错误",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) ANNOTATION_CATEGORY_MAP 包含完整的五大类目定义与系统流转路由",
+          "status": "passed"
+        },
+        {
+          "name": "Admin CS 反馈标注 (B17) 反馈列表包含关联客服工单 #C-8821 的点踩反馈记录，支持工单台聚焦标注",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-file-upload.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "uploadProductMedia 打到 POST /admin/files/product-media",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia 请求体是真的 FormData，字段名为 file（不是普通对象、也不是 JSON 文本）",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia 显式声明 multipart/form-data（使 axios 的 JSON 分支不成立）",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia ⚠️ 不能手工拼 boundary —— 交给浏览器自动补，否则边界与请求体不一致",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia transformRequest 是**透传**：传入 FormData 必须原样返回同一个引用",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia 上传超时放宽到 60 秒（与普通请求的 30 秒不同）",
+          "status": "passed"
+        },
+        {
+          "name": "uploadProductMedia 返回信封解包后的上传结果（status 为 ACTIVE 才可被商品关联）",
+          "status": "passed"
+        },
+        {
+          "name": "PRODUCT_MEDIA_UPLOAD —— 与后端 ProductMediaUploadService 对齐的前置限制 单文件上限 10 MiB",
+          "status": "passed"
+        },
+        {
+          "name": "PRODUCT_MEDIA_UPLOAD —— 与后端 ProductMediaUploadService 对齐的前置限制 扩展名白名单与后端一致",
+          "status": "passed"
+        },
+        {
+          "name": "PRODUCT_MEDIA_UPLOAD —— 与后端 ProductMediaUploadService 对齐的前置限制 accept 字符串逐项覆盖白名单（供 input/el-upload 使用）",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-fulfillment-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_FULFILLMENT_ENDPOINTS listOrders omits empty query",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FULFILLMENT_ENDPOINTS listOrders encodes status and pagination",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_FULFILLMENT_ENDPOINTS claim / ship / events encode path ids",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-fulfillment-exceptions-returns.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B12 异常订单履约状态机与流转契约 正确初始化预设异常数据并包含 OPEN/PAUSED/RESOLVED 三态",
+          "status": "passed"
+        },
+        {
+          "name": "B12 异常订单履约状态机与流转契约 支持将 OPEN 状态异常单挂起转为 PAUSED 状态",
+          "status": "passed"
+        },
+        {
+          "name": "B12 异常订单履约状态机与流转契约 支持将 PAUSED 状态异常单恢复为 OPEN 状态",
+          "status": "passed"
+        },
+        {
+          "name": "B12 异常订单履约状态机与流转契约 支持将异常单妥善解决并录入纪要完成归档 RESOLVED",
+          "status": "passed"
+        },
+        {
+          "name": "B12 异常订单履约状态机与流转契约 支持与 B10 发货看板跨模块联动：通过 JD7712000119 定位异常订单",
+          "status": "passed"
+        },
+        {
+          "name": "B13 退货入库审核门禁与入库流转契约 严格保障未审核通过的售后单处于不可入库状态",
+          "status": "passed"
+        },
+        {
+          "name": "B13 退货入库审核门禁与入库流转契约 审核通过的售后单处于待入库状态并具备完整运单上下文",
+          "status": "passed"
+        },
+        {
+          "name": "B13 退货入库审核门禁与入库流转契约 支持入库登记：将待入库流转为 STORED 并记录验收结果与库位",
+          "status": "passed"
+        },
+        {
+          "name": "B13 退货入库审核门禁与入库流转契约 支持商品损坏损耗分支：记录损耗台账并不影响可售库存逻辑",
+          "status": "passed"
+        },
+        {
+          "name": "B13 退货入库审核门禁与入库流转契约 支持通过售后单号 AS20260828-0096 精确匹配待入库条目并触发质检录入",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-fulfillment-queue-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 待履约队列路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 PROTOTYPE_DEMO_QUEUE 完整还原 fulfillment.html 待履约订单基准",
+          "status": "passed"
+        },
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 履约队列状态标签映射准确反映待拣货与拣货中",
+          "status": "passed"
+        },
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 商品摘要函数正确拼接本仓预占数量与品名",
+          "status": "passed"
+        },
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 超时未发货计算精准检测 > 24h 逾期订单",
+          "status": "passed"
+        },
+        {
+          "name": "B09 待履约队列 (fulfillment.html) 领域模型与拣货出库流转 adminFulfillmentApi 导出履约队列与领取接口健全",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-fulfillment-shipping-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B10 Fulfillment Shipping Contract & Prototype Fidelity PROTOTYPE_DEMO_SHIPMENT matches mall-ui-prototype/admin/shipping.html baseline",
+          "status": "passed"
+        },
+        {
+          "name": "B10 Fulfillment Shipping Contract & Prototype Fidelity PROTOTYPE_WAYBILL_EVENTS correctly mirrors prototype table rows and alert",
+          "status": "passed"
+        },
+        {
+          "name": "B10 Fulfillment Shipping Contract & Prototype Fidelity simulates shipment creation prepending newly dispatched waybill",
+          "status": "passed"
+        },
+        {
+          "name": "B10 Fulfillment Shipping Contract & Prototype Fidelity simulates appending tracking events updating existing waybill status",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-governance-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_HEALTH_ENDPOINTS (B24 平台健康与告警) 正确生成健康接口与告警查询路径",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_HEALTH_ENDPOINTS (B24 平台健康与告警) 告警动作路径正确编码 alertId",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_HEALTH_ENDPOINTS (B24 平台健康与告警) adminHealthApi 正常解包与调用",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_AUDIT_ENDPOINTS (B25 平台审计) 查询参数正确编码且省略空参",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_AUDIT_ENDPOINTS (B25 平台审计) 导出请求与生命周期路径正确生成",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_AUDIT_ENDPOINTS (B25 平台审计) adminAuditApi 列表与审批调用正确",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_MCP_ENDPOINTS (B23 MCP 工具注册表) 正确生成工具列表路径与可选角色参数",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_MCP_ENDPOINTS (B23 MCP 工具注册表) adminMcpApi 成功调用",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_SEARCH_ANALYTICS_ENDPOINTS (B05/B26 搜索分析) 生成分页明细与按日趋势路径",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_SEARCH_ANALYTICS_ENDPOINTS (B05/B26 搜索分析) adminAnalyticsApi dailyTrends 正常解包",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_MODEL_BUDGET_ENDPOINTS (模型配额与预算) 生成配额快照路径",
+          "status": "passed"
+        },
+        {
+          "name": "治理与运维端点契约 (B23, B24, B25, B26, ModelBudget) ADMIN_MODEL_BUDGET_ENDPOINTS (模型配额与预算) adminModelBudgetApi 正常解包",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-health-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 健康与任务路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 中间件指标格式化器准确输出四大中间件状态与延迟趋势",
+          "status": "passed"
+        },
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 告警级别标签格式化准确匹配 ERROR 与 WARN 视觉规范",
+          "status": "passed"
+        },
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 告警生命周期状态准确映射待处理、处理中与已恢复",
+          "status": "passed"
+        },
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 告警时间戳格式化器严格遵循 MM-DD HH:mm",
+          "status": "passed"
+        },
+        {
+          "name": "B24 健康与任务 (health.html) 领域模型与告警生命周期 adminHealthApi 导出监控与告警闭环接口",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-inbox-takeover-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) B14 与 B15 路由应正确配置并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) 工单优先级标签样式映射契约应符合视觉规范（高红/中黄/低灰）",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) 工单状态标签应正确反映待接管、处理中与已办结",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) 客服坐席 0/1 独占工单接管规则校验应严格生效",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) 原型基线数据集 DEMO_INBOX_TICKETS 应严格对齐原型 inbox.html",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) 原型基线统计 DEMO_CS_STATS 应与原型完全一致",
+          "status": "passed"
+        },
+        {
+          "name": "B14 咨询队列与 B15 会话接管台契约测试 (inbox.html & takeover.html) adminCsApi 应具备完整的接管生命周期方法",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-inventory-adjustment-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 库存盘点调整路由已注册并完整对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 PROTOTYPE_DEMO_INVENTORY 与 PROTOTYPE_DEMO_WAREHOUSES 完整还原原型基准数据",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 库存增减量换算规则正确反映四类业务意图",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 预估计算卡片精准检测现存与可用库存负数违背",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 库存预警阈值判定严格执行 <= 5 件基线",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 CSV 流水数据格式化器符合标准与防乱码规范",
+          "status": "passed"
+        },
+        {
+          "name": "B11 库存盘点调整 (inventory.html) 领域模型与乐观锁校验 adminInventoryApi 导出调整与日志接口定义健全",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-inventory-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_INVENTORY_ENDPOINTS warehouses is fixed path",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_INVENTORY_ENDPOINTS list omits empty query",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_INVENTORY_ENDPOINTS list encodes filters and pagination",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_INVENTORY_ENDPOINTS logs and adjust encode inventory id",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-knowledge-action-consent.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "knowledge action confirmation payloads binds publish confirmation to target and source version",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads binds disable confirmation without adding an unused reason",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads forwards the supplied rollback reason instead of dropping it",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads preserves a source conflict for the caller to show and refresh",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads verifies the original publish payload without resubmitting it",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads verifies the original disable payload without resubmitting it",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge action confirmation payloads keeps the original rollback reason in a POST body when verifying its result",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-knowledge-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS sources omits empty query",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS sources encodes filters",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS source write paths encode sourceId",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS versions requires sourceId and upload encodes path",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS chunkPreview encodes versionId and optional paging",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS jobs encodes filters and detail/retry paths",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_KNOWLEDGE_ENDPOINTS version action paths encode versionId",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge source helpers canRetryKnowledgeJob allows only FAILED under retry budget",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge source helpers canEditKnowledgeSourceMeta only when no versions",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-knowledge-sources-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B06 知识来源管理 (knowledge.html) 领域模型与解析任务流水线契约 知识来源路由注册契约（对照 knowledge.html）",
+          "status": "passed"
+        },
+        {
+          "name": "B06 知识来源管理 (knowledge.html) 领域模型与解析任务流水线契约 原型基准文档集（PROTOTYPE_DEMO_SOURCES）完整对齐 knowledge.html 5 条基准用例",
+          "status": "passed"
+        },
+        {
+          "name": "B06 知识来源管理 (knowledge.html) 领域模型与解析任务流水线契约 实时解析进度任务卡片（PROTOTYPE_DEMO_PARSING_JOB）涵盖 5 步流转阶段",
+          "status": "passed"
+        },
+        {
+          "name": "B06 知识来源管理 (knowledge.html) 领域模型与解析任务流水线契约 状态格式化工具函数准确映射样式类",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-knowledge-versions-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity DEMO_SOURCE matches prototype attributes",
+          "status": "passed"
+        },
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity DEMO_VERSIONS matches mall-ui-prototype/admin/knowledge-versions.html baseline",
+          "status": "passed"
+        },
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity DEMO_DIFF_CHUNKS provides structured delta comparison against active v3",
+          "status": "passed"
+        },
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity simulates rollback state transition maintaining single ACTIVE version invariant",
+          "status": "passed"
+        },
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity simulates publish state transition promoting candidate to ACTIVE",
+          "status": "passed"
+        },
+        {
+          "name": "B08 KnowledgeVersions Contract & Prototype Fidelity highlightChunkContent wraps query in mark tag safely with regex escape",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-mcp-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 MCP 工具策略路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 Schema 签名生成器匹配典型工具输入输出原型表达",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 角色授权范围转换准确识别游客与登录用户边界",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 首期写操作类工具占位行严格执行禁用与隔离策略",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 调用安全规则完整包含原型 4 条关键声明",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 今日调用次数预估函数提供有效非负基准",
+          "status": "passed"
+        },
+        {
+          "name": "B23 MCP 工具策略 (mcp.html) 领域模型与只读安全门禁 adminMcpApi 导出列表查询方法",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-models-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 模型与 Prompt 配置路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 Prompt 状态标签准确反映已激活、草稿与已归档",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 Model 状态标签准确反映 ACTIVE、STANDBY 与 INACTIVE",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 黄金集测试评估函数严格执行 ≥95% 准入红线",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 默认版本列表完整包含原型 v5(ACTIVE)、v6(DRAFT) 与 v4(ARCHIVED)",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 原型模型档案列表完整覆盖主对话模型、备用通道与向量嵌入模型",
+          "status": "passed"
+        },
+        {
+          "name": "B20/B22 模型与 Prompt 配置 (models.html) 领域模型与黄金集测试门禁 预算计算与格式化工具函数计算精准",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-product-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 只有 4 条边，与后端逐条一致",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 状态标签覆盖全部 4 个状态",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 每个状态都有且只有一条出边，且不会流转到自己",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 流转目标都是合法状态（不会指向不存在的状态）",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 每个状态都有对应的按钮动作名，且与流转表一一对应",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 状态下拉选项由标签派生，顺序与后端枚举一致（DRAFT 起）",
+          "status": "passed"
+        },
+        {
+          "name": "商品状态机（照抄后端 ProductStatusService.ALLOWED_TRANSITIONS） 状态码转中文：已知值出中文，未知值原样回显（便于排查）",
+          "status": "passed"
+        },
+        {
+          "name": "可写状态门禁（后端 EDITABLE_PRODUCT_STATUSES） 只有 DRAFT / OFF_SALE 可写",
+          "status": "passed"
+        },
+        {
+          "name": "可写状态门禁（后端 EDITABLE_PRODUCT_STATUSES） 大小写敏感、空值不通过（避免误放开写权限）",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 三种媒体类型与后端取值一致",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 类型码转中文，未知码原样回显",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 由 content type 推断媒体类型（与后端 contentTypeMatches 判据一致）",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 大小写与首尾空格不影响推断",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 推断不出来时返回 null（由界面让用户手选，不猜）",
+          "status": "passed"
+        },
+        {
+          "name": "媒体类型 ⚠️ 已知窄点：带参数或带前导空格的 PDF content type 推不出来",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-product-edit-knowledge-gate.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B04 商品编辑发布前置校验门禁与知识库联动契约（对照原型 product-edit.html） 当商品具有完整可售 SKU、主图与知识绑定时，发布门禁全部项通过",
+          "status": "passed"
+        },
+        {
+          "name": "B04 商品编辑发布前置校验门禁与知识库联动契约（对照原型 product-edit.html） 当商品缺少知识绑定时，校验项阻断并提供指向 B06 知识库深度链接",
+          "status": "passed"
+        },
+        {
+          "name": "B04 商品编辑发布前置校验门禁与知识库联动契约（对照原型 product-edit.html） 当全部 SKU 不可售或价格异常时，门禁精准阻断",
+          "status": "passed"
+        },
+        {
+          "name": "B04 商品编辑发布前置校验门禁与知识库联动契约（对照原型 product-edit.html） 当分类被停用或未匹配时，分类门禁给出明确警示",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-product-index-endpoints.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "ADMIN_PRODUCT_INDEX_ENDPOINTS jobs omits empty query",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_INDEX_ENDPOINTS jobs encodes filters",
+          "status": "passed"
+        },
+        {
+          "name": "ADMIN_PRODUCT_INDEX_ENDPOINTS detail and retry encode jobId",
+          "status": "passed"
+        },
+        {
+          "name": "canRetryProductIndexJob allows only FAILED under retry budget",
+          "status": "passed"
+        },
+        {
+          "name": "B05 索引同步原型 (index-sync.html) 与审计联动契约 审计模块包含 INDEX_REBUILD 与 INDEX_JOB_RETRY 动作映射",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-product-request.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} categoryId 写成裸数字字面量，19 位 ID 不丢精度",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} ID 不允许写成字符串（后端 JsonNode 会判非法）",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} categoryId 不传 → 键不存在（= 不修改）",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} brandId 显式 null → 写成 null（= 清空品牌）",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} brandId 必须每次都出现（绕开后端把 brand_id 读成 0 的缺陷）",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} version 是数字字面量，不是字符串",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} 可空文本：不传=省略键，传 null=null，传值=字符串",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} sellingPoints 以 JSON 数组发出，空数组表示清空",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} 文本里的引号 / 反斜杠 / 换行被正确转义，不会拼坏 JSON",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} 非法 ID 直接抛错，且**不发请求**（fail fast）",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} ID 只允许十进制数字，\"1e3\" / \" 1\" / \"\" 都会被拒",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} 请求打到 PATCH /admin/products/{id}，且声明 JSON 头",
+          "status": "passed"
+        },
+        {
+          "name": "updateProduct —— PATCH /admin/products/{id} 返回信封解包后的详情（不是信封本身）",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus specs[].attributeId 写成裸数字字面量（否则后端会误报\"模板没配\"）",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 多规格按传入顺序保持，且各自 ID 独立",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 规格值为空数组时仍写出 specs:[]（键必须存在）",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 价格是**字符串**（后端按字符串校验小数位）",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus barcode：不传=省略键，null=null",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus enabled=false / sort=0 / weightGrams=0 这类 falsy 值**不能**被当成\"没传\"丢掉",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 新增时不带 SKU 自身 version（不存在该字段）",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 非法 attributeId 抛错且不发请求",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 规格值里的引号被转义",
+          "status": "passed"
+        },
+        {
+          "name": "createProductSku —— POST /admin/products/{id}/skus 请求打到 POST /admin/products/{id}/skus，JSON 头",
+          "status": "passed"
+        },
+        {
+          "name": "replaceProductSku —— PUT /admin/products/{id}/skus/{skuId} 两个乐观锁版本号都写出（SKU 自身 version + 商品 productVersion）",
+          "status": "passed"
+        },
+        {
+          "name": "replaceProductSku —— PUT /admin/products/{id}/skus/{skuId} enabled / sort 必填（后端 @NotNull），即便是 false / 0 也要写出",
+          "status": "passed"
+        },
+        {
+          "name": "replaceProductSku —— PUT /admin/products/{id}/skus/{skuId} 「启用/停用」复用本接口时，除 enabled 外的字段要原样带上",
+          "status": "passed"
+        },
+        {
+          "name": "replaceProductSku —— PUT /admin/products/{id}/skus/{skuId} 请求打到 PUT /admin/products/{id}/skus/{skuId}",
+          "status": "passed"
+        },
+        {
+          "name": "删除类接口的 URL 与查询参数（契约细节：SKU 两个版本号、媒体只有一个） 删除 SKU：?version=&productVersion= 两个参数都必填",
+          "status": "passed"
+        },
+        {
+          "name": "删除类接口的 URL 与查询参数（契约细节：SKU 两个版本号、媒体只有一个） 删除媒体：只带 productVersion（媒体项自身没有版本号）",
+          "status": "passed"
+        },
+        {
+          "name": "删除类接口的 URL 与查询参数（契约细节：SKU 两个版本号、媒体只有一个） 两个删除都是 204 无响应体，不应因空响应体报错",
+          "status": "passed"
+        },
+        {
+          "name": "状态流转与媒体关联 状态流转传的是普通对象（不是序列化字符串）",
+          "status": "passed"
+        },
+        {
+          "name": "状态流转与媒体关联 新增媒体关联走 POST，fileId 是字符串",
+          "status": "passed"
+        },
+        {
+          "name": "状态流转与媒体关联 替换媒体走 PUT，路径带 fileId（文件本身不可更换）",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-quality-golden-set.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) 路由元数据与原型对齐 正确挂载 B18 RAG 质量报表路由且元数据对齐 quality.html",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) 路由元数据与原型对齐 正确挂载 B19 黄金问题集路由且元数据对齐 golden-set.html",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B19 黄金问题集领域助手函数与数据契约 预设基准数据集与测试用例结构完整",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B19 黄金问题集领域助手函数与数据契约 formatCaseResultTag 正确映射 PASS、FAIL 和其他状态标签",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B19 黄金问题集领域助手函数与数据契约 calculatePassRate 正确计算百分比",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B18 RAG 质量报表领域助手函数与数据契约 预设度量指标、意图分布与告警事件基线完整",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B18 RAG 质量报表领域助手函数与数据契约 formatDegradationStatusTag 正确返回恢复与告警样式",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) B18 RAG 质量报表领域助手函数与数据契约 formatProgressWidth 将浮点数转换为进度条宽度百分比",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 getDatasets 返回冻结基准数据集与当前使用状态",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 getTestCases 返回用例列表、期望行为与最近测试结果",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 runEvaluation 触发自动化评测调度并输出 Recall@10 与失败归因",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 createDataset 能够创建草稿状态的新基准数据集",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 getQualityMetrics 支持今日、近 7 天、近 30 天时间范围切换",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 getIntentDistribution 与 getDegradationEvents 返回意图聚类与系统自愈日志",
+          "status": "passed"
+        },
+        {
+          "name": "Admin RAG 质量度量与黄金问题集 (B18/B19) Admin Quality API 契约与回退行为 getTestCases 包含对齐原型 #003 的失败案例（K87 键盘背光），支持从反馈标注按关键词定位",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-settings-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 系统参数路由已注册并对齐原型元数据",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 功能开关默认值符合原型全量开放基线",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 限额与降级基线值与原型完全匹配",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 限额校验函数严格拦截非法值与不合逻辑配置",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 配置版本标签正确格式化版本号与状态",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 配置变更历史时间轴包含 v23、v22 与 v21 历史记录",
+          "status": "passed"
+        },
+        {
+          "name": "B21 系统参数与配额 (settings.html) 领域模型与发布校验 adminModelBudgetApi 导出大模型预算快照接口",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-skeleton-routes.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Admin B-端骨架路由契约 履约异常与退货入库骨架路由已注册",
+          "status": "passed"
+        },
+        {
+          "name": "Admin B-端骨架路由契约 客服与质量全部骨架路由已注册（inbox/takeover/faq/feedback/quality/golden-set）",
+          "status": "passed"
+        },
+        {
+          "name": "Admin B-端骨架路由契约 平台治理全部骨架路由已注册（settings/models/mcp/health/audit/analytics）",
+          "status": "passed"
+        },
+        {
+          "name": "Admin B-端骨架路由契约 所有 14 个骨架与规范组件均可正常动态加载",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/admin-user-roles.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "B20 用户与角色 (users.html) 领域契约与安全机制 正确加载预设成员列表并标记最后管理员保护",
+          "status": "passed"
+        },
+        {
+          "name": "B20 用户与角色 (users.html) 领域契约与安全机制 RBAC 权限矩阵准确体现四大管理角色的权限边界",
+          "status": "passed"
+        },
+        {
+          "name": "B20 用户与角色 (users.html) 领域契约与安全机制 严格执行最后管理员降权/移除保护",
+          "status": "passed"
+        },
+        {
+          "name": "B20 用户与角色 (users.html) 领域契约与安全机制 支持普通成员账号停用与恢复状态流转",
+          "status": "passed"
+        },
+        {
+          "name": "B20 用户与角色 (users.html) 领域契约与安全机制 adminUserApi.replaceUserRoles 成功请求并解包响应信封",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/category-options.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "buildCategoryOptions 空列表 → 空选项",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 只有根分类时，depth 全为 0 且标签不带缩进",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 父子：父在前、子紧随其后，子 depth=1 且带一个全角空格缩进",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 三层：depth 逐层 +1，缩进按 depth 重复",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 多个父各自带子：输出为「父 → 其子 → 下一个父」，而不是把子堆在最后",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 同级按 sort 升序，与输入顺序无关",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions sort 相同时按名称排（中文按拼音），再相同按 id —— 结果确定",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 子分类之间也按同样规则排序",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 停用的分类在标签后加「（已停用）」，启用的不加",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 父级不在列表里 → 当作根处理，**不静默丢弃**",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions parentId 为空串 / null / undefined 都视作根",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions parentId 指向自己 → 视作根，不死循环",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 数据成环（A→B→A）→ 不死循环，两个节点都出现且各出现一次",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 不丢数据：任意输入下，每个分类恰好出现一次",
+          "status": "passed"
+        },
+        {
+          "name": "buildCategoryOptions 返回的 option 保留原始分类对象（供 value 绑定 id、disabled 判断 enabled）",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/envelope.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "unwrapEnvelope 标准信封 → 取出 data",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope data 为 null → 返回 null（不是返回信封）",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope data 为 falsy 值也要正确取出（不能用真值判断）",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 只解一层：data 里再有 data 键时，返回内层对象本身",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 对象但没有 data 键 → 原样返回（后端换成裸返回体时仍可用）",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 数组 → 原样返回（数组没有 data 键）",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 原始值 / null / undefined → 原样返回",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 信封里的 code / message / traceId 不会泄漏到业务层",
+          "status": "passed"
+        },
+        {
+          "name": "unwrapEnvelope 204 无响应体时拦截器返回空串，本函数原样透传（不再报错）",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/error-messages.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "resolveApiErrorMessage 第一层：后端 message 精确匹配 命中时给出具体中文（而不是该错误码的通用文案）",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第一层：后端 message 精确匹配 HTTP 错误形状（信封在 response.data）同样能命中",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第二层：带变量的 message 按前缀识别 状态流转：变量（源/目标状态）变化不影响命中",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第二层：带变量的 message 按前缀识别 发布前置校验：缺失项逐项中文化，保持后端顺序",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第二层：带变量的 message 按前缀识别 发布前置校验：只缺一项时只输出那一项",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第二层：带变量的 message 按前缀识别 发布前置校验：未收录的片段**原样保留**，不丢信息",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第二层：带变量的 message 按前缀识别 发布前置校验：冒号后为空时给可操作的兜底文案，而不是空串",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第三层：错误码 → 通用文案 message 未收录时退回该码的通用文案",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第三层：错误码 → 通用文案 已收录的码都有非空文案",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第四层 / 第五层：HTTP 状态码与兜底 无业务码时按 HTTP 状态码给文案",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第四层 / 第五层：HTTP 状态码与兜底 状态码未收录时，保留后端原始 message（便于联调排查）",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第四层 / 第五层：HTTP 状态码与兜底 什么都没有时用调用方给的 fallback",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 第四层 / 第五层：HTTP 状态码与兜底 空串 message 不算数（不能把空提示弹给用户）",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 优先级 message 精确匹配 优先于 错误码通用文案",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 优先级 前缀匹配 优先于 错误码通用文案",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 履约 / 库存冲突文案与 isStateConflictError 命中发货 / 库存 version 冲突的中文提示",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 履约 / 库存冲突文案与 isStateConflictError 识别 ERR-006 与 HTTP 409",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 映射表自身的守卫（防止手滑写坏 key 造成静默失配） 所有 message 键都不含首尾空格",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 映射表自身的守卫（防止手滑写坏 key 造成静默失配） 所有 message 键都以英文句点结尾（与后端原文一致）",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiErrorMessage 映射表自身的守卫（防止手滑写坏 key 造成静默失配） 所有译文都非空",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/security-and-desensitize.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Day 62 安全合规与脱敏单测 PII 脱敏工具 maskPhone 正确脱敏 11 位手机号",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 PII 脱敏工具 maskEmail 正确脱敏电子邮箱",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 PII 脱敏工具 maskApiKey 正确掩码 API 密钥",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 PII 脱敏工具 maskName 正确脱敏真实姓名",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 URL 校验安全防注入 仅允许 http:// 或 https:// 协议",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 错误文案安全与兜底 已知业务错误码返回友好中文提示",
+          "status": "passed"
+        },
+        {
+          "name": "Day 62 安全合规与脱敏单测 错误文案安全与兜底 未知错误码优先回退到 message，无 message 时安全兜底",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "runtime": "Local Node26.12.0; existing project dependencies linked, no installation",
+  "scope": "Current source179 and four owned inputs checked separately; verifier supports Java/migrations/POM only. Mock transport/DOM tests are separate from actual backend HTTP, not deployed browser E2E."
+}

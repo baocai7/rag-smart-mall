@@ -54,7 +54,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         "smart-mall.embedding.max-retries=0","smart-mall.embedding.request-timeout=20s",
         "smart-mall.chat.model-name=synthetic-chat","smart-mall.chat.api-key=synthetic-placeholder","smart-mall.chat.max-retries=0","smart-mall.chat.request-timeout=3s",
         "spring.elasticsearch.socket-timeout=5s","management.health.elasticsearch.enabled=false","spring.data.redis.repositories.enabled=false"})
-class ProductRepairWorkflowHttpIT {
+class ProductRepairWorkflowHttpIT implements ProductRepairWorkflowHost {
     static final ObjectMapper JSON=new ObjectMapper();
     static final String ORIGIN="http://localhost:5173",PASSWORD="SyntheticPublishedGuide123!";
     static final String ACCESS="synthetic-rebuild-http",SECRET="synthetic-rebuild-http-secret",BUCKET="synthetic-rebuild-http";
@@ -183,7 +183,7 @@ class ProductRepairWorkflowHttpIT {
     }
     Map<String,Object> repair(JsonNode preview,String product){return Map.of("requestId",UUID.randomUUID().toString(),"productId",product,"expectedActiveGeneration",preview.path("activeGeneration").asInt(),"expectedContractFingerprint",preview.path("contractFingerprint").asText(),"maxProducts",4,"maxEmbeddingCalls",1,"confirmation","REPAIR");}
     void publish(String admin,String id)throws Exception{var detail=json("publish-detail-"+id,"GET",BASE+"/"+id,admin,null,null,200);json("publish-"+id,"POST",BASE+"/"+id+"/publish",admin,null,publication(detail),202);await("published-"+id,()->"PUBLISHED".equals(status(id)));}
-    void overwrite(int generation,String id,long version,Map<String,Object> payload)throws Exception{es.index(r->r.index(NS+generation).id(id).version(version).versionType(co.elastic.clients.elasticsearch._types.VersionType.ExternalGte).refresh(co.elastic.clients.elasticsearch._types.Refresh.WaitFor).document(payload));}
+    public void overwrite(int generation,String id,long version,Map<String,Object> payload)throws Exception{es.index(r->r.index(NS+generation).id(id).version(version).versionType(co.elastic.clients.elasticsearch._types.VersionType.ExternalGte).refresh(co.elastic.clients.elasticsearch._types.Refresh.WaitFor).document(payload));}
     @AfterEach void saveEvidence()throws Exception{
         facts.putIfAbsent("observedEmbeddingHttpCalls",EMBEDDINGS.get());facts.putIfAbsent("observedChatHttpCalls",CHATS.get());
         Path output=Path.of("target/gates/product-repair-workflow-http.json");Files.createDirectories(output.toAbsolutePath().getParent());
@@ -200,6 +200,29 @@ class ProductRepairWorkflowHttpIT {
         Path output=Path.of("target/gates/product-scoped-repair-http.json");Files.createDirectories(output.toAbsolutePath().getParent());
         JSON.writerWithDefaultPrettyPrinter().writeValue(output.toFile(),Map.of("completed",completed&&scopedRepair!=null&&scopedRepair.completed,"requests",requests.stream().filter(r->r.get("case").toString().startsWith("scoped-repair-")).toList(),"facts",scopedRepair==null?Map.of():scopedRepair.facts,"scope","Actual JWT product-scoped operator repair admission, build, explicit bounded publication, revocation and reauthorization; prior administrator/cleanup phases separate","limitations","Synthetic catalog/models/SQL audit trigger and automatic scheduler executor barriers, 1s test timings. Not arbitrary OS crash, capacity, formal quality or multi-instance acceptance."));
     }
+
+
+    public long operatorUserId(){return 955002L;}
+    public long adminUserId(){return 955001L;}
+    public String deploymentNamespace(){return "repair-workflow-http-it";}
+    public void revokeMaintenance(){jdbc.update("DELETE rp FROM sys_role_permission rp JOIN sys_role r ON r.id=rp.role_id JOIN sys_permission p ON p.id=rp.permission_id WHERE r.role_code='PLATFORM_ADMIN' AND p.permission_code='maintenance:manage'");}
+    public void restoreMaintenance(){jdbc.update("INSERT IGNORE INTO sys_role_permission(role_id,permission_id) SELECT r.id,p.id FROM sys_role r JOIN sys_permission p ON p.permission_code='maintenance:manage' WHERE r.role_code='PLATFORM_ADMIN'");}
+    public ObjectMapper mapper(){return JSON;}
+    public AtomicInteger embeddings(){return EMBEDDINGS;}
+    public String ns(){return NS;}
+    public String basePath(){return BASE;}
+    public String cleanupPath(){return CLEANUP;}
+    public JdbcTemplate jdbc(){return jdbc;}
+    public ElasticsearchClient es(){return es;}
+    public ModelCallBudgetStatusPort budget(){return budget;}
+    public org.springframework.context.ApplicationContext context(){return context;}
+    public ProductSearchIndexProvisioner productIndexes(){return productIndexes;}
+    public ElasticsearchProductIndexInventory indexInventory(){return indexInventory;}
+    public ProductCleanupExecutor cleanupExecutor(){return cleanupExecutor;}
+    public ElasticsearchProductIndexRemoval cleanupRemoval(){return cleanupRemoval;}
+    public ProductRebuildExecutor rebuildExecutor(){return rebuildExecutor;}
+    public ProductPublicationExecutor publicationExecutor(){return publicationExecutor;}
+
     void bootstrap(){
         for(int n=0;n<3;n++){jdbc.update("INSERT INTO sys_user(id,username,password_hash,nickname,status) VALUES (?,?,?,'Synthetic rebuild workflow','ACTIVE')",955001+n,"rebuild_http_"+n,passwords.encode(PASSWORD));jdbc.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code=?",955001+n,n==0?"PLATFORM_ADMIN":n==1?"PRODUCT_OPERATOR":"CUSTOMER");}
         // A signed maintenance grant alone must not replace the current DB platform role.
@@ -209,18 +232,18 @@ class ProductRepairWorkflowHttpIT {
         jdbc.update("INSERT INTO ai_prompt_version(id,template_id,version_no,content,content_hash,variables_schema,status,created_by) VALUES (955202,955201,1,?,UNHEX(SHA2(?,256)),JSON_OBJECT(),'ACTIVE',955001)",QUESTION_PROMPT,QUESTION_PROMPT);
     }
     String login(int n)throws Exception{return json("login-"+n,"POST","/auth/login",null,null,Map.of("account","rebuild_http_"+n,"password",PASSWORD),200).path("accessToken").asText();}
-    Map<String,Object> publication(JsonNode job){return Map.of("sourceGeneration",job.path("sourceGeneration").asInt(),"targetGeneration",job.path("targetGeneration").asInt(),"contractFingerprint",job.path("contractFingerprint").asText(),"confirmation","PUBLISH");}
-    String status(String id){return jdbc.queryForObject("SELECT status FROM ops_product_index_rebuild WHERE id=?",String.class,id);}
+    public Map<String,Object> publication(JsonNode job){return Map.of("sourceGeneration",job.path("sourceGeneration").asInt(),"targetGeneration",job.path("targetGeneration").asInt(),"contractFingerprint",job.path("contractFingerprint").asText(),"confirmation","PUBLISH");}
+    public String status(String id){return jdbc.queryForObject("SELECT status FROM ops_product_index_rebuild WHERE id=?",String.class,id);}
     int version(String product){return jdbc.queryForObject("SELECT search_version FROM mall_product WHERE id=?",Integer.class,product);}
-    void aliasIs(int generation)throws Exception{assertThat(es.indices().getAlias(r->r.name("repair-workflow-http-it_product_read")).result().keySet()).containsExactly("repair-workflow-http-it_product_v"+generation);}
-    void await(String name,java.util.function.BooleanSupplier condition)throws Exception{long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);while(System.nanoTime()<end){if(condition.getAsBoolean())return;Thread.sleep(200);}throw new AssertionError(name+" did not complete automatically");}
+    public void aliasIs(int generation)throws Exception{assertThat(es.indices().getAlias(r->r.name("repair-workflow-http-it_product_read")).result().keySet()).containsExactly("repair-workflow-http-it_product_v"+generation);}
+    public void await(String name,java.util.function.BooleanSupplier condition)throws Exception{long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);while(System.nanoTime()<end){if(condition.getAsBoolean())return;Thread.sleep(200);}throw new AssertionError(name+" did not complete automatically");}
     byte[] png()throws Exception{var image=new java.awt.image.BufferedImage(1,1,java.awt.image.BufferedImage.TYPE_INT_RGB);var out=new java.io.ByteArrayOutputStream();assertThat(javax.imageio.ImageIO.write(image,"png",out)).isTrue();return out.toByteArray();}
     JsonNode upload(String token,byte[] bytes)throws Exception{String boundary="RebuildWorkflowMultipart";var out=new java.io.ByteArrayOutputStream();out.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"cover.png\"\r\nContent-Type: image/png\r\n\r\n").getBytes(StandardCharsets.UTF_8));out.write(bytes);out.write(("\r\n--"+boundary+"--\r\n").getBytes(StandardCharsets.UTF_8));var response=http.send(HttpRequest.newBuilder(uri("/admin/files/product-media")).timeout(Duration.ofSeconds(20)).header("Authorization","Bearer "+token).header("Content-Type","multipart/form-data; boundary="+boundary).POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray())).build(),HttpResponse.BodyHandlers.ofString());record("upload-real-cover",response,201);return data(response);}
     URI uri(String path){return URI.create("http://127.0.0.1:"+port+(path.startsWith("/v3/")?"":"/api/v1")+path);}
-    JsonNode data(HttpResponse<String> response)throws Exception{return JSON.readTree(response.body()).path("data");}
-    JsonNode json(String name,String method,String path,String token,String cookie,Object body,int status)throws Exception{return data(call(name,method,path,token,cookie,body,status));}
-    HttpResponse<String> call(String name,String method,String path,String token,String cookie,Object body,int status)throws Exception{return exchange(name,method,path,token,cookie,body==null?null:JSON.writeValueAsString(body),status);}
-    HttpResponse<String> raw(String name,String method,String path,String token,String body,int status)throws Exception{return exchange(name,method,path,token,null,body,status);}
+    public JsonNode data(HttpResponse<String> response)throws Exception{return JSON.readTree(response.body()).path("data");}
+    public JsonNode json(String name,String method,String path,String token,String cookie,Object body,int status)throws Exception{return data(call(name,method,path,token,cookie,body,status));}
+    public HttpResponse<String> call(String name,String method,String path,String token,String cookie,Object body,int status)throws Exception{return exchange(name,method,path,token,cookie,body==null?null:JSON.writeValueAsString(body),status);}
+    public HttpResponse<String> raw(String name,String method,String path,String token,String body,int status)throws Exception{return exchange(name,method,path,token,null,body,status);}
     HttpResponse<String> exchange(String name,String method,String path,String token,String cookie,String body,int status)throws Exception{var request=HttpRequest.newBuilder(uri(path)).timeout(Duration.ofSeconds(20));if(token!=null)request.header("Authorization","Bearer "+token);if(cookie!=null)request.header("Cookie",cookie);if(!method.equals("GET"))request.header("Origin",ORIGIN);if(body!=null)request.header("Content-Type","application/json");var response=http.send(request.method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());record(name,response,status);if((path.startsWith(BASE)||path.startsWith(REPAIR)||path.startsWith(CLEANUP)||path.startsWith(ProductCleanupTaskHttpScenario.BASE))&&status<300)assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("no-store");if((path.startsWith(BASE)||path.startsWith(REPAIR)||path.startsWith(CLEANUP)||path.startsWith(ProductCleanupTaskHttpScenario.BASE)))assertThat(response.body()).doesNotContain("leaseOwner","leaseToken","requestHash","namespace","jdbc:");return response;}
     void record(String name,HttpResponse<String> response,int expected){requests.add(Map.of("case",name,"status",response.statusCode()));assertThat(response.statusCode()).as(name+" "+response.body()).isEqualTo(expected);assertThat(response.body()).doesNotContain(ACCESS,SECRET,BUCKET,"objectKey","password_hash",PASSWORD);}
     static HttpServer model(){try{var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);server.setExecutor(THREADS);

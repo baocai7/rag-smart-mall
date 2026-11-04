@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-11-02T14:04:46.264539Z",
+  "facts": {
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "brandId": "2117256605993336834",
+    "chatBudgetAttempts": 0,
+    "modelBudgetAttempts": 0,
+    "seededRows": 2,
+    "code": "BRAND_CREATE_FENCE",
+    "enabled": false
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-brand_create_fence_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-brand_create_fence_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-list"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-create"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-create"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-create-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-list"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-brand-create"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-create"
+    },
+    {
+      "status": 400,
+      "case": "invalid-create-body"
+    }
+  ],
+  "completed": true,
+  "gate": "NOT_EVALUATED",
+  "scope": "JWT/MySQL/Redis brand create write final authority; SQL insert then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model."
+}

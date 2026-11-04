@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-10-29T05:59:34.728542Z",
+  "limitations": "Synthetic two-dimensional vectors and model answer; explicit executor invocation, not scheduler timing or formal provider/data/quality acceptance; no MinIO file upload path",
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "create-faq",
+      "status": 201
+    },
+    {
+      "case": "submit-faq",
+      "status": 200
+    },
+    {
+      "case": "self-review-denied",
+      "status": 409
+    },
+    {
+      "case": "approve-faq",
+      "status": 202
+    },
+    {
+      "case": "before-indexing-session",
+      "status": 201
+    },
+    {
+      "case": "before-indexing",
+      "status": 200
+    },
+    {
+      "case": "indexed-but-not-published-session",
+      "status": 201
+    },
+    {
+      "case": "indexed-but-not-published",
+      "status": 200
+    },
+    {
+      "case": "anonymous-publish-denied",
+      "status": 401
+    },
+    {
+      "case": "customer-publish-denied",
+      "status": 403
+    },
+    {
+      "case": "faq-reviewer-without-publish-authority",
+      "status": 403
+    },
+    {
+      "case": "verification-unavailable",
+      "status": 503
+    },
+    {
+      "case": "publish-verified",
+      "status": 200
+    },
+    {
+      "case": "stale-publication-denied",
+      "status": 409
+    },
+    {
+      "case": "published-answer-session",
+      "status": 201
+    },
+    {
+      "case": "published-answer",
+      "status": 200
+    },
+    {
+      "case": "disable",
+      "status": 200
+    },
+    {
+      "case": "disabled-with-stale-es-document-session",
+      "status": 201
+    },
+    {
+      "case": "disabled-with-stale-es-document",
+      "status": 200
+    },
+    {
+      "case": "stale-rollback-denied",
+      "status": 409
+    },
+    {
+      "case": "rollback-verified",
+      "status": 200
+    },
+    {
+      "case": "rollback-answer-session",
+      "status": 201
+    },
+    {
+      "case": "rollback-answer",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "knowledgeChunks": 1,
+    "embeddingHttpCalls": 3,
+    "sourceVersion": 3,
+    "physicalEsDocuments": 1,
+    "chatHttpCalls": 2,
+    "persistedCitations": 2,
+    "knowledgeAudits": 3
+  },
+  "scope": "Actual FAQ review HTTP, production indexing executor/leases, MySQL, Redis, ES/IK, local synthetic embedding/chat HTTP and actual RAG SSE with real retrieval",
+  "archiveScopeNote": "Journey27HTTP precedes authority31HTTP in same class; independent phase facts."
+}

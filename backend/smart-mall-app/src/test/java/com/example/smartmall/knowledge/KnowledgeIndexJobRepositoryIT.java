@@ -256,6 +256,30 @@ class KnowledgeIndexJobRepositoryIT {
         }
     }
 
+    @Test
+    void retryRejectsDisabledAndDeletedSources() {
+        var next = LocalDateTime.of(2026,10,28,12,0);
+        jdbc.update("UPDATE ai_knowledge_source SET status='DISABLED' WHERE id=88041001");
+        try {
+            assertThat(repository.scheduleRetry(JOB_ID,1,next)).isFalse();
+            jdbc.update("UPDATE ai_knowledge_source SET status='ENABLED',deleted_at=UTC_TIMESTAMP(3) WHERE id=88041001");
+            assertThat(repository.findRetryState(JOB_ID)).isNull();
+            assertThat(repository.scheduleRetry(JOB_ID,1,next)).isFalse();
+        } finally {
+            jdbc.update("UPDATE ai_knowledge_source SET status='ENABLED',deleted_at=NULL WHERE id=88041001");
+        }
+    }
+
+    @Test
+    void retryRejectsPublishedVersionAndDoneStage() {
+        var next = LocalDateTime.of(2026,10,28,12,0);
+        jdbc.update("UPDATE ops_index_job SET knowledge_version_id=88042002 WHERE id=?", JOB_ID);
+        assertThat(repository.scheduleRetry(JOB_ID,1,next)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT status FROM ai_knowledge_version WHERE id=88042002",String.class)).isEqualTo("ACTIVE");
+        jdbc.update("UPDATE ops_index_job SET knowledge_version_id=?,stage='DONE' WHERE id=?", VERSION_ID,JOB_ID);
+        assertThat(repository.scheduleRetry(JOB_ID,1,next)).isFalse();
+    }
+
     private static void load(Path seed) throws Exception {
         try (Connection connection = DriverManager.getConnection(
                 MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {

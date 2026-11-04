@@ -1,6 +1,8 @@
 package com.example.smartmall.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doAnswer;
 import com.example.smartmall.test.JwtTestKeys;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +19,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.*;
@@ -68,6 +71,8 @@ class OwnedFailedMediaDiscoveryHttpIT {
 
     @Autowired com.example.smartmall.auth.application.RbacService rbac;
     @Autowired com.zaxxer.hikari.HikariDataSource pool;
+    @MockitoSpyBean com.example.smartmall.file.infrastructure.JdbcFailedProductMediaRepository media;
+    final java.util.concurrent.atomic.AtomicBoolean revokeAfterList=new java.util.concurrent.atomic.AtomicBoolean();
     @Test @Timeout(180)
     void discoverActualFailedUploadByHttpThenExplicitlyRecoverWithoutDatabaseIdLookup() throws Exception {
         minio.makeBucket(io.minio.MakeBucketArgs.builder().bucket(BUCKET).build());
@@ -87,6 +92,14 @@ class OwnedFailedMediaDiscoveryHttpIT {
                 END
                 """);
         String owner=login(),other=loginAccount("media_other"),customer=loginAccount("media_customer");byte[] png=png();var docker=org.testcontainers.DockerClientFactory.instance().client();boolean paused=false;
+        doAnswer(inv->{
+            Object result=inv.callRealMethod();
+            if(revokeAfterList.compareAndSet(true,false)){
+                long permission=jdbc.queryForObject("SELECT id FROM sys_permission WHERE permission_code='catalog:manage'",Long.class);
+                java.util.concurrent.CompletableFuture.runAsync(()->jdbc.update("UPDATE sys_permission SET permission_code='synthetic-catalog-hidden' WHERE id=?",permission)).get(5,java.util.concurrent.TimeUnit.SECONDS);
+            }
+            return result;
+        }).when(media).findOwnedFailed(anyLong(),anyString(),anyInt(),anyInt());
         try {
             long active=send("baseline-upload",owner,"baseline.png",png,201).path("data").path("fileId").asLong();
             var pending=http.sendAsync(upload(owner,"activation-failure.png",png),HttpResponse.BodyHandlers.ofString());awaitObjectCount(2);docker.pauseContainerCmd(MINIO.getContainerId()).exec();paused=true;verify("actual-upload-orphan-generated",pending.get(20,java.util.concurrent.TimeUnit.SECONDS),500);
@@ -105,6 +118,9 @@ class OwnedFailedMediaDiscoveryHttpIT {
             request("listed-file-storage-outage",id,owner,"{\"confirmed\":true}","",503);
             long permission=jdbc.queryForObject("SELECT id FROM sys_permission WHERE permission_code='catalog:manage'",Long.class);jdbc.update("UPDATE sys_permission SET permission_code='synthetic-catalog-hidden' WHERE id=?",permission);
             try {assertThat(rbac.findActiveAuthorization(949001).orElseThrow().permissions()).contains("catalog:manage");list("same-jwt-current-permission-denial",owner,"",403);}finally{jdbc.update("UPDATE sys_permission SET permission_code='catalog:manage' WHERE id=?",permission);}
+            revokeAfterList.set(true);
+            try {list("permission-revoked-after-owned-failed-list",owner,"",403);}
+            finally {jdbc.update("UPDATE sys_permission SET permission_code='catalog:manage' WHERE permission_code='synthetic-catalog-hidden'");}
             try(var a=pool.getConnection();var b=pool.getConnection()){list("warm-auth-db-unavailable",owner,"",503);}
             docker.unpauseContainerCmd(MINIO.getContainerId()).exec();paused=false;
             readBack("discovered-orphan-before-explicit-recovery",row(id),png);

@@ -19,7 +19,9 @@ public record KnowledgeIndexJobResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 
+
     public static KnowledgeIndexJobResponse from(KnowledgeIndexJobSummary job) {
+        var failure = KnowledgeFailureSummary.fromStoredCode(job.errorCode());
         return new KnowledgeIndexJobResponse(
                 Long.toUnsignedString(job.id()),
                 job.jobNo(),
@@ -29,8 +31,8 @@ public record KnowledgeIndexJobResponse(
                 job.progressPercent(),
                 job.retryCount(),
                 job.maxRetry(),
-                job.errorCode(),
-                job.errorMessage(),
+                failure.code(),
+                failure.message(),
                 job.startedAt(),
                 job.finishedAt(),
                 job.createdAt(),

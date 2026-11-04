@@ -84,12 +84,17 @@ class AdminProductStatusIT {
         jdbcTemplate.update("DELETE FROM mall_product WHERE id = ?", PRODUCT_ID);
         jdbcTemplate.update("DELETE FROM sys_file_object WHERE id = ?", FILE_ID);
         jdbcTemplate.update("DELETE FROM mall_category WHERE id = ?", CATEGORY_ID);
+        jdbcTemplate.update("DELETE FROM sys_user_role WHERE user_id = ?", OPERATOR_ID);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", OPERATOR_ID);
 
         jdbcTemplate.update("""
                 INSERT INTO sys_user (id, username, password_hash, nickname, status)
                 VALUES (?, 'product_status_operator', '$2a$12$test-only-unused-hash',
                         'Product status operator', 'ACTIVE')
+                """, OPERATOR_ID);
+        jdbcTemplate.update("""
+                INSERT INTO sys_user_role(user_id, role_id)
+                SELECT ?, id FROM sys_role WHERE role_code = 'PRODUCT_OPERATOR'
                 """, OPERATOR_ID);
         jdbcTemplate.update("""
                 INSERT INTO mall_category
@@ -243,8 +248,8 @@ class AdminProductStatusIT {
                 """);
         try {
             mockMvc.perform(statusChange("PENDING_REVIEW", 0).with(manager()))
-                    .andExpect(status().isInternalServerError())
-                    .andExpect(jsonPath("$.code").value("ERR-017"));
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.code").value("ERR-009"));
         } finally {
             jdbcTemplate.execute("DROP TRIGGER IF EXISTS test_fail_product_status_outbox");
         }

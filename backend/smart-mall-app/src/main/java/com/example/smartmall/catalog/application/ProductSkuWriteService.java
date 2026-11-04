@@ -11,6 +11,7 @@ import com.example.smartmall.catalog.domain.ProductWriteRepository;
 import com.example.smartmall.catalog.domain.ProductWriteRepository.ProductRecord;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,8 +29,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -45,112 +50,198 @@ public class ProductSkuWriteService {
     private final ProductAdministrationRepository administrationRepository;
     private final ProductSkuIdGenerator idGenerator;
     private final ObjectMapper objectMapper;
+    private final CurrentPrincipalProvider principals;
 
     public ProductSkuWriteService(
             ProductWriteRepository productRepository,
             ProductSkuWriteRepository skuRepository,
             ProductAdministrationRepository administrationRepository,
             ProductSkuIdGenerator idGenerator,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            CurrentPrincipalProvider principals) {
         this.productRepository = productRepository;
         this.skuRepository = skuRepository;
         this.administrationRepository = administrationRepository;
         this.idGenerator = idGenerator;
         this.objectMapper = objectMapper;
+        this.principals = principals;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public SkuMutationResult create(long productId, CreateProductSkuCommand command) {
-        ProductRecord product = requireEditableProduct(
-                productId, command.expectedProductVersion());
-        long skuId = idGenerator.nextId();
-        NormalizedSku normalized = normalize(
-                product.categoryId(), command.skuCode(), command.barcode(), command.specs(),
-                command.salePrice(), command.marketPrice(), command.weightGrams(),
-                command.enabled() == null || command.enabled(),
-                command.sortOrder() == null ? 0 : command.sortOrder());
-        requireUnique(productId, skuId, normalized);
-        try {
-            skuRepository.insert(
-                    skuId, productId, normalized.skuCode(), normalized.barcode(),
-                    normalized.specJson(), normalized.specHash(), normalized.salePrice(),
-                    normalized.marketPrice(), normalized.weightGrams(), normalized.status(),
-                    normalized.sortOrder());
-            skuRepository.insertSpecs(skuId, normalized.specs());
-            bumpProduct(productId, command.expectedProductVersion(), command.actorUserId());
-        } catch (DuplicateKeyException exception) {
-            throw conflict("SKU code, barcode, or specification combination already exists.");
+        String skuCode = normalizeSkuCode(command.skuCode());
+        String barcode = normalizeBarcode(command.barcode());
+        BigDecimal salePrice = normalizePrice(command.salePrice(), false, "salePrice");
+        BigDecimal marketPrice = normalizePrice(command.marketPrice(), true, "marketPrice");
+        if (command.weightGrams() == null || command.weightGrams() < 0) {
+            throw validation("weightGrams must be greater than or equal to 0.");
         }
-        return new SkuMutationResult(skuId, requireDetail(productId));
+        int sortOrder = command.sortOrder() == null ? 0 : command.sortOrder();
+        if (sortOrder < 0) {
+            throw validation("sort must be greater than or equal to 0.");
+        }
+        boolean enabled = command.enabled() == null || command.enabled();
+        try {
+            long actor = authorize();
+            if (actor != command.actorUserId()) {
+                throw denied();
+            }
+            ProductRecord product = productRepository.findForUpdate(productId).orElse(null);
+            if (product == null) {
+                recheck(actor);
+                throw productNotFound();
+            }
+            if (product.version() != command.expectedProductVersion()) {
+                throw conflict("Product was changed by another request.");
+            }
+            if (!EDITABLE_PRODUCT_STATUSES.contains(product.status())) {
+                recheck(actor);
+                throw business("SKU changes require a DRAFT or OFF_SALE product.");
+            }
+            long skuId = idGenerator.nextId();
+            NormalizedSpecs specs = normalizeSpecs(product.categoryId(), command.specs());
+            NormalizedSku normalized = new NormalizedSku(
+                    skuCode, barcode, specs.json(), sha256(specs.json()), salePrice, marketPrice,
+                    command.weightGrams(), enabled ? "ENABLED" : "DISABLED", sortOrder, specs.values());
+            requireUnique(productId, skuId, normalized, actor);
+            try {
+                skuRepository.insert(
+                        skuId, productId, normalized.skuCode(), normalized.barcode(),
+                        normalized.specJson(), normalized.specHash(), normalized.salePrice(),
+                        normalized.marketPrice(), normalized.weightGrams(), normalized.status(),
+                        normalized.sortOrder());
+                skuRepository.insertSpecs(skuId, normalized.specs());
+                bumpProduct(productId, command.expectedProductVersion(), command.actorUserId());
+            } catch (DuplicateKeyException exception) {
+                recheck(actor);
+                throw conflict("SKU code, barcode, or specification combination already exists.");
+            }
+            var created = requireDetail(productId, actor);
+            recheck(actor);
+            return new SkuMutationResult(skuId, created);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
+        }
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public ManagedProductDetail replace(
             long productId, long skuId, ReplaceProductSkuCommand command) {
-        ProductRecord product = requireEditableProduct(
-                productId, command.expectedProductVersion());
-        SkuRecord current = skuRepository.findForUpdate(productId, skuId)
-                .orElseThrow(this::skuNotFound);
-        if (current.version() != command.expectedVersion()) {
-            throw conflict("SKU was changed by another request.");
+        String skuCode = normalizeSkuCode(command.skuCode());
+        String barcode = normalizeBarcode(command.barcode());
+        BigDecimal salePrice = normalizePrice(command.salePrice(), false, "salePrice");
+        BigDecimal marketPrice = normalizePrice(command.marketPrice(), true, "marketPrice");
+        if (command.weightGrams() < 0) {
+            throw validation("weightGrams must be greater than or equal to 0.");
         }
-        NormalizedSku normalized = normalize(
-                product.categoryId(), command.skuCode(), command.barcode(), command.specs(),
-                command.salePrice(), command.marketPrice(), command.weightGrams(),
-                command.enabled(), command.sortOrder());
-        requireUnique(productId, skuId, normalized);
+        if (command.sortOrder() < 0) {
+            throw validation("sort must be greater than or equal to 0.");
+        }
         try {
-            if (!skuRepository.update(
-                    skuId, productId, normalized.skuCode(), normalized.barcode(),
-                    normalized.specJson(), normalized.specHash(), normalized.salePrice(),
-                    normalized.marketPrice(), normalized.weightGrams(), normalized.status(),
-                    normalized.sortOrder(), command.expectedVersion())) {
+            long actor = authorize();
+            if (actor != command.actorUserId()) {
+                throw denied();
+            }
+            ProductRecord product = productRepository.findForUpdate(productId).orElse(null);
+            if (product == null) {
+                recheck(actor);
+                throw productNotFound();
+            }
+            if (product.version() != command.expectedProductVersion()) {
+                throw conflict("Product was changed by another request.");
+            }
+            if (!EDITABLE_PRODUCT_STATUSES.contains(product.status())) {
+                recheck(actor);
+                throw business("SKU changes require a DRAFT or OFF_SALE product.");
+            }
+            SkuRecord current = skuRepository.findForUpdate(productId, skuId).orElse(null);
+            if (current == null) {
+                recheck(actor);
+                throw skuNotFound();
+            }
+            if (current.version() != command.expectedVersion()) {
                 throw conflict("SKU was changed by another request.");
             }
-            skuRepository.deleteSpecs(skuId);
-            skuRepository.insertSpecs(skuId, normalized.specs());
-            bumpProduct(productId, command.expectedProductVersion(), command.actorUserId());
-        } catch (DuplicateKeyException exception) {
-            throw conflict("SKU code, barcode, or specification combination already exists.");
+            NormalizedSpecs specs = normalizeSpecs(product.categoryId(), command.specs());
+            NormalizedSku normalized = new NormalizedSku(
+                    skuCode, barcode, specs.json(), sha256(specs.json()), salePrice, marketPrice,
+                    command.weightGrams(), command.enabled() ? "ENABLED" : "DISABLED",
+                    command.sortOrder(), specs.values());
+            requireUnique(productId, skuId, normalized, actor);
+            try {
+                if (!skuRepository.update(
+                        skuId, productId, normalized.skuCode(), normalized.barcode(),
+                        normalized.specJson(), normalized.specHash(), normalized.salePrice(),
+                        normalized.marketPrice(), normalized.weightGrams(), normalized.status(),
+                        normalized.sortOrder(), command.expectedVersion())) {
+                    throw conflict("SKU was changed by another request.");
+                }
+                skuRepository.deleteSpecs(skuId);
+                skuRepository.insertSpecs(skuId, normalized.specs());
+                bumpProduct(productId, command.expectedProductVersion(), command.actorUserId());
+            } catch (DuplicateKeyException exception) {
+                recheck(actor);
+                throw conflict("SKU code, barcode, or specification combination already exists.");
+            }
+            var updated = requireDetail(productId, actor);
+            recheck(actor);
+            return updated;
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
         }
-        return requireDetail(productId);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public void delete(
             long productId,
             long skuId,
             long expectedVersion,
             long expectedProductVersion,
             long actorUserId) {
-        requireEditableProduct(productId, expectedProductVersion);
-        SkuRecord current = skuRepository.findForUpdate(productId, skuId)
-                .orElseThrow(this::skuNotFound);
-        if (current.version() != expectedVersion) {
-            throw conflict("SKU was changed by another request.");
+        if (expectedVersion < 0 || expectedProductVersion < 0) {
+            throw validation("version and productVersion must be greater than or equal to 0.");
         }
-        if (!"DISABLED".equals(current.status())) {
-            throw business("Disable the SKU before deleting it.");
+        try {
+            long actor = authorize();
+            if (actor != actorUserId) {
+                throw denied();
+            }
+            ProductRecord product = productRepository.findForUpdate(productId).orElse(null);
+            if (product == null) {
+                recheck(actor);
+                throw productNotFound();
+            }
+            if (product.version() != expectedProductVersion) {
+                throw conflict("Product was changed by another request.");
+            }
+            if (!EDITABLE_PRODUCT_STATUSES.contains(product.status())) {
+                recheck(actor);
+                throw business("SKU changes require a DRAFT or OFF_SALE product.");
+            }
+            SkuRecord current = skuRepository.findForUpdate(productId, skuId).orElse(null);
+            if (current == null) {
+                recheck(actor);
+                throw skuNotFound();
+            }
+            if (current.version() != expectedVersion) {
+                throw conflict("SKU was changed by another request.");
+            }
+            if (!"DISABLED".equals(current.status())) {
+                recheck(actor);
+                throw business("Disable the SKU before deleting it.");
+            }
+            if (skuRepository.hasOrderReference(skuId)) {
+                recheck(actor);
+                throw business("A traded SKU cannot be deleted and must remain disabled.");
+            }
+            if (!skuRepository.softDelete(skuId, productId, expectedVersion)) {
+                throw conflict("SKU was changed by another request.");
+            }
+            bumpProduct(productId, expectedProductVersion, actorUserId);
+            recheck(actor);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
         }
-        if (skuRepository.hasOrderReference(skuId)) {
-            throw business("A traded SKU cannot be deleted and must remain disabled.");
-        }
-        if (!skuRepository.softDelete(skuId, productId, expectedVersion)) {
-            throw conflict("SKU was changed by another request.");
-        }
-        bumpProduct(productId, expectedProductVersion, actorUserId);
-    }
-
-    private ProductRecord requireEditableProduct(long productId, long expectedVersion) {
-        ProductRecord product = productRepository.findForUpdate(productId)
-                .orElseThrow(this::productNotFound);
-        if (product.version() != expectedVersion) {
-            throw conflict("Product was changed by another request.");
-        }
-        if (!EDITABLE_PRODUCT_STATUSES.contains(product.status())) {
-            throw business("SKU changes require a DRAFT or OFF_SALE product.");
-        }
-        return product;
     }
 
     private NormalizedSku normalize(
@@ -330,13 +421,26 @@ public class ProductSkuWriteService {
     }
 
     private void requireUnique(long productId, long skuId, NormalizedSku normalized) {
+        requireUnique(productId, skuId, normalized, 0);
+    }
+
+    private void requireUnique(long productId, long skuId, NormalizedSku normalized, long actor) {
         if (skuRepository.existsSkuCode(normalized.skuCode(), skuId)) {
+            if (actor > 0) {
+                recheck(actor);
+            }
             throw conflict("SKU code already exists.");
         }
-        if (skuRepository.existsBarcode(normalized.barcode(), skuId)) {
+        if (normalized.barcode() != null && skuRepository.existsBarcode(normalized.barcode(), skuId)) {
+            if (actor > 0) {
+                recheck(actor);
+            }
             throw conflict("SKU barcode already exists.");
         }
         if (skuRepository.existsSpecHash(productId, normalized.specHash(), skuId)) {
+            if (actor > 0) {
+                recheck(actor);
+            }
             throw conflict("SKU specification combination already exists for this product.");
         }
     }
@@ -359,6 +463,40 @@ public class ProductSkuWriteService {
     private ManagedProductDetail requireDetail(long productId) {
         return administrationRepository.findDetail(productId)
                 .orElseThrow(this::productNotFound);
+    }
+
+    private ManagedProductDetail requireDetail(long productId, long actor) {
+        var detail = administrationRepository.findDetail(productId).orElse(null);
+        if (detail == null) {
+            recheck(actor);
+            throw productNotFound();
+        }
+        return detail;
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        if (!administrationRepository.mayManage(actor)) {
+            throw denied();
+        }
+        return actor;
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current catalog permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE,
+                "Product administration is currently unavailable.");
     }
 
     private ApiException productNotFound() {

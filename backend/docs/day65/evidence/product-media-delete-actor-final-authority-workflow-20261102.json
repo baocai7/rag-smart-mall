@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "13ded180b46c09db00f2f906290fabf836946cdc77fe10aff65ee9727b0a2569",
+  "scope": "JWT/MySQL/Redis product media delete write final authority; SQL delete then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing media delete global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_delete_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_delete_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-delete",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-delete",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-delete-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-media-delete",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-delete",
+      "status": 204
+    },
+    {
+      "case": "invalid-delete-version",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998801",
+    "productId": "998801001",
+    "fileId": "998801004",
+    "deleted": true,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy delete then independent committed PLATFORM_ADMIN user_role revoke",
+      "DELETE /admin/products/{productId}/media/{fileId}; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

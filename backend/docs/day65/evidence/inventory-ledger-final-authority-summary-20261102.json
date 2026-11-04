@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-02T18:26:29+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "FulfillmentReadService.listInventoryLedger REQUIRES_NEW/READ_COMMITTED/5s same-actor DB inventory:manage recheck after findInventoryLedger; list then revoke is 403 and withholds the page. No model.",
+  "unit": {
+    "tests": 2867,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 295,
+    "newTests": 1,
+    "newClasses": 0,
+    "durationSeconds": 26.132,
+    "finishedAt": "2026-11-02T18:26:29+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test",
+    "strengthenedTests": 1,
+    "strengthenedClass": "InventoryCurrentAuthorityReadTests"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.61,
+    "finishedAt": "2026-11-02T18:25:55+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-inventory-ledger"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "readAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "listed": 1,
+      "userId": "998351",
+      "inventoryId": "998351070",
+      "warehouseId": "998351050"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Model-coupled chat POST generation and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

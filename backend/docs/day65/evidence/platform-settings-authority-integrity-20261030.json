@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-30T05:19:36.782338+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/platform-settings-authority-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "b13fb404d494ec1f0f219befb561bb203131f4c2be699c1d54fb135d27d52ec2",
+    "sourceCount": 32,
+    "evidenceCount": 6,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/platform-settings-authority-isolated-manifest-20261030.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "b86d33fb2b0f035b3f972e0478e0877749a00ead25ec7eb0db2e3226c0e690ec",
+    "sourceCount": 1405,
+    "evidenceCount": 4,
+    "sourceOnly": false
+  },
+  "scope": "Declared source/evidence point integrity only; test/HTTP/model scopes in summary, no system gate decision."
+}

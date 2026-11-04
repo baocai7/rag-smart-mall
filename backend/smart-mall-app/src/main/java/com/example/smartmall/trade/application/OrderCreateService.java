@@ -2,6 +2,7 @@ package com.example.smartmall.trade.application;
 
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import com.example.smartmall.shared.trace.TraceContext;
 import com.example.smartmall.shared.trace.TraceIdGenerator;
 import com.example.smartmall.trade.domain.CheckoutAddressRevision;
@@ -33,10 +34,13 @@ import java.util.Optional;
 import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -57,6 +61,7 @@ public class OrderCreateService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
+    private final CurrentPrincipalProvider principals;
 
     public OrderCreateService(
             CheckoutPreviewService previewService,
@@ -66,7 +71,8 @@ public class OrderCreateService {
             TraceIdGenerator traceIdGenerator,
             StringRedisTemplate redisTemplate,
             ObjectMapper objectMapper,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            CurrentPrincipalProvider principals) {
         this.previewService = previewService;
         this.previewStore = previewStore;
         this.orderRepository = orderRepository;
@@ -75,6 +81,10 @@ public class OrderCreateService {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        this.transactionTemplate.setTimeout(10);
+        this.principals = principals;
     }
 
     public OrderCreateResult create(
@@ -86,38 +96,50 @@ public class OrderCreateService {
         String normalizedKey = requireIdempotencyKey(idempotencyKey);
         String normalizedRemark = normalizeRemark(remark);
         byte[] requestHash = requestHash(addressId, previewToken, normalizedRemark);
-
-        Optional<PlacedOrder> existing = orderRepository.findByUserAndIdempotencyKey(
-                userId, normalizedKey);
-        if (existing.isPresent()) {
-            return replayOrConflict(existing.get(), requestHash);
+        long actor = authorize();
+        if (actor != userId) {
+            throw denied();
         }
 
-        String lockKey = LOCK_PREFIX + Long.toUnsignedString(userId) + ":" + normalizedKey;
-        boolean locked = tryLock(lockKey);
         try {
-            existing = orderRepository.findByUserAndIdempotencyKey(userId, normalizedKey);
+            Optional<PlacedOrder> existing = orderRepository.findByUserAndIdempotencyKey(
+                    actor, normalizedKey);
             if (existing.isPresent()) {
+                recheck(actor);
                 return replayOrConflict(existing.get(), requestHash);
             }
-            CheckoutPreviewSnapshot snapshot = previewService.requireValid(userId, previewToken);
-            if (snapshot.addressId() != addressId) {
-                throw addressNotFound();
-            }
+
+            String lockKey = LOCK_PREFIX + Long.toUnsignedString(actor) + ":" + normalizedKey;
+            boolean locked = tryLock(lockKey);
             try {
-                PlacedOrder created = transactionTemplate.execute(status -> placeOrder(
-                        userId, normalizedKey, previewToken, addressId, normalizedRemark,
-                        snapshot, requestHash));
-                return new OrderCreateResult(created, false);
-            } catch (DuplicateKeyException exception) {
-                PlacedOrder raced = orderRepository.findByUserAndIdempotencyKey(userId, normalizedKey)
-                        .orElseThrow(() -> exception);
-                return replayOrConflict(raced, requestHash);
+                existing = orderRepository.findByUserAndIdempotencyKey(actor, normalizedKey);
+                if (existing.isPresent()) {
+                    recheck(actor);
+                    return replayOrConflict(existing.get(), requestHash);
+                }
+                CheckoutPreviewSnapshot snapshot = previewService.requireValid(actor, previewToken);
+                if (snapshot.addressId() != addressId) {
+                    recheck(actor);
+                    throw addressNotFound();
+                }
+                try {
+                    PlacedOrder created = transactionTemplate.execute(status -> placeOrder(
+                            actor, normalizedKey, previewToken, addressId, normalizedRemark,
+                            snapshot, requestHash));
+                    return new OrderCreateResult(created, false);
+                } catch (DuplicateKeyException exception) {
+                    recheck(actor);
+                    PlacedOrder raced = orderRepository.findByUserAndIdempotencyKey(actor, normalizedKey)
+                            .orElseThrow(() -> exception);
+                    return replayOrConflict(raced, requestHash);
+                }
+            } finally {
+                if (locked) {
+                    releaseLock(lockKey);
+                }
             }
-        } finally {
-            if (locked) {
-                releaseLock(lockKey);
-            }
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
         }
     }
 
@@ -129,12 +151,39 @@ public class OrderCreateService {
             String remark,
             CheckoutPreviewSnapshot snapshot,
             byte[] requestHash) {
-        if (!orderRepository.lockActiveUser(userId)) {
+        try {
+            return writeOrder(
+                    userId, idempotencyKey, previewToken, addressId, remark, snapshot, requestHash);
+        } catch (DuplicateKeyException exception) {
+            throw exception;
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
+        }
+    }
+
+    private PlacedOrder writeOrder(
+            long userId,
+            String idempotencyKey,
+            String previewToken,
+            long addressId,
+            String remark,
+            CheckoutPreviewSnapshot snapshot,
+            byte[] requestHash) {
+        long actor = authorize();
+        if (actor != userId) {
+            throw denied();
+        }
+        if (!orderRepository.lockActiveUser(actor)) {
+            recheck(actor);
             throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "User account was not found.");
         }
 
-        CheckoutAddressRevision address = orderRepository.lockOwnedAddress(userId, addressId)
-                .orElseThrow(this::addressNotFound);
+        CheckoutAddressRevision address = orderRepository.lockOwnedAddress(actor, addressId)
+                .orElse(null);
+        if (address == null) {
+            recheck(actor);
+            throw addressNotFound();
+        }
         if (!address.updatedAt().equals(snapshot.addressUpdatedAt())) {
             throw conflict("Shipping address changed after checkout preview.");
         }
@@ -173,7 +222,7 @@ public class OrderCreateService {
         orderRepository.insertOrder(new NewOrder(
                 orderId,
                 orderNo,
-                userId,
+                actor,
                 snapshot.goodsAmount(),
                 snapshot.freightAmount(),
                 snapshot.payAmount(),
@@ -181,6 +230,7 @@ public class OrderCreateService {
                 requestHash,
                 sha256(previewToken.getBytes(StandardCharsets.US_ASCII)),
                 remark));
+        recheck(actor);
 
         List<InventoryRow> lockedRows = orderRepository.lockInventoryRows(skuIds);
 
@@ -211,7 +261,7 @@ public class OrderCreateService {
                     row.reservedQty(),
                     row.reservedQty() + allocate,
                     "Reserve stock for order " + orderNo,
-                    userId,
+                    actor,
                     traceId));
             remainingBySku.put(row.skuId(), remaining - allocate);
         }
@@ -256,7 +306,7 @@ public class OrderCreateService {
                 idGenerator.nextId(),
                 orderId,
                 PENDING_PAYMENT,
-                userId,
+                actor,
                 "USER",
                 "Order created",
                 traceId));
@@ -266,10 +316,10 @@ public class OrderCreateService {
                 orderId,
                 orderCreatedPayload(orderId, orderNo, snapshot.payAmount())));
 
-        orderRepository.deleteSelectedCartLines(userId, skuIds);
+        orderRepository.deleteSelectedCartLines(actor, skuIds);
         deletePreviewAfterCommit(previewToken);
 
-        return orderRepository.findByUserAndIdempotencyKey(userId, idempotencyKey)
+        return orderRepository.findByUserAndIdempotencyKey(actor, idempotencyKey)
                 .orElseThrow(() -> new IllegalStateException("Created order could not be reloaded"));
     }
 
@@ -407,6 +457,34 @@ public class OrderCreateService {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is unavailable", exception);
         }
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(principal -> principal.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!orderRepository.canCreateOwnOrder(actor)) {
+                throw denied();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw writeUnavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer order permission is required.");
+    }
+
+    private ApiException writeUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Order write is currently unavailable.");
     }
 
     private ApiException addressNotFound() {

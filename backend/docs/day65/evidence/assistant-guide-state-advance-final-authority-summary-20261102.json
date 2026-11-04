@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-11-02T17:02:11+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Legacy GuideStateService.advance same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before/after Redis compareAndSet; write then revoke is 403 and Redis stays unadvanced. Guest advance stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/10s. No public HTTP write; GET confirms unwritten state.",
+  "unit": {
+    "tests": 2820,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 291,
+    "newTests": 11,
+    "newClasses": 1,
+    "durationSeconds": 28.670,
+    "finishedAt": "2026-11-02T17:02:11+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 18.26,
+    "finishedAt": "2026-11-02T17:01:31+08:00",
+    "applicationRequests": 18,
+    "newCases": ["permission-revoked-after-guide-state-advance"],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6DQW2NAHBP0CYYE9DRS3YDW",
+      "userId": "998181"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 1,
+  "testFilesChanged": 4,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Guide turn chat POST and P1 after-sale remain later slices. B21 UI remains a later slice."
+}

@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "834c6489e8185ae99da153c3798e0ef437a536df86a353502c90d6c3c31c9e2c",
+  "scope": "JWT/MySQL/Redis scoped repair preview read final authority; catalog snapshot then independent committed PLATFORM_ADMIN role revocation withholds the snapshot. No model.",
+  "limitations": "Synthetic JWT fixtures; workers delayed; ES unused; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing repair preview global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-repair_preview_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-repair_preview_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-rebuild-preview",
+      "status": 200
+    },
+    {
+      "case": "anonymous-preview",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-preview",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-preview-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-repair-preview",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-preview",
+      "status": 200
+    },
+    {
+      "case": "invalid-preview-query",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 4,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "readAfterRevocation": true,
+    "userId": "998611",
+    "productId": "998611200",
+    "sourceJobId": "998611000",
+    "activeGeneration": 2,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy catalog snapshot then independent committed PLATFORM_ADMIN user_role revoke",
+      "GET /admin/catalog/products/{productId}/index-repairs/preview; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

@@ -5,5 +5,6 @@ public record UpdateCategoryCommand(
         boolean parentSpecified,
         String parentId,
         Integer sortOrder,
-        Long expectedVersion) {
+        Long expectedVersion,
+        long actorUserId) {
 }

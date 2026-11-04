@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-29T05:49:49.986341+00:00",
+  "gate": "NOT_EVALUATED",
+  "verification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-upload-cleanup-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "9230a001d2201c70ab7ffe4a35a27e483bc912fe2012b62cce3f09940cd8d773",
+    "sourceCount": 44,
+    "evidenceCount": 10,
+    "sourceOnly": false
+  },
+  "snapshotVerification": {
+    "manifest": "backend/docs/day65/evidence/knowledge-upload-cleanup-isolated-manifest-20261029.json",
+    "status": "HASHES_MATCH",
+    "issues": [],
+    "manifestSha256": "42fcb4f0aedb7d7eb8853494b68d22e131d55a98828e203096df43f39df969cd",
+    "sourceCount": 1378,
+    "evidenceCount": 8,
+    "sourceOnly": false
+  },
+  "scope": "Two independently checked roots; complete copy plus scoped current original source; no full shared-tree immutability claim."
+}

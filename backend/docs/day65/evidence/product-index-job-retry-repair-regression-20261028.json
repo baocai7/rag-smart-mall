@@ -1,0 +1,236 @@
+{
+  "scope": "Actual login/JWT and strict single-product repair HTTP; three API-created live products, automatic copy/rebuild/publication, target-only model requests and controlled ES corruption",
+  "facts": {
+    "copyFailureEmbeddingCalls": 0,
+    "oldIndexRetained": true,
+    "manualWorkerCalls": 0,
+    "singleRepairEmbeddingCalls": 1,
+    "apiCreatedProducts": 4,
+    "activeGeneration": 6,
+    "tombstoneRepairEmbeddingCalls": 0,
+    "unchangedBusinessVersion": 4,
+    "fullRebuildEmbeddingCalls": 3,
+    "liveProducts": 3,
+    "v19ScopeChecksVerified": true,
+    "currentRoleGateVerified": true,
+    "observedEmbeddingHttpCalls": 8,
+    "observedChatHttpCalls": 0
+  },
+  "requests": [
+    {
+      "case": "login-0",
+      "status": 200
+    },
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "create-live-0",
+      "status": 201
+    },
+    {
+      "case": "upload-real-cover",
+      "status": 201
+    },
+    {
+      "case": "cover-0",
+      "status": 201
+    },
+    {
+      "case": "sku-0",
+      "status": 201
+    },
+    {
+      "case": "review-0",
+      "status": 200
+    },
+    {
+      "case": "publish-0",
+      "status": 200
+    },
+    {
+      "case": "create-live-1",
+      "status": 201
+    },
+    {
+      "case": "upload-real-cover",
+      "status": 201
+    },
+    {
+      "case": "cover-1",
+      "status": 201
+    },
+    {
+      "case": "sku-1",
+      "status": 201
+    },
+    {
+      "case": "review-1",
+      "status": 200
+    },
+    {
+      "case": "publish-1",
+      "status": 200
+    },
+    {
+      "case": "create-live-2",
+      "status": 201
+    },
+    {
+      "case": "upload-real-cover",
+      "status": 201
+    },
+    {
+      "case": "cover-2",
+      "status": 201
+    },
+    {
+      "case": "sku-2",
+      "status": 201
+    },
+    {
+      "case": "review-2",
+      "status": 200
+    },
+    {
+      "case": "publish-2",
+      "status": 200
+    },
+    {
+      "case": "create-tombstone",
+      "status": 201
+    },
+    {
+      "case": "anonymous-repair-preview",
+      "status": 401
+    },
+    {
+      "case": "operator-cannot-repair",
+      "status": 403
+    },
+    {
+      "case": "customer-cannot-repair",
+      "status": 403
+    },
+    {
+      "case": "source-contract-unproven",
+      "status": 409
+    },
+    {
+      "case": "duplicate-product-query",
+      "status": 400
+    },
+    {
+      "case": "full-preview",
+      "status": 200
+    },
+    {
+      "case": "full-source",
+      "status": 202
+    },
+    {
+      "case": "publish-detail-2115397378886656002",
+      "status": 200
+    },
+    {
+      "case": "publish-2115397378886656002",
+      "status": 202
+    },
+    {
+      "case": "repair-openapi",
+      "status": 200
+    },
+    {
+      "case": "repair-preview-target-only",
+      "status": 200
+    },
+    {
+      "case": "duplicate-repair-json",
+      "status": 400
+    },
+    {
+      "case": "repair-cannot-pay-for-full",
+      "status": 400
+    },
+    {
+      "case": "operator-post-repair",
+      "status": 403
+    },
+    {
+      "case": "repair-current-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "request-single-repair",
+      "status": 202
+    },
+    {
+      "case": "repair-detail",
+      "status": 200
+    },
+    {
+      "case": "repair-idempotent",
+      "status": 202
+    },
+    {
+      "case": "repair-idempotency-scope-conflict",
+      "status": 409
+    },
+    {
+      "case": "publish-detail-2115397412680163330",
+      "status": 200
+    },
+    {
+      "case": "publish-2115397412680163330",
+      "status": 202
+    },
+    {
+      "case": "search-all-copied-products",
+      "status": 200
+    },
+    {
+      "case": "repair-last-preview",
+      "status": 200
+    },
+    {
+      "case": "repair-non-target-corrupt",
+      "status": 202
+    },
+    {
+      "case": "safe-repair-failure",
+      "status": 200
+    },
+    {
+      "case": "repair-to-cancel",
+      "status": 202
+    },
+    {
+      "case": "cancel-repair",
+      "status": 200
+    },
+    {
+      "case": "tombstone-repair-preview",
+      "status": 200
+    },
+    {
+      "case": "repair-tombstone",
+      "status": 202
+    },
+    {
+      "case": "publish-detail-2115397471014543362",
+      "status": 200
+    },
+    {
+      "case": "publish-2115397471014543362",
+      "status": 202
+    }
+  ],
+  "completed": true,
+  "limitations": "Single JVM, synthetic identities/category/prompts and initial alias deployment fixtures; local synthetic models, 1s scan/heartbeat; SQL grant revocation and direct ES same-version corruption fixtures; not formal provider/UI/capacity or process failover",
+  "archiveScopeNote": "Existing HTTP phase-local observations in order: administrator repair53/Embedding8, preview19, deletion32, reconciliation20, operator repair38/extraEmbedding2/finalActive12. These are regressions, not new legacy-retry observations; earlier active6/retention facts precede later phases."
+}

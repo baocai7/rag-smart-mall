@@ -37,8 +37,8 @@ class RagKnowledgeRetrievalAdapterTests {
         KnowledgeEvidenceService.Candidate selected = new KnowledgeEvidenceService.Candidate(
                 "10", "20", "20:1", 2, 2, projection.contentHash(), projection.content(), 0.9, true, 1);
         when(provisioner.configuredContract()).thenReturn(new KnowledgeSearchIndexContract("knowledge", 1, 3, "ik_smart"));
-        when(retrieval.search(any(), any())).thenReturn(result);
-        when(evidence.evaluate(result)).thenReturn(new KnowledgeEvidenceService.Decision(
+        when(retrieval.search(any(), any(), any())).thenReturn(result);
+        when(evidence.evaluate(result,5,0.72)).thenReturn(new KnowledgeEvidenceService.Decision(
                 KnowledgeEvidenceService.DecisionType.ALLOW, List.of(selected), "ok"));
         when(metadata.findActiveByVersionIds(List.of("20"))).thenReturn(Map.of("20",
                 new RagKnowledgeSourceMetadataPort.SourceMetadata("10", "20", "Return policy", 4)));
@@ -67,8 +67,8 @@ class RagKnowledgeRetrievalAdapterTests {
         KnowledgeEvidenceService.Candidate selected = new KnowledgeEvidenceService.Candidate(
                 "10", "20", "20:1", 2, 2, projection.contentHash(), projection.content(), 0.9, true, 1);
         when(provisioner.configuredContract()).thenReturn(new KnowledgeSearchIndexContract("knowledge", 1, 3, "ik_smart"));
-        when(retrieval.search(any(), any())).thenReturn(result);
-        when(evidence.evaluate(result)).thenReturn(new KnowledgeEvidenceService.Decision(
+        when(retrieval.search(any(), any(), any())).thenReturn(result);
+        when(evidence.evaluate(result,5,0.72)).thenReturn(new KnowledgeEvidenceService.Decision(
                 KnowledgeEvidenceService.DecisionType.ALLOW, List.of(selected), "ok"));
         when(metadata.findActiveByVersionIds(List.of("20"))).thenReturn(Map.of());
 
@@ -95,8 +95,8 @@ class RagKnowledgeRetrievalAdapterTests {
         var selected = new KnowledgeEvidenceService.Candidate("10", "20", "20:1", 2, 2,
                 projection.contentHash(), projection.content(), 0.9, true, 1);
         when(provisioner.configuredContract()).thenReturn(new KnowledgeSearchIndexContract("knowledge", 1, 3, "ik_smart"));
-        when(retrieval.search(any(), any())).thenReturn(result);
-        when(evidence.evaluate(result)).thenReturn(new KnowledgeEvidenceService.Decision(
+        when(retrieval.search(any(), any(), any())).thenReturn(result);
+        when(evidence.evaluate(result,5,0.72)).thenReturn(new KnowledgeEvidenceService.Decision(
                 KnowledgeEvidenceService.DecisionType.ALLOW, List.of(selected), "ok"));
         when(metadata.findActiveByVersionIds(List.of("20"))).thenReturn(Map.of("20",
                 new RagKnowledgeSourceMetadataPort.SourceMetadata("10", "20", "Return policy", 4)));
@@ -123,8 +123,8 @@ class RagKnowledgeRetrievalAdapterTests {
         var original=hit();var projection=new KnowledgeSearchHit("10","20","20:1","9",2,2,original.contentHash(),original.content(),.9,KnowledgeSearchRetriever.BM25);
         var result=new KnowledgeHybridSearchResult(List.of(projection),List.of(),1,0,1,1,2,null);
         when(provisioner.configuredContract()).thenReturn(new KnowledgeSearchIndexContract("knowledge",1,3,"ik_smart"));
-        when(retrieval.search(any(),any())).thenReturn(result);
-        when(evidence.evaluate(result)).thenReturn(new KnowledgeEvidenceService.Decision(KnowledgeEvidenceService.DecisionType.ALLOW,
+        when(retrieval.search(any(),any(),any())).thenReturn(result);
+        when(evidence.evaluate(result,5,0.72)).thenReturn(new KnowledgeEvidenceService.Decision(KnowledgeEvidenceService.DecisionType.ALLOW,
                 List.of(new KnowledgeEvidenceService.Candidate("10","20","20:1",2,2,projection.contentHash(),projection.content(),.9,true,1)),"ok"));
         when(metadata.findActiveChunksByDocumentIds(List.of("20:1"))).thenReturn(Map.of("20:1",new RagKnowledgeSourceMetadataPort.ChunkMetadata(30,"20:1","10","20",projection.contentHash(),2,2)));
         var adapter=new RagKnowledgeRetrievalAdapter(provisioner,retrieval,evidence,metadata);

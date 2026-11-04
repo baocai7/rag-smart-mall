@@ -1,0 +1,49 @@
+{
+  "scope" : "JWT/MySQL/Redis knowledge source detail read final authority; SQL findById then independent committed PLATFORM_ADMIN role revocation withholds the source. No model.",
+  "generatedAt" : "2026-11-02T11:30:19.642540Z",
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "readAfterRevocation" : true,
+    "sourceId" : "998491100",
+    "status" : "ENABLED"
+  },
+  "requests" : [ {
+    "status" : 200,
+    "case" : "login-knowledge_source_detail_fence_admin"
+  }, {
+    "status" : 200,
+    "case" : "login-knowledge_source_detail_fence_customer"
+  }, {
+    "status" : 200,
+    "case" : "admin-list"
+  }, {
+    "status" : 401,
+    "case" : "anonymous-detail"
+  }, {
+    "status" : 403,
+    "case" : "wrong-role-detail"
+  }, {
+    "status" : 403,
+    "case" : "warm-jwt-detail-revoked"
+  }, {
+    "status" : 503,
+    "case" : "warm-auth-db-unavailable"
+  }, {
+    "status" : 200,
+    "case" : "sql-restored-detail"
+  }, {
+    "status" : 403,
+    "case" : "permission-revoked-after-knowledge-source-detail"
+  }, {
+    "status" : 200,
+    "case" : "grant-restored-detail"
+  }, {
+    "status" : 400,
+    "case" : "invalid-detail-id"
+  } ],
+  "completed" : true,
+  "gate" : "NOT_EVALUATED"
+}

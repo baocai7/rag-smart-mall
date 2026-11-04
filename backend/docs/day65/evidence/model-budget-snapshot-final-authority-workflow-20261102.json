@@ -1,0 +1,64 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "85fcb4b0699afcfad1b1a820e3cb5474b84db807f22628bee623e44fa32b1bae",
+  "scope": "Actual JWT/MySQL/Redis model budget snapshot; Redis snapshot then independent committed config:manage revocation withholds the read.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 10,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-model_budget_snapshot_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-model_budget_snapshot_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "admin-settings"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-snapshot"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-snapshot"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-snapshot-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-settings"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-model-budget-snapshot"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-snapshot"
+    }
+  ],
+  "facts": {
+    "readAfterRevocation": true,
+    "chatLimit": 2,
+    "embeddingBudgetAttempts": 0,
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingLimit": 3,
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER; spy Redis snapshot then independent committed config:manage revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503; settings GET /admin/platform/model-call-budget-settings",
+      "no existing business connections touched"
+    ]
+  }
+}

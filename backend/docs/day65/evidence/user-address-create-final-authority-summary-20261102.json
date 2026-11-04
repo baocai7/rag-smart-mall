@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-02T13:20:12+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Customer address create same-actor DB CUSTOMER recheck after insert; write then revoke is 403 and rolls back. REQUIRES_NEW/READ_COMMITTED/10s.",
+  "unit": {
+    "tests": 2494,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 258,
+    "newTests": 8,
+    "newClasses": 1,
+    "durationSeconds": 24.736,
+    "finishedAt": "2026-11-02T13:20:12+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 13.21,
+    "finishedAt": "2026-11-02T13:19:28+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-address-create"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "listedAfterCreate": 1,
+      "addressId": "2117124411400437762"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 2,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Address update/default/delete remain later slices. B21 UI remains a later slice."
+}

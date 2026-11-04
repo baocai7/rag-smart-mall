@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-03T16:49:46+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "CategoryWriteService.update REQUIRES_NEW/READ_COMMITTED/10s same-actor DB catalog:manage recheck after update; actor role revoke after write is 403 and rolls back.",
+  "unit": {
+    "tests": 2923,
+    "classCount": 295,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 1,
+    "durationSeconds": 29,
+    "finishedAt": "2026-11-03T16:49:46+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "durationSeconds": 16.843,
+    "finishedAt": "2026-11-03T16:48:30+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "facts": {
+      "writeAfterRevocation": true,
+      "embeddingBudgetAttempts": 0,
+      "seededRows": 3,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "categoryId": "998881001",
+      "name": "Updated category",
+      "version": 2,
+      "userId": "998881"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false
+}

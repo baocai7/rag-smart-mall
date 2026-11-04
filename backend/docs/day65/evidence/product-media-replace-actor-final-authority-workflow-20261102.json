@@ -1,0 +1,70 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "dac12539434e5cdc0f5c4d06029e00e79d701ea24e455f387bf1020c795fdd15",
+  "scope": "JWT/MySQL/Redis product media replace write final authority; SQL update then independent committed PLATFORM_ADMIN role revocation rolls back the row. No model.",
+  "limitations": "Synthetic JWT fixtures; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Model-coupled chat POST generation remains later. P1 after-sale remains later. Existing media replace global-strip HTTP IT remains.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_replace_fence_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_replace_fence_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-replace",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replace",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-replace-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-media-replace",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-replace-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 6,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "userId": "998791",
+    "productId": "998791001",
+    "fileId": "998791004",
+    "altText": "Replaced alt",
+    "fixtures": [
+      "PLATFORM_ADMIN actor and CUSTOMER wrong-role; spy update then independent committed PLATFORM_ADMIN user_role revoke",
+      "PUT /admin/products/{productId}/media/{fileId}; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

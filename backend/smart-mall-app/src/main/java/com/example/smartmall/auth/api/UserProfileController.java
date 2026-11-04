@@ -7,6 +7,7 @@ import com.example.smartmall.shared.api.ApiResponse;
 import com.example.smartmall.shared.security.CurrentPrincipal;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,8 +33,8 @@ public class UserProfileController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<UserProfileResponse>> get() {
-        UserProfileResponse response = UserProfileResponse.from(profileService.get(currentUserId()));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        UserProfileResponse response = UserProfileResponse.from(profileService.get());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(response));
     }
 
     @PatchMapping
@@ -41,7 +42,7 @@ public class UserProfileController {
             @Valid @RequestBody UpdateUserProfileRequest request) {
         UserProfileResponse response = UserProfileResponse.from(profileService.update(
                 new UpdateUserProfileCommand(currentUserId(), request.nickname(), request.version())));
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(response));
     }
 
     private long currentUserId() {

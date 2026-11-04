@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-brand_detail_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-brand_detail_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-create",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-create",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-create-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-brand-detail",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-create",
+      "status": 201
+    },
+    {
+      "case": "invalid-create-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "code": "BRAND_DETAIL_AUTH",
+    "authorizedMissing": "NOT_FOUND",
+    "fixtures": [
+      "PLATFORM_ADMIN+PRODUCT_OPERATOR and CUSTOMER accounts; create then stub empty findManagedById",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after empty findManagedById",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

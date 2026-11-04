@@ -6,6 +6,7 @@ import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,6 +31,7 @@ public class RagFeedbackController {
             @Valid @RequestBody CreateRagFeedbackRequest request, HttpServletRequest httpRequest) {
         var feedback = conversationService.saveFeedback(request.messageId(),
                 ownerResolver.resolveExisting(httpRequest), request.rating(), request.reason(), request.comment());
-        return ResponseEntity.ok(ApiResponse.ok(RagFeedbackResponse.from(feedback)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(RagFeedbackResponse.from(feedback)));
     }
 }

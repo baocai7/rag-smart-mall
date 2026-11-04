@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "8666e04561446d61edcd307a793c5d720ce10808cdc1baa3e21c3ac71259b3e2",
+  "scope": "Actual JWT/MySQL/Redis prompt model list; findModelProfiles SQL then independent committed revocation withholds profiles.",
+  "limitations": "Synthetic JWT fixtures; workers off; ES loopback; single JVM; not prompt templates/versions/writes, MCP/health, formal provider/quality/capacity/multi-instance or UI.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-prompt_models_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-prompt_models_customer"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-models"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-models"
+    },
+    {
+      "status": 200,
+      "case": "admin-models"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-models-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-models"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-prompt-models"
+    },
+    {
+      "status": 200,
+      "case": "grant-restored-models"
+    },
+    {
+      "status": 400,
+      "case": "invalid-capability"
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "reference ai_model_profile rows, PLATFORM_ADMIN and CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed config:manage revoke after findModelProfiles",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

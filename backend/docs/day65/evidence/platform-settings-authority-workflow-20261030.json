@@ -1,0 +1,156 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requests": [
+    {
+      "case": "login-settings_authority_admin",
+      "status": 200
+    },
+    {
+      "case": "login-settings_authority_operator",
+      "status": 200
+    },
+    {
+      "case": "initial-default-BUDGET",
+      "status": 200
+    },
+    {
+      "case": "anonymous-read-BUDGET",
+      "status": 401
+    },
+    {
+      "case": "operator-cannot-manage-BUDGET",
+      "status": 403
+    },
+    {
+      "case": "initial-publication-BUDGET",
+      "status": 200
+    },
+    {
+      "case": "actual-history-read-then-grant-revoked-BUDGET",
+      "status": 403
+    },
+    {
+      "case": "read-restored-BUDGET",
+      "status": 200
+    },
+    {
+      "case": "actual-audit-write-then-grant-revoked-BUDGET",
+      "status": 403
+    },
+    {
+      "case": "independent-publication-during-read-BUDGET",
+      "status": 200
+    },
+    {
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-BUDGET",
+      "status": 409
+    },
+    {
+      "case": "consistent-read-after-publication-BUDGET",
+      "status": 200
+    },
+    {
+      "case": "initial-default-CHAT",
+      "status": 200
+    },
+    {
+      "case": "anonymous-read-CHAT",
+      "status": 401
+    },
+    {
+      "case": "operator-cannot-manage-CHAT",
+      "status": 403
+    },
+    {
+      "case": "initial-publication-CHAT",
+      "status": 200
+    },
+    {
+      "case": "actual-history-read-then-grant-revoked-CHAT",
+      "status": 403
+    },
+    {
+      "case": "read-restored-CHAT",
+      "status": 200
+    },
+    {
+      "case": "actual-audit-write-then-grant-revoked-CHAT",
+      "status": 403
+    },
+    {
+      "case": "independent-publication-during-read-CHAT",
+      "status": 200
+    },
+    {
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-CHAT",
+      "status": 409
+    },
+    {
+      "case": "consistent-read-after-publication-CHAT",
+      "status": 200
+    },
+    {
+      "case": "initial-default-ENTRY",
+      "status": 200
+    },
+    {
+      "case": "anonymous-read-ENTRY",
+      "status": 401
+    },
+    {
+      "case": "operator-cannot-manage-ENTRY",
+      "status": 403
+    },
+    {
+      "case": "initial-publication-ENTRY",
+      "status": 200
+    },
+    {
+      "case": "actual-history-read-then-grant-revoked-ENTRY",
+      "status": 403
+    },
+    {
+      "case": "read-restored-ENTRY",
+      "status": 200
+    },
+    {
+      "case": "actual-audit-write-then-grant-revoked-ENTRY",
+      "status": 403
+    },
+    {
+      "case": "independent-publication-during-read-ENTRY",
+      "status": 200
+    },
+    {
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-ENTRY",
+      "status": 409
+    },
+    {
+      "case": "consistent-read-after-publication-ENTRY",
+      "status": 200
+    },
+    {
+      "case": "database-outage-withholds-snapshot",
+      "status": 503
+    },
+    {
+      "case": "database-restored-snapshot",
+      "status": 200
+    }
+  ],
+  "rawGateSha256": "90fc255f9f23063f3aeb99d795091b6ad7ce1a83ac6ad564830669a9c8303ce7",
+  "scope": "Existing budget/chat-timeout/entry settings HTTP, real SQL read/audit barriers, independently committed grant revocation and publication races",
+  "limitations": "Synthetic local MySQL/Redis; last check/commit/response windows remain, not permanent atomic revocation. No Embedding-timeout protected patch, new routes, provider calls, arbitrary external DB mutation, multi-instance or production capacity proof.",
+  "facts": {
+    "settingKinds": 3,
+    "finalVersionsPerKey": 2,
+    "durableVersions": 6,
+    "durableAuditRows": 6,
+    "readAfterCommittedRevocationsWithheld": 3,
+    "writtenAuditRevocationsRolledBack": 3,
+    "concurrentPublishedSnapshotsRejected": 3,
+    "runtimeConsumersRetainFinalValues": true,
+    "newModelBudgetCounters": 0
+  }
+}

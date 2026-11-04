@@ -20,6 +20,7 @@ public record KnowledgeVersionResponse(
         LocalDateTime updatedAt) {
 
     public static KnowledgeVersionResponse from(KnowledgeVersionSummary version) {
+        var failure = KnowledgeFailureSummary.fromStoredCode(version.errorCode());
         return new KnowledgeVersionResponse(
                 Long.toUnsignedString(version.id()),
                 Long.toUnsignedString(version.sourceId()),
@@ -30,8 +31,8 @@ public record KnowledgeVersionResponse(
                 version.pageCount(),
                 version.charCount(),
                 version.chunkCount(),
-                version.errorCode(),
-                version.errorMessage(),
+                failure.code(),
+                failure.message(),
                 version.publishedAt(),
                 version.createdAt(),
                 version.updatedAt());

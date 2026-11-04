@@ -5,7 +5,12 @@ import com.example.smartmall.auth.domain.UserProfileRepository;
 import com.example.smartmall.auth.domain.UserProfileRepository.StoredUserProfile;
 import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
+import com.example.smartmall.shared.security.CurrentPrincipalProvider;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -16,33 +21,65 @@ public class UserProfileService {
 
     private final UserProfileRepository repository;
     private final MobileProtector mobileProtector;
+    private final CurrentPrincipalProvider principals;
 
-    public UserProfileService(UserProfileRepository repository, MobileProtector mobileProtector) {
+    public UserProfileService(
+            UserProfileRepository repository,
+            MobileProtector mobileProtector,
+            CurrentPrincipalProvider principals) {
         this.repository = repository;
         this.mobileProtector = mobileProtector;
+        this.principals = principals;
     }
 
-    @Transactional(readOnly = true)
-    public UserProfileView get(long userId) {
-        return toView(requireActive(userId));
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW,
+            isolation = Isolation.READ_COMMITTED, timeout = 5)
+    public UserProfileView get() {
+        try {
+            long actor = authorize();
+            StoredUserProfile profile = repository.findActiveById(actor).orElse(null);
+            if (profile == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            recheck(actor);
+            return toView(profile);
+        } catch (DataAccessException | TransactionException exception) {
+            throw unavailable();
+        }
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 10)
     public UserProfileView update(UpdateUserProfileCommand command) {
         String nickname = normalizeNickname(command.nickname());
-        StoredUserProfile current = requireActive(command.userId());
-        if (current.version() != command.expectedVersion()) {
-            throw conflict();
+        try {
+            long actor = authorize();
+            if (actor != command.userId()) {
+                throw denied();
+            }
+            StoredUserProfile current = repository.findActiveById(actor).orElse(null);
+            if (current == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            if (current.version() != command.expectedVersion()) {
+                recheck(actor);
+                throw conflict();
+            }
+            if (!repository.updateNickname(actor, nickname, command.expectedVersion())) {
+                recheck(actor);
+                throw conflict();
+            }
+            recheck(actor);
+            StoredUserProfile updated = repository.findActiveById(actor).orElse(null);
+            if (updated == null) {
+                recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE);
+            }
+            return toView(updated);
+        } catch (DataAccessException | TransactionException exception) {
+            throw writeUnavailable();
         }
-        if (!repository.updateNickname(command.userId(), nickname, command.expectedVersion())) {
-            throw conflict();
-        }
-        return get(command.userId());
-    }
-
-    private StoredUserProfile requireActive(long userId) {
-        return repository.findActiveById(userId)
-                .orElseThrow(() -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND, NOT_FOUND_MESSAGE));
     }
 
     private UserProfileView toView(StoredUserProfile profile) {
@@ -56,6 +93,38 @@ public class UserProfileService {
                 maskMobile(mobile),
                 profile.status(),
                 profile.version());
+    }
+
+    private long authorize() {
+        long actor = principals.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
+        try {
+            if (!repository.canAccessOwnProfile(actor)) {
+                throw denied();
+            }
+            return actor;
+        } catch (DataAccessException exception) {
+            throw unavailable();
+        }
+    }
+
+    private void recheck(long actor) {
+        if (authorize() != actor) {
+            throw denied();
+        }
+    }
+
+    private ApiException denied() {
+        return new ApiException(ErrorCode.ACCESS_DENIED, "Current customer profile permission is required.");
+    }
+
+    private ApiException unavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Profile is currently unavailable.");
+    }
+
+    private ApiException writeUnavailable() {
+        return new ApiException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Profile write is currently unavailable.");
     }
 
     private String normalizeNickname(String value) {

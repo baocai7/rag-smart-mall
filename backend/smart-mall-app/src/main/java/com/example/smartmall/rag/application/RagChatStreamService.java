@@ -79,8 +79,8 @@ public class RagChatStreamService {
         conversations.appendMessage(request.sessionId(), owner, ChatSenderType.USER,
                 request.message(), ChatMessageStatus.COMPLETED, traceId, 0, null);
         ChatMessage assistant = conversations.appendPendingAssistant(request.sessionId(), owner, traceId);
-
-        return openPersisted(request,owner,assistant,traceId,false,()->{});
+        conversations.claimOrdinaryGeneration(request.sessionId(), assistant.messageNo(), owner);
+        return openPersisted(request,owner,assistant,traceId,true,()->{});
     }
 
     /** The guide boundary has already committed the unique STREAMING claim. No new messages are appended here. */

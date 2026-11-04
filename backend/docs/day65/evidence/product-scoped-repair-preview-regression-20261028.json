@@ -1,0 +1,108 @@
+{
+  "scope": "Actual administrator cleanup preview HTTP over real generation history/ES metadata; no delete implementation or execution",
+  "completed": true,
+  "limitations": "Synthetic history aging/absent-target/foreign-namespace fixtures and intentional SQL/alias faults; prior real repair chain separate; not cleanup deletion, formal UI/retention approval/capacity or multi-instance",
+  "baselineRepairHttpObservations": 53,
+  "requests": [
+    {
+      "case": "cleanup-building-protection",
+      "status": 200
+    },
+    {
+      "case": "cleanup-anonymous",
+      "status": 401
+    },
+    {
+      "case": "cleanup-operator-with-maintenance",
+      "status": 403
+    },
+    {
+      "case": "cleanup-customer",
+      "status": 403
+    },
+    {
+      "case": "cleanup-query-namespace-rejected",
+      "status": 400
+    },
+    {
+      "case": "cleanup-query-duplicate",
+      "status": 400
+    },
+    {
+      "case": "cleanup-query-limit",
+      "status": 400
+    },
+    {
+      "case": "cleanup-retention-protected",
+      "status": 200
+    },
+    {
+      "case": "cleanup-old-terminal-candidates",
+      "status": 200
+    },
+    {
+      "case": "cleanup-page-one",
+      "status": 200
+    },
+    {
+      "case": "cleanup-page-two",
+      "status": 200
+    },
+    {
+      "case": "cleanup-current-permission-revoked",
+      "status": 403
+    },
+    {
+      "case": "cleanup-route-changed-during-es-read",
+      "status": 409
+    },
+    {
+      "case": "cleanup-route-refreshed",
+      "status": 200
+    },
+    {
+      "case": "cleanup-invalid-read-alias",
+      "status": 503
+    },
+    {
+      "case": "cleanup-database-unavailable",
+      "status": 503
+    },
+    {
+      "case": "cleanup-recovered",
+      "status": 200
+    },
+    {
+      "case": "cleanup-post-is-not-authorized",
+      "status": 403
+    },
+    {
+      "case": "cleanup-openapi",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "extraModelCalls": 0,
+    "knownTaskTargets": 6,
+    "absentGeneration": 7,
+    "activeProtectedGeneration": 6,
+    "aliasedProtectedGeneration": 5,
+    "eligibleGenerations": [
+      2,
+      4
+    ],
+    "remoteReadChecksOutsideSqlTransaction": 48,
+    "rollbackProtectedGeneration": 3,
+    "actualIndexDeletes": 0,
+    "retentionDays": 7,
+    "explicitFixtures": [
+      "eight-day synthetic history aging",
+      "absent target7 and foreign namespace history",
+      "non-read alias on generation5",
+      "SQL revision drift during remote read",
+      "malformed read alias filter restored",
+      "SQL permission revoke/restore and connection pool exhaustion"
+    ]
+  },
+  "archiveScopeNote": "Ordered phase-local observations: administrator repair53 (Embedding8), preview19, explicit deletion32, reconciliation20, then operator scoped repair38 (extraEmbedding2, final active12). Earlier retained/deleted generation and active6 facts are earlier observations, not the final operator phase state."
+}

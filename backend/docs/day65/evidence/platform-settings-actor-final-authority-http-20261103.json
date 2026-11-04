@@ -1,0 +1,314 @@
+{
+  "facts": {
+    "settingKinds": 7,
+    "finalVersionsPerKey": 2,
+    "durableVersions": 14,
+    "durableAuditRows": 14,
+    "readAfterCommittedRevocationsWithheld": 7,
+    "writtenAuditRevocationsRolledBack": 7,
+    "concurrentPublishedSnapshotsRejected": 7,
+    "runtimeConsumersRetainFinalValues": true,
+    "newModelBudgetCounters": 0
+  },
+  "scope": "Budget/chat-timeout/entry/hourly-rate/citation/payment-retention/knowledge-retrieval settings HTTP, real SQL read/audit barriers, independently committed grant revocation and publication races",
+  "limitations": "Synthetic local MySQL/Redis; last check/commit/response windows remain, not permanent atomic revocation. No Embedding-timeout protected patch, provider calls, arbitrary external DB mutation, multi-instance or production capacity proof.",
+  "completed": true,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-settings_authority_admin"
+    },
+    {
+      "status": 200,
+      "case": "login-settings_authority_operator"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-BUDGET"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-BUDGET"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-BUDGET"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-BUDGET"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-BUDGET"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-BUDGET"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-BUDGET"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-BUDGET"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-BUDGET"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-BUDGET"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-CHAT"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-CHAT"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-CHAT"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-CHAT"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-CHAT"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-CHAT"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-CHAT"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-CHAT"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-CHAT"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-CHAT"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-ENTRY"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-ENTRY"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-ENTRY"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-ENTRY"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-ENTRY"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-ENTRY"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-ENTRY"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-ENTRY"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-ENTRY"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-ENTRY"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-RATE"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-RATE"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-RATE"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-RATE"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-RATE"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-RATE"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-RATE"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-RATE"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-RATE"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-RATE"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-CITATION"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-CITATION"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-CITATION"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-CITATION"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-CITATION"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-CITATION"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-CITATION"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-CITATION"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-CITATION"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-CITATION"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-RETENTION"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-RETENTION"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-RETENTION"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-RETENTION"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-RETENTION"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-RETENTION"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-RETENTION"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-RETENTION"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-RETENTION"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-RETENTION"
+    },
+    {
+      "status": 200,
+      "case": "initial-default-RETRIEVAL"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-read-RETRIEVAL"
+    },
+    {
+      "status": 403,
+      "case": "operator-cannot-manage-RETRIEVAL"
+    },
+    {
+      "status": 200,
+      "case": "initial-publication-RETRIEVAL"
+    },
+    {
+      "status": 403,
+      "case": "actual-history-read-then-grant-revoked-RETRIEVAL"
+    },
+    {
+      "status": 200,
+      "case": "read-restored-RETRIEVAL"
+    },
+    {
+      "status": 403,
+      "case": "actual-audit-write-then-grant-revoked-RETRIEVAL"
+    },
+    {
+      "status": 200,
+      "case": "independent-publication-during-read-RETRIEVAL"
+    },
+    {
+      "status": 409,
+      "case": "concurrent-committed-publication-prevents-mixed-snapshot-RETRIEVAL"
+    },
+    {
+      "status": 200,
+      "case": "consistent-read-after-publication-RETRIEVAL"
+    },
+    {
+      "status": 503,
+      "case": "database-outage-withholds-snapshot"
+    },
+    {
+      "status": 200,
+      "case": "database-restored-snapshot"
+    }
+  ]
+}

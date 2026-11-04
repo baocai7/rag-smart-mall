@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-03T18:10:45+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "BrandWriteService REQUIRES_NEW/READ_COMMITTED same-actor DB catalog:manage recheck after findManagedById 空结果; actor role revoke is 403.",
+  "unit": {
+    "tests": 2930,
+    "classCount": 295,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "newTests": 1,
+    "durationSeconds": 28,
+    "finishedAt": "2026-11-03T18:10:45+08:00"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "durationSeconds": 11.785,
+    "finishedAt": "2026-11-03T18:09:49+08:00",
+    "applicationRequests": 11,
+    "logins": 2,
+    "facts": {
+      "writeAfterRevocation": true,
+      "embeddingBudgetAttempts": 0,
+      "seededRows": 2,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "brandId": "2117559665110089729",
+      "code": "BRAND_DETAIL_AUTH",
+      "authorizedMissing": "NOT_FOUND",
+      "userId": "998951"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 0,
+  "testFilesChanged": 2,
+  "ddl": false
+}

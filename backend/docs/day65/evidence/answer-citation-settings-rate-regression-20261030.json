@@ -1,0 +1,323 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "ba55997b2be56e50b75bbb286edd043df4ecb71d61c600c19ffb1c5df428e2ba",
+  "scope": "Isolated MySQL/Redis, real HTTP login/current authority/settings/audit/Redis rate admission, mocked stream/proposal/confirmation application services; wire is synthetic, no provider traffic",
+  "limitations": "No real RAG/guide business persistence or provider calls in this scenario; downstream services mocked explicitly; settings snapshot and counter are not a distributed transaction; separate real journey regressions required",
+  "requestCount": 74,
+  "requests": [
+    {
+      "case": "login-1",
+      "status": 200
+    },
+    {
+      "case": "login-2",
+      "status": 200
+    },
+    {
+      "case": "login-3",
+      "status": 200
+    },
+    {
+      "case": "login-4",
+      "status": 200
+    },
+    {
+      "case": "anonymous-read",
+      "status": 401
+    },
+    {
+      "case": "customer-read",
+      "status": 403
+    },
+    {
+      "case": "operator-publish",
+      "status": 403
+    },
+    {
+      "case": "signed-high-claim-denied",
+      "status": 403
+    },
+    {
+      "case": "deployment-defaults",
+      "status": 200
+    },
+    {
+      "case": "guest-default-first",
+      "status": 200
+    },
+    {
+      "case": "guest-default-second",
+      "status": 200
+    },
+    {
+      "case": "publish-lower-retains-used",
+      "status": 200
+    },
+    {
+      "case": "lowered-guest-cap-blocks-next-request",
+      "status": 429
+    },
+    {
+      "case": "new-guest-cookie-and-forwarded-header-cannot-bypass-peer",
+      "status": 429
+    },
+    {
+      "case": "raise-guest-cap",
+      "status": 200
+    },
+    {
+      "case": "guest-preview-shares-stream-ledger",
+      "status": 200
+    },
+    {
+      "case": "shared-cap-exhausted",
+      "status": 429
+    },
+    {
+      "case": "invalid-body-does-not-charge",
+      "status": 400
+    },
+    {
+      "case": "user-first-account-request",
+      "status": 200
+    },
+    {
+      "case": "user-second-account-request",
+      "status": 200
+    },
+    {
+      "case": "user-preview-shares-account-ledger",
+      "status": 200
+    },
+    {
+      "case": "user-guide-stream-shares-account-ledger",
+      "status": 200
+    },
+    {
+      "case": "user-fifth-blocked",
+      "status": 429
+    },
+    {
+      "case": "other-user-on-same-peer-has-independent-quota",
+      "status": 200
+    },
+    {
+      "case": "later-business-rejection-does-not-refund",
+      "status": 409
+    },
+    {
+      "case": "history-available-at-quota",
+      "status": 200
+    },
+    {
+      "case": "confirmation-not-charged",
+      "status": 200
+    },
+    {
+      "case": "replay-not-charged",
+      "status": 200
+    },
+    {
+      "case": "unknown-query",
+      "status": 400
+    },
+    {
+      "case": "publish-query-denied",
+      "status": 400
+    },
+    {
+      "case": "strict-body-30",
+      "status": 400
+    },
+    {
+      "case": "strict-body-31",
+      "status": 400
+    },
+    {
+      "case": "strict-body-32",
+      "status": 400
+    },
+    {
+      "case": "strict-body-33",
+      "status": 400
+    },
+    {
+      "case": "strict-body-34",
+      "status": 400
+    },
+    {
+      "case": "strict-body-35",
+      "status": 400
+    },
+    {
+      "case": "strict-body-36",
+      "status": 400
+    },
+    {
+      "case": "strict-body-37",
+      "status": 400
+    },
+    {
+      "case": "strict-body-38",
+      "status": 400
+    },
+    {
+      "case": "strict-body-39",
+      "status": 400
+    },
+    {
+      "case": "strict-body-40",
+      "status": 400
+    },
+    {
+      "case": "strict-body-41",
+      "status": 400
+    },
+    {
+      "case": "stale-version",
+      "status": 409
+    },
+    {
+      "case": "audit-rejection-rolls-back-retirement-insert-and-audit",
+      "status": 503
+    },
+    {
+      "case": "concurrent-publication-a",
+      "status": 200
+    },
+    {
+      "case": "concurrent-publication-b",
+      "status": 409
+    },
+    {
+      "case": "same-jwt-current-grant-revoked-read",
+      "status": 403
+    },
+    {
+      "case": "same-jwt-current-grant-revoked-publish",
+      "status": 403
+    },
+    {
+      "case": "corrupt-active-document-withheld",
+      "status": 503
+    },
+    {
+      "case": "corrupt-active-document-blocks-before-ledger",
+      "status": 503
+    },
+    {
+      "case": "database-pool-outage-blocks-admission",
+      "status": 503
+    },
+    {
+      "case": "redis-paused-fails-closed",
+      "status": 503
+    },
+    {
+      "case": "bounded-history-publication-4",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-5",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-6",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-7",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-8",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-9",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-10",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-11",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-12",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-13",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-14",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-15",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-16",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-17",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-18",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-19",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-20",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-21",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-22",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-23",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-publication-24",
+      "status": 200
+    },
+    {
+      "case": "bounded-history-final",
+      "status": 200
+    }
+  ],
+  "facts": {},
+  "internalChecks": [
+    {
+      "usedBefore": 4,
+      "businessServiceInvocationsAdded": 0,
+      "httpStatus": 503,
+      "usedAfterRecovery": 5
+    },
+    {
+      "normalServiceInvocationsIncludingOneDownstreamRejection": 6,
+      "proposalServiceInvocations": 2,
+      "providerCalls": 0,
+      "guestUsed": 3,
+      "userUsed": 5,
+      "otherUserUsed": 2,
+      "guideServiceInvocations": 1
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B25 平台审计 —— 对照原型 mall-ui-prototype/admin/audit.html。
  * 真实接入 /admin/platform/audit-logs 与 /admin/platform/audit-logs/export-requests。
@@ -204,7 +205,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page audit-page">
+  <div data-functional-page="AuditSkeleton" class="admin-page audit-page">
     <div class="admin-top">
       <div>
         <h1 class="h1">审计日志</h1>
@@ -481,7 +482,7 @@ onMounted(() => {
     </div>
 
     <!-- 变更快照查看弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="AuditSkeleton"
       v-model="detailVisible"
       title="审计变更快照详情"
       width="720px"
@@ -532,7 +533,7 @@ onMounted(() => {
 }
 .export-box {
   border-color: #fecaca;
-  background: #fffcfc;
+  background: var(--surface);
   padding: 16px;
 }
 .field label {

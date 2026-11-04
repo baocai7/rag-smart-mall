@@ -2,6 +2,7 @@
 import { Document } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import type { Citation } from '@/types/assistant'
+import { citationVersionLabel } from '@/utils/assistant-citations'
 
 defineProps<{
   citations: Citation[]
@@ -29,7 +30,7 @@ function open(c: Citation) {
     >
       <el-icon aria-hidden="true"><Document /></el-icon>
       <span>
-        <strong>{{ c.sourceFile }}</strong>
+        <strong>{{ c.sourceFile }}{{ citationVersionLabel(c.version) }}</strong>
         <small>
           <template v-if="c.page">页/节 {{ c.page }}</template>
           <template v-if="c.productId"> · {{ c.productId }}</template>

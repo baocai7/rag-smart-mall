@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B17 反馈标注 —— 严格对照原型 feedback.html 与 PRD 业务规则：
  * 1. 点踩反馈关联唯一 traceId，展示问答对话与用户留言；
@@ -164,7 +165,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page feedback-page" v-loading="loading">
+  <div data-functional-page="FeedbackSkeleton" class="admin-page feedback-page" v-loading="loading">
     <!-- 顶栏 -->
     <div class="page-header">
       <div class="header-left">
@@ -506,7 +507,7 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
   padding: 14px 16px;
@@ -530,7 +531,7 @@ onMounted(() => {
 .kpi-unit {
   font-size: 14px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .text-danger {
@@ -569,12 +570,12 @@ onMounted(() => {
 }
 
 .badge-danger {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
 .badge-pass {
-  background: #dcfce7;
+  background: var(--bg);
   color: #166534;
 }
 
@@ -584,7 +585,7 @@ onMounted(() => {
 }
 
 .kpi-sub {
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .kpi-sub-link {
@@ -599,7 +600,7 @@ onMounted(() => {
 
 /* 聚焦工单通知 */
 .focus-notice-card {
-  background: #eff6ff;
+  background: var(--bg);
   border: 1px solid #bfdbfe;
   border-radius: 10px;
   padding: 14px 18px;
@@ -633,7 +634,7 @@ onMounted(() => {
 
 /* 主卡片与选项卡 */
 .feedback-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -642,7 +643,7 @@ onMounted(() => {
 
 .feedback-tabs {
   display: flex;
-  background: #f8fafc;
+  background: var(--bg);
   border-bottom: 1px solid #e2e8f0;
   padding: 0 16px;
   gap: 8px;
@@ -654,7 +655,7 @@ onMounted(() => {
   padding: 14px 18px;
   font-size: 14px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ink-2);
   cursor: pointer;
   position: relative;
   display: flex;
@@ -664,7 +665,7 @@ onMounted(() => {
 }
 
 .tab-btn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .tab-btn.active {
@@ -684,14 +685,14 @@ onMounted(() => {
 
 .tab-badge {
   font-size: 11px;
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   padding: 1px 7px;
   border-radius: 10px;
 }
 
 .tab-badge.has-items {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
   font-weight: 700;
 }
@@ -710,20 +711,20 @@ onMounted(() => {
 .feedback-item-card {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--surface);
   padding: 16px;
   transition: all 0.2s ease;
 }
 
 .feedback-item-card:hover {
-  border-color: #cbd5e1;
+  border-color: var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .feedback-item-card.is-focused {
   border-color: #2563eb;
   box-shadow: 0 0 0 1px #2563eb;
-  background: #fafcff;
+  background: var(--surface);
 }
 
 .item-head {
@@ -742,7 +743,7 @@ onMounted(() => {
 }
 
 .tag-dislike {
-  background: #fee2e2;
+  background: var(--bg);
   color: #dc2626;
   font-size: 11px;
   font-weight: 600;
@@ -760,8 +761,8 @@ onMounted(() => {
 }
 
 .tag-scene {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
@@ -772,20 +773,20 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
 }
 
 .trace-id code {
   font-family: ui-monospace, monospace;
-  color: #64748b;
-  background: #f8fafc;
+  color: var(--ink-2);
+  background: var(--bg);
   padding: 1px 4px;
   border-radius: 3px;
 }
 
 /* 对话还原气泡 */
 .conversation-box {
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #f1f5f9;
   border-radius: 8px;
   padding: 14px;
@@ -810,12 +811,12 @@ onMounted(() => {
 }
 
 .avatar-label.user {
-  background: #e0f2fe;
+  background: var(--bg);
   color: #0369a1;
 }
 
 .avatar-label.ai {
-  background: #f3e8ff;
+  background: var(--bg);
   color: #7e22ce;
 }
 
@@ -828,21 +829,21 @@ onMounted(() => {
 }
 
 .user-bubble {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid #e2e8f0;
-  color: #0f172a;
+  color: var(--ink);
   font-weight: 500;
 }
 
 .ai-bubble {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid #e2e8f0;
-  color: #334155;
+  color: var(--ink);
 }
 
 .user-comment-alert {
   margin-top: 4px;
-  background: #fff7ed;
+  background: var(--bg);
   border: 1px dashed #fed7aa;
   border-radius: 6px;
   padding: 8px 12px;
@@ -879,7 +880,7 @@ onMounted(() => {
 .action-label {
   font-size: 13px;
   font-weight: 600;
-  color: #475569;
+  color: var(--ink);
 }
 
 .chips-group {
@@ -890,8 +891,8 @@ onMounted(() => {
 
 .action-btn-tag {
   border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
+  background: var(--surface);
+  color: var(--ink);
   padding: 5px 12px;
   font-size: 12px;
   font-weight: 500;
@@ -905,7 +906,7 @@ onMounted(() => {
 .action-btn-tag:hover {
   border-color: #2563eb;
   color: #2563eb;
-  background: #eff6ff;
+  background: var(--bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -918,13 +919,13 @@ onMounted(() => {
 .action-btn-tag.tag-retrieval_error:hover {
   border-color: #ef4444;
   color: #b91c1c;
-  background: #fee2e2;
+  background: var(--bg);
 }
 
 .action-btn-tag.tag-quality_issue:hover {
   border-color: #8b5cf6;
   color: #6d28d9;
-  background: #f3e8ff;
+  background: var(--bg);
 }
 
 .action-btn-tag.tag-data_conflict:hover {
@@ -947,28 +948,28 @@ onMounted(() => {
 }
 
 .tag--red {
-  background: #fee2e2;
+  background: var(--bg);
   color: #b91c1c;
 }
 
 .tag--purple {
-  background: #f3e8ff;
+  background: var(--bg);
   color: #6b21a8;
 }
 
 .tag--blue {
-  background: #dbeafe;
+  background: var(--bg);
   color: #1e40af;
 }
 
 .tag--gray {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .head-operator {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .conversation-box.compact {
@@ -985,20 +986,20 @@ onMounted(() => {
 
 .compact-label {
   font-weight: 600;
-  color: #475569;
+  color: var(--ink);
   flex-shrink: 0;
 }
 
 .compact-text {
-  color: #1e293b;
+  color: var(--ink);
 }
 
 .compact-text.text-secondary {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .done-summary-bar {
-  background: #f8fafc;
+  background: var(--bg);
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 12px 16px;
@@ -1011,13 +1012,13 @@ onMounted(() => {
 .summary-title {
   font-size: 13px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink);
   margin-right: 12px;
 }
 
 .summary-breakdown {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .done-actions-footer {
@@ -1057,12 +1058,12 @@ onMounted(() => {
 .empty-title {
   font-size: 15px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .empty-desc {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ink-2);
   margin-top: 4px;
 }
 

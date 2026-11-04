@@ -22,13 +22,23 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.annotation.DirtiesContext;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 /** HTTP authorization and response contract for B05 product index jobs. */
-@SpringBootTest
+@SpringBootTest(properties={
+        "spring.main.banner-mode=off","logging.level.root=WARN",
+        "smart-mall.admin.audit-export.enabled=false","smart-mall.rag.recovery.enabled=false",
+        "smart-mall.search.product-worker.enabled=false","smart-mall.search.product-rebuild.enabled=false",
+        "smart-mall.search.product-cleanup.enabled=false","smart-mall.knowledge.index-worker.enabled=false",
+        "smart-mall.trade.order-timeout.enabled=false","smart-mall.infrastructure.minio.enabled=false",
+        "smart-mall.infrastructure.minio.access-key=synthetic","smart-mall.infrastructure.minio.secret-key=synthetic-secret",
+        "smart-mall.embedding.base-url=","smart-mall.embedding.api-key=","smart-mall.chat.base-url=","smart-mall.chat.api-key=",
+        "spring.elasticsearch.uris=http://127.0.0.1:1"})
+@DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 @AutoConfigureMockMvc
 @Testcontainers
 class ProductIndexJobIT {
@@ -36,6 +46,7 @@ class ProductIndexJobIT {
     private static final long EVENT_ID = 88981001L;
     private static final long JOB_ID = 88981002L;
     private static final long PRODUCT_ID = 88010001L;
+    private static final long ACTOR_ID = 88981010L;
     private static final String ENCRYPTION_KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
     private static final String HMAC_KEY = "YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
 
@@ -69,9 +80,11 @@ class ProductIndexJobIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+    @Autowired private org.springframework.context.ApplicationContext context;
 
     @BeforeEach
     void seedFixture() throws Exception {
+        org.assertj.core.api.Assertions.assertThat(context.getBeansOfType(com.example.smartmall.admin.application.AuditExportWorkerService.class)).isEmpty();
         if (jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history", Integer.class) == 0) {
             Flyway.configure().dataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())
                     .locations("classpath:db/migration").placeholderReplacement(false)
@@ -87,6 +100,8 @@ class ProductIndexJobIT {
         }
         jdbc.update("DELETE FROM ops_index_job WHERE id = ?", JOB_ID);
         jdbc.update("DELETE FROM ops_outbox_event WHERE id = ?", EVENT_ID);
+        jdbc.update("INSERT IGNORE INTO sys_user(id,username,password_hash,nickname,status) VALUES (?, 'product_job_manager_fixture','synthetic-unused','Synthetic manager','ACTIVE')",ACTOR_ID);
+        jdbc.update("INSERT IGNORE INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE role_code='PRODUCT_OPERATOR'",ACTOR_ID);
         jdbc.update("""
                 INSERT INTO ops_outbox_event
                   (id, event_id, aggregate_type, aggregate_id, aggregate_version, event_type,
@@ -155,6 +170,6 @@ class ProductIndexJobIT {
     }
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor manager() {
-        return jwt().authorities(new SimpleGrantedAuthority("index-job:manage"));
+        return jwt().jwt(j->j.subject(Long.toString(ACTOR_ID))).authorities(new SimpleGrantedAuthority("index-job:manage"));
     }
 }

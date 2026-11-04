@@ -1,0 +1,695 @@
+{
+  "gate": "NOT_EVALUATED",
+  "phases": [
+    {
+      "gate": "NOT_EVALUATED",
+      "rawOutputSha256": "05460d5872e11946f6bff6d25a5a526e175900da23181838fe521f4b1913bf9f",
+      "scope": "Actual FAQ review HTTP, production indexing executor/leases, MySQL, Redis, ES/IK, local synthetic embedding/chat HTTP and actual RAG SSE with real retrieval",
+      "limitations": "Synthetic two-dimensional vectors and model answer; explicit executor invocation, not scheduler timing or formal provider/data/quality acceptance; no MinIO file upload path",
+      "requestCount": 27,
+      "requests": [
+        {
+          "case": "login-0",
+          "status": 200
+        },
+        {
+          "case": "login-1",
+          "status": 200
+        },
+        {
+          "case": "login-3",
+          "status": 200
+        },
+        {
+          "case": "login-2",
+          "status": 200
+        },
+        {
+          "case": "create-faq",
+          "status": 201
+        },
+        {
+          "case": "submit-faq",
+          "status": 200
+        },
+        {
+          "case": "self-review-denied",
+          "status": 409
+        },
+        {
+          "case": "approve-faq",
+          "status": 202
+        },
+        {
+          "case": "before-indexing-session",
+          "status": 201
+        },
+        {
+          "case": "before-indexing",
+          "status": 200
+        },
+        {
+          "case": "indexed-but-not-published-session",
+          "status": 201
+        },
+        {
+          "case": "indexed-but-not-published",
+          "status": 200
+        },
+        {
+          "case": "anonymous-publish-denied",
+          "status": 401
+        },
+        {
+          "case": "customer-publish-denied",
+          "status": 403
+        },
+        {
+          "case": "faq-reviewer-without-publish-authority",
+          "status": 403
+        },
+        {
+          "case": "verification-unavailable",
+          "status": 503
+        },
+        {
+          "case": "publish-verified",
+          "status": 200
+        },
+        {
+          "case": "stale-publication-denied",
+          "status": 409
+        },
+        {
+          "case": "published-answer-session",
+          "status": 201
+        },
+        {
+          "case": "published-answer",
+          "status": 200
+        },
+        {
+          "case": "disable",
+          "status": 200
+        },
+        {
+          "case": "disabled-with-stale-es-document-session",
+          "status": 201
+        },
+        {
+          "case": "disabled-with-stale-es-document",
+          "status": 200
+        },
+        {
+          "case": "stale-rollback-denied",
+          "status": 409
+        },
+        {
+          "case": "rollback-verified",
+          "status": 200
+        },
+        {
+          "case": "rollback-answer-session",
+          "status": 201
+        },
+        {
+          "case": "rollback-answer",
+          "status": 200
+        }
+      ],
+      "facts": {
+        "persistedCitations": 2,
+        "chatHttpCalls": 2,
+        "physicalEsDocuments": 1,
+        "sourceVersion": 3,
+        "embeddingHttpCalls": 3,
+        "knowledgeChunks": 1,
+        "knowledgeAudits": 3
+      },
+      "internalChecks": []
+    },
+    {
+      "gate": "NOT_EVALUATED",
+      "rawOutputSha256": "9e6d5e12fc9413f8b8ee17f8dfeefe5daa3687244572bbb1ed0b03885ac9c854",
+      "scope": "Current B08 authority around real ES verification and final source/version/audit transaction, extending the preceding FAQ journey",
+      "limitations": "Synthetic local models and one real indexed FAQ version; separate-thread grant faults and audit trigger, not arbitrary distributed revocation or production quality/SLA.",
+      "requestCount": 31,
+      "requests": [
+        {
+          "case": "login",
+          "status": 200
+        },
+        {
+          "case": "login",
+          "status": 200
+        },
+        {
+          "case": "login",
+          "status": 200
+        },
+        {
+          "case": "anonymous-publish",
+          "status": 401
+        },
+        {
+          "case": "faq-only-publish",
+          "status": 403
+        },
+        {
+          "case": "knowledge-granted-service-cannot-publish-publish",
+          "status": 403
+        },
+        {
+          "case": "wrong-role-with-grant-publish",
+          "status": 403
+        },
+        {
+          "case": "faq-only-rollback",
+          "status": 403
+        },
+        {
+          "case": "knowledge-granted-service-cannot-publish-rollback",
+          "status": 403
+        },
+        {
+          "case": "wrong-role-with-grant-rollback",
+          "status": 403
+        },
+        {
+          "case": "faq-only-disable",
+          "status": 403
+        },
+        {
+          "case": "knowledge-granted-service-cannot-publish-disable",
+          "status": 403
+        },
+        {
+          "case": "wrong-role-with-grant-disable",
+          "status": 403
+        },
+        {
+          "case": "warm-jwt-revoked-publish",
+          "status": 403
+        },
+        {
+          "case": "warm-jwt-revoked-rollback",
+          "status": 403
+        },
+        {
+          "case": "warm-jwt-revoked-disable",
+          "status": 403
+        },
+        {
+          "case": "warm-user-disabled",
+          "status": 403
+        },
+        {
+          "case": "warm-role-disabled",
+          "status": 403
+        },
+        {
+          "case": "missing-version",
+          "status": 404
+        },
+        {
+          "case": "invalid-source-counter",
+          "status": 400
+        },
+        {
+          "case": "audit-rejection-rolls-back-disable",
+          "status": 503
+        },
+        {
+          "case": "disable-after-audit-restored",
+          "status": 200
+        },
+        {
+          "case": "committed-revoke-after-real-es-verification",
+          "status": 403
+        },
+        {
+          "case": "committed-revoke-after-version-write",
+          "status": 403
+        },
+        {
+          "case": "administrator-rollback-after-revocation",
+          "status": 200
+        },
+        {
+          "case": "concurrent-disable-a",
+          "status": 200
+        },
+        {
+          "case": "concurrent-disable-b",
+          "status": 409
+        },
+        {
+          "case": "administrator-restores-active-version",
+          "status": 200
+        },
+        {
+          "case": "stale-source-version-conflict",
+          "status": 409
+        },
+        {
+          "case": "administrator-audit-query",
+          "status": 200
+        },
+        {
+          "case": "customer-service-audit-denied",
+          "status": 403
+        }
+      ],
+      "facts": {
+        "totalVersionAudits": 7,
+        "newEmbeddingHttpCalls": 0,
+        "newSuccessfulActions": 4,
+        "finalSourceVersion": 7,
+        "realVerificationReads": 4,
+        "postWriteRevocationRolledBack": true,
+        "persistedCitations": 2,
+        "postVerificationRevocationBlocked": true,
+        "newAuditRows": 4,
+        "newChatHttpCalls": 0,
+        "physicalEsDocuments": 1,
+        "concurrentAccepted": 1,
+        "concurrentConflicts": 1,
+        "fixtures": []
+      },
+      "internalChecks": []
+    },
+    {
+      "gate": "NOT_EVALUATED",
+      "rawOutputSha256": "36db3806c2b75eef057d7f15f537f7177e98e1d53f0ce034e3c0c8704bf6f29d",
+      "scope": "Actual second FAQ draft/review, executor/ES indexing, typed server action consent, reason/confirmation audit, two-version replacement, real audit rejection/current revocation/concurrency",
+      "limitations": "Synthetic local model/two-dimensional vectors; explicit executor, not scheduler/real provider quality. Separate UI component tests do not constitute deployed browser acceptance. Raw synthetic reasons/confirmation texts/credentials are omitted from this artifact.",
+      "requestCount": 30,
+      "requests": [
+        {
+          "case": "login",
+          "status": 200
+        },
+        {
+          "case": "closed-action-openapi",
+          "status": 200
+        },
+        {
+          "case": "missing-confirmation-publish",
+          "status": 400
+        },
+        {
+          "case": "wrong-target-confirmation-publish",
+          "status": 400
+        },
+        {
+          "case": "duplicate-field-publish",
+          "status": 400
+        },
+        {
+          "case": "trailing-value-publish",
+          "status": 400
+        },
+        {
+          "case": "missing-confirmation-rollback",
+          "status": 400
+        },
+        {
+          "case": "wrong-target-confirmation-rollback",
+          "status": 400
+        },
+        {
+          "case": "duplicate-field-rollback",
+          "status": 400
+        },
+        {
+          "case": "trailing-value-rollback",
+          "status": 400
+        },
+        {
+          "case": "missing-confirmation-disable",
+          "status": 400
+        },
+        {
+          "case": "wrong-target-confirmation-disable",
+          "status": 400
+        },
+        {
+          "case": "duplicate-field-disable",
+          "status": 400
+        },
+        {
+          "case": "trailing-value-disable",
+          "status": 400
+        },
+        {
+          "case": "client-actor-override-denied",
+          "status": 400
+        },
+        {
+          "case": "empty-rollback-reason-denied",
+          "status": 400
+        },
+        {
+          "case": "oversize-rollback-reason-denied",
+          "status": 400
+        },
+        {
+          "case": "read-faq-for-next-draft",
+          "status": 200
+        },
+        {
+          "case": "create-real-second-faq-version",
+          "status": 200
+        },
+        {
+          "case": "submit-real-second-faq-version",
+          "status": 200
+        },
+        {
+          "case": "approve-real-second-faq-version",
+          "status": 202
+        },
+        {
+          "case": "confirmed-second-version-publication",
+          "status": 200
+        },
+        {
+          "case": "same-confirmed-request-is-stale",
+          "status": 409
+        },
+        {
+          "case": "rollback-reason-audit-failure-rolls-back-both-versions",
+          "status": 503
+        },
+        {
+          "case": "rollback-written-then-current-grant-revoked",
+          "status": 403
+        },
+        {
+          "case": "concurrent-confirmed-rollback-a",
+          "status": 200
+        },
+        {
+          "case": "concurrent-confirmed-rollback-b",
+          "status": 409
+        },
+        {
+          "case": "confirmed-disable-without-es-verification",
+          "status": 200
+        },
+        {
+          "case": "administrator-confirmed-restore-newer-version",
+          "status": 200
+        },
+        {
+          "case": "administrator-confirmation-reason-audit-query",
+          "status": 200
+        }
+      ],
+      "facts": {
+        "physicalEsDocuments": 2,
+        "newEmbeddingHttpCalls": 1,
+        "newSuccessfulActions": 4,
+        "finalSourceVersion": 11,
+        "versionsInSource": 2,
+        "activeVersions": 1,
+        "preservedHistoricalCitations": 2,
+        "totalVersionAuditRows": 11,
+        "newVersionAuditRows": 4,
+        "newChatHttpCalls": 0,
+        "realVerificationReads": 6,
+        "reasonBearingAudits": 5,
+        "rollbackAuditFailureRolledBackBothVersions": true,
+        "postWriteRevocationRolledBackBothVersions": true,
+        "concurrentAccepted": 1,
+        "concurrentConflicts": 1
+      },
+      "internalChecks": []
+    },
+    {
+      "gate": "NOT_EVALUATED",
+      "rawOutputSha256": "0401818fb6b8780c0fe860ffeed93c681c34432a2ce2efec90eb52618ad257fb",
+      "scope": "Fourth sequential real HTTP phase, already committed MySQL transaction with injected post-commit response loss, exact actor/consent audit observation and later state changes",
+      "limitations": "Controlled response failure, not OS death or arbitrary transaction commit uncertainty. UNCONFIRMED never proves non-commit. No automatic mutation replay, production provider, multi-instance or browser acceptance.",
+      "requestCount": 22,
+      "requests": [
+        {
+          "case": "not-yet-observed-does-not-mean-failed",
+          "status": 200
+        },
+        {
+          "case": "anonymous-result-denied",
+          "status": 401
+        },
+        {
+          "case": "faq-role-cannot-read-publication-receipt",
+          "status": 403
+        },
+        {
+          "case": "query-actor-override-denied",
+          "status": 400
+        },
+        {
+          "case": "unknown-json-field-denied",
+          "status": 400
+        },
+        {
+          "case": "rejected-audit-does-not-commit",
+          "status": 503
+        },
+        {
+          "case": "rolled-back-action-is-unconfirmed",
+          "status": 200
+        },
+        {
+          "case": "committed-disable-response-lost",
+          "status": 503
+        },
+        {
+          "case": "exact-original-disable-commit-proven",
+          "status": 200
+        },
+        {
+          "case": "old-mutation-retry-still-conflicts",
+          "status": 409
+        },
+        {
+          "case": "later-confirmed-rollback",
+          "status": 200
+        },
+        {
+          "case": "historical-commit-distinct-from-current-active",
+          "status": 200
+        },
+        {
+          "case": "normalized-reason-matches-original",
+          "status": 200
+        },
+        {
+          "case": "other-reason-cannot-borrow-receipt",
+          "status": 200
+        },
+        {
+          "case": "admin-login",
+          "status": 200
+        },
+        {
+          "case": "administrator-cannot-borrow-other-actor-receipt",
+          "status": 200
+        },
+        {
+          "case": "warm-current-grant-revoked",
+          "status": 403
+        },
+        {
+          "case": "current-grant-restored",
+          "status": 200
+        },
+        {
+          "case": "real-read-then-committed-revocation-withholds-receipt",
+          "status": 403
+        },
+        {
+          "case": "read-after-restoration-proves-unchanged-receipt",
+          "status": 200
+        },
+        {
+          "case": "unavailable-database-is-not-unconfirmed",
+          "status": 503
+        },
+        {
+          "case": "database-restored-original-receipt-still-visible",
+          "status": 200
+        }
+      ],
+      "facts": {
+        "sourceVersion": 13,
+        "versionAudits": 13,
+        "newSuccessfulActions": 2,
+        "newModelHttpCalls": 0,
+        "verificationReadsForMutationOnly": 1,
+        "repositoryObservationsWithoutSqlTransaction": 11,
+        "lostResponseAfterCommitVerifiedByIndependentConnection": true,
+        "receiptQueriesChangeNoVersionSourceOrAudit": true,
+        "historicalReceiptSurvivesLaterAction": true,
+        "readAfterRevocationWithheld": true,
+        "databaseOutageNeverBecomesUnconfirmed": true
+      },
+      "internalChecks": []
+    },
+    {
+      "gate": "NOT_EVALUATED",
+      "rawOutputSha256": "6131cd471488bbee2a1394cee97ea8a101d0d13c00f28be363adc2269c95f11c",
+      "scope": "Actual SSE-created FAQ citation snapshots, owner HTTP reads across disable/reactivation/replacement, cache expiry/Redis pause, SQL outage, guest claim and owner soft deletion",
+      "limitations": "Two real synthetic answers from one FAQ version/two indexed versions. No raw cookies, JWT, message IDs, content or quotes retained in this gate. Existing message endpoint and claim behavior only; no new P1 history UI or deployed-browser acceptance, formal provider/quality/capacity or multi-instance proof.",
+      "requestCount": 32,
+      "requests": [
+        {
+          "case": "baseline-published-answer",
+          "status": 200
+        },
+        {
+          "case": "original-version-disabled-published-answer",
+          "status": 200
+        },
+        {
+          "case": "baseline-rollback-answer",
+          "status": 200
+        },
+        {
+          "case": "original-version-reactivated-published-answer",
+          "status": 200
+        },
+        {
+          "case": "replacement-version-active-published-answer",
+          "status": 200
+        },
+        {
+          "case": "replacement-version-active-rollback-answer",
+          "status": 200
+        },
+        {
+          "case": "after-result-verification-phase-published-answer",
+          "status": 200
+        },
+        {
+          "case": "after-result-verification-phase-rollback-answer",
+          "status": 200
+        },
+        {
+          "case": "missing-owner-does-not-mint-cookie",
+          "status": 401
+        },
+        {
+          "case": "malformed-guest-proof-denied",
+          "status": 401
+        },
+        {
+          "case": "other-guest-cannot-read-old-citation",
+          "status": 200
+        },
+        {
+          "case": "operator-role-cannot-read-guest-citation",
+          "status": 200
+        },
+        {
+          "case": "admin-login",
+          "status": 200
+        },
+        {
+          "case": "admin-role-cannot-read-guest-citation",
+          "status": 200
+        },
+        {
+          "case": "bounded-history-does-not-split-citations",
+          "status": 200
+        },
+        {
+          "case": "history-limit-above-contract-denied",
+          "status": 400
+        },
+        {
+          "case": "actual-stream-cache-expired",
+          "status": 409
+        },
+        {
+          "case": "history-survives-actual-stream-cache-expiry-published-answer",
+          "status": 200
+        },
+        {
+          "case": "guest-history-with-redis-paused-published-answer",
+          "status": 200
+        },
+        {
+          "case": "history-db-outage-never-empty-success",
+          "status": 503
+        },
+        {
+          "case": "history-after-database-restored-published-answer",
+          "status": 200
+        },
+        {
+          "case": "claim-without-authentication-denied",
+          "status": 401
+        },
+        {
+          "case": "claim-without-guest-proof-denied",
+          "status": 401
+        },
+        {
+          "case": "claim-real-historical-session",
+          "status": 200
+        },
+        {
+          "case": "new-user-owner-retains-old-citation",
+          "status": 200
+        },
+        {
+          "case": "old-guest-proof-revoked-after-claim",
+          "status": 200
+        },
+        {
+          "case": "authenticated-other-actor-overrides-guest-cookie",
+          "status": 200
+        },
+        {
+          "case": "admin-role-cannot-read-claimed-citation",
+          "status": 200
+        },
+        {
+          "case": "duplicate-claim-is-not-another-transfer",
+          "status": 404
+        },
+        {
+          "case": "owner-soft-deletes-historical-session",
+          "status": 200
+        },
+        {
+          "case": "deleted-owner-history-hidden",
+          "status": 200
+        },
+        {
+          "case": "other-session-history-remains-readable-rollback-answer",
+          "status": 200
+        }
+      ],
+      "facts": {
+        "actualAnswerHistories": 2,
+        "actualPersistedCitationRows": 2,
+        "currentSourceVersion": 13,
+        "historyMessages": 4,
+        "historyCitationSnapshotRowsUnchanged": true,
+        "claimAuditRows": 1,
+        "claimedSessionSoftDeleted": true,
+        "actualSseCitationsMatchedHistoryHttp": 2,
+        "streamCacheExpiredBeforeSqlHistoryRead": true,
+        "guestHistoryIndependentOfRedisAvailability": true,
+        "databaseOutageNeverEmptySuccess": true,
+        "newModelHttpCalls": 0
+      },
+      "internalChecks": []
+    }
+  ],
+  "requestCount": 142,
+  "scope": "Existing phases are sequential observations, not simultaneous final snapshots."
+}

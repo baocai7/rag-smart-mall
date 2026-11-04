@@ -207,8 +207,8 @@ class UserProfileIT {
                         .header(HttpHeaders.AUTHORIZATION, bearer(token(USER_ID, "profile_owner")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nickname\":\"触发失败\",\"version\":0}"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.code").value("ERR-017"));
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("ERR-009"));
 
         assertThat(jdbcTemplate.queryForMap(
                 "SELECT nickname, version FROM sys_user WHERE id = ?", USER_ID))

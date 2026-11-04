@@ -1,0 +1,104 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "646dbddc89ecfcf7cd48e9c96338f9cbea2e8fd8aad00547a45bfffa5323a517",
+  "scope": "JWT/MySQL/Redis assistant guide-proposal issue reconcile fence; SQL find then independent CUSTOMER role revocation withholds Redis reconcile before proposal issue. Restored explicit onlyInStock issue, no model.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; MinIO disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance. Guest issue stays owner-cookie only. Admin non-owner stays 404. GET messages used to confirm unwritten. Model-coupled chat POST generation remains later. P1 after-sale remains later.",
+  "requestCount": 20,
+  "requests": [
+    {
+      "case": "login-guide_issue_fence_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "login-guide_issue_fence_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "create-owned-session",
+      "status": 201
+    },
+    {
+      "case": "seed-guide-state",
+      "status": 200
+    },
+    {
+      "case": "read-guide-state",
+      "status": 200
+    },
+    {
+      "case": "seed-prepare",
+      "status": 200
+    },
+    {
+      "case": "anonymous-issue",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-issue",
+      "status": 404
+    },
+    {
+      "case": "customer-me",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-issue-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-me",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-guide-proposal-issue-reconcile",
+      "status": 403
+    },
+    {
+      "case": "issue-unwritten-after-revoke",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-project",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-read",
+      "status": 200
+    },
+    {
+      "case": "grant-restored-issue",
+      "status": 200
+    },
+    {
+      "case": "missing-session",
+      "status": 404
+    },
+    {
+      "case": "invalid-session-id",
+      "status": 400
+    },
+    {
+      "case": "invalid-revision",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "sessionId": "01M6DTHG40C6NBQMQCDTNGFH55",
+    "userId": "998261",
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy findOwnedActiveSessionForUpdate then independent committed CUSTOMER user_role revoke",
+      "internal GuideProposalTransactionService.issue after prepare; explicit onlyInStock; no model; JWT/MySQL/Redis",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

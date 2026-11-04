@@ -1,0 +1,18 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 0,
+  "requests": [],
+  "facts": {
+    "removedHelpers": 8,
+    "httpNotApplicable": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "Reflection-only unit assertions that unused private helpers are gone",
+      "no new HTTP window; current-authority paths unchanged",
+      "no existing business connections touched"
+    ]
+  }
+}

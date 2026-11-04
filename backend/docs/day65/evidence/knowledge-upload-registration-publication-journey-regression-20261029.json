@@ -1,0 +1,125 @@
+{
+  "limitations": "Synthetic two-dimensional vectors and model answer; explicit executor invocation, not scheduler timing or formal provider/data/quality acceptance; no MinIO file upload path",
+  "generatedAt": "2026-10-29T04:49:55.398353Z",
+  "scope": "Actual FAQ review HTTP, production indexing executor/leases, MySQL, Redis, ES/IK, local synthetic embedding/chat HTTP and actual RAG SSE with real retrieval",
+  "facts": {
+    "chatHttpCalls": 2,
+    "physicalEsDocuments": 1,
+    "sourceVersion": 3,
+    "embeddingHttpCalls": 3,
+    "knowledgeChunks": 1,
+    "knowledgeAudits": 3,
+    "persistedCitations": 2
+  },
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-0"
+    },
+    {
+      "status": 200,
+      "case": "login-1"
+    },
+    {
+      "status": 200,
+      "case": "login-3"
+    },
+    {
+      "status": 200,
+      "case": "login-2"
+    },
+    {
+      "status": 201,
+      "case": "create-faq"
+    },
+    {
+      "status": 200,
+      "case": "submit-faq"
+    },
+    {
+      "status": 409,
+      "case": "self-review-denied"
+    },
+    {
+      "status": 202,
+      "case": "approve-faq"
+    },
+    {
+      "status": 201,
+      "case": "before-indexing-session"
+    },
+    {
+      "status": 200,
+      "case": "before-indexing"
+    },
+    {
+      "status": 201,
+      "case": "indexed-but-not-published-session"
+    },
+    {
+      "status": 200,
+      "case": "indexed-but-not-published"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-publish-denied"
+    },
+    {
+      "status": 403,
+      "case": "customer-publish-denied"
+    },
+    {
+      "status": 403,
+      "case": "faq-reviewer-without-publish-authority"
+    },
+    {
+      "status": 503,
+      "case": "verification-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "publish-verified"
+    },
+    {
+      "status": 409,
+      "case": "stale-publication-denied"
+    },
+    {
+      "status": 201,
+      "case": "published-answer-session"
+    },
+    {
+      "status": 200,
+      "case": "published-answer"
+    },
+    {
+      "status": 200,
+      "case": "disable"
+    },
+    {
+      "status": 201,
+      "case": "disabled-with-stale-es-document-session"
+    },
+    {
+      "status": 200,
+      "case": "disabled-with-stale-es-document"
+    },
+    {
+      "status": 409,
+      "case": "stale-rollback-denied"
+    },
+    {
+      "status": 200,
+      "case": "rollback-verified"
+    },
+    {
+      "status": 201,
+      "case": "rollback-answer-session"
+    },
+    {
+      "status": 200,
+      "case": "rollback-answer"
+    }
+  ],
+  "archiveScopeNote": "Journey27HTTP source3/audit3 precedes authority31HTTP source7/audit7 in same class; not final combined state. Newupload40HTTP uses independentcontainers."
+}

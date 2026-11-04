@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "status": 200,
+      "case": "login-cart_add_auth_customer"
+    },
+    {
+      "status": 200,
+      "case": "login-cart_add_auth_admin"
+    },
+    {
+      "status": 200,
+      "case": "customer-read"
+    },
+    {
+      "status": 401,
+      "case": "anonymous-add"
+    },
+    {
+      "status": 403,
+      "case": "wrong-role-add"
+    },
+    {
+      "status": 403,
+      "case": "warm-jwt-add-revoked"
+    },
+    {
+      "status": 503,
+      "case": "warm-auth-db-unavailable"
+    },
+    {
+      "status": 200,
+      "case": "sql-restored-read"
+    },
+    {
+      "status": 403,
+      "case": "permission-revoked-after-cart-add"
+    },
+    {
+      "status": 201,
+      "case": "grant-restored-add"
+    },
+    {
+      "status": 400,
+      "case": "invalid-add-body"
+    }
+  ],
+  "facts": {
+    "chatBudgetAttempts": 0,
+    "listedAfterCreate": 1,
+    "modelBudgetAttempts": 0,
+    "skuId": "997931030",
+    "seededRows": 2,
+    "embeddingBudgetAttempts": 0,
+    "writeAfterRevocation": true,
+    "fixtures": [
+      "CUSTOMER actor and PLATFORM_ADMIN wrong-role; spy createItem then independent committed CUSTOMER user_role revoke",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "Hikari pool size 2; both connections held for 503",
+      "no existing business connections touched"
+    ]
+  }
+}

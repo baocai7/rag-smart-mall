@@ -6,6 +6,8 @@ import com.example.smartmall.knowledge.domain.KnowledgeSourceRepository;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceSummary;
 import com.example.smartmall.knowledge.domain.KnowledgeSourceWriteRepository;
 import java.sql.Timestamp;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,6 +33,30 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
 
     public JdbcKnowledgeSourceRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public void auditSource(long actorId,String actorRole,String traceId,String action,
+            KnowledgeSourceSummary before,KnowledgeSourceSummary after) {
+        List<Object> args=new ArrayList<>(List.of(IdWorker.getId(),traceId,actorId,actorRole,action,Long.toString(after.id())));
+        args.add(before==null ? null : before.id());
+        args.addAll(auditSnapshot(before));args.addAll(auditSnapshot(after));
+        jdbcTemplate.update("""
+                INSERT INTO sys_audit_log(id,trace_id,actor_user_id,actor_role_code,action_code,target_type,target_id,
+                    result_code,before_json,after_json)
+                VALUES (?,?,?,?,?,'AI_KNOWLEDGE_SOURCE',?,'SUCCESS',
+                  CASE WHEN ? IS NULL THEN NULL ELSE JSON_OBJECT('sourceId',?,'sourceCode',?,'productId',?,
+                    'sourceType',?,'status',?,'version',?,'titleSha256',SHA2(?,256),'descriptionSha256',SHA2(?,256)) END,
+                  JSON_OBJECT('sourceId',?,'sourceCode',?,'productId',?,'sourceType',?,'status',?,'version',?,
+                    'titleSha256',SHA2(?,256),'descriptionSha256',SHA2(?,256)))
+                """,args.toArray());
+    }
+
+    private List<Object> auditSnapshot(KnowledgeSourceSummary source) {
+        if(source==null)return Arrays.asList(null,null,null,null,null,null,null,null);
+        return Arrays.asList(Long.toString(source.id()),source.sourceCode(),
+                source.productId()==null ? null : Long.toString(source.productId()),source.sourceType(),
+                source.status(),source.version(),source.title(),source.description());
     }
 
     @Override
@@ -129,7 +155,7 @@ public class JdbcKnowledgeSourceRepository implements KnowledgeSourceRepository,
                 UPDATE ops_index_job j JOIN ai_knowledge_version v ON v.id = j.knowledge_version_id
                 SET j.status = 'FAILED', j.error_code = 'KNOWLEDGE_SOURCE_DISABLED',
                     j.error_message = 'Knowledge source is disabled.', j.finished_at = ?, j.updated_at = ?,
-                    j.lease_owner = NULL, j.lease_until = NULL, j.next_retry_at = NULL,
+                    j.lease_owner = NULL, j.lease_until = NULL, j.heartbeat_at = NULL, j.next_retry_at = NULL,
                     v.status = 'FAILED', v.error_code = 'KNOWLEDGE_SOURCE_DISABLED',
                     v.error_message = 'Knowledge source is disabled.', v.updated_at = ?
                 WHERE v.source_id = ? AND j.job_type = 'KNOWLEDGE_INDEX'

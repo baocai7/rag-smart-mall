@@ -1,6 +1,8 @@
 package com.example.smartmall.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import com.example.smartmall.test.JwtTestKeys;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +19,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.*;
@@ -68,6 +71,8 @@ class OwnedFailedMediaRecoveryHttpIT {
 
     @Autowired com.example.smartmall.auth.application.RbacService rbac;
     @Autowired com.zaxxer.hikari.HikariDataSource pool;
+    @MockitoSpyBean com.example.smartmall.file.infrastructure.JdbcFailedProductMediaRepository media;
+    final java.util.concurrent.atomic.AtomicBoolean revokeAfterWrite=new java.util.concurrent.atomic.AtomicBoolean();
     @Test @Timeout(180)
     void currentPermissionOwnerAndExplicitConfirmationFenceTheActualRecoveryHttp() throws Exception {
         minio.makeBucket(io.minio.MakeBucketArgs.builder().bucket(BUCKET).build());
@@ -88,6 +93,14 @@ class OwnedFailedMediaRecoveryHttpIT {
                 """);
         String owner=login(),other=loginAccount("media_other"),customer=loginAccount("media_customer");byte[] png=png();
         var docker=org.testcontainers.DockerClientFactory.instance().client();boolean paused=false;
+        doAnswer(inv->{
+            Object result=inv.callRealMethod();
+            if(revokeAfterWrite.compareAndSet(true,false)){
+                long permission=jdbc.queryForObject("SELECT id FROM sys_permission WHERE permission_code='catalog:manage'",Long.class);
+                java.util.concurrent.CompletableFuture.runAsync(()->jdbc.update("UPDATE sys_permission SET permission_code='synthetic-catalog-hidden' WHERE id=?",permission)).get(5,java.util.concurrent.TimeUnit.SECONDS);
+            }
+            return result;
+        }).when(media).markDeleted(any());
         try {
             long active=send("baseline-upload",owner,"baseline.png",png,201).path("data").path("fileId").asLong();
             var pending=http.sendAsync(upload(owner,"activation-failure.png",png),HttpResponse.BodyHandlers.ofString());var orphan=awaitStoredUploadingObject(png);long id=((Number)orphan.get("id")).longValue();String key=(String)orphan.get("object_key");
@@ -104,6 +117,9 @@ class OwnedFailedMediaRecoveryHttpIT {
             long permission=jdbc.queryForObject("SELECT id FROM sys_permission WHERE permission_code='catalog:manage'",Long.class);
             jdbc.update("UPDATE sys_permission SET permission_code='synthetic-catalog-hidden' WHERE id=?",permission);
             try {assertThat(rbac.findActiveAuthorization(948001).orElseThrow().permissions()).contains("catalog:manage");request("same-jwt-fresh-permission-denial",id,owner,"{\"confirmed\":true}","",403);}finally{jdbc.update("UPDATE sys_permission SET permission_code='catalog:manage' WHERE id=?",permission);}
+            revokeAfterWrite.set(true);
+            try {request("permission-revoked-after-owned-failed-recovery-write",id,owner,"{\"confirmed\":true}","",403);assertThat(row(id).get("status")).isEqualTo("FAILED");}
+            finally {jdbc.update("UPDATE sys_permission SET permission_code='catalog:manage' WHERE permission_code='synthetic-catalog-hidden'");}
             try(var a=pool.getConnection();var b=pool.getConnection()){request("warm-jwt-db-unavailable",id,owner,"{\"confirmed\":true}","",503);}
             jdbc.update("UPDATE test_media_activation_control SET fail_deleted=true WHERE id=1");request("metadata-failure-after-delete",id,owner,"{\"confirmed\":true}","",500);assertThat(row(id).get("status")).isEqualTo("FAILED");missing(key);
             jdbc.update("UPDATE test_media_activation_control SET fail_deleted=false WHERE id=1");var done=request("recovery-retry",id,owner,"{\"confirmed\":true}","",200).path("data");assertThat(done.fieldNames()).toIterable().containsExactlyInAnyOrder("fileId","recoveryState");assertThat(done.path("fileId").asText()).isEqualTo(Long.toString(id));assertThat(done.path("recoveryState").asText()).isEqualTo("DELETED");

@@ -3,7 +3,8 @@ package com.example.smartmall.file.api;
 import com.example.smartmall.file.application.ProductMediaUploadService;
 import com.example.smartmall.shared.api.ApiPaths;
 import com.example.smartmall.shared.api.ApiResponse;
-import com.example.smartmall.shared.security.CurrentPrincipal;
+import com.example.smartmall.shared.error.ApiException;
+import com.example.smartmall.shared.error.ErrorCode;
 import com.example.smartmall.shared.security.CurrentPrincipalProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -35,13 +36,13 @@ public class AdminProductFileUploadController {
             @RequestPart("file") MultipartFile file) {
         var uploaded = service.upload(file, currentUserId());
         return ResponseEntity.status(HttpStatus.CREATED)
+                .header("Cache-Control", "no-store")
                 .body(ApiResponse.ok(ProductMediaUploadResponse.from(uploaded)));
     }
 
     private long currentUserId() {
-        CurrentPrincipal principal = currentPrincipalProvider.current()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Authenticated principal is unavailable"));
-        return principal.userId();
+        return currentPrincipalProvider.current().filter(p -> p.userId() > 0)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Authentication is required."))
+                .userId();
     }
 }

@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "8014d17d8b62dc90435d7fbddb0263c85d2c671e81a54ece0ea6d1df4f4fea9b",
+  "scope": "Actual JWT/MySQL/Redis product media upload; SQL insertUploading then independent committed catalog:manage revocation withholds the ACTIVE row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; MinIO put stubbed; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-media_upload_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-media_upload_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-upload",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-upload",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-upload-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-product-media-upload",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-upload",
+      "status": 201
+    },
+    {
+      "case": "invalid-upload-file",
+      "status": 422
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "originalName": "cover.png",
+    "status": "ACTIVE",
+    "fileId": "2116996758806822914",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production product media upload ACTIVE seed",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1; MinIO put stubbed",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after insertUploading",
+      "three Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

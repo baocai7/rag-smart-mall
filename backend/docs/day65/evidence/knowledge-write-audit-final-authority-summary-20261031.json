@@ -1,0 +1,4266 @@
+{
+  "generatedAt": "2026-10-31T04:39:43.439376+00:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Current same-actor authorization after actual audit SQL for source create/metadata/product-binding/disable and knowledge index retry; original transaction rolls business state and audit back on denial/failure.",
+  "unit": {
+    "tests": 1694,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 226,
+    "classes": [
+      {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.SmartMallApplicationTests",
+        "seconds": 7.702,
+        "reportSha256": "3095b9ff29cd72d0a354d0165181fb099c3b73bad41eb67695a5127beb7bf1dc",
+        "cases": [
+          "configuredDevelopmentOriginPassesCorsPreflight",
+          "auditEndpointsRequireAuditReadAndExposeCursorPageAndExportRequest",
+          "assistantReplayEndpointUsesLastEventIdAndAllowsGuestOwnerResolution",
+          "openApiGroupsAreAvailableInTestProfile",
+          "assistantFeedbackAcceptsGuestOwnerWithoutJwt",
+          "alertEndpointsRequireAlertManage",
+          "authenticatedButUnpermittedRouteReturnsAccessDeniedEnvelope",
+          "adminHealthRequiresHealthReadAndDoesNotExposeActuatorDetails",
+          "unknownApplicationRouteIsDeniedByDefault",
+          "assistantSessionCreationRequiresJwtAndReturnsOpaqueSessionNo",
+          "knowledgeVersionActionsRequirePermissionAndValidateConcurrencyToken",
+          "assistantMessageHistoryAcceptsResolvedOwnerAndReturnsCitations",
+          "contextLoads",
+          "assistantFeedbackAcceptsResolvedOwnerAndRejectsMissingProof",
+          "knowledgeJobAndPreviewRoutesReachAuthorizedControllers",
+          "governanceReadEndpointsPassUrlAndMethodAuthorization",
+          "searchIsAnonymousGetOnlyAndMapsUnavailableToRetryAfterWithoutLeakingDetails",
+          "shallowHealthIsPublicAndTraced"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminAnswerCitationSettingsControllerTests",
+        "seconds": 0.011,
+        "reportSha256": "832920707c8f4c489beba10c2743d2fab43c385bfb0d14c0f17861b316317e67",
+        "cases": [
+          "readIsNoStoreAndRequiresConfigManage",
+          "queryScopesAreNeverAccepted",
+          "malformedDuplicateExtraTrailingAndWrongTypesNeverReachService",
+          "exactConfirmedBodyAcceptsTenAndDisablesCaching"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminAssistantRequestRateSettingsControllerTests",
+        "seconds": 0.012,
+        "reportSha256": "74c29ace6fc837d440f2c1876d0a0c09e57b06650943b34cc2eb117554cf8f8c",
+        "cases": [
+          "exactConfirmedTypedBodyCallsServiceAndDisablesCaching",
+          "readIsNoStoreAndMethodPermissionIsConfigManage",
+          "queryScopesAreNeverAccepted",
+          "malformedDuplicateExtraAndNonIntegerBodiesAreRejected"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminAuditControllerTests",
+        "seconds": 0.016,
+        "reportSha256": "636a52b129c087bfbff17f8c93bcdfaba588526fdad09b449d3f53cb914604e0",
+        "cases": [
+          "downloadUsesCurrentActorAndReturnsSafeAttachmentHeaders",
+          "mapsExportRequestAndUnsignedRelatedIdentifiers",
+          "decisionUsesCurrentReviewerAndPassesApprovalChoice",
+          "requestExportUsesCurrentPrincipalAndReturnsAccepted",
+          "protectsReadAndExportOperationsWithExpectedAuthorities",
+          "mapsListFiltersEntriesAndUnsignedIdentifiers"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminChatTimeoutSettingsControllerTests",
+        "seconds": 0.013,
+        "reportSha256": "b9c05ca866a2549c721f1f3f5adf86049907e9db241297a5bb69ef3434eba459",
+        "cases": [
+          "queryScopesAreRejected",
+          "readIsNoStoreAndConfigManageIsRequired",
+          "exactConfirmedIntegerBodyCallsService",
+          "duplicatesTrailingUnknownAndWrongTypesAreRejected"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminEmbeddingTimeoutSettingsControllerTests",
+        "seconds": 0.012,
+        "reportSha256": "bcaa74c1419480ab5882218fc4815053c90a64220bbaebe4f220d1e31bf9f1d2",
+        "cases": [
+          "queryScopesAreRejected",
+          "readIsNoStoreAndConfigManageIsRequired",
+          "exactConfirmedIntegerBodyCallsService",
+          "duplicatesTrailingUnknownAndWrongTypesAreRejected"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminHealthControllerTests",
+        "seconds": 0.013,
+        "reportSha256": "ed67df8447ceae934eb33532fbb70b2855eb21cc03ec218ecd8b1d64ca8dce7d",
+        "cases": [
+          "returnsOnlyStatusAndNonSensitiveModelConfiguration",
+          "requiresHealthReadAuthority",
+          "reportsUnconfiguredModelsWithoutFailingHealthRead",
+          "treatsMissingTaskSnapshotAsEmptyCollections",
+          "mapsQueueAndFailedTaskSnapshots"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminKnowledgeRetrievalSettingsControllerTests",
+        "seconds": 0.011,
+        "reportSha256": "eb03ae446d06c8e8c2368b97be64fdc457e7921c45f2a0ce57acbbb1af1dd016",
+        "cases": [
+          "readIsNoStoreAndRequiresConfigManage",
+          "queryScopesAreNeverAccepted",
+          "malformedDuplicateExtraTrailingAndWrongTypesNeverReachService",
+          "exactConfirmedBodyAcceptsTenAndDisablesCaching",
+          "thresholdPrecisionIsValidatedBeforeAnyBinaryFloatRounding"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminModelBudgetControllerTests",
+        "seconds": 0.01,
+        "reportSha256": "76be490500ced61a694ac23ab07c1cd11de159d699b21e302d1d8239a90de64c",
+        "cases": [
+          "mapsCountersAndResetBoundaryWithoutProviderConfiguration",
+          "controllerRequiresConfigManageAuthority"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminModelBudgetSettingsControllerTests",
+        "seconds": 0.012,
+        "reportSha256": "30fafda7703903e53dfdeed9bbc9627329a378b5580a51a6bf0d81281bffe171",
+        "cases": [
+          "exactConfirmedTypedBodyCallsServiceAndDisablesCaching",
+          "readIsNoStoreAndMethodPermissionIsConfigManage",
+          "queryScopesAreNeverAccepted",
+          "malformedDuplicateExtraAndNonIntegerBodiesAreRejected"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AdminOrderPaymentRetentionSettingsControllerTests",
+        "seconds": 0.015,
+        "reportSha256": "d817f1aa12f1fd5e74e0dc5d71130c8c04d2c73563513b1189fcb7cc362f7e56",
+        "cases": [
+          "readIsNoStoreAndRequiresConfigManage",
+          "exactConfirmedBodyAcceptsOneHundredTwentyAndDisablesCaching",
+          "queryScopesAreNeverAccepted",
+          "malformedDuplicateExtraTrailingAndWrongTypesNeverReachService"
+        ]
+      },
+      {
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AlertAuthorityServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "559e5812240173afa1d1d7fa86569607c05d7028e7222137a13facf449406489",
+        "cases": [
+          "conditionalTransitionConflictDoesNotAppendAudit",
+          "conditionalTransitionConflictDoesNotAppendAudit",
+          "auditWriteFailureKeepsItsExistingFailureType",
+          "missingAlertRemainsNotFoundForAuthorizedActor",
+          "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit",
+          "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit",
+          "unavailableFinalAuthorizationDoesNotReturnSuccessOrAudit",
+          "finalPermissionRevocationRejectsMutationsBeforeSuccessAudit",
+          "finalPermissionRevocationRejectsMutationsBeforeSuccessAudit",
+          "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor",
+          "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor",
+          "staleCachedPermissionDoesNotAuthorizeDatabaseDeniedActor",
+          "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess",
+          "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess",
+          "unavailableInitialAuthorizationFailsClosedWithoutBusinessAccess",
+          "listDoesNotReleaseResultsAfterCurrentPermissionIsRevoked",
+          "auditUsesFinalActuallyAuthorizedRoleInsteadOfCachedRoleOrdering",
+          "auditUsesFinalActuallyAuthorizedRoleInsteadOfCachedRoleOrdering",
+          "missingPrincipalCannotReadOrMutateAlerts",
+          "missingPrincipalCannotReadOrMutateAlerts",
+          "missingPrincipalCannotReadOrMutateAlerts"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AlertEventServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "d9902541a54f950e9017daf1e0a3c8aee7c6944c7d2f1611e4e930489f0e2a4f",
+        "cases": [
+          "normalizesAndBoundsAlertListFilters",
+          "acknowledgesOnlyOpenAlertsAndAuditsTheTransition",
+          "onlyAcknowledgedAlertsCanBeClosed"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AnswerCitationSettingsServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "86ff47f60c4728e6f2e7b5b6da5b02940051bce4a9d63ba862c2ee2e8fbc1c66",
+        "cases": [
+          "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "malformedOrSensitiveActiveValuesFailClosed",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+          "databaseFaultCannotBeDisguisedAsDefaults",
+          "staleVersionAndLostCasCannotPublish",
+          "concurrentFirstVersionConstraintConflictIsReportedAs409",
+          "anonymousCannotReadOrPublish",
+          "readsTypedEffectiveAndBoundedHistory",
+          "invalidExpectedVersionAndLimitsAreRejected",
+          "databaseAuthorizationIsRequiredEvenWithHighClaims",
+          "absenceUsesDeploymentDefaultsWithoutWriting",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AssistantEntrySettingsControllerTests",
+        "seconds": 0.012,
+        "reportSha256": "3933fce57e67c32cb16faa09087654ede3aa99d18125a017580264dac42cafe3",
+        "cases": [
+          "publicProjectionExposesOnlyTheThreeFlagsWithoutManagement",
+          "wrongTypesDuplicatesTrailingAndExtraFieldsAreRejected",
+          "bothPublicAndPrivateQueriesAreRejected",
+          "explicitBooleansPublishWithNoStore",
+          "managementNeedsConfigPermission"
+        ]
+      },
+      {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AssistantEntrySettingsServiceTests",
+        "seconds": 0.022,
+        "reportSha256": "7a44adfa8dffef6f8a34173911e231efadbd4fb2bbbb60964f4928bc11eb8926",
+        "cases": [
+          "staleOrRacedVersionDoesNotInsert",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "managementUsesFreshDatabasePermission",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "gateAndPublicProjectionUseIndependentCurrentReads",
+          "publicationRetiresAndAuditsExactBooleans",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "chatAndGuideAreIndependent",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "defaultPreservesExistingChatGuideAndGuestEntry",
+          "anonymousCannotManageButCanReadPublicProjection",
+          "concurrentFirstVersionConflictIs409",
+          "databaseFailureDoesNotBecomeDefaultsOrFalseSuccess",
+          "invalidExpectedVersionIsRejectedBeforeDatabase",
+          "allFalsePublicCapabilitiesAreValidNotUnknown",
+          "malformedSensitiveAndWrongTypesFailClosed",
+          "administrationReturnsImmutableHistory",
+          "guestGateCoversBothKindsWithoutBlockingAuthenticatedUser",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AssistantRequestRateSettingsServiceTests",
+        "seconds": 0.016,
+        "reportSha256": "b473a315312d2d711dce65cb198b3bd80942b0e09260930e8c41bbe3b3f43a65",
+        "cases": [
+          "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "malformedOrSensitiveActiveValuesFailClosed",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+          "databaseFaultCannotBeDisguisedAsDefaults",
+          "staleVersionAndLostCasCannotPublish",
+          "concurrentFirstVersionConstraintConflictIsReportedAs409",
+          "anonymousCannotReadOrPublish",
+          "readsTypedEffectiveAndBoundedHistory",
+          "invalidExpectedVersionAndLimitsAreRejected",
+          "databaseAuthorizationIsRequiredEvenWithHighClaims",
+          "absenceUsesDeploymentDefaultsWithoutWriting",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AuditExportWorkerServiceTests",
+        "seconds": 0.025,
+        "reportSha256": "81213c8519c44cd3fd90b4b2f653fc0c64b1e3aba6c508a81b01a3f4beb91c92",
+        "cases": [
+          "writesFormulaSafeCsvAndRemovesArtifactWhenCompletionLosesRace",
+          "failedArtifactIsRetriedWithoutDeletingMetadataWhenStorageFails",
+          "executionDeadlineMustBePositive",
+          "expiredExportMetadataMustBeDeletedBeforeJobIsMarkedExpired"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AuditLogRedactorTests",
+        "seconds": 0.001,
+        "reportSha256": "543de994eed1c29c57d429c7ac2a1a688f24a5f2253f10a1abb50beb860a1919",
+        "cases": [
+          "malformedAuditJsonFailsClosed",
+          "recursivelyRedactsSensitiveKeysInObjectsAndArrays"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.AuditLogServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "781c594143532c1047bece8abd7a9bafeec57301a03fd3a103490f248f7c097d",
+        "cases": [
+          "recordsReasonAndExplicitConfirmationAsAnExportJob",
+          "requiresExactHighRiskConfirmation",
+          "rejectsMalformedCursorAndInvalidRangeBeforeQuery",
+          "returnsOpaqueCursorOnlyWhenAnotherPageExists",
+          "rejectsShortExportReason"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.ChatTimeoutSettingsServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "d752dec3627302d43cc60dd313a40e672ece85d3d0b6c9dfa53342bd8220e471",
+        "cases": [
+          "malformedAndSensitiveActiveDocumentsFailClosed",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "initialUniqueActiveConflictIs409",
+          "absencePreservesPreciseDeploymentTimeoutWithoutWrites",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "highCachedClaimsDoNotReplaceCurrentDatabasePermission",
+          "typedActiveDocumentAndHistoryAreExposedWithoutRawJson",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationBoundsAreStrictAndDeploymentPrecisionIsPreserved",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationChangesOneVersionAndAuditsTypedDurations",
+          "staleVersionAndLostRetireCasCannotInsert",
+          "currentReadIsIndependentAndPublicationIsTransactional",
+          "anonymousCannotReadOrPublish",
+          "databaseFaultDoesNotBecomeDeploymentDefault",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardFulfillmentTasksServiceTests",
+        "seconds": 0.003,
+        "reportSha256": "c21602a8b3f1192c7272371f9d6b73139b1bbba751bb731625c908e4ea3e9d7b",
+        "cases": [
+          "currentActorIdIsAlwaysUsedForTheWarehouseScope",
+          "invalidGroupWarehouseStatusOrErrorFailsClosed",
+          "dependencyFailureCannotBecomeAnEmptyWarehouseQueue",
+          "fulfillmentWorkRoleIsRequiredEvenForAnAdministrator",
+          "splitOrderGroupsHaveUniqueIdsAndExplicitWarehouseMetadata",
+          "onlyAnExplicitAdminFulfillmentCombinationGetsAllWarehouses",
+          "workRoleRequiresItsOwnFulfillmentPermission"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardHealthServiceTests",
+        "seconds": 0.004,
+        "reportSha256": "b749da09dbba87932568dcfa9f7bf00ae5007e344fe03d78d12909b0de4bdc77",
+        "cases": [
+          "modelConfigurationDoesNotClaimRuntimeProviderVerification",
+          "onlyFixedStatusesAreExposedAndModelsAreNeverMarkedHealthy",
+          "bothDatabaseRoleAndPermissionAreRequiredBeforeAnyProbe",
+          "aggregateAndIndividualFailuresCannotBeHiddenByOtherUpComponents",
+          "snapshotFailureOrNullProducesUnavailableInsteadOfHealthyOrZero",
+          "missingDisabledOrUnrecognizedIndicatorsRemainUnknown"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardPlatformTasksServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "068aa53110867839a4780b7354b22eb33dc340c9070a3890030d0a5afcd36ce4",
+        "cases": [
+          "closedUnknownOrUnsafeAlertProjectionsFailClosed",
+          "dependencyFailureDoesNotBecomeAZeroAlertTotal",
+          "openAndAcknowledgedAlertsExposeOnlyTheFixedProjection",
+          "countPermissionAloneCannotBypassExistingAlertReadPermission",
+          "platformWorkRoleIsRequiredEvenWithBothPermissions",
+          "explicitCombinedWorkRolesRetainThePlatformSlice"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardServiceTests",
+        "seconds": 0.012,
+        "reportSha256": "ee410feaf31f9b99be928f906ce6594fea094fbefac21ee3636503605739977e",
+        "cases": [
+          "explicitCombinedAdminFulfillmentRoleGetsGlobalScopeAndMissingMetricDegradesOnlyItself",
+          "requiresBothWorkRoleAndPermissionAndOmitsForeignRepositoryResults",
+          "customerOrRevokedWorkPermissionCannotReadAnyCounts",
+          "databaseFailureIsExplicitlyUnknownAndNeverZero"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardShortcutsServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "d5726d8b1a30f7d2f73b0d28add55039db624d344d9e9a800b4777336754bc30",
+        "cases": [
+          "destinationsAreFixedLocalPathsAndP1CapabilitiesAreNotSuggested",
+          "multipleRolesHaveStableUniqueUnionAndPermissionRemovalTakesEffectOnNextProjection",
+          "platformRoleDoesNotImplicitlyTakeOtherWorkRoleShortcuts",
+          "supportAndFulfillmentShowOnlyIndividuallyAuthorizedLinks",
+          "missingIdentityAndRolesWithoutAnyAuthorizedWorkAreaAreDenied",
+          "productIndexNeedsBothPermissionsAndKnowledgeDoesNotBorrowCatalogAuthority"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardSupportTasksServiceTests",
+        "seconds": 0.011,
+        "reportSha256": "c4f3ed555187210e57d7ed91b606239ec58ba53c34c15d7b924c943185b78058",
+        "cases": [
+          "customerServiceWorkRoleIsRequiredDespiteAReadPermission",
+          "dependencyFailureDoesNotBecomeAnEmptySupportQueue",
+          "activeSessionsExposeOnlyTheFixedInboxProjection",
+          "theWorkRoleAloneCannotReadConversations",
+          "closedDeletedOrUnsafeSessionProjectionsFailClosed",
+          "explicitAdminCustomerServiceCombinationCanReadTheQueue"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.DashboardTasksServiceTests",
+        "seconds": 0.003,
+        "reportSha256": "c53fbe8785709812ef5ba504b0ca4abdc72f58719fdf20d3f95317ef5b8b3d55",
+        "cases": [
+          "databaseFailureIs503WithoutInventingAnEmptyPage",
+          "unauthorizedActorsNeverReachTheTaskRepository",
+          "indexFailureRoutesRemainBoundedAndDoNotAuthorizeRetry",
+          "invalidProjectionFailsClosedRatherThanLeakingForeignOrUnsafeRows",
+          "productReviewProjectsOnlyIdentifiersStatusAndFixedLocalRoute",
+          "queryBoundsAndBeyondLastPageAreExplicit",
+          "eachMetricRequiresItsOwnCompletePermissionSet"
+        ]
+      },
+      {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.EmbeddingTimeoutSettingsServiceTests",
+        "seconds": 0.015,
+        "reportSha256": "dae53415253cabbb55a01096f8f25ee665db1da95851f3c3ad685ecf5aca424d",
+        "cases": [
+          "malformedAndSensitiveActiveDocumentsFailClosed",
+          "initialUniqueActiveConflictIs409",
+          "absencePreservesPreciseDeploymentTimeoutWithoutWrites",
+          "highCachedClaimsDoNotReplaceCurrentDatabasePermission",
+          "typedActiveDocumentAndHistoryAreExposedWithoutRawJson",
+          "publicationBoundsAreStrictAndDeploymentPrecisionIsPreserved",
+          "publicationChangesOneVersionAndAuditsTypedDurations",
+          "staleVersionAndLostRetireCasCannotInsert",
+          "currentReadIsIndependentAndPublicationIsTransactional",
+          "anonymousCannotReadOrPublish",
+          "databaseFaultDoesNotBecomeDeploymentDefault"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.KnowledgeRetrievalSettingsServiceTests",
+        "seconds": 0.019,
+        "reportSha256": "150d84b4d1ed16606fb62248ca7741adf7e97c65d8a727282a3204e4a8fed6bf",
+        "cases": [
+          "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "malformedOrSensitiveActiveValuesFailClosed",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+          "databaseFaultCannotBeDisguisedAsDefaults",
+          "staleVersionAndLostCasCannotPublish",
+          "concurrentFirstVersionConstraintConflictIsReportedAs409",
+          "anonymousCannotReadOrPublish",
+          "readsTypedEffectiveAndBoundedHistory",
+          "invalidExpectedVersionAndLimitsAreRejected",
+          "databaseAuthorizationIsRequiredEvenWithHighClaims",
+          "absenceUsesDeploymentDefaultsWithoutWriting",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.ModelBudgetSettingsServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "41ebcc3c355320e83f118b8a68d96e237083338d1c2b0e9313f0bf9b6c0ca7d2",
+        "cases": [
+          "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "malformedOrSensitiveActiveValuesFailClosed",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+          "databaseFaultCannotBeDisguisedAsDefaults",
+          "staleVersionAndLostCasCannotPublish",
+          "concurrentFirstVersionConstraintConflictIsReportedAs409",
+          "anonymousCannotReadOrPublish",
+          "readsTypedEffectiveAndBoundedHistory",
+          "invalidExpectedVersionAndLimitsAreRejected",
+          "databaseAuthorizationIsRequiredEvenWithHighClaims",
+          "absenceUsesDeploymentDefaultsWithoutWriting",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.OrderPaymentRetentionSettingsServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "4112b32fb782f483096e7908c7fc02d66654fca5a692fb6ed64cf07ddcc569ed",
+        "cases": [
+          "currentReadHasIndependentTransactionAndPublicationRollsBackRuntimeErrors",
+          "managementReadPinsTheOriginalActorThroughItsLastCheck",
+          "publicationFinalDatabaseFailureIsNotSuccessful",
+          "successfulPublicationChecksTheCurrentGrantAfterAudit",
+          "malformedOrSensitiveActiveValuesFailClosed",
+          "publicationRechecksCurrentGrantAfterTheAuditWrite",
+          "managementReadRejectsAChangedActiveDocumentRatherThanMixingHistory",
+          "publicationCannotSwitchActorsAfterWritingAudit",
+          "publicationRetiresExpectedVersionAndAuditsOnlyTypedValues",
+          "databaseFaultCannotBeDisguisedAsDefaults",
+          "staleVersionAndLostCasCannotPublish",
+          "concurrentFirstVersionConstraintConflictIsReportedAs409",
+          "anonymousCannotReadOrPublish",
+          "readsTypedEffectiveAndBoundedHistory",
+          "invalidExpectedVersionAndLimitsAreRejected",
+          "databaseAuthorizationIsRequiredEvenWithHighClaims",
+          "absenceUsesDeploymentDefaultsWithoutWriting",
+          "managementReadWithholdsSnapshotAfterCurrentGrantRevocation",
+          "managementReadFinalDatabaseFailureIsNotAReadableSnapshot"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.admin.application.RagRetrievalPolicySnapshotTests",
+        "seconds": 0.003,
+        "reportSha256": "1023d7b76c8bd84194c19fc171ca9d048f05df23c6e40f7aeeb69f5d7ade17a9",
+        "cases": [
+          "completeLegacyKeysAreConsumedBeforeAnyGroupPublication",
+          "groupChangeDuringCombinedReadWithholdsMixedPolicy",
+          "allAbsentUsesDeploymentDefaultsWithoutPrincipalChecks",
+          "citationChangeDuringCombinedReadWithholdsMixedPolicy",
+          "partialOrCorruptLegacyCannotFallBackToDeploymentDefaults",
+          "groupPublicationSupersedesLegacyWithoutReadingItsPossiblyStaleValues",
+          "dependencyFailureWithholdsPolicyWithoutConsultingAUser",
+          "legacyChangeDuringCombinedReadWithholdsMixedPolicy",
+          "oneIndependentReadCommittedTransactionOwnsAllConfigurationReads"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.ai.PromptManagementServiceTests",
+        "seconds": 0.023,
+        "reportSha256": "bbccba416c1cbb811b0ea7f299e7f84888b2121679131031efdc395ce4ffce8e",
+        "cases": [
+          "rejectsArrayVariablesSchema",
+          "createsNextImmutableDraftWithSha256"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.architecture.ModuleBoundaryTests",
+        "seconds": 9.524,
+        "reportSha256": "baf28b744be14d037f08c1ad10a9f94a1289b4379723d22cfa48a604c5d915f6",
+        "cases": [
+          "sharedKernelIsFrameworkAgnostic",
+          "domainDoesNotDependOnOuterLayersOrAdapters",
+          "modulesOnlyReachOtherModulesThroughApplicationLayer",
+          "sharedKernelDoesNotDependOnBusinessModules",
+          "apiDoesNotReachIntoInfrastructure"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.AccountNormalizerTests",
+        "seconds": 0.0,
+        "reportSha256": "9ea5254333738acb8e4582ec3e15a2e787f0e124b2535d6dcb7dcd1907cf6471",
+        "cases": [
+          "usernameIsTrimmedAndFoldedToLowercase",
+          "loginAccountNormalizesUsernameAndDetectsPhone",
+          "phoneIsTrimmedWithoutChangingDigits"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.AssistantRequestFingerprintServiceTests",
+        "seconds": 0.021,
+        "reportSha256": "c1c8196f9820ed97f2ce9f674e2afb67f2ece31eaf86ec32a2cd728945370f94",
+        "cases": [
+          "realHmacIsDeterministicOpaqueAndPurposeSeparated",
+          "wrongLengthOrMissingDigestIsNeverExposedAsAFingerprint"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.DevLoggingConfigurationTests",
+        "seconds": 0.002,
+        "reportSha256": "416ea15cbd0722dcef0f8477ac1e9287130beba7a1c6d914060128f13001da47",
+        "cases": [
+          "authenticationSqlParametersAreNotLoggedAtDebugLevel"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.RbacServiceTests",
+        "seconds": 0.026,
+        "reportSha256": "603f11a829b10dfa5bef503be2989837b4b5a2023d1f88fc5ea3b8a1508fd957",
+        "cases": [
+          "explicitInvalidationDelegatesToCache",
+          "cacheHitDoesNotReadMysql",
+          "cacheMissLoadsMysqlAndCachesSnapshot"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.infrastructure.AesGcmMobileProtectorTests",
+        "seconds": 0.001,
+        "reportSha256": "e8d24f68020e4a4427810bd9cabc1e5ec1dc22e46ed62cb88db050b11e460621",
+        "cases": [
+          "encryptionUsesRandomNonceWhileLookupHashRemainsStable",
+          "revealRejectsTamperedCiphertext"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.auth.infrastructure.AesGcmSensitiveTextProtectorTests",
+        "seconds": 0.004,
+        "reportSha256": "889ff61647f9c1f8cb69d39306b9e8884647b82f6b5305603447bbd1d9503ec2",
+        "cases": [
+          "rejectsPurposeSubstitutionAndCiphertextTampering",
+          "roundTripsUnicodeAndUsesRandomNonces"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.AnswerCitationDefaultsTests",
+        "seconds": 0.016,
+        "reportSha256": "f1bfd62d9ff62b07401825c7f40b53fd14f1ffda095d582148b1063d724bb328",
+        "cases": [
+          "deploymentDefaultIsFive",
+          "invalidDeploymentLimitsPreventStartup",
+          "configuredTenIsSupported"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.ApiVersionContractTests",
+        "seconds": 0.177,
+        "reportSha256": "dc3f3550d22831b23e7c67795b354777ebc0d40461aefaf9d42ae86f5da04bca",
+        "cases": [
+          "everyRestControllerMappingUsesTheVersionedApiPrefix"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.AssistantEntryControllerGateTests",
+        "seconds": 0.078,
+        "reportSha256": "37c7a1e0b57016faa140e7ff6e415ba6b4bda98c3667c54daa7f098e63a36f67",
+        "cases": [
+          "proposalAndConfirmationCheckBeforeMutation",
+          "getReplayDoesNotCheckSwitches",
+          "disabledPostDoesNotEnterEitherStreamService",
+          "normalAndGuideUseSeparateGateKinds",
+          "legacyExplicitControllerConstructorPreservesOldBehavior",
+          "guestOriginStillCheckedBeforeProposalGate"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.AssistantRequestRateControllerGateTests",
+        "seconds": 0.014,
+        "reportSha256": "136ea76f64b8603750eb99960c95f508198ef73079f2dc8471724845d4ec0e30",
+        "cases": [
+          "malformedPreviewAndUntrustedGuestOriginNeverCharge",
+          "limitedPreviewNeverCreatesAProposal",
+          "normalAndGuideChargeAfterEntryGateAndBeforeOpening",
+          "entryDenialDoesNotConsumeHourlyQuota",
+          "previewChargesBeforeCallingProposalService",
+          "limitedStreamNeverCallsTheBusinessOrOwnerServices",
+          "confirmationAndReplayDoNotChargeEvenIfHourlyQuotaIsExhausted"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.AssistantRequestRateDefaultsTests",
+        "seconds": 0.142,
+        "reportSha256": "b9bf98f51654b9dad86f2c8fbc022700b79055653f00ee0549319e39dd53f3aa",
+        "cases": [
+          "typedDocumentAcceptsOnlyTheSameRanges",
+          "userMustExceedGuestAndStayWithinTheSupportedMaximum",
+          "invalidDeploymentLimitsPreventStartup",
+          "deploymentOverridesAreTypedAndUsed",
+          "defaultBindingIsTwentyAndOneHundred"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.DynamicChatRequestTimeoutTests",
+        "seconds": 0.046,
+        "reportSha256": "b3462e4b04e9771be204ffdca720efd96f628d7bac1df8ec2c1b4c957a29e6bf",
+        "cases": [
+          "eachCompleteAttemptReadsNewTimeout",
+          "streamBuildsRequestWithDynamicTimeout",
+          "invalidSettingsDoNotChargeBudgetOrReachTransport",
+          "legacyExplicitTransportConstructorPreservesDeploymentTimeout"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.DynamicModelBudgetLimitsTests",
+        "seconds": 0.01,
+        "reportSha256": "c2cfe183bcf2a7732c7f800fd2d8e63818919aaad0d8723e6b0e60c6760a4339",
+        "cases": [
+          "snapshotUsesCurrentLimitsAndPreservesObservedUsedValues",
+          "settingsOutageDoesNotReachRedisOrBypassTheGate",
+          "everyAttemptReadsCurrentLimitsWithoutReplacingCounterKeys"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.KnowledgeRetrievalDefaultsTests",
+        "seconds": 0.014,
+        "reportSha256": "aeebaf6d3ec05a595be7ac98d1a312c58754a4b0db46c694e725bcbc4b989e9f",
+        "cases": [
+          "defaultsMatchTheExistingReferencePolicy",
+          "invalidDeploymentPolicyPreventsStartup",
+          "explicitPolicySupportsThresholdEndpointsAndIndependentRouteBounds"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.ModelAndWorkerPropertyBindingTests",
+        "seconds": 0.094,
+        "reportSha256": "98864f829e3c7d5d33e9253807759b0cc81a523bddc22e2a06417f5f3937fcb7",
+        "cases": [
+          "bothWorkerBeansBindNondefaultSchedulingBounds",
+          "absentProvidersStayUnconfiguredAndWorkersStayDisabledWithSafeDefaults",
+          "invalidValuesFailStartupInsteadOfSilentlyUsingNoArgDefaults",
+          "applicationYamlResolvesDocumentedEnvironmentNamesIntoClientBeans",
+          "actualSpringBeansReceiveProviderSettingsAndExplicitZeroRetryAndBudget"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.OrderPaymentRetentionDefaultsTests",
+        "seconds": 0.027,
+        "reportSha256": "3dc421f99fc8a35b17ccf7ccc174bb081146c22ada031cdf03d798face0b9fc7",
+        "cases": [
+          "existingDeploymentPropertyKeepsThirtyMinuteDefault",
+          "fiveAndOneHundredTwentyMinutesAreSupported",
+          "invalidOrFractionalMinuteDeploymentValuesPreventStartup"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.RedisModelCallBudgetTests",
+        "seconds": 0.281,
+        "reportSha256": "f4c7198fa07ca9471d29bddbc1c7b5fb0a5205c8e5b9cf4921b250279635c6b5",
+        "cases": [
+          "missingCounterFailsClosedWithoutLeakingRedisDetails",
+          "malformedOrInconsistentRedisStateFailsClosed",
+          "snapshotMapsBothCountersToOneUtcResetBoundary"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.WorkerSchedulingConfigurationTests",
+        "seconds": 0.075,
+        "reportSha256": "444c116c1ca8d7f34045227b06f9eb28073c7a3695e49a965d0052e3ac72d741",
+        "cases": [
+          "productAndKnowledgeWorkersCanBeEnabledTogether"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.config.DeploymentSafetyValidatorTests",
+        "seconds": 0.002,
+        "reportSha256": "444a3df48c84728f41c2c263f6a7cd05d3468e3611dc967a7b6734b3b0c489e9",
+        "cases": [
+          "rejectsMissingSecretsAndDevelopmentResources",
+          "acceptsIsolatedStagingConfiguration",
+          "rejectsInsecureOrPathBasedCorsOrigins"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.health.ActuatorAdminHealthSnapshotAdapterTests",
+        "seconds": 0.136,
+        "reportSha256": "7623c61c48a63e6070ee4d82f6d1c0fb7551c978f87aebe9319ebcceedabe216",
+        "cases": [
+          "mapsTaskQueuesAndSanitizesFailedTaskErrors",
+          "mapsNullActuatorComponentStatusToUnknown",
+          "mapsActuatorComponentsAndOnlyNonSecretModelConfiguration",
+          "mapsDeadOutboxEventsIntoFailedTaskDetails"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.security.AuthorizationDependencyFailureTests",
+        "seconds": 0.122,
+        "reportSha256": "1c1d53e694ca6f906f887b036fe78c43112945c8724cc835faa12ba1d3794267",
+        "cases": [
+          "databaseFailureAfterJwtValidationGetsSanitizedRetryable503",
+          "databaseFailureAfterJwtValidationGetsSanitizedRetryable503",
+          "databaseFailureAfterJwtValidationGetsSanitizedRetryable503",
+          "invalidCredentialsRemain401WithoutRetryingAuthentication"
+        ]
+      },
+      {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.bootstrap.web.GlobalExceptionHandlerTests",
+        "seconds": 0.007,
+        "reportSha256": "39a9c86331a541baa857f688ade13234e95d671faab5d553f258d9d4b46fa0e4",
+        "cases": [
+          "unavailableDatabaseMapsToRetryableDependencyFailureWithoutLeakingDetails",
+          "rateLimitResponseIncludesRetryAfterAndIsNotCacheable",
+          "rollbackFailurePreservesMaskedConnectionFailureAs503",
+          "transactionCreationFailureMapsToRetryableDependencyFailure",
+          "cyclicCauseChainTerminatesWithoutExposingDetails",
+          "unexpectedExceptionResponseDoesNotExposeExceptionDetails",
+          "connectionLostDuringQueryMapsToRetryableDependencyFailure",
+          "rollbackWithConnectionSqlStateIs503WithoutOriginalApplicationException",
+          "nonConnectionTransactionFailuresAreNotMisclassifiedAsUnavailable",
+          "nonConnectionTransactionFailuresAreNotMisclassifiedAsUnavailable",
+          "nonConnectionTransactionFailuresAreNotMisclassifiedAsUnavailable",
+          "dependencyApiExceptionAlsoGetsRetryAndNoStoreHeaders"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.catalog.CategoryTreeServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "950fdc12aee71a112f4b6856295489ba4681e9da11b52c40950239e093cb42b9",
+        "cases": [
+          "duplicateIdFailsFast",
+          "emptyRepositoryReturnsEmptyTree",
+          "cycleFailsFastInsteadOfRecursingForever",
+          "buildsStableTreeAndDoesNotPromoteOrphans",
+          "moreThanFiveLevelsFailsFast"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.catalog.DictionaryServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "cf82e72110cfa259643fc1f858d842d24d6bb58735345d92feb2d54b31b6b9fd",
+        "cases": [
+          "cacheHitNormalizesTypeCodeAndSkipsMysql",
+          "cacheMissLoadsMysqlAndCachesResult",
+          "missingDictionaryReturnsStableNotFoundError"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.catalog.GuideCatalogConfirmationServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "dbc0db752a80e3525f4ba040b3b8ff982948ac1e2871affa1d7e0c8075f26846",
+        "cases": [
+          "bindsCanonicalDefinitionsAndBrandIdentity",
+          "disabledAmbiguousOrNonCanonicalDefinitionsHaveNoProof",
+          "emptyCatalogSlotsCanStillConfirmExplicitBudgetOrScenario",
+          "changedOptionsInvalidateProofEvenIfSelectedValueRemainsValid"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.catalog.GuideCatalogMappingServiceTests",
+        "seconds": 0.003,
+        "reportSha256": "9ff44d21fbc371ddc5971d5bac187e8c3473e3088a7c28dee3b80fdfb0f2e5e7",
+        "cases": [
+          "invalidRequestsAreRejectedBeforeDatabaseAccess",
+          "mapsOnlyExactDefinitionsToCodesAndCurrentBrandNames",
+          "categoryMissingOrAmbiguousNeverChoosesFirst",
+          "unknownAmbiguousOrUncontrolledSpecsRejectWholePreview",
+          "duplicateAxisAliasesAndAmbiguousBrandsCannotSilentlyOverwrite",
+          "specificationRemovalReferencesRequireOneExactValidAxisWithoutInventingAValue",
+          "malformedOptionsAndInventedValuesAreRejected",
+          "incrementCanResolveSpecNamesAgainstConfirmedCategoryWithoutModelInventedIds"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.catalog.ProductWriteServiceTests",
+        "seconds": 0.053,
+        "reportSha256": "4792fddb3460105141e72686c15b9077d65e3e751a9c212257149ab636e52567",
+        "cases": [
+          "liveEditPreservesNullableBrandAndAppendsCurrentVersionEvent",
+          "outboxFailureBecomesSanitizedUnavailableForTransactionalRollback",
+          "rejectedOptimisticWriteCannotQueueAnEvent",
+          "staleVersionDoesNotUpdateOrEmit",
+          "draftsAndOffSaleEditsDoNotInventLiveProjectionWork"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.embedding.EmbeddingContractDescriptorTests",
+        "seconds": 0.003,
+        "reportSha256": "34fe6c41ee1f24f324d996f8019e4eb10b023726c0c9a68d2f5c66059eb3d0e4",
+        "cases": [
+          "credentialRotationDoesNotExposeOrChangePublicContract",
+          "modelAndRetryPolicyChangesInvalidateStoredContract"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.embedding.EmbeddingContractTests",
+        "seconds": 0.052,
+        "reportSha256": "f498d64aa37f54d9e99dd0f055cac8dd3526951bbb4e0cb755d84b2b101d695e",
+        "cases": [
+          "vectorRejectsNonFiniteValues",
+          "unconfiguredProviderFailsBeforeNetworkCall",
+          "dimensionContractRejectsDifferentProviderDimension"
+        ]
+      },
+      {
+        "tests": 49,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.embedding.OpenAiCompatibleEmbeddingClientTests",
+        "seconds": 0.889,
+        "reportSha256": "87939e78fad1d48ad7898c3c51574c21890b9535e04a54c11661de015928a911",
+        "cases": [
+          "recognizesTopLevelQuotaCodeWithoutRetainingProviderBody",
+          "dailyBudgetCountsRetriesAndBlocksTransportBeforeNextAttempt",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "rejectsInvalidBatchIndicesWithoutRetry",
+          "dashScopeV4CapsLegacyBatchSettingBeforeSendingRequest",
+          "retriesTransientStatusThenRecovers",
+          "retriesTransientStatusThenRecovers",
+          "retriesTransientStatusThenRecovers",
+          "configurationRenderingRedactsKeyAndUrl",
+          "interruptionStopsRetryAndPreservesInterruptFlag",
+          "rejectsInvalidBatchBeforeSending",
+          "dimensionMismatchIsNotRetried",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "transportRetriesAreBoundedAndDoNotLeakCause",
+          "retriesTimeoutThenRecovers",
+          "quotaExhaustionIsTypedAndNeverRetriedOrLeaked",
+          "quotaExhaustionIsTypedAndNeverRetriedOrLeaked",
+          "doesNotRetryRejectedRequests",
+          "doesNotRetryRejectedRequests",
+          "doesNotRetryRejectedRequests",
+          "doesNotRetryRejectedRequests",
+          "doesNotRetryRejectedRequests",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "rejectsProtocolFailuresWithoutRetryOrRawBodyLeak",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation",
+          "sendsExplicitDimensionsAndPreservesTextVectorAssociation"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.AdminFailedMediaRecoveryControllerTests",
+        "seconds": 0.01,
+        "reportSha256": "899de821c79d801f2f0130990981267a66b0a36caa49be95bec0c10822205b40",
+        "cases": [
+          "onlyLiteralTrueSingleFieldJsonIsAccepted",
+          "nonCanonicalOrOutOfRangeIdsAreRejected",
+          "callerScopeCannotBePassedInQuery",
+          "receiptHasNoStorageIdentityAndIsNotCached"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.AdminOwnedFailedMediaControllerTests",
+        "seconds": 0.01,
+        "reportSha256": "7c8cd14fdb01fb46618998c77fb51c054068de1a5779aa4db0ea9673e700d260",
+        "cases": [
+          "defaultPageIsBoundedAndNoStore",
+          "maximumExplicitBoundsAreForwarded",
+          "arbitraryScopeCannotBeSelected",
+          "duplicateEmptyNonCanonicalAndOverLimitAreRejected"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.FailedProductMediaRecoveryServiceTests",
+        "seconds": 0.004,
+        "reportSha256": "6e2b384ded8ef31cc11fdb310eafb33208958942047e4cc2d5f73f7b7c364c16",
+        "cases": [
+          "failedStorageLeavesMetadataRetryable",
+          "activeUploadingRecentAndInconsistentDeletedRecordsAreProtected",
+          "exactObjectKeyIsRequired",
+          "scopeMissNeverTouchesStorage",
+          "referencesPreventIrreversibleDeletion",
+          "metadataConflictCanRetryIdempotentStorageDelete",
+          "refusesInvalidIdentityAndUnsafeKeysBeforeRepositoryOrStorage",
+          "matchingDeletedMetadataDoesNotIssueAnotherDelete",
+          "successfulDeletePrecedesMetadataAndExactQuietBoundaryIsEligible"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.FileObjectLifecycleServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "c9fa6293cd5c9bbbdce60f050db27576d2b63a1d580d76af1edb9cb1199c9f4d",
+        "cases": [
+          "deletionRequiresAnActiveMetadataTransition",
+          "deletionReportsConcurrentOrMissingStateChange"
+        ]
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.KnowledgeUploadCleanupServiceTests",
+        "seconds": 0.027,
+        "reportSha256": "7fd280c457d2d0b65cbc0b19dbe84135d83d4f72abccf356a1e94032202eb756",
+        "cases": [
+          "failedObservationPreservesPendingIntentAndDoesNotDelete",
+          "auditFailureAfterPhysicalDeletionDoesNotSendAnotherDelete",
+          "absentObjectCompletesWithoutDeletionPermit",
+          "revokedAuthorityAfterObservationPreventsDelete",
+          "objectStillPresentAfterDeleteIsNotReportedCompleted",
+          "lostDeleteAcknowledgementIsResolvedByAbsenceWithoutSecondDelete",
+          "exhaustedBudgetNeverIssuesAnotherDelete",
+          "presentObjectGetsOneDurablePermitAndVerifiedDeletion",
+          "alreadyCompletedNaturalReplayNeverContactsStorage",
+          "lostCompletionCommitAcknowledgementUsesPersistedReceipt"
+        ]
+      },
+      {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.KnowledgeUploadCleanupTransactionsTests",
+        "seconds": 0.031,
+        "reportSha256": "e9bd03d617e80d151fe6d26676db96edb43c7ddcff8bc6d3755fcc9d01ccd1f9",
+        "cases": [
+          "expiredLeaseGetsNewTokenAndOldOwnerCannotReserveDelete",
+          "completedStateWithoutDurableReceiptCannotBeReplayed",
+          "completionHasOneAtomicMetadataStateAndActualRoleAudit",
+          "concurrentRequestCannotTakeUnexpiredLease",
+          "staleUploadingIsFailedBeforeIntentExecution",
+          "anyReferenceBlocksAdmission",
+          "mismatchedFingerprintCannotCreateIntent",
+          "deletionPermitsAreCumulativeAndStopAtThree",
+          "referencesAddedAfterClaimPreventNetworkPermit",
+          "activeFileIsAlwaysProtectedEvenWithoutReferences",
+          "quietPeriodPreventsStartingRecentFailedUpload",
+          "claimPersistsIntentAndLeaseWithCurrentRoleAudits"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.KnowledgeUploadFileServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "e6ab2b0f2afda544fdf564f5075bde74cb338490bafe4472c880c9031738560b",
+        "cases": [
+          "contentOrKeyMismatchPreventsActivation",
+          "unregisteredFailureIsRepeatableWithoutChangingOtherStates",
+          "activationRequiresMatchingUnreferencedUploadingFile",
+          "activeOrForeignFilesCannotBeFailedOrDeleted",
+          "anyReferencePreventsFailureTransition"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.MinioPropertiesTests",
+        "seconds": 0.004,
+        "reportSha256": "d15a8909c6bc7f6946a6f02d72d2b68ba3cedc573b2758ad29bdeec69493c76e",
+        "cases": [
+          "rejectsZeroNegativeAndSubMillisecondTimeouts",
+          "existingConfigurationBindsWithFiniteDefaultsAndAllowsOverrides"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.OwnedFailedMediaQueryServiceTests",
+        "seconds": 0.007,
+        "reportSha256": "592e8c7f6224de7f5cce6d86c711a2e6e62b54aa1fc677d65486ce7c9993e19b",
+        "cases": [
+          "invalidBoundsDoNotTouchIdentityOrDatabase",
+          "pageFailureCannotBecomeEmptySuccess",
+          "currentDatabaseGrantOverridesCachedClaim",
+          "projectionIsMetadataOnlyAndUnknownMimeDoesNotLeak",
+          "missingBucketScopeIsUnavailable",
+          "maximumBoundedPageIsAllowedWithoutStorage",
+          "countFailureCannotBecomeZero",
+          "authenticationIsRequired"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.OwnedFailedMediaRecoveryServiceTests",
+        "seconds": 0.032,
+        "reportSha256": "e323d82e85be77b7ea2558e72ca3532f32d07af5ab694733ed71fcbc3afdc182",
+        "cases": [
+          "anotherCreatorIsHidden",
+          "explicitConfirmationIsRequiredBeforeLookup",
+          "forgedPermissionsCannotReplaceFreshDatabaseGrant",
+          "coreFailureNeverBecomesSuccess",
+          "scopeAlwaysComesFromPrincipalAndStoredKey",
+          "missingPrincipalIsUnauthorized"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.file.ProductMediaUploadServiceTests",
+        "seconds": 0.03,
+        "reportSha256": "4a8dd6e1c45f13bb10860d3e8f4f7e9ed952467a6469dc9440600ea940407fdf",
+        "cases": [
+          "storageFailureMarksMetadataFailed",
+          "activationFailureDeletesUploadedObjectAndMarksMetadataFailed"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.FulfillmentClaimAuthorityTests",
+        "seconds": 0.005,
+        "reportSha256": "2fca84badf3066646f253de0eca638fdcdc2a4be450dc335fa1cb3903b0331a2",
+        "cases": [
+          "emptyReservationsStillRejectWithoutClaimInsert",
+          "alreadyClaimedGroupStillConflictsWithoutAnotherInsert",
+          "authorizationThenWarehouseAreRecheckedAfterClaimInsertBoundary",
+          "warehouseDeniedBeforeOrderTransition",
+          "currentAuthorityDeniedBeforeOrderOrRepositoryWork",
+          "usesGuardScopedWarehouseDecisionWithoutCachedAdministratorExpansion",
+          "warehouseRevocationAfterInsertRaisesRuntimeDenial",
+          "databaseFailureKeepsOriginalGlobalErrorHandlingPath",
+          "overflowingWarehouseIdStillFailsValidation",
+          "missingIdentityUsesGuardUnauthorizedResult",
+          "invalidOrderIdStillFailsValidationWithoutDatabaseAuthorization",
+          "orderStateConflictPreventsClaimRepositoryWrites",
+          "usesCurrentActorAndPreservesOrderStatusVersionAndClaimLines",
+          "revocationAfterInsertRaisesRuntimeDenialInsideTransactionalMethod",
+          "databaseAdministratorScopeCanBeUsedWithoutSeparateWarehouseMapping",
+          "claimRetainsRuntimeRollbackWithShortReadCommittedTransaction"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.FulfillmentManagementAuthorizationTests",
+        "seconds": 0.001,
+        "reportSha256": "e4337a79016f142e5e61f5e841d3e14b45ccf8013779fbbe24e1df483db50b84",
+        "cases": [
+          "cachedAdministratorCannotExpandCurrentDatabaseWarehouseScope",
+          "recheckRejectsDatabaseRevocation",
+          "recheckRejectsGlobalScopeChangeBeforeReturningPriorData",
+          "missingPrincipalIsUnauthorizedWithoutQueryingDatabase",
+          "databaseFailureIsUnavailableWithFixedMessage",
+          "databaseAdministratorGetsGlobalScopeWithoutTrustingCachedRoles",
+          "cachedPermissionCannotOverrideAbsentCurrentDatabaseAuthorization"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.FulfillmentMockLogisticsAuthorizationTests",
+        "seconds": 0.001,
+        "reportSha256": "0a223c57b6da02250a7d3c11dfd89fe34cc002f47bb27a4ce3b6f5f67908fc79",
+        "cases": [
+          "finalMockCheckDoesNotFallBackToOrdinaryDualGrant",
+          "mockAuthorizationDependencyFailureIsFixed503",
+          "missingIdentityDoesNotQueryEitherGrant",
+          "finalMockCheckRejectsChangedActorScope",
+          "mockAdmissionUsesItsOwnAdministratorGrantWithoutRequiringOrderRead",
+          "cachedAdministratorCannotReplaceAbsentCurrentAdministratorGrant"
+        ]
+      },
+      {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.FulfillmentQueueAuthorityTests",
+        "seconds": 0.031,
+        "reportSha256": "089d2a67d872ef73ab4895a6a1c2282ef3083cab9afdefe20285d588e55c899e",
+        "cases": [
+          "revocationAfterMaskMappingStillPreventsAnyResultReturn",
+          "preservesQueryFiltersPageAndMaskedRowMapping",
+          "addressFailureDoesNotReturnPartialPage",
+          "currentDatabaseAdministratorCanUseGlobalWarehouseScope",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "originalInvalidParametersRemainRejected",
+          "changedAdministratorScopeAtFinalGuardDoesNotReturnPriorGlobalRows",
+          "repositoryDependencyExceptionRetainsExistingGlobalErrorHandling",
+          "entryDenialDoesNotReadRepositoryOrRevealAddresses",
+          "queueReadUsesShortReadCommittedReadOnlyTransaction",
+          "revocationCommittedAfterQueryPreventsReturningMappedRows",
+          "maximumPageSizeAndEqualTimeBoundsRemainAccepted",
+          "defaultAndAllStatusParametersRemainCompatible",
+          "forwardsScopedDatabaseDecisionWithoutCachedAdministratorExpansion",
+          "entryDependencyUnavailableDoesNotReadOrRevealAddresses",
+          "emptyPageStillRechecksAuthorityWithoutAddressMapping"
+        ]
+      },
+      {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.FulfillmentShipmentAuthorityTests",
+        "seconds": 0.007,
+        "reportSha256": "7c4628d9f960873355da99e951dbb8bdb84c57bd2750556787307c008784c2fe",
+        "cases": [
+          "warehouseReassignmentAfterWritesRejectsEvenWhenPermissionsRemain",
+          "duplicateTrackingNumberRetainsConflictInsteadOfReturningSuccess",
+          "successfulShipmentRechecksAfterAllInventoryShipmentEventAndOrderWrites",
+          "unauthorizedInitialWarehouseDoesNotLockOrderOrMutateInventory",
+          "revocationAfterRealWorkRejectsBeforeReturningSuccess",
+          "partialOrderStillRechecksAfterShipmentEventWithoutChangingOrderStatus",
+          "shipmentVersionConflictRetainsExistingConflictWithoutInventoryWrites",
+          "cachedAdministratorRoleDoesNotBypassCurrentScopedWarehouseAuthority",
+          "inventoryVersionConflictRetainsExistingConflictWithoutShipmentEvent",
+          "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite",
+          "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite",
+          "entryAuthorizationFailurePrecedesEveryBusinessReadAndWrite",
+          "duplicateInventoryDeductionRetainsConflictInsteadOfShippingAgain"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.InventoryCurrentAuthorityAdjustmentTests",
+        "seconds": 0.039,
+        "reportSha256": "4cbe5ea46de93b3c9b017b1a44859814d5d329e0acb40bda7cec404be3aa7d56",
+        "cases": [
+          "reservedStockFloorStillRejectsNegativeAvailability",
+          "replayRequiresFreshWarehouseAndAuthorityChecks",
+          "uniqueKeyRaceCannotReplayAfterActorRevocation",
+          "revokedActorCannotTouchInventoryDespiteCachedAdministrator",
+          "ledgerFailureIsUnavailableAndDoesNotCommit",
+          "revocationAfterLedgerWriteRollsBackTransaction",
+          "warehouseRevocationAfterWriteRollsBackTransaction",
+          "unauthorizedWarehouseCannotBeAdjusted",
+          "adjustmentUsesDatabaseScopeAndShortReadCommittedTransaction"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.InventoryCurrentAuthorityReadTests",
+        "seconds": 0.026,
+        "reportSha256": "3c226e48577998a037836cd200768a0ab5a037050d0a7553edb20c4c5a46e08e",
+        "cases": [
+          "revokedDuringReadReturnsNoPriorRows",
+          "inventoryPreservesFiltersAndCurrentScopedQuery",
+          "inventoryDependencyFailureIsNotAnEmptyPage",
+          "warehousesUseCurrentDatabaseScopeAndRecheck",
+          "ledgerCannotReadAnotherWarehouse",
+          "ledgerRechecksCurrentWarehouseAfterReading",
+          "deniedCurrentActorDoesNotReadInventoryEvenWithCachedAdministrator"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.InventoryManagementAuthorizationTests",
+        "seconds": 0.001,
+        "reportSha256": "14fea36c9dcf64be7e6e811565acf31dc01bf9a0e104d36d283e5e8be4611c33",
+        "cases": [
+          "cachedAdministratorCannotExpandCurrentDatabaseWarehouseScope",
+          "recheckRejectsDatabaseRevocation",
+          "recheckRejectsGlobalScopeChangeBeforeReturningPriorData",
+          "missingPrincipalIsUnauthorizedWithoutQueryingDatabase",
+          "databaseFailureIsUnavailableWithFixedMessage",
+          "databaseAdministratorGetsGlobalScopeWithoutTrustingCachedRoles",
+          "cachedPermissionCannotOverrideAbsentCurrentDatabaseAuthorization"
+        ]
+      },
+      {
+        "tests": 38,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.ShipmentEventAuthorityTests",
+        "seconds": 0.038,
+        "reportSha256": "a32f22403a4311650ba7f126ff2149ddf5ce7064d9314121fea0d2807b9eecf6",
+        "cases": [
+          "newEventEarlierThanLatestRemainsRejected",
+          "newEventEarlierThanLatestRemainsRejected",
+          "normalMallEventAllowsExplicitlyGrantedNonAdministratorRole",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "revocationRejectsEveryReturnBranchIncludingReplays",
+          "cachedAdministratorCannotBypassCurrentMallWarehouseScope",
+          "duplicateReplayKeepsItsOriginalPositionBeforeLatestTimeValidation",
+          "duplicateReplayKeepsItsOriginalPositionBeforeLatestTimeValidation",
+          "cachedAdministratorCannotEnterMockModeAfterDatabaseAdministratorRevocation",
+          "duplicateKeyWithoutMatchingEventRetainsOriginalFailure",
+          "duplicateKeyWithoutMatchingEventRetainsOriginalFailure",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "currentAuthorizationFailurePrecedesBusinessAccess",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "allThreeSuccessPathsUseMatchingFinalGuardAndWarehouseCheck",
+          "createdShipmentCannotReceiveAnEvent",
+          "createdShipmentCannotReceiveAnEvent",
+          "mockEventUsesItsOwnDatabaseGrantPathWithoutOrderReadPermission",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "finalWarehouseCheckRejectsEveryReturnBranchAfterAssignmentOrWarehouseStateChange",
+          "equalLatestTimestampRemainsAllowed",
+          "equalLatestTimestampRemainsAllowed"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.fulfillment.ShipmentEventPrecisionTests",
+        "seconds": 0.047,
+        "reportSha256": "a7c7553b1a813af959f4a329085078f298d9aa37734b39b803cde3b5d4509672",
+        "cases": [
+          "distinctEventWithinTheLatestStoredMillisecondDoesNotMoveBackwards",
+          "distinctEventWithinTheLatestStoredMillisecondDoesNotMoveBackwards",
+          "nullTimeIsRejectedBeforeAuthorizationOrPersistence",
+          "nullTimeIsRejectedBeforeAuthorizationOrPersistence",
+          "originalRequestAndDifferentFractionsWithinItsMillisecondReplayOneStoredEvent",
+          "originalRequestAndDifferentFractionsWithinItsMillisecondReplayOneStoredEvent",
+          "endOfSecondFractionIsTruncatedWithoutRoundingIntoTheNextSecond",
+          "endOfSecondFractionIsTruncatedWithoutRoundingIntoTheNextSecond",
+          "lookupInsertAndFirstResponseShareTheSamePersistableMillisecond",
+          "lookupInsertAndFirstResponseShareTheSamePersistableMillisecond",
+          "duplicateKeyFallbackUsesTheSameCanonicalTimestamp",
+          "duplicateKeyFallbackUsesTheSameCanonicalTimestamp",
+          "millisecondAlignedInputRemainsUnchanged",
+          "millisecondAlignedInputRemainsUnchanged",
+          "fractionInPreviousMillisecondStillFailsChronologicalValidation",
+          "fractionInPreviousMillisecondStillFailsChronologicalValidation"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeChunkPreviewServiceTests",
+        "seconds": 0.019,
+        "reportSha256": "e9d4263517eee39c812e56274fe7a2dac7919055d3d04ffc6c5188caa88461a3",
+        "cases": [
+          "revokedCurrentAuthorityStopsBeforePrivateDocumentRead",
+          "rejectsUnsupportedIdsBeforeParsing",
+          "rejectsUnsupportedIdsBeforeParsing",
+          "rejectsUnsupportedIdsBeforeParsing",
+          "rejectsUnsupportedIdsBeforeParsing",
+          "reviewRequiredDocumentReturnsNoContentAndDoesNotChunk",
+          "rejectsInvalidVersionAndPageSize",
+          "returnsBoundedPagedChunkPreview",
+          "revocationAfterDocumentReadSuppressesPreviewContent"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeChunkingServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "9c3dc03d8faba0e6179d9653c0de01157104d7cf746e2c3f6f1913c9549d613c",
+        "cases": [
+          "reviewRequiredDocumentCannotBeChunked",
+          "normalizesControlCharactersAndPreservesPage",
+          "emptyPagesDoNotCreateEmptyChunks",
+          "repeatedInputProducesStableChunkNumbersAndHashes"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeEmbeddingWorkerServiceTests",
+        "seconds": 0.091,
+        "reportSha256": "73324a736fa05c894dedb4623a6a2bddff71057b52c7b4ba7db814d3781c2745",
+        "cases": [
+          "splitsLargeDocumentAndRestoresGlobalIndicesFromReorderedBatches",
+          "retriesAtWriteStageWithoutRepeatingStageTransitions",
+          "verifiesEsBeforeRegisteringMysqlChunks",
+          "lostLeaseStopsBeforeTheNextBatchAndBeforeIndexWrite",
+          "failedLaterBatchNeverWritesPartialEsOrMysqlData",
+          "duplicateBatchIndicesNeverReachIndexWriter",
+          "rejectsEmbeddingCountMismatchBeforeEsWrite"
+        ]
+      },
+      {
+        "tests": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeFailureResponseTests",
+        "seconds": 0.005,
+        "reportSha256": "45e2861de2e6f89244def7fc117f26d3f32a746fb6f9622d8e033fa7ba7f7824",
+        "cases": [
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "documentedVersionAndJobFailuresUseSameFixedVocabulary",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "unknownHistoricalCodeCannotEscapeThroughEitherResponse",
+          "metadataAndPaginationRemainIntactWhenDiagnosticsAreRedacted",
+          "oversizedStoredCodeIsNeverTruncatedIntoRecognizedPrefix",
+          "orphanDiagnosticWithoutCodeIsSuppressedOnBothResponses"
+        ]
+      },
+      {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeFileReceptionServiceTests",
+        "seconds": 0.045,
+        "reportSha256": "01525e40cfc0a4b7673a98691640aaa8745d4bac3bc08d935a9f1295c27abbff",
+        "cases": [
+          "missingSourceStopsBeforeReadingFile",
+          "duplicateContentStopsBeforeStoragePut",
+          "currentPermissionIsRequiredBeforeAnySourceOrStorageWork",
+          "emptyActualStreamIsRejectedEvenIfDeclaredSizeIsPositive",
+          "revokedPermissionAfterConfirmedCommitDoesNotDeleteRegisteredObject",
+          "storageFailureRetiresOnlyUnregisteredFileBeforeDeletion",
+          "acceptsPdfAndStagesBeforeStorageThenRegisters",
+          "unavailableCommitObservationNeverPermitsDeletion",
+          "controlCharactersInFilenameAreRejectedBeforeStaging",
+          "failedAbandonTransactionNeverPermitsDeletion",
+          "confirmedCommitAfterLostAcknowledgementReturnsOriginalReceiptAndPreservesObject",
+          "unsupportedExtensionStopsBeforeStaging"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobExecutorTests",
+        "seconds": 0.067,
+        "reportSha256": "3f651b2a44f3caf9bb88872605df71e3882308c17c6e97a6868a9c9923452f90",
+        "cases": [
+          "backgroundHeartbeatRenewsWhileEmbeddingRuns",
+          "resumesAliasStageWithoutRepeatingItsTransition",
+          "lostLeaseInterruptsWorkAndNeverOverwritesNewOwnersState",
+          "storageOutageDuringParseUsesBoundedRetryWithoutEmbeddingOrAlias",
+          "transientEmbeddingFailureUsesBoundedRetryWithoutPublishing",
+          "stopsAfterParserRequiresReview",
+          "timeLimitInterruptsWorkAndRecordsSafeTerminalFailure",
+          "quotaFailureIsRecordedOnceWithoutAliasOrAutomaticRetry",
+          "connectsParseEmbeddingAliasAndCompletionInOrder"
+        ]
+      },
+      {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobQueryServiceTests",
+        "seconds": 0.006,
+        "reportSha256": "ce53bc1be639925b3212062caf96d4955e0e869dcfcdd49a21461f3d60bd16d0",
+        "cases": [
+          "rejectsCurrentPermissionRevocationForAllOperations",
+          "missingRetryTargetIsNotFound",
+          "rejectsRetryWhenDatabaseCasDoesNotMatch",
+          "returnsDetailForAnExistingJob",
+          "acceptsMaximumSupportedId",
+          "currentAuthorizationDatabaseFailureIsSanitized",
+          "rejectsDetailWhenJobDoesNotExist",
+          "acceptsRetryAndReturnsRetryWait",
+          "permissionRevokedAfterCasPreventsAudit",
+          "normalizesSupportedFiltersAndUsesBoundedDefaults",
+          "rejectsIdsOutsidePositiveSignedLongRange",
+          "rejectsIdsOutsidePositiveSignedLongRange",
+          "rejectsIdsOutsidePositiveSignedLongRange",
+          "rejectsIdsOutsidePositiveSignedLongRange",
+          "auditFailureIsSanitizedAndPropagatedForTransactionRollback",
+          "rejectsUnknownStatusStageAndOutOfRangePageSize",
+          "rejectsMissingPrincipalBeforeAnyDatabaseLookup"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobResponseTests",
+        "seconds": 0.0,
+        "reportSha256": "55ded0a7e36e772fc16d5c19dba90896f58d812c6fa4e9e997b818b46e7913b9",
+        "cases": [
+          "orphanMessageWithoutCodeIsSuppressed",
+          "unknownStoredCodeAndMessageAreNotExposed",
+          "knownFailureUsesFixedPublicMessage"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobSchedulerTests",
+        "seconds": 0.03,
+        "reportSha256": "b6dcc1ef5907626f16912298ea24427164608bd0e188fa067bded969b6642b79",
+        "cases": [
+          "settingsRejectUnsafeHeartbeatAndUnboundedWork",
+          "claimsOneAtATimeWithUniqueOwnersAndHonorsPollBound",
+          "emptyQueueDoesNotBusyLoop"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobStageServiceTests",
+        "seconds": 0.019,
+        "reportSha256": "1519c225c935768c67b172ed3208ee4cb594e514135f31437aa4ab95198cc09e",
+        "cases": [
+          "reportsCompareAndSetConflict",
+          "rejectsSkippedStageBeforeWriting",
+          "rejectsInvalidProgressBeforeWriting",
+          "advancesOneStageWithCompareAndSet"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexJobWorkerServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "588a327a43624622bd15a617fd83d781cfc7bf1a9c6fedd010986a78bba598c9",
+        "cases": [
+          "rejectsInvalidWorkerAndBatchBeforeRepositoryCall",
+          "rejectsHeartbeatWhenLeaseWasLost",
+          "claimsWithNormalizedWorkerAndBoundedLimit"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexRetryPolicyTests",
+        "seconds": 0.0,
+        "reportSha256": "562c8b890640bc7da90e5eb3b0d58fe387b900bb10d7d6a24bf69cc9d569bea3",
+        "cases": [
+          "retriesOnlyFailedJobsWithinConfiguredBudget",
+          "exponentialDelayIsBounded"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexStagePolicyTests",
+        "seconds": 0.0,
+        "reportSha256": "3f9be5710dbab8c639ea47647f3d7ceebe0a868cb0f3456fe0f727cd3e08a31d",
+        "cases": [
+          "advancesOnlyThroughThePersistedPipelineOrder",
+          "onlyVerifiedDoneJobsMayActivateKnowledgeVersion",
+          "rejectsSkippedStageAndBackwardMovement"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeIndexWorkerConfigurationTests",
+        "seconds": 0.01,
+        "reportSha256": "6927347cfb778ec2ffa90c1ffc35f592a21451d4049d2e5ee595512c841018c5",
+        "cases": [
+          "disabledByDefaultAndDoesNotCreateBackgroundExecutors",
+          "optInBindsDefaultsAndWiresDedicatedWorkerAndHeartbeatThreads"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeManagementAuthorizationTests",
+        "seconds": 0.016,
+        "reportSha256": "0f1f01f44a301b944c7338d947aff4f6d646b5367e29f2e89004d3f1ff8f5572",
+        "cases": [
+          "cachedGrantCannotReplaceCurrentAuthority",
+          "authorizationDependencyFailureIsSanitized",
+          "currentSqlRoleWinsOverCachedRole",
+          "changedPrincipalCannotCompleteEarlierAdmission",
+          "missingPrincipalIsUnauthorized"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeParseWorkerServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "5d395195ce444d992a5c829d03bf2b70751ae4318628f53e02a737aebe851053",
+        "cases": [
+          "storageOutageIsPropagatedForBoundedDependencyRetry",
+          "parseFailureRecordsStableError",
+          "textlessPdfEndsInReview",
+          "successfulParseAdvancesOnlyToSplit",
+          "claimWithoutLeaseCannotReadObject",
+          "lostLeaseCannotWriteParseResult"
+        ]
+      },
+      {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeReadFinalAuthorityTests",
+        "seconds": 0.004,
+        "reportSha256": "8c76bb6188b25a56720a8d51a3b81417502efdd7a8bb59403508fe3f1d914a7d",
+        "cases": [
+          "finalRevocationAlsoPrecedesMissingTargetResponse",
+          "finalRevocationAlsoPrecedesMissingTargetResponse",
+          "differentCurrentIdentityAfterDataReadWithholdsResult",
+          "differentCurrentIdentityAfterDataReadWithholdsResult",
+          "differentCurrentIdentityAfterDataReadWithholdsResult",
+          "differentCurrentIdentityAfterDataReadWithholdsResult",
+          "differentCurrentIdentityAfterDataReadWithholdsResult",
+          "committedRevocationAfterDataReadWithholdsResult",
+          "committedRevocationAfterDataReadWithholdsResult",
+          "committedRevocationAfterDataReadWithholdsResult",
+          "committedRevocationAfterDataReadWithholdsResult",
+          "committedRevocationAfterDataReadWithholdsResult",
+          "finalAuthorizationDatabaseFailureIsDependencyFailure",
+          "finalAuthorizationDatabaseFailureIsDependencyFailure",
+          "finalAuthorizationDatabaseFailureIsDependencyFailure",
+          "finalAuthorizationDatabaseFailureIsDependencyFailure",
+          "finalAuthorizationDatabaseFailureIsDependencyFailure"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeSourceQueryServiceTests",
+        "seconds": 0.02,
+        "reportSha256": "02e5dc48797263f90a24e8cb1486ee53fc0ef96c10c9f79262df905024e20f90",
+        "cases": [
+          "dependencyFailureDoesNotExposeSql",
+          "authorizationFailurePrecedesTargetLookup",
+          "rejectsUnsupportedIds",
+          "rejectsUnsupportedIds",
+          "rejectsUnsupportedIds",
+          "rejectsUnsupportedIds",
+          "appliesDefaultsAndNormalizesStatus",
+          "rejectsInvalidFilterAndPagingValues"
+        ]
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeSourceStatusServiceTests",
+        "seconds": 0.021,
+        "reportSha256": "356e556f6c54a382d8640182f002f28ec1c1a0046b0ae6860d193a0a89a0ea7d",
+        "cases": [
+          "metadataUpdateAuditsPriorAndCurrentVersions",
+          "currentAuthorityIsRequiredForEveryWrite",
+          "currentAuthorityIsRequiredForEveryWrite",
+          "currentAuthorityIsRequiredForEveryWrite",
+          "currentAuthorityIsRequiredForEveryWrite",
+          "rejectsSameStatusAndInvalidStatusBeforeWriting",
+          "receivedVersionStillBlocksProductRebinding",
+          "versionOverflowStopsBeforeTargetRead",
+          "versionOverflowStopsBeforeTargetRead",
+          "versionOverflowStopsBeforeTargetRead",
+          "togglesStatusWithOptimisticVersion",
+          "rejectsStaleVersion",
+          "sourceCreationUsesCurrentActorAndAuditsNormalizedResult",
+          "auditFailurePropagatesAsSanitizedDependencyFailure",
+          "postWriteRevocationPreventsAudit"
+        ]
+      },
+      {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeUploadCleanupControllerTests",
+        "seconds": 0.026,
+        "reportSha256": "8ebd157feac3dc6300b1b98c693ecbad524b89827dbb956c925198f41675a842",
+        "cases": [
+          "rejectsNoncanonicalOrOverflowIds",
+          "rejectsNoncanonicalOrOverflowIds",
+          "rejectsNoncanonicalOrOverflowIds",
+          "rejectsNoncanonicalOrOverflowIds",
+          "rejectsNoncanonicalOrOverflowIds",
+          "rejectsNoncanonicalOrOverflowIds",
+          "noClientBucketOrOwnerOverrides",
+          "boundsListPage",
+          "boundsListPage",
+          "boundsListPage",
+          "confirmedClosedRequestReturnsNoStore",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "rejectsAmbiguousOrExtendedDestructivePayloads",
+          "boundedKeysetQueryRejectsDuplicateLimit"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeUploadRegistrationServiceTests",
+        "seconds": 0.047,
+        "reportSha256": "8555d11a62c18f8e991827a4bb83a23b71038a48a48c401915dab492ffe3e675",
+        "cases": [
+          "postWriteRevocationPreventsSuccessAudit",
+          "finalRegistrationActivatesAndAuditsUnderSameCallerTransaction",
+          "activeFileWithoutMatchingReceiptIsNotReportedAsCommitted",
+          "stageCapturesSourceVersionAndOwnedFile",
+          "disabledSourceCannotReceiveFile",
+          "duplicateAfterStagingCannotCreateSecondVersion",
+          "sourceChangeDuringUploadPreventsActivation",
+          "recoveredReceiptUsesAssignedVersionNotCurrentMaximum"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionActionConsentTests",
+        "seconds": 0.004,
+        "reportSha256": "dc74aa4772ebeccbc1a449b8679e65e8b02938454e6572be5ae158239c8bec7b",
+        "cases": [
+          "normalizedUnicodeReasonHasStableUtf8AuditHash",
+          "otherActionsCannotSilentlyDiscardReason",
+          "otherActionsCannotSilentlyDiscardReason",
+          "explicitConsentBindsExactActionTargetAndSourceVersion",
+          "explicitConsentBindsExactActionTargetAndSourceVersion",
+          "explicitConsentBindsExactActionTargetAndSourceVersion",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "invalidReasonCannotBecomeAuditableConsent",
+          "unicodeCodePointBoundaryIsBoundedWithoutSplittingCharacters",
+          "missingOrForgedConfirmationIsRejected"
+        ]
+      },
+      {
+        "tests": 46,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionActionControllerTests",
+        "seconds": 0.025,
+        "reportSha256": "530e223ca4290828762e204a9d300f8d2080438a319c8ded11240775d1dcbc4c",
+        "cases": [
+          "noncanonicalTargetIsRejected",
+          "noncanonicalTargetIsRejected",
+          "noncanonicalTargetIsRejected",
+          "noncanonicalTargetIsRejected",
+          "noncanonicalTargetIsRejected",
+          "noncanonicalTargetIsRejected",
+          "queryCannotOverrideConfirmedTarget",
+          "queryCannotOverrideConfirmedTarget",
+          "queryCannotOverrideConfirmedTarget",
+          "closedPayloadReachesServiceWithBoundConsentAndNoStore",
+          "closedPayloadReachesServiceWithBoundConsentAndNoStore",
+          "closedPayloadReachesServiceWithBoundConsentAndNoStore",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService",
+          "invalidInputStopsBeforeService"
+        ]
+      },
+      {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionActionReceiptControllerTests",
+        "seconds": 0.024,
+        "reportSha256": "2f28ea4878c4db14ab3eacaf0ecbda5ebafe0b3b78b1dd23f71b7e5685dbe822",
+        "cases": [
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "sharesStrictOriginalActionValidation",
+          "noCallerScopeOverride",
+          "unauthenticatedRequestCannotObserve",
+          "mapsHistoricalReceiptSeparatelyFromCurrentObservation",
+          "mapsHistoricalReceiptSeparatelyFromCurrentObservation",
+          "mapsHistoricalReceiptSeparatelyFromCurrentObservation",
+          "invalidIdsCannotReadHistory",
+          "invalidIdsCannotReadHistory",
+          "invalidIdsCannotReadHistory",
+          "invalidIdsCannotReadHistory",
+          "invalidIdsCannotReadHistory",
+          "onlyDocumentedOperationNames",
+          "onlyDocumentedOperationNames",
+          "onlyDocumentedOperationNames"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionActionReceiptServiceTests",
+        "seconds": 0.032,
+        "reportSha256": "e101b976083ed8681ff9d19909c4af6ba804186198ecd160f6bfe297d94e1f58",
+        "cases": [
+          "missingActorStopsBeforeAnyRead",
+          "finalAuthorizationOutageWithholdsReceipt",
+          "rechecksCurrentAuthorityAfterReadingWithoutChangingObservation",
+          "databaseOutageNeverBecomesUnconfirmed",
+          "cachedPrincipalCannotReplaceCurrentPublicationGrant",
+          "revocationAfterReadingWithholdsReceipt",
+          "missingConsentStopsBeforeAnyRead"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionDocumentServiceTests",
+        "seconds": 0.049,
+        "reportSha256": "90f1aea88e7ca3f4a2f186a37de84f0816c74172ffb9eb2d326e330c3d96e003",
+        "cases": [
+          "rejectsInlineContentWhoseHashDoesNotMatch",
+          "rejectsWrongBucketBeforeReadingObject",
+          "rejectsOversizedStreamWithoutCallingParser",
+          "verifiesAndParsesRegisteredPrivateFileThenDeletesTemporaryCopy",
+          "readsVerifiedInlineContentWithoutObjectStorageOrTika",
+          "rejectsChangedBytesWithoutCallingParser"
+        ]
+      },
+      {
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionPublicationServiceTests",
+        "seconds": 0.023,
+        "reportSha256": "a540a2f6b30fd2f82c2ce4055b54ea5d81066887ab42ae2e44d88c1262ade782",
+        "cases": [
+          "missingActorRequiresAuthentication",
+          "cachedPrincipalCannotReplaceCurrentPublicationAuthority",
+          "cachedPrincipalCannotReplaceCurrentPublicationAuthority",
+          "cachedPrincipalCannotReplaceCurrentPublicationAuthority",
+          "esFailureIsUnavailableWithoutLeakingProviderDetails",
+          "validConsentForDifferentRequestCannotBeReused",
+          "validConsentForDifferentRequestCannotBeReused",
+          "validConsentForDifferentRequestCannotBeReused",
+          "disablingDoesNotDependOnEsAvailability",
+          "incompleteOrUnfinishedIndexCannotReachEsOrActivation",
+          "staleSourceVersionStopsBeforeEsRequest",
+          "finalTransactionFailuresAreSanitized",
+          "finalTransactionFailuresAreSanitized",
+          "authorizationDatabaseFailureIsSanitized",
+          "validatesEsBeforeAtomicActivation",
+          "missingConfirmationCannotReachAuthorityOrStorage",
+          "missingConfirmationCannotReachAuthorityOrStorage",
+          "missingConfirmationCannotReachAuthorityOrStorage",
+          "rejectsSourceVersionThatCannotBeIncrementedWithinSupportedRange",
+          "invalidReadBackCannotActivate",
+          "rollbackRequiresPreviouslyDisabledVerifiedVersion"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeVersionQueryServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "1f7ed86830280c188b86b6b06de11726237afe757ddc4ee2ddbf5c682adc1d28",
+        "cases": [
+          "rejectsUnsupportedSourceId",
+          "rejectsUnsupportedSourceId",
+          "rejectsUnsupportedSourceId",
+          "rejectsUnsupportedSourceId",
+          "normalizesStatusAndKeepsBoundedDefaults",
+          "currentAuthorityRequiredBeforeLookup",
+          "dependencyFailureIsSanitized"
+        ]
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.KnowledgeWriteAuditFinalAuthorityTests",
+        "seconds": 0.006,
+        "reportSha256": "9e9568099ae2f3da7829e6150adca53edc3971c92babcd392ec782a1bd96a7d9",
+        "cases": [
+          "changedIdentityDuringAuditPreventsSuccess",
+          "changedIdentityDuringAuditPreventsSuccess",
+          "changedIdentityDuringAuditPreventsSuccess",
+          "changedIdentityDuringAuditPreventsSuccess",
+          "changedIdentityDuringAuditPreventsSuccess",
+          "revocationDuringAuditPreventsSuccess",
+          "revocationDuringAuditPreventsSuccess",
+          "revocationDuringAuditPreventsSuccess",
+          "revocationDuringAuditPreventsSuccess",
+          "revocationDuringAuditPreventsSuccess",
+          "finalAuthorizationFailureIsSanitizedDependencyFailure",
+          "finalAuthorizationFailureIsSanitizedDependencyFailure",
+          "finalAuthorizationFailureIsSanitizedDependencyFailure",
+          "finalAuthorizationFailureIsSanitizedDependencyFailure",
+          "finalAuthorizationFailureIsSanitizedDependencyFailure"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.knowledge.TikaKnowledgeDocumentParserTests",
+        "seconds": 1.13,
+        "reportSha256": "de12e6af24c025880bb041004303ea4e7b0e53dc94022c1bd97a3c5442365a95",
+        "cases": [
+          "brokenPdfReportsParseFailure",
+          "unsupportedTypeIsRejected",
+          "txtExtractsTextWithoutInventingPageNumber",
+          "htmlExtractsTitleAndBody",
+          "disguisedDocxIsRejected",
+          "docxExtractsText",
+          "textlessPdfRequiresReviewAndRetainsPageNumber",
+          "pdfPreservesPageNumbersAndTitle"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.mcp.DeliveryEstimateServiceTests",
+        "seconds": 0.006,
+        "reportSha256": "8a118ab1f4ef3634068696de3be9d1b7d77bd274a7cf8d68724f74f1fd322689",
+        "cases": [
+          "malformedInputIsRejectedBeforeRepositoryCall",
+          "unavailableSkuReturnsNoDatesWithoutGuessing",
+          "availableSkuReturnsBoundedMockWindowAndTimestamp"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.mcp.JdbcMcpToolRegistryRepositoryTests",
+        "seconds": 0.001,
+        "reportSha256": "58482013fdc2c7cd54d87ae92c6e9c451215b87b1990a400ac51659f23d765a1",
+        "cases": [
+          "readsEnabledToolsAndOnlyActiveVersionsWithRoleFilter"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.mcp.McpToolRegistryServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "9a130d9d96e7b6fcee8562418cd741edfd98296e0b96164eeae3089064d4c571",
+        "cases": [
+          "rejectsMalformedRoleFilter",
+          "aggregatesAuthorizedRolesForEachActiveTool",
+          "normalizesRoleFilterBeforeRepositoryAccess"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.AnswerCitationPolicyTests",
+        "seconds": 0.003,
+        "reportSha256": "32b87962c04bac06cebc70dbb874305ba56e238840bc669a2be374b7bb2e8cf2",
+        "cases": [
+          "windowIsCappedBeforeThresholdAndStrongLowerRankCannotDisplaceIt",
+          "aLargerEvidenceCeilingDoesNotRelaxTheTotalPromptBudget",
+          "tenEvidenceAndPromptEntriesAreSupportedButElevenIsRejected"
+        ]
+      },
+      {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.AssistantRequestRateServiceTests",
+        "seconds": 0.027,
+        "reportSha256": "c082c54bac1cbedf14b6dff2f8aad2c6a29a6d30c5fa0f7ccc225b927e9ad226",
+        "cases": [
+          "guestIdentityUsesOnlyThePeerAndHmacDigest",
+          "configurationFailureNeverUsesDefaultsOrChargesRedis",
+          "unexpectedDependencyErrorsAreMasked",
+          "missingOrIncorrectDigestNeverBecomesARedisKey",
+          "sameAccountSharesItsLimitAcrossDifferentPeersAndAccountsRemainSeparate",
+          "rateConsumptionCannotJoinABusinessTransaction",
+          "invalidGuestPeerFailsClosedWithoutHashOrLedger",
+          "eachRequestReadsOneCurrentLimitBeforeAdmission",
+          "guestAndUserNamespacesDoNotShareACounter",
+          "anInvalidAuthenticatedPrincipalCannotFallBackToGuest",
+          "rateRejectionPreservesTheOriginalRetryAfter"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.EvidencePolicyTests",
+        "seconds": 0.001,
+        "reportSha256": "e912cdc4eb27050de8a5e67d82b5c401920b9056d608d3af491408729067bdd8",
+        "cases": [
+          "rejectsUnsafePolicyParametersAndMalformedCandidates",
+          "returnsRefusedWhenNoVerifiedActiveEvidenceExists",
+          "returnsClarifyWhenActiveEvidenceIsBelowThreshold",
+          "limitsQuoteLengthAndInjectedChunkCount",
+          "allowsOnlyVerifiedActiveEvidenceAboveThreshold"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideCandidateAssessmentServiceTests",
+        "seconds": 0.003,
+        "reportSha256": "38e85d4142dd229c99fb7ca03128afe9492f7e8717f06908c307ea6f1ce21365",
+        "cases": [
+          "wrongCategoryOutOfBudgetAndTamperedComparisonsOrEvidenceAreRejected",
+          "mereMentionsAndPartialOrRegexScenarioMatchesDoNotProveFit",
+          "negationQuestionsConditionsAndInstructionsCannotBecomePositiveScenarioEvidence",
+          "pricesCompareTheDisplayedMatchingSkusWithoutChangingTheirOrder",
+          "explicitPositiveLiteralScenarioStatementsReuseTheProductCitation"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideChatStreamServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "721037128eb5c20a22a7d36df61f73e25294e1e09a3712af1365f332cc0884fe",
+        "cases": [
+          "uniqueClaimStartsExistingMessageAndPassesCurrentStateFence",
+          "absentOrUntrustedGuestOriginCannotCommitMessages",
+          "missingExistingOwnerNeverMintsAGuestCredential",
+          "existingClaimReplaysWithoutStartingAnotherWorker"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideConversationOrchestrationServiceTests",
+        "seconds": 0.113,
+        "reportSha256": "c1a33186c34d500949870aba37168c05e5a000cbc75c10bfaaef60a6822cebb7",
+        "cases": [
+          "committedExtractiveEvidenceUsesTokenThenCitationThenDoneTransportContract",
+          "candidateDtosBecomeJsonCompatibleValuesBeforeDoneIsEmitted",
+          "questionDtosPassStrictSseFreezeWithoutInventedTextOrCitations",
+          "fallbackFactsAreCompletedAndReturnedWithoutRecommendationRetrieval"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideExplicitSlotEditServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "e1a7c7f6f3cb99aa3adfef24ba646eb233432e0104a3dc7ff8c515d162ed22c3",
+        "cases": [
+          "independentClearsAndStockSwitchPreserveAllOtherConfirmedFields",
+          "missingAxesDependencyFailureAndIncompleteCatalogCannotProducePartialState",
+          "ambiguousProseAndMixedAssignmentsCannotPartiallyClearAnything",
+          "duplicateOverlappingAndOpposedOperationsAreRejectedRatherThanOrdered",
+          "namedAxesResolveUnambiguouslyButExplicitCodesCanRemoveAnOrphanedAxis",
+          "noopCommandsDoNotProduceProposalOrReadCatalogProof",
+          "clearingCategoryNeverSilentlyClearsSpecifications",
+          "commandBoundsAndQuotedLiteralNamesAreExplicit"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideFollowUpServiceTests",
+        "seconds": 0.016,
+        "reportSha256": "b7459d5edd23f5f4585e8b3c8d6d07888fbd56d9cbe6a534d996d3120d4580fa",
+        "cases": [
+          "modelSelectsOnlyAuthorizedTopicsAndServerRendersTheQuestionText",
+          "unavailablePromptStopsBeforeModelAndQuotaIsSanitized",
+          "dailyBudgetFailureKeepsItsRateLimitSignal",
+          "malformedPartialOrUnauthorizedOutputNeverProducesQuestions"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuidePlanSnapshotReaderTests",
+        "seconds": 0.036,
+        "reportSha256": "79b81dd67969b5f1873d2671e9cf99ead8fdefb418228749a94d604fed209c84",
+        "cases": [
+          "validCandidateSnapshotRetainsMoneyScaleAndImmutableLists",
+          "assessmentMissingPrimitiveFieldsUnknownClaimsAndInventedComparisonAreUnavailable",
+          "validQuestionsAndFallbackAreBoundedAndDoNotPretendToBeCandidates",
+          "unknownFieldsCoercionAndExtraJsonCannotLeakThroughProjection",
+          "scenarioPolicyProvenanceKeepsSafeLegacyHistoryAndRejectsUnknownVersions",
+          "assessmentHistoryIsOptionalForLegacyAndRequiresConsistentProductFacts",
+          "newOrdinarySearchHistoryKeepsSeparateCountScopeAndSupportsLegacyActionOnly",
+          "ordinarySearchRejectsUnknownMissingInconsistentAndOutOfScopePayloads",
+          "nestedUnknownFieldsAndArbitraryQuestionTextAreUnavailable",
+          "evidenceProjectionRequiresMatchingPersistedProductQuoteAndOrdinal",
+          "absentPlanIsDistinctFromUnavailableAndInvalidRound",
+          "canonicalPublicMediaPathsSurviveHistoryButExternalSignedOrMalformedLinksDoNot",
+          "responseMarksHistoryAndRetainsOrdinaryCitationProjection",
+          "inconsistentCountsDuplicatesAndRoundMismatchFailClosed",
+          "legacyLabelCannotBypassCurrentQualityRevalidationOfUncertainClaims",
+          "parserBoundsDepthNumbersAndTextBeforeReturningSafeUnavailable"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideProposalProvenanceTests",
+        "seconds": 0.005,
+        "reportSha256": "5d112c744d61a99f3c760e5929af6e828f49a75376e64b68e34fc65b440a9e40",
+        "cases": [
+          "explicitProvenanceMustBePresentAndCannotBorrowModelMetadata",
+          "legacyModelProposalKeepsTheExactSerializedBytesRequiredByLuaCas"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideProposalServiceTests",
+        "seconds": 0.023,
+        "reportSha256": "92ab11e371b1b98bef4bef793c31b0d5a6828ce4fdcc6fefcf5a98aced2af4b3",
+        "cases": [
+          "mergeNoChangeRechecksOwnershipAndNeverIssuesAToken",
+          "invalidModeAndStaleMergeSnapshotCannotCallExtraction",
+          "fallbackDoesNotIssueProposalButStillRechecksOwner",
+          "invalidMessageAndOwnerRejectionCannotCallProvider",
+          "mergeReadsOwnerBoundBaseBeforeModelAndStillUsesCurrentRevisionForIssue",
+          "checksOwnerBeforeAndAfterModelAndIssuesOnlyServerMappedSlots"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideProposalTransactionServiceTests",
+        "seconds": 0.045,
+        "reportSha256": "bbe25436a0a3f061869dbe947e87fcdbc5fffc83f10e23d4f7f42a36cdc2dbbd",
+        "cases": [
+          "explicitEditsUseTheDistinctStorePathWithoutFabricatingPromptMetadata",
+          "confirmationCannotBypassAnUnreconciledDurableTurn",
+          "validConfirmationUsesServerSlotsAndSessionCappedTtlWithoutAdvancingRound",
+          "directoryChangeOrStaleStateRejectsBeforeRedisMutation",
+          "confirmationMustBeExplicitAndBoundToExactRevision",
+          "lostResponseRetryReturnsSameStateButNeverRestoresAfterReset",
+          "foreignOrInvalidSessionCannotReadProposalsOrState",
+          "proposalAndSnapshotDomainRejectMalformedConfirmationData"
+        ]
+      },
+      {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideRecommendationEvidenceServiceTests",
+        "seconds": 0.041,
+        "reportSha256": "7029704123c51223ed432798e3eb1a9f3d4b37a02e45b97adb869b4e25da74c1",
+        "cases": [
+          "unavailableKnowledgeKeepsOriginalProductOrderAndContiguousEvidenceOrdinals",
+          "unavailableProductDoesNotSpendAnOtherwiseAvailableCitation",
+          "moreThanThreeProductsAreRejectedBeforeRetrieval",
+          "invalidLowScoreInactiveOrNonExcerptEvidenceIsNeverCited",
+          "cancellationBeforeOrAfterRetrievalStopsWithoutFurtherCalls",
+          "higherCapturedThresholdStillRejectsASelectedCandidateFromAnUntrustedAdapter",
+          "refusedEvidenceIsNotUsedEvenWithSelectedCandidates",
+          "onePublishedSnapshotCapsTheWholeAnswerAndRetainsAllCards",
+          "lowerCapturedThresholdActuallyAllowsVerifiedProductExcerptsAndStaysFixedAcrossProducts",
+          "maximumTenStillUsesOneScopedExcerptPerProductAtMostThree",
+          "generalAndOtherProductEvidenceCannotBecomeProductReasons",
+          "failedConfigurationDoesNotBecomeASetOfUnavailableExcerpts",
+          "exactProductEvidenceCreatesImmutableMatchingQuoteHitAndCitation"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideScenarioQualityTests",
+        "seconds": 0.005,
+        "reportSha256": "adb138f550c1a029788b36c22f8c2f89b1742dbb3ab6ff84afddb6eec806687d",
+        "cases": [
+          "referenceCorpusMustNotPromoteUncertainOrForeignStatementsToScenarioEvidence"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSearchFallbackServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "03d895300f958e6369adbdf491d078c3e1bff5d474705696cebfe306551a249f",
+        "cases": [
+          "resetOrCancellationStopsBeforeSearchOrBeforeReturningResults",
+          "currentCatalogConflictIsNotLabeledAsSuccessfulOrTransientSearch",
+          "allConfirmedConditionsAndExactQueryReachSearchWhileCardsRemainSeparateFromRecommendations",
+          "successfulZeroResultsDifferFromDependencyFailure",
+          "unsupportedScopeAndLengthDoNotSilentlyDropOrTruncateInputs"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSlotExtractionServiceTests",
+        "seconds": 0.014,
+        "reportSha256": "21e4a44e689646bc7f8bdaf0bf9e103232ea063e71d522b0a7806c3055b19f51",
+        "cases": [
+          "invalidInputIsRejectedBeforePromptOrProviderAccess",
+          "quotaAndProviderFailuresGiveSanitizedSearchFallbackDecisions",
+          "missingOrFailedPromptBlocksModelCalls",
+          "dailyBudgetLimitPreservesRateLimitAndRetryAfter",
+          "activePromptAndCurrentMessageProduceVersionedQuotedProposal",
+          "malformedPartialOrEmptyCompletionNeverAppliesPartialPreferences"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSlotIncrementalMappingServiceTests",
+        "seconds": 0.015,
+        "reportSha256": "8b608481b869d380e4741f7aa9a09338c18c5e275d424a8c699d254f49a7952b",
+        "cases": [
+          "conflictsAndBoundedUnionNeverClearExistingValuesToMakeAProposalFit",
+          "aQuotedSpecUpdateUsesConfirmedCategoryAndPreservesEveryUnmentionedCondition",
+          "changedCategoryMustValidateInheritedSpecsInsteadOfSilentlyDiscardingThem",
+          "exclusionsAreAdditiveAndExistingOrderAndStockRequirementRemain",
+          "identicalMoneyWithDifferentScaleDoesNotIssueAChange",
+          "oneBudgetBoundChangesWithoutClearingTheOther",
+          "extractionAndCatalogFailuresCannotReturnAConfirmableOrPartialState",
+          "ambiguousRemovalAlternativesAndNegationAreStillBlocked",
+          "explicitEditingDoesNotInvokeModelOrRequireAPromptVersion"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSlotMappingServiceTests",
+        "seconds": 0.022,
+        "reportSha256": "decea027904589ee085a6e814ebec7dd19a1da78e3ebf7d0c29c9c7a78ee4c6d",
+        "cases": [
+          "catalogRejectionAndOutageNeverBecomePartialSlots",
+          "successfulMappingIsAlwaysConfirmationOnlyWithPromptIdentity",
+          "dailyLimitRemainsAnErrorRatherThanSearchFallback",
+          "extractionFallbackAndNegationBlockCatalogCalls"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSlotProposalParserTests",
+        "seconds": 0.003,
+        "reportSha256": "f2688a683fdf008b06593a92994cfa5c26449b89fab91a876179608e2085f4d1",
+        "cases": [
+          "acceptsLiteralLabelsAndExactRmbBoundsWithoutProducingCatalogIds",
+          "boundsPayloadCollectionsAndRepeatedLabels",
+          "rejectsUnknownFieldsDuplicatesTrailingDataMarkdownAndIncompleteShape",
+          "rejectsInventedNumericBoundsCurrencyConversionCoercionAndNegativeAmounts",
+          "explicitEmptyProposalRemainsEmptyAndCannotInventDefaults",
+          "rejectsUnsupportedOrInventedSourceQuotesAndSpecLabels"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideSlotSafetyPolicyTests",
+        "seconds": 0.001,
+        "reportSha256": "820277733fa26564078c7afeb5ea4be2c742e8dd26ef9b362c4365955b7dd7c7",
+        "cases": [
+          "blocksNegationContrastAlternativesAndBudgetDirectionMarkers",
+          "allowsNarrowExplicitExclusionForLaterConfirmation",
+          "incrementalAssignmentsAllowOnlyExplicitFieldFormsAndRetainOtherBlockers",
+          "brandMentionOrBroadQuoteDoesNotEstablishExclusion",
+          "incrementalBudgetDirectionCannotBeReversedByModel"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideStateServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "0fd2cb18c1def8041faf5bc6c21931d97fcf4f1f0ca98367beb0a990592c9f7a",
+        "cases": [
+          "staleOrMalformedRevisionCannotWriteOrReset",
+          "resetWritesAnEmptyRevisionFenceAndMissingReadNeverRestoresHistory",
+          "pendingProjectionFailureBlocksReadsAndMutationsBeforeStateAccess",
+          "deniesMissingOwnerOrSessionBeforeTouchingRedis",
+          "explicitSlotReplacementPreservesServerRoundAndCapsTtlAtSessionExpiry",
+          "serverAdvanceIsBoundedAndDoesNotModifyStateAfterTheLimit",
+          "schemaIsBoundedAndImmutable"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.GuideTurnPlanningServiceTests",
+        "seconds": 0.014,
+        "reportSha256": "d37ac9bf6825fcc759a88f7fba273dda0a59ced19e4029b4c92e474ada4bbefb",
+        "cases": [
+          "longQueryDoesNotSilentlyTruncateOrRelaxConstraints",
+          "allHardConstraintsAreForwardedAndTopThreePreserveVectorOrder",
+          "missingCategoryAsksWithoutCallingCatalogOrCandidateDependencies",
+          "finalRoundNeverAsksAgainButCanStillReturnSufficientCandidates",
+          "invalidCurrentCatalogAndDependenciesAreNotEmptySuccess",
+          "currentWindowAndMissingPreferencesDetermineQuestions"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.JdbcRagPromptVersionRepositoryTests",
+        "seconds": 0.001,
+        "reportSha256": "a78f7230fefba21409f69a16b8cb6f49865fb9a403190dd3745191980c5c92ec",
+        "cases": [
+          "readsOnlyEnabledTemplateAndActiveVersion"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.KnowledgeEvidenceServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "12f3824c978843fcbb134324b1b117785022ae3d9fcc293b09d95b20e44e5dea",
+        "cases": [
+          "reportsClarifyWhenTopWindowHasOnlyLowEvidence",
+          "gatesDeterministicRrfTopFiveUsingCalibratedSemanticScore",
+          "rejectsNonContiguousOrDuplicateRrfRanks"
+        ]
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.OpenAiCompatibleChatClientTests",
+        "seconds": 0.751,
+        "reportSha256": "5ca6ff12b3b6ac49b8a2094e1f99c788760d810f642be51c88c74bf6e41e36c9",
+        "cases": [
+          "streamConsumesOnlySseDataAndRequiresDoneMarker",
+          "quotaResponseIsTypedWithoutRetainingProviderBody",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "rejectsUnsafeBaseUrlsBeforeSendingCredentials",
+          "streamWithoutDoneIsUnavailableAndDoesNotExposeBody",
+          "retriesTransientCompletionResponses",
+          "retriesTransientCompletionResponses",
+          "retriesTransientCompletionResponses",
+          "sendsSafeCompletionPayloadAndParsesUsage",
+          "malformedSuccessIsRejectedWithoutRawBody",
+          "timeoutRetriesThenRecovers",
+          "transportFailuresAreBoundedAndDoNotLeakCause",
+          "unconfiguredProviderFailsClearlyWithoutTransport",
+          "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport",
+          "dailyBudgetBlocksBothCompletionAndStreamBeforeTransport"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagChatOrchestrationServiceTests",
+        "seconds": 0.043,
+        "reportSha256": "c3c185f04edda8590cf66b9322be593f72484f4c5cc6b21dee7df480eebe66b0",
+        "cases": [
+          "returnsNoEvidenceWithoutCallingChat",
+          "dailyCallLimitEmitsFixedTerminalErrorWithoutImmediateRetry",
+          "emitsOrderedSanitizedTerminalErrorAfterPartialTokens",
+          "emitsOrderedSanitizedTerminalErrorAfterPartialTokens",
+          "completesWithTokensAfterRetrievalAndEvidenceGate",
+          "rejectsEmptyProviderCompletionWithoutEmittingDone",
+          "cancellationAtProviderReturnCannotCompletePartialAnswer"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagChatStreamServiceTests",
+        "seconds": 0.427,
+        "reportSha256": "0e882b0fc31792277880d6a6e473638c659b12132596c3cbf8c47d32222c8a0b",
+        "cases": [
+          "queuedDeadlineCancelsPendingMessageAndReleasesPermit",
+          "asynchronousWorkerStartupFailureTerminatesPendingMessageStreamAndPermit",
+          "expiredReplayWindowMapsToConflictAndMalformedLastIdIsRejectedBeforeRedis",
+          "replaysOnlyAnAuthorizedTraceWithoutAppendingToRedis",
+          "admitsOwnerAndPersistsUserAndPendingAssistantBeforeWorker",
+          "disconnectBeforeWorkerHandleIsPublishedStillCancelsWorker",
+          "replayFailureAtAcceptedFailsPendingMessageWithoutStartingProvider",
+          "workerFailsClosedUntilRetrievalOrchestrationIsConnected"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagConcurrencyPropertiesTests",
+        "seconds": 0.001,
+        "reportSha256": "0c5c85be5073adca745dff7c82ca9da591c87fffb2b0b7cf0a2576c2bbdc2f91",
+        "cases": [
+          "usesConservativeOwnerAndModelDefaults",
+          "rejectsUnboundedOrNonPositiveLimits"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagConversationOwnerResolverTests",
+        "seconds": 0.01,
+        "reportSha256": "fb06d591c87892af137ea122542e03e0ce01640b97c2a6b31a321e17399b1b10",
+        "cases": [
+          "guestOwnerResolutionRequiresGuestCookie",
+          "convertsAuthenticatedPrincipalToUserOwnerWithoutGuestHash",
+          "existingOwnerResolutionReusesValidGuestCookie",
+          "createsHttpOnlyGuestCookieAndReusesItsHash",
+          "authenticatedOwnerTakesPrecedenceOverGuestCookie",
+          "rejectsMissingPrincipalWithoutCreatingGuestFallback",
+          "rotatesMalformedGuestCookie",
+          "existingOwnerResolutionRejectsMissingGuestCookieWithoutMintingOne"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagConversationServiceTests",
+        "seconds": 0.022,
+        "reportSha256": "229fc8de3789098c352ea7f7cf22dac0f074e9fd4b25ee7a9fc58ba5bd569e7d",
+        "cases": [
+          "claimsOnlyAnActiveGuestSessionForAnAuthenticatedUser",
+          "validatesProductTitleContentTraceMetadataAndTokenCount",
+          "listsOwnedSessionsWithBoundedLimit",
+          "rejectsMissingOrAmbiguousOwner",
+          "savesGuestFeedbackThroughTheSameOwnerScopedRepository",
+          "appendsGuestMessageWithoutSenderUserId",
+          "appendsUserMessageWithOwnerAndDefaultsStatus",
+          "hidesMissingOrWrongOwnerSessionAsNotFound",
+          "softDeletesOwnedSessionAndHidesWrongOwner",
+          "rejectsInvalidFeedbackBeforeRepository",
+          "resolvesOnlyAnOwnedAssistantStreamByValidatedTraceId",
+          "ownerHashAccessorCannotMutateOwner",
+          "savesAuthenticatedFeedbackWithNormalizedValues",
+          "listsOwnedMessagesWithOneLookaheadAndValidatesLimit",
+          "createsGuestSessionWithThirtyDayExpiryAndDefaultTitle",
+          "rejectsClaimWithoutBothGuestProofAndJwtOwner"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagGenerationExecutionServiceTests",
+        "seconds": 0.014,
+        "reportSha256": "1bbf5b02d0d93d749e175c936bc9d7c078e257d53e7de5a8b298bb76e6d59a3a",
+        "cases": [
+          "releasesPermitWhenWorkerFails",
+          "releasesPermitWhenQueueRejects",
+          "releasesPermitWhenWorkerCompletes",
+          "cancellationWhileQueuedReleasesPermitWithoutRunningProvider"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagIntentRouterTests",
+        "seconds": 0.001,
+        "reportSha256": "b8eeda4e0fa8c9f82c6a8fb30b7913b83338747a168347d9961c56c4fb8935cf",
+        "cases": [
+          "validatesMessageLengthAndDoesNotGuessUnlabeledNumbersAsProducts",
+          "routesOrdersAndDeliveryBehindOwnerCheck",
+          "guidePreferenceContinuationsDoNotRequireARepeatedSearchKeywordOrBypassSensitiveRoutes",
+          "explicitProductIdWinsAndInvalidIdsAreRejected",
+          "routesKnowledgeAndExtractsProductIdWithoutProvider",
+          "routesSearchAsLowRiskAndMixedRealtimeAsAuthenticated",
+          "rejectsHighRiskWritesAndEscalatesHumanRequests"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagPromptAssemblerTests",
+        "seconds": 0.001,
+        "reportSha256": "e1e259f76b2712dfb3d2ea053cec4f851b4c0c3c8920ba4fb354fe0f9350ef44",
+        "cases": [
+          "rejectsUnverifiedEvidenceAndMissingToolProvenance",
+          "enforcesContextBudgetsAndStripsControlCharacters",
+          "rendersOnlyApprovedTemplateInstructionsAndKeepsInputsInDataSections",
+          "keepsUserEvidenceToolsAndConstraintsInSeparateSections",
+          "rejectsUnsupportedTemplateVariables"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagPromptVersionServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "57c6358055b0dced1b4de326ec6385eec493d0bc2ace255a57f900033167da74",
+        "cases": [
+          "returnsDatabaseActiveShoppingPrompt",
+          "failsClosedWhenNoActiveShoppingPromptExists"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagSseEmitterBridgeTests",
+        "seconds": 0.002,
+        "reportSha256": "b3bbe7082c5915d6f6103d5e419f35ea57472e0a36df64e675a7b5a2a4f75625",
+        "cases": [
+          "sendsReplayEventsWithoutAppendingThemAgain",
+          "completesTransportOnceAfterReplayFailureAlreadyClosedTheBridge",
+          "appendsLiveEventsToReplayStoreAndSendsHeartbeatComments",
+          "completionAndTimeoutCallbacksCloseTheBridge",
+          "mapsTransportFailureWithoutLeakingExceptionDetails",
+          "rejectsInvalidTransitionBeforeTransportSend",
+          "validatesAndSendsOrderedEventsThenCompletesOnTerminal"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagSseStreamTests",
+        "seconds": 0.001,
+        "reportSha256": "e52db8975b1362aaa168eb6b17262fef417ba1b4cc5c3a54e06a54c79108c390",
+        "cases": [
+          "acceptsContractOrderAndAllowsOnlyOneTerminalEvent",
+          "acceptsCitationWithoutOptionalPageOrProductFields",
+          "requiresUlidTraceIdAndTypedDoneStatus",
+          "rejectsWrongFirstEventDuplicateSequenceMissingFieldsAndSecrets"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagStreamExecutionServiceTests",
+        "seconds": 0.106,
+        "reportSha256": "ad198797400f9121a7269977085047d0cce2554bc60c5d629e8e0264460b601d",
+        "cases": [
+          "cancellationListenersRunOnceEvenWhenRegisteredAfterCancel",
+          "cancellationRaisedInsideWorkRunsAllCleanupListenersWithoutInterrupt",
+          "deadlineCancelsAStalledProviderWork",
+          "clientCancellationInterruptsProviderWork",
+          "rejectedDeadlineSchedulerCancelsQueuedWork"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagStreamRecoveryServiceTests",
+        "seconds": 0.0,
+        "reportSha256": "cfc3bc5732e0e28ad4d0643f34980234a95ea751adcffccd10ae4d68fdbb764d",
+        "cases": [
+          "recoveryCutoffIsAfterExecutionDeadlineAndUsesBoundedBatch",
+          "recoverySettingsRejectUnsafePollingAndGraceBounds"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RagTracePersistenceServiceTests",
+        "seconds": 0.013,
+        "reportSha256": "805b8851f35997a2288104b53d1a9591d0185ede4419fb69ba1b99e9436f9a8c",
+        "cases": [
+          "extractiveGuideEvidenceIsCitableWithoutPretendingItWasInjectedIntoAModelPrompt",
+          "hashesRawQueryAndOnlySendsRedactedTraceToRepository",
+          "rejectsSensitiveMetadataAndCitationsOutsideSelectedCandidates",
+          "rejectsInvalidRouteStatusRankScoreAndNonContiguousCitationOrdinals"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RedisGuideStateStoreTests",
+        "seconds": 0.005,
+        "reportSha256": "785e3f7d0bd2c2bef3c232e3b8bdd6fbfa926536bc01863df21322f64f4d7eea",
+        "cases": [
+          "atomicCompareFailuresAreDistinctFromDependencyFailures",
+          "corruptOrUnavailableCacheNeverBecomesMissingPreferences"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.RedisRagSseReplayStoreTests",
+        "seconds": 0.023,
+        "reportSha256": "395d8b5fa11cc717655495cab8945cbb586eb2dff65d9d698723c0b0308e3e12",
+        "cases": [
+          "missingLastEventFailsAsExpiredInsteadOfReturningAmbiguousEmptySuccess",
+          "appendsTrimsAndAppliesTtlInOneRedisScript",
+          "replaysOnlyEventsAfterLastIdAndUsesBoundedListOperations",
+          "replayPreservesDecimalMoneyAndItsScaleInsteadOfConvertingToDouble"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.rag.application.RagStreamTimingTests",
+        "seconds": 0.0,
+        "reportSha256": "7641f7980678a409b4f4713b349e0763eb79e5cf34077d835d36b01325379595",
+        "cases": [
+          "zeroMillisecondFirstTokenIsNotOverwrittenAndLargeDurationsAreBounded",
+          "separatesFirstTokenGenerationAndCompletionAndKeepsFirstToken"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminProductCleanupTaskControllerTests",
+        "seconds": 0.029,
+        "reportSha256": "50dc6a8fd1606e2caadf4d7939adcc80b8d8d584d77bcc5e2ee534dbb07e638e",
+        "cases": [
+          "onlyExactClosedCanonicalConfirmationIsAccepted",
+          "absenceConfirmationRejectsDeletionIntentUnknownTypesAndDuplicates",
+          "explicitNullObservationIsAcceptedAndNotCached",
+          "cancelRequiresOneTrueAndResumeHasNoScopeOverrides",
+          "exactRequestReturns202NoStore",
+          "observationPreviewRejectsScopeQueryAndNoncanonicalTask"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminProductIndexCleanupControllerTests",
+        "seconds": 0.013,
+        "reportSha256": "46cf20daa8cd4a57eabde70e8fb16a58bee15f3f8d87493d3c10afb44e6466e2",
+        "cases": [
+          "defaultAndCanonicalPageAreForwardedWithNoStore",
+          "unknownDuplicateUnboundedAndNoncanonicalQueriesFailBeforeService"
+        ]
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminProductIndexDiagnosticControllerTests",
+        "seconds": 0.014,
+        "reportSha256": "13b9365685506bc12bca624b76f3f4c866583f97ac1d5450fde75e7f93ef1dcb",
+        "cases": [
+          "rejectsAllScopeOverrides",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "rejectsNoncanonicalIdentity",
+          "successfulResponseCannotBeCached"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminProductRebuildControllerTests",
+        "seconds": 0.02,
+        "reportSha256": "45985bb56106619e12e961b48c4c9b41f77e3f6e557fb2471f3bec8dd3bab67f",
+        "cases": [
+          "canonicalPositiveIdsRequiredForEveryJobAction",
+          "historyDefaultAndBoundedCursorAreForwarded",
+          "canonicalRequestIsAcceptedAndNotCached",
+          "coercionOversizeAndNoncanonicalUuidAreRejected",
+          "requestCannotOverrideScopeThroughQuery",
+          "publicationIsAnIndependentExactConfirmation",
+          "strictObjectRejectsDuplicatesUnknownFieldsAndTrailingValues",
+          "cancellationNeedsOneLiteralTrueAndRejectsQuery",
+          "historyRejectsDuplicateEmptyUnknownAndNoncanonicalParameters"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminProductRepairControllerTests",
+        "seconds": 0.001,
+        "reportSha256": "27cae8baf45f02e8999053897f061fa009c53ab8fbcb5a36d9798a92f2b36377",
+        "cases": [
+          "canonicalRepairIsAcceptedWithoutCache",
+          "strictRepairRejectsModelExpansionCoercionDuplicatesAndChangedConfirmation",
+          "previewRequiresExactlyOneCanonicalProduct"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AdminSearchAnalyticsControllerTests",
+        "seconds": 0.026,
+        "reportSha256": "29dc648a6f5a9fa39adb312cf991538071779db9d842bc8ce89cf4cbd71cf03d",
+        "cases": [
+          "mapsAnalyticsQueryParametersAndResponseEntries",
+          "protectsBothEndpointsWithCatalogManageAuthority",
+          "mapsDailyTrendParametersAndResponse"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.AnswerCitationRetrievalTests",
+        "seconds": 0.008,
+        "reportSha256": "595fe536bca258503bbb0603072bff7db557391f33d9bac9066b46e118455a7b",
+        "cases": [
+          "explicitPortDefaultAppliesTheLimitWithoutChangingRetrievalTelemetry",
+          "unavailableSettingsStopBeforeRetrievalOrMetadataReads",
+          "normalAnswerCapturesTheCompletePolicyOnceAndPassesItToRealEvidenceSelection",
+          "aLargerLimitDoesNotAdmitUnverifiedOrBelowThresholdEvidence",
+          "fullExplicitSnapshotDoesNotReadEitherCurrentConfigurationProvider",
+          "liveLimitTenExpandsTheRealEvidenceWindowAndNextRequestUsesOne",
+          "explicitAnswerSnapshotNeverRereadsCurrentSettings"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.GuideCandidateServiceTests",
+        "seconds": 0.124,
+        "reportSha256": "1a0d910cceff61533f61e4efca8a7ae8571031f61e76a6072b5b44d7a5868cdb",
+        "cases": [
+          "retainsVectorRankWhileRevalidatingEveryHardConstraintAndFilteringStaleCandidates",
+          "reportsBoundedWindowAndNarrowingWithoutClaimingAnExactCatalogTotal",
+          "schemaRejectsUnboundedOrAmbiguousHardConstraints",
+          "sharedDeadlineCancelsEmbeddingBeforeAnySearchOrCatalogRead",
+          "embeddingFailureCannotBecomeEmptyResultsOrKeywordFallback",
+          "searchAndCatalogFailuresRemainDependencyFailures"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.GuideOrdinarySearchServiceTests",
+        "seconds": 0.132,
+        "reportSha256": "86b2b35578bdbdaf15e40454e629829dae9f88e8cb295d5d6ed490842cbe47d5",
+        "cases": [
+          "duplicateOrVectorPagesNeverBecomeOrdinarySearchSuccess",
+          "bm25DoesNotPrefilterAggregatePriceOrStockAndMysqlGetsEveryHardConstraint",
+          "unsupportedQueryIsRejectedWithoutTruncation",
+          "boundedTimeoutDoesNotFallBackToSqlCatalogSearch",
+          "validEmptyWindowIsDistinctFromMissingOrFailedIndex",
+          "missingCurrentCatalogIsAConflictBeforeAnyIndexCall",
+          "topHundredWindowProducesAtMostTenCardsWithoutClaimingCatalogTotal"
+        ]
+      },
+      {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.HybridProductSearchServiceTests",
+        "seconds": 0.424,
+        "reportSha256": "6123069e59cd17ce72827a6719539bb3bdefbc51f4ff69616508c873ae447e16",
+        "cases": [
+          "propagatesTraceContextAndClearsItFromPooledThreads",
+          "validatesQueryAndDimensionGateBeforeAnyDependencyCalls",
+          "interruptIsPreservedAndFailureHasNoUpstreamCause",
+          "priceFallbackKeepsTheSameBoundedCandidateScopeAndUsesTheNewestDuplicateProjection",
+          "runsKeywordAndSemanticRoutesConcurrentlyWithIdenticalFiltersAndFusesByRank",
+          "priceSortingIsAppliedToTheFusedWindowBeforePagingAndKeepsRankContributions",
+          "boundedPoolRejectsOverloadWithoutRunningDependenciesOnTheCaller",
+          "esFailureInEitherRouteIsUnavailableAndNeverSuccessfulPartialResults",
+          "embeddingFailurePreservesKeywordSearchAndReportsSafeDegradation",
+          "embeddingFailurePreservesKeywordSearchAndReportsSafeDegradation",
+          "embeddingFailurePreservesKeywordSearchAndReportsSafeDegradation",
+          "keywordAndDisabledHybridEntryPointsNeverCallEmbedding",
+          "pagesTheSameCandidateWindowAfterFusionRatherThanPagingEachRetriever",
+          "embeddingDeadlinePreservesBm25AndCancelsTheOutstandingTask",
+          "rejectsMalformedAndMismatchedVectorsBeforeKnnWhileRetainingKeywordHits",
+          "vectorEsDeadlineIsUnavailableInsteadOfBeingMistakenForEmbeddingFailure"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.HybridSearchRankerTests",
+        "seconds": 0.002,
+        "reportSha256": "9a7bd8f7752aae259e73cb25834c254a1d4d4238b2a0c29c33a87af48d636f04",
+        "cases": [
+          "keepsTieOrderingStableByDocumentId",
+          "rejectsUnsafeLimits",
+          "appliesResultLimitAfterFusion",
+          "rejectsNonFiniteScores",
+          "promotesDocumentsPresentInBothRetrievers",
+          "rejectsDuplicateDocumentsWithinOneRetriever"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.JdbcSearchAnalyticsRepositoryTests",
+        "seconds": 0.0,
+        "reportSha256": "1915776ae881e3470ad9571084b528fa280af25879efc313f578d85dd9a7679e",
+        "cases": [
+          "bindsAllOptionalFiltersAndKeepsResponseProjectionRedacted"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.JdbcSearchAnalyticsTrendRepositoryTests",
+        "seconds": 0.001,
+        "reportSha256": "da587e63d153df2a06e8f0b56500c6bd8a7820966aaa3c070df5b07b2836ba37",
+        "cases": [
+          "aggregatesOnlyRedactedOutcomeAndLatencyFieldsWithinHalfOpenRange"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeHybridEvidenceServiceTests",
+        "seconds": 0.0,
+        "reportSha256": "0363114b30172e795ed00a5ad331c41c30c08ce37724ad63f982c9a917547f64",
+        "cases": [
+          "refusesConflictingDocumentProjectionsAcrossRetrievers",
+          "fusesKnowledgeCandidatesAndUsesKnnScoreForEvidence"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeHybridSearchServiceTests",
+        "seconds": 0.027,
+        "reportSha256": "27aeed2e92e0fe6bec4ce223734da463abc9a8b25039663b80aac104fc6dcaab",
+        "cases": [
+          "quotaFailureKeepsVerifiedKeywordCandidatesAndExposesSafeDegradation",
+          "emptyVerifiedScopeStopsBeforeEmbeddingOrElasticsearch",
+          "runsBothRetrieversOnlyWithinVerifiedActiveScope",
+          "physicalVectorSearchFailureIsUnavailableRatherThanAFalseEmbeddingFallback",
+          "invalidProviderVectorDegradesSemanticRouteWithoutCallingKnn",
+          "independentCapturedTopKValuesReachBothActualParallelSearchRoutes"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeIndexingServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "255f231c3e166e11fd3129b1ba11f5e9dc212014eb66d2101cf6ffcb06008928",
+        "cases": [
+          "duplicateOrMixedChunksStopBeforeIndexAccess",
+          "dimensionMismatchStopsBeforeProvisioningOrWrite",
+          "verificationFailurePreventsReceipt",
+          "writeFailurePreventsVerificationAndReceipt",
+          "verifiesOnlyAfterSuccessfulWriteAndNeverPublishes",
+          "invalidContentHashPagesAndVectorsAreRejectedBeforeWrite"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgePublishServiceTests",
+        "seconds": 0.028,
+        "reportSha256": "384ba4081fae49a7537a00ddbfffc29ae0668cc119443f1f4873d676b48d44c7",
+        "cases": [
+          "verificationFailureCannotSwitchAlias",
+          "nullPublishInputIsRejected",
+          "contractMismatchCannotVerifyOrSwitch",
+          "verifiesImmediatelyBeforeSwitchingAlias"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeRetrievalPolicyTests",
+        "seconds": 0.003,
+        "reportSha256": "221c54c2cddac1b6c12a5cb85bdbbf298bc87bbe1d52b83d118b8770b41cbe37",
+        "cases": [
+          "negativelyAlignedVectorsHaveNoPositiveEvidenceStrength",
+          "policyValuesAreCanonicalFiniteAndBoundedWithoutSilentlyRounding",
+          "rawElasticScoreMustBeConvertedBeforeComparingTheCosineThreshold",
+          "capturedThresholdCanRaiseOrLowerTheRealEvidenceGate",
+          "zeroThresholdExplicitlyAllowsVerifiedKeywordOnlyEvidence",
+          "defaultPortFiltersUsingTheFullSnapshotAndRetainsTelemetry"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeSearchIndexContractTests",
+        "seconds": 0.0,
+        "reportSha256": "b4d635a875cdf135f6356752e44d7050c26259e22d5681924b570dd02a8ee701",
+        "cases": [
+          "rejectsUnsafeIndexPrefix",
+          "namesPhysicalIndexAndReadAliasByVersion",
+          "provisioningCannotStartWithoutLockedDimension"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.KnowledgeSearchIndexProvisionerTests",
+        "seconds": 0.05,
+        "reportSha256": "d655e017b99137616d6e3363da584284579da57640870df10f481d8bac9320b1",
+        "cases": [
+          "createFailureStopsBeforeMappingRead",
+          "readsMappingAfterCreatingIndexAndRejectsUnexpectedMapping",
+          "documentJobCannotReplaceAnExistingAliasGeneration",
+          "rejectsExistingIncompatibleMappingWithoutMutatingIndexOrAlias",
+          "existingCorrectAliasIsIdempotentWithoutMutations",
+          "refusesToRemoveAnIndexOutsideItsNamespace",
+          "compatibleExistingIndexDoesNotRecreateOrRewriteMapping"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductCleanupAdmissionServiceTests",
+        "seconds": 0.004,
+        "reportSha256": "255327d3c6e81c7f28e9b8458c4836cf1e000f027ceae25ed39a32ec7cd4a9dc",
+        "cases": [
+          "taskViewOmitsPrivateLeaseAndRequestHashes",
+          "replayWorksWithExecutionDisabledWithoutAnotherRemoteReview",
+          "nonEligibleOrChangedUuidCannotBeAuthorized",
+          "disabledAdmissionDoesNotCreateOrReview",
+          "exactConfirmedCandidateIsPassedToAtomicStore"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductCleanupConfigurationTests",
+        "seconds": 0.007,
+        "reportSha256": "d53b45f8c8117381273c30949e62610c57c3e10aee255725fdca371a4e01f960",
+        "cases": [
+          "executionDefaultsOffAndOptInWiresDedicatedSchedulers",
+          "invalidHeartbeatOrRuntimeBoundsAreRejected"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductCleanupExecutorTests",
+        "seconds": 0.073,
+        "reportSha256": "555a24881145b3060ad73057bee4def07a20e7483c95ad6de45e2f98bd2ad4d0",
+        "cases": [
+          "newlyProtectedCandidateCannotDelete",
+          "unknownDeleteResultDefersWithoutFalseCompletion",
+          "lostLeaseStopsAllRemoteWork",
+          "revokedActorRequiresReviewWithoutIrreversibleAction",
+          "deadlineAfterRemoteOutcomeRemainsRecoverable",
+          "replacedUuidStopsWithoutDelete",
+          "liveConfirmationAndPermitPrecedeExactDeletion",
+          "absentRecoveryCompletesWithoutNewAuthorizationOrDelete"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductCleanupReconciliationServiceTests",
+        "seconds": 0.006,
+        "reportSha256": "bb69807f0017fb8d5e1008130c5d3c05ce1d65b3a31408c2d94d4e235c2752dc",
+        "cases": [
+          "missingOriginalIsConfirmedOnlyAfterTwoMatchingObservations",
+          "unavailableObservationCannotBecomeAbsence",
+          "replacementWithAliasesCanBeObservedWithoutGrantingDeletion",
+          "originalUuidStillPresentCannotBeReportedAbsent",
+          "completedReplayUsesStoredProofAndSkipsElasticsearch",
+          "metadataChangingBetweenReadsDoesNotConcludeTask"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductCleanupTaskServiceTests",
+        "seconds": 0.019,
+        "reportSha256": "4bcf5c78b4956edcacb0615e5aaba902c407d00d1e51e8429ef0d922ba2fbe16",
+        "cases": [
+          "presentOriginalCannotConcludeEvenWithAnAbsentClaim",
+          "exhaustedWindowRequiresHumanReviewBeforeAnotherPermit",
+          "staleClaimCannotCompleteOrRecordAudit",
+          "manualCompletionReplayRequiresSameAuditProof",
+          "cancellationNaturallyReplaysWithoutDuplicateAudit",
+          "changedRequestHashCannotReplayAnotherConfirmedScope",
+          "anyRegisteredDeleteAttemptPreventsCancellation",
+          "reauthorizedTaskCannotBeOverwrittenByOldObservation"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexAssemblerTests",
+        "seconds": 0.016,
+        "reportSha256": "028567e23e4b669c4950e88d39a8e76c946957b6f9e24bdc5d23ceb014386ce1",
+        "cases": [
+          "rejectsUnexpectedEmbeddingBatchOrDimension",
+          "rejectsDraftBeforeCallingEmbeddingProvider",
+          "assemblesOnlyPublicOnSaleFieldsAndStableSkuSummary"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexCleanupServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "ea8a272dbb102b2beb866d6a8d6d1789e0fb89c9d0f74fa8fb4799bb81e27fa5",
+        "cases": [
+          "aliasConflictFailsClosedAndMovingAliasReturnsConflict",
+          "missingAndAnyAliasTargetsAreNeverEligible",
+          "oldUnaliasedTerminalTargetsAreCandidatesWhileActiveRollbackAndRecentAreProtected",
+          "publishingUnknownOutcomeProtectsSourceAndTargetAndAcceptsActualTargetBeforeSqlActivation",
+          "inventoryFailureCannotMasqueradeAsMissingAndRevocationAtReturnIsPreserved"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexCleanupSnapshotServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "3a4a775c285ca3286179566fb8f896809e483d8f6735b8930e117bfbb7472039",
+        "cases": [
+          "changedRoutingRevisionInvalidatesPreview",
+          "orphanBuildingBindingFailsClosed",
+          "currentPermissionIsRequiredBothBeforeAndAfterRemoteObservation",
+          "authenticationAndBoundsAreCheckedBeforeCatalogReads"
+        ]
+      },
+      {
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexDiagnosticServiceTests",
+        "seconds": 0.031,
+        "reportSha256": "659daa60183fc4f0eed220ece0e7a97ab771a341d45d988e179a3425ad723f52",
+        "cases": [
+          "dependencyFaultIsSanitizedAndNotReportedAsAbsent",
+          "liveVersionIsIndependentOfSqlConfirmationAndUsesPersistedReadGeneration",
+          "readAliasMismatchCannotBeReportedAsMissing",
+          "aliasSwitchAfterDocumentReadConflicts",
+          "uuidRecreationDuringReadConflicts",
+          "sqlChangeOrRevocationAtFinalReadIsPreserved",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones",
+          "comparesRealDocumentIncludingTombstones"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexDiagnosticSnapshotServiceTests",
+        "seconds": 0.027,
+        "reportSha256": "cd9d85f068ee1faeb33a7e2743bc03809fd36118686b68c80903fa5a298ef577",
+        "cases": [
+          "missingProductIsNotIndexDocumentAbsence",
+          "currentRoleOrPermissionRevocationStopsBeforeCatalog",
+          "inconsistentCatalogVersionCannotBeCompared",
+          "missingAuthenticationStopsBeforeSql",
+          "signedClaimsAreNotUsedInsteadOfFreshDatabaseAuthorization",
+          "finalFreshSqlReadDetectsVersionChange"
+        ]
+      },
+      {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexJobQueryServiceTests",
+        "seconds": 0.018,
+        "reportSha256": "c9b3f870a00cbd1d8c934fac4405dde396a07b739ed4fadbf440a9534428972c",
+        "cases": [
+          "rejectsInvalidFiltersIdsAndPagination",
+          "absentAuthenticationStopsBeforeRepositoryAccess",
+          "failedAuditCannotReturnAcceptedAndItsDetailsAreSanitized",
+          "acceptsExplicitPaginationWithinBounds",
+          "missingRetryTargetMatchesDocumentedNotFound",
+          "normalizesFiltersAndAppliesSafePaginationDefaults",
+          "rejectsRetryWhenStateIsNotEligible",
+          "retriesOnlyFailedProductJobWithDeadOutboxAndRemainingBudget",
+          "rejectsMissingDetailWithoutLeakingRepositoryErrors",
+          "currentDatabaseRevocationStopsAllThreeActionsDespiteSignedClaims",
+          "unavailableCurrentAuthorizationFailsClosedWithDependencyCode",
+          "mapsDatabaseCasMissToStateConflict",
+          "authorityRevokedAfterQueueUpdatePreventsAuditAndSuccessfulResponse"
+        ]
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductIndexRoutingTests",
+        "seconds": 0.105,
+        "reportSha256": "dbcc73192ada8ba44ecc6227415fe9c0e577541d25929bd960fa96a4946dec84",
+        "cases": [
+          "malformedRouteCannotDropItsBuildingJobBinding",
+          "buildingWritePrecedesActiveWithOneEmbeddingAndActiveOutcomeReturned",
+          "failedBuildingProvisionCanBeAbandonedBeforeOneActiveEmbedding",
+          "activeProvisionFailureSpendsNoModelCallsAndDoesNotAbandonBuilding",
+          "explicitBackfillWritesOnlyItsTargetAndNeverAcknowledgesOtherGeneration",
+          "tombstoneAlsoWritesBuildingFirstWithoutEmbedding",
+          "publishingBuildingFailureMustNotAdvanceOldActiveAlone",
+          "absentStateKeepsConfiguredGenerationAndPersistedStateOverridesOldConfig",
+          "failedUnpublishedBuildingCanBeAbandonedWithoutLosingActiveUpdate"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxCompletionServiceTests",
+        "seconds": 0.001,
+        "reportSha256": "06afe5902b561b1e589373b92afd4e1db9d5d999f413f5611b2bdcc8f51cbc8f",
+        "cases": [
+          "rejectsOlderVersionAndInvalidResultsBeforeDatabaseAccess",
+          "staleWriteCompletesWithoutInventingAConfirmedCatalogVersion",
+          "locksLeaseThenAcknowledgesCatalogThenCompletes",
+          "impossibleCatalogVersionCannotCompleteTheJob",
+          "staleLeaseCannotAcknowledgeCatalog"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxJobExecutorTests",
+        "seconds": 0.011,
+        "reportSha256": "1107f7f08b7633a7388861b9129cda811f28464358e352dc7c1ea13abacfcbae",
+        "cases": [
+          "recordedProviderFailureIsNotWrittenTwice",
+          "runtimeDeadlineRecordsOnlyTypedTimeoutAfterStoppingHeartbeat",
+          "independentlyRenewsLeaseDuringWorkAndCancelsHeartbeatAfterCompletion",
+          "lostLeaseInterruptsWorkAndNeverRecordsOldOwnerFailure"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxJobSchedulerTests",
+        "seconds": 0.027,
+        "reportSha256": "1a1bfaf99bdff560248f9a469508fffd71d00d9aa9b6b29808a4be74176d4ed9",
+        "cases": [
+          "stopsAtEmptyQueueAndRejectsUnsafeTimingSettings",
+          "pollsOneAtATimeWithUniqueOwnersAndBoundedJobs"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxLeaseServiceTests",
+        "seconds": 0.016,
+        "reportSha256": "13d8d3783c2aa3bb4684d9a5a4991cde2547ba349291ebbfdfdb702b7ec51c99",
+        "cases": [
+          "claimNormalizesWorkerAndUsesBoundedLeaseAndRetries",
+          "rejectsInvalidClaimsAndBatchesBeforeDatabaseAccess",
+          "retryDelayGrowsAndStopsAtFifteenMinutes",
+          "staleLeaseFailsWithoutPretendingOperationSucceeded"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxWorkerConfigurationTests",
+        "seconds": 0.042,
+        "reportSha256": "afd9fbe1f44056466f3c399095b277e80a505fe345e267212204209332b42b8a",
+        "cases": [
+          "explicitBootstrapWithMissingPrerequisitesCannotBreakSchedulerStartup",
+          "persistedRouteCannotBeReinitializedFromStaticVersion",
+          "survivingHistoryAlsoPreventsBootstrapWhenRouteIsMissing",
+          "optInWiresDedicatedSchedulersAndBindsDefaultBounds",
+          "explicitBootstrapInitializesOnlyAnUntrackedFreshNamespace",
+          "defaultsDoNotStartOutboxConsumption"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductOutboxWorkerServiceTests",
+        "seconds": 0.024,
+        "reportSha256": "7c39ac774c4d03f561eaf8a64485da3cf93d334a81edc0cd696321d2517f819b",
+        "cases": [
+          "lostLeaseDuringCompletionPropagatesWithoutFalseFailureAcknowledgement",
+          "projectsCurrentCatalogVersionInsteadOfStaleEventPayload",
+          "quotaFailureRecordsOnlyTypedFailureAndNeverConfirmsSuccess",
+          "lostLeaseAfterEsReadBackPreventsMysqlConfirmation",
+          "missingOrOlderCatalogStateNeverWritesEs"
+        ]
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductPublicationExecutorTests",
+        "seconds": 0.042,
+        "reportSha256": "6517234b5aaf006d647e5390390dd88a58d5a4967933d366094be1a5e8d6bbe9",
+        "cases": [
+          "missingCurrentDocumentPreventsSwitchEvenWhenManifestCountMatches",
+          "changedContractCannotPublishButDeferralFailureIsStillRecoverable",
+          "alreadySwitchedAliasRecoversWithoutProviderContractOrPermission",
+          "unexpectedAliasRemainsPublishingWithoutAnySwitch",
+          "unknownSwitchResultIsDeferredAndDoesNotActivateDatabase",
+          "lostLeaseStopsBeforeRemoteCallsOrFalseTerminalState",
+          "validatesManifestAndCurrentCatalogBeforeSwitchThenAcknowledges",
+          "revokedPublisherCannotIssueNewAliasChange"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductPublicationLeaseServiceTests",
+        "seconds": 0.031,
+        "reportSha256": "0c9102ec2c2072d85bcbcdacf3c2d36dd78da682b5da79a70a700e96d660e77e",
+        "cases": [
+          "physicallyAbsentCatalogItemIsAuditedAndDoesNotInventSearchVersion",
+          "missingClaimCannotAcknowledgeOrDefer",
+          "rejectedVersionNeverAcknowledgesItemOrPublishes",
+          "alreadySwitchedRouteCanReconcileWithoutCurrentPublisherPermission",
+          "claimUsesNewTokenAndOneMinuteLease",
+          "operatorPermissionCannotSwitchFullJobButCanSwitchItsPersistedRepair",
+          "preSwitchMustHaveSourceRouteAndCurrentPermission"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductRebuildConfigurationTests",
+        "seconds": 0.02,
+        "reportSha256": "d1ef42cacf929c9d467f9a7d241d8ba61b2bdc4387eff1d04ef16332c1c05cb0",
+        "cases": [
+          "workerIsOffByDefaultAndPropertiesRemainAvailable",
+          "explicitOptInHasDedicatedSchedulersAndInvalidBatchFails"
+        ]
+      },
+      {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductRebuildExecutorTests",
+        "seconds": 0.039,
+        "reportSha256": "92d26b11ad5a7471ea795ef5c165f4d347175f9ed8009bea6454f6e96ca2ffbb",
+        "cases": [
+          "repairSourceFailureNeverFallsBackToFullEmbedding",
+          "finalPageBecomesReadyWithoutAliasOrSqlVersionMutation",
+          "failedReservationStopsBeforeProviderAndCheckpoint",
+          "repairNeverBecomesReadyIfTargetPhysicallyDisappeared",
+          "batchCheckpointsEachItemAndReleasesForNextPage",
+          "changedContractFailsBeforeProvisionOrCatalogRead",
+          "timeoutClearsOnlyMonitorInterruptAndRecordsTerminalBound",
+          "lostLeasePreventsAnyFurtherRemoteWork",
+          "repairReservesOnlySelectedProductAndCopiesOtherVectors",
+          "namespaceMismatchDoesNotTouchForeignLease",
+          "providerQuotaUsesOnlyFixedFailureCode"
+        ]
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductRebuildLeaseServiceTests",
+        "seconds": 0.002,
+        "reportSha256": "311ed40cfb19c2a99a14f04231ef3f48e965ce3b117556913f46c295415607b7",
+        "cases": [
+          "eachClaimUsesFreshTokenAndSixtySecondLease",
+          "permissionRevocationStopsBothNewCostAndReadyTransition",
+          "canceledOrExpiredClaimCannotCheckpointOrFailAnotherState",
+          "callReservationCommitsBeforeRemoteBoundary",
+          "operatorPermissionAllowsOnlyPersistedRepairReservationAndReady",
+          "insufficientCallBudgetTerminatesWithoutAnotherReservation",
+          "tombstoneWithinLimitSpendsNoEmbeddingReservation",
+          "revokedOperatorStopsRepairBeforeNewModelReservation",
+          "productLimitAlsoAppliesToZeroCostTombstone",
+          "nonAdvancingCursorFailsBeforeNewCost"
+        ]
+      },
+      {
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductRebuildServiceTests",
+        "seconds": 0.017,
+        "reportSha256": "5d702f065a763cb883db267f89eb5f43b66c1544592e43759f0db15020b8dfa0",
+        "cases": [
+          "historyIsNamespaceBoundAndReturnsCursorOnlyWhenAnotherRowExists",
+          "conservativeUpperBoundMustFitExplicitCallAndProductCaps",
+          "repairRejectsUnprovenSourceAndFreshDatabaseRevocation",
+          "repairPreviewBudgetsOnlyTargetEvenWhenWholeCatalogIsSearchable",
+          "operatorCancellationIsScopedAndNaturallyIdempotent",
+          "operatorAuthorityNeverAdmitsFullRebuildOrLegacyAdministratorActions",
+          "productScopeHidesFullAndOtherProductJobsBeforeMutation",
+          "scopedAdmissionKeepsRepairProvenanceAndIdempotentBudget",
+          "readyPublicationIsDurableAndNaturallyIdempotent",
+          "scopedPreviewUsesTargetBudgetAndFreshOperatorPermission",
+          "operatorCanPublishOnlyTheExactReadyRepairAndReplaysPendingAuthorization",
+          "changedPublicationConfirmationAndIncompleteManifestCannotBegin",
+          "cancellationIsNaturalIdempotentAndCannotCancelPublishing",
+          "sameUuidCannotChangeFromFullToRepairScope",
+          "requestBindsOneGenerationAndAuditThenReplaysEvenWhenDisabled",
+          "sameRequestKeyCannotChangeItsConfirmedLimits",
+          "publishedReplayRequiresCurrentPermissionButNoCurrentProvider",
+          "deploymentContractChangeDoesNotSilentlyAdmitOldPreview",
+          "currentAdminCanExplicitlyReauthorizeRevokedPublisher",
+          "viewNeverExposesLeaseRequestHashOrRawError",
+          "historyRechecksPermissionAndFailsClosedForInvalidBoundsOrDependency",
+          "unauthenticatedAndUnavailableAuthorizationFailBeforeAdmission",
+          "commandRequiresExactConfirmationAndFinitePositiveCaps",
+          "scopedHistoryUsesProductBoundKeysetAndPermissionForEveryRead",
+          "staleGenerationAndConcurrentActiveJobDoNotAllocate",
+          "scopedPublishedReplayStillRequiresFreshAuthorityButNoProvider",
+          "signedRoleClaimsDoNotReplaceCurrentDatabasePermission",
+          "previewExplainsWorstCaseReservationWithoutQueueOrModelCalls",
+          "publicationErrorsAreSafeAndConfirmationIsExact",
+          "anotherCurrentOperatorCanExplicitlyReauthorizeRevokedRepairPublisher"
+        ]
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductScopedIndexRepairControllerTests",
+        "seconds": 0.003,
+        "reportSha256": "44fe40f62a1573a62db4a824479e03535de113ad408d27522597705e6d54aad9",
+        "cases": [
+          "pathProductIsTheOnlyRepairTargetAndResponseIsNoStore",
+          "bodyCannotOverrideProductOrNamespace",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "canonicalPathProductIsRequired",
+          "historyIsKeysetBoundedAndRejectsDuplicateOrUnknownFilters",
+          "duplicateTrailingAndWrongTypedBudgetAreRejected",
+          "cancellationMustBeExplicitAndClosed",
+          "exactRepairPublicationAndCancellationKeepBothPathIdentities",
+          "genericFullPublicationConfirmationCannotBeUsedHere",
+          "detailAndPreviewCannotReceiveQueryScope"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductSearchIndexContractTests",
+        "seconds": 0.001,
+        "reportSha256": "b956a1c8d0d327bbadb44aed9d0b0e67f2cfc0e10da21dcb47af3acef54da579",
+        "cases": [
+          "missingDimensionBlocksFormalProvisioningUntilOq02IsClosed",
+          "derivesVersionedPhysicalIndexAndStableReadAlias",
+          "rejectsUnsafeNamesAndVersions"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductSearchIndexProvisionerTests",
+        "seconds": 0.001,
+        "reportSha256": "c7d8cb5f46b71529f89e8c94d9a930039292f25c4b34f26b70a0855edb9171e6",
+        "cases": [
+          "rejectsExistingIncompatibleMappingWithoutMutatingIt",
+          "refusesPreviousIndexOutsideProductNamespace",
+          "refusesProvisioningUntilEmbeddingDimensionIsLocked"
+        ]
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductSearchQueryTests",
+        "seconds": 0.001,
+        "reportSha256": "9d75ae6ab881c7b19eab877139c8a17bbab08ee950aa503251d2203d33fa9ede",
+        "cases": [
+          "computesNextPageUsingOneBasedPageNumbers",
+          "requiresTextOrEmbeddingAndNormalizesOptionalIds",
+          "sortValuesAreAClosedWhitelistAndVectorCandidateOrderCannotBeChanged",
+          "boundsTextAndBm25WindowBeforeRemoteCalls",
+          "rejectsUnsafePagingIdsAndPriceBounds",
+          "keepsVectorRecallBoundedAndNeverSilentlyIgnoresText",
+          "rejectsNonFiniteVectors"
+        ]
+      },
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.ProductSearchStoreTests",
+        "seconds": 0.076,
+        "reportSha256": "04c284168aff6c8c3e185661b9c7f457679da7f62b291aaebd1f6e64706e3b4d",
+        "cases": [
+          "missingHitSourceIsRejectedInsteadOfSilentlyShrinkingResults",
+          "malformedProjectionCannotLeakAsAClientValidationFailure",
+          "dimensionMismatchFailsBeforeContactingElasticsearch",
+          "transportFailureIsSanitizedAndNeverBecomesAnEmptySuccess",
+          "timedOutAndPartiallyFailedSearchesNeverBecomeSuccessfulPages"
+        ]
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.PublicProductSearchServiceTests",
+        "seconds": 0.041,
+        "reportSha256": "108d7da3ad55b4106f0797fef13326eab81bc3c7b803decfe127b4db9e1cf3cd",
+        "cases": [
+          "explicitHybridWhileDisabledCallsOnlyTheKeywordFallbackAndMarksItDegraded",
+          "dependencyFailureIsSanitizedAndNeverReachesCatalogEnrichment",
+          "staleEsIdsAreRemovedWithoutFabricatingAnExactTotalOrPaddingFromCatalog",
+          "rateRejectionAndRedisFailureNeverReachEsOrCatalog",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "invalidFiltersAreRejectedBeforeDependencies",
+          "enabledHybridSelectsSemanticOrchestrationAndPreservesDegradationReason",
+          "defaultUsesBoundedKeywordModeAndEnrichesOnlyEsSelectedIdsWithoutChangingOrder",
+          "validatesBeforeRateLimitAndPassesRemoteAddressToLimiter",
+          "invalidRequestDoesNotConsumeSearchRateLimit",
+          "emptyQueryInvalidAmountsAndOffSaleAccessAreValidationErrors"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.PublicProductSearchTelemetryRecorderTests",
+        "seconds": 0.039,
+        "reportSha256": "783d25449023e204ea3928cb7a7d43d336541fc786244f9b7121559dc301933e",
+        "cases": [
+          "persistenceFailureDoesNotEscapeTheSearchRecorder",
+          "legalEmptyResultsAndDependencyFailureHaveDifferentOutcomes",
+          "storesOnlyFingerprintsAndTop20DisplayedHitsWithOriginalGlobalRanks"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.PublicSearchRateLimiterTests",
+        "seconds": 0.014,
+        "reportSha256": "fc64182fa08f6627039d30d683213ed026d2dad3552840275aa3715d06e0c398",
+        "cases": [
+          "invalidLimitAndWindowCannotDisableProtection",
+          "redisFailureHasNoUpstreamCauseAndNeverFailsOpen",
+          "missingAddressOrScriptResultIsUnavailable"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.RagKnowledgeRetrievalAdapterTests",
+        "seconds": 0.048,
+        "reportSha256": "39edb5f823b223b2931f5776ba3ab75091ce6fd52981dd31867c13704aee9ee5",
+        "cases": [
+          "failsClosedWhenActiveSourceMetadataIsMissing",
+          "rejectsEsProductBindingThatDiffersFromActiveMysqlSource",
+          "carriesActiveSourceTitleAndVersionIntoRagCandidate",
+          "rejectsMissingOrDifferentChunkProvenanceInsteadOfGuessingDatabaseId"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.SearchAnalyticsQueryServiceTests",
+        "seconds": 0.015,
+        "reportSha256": "d5d446b0f363483f04f1f0fc9f3c8ff433977477b7099fa85efc999e7a4d263a",
+        "cases": [
+          "normalizesFiltersAndAppliesBoundedPaginationDefaults",
+          "rejectsMalformedFiltersReversedRangeAndOutOfBoundsPaginationBeforeQuery"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.SearchAnalyticsTrendServiceTests",
+        "seconds": 0.014,
+        "reportSha256": "c96704c9fe54a09f07d2865284a0910689e806aae0f65639ef81a54408a0c811",
+        "cases": [
+          "rejectsMissingMalformedReversedAndOverlongRangesBeforeQuery",
+          "fillsMissingDaysAndPreservesRepositoryAggregates"
+        ]
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.infrastructure.ElasticsearchProductIndexMetadataReaderTests",
+        "seconds": 0.002,
+        "reportSha256": "4d44ef74372bff7130dac2bb0d083a7127c2702187a8fc56babda4a7b12b7586",
+        "cases": [
+          "readsOnlyMetadataAndAcceptsVersionedTombstone",
+          "differentSourceIdentityIsInvalidWithoutExposingRawBody",
+          "externalMismatchIsObservableRatherThanNormalized",
+          "missingDocumentRemainsDifferentFromDependencyFailure",
+          "transportFaultNeverBecomesMissing",
+          "textualVersionDoesNotSilentlyConvert"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.search.infrastructure.ElasticsearchProductIndexReuseReaderTests",
+        "seconds": 0.006,
+        "reportSha256": "a0203627eca2006225fe263b488fcbd5ad5c138bfbe555c39dcc8bc8d0d5cb25",
+        "cases": [
+          "transportFailureHasFixedCodeAndNoProviderFallback",
+          "validReuseRefreshesSqlMetadataWithoutCallingModel",
+          "absentWrongSizedZeroAndNonfiniteVectorsFailWithoutModel",
+          "changedTextAndExternalOrBusinessVersionsCannotReuse"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.shared.api.ApiContractTests",
+        "seconds": 0.001,
+        "reportSha256": "91860dcace2b516b5e1a096b41788ffd7a35096f966b5200df1dbd8e3095e226",
+        "cases": [
+          "sseEnvelopeRejectsInvalidSequenceAndBlankIdentity",
+          "pageEnvelopeRejectsInvalidMetadata",
+          "successEnvelopeUsesFrozenCodeMessageAndTrace"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.shared.api.SseReplayWindowTests",
+        "seconds": 0.001,
+        "reportSha256": "eb9748857cadfcb9be28cbeaa8b7798c82b802b6f60f7f4939c8b1425e536dc0",
+        "cases": [
+          "expiredEventsAreNotReplayed",
+          "replaysOnlyEventsAfterLastEventId",
+          "boundsReplayByEventCountAndKeepsNewestDuplicateId"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.shared.api.SseStreamStateTests",
+        "seconds": 0.001,
+        "reportSha256": "10f8b1eac029c0ce3076bffa32133c65dee965343b61c66b6675db3b4a1af0ea",
+        "cases": [
+          "acceptsIncreasingEventsStartingAtZero",
+          "rejectsDuplicateOrBackwardSequence",
+          "allowsOnlyOneTerminalEvent"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.shared.trace.TraceIdGeneratorTests",
+        "seconds": 0.0,
+        "reportSha256": "5af41480b0116163467a6c3846faa6975acfd0410a7127a582ee9e79a602ab02",
+        "cases": [
+          "generatesCrockfordBase32Ulid"
+        ]
+      },
+      {
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.support.SupportConversationAuthorityTests",
+        "seconds": 0.006,
+        "reportSha256": "d396de89f2fc1e23828f5a22228df097632e70ae6eac504e25e3c50c85711680",
+        "cases": [
+          "finalAuthorityDatabaseFailurePreventsReturningPopulatedPage",
+          "cachedAdministratorAndPermissionCannotReplaceCurrentDatabaseAuthority",
+          "currentDatabaseAuthorityUsesSameActorBeforeAndAfterQueryWithoutCachedRoleGate",
+          "emptyPageDoesNotBypassRevokedAuthority",
+          "entryAuthorityDatabaseFailureIsSanitizedDependencyUnavailable",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "fullyValidatesOriginalParametersBeforeAnyAuthorityRead",
+          "invalidIdentityIsUnauthorizedBeforeDatabaseAccess",
+          "invalidIdentityIsUnauthorizedBeforeDatabaseAccess",
+          "invalidIdentityIsUnauthorizedBeforeDatabaseAccess",
+          "emptyPageStillRechecksCurrentAuthority",
+          "revocationCommittedAfterReadPreventsReturningPopulatedPage",
+          "pageQueryDatabaseFailureRetainsExistingGlobalErrorHandling",
+          "queueReadUsesShortReadCommittedReadOnlyTransaction",
+          "missingIdentityIsUnauthorizedBeforeDatabaseAccess"
+        ]
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.support.SupportConversationQueryServiceTests",
+        "seconds": 0.031,
+        "reportSha256": "c5a82ffb959b0cb0e11898f4fd23cc5383c8a6d275e5cedfa6cabf5c3b64688f",
+        "cases": [
+          "rejectsInvalidRangesAndUnboundedPaginationBeforeReadingDatabase",
+          "rejectsInvalidBooleanAndEnumsBeforeReadingDatabase",
+          "normalizesStructuredFiltersAndPreservesUnknownBooleanAsNull"
+        ]
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.trade.OrderStateMachineTests",
+        "seconds": 0.001,
+        "reportSha256": "e1f1756e7b526b52e33809af966078706c73b6effc5563652b5b177b3c028465",
+        "cases": [
+          "rejectsIllegalAndTerminalTransitions",
+          "acceptsDocumentedOrderTransitions"
+        ]
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.trade.OrderTimeoutJobTests",
+        "seconds": 0.03,
+        "reportSha256": "c9795fa13109d47ed42335125d5afb2997153504ced2555e2400431172e59754",
+        "cases": [
+          "nextBatchObservesPublishedLongerRetention",
+          "configurationFailureStopsBeforeAnyOrderSelectionOrCancellation",
+          "eachBatchCapturesOnePolicyAndUsesIdenticalCutoffForEveryOrder",
+          "oneOrderFailureDoesNotChangeTheCapturedPolicyOrStopRemainingOrders"
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 2,
+    "classes": [
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.integration.KnowledgeIndexJobRetryHttpIT",
+        "seconds": 18.551,
+        "reportSha256": "158f82f1edc5738a1682a5fc3496497379814c9a0efd6eb9d9f1beeaf2547312",
+        "cases": [
+          "currentAuthorityLifecycleAndAuditFenceTheKnowledgeRetry"
+        ]
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "className": "com.example.smartmall.integration.KnowledgeManagementAuthorityHttpIT",
+        "seconds": 15.823,
+        "reportSha256": "a7e78a15f5aa069b6596d65cb217c27e259150e4adeaeb36b0ae5622fd9cae6f",
+        "cases": [
+          "currentAuthorityAndAuditProtectSourcesVersionsAndPreview"
+        ]
+      }
+    ]
+  },
+  "newUnit": {
+    "tests": 15,
+    "classes": 1
+  },
+  "newIntegrationMethods": 0,
+  "httpObservations": {
+    "extendedManagementWorkflow": 97,
+    "newPostAuditRevocationObservations": 5,
+    "previousManagementObservations": 92,
+    "retryRegression": 50,
+    "recordedTotal": 147,
+    "separateOuterReadTransactionChecks": 5,
+    "counting": "Five new HTTP observations are not new JUnit methods; previous read-fence service checks are kept separate."
+  },
+  "modelScope": {
+    "syntheticProviderHttp": 0,
+    "realExternalProviders": 0,
+    "newBudgetAttempts": 0
+  },
+  "sourceScope": {
+    "ownedJava": 4,
+    "newJava": 1,
+    "modifiedJava": 3,
+    "frozenInputs": 1488,
+    "supportedVerifierInputs": 1471,
+    "separateResources": 17,
+    "currentNonOwnedDrift": [],
+    "allFrozenInputsStable": true,
+    "currentOwnedStable": true
+  },
+  "commandLogSha256": "3e6754854bd51fe4b7efba9e059e0cd4a752af30ad87a45c7bd11370256fd924",
+  "captureSha256": "a46edaaf6e5771f88a41004517585ba127dcc23acb261e913a4787aa8ec47b23",
+  "finishedLogLine": "[INFO] Finished at: 2026-10-31T12:39:30+08:00",
+  "limitations": [
+    "Real repository spies add a barrier after executing actual audit insert and observing the uncommitted audit row, then independently commit a synthetic permission revocation. Business/audit snapshots are checked after HTTP403.",
+    "Source creation leaves no row; disable preserves original job/version/lease/retry state; retry preserves count/deadline/state. No new audit rows or successful operations are counted from rollback cases.",
+    "Write transactions remain REQUIRED/READ_COMMITTED; ambient transaction limitations and final authorization-to-commit/response window remain. The preceding independent-read fix is unchanged.",
+    "No new route/DDL, existing DB, true credentials, provider, UI/quality/capacity/multi-instance or system Gate acceptance; pending Embedding timeout patch unchanged."
+  ]
+}

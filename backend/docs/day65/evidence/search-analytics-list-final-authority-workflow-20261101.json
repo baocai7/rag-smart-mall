@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "66b469f466fee28354d9cca14ff83ce63357a946d23b0eeab826e80968690b10",
+  "scope": "Actual JWT/MySQL/Redis search analytics list; findPage SQL then independent committed revocation withholds page.",
+  "limitations": "Synthetic search-log fixtures; workers off; ES loopback; single JVM; not formal provider/quality/capacity/multi-instance or UI. Trends endpoint unchanged this slice.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-analytics_operator",
+      "status": 200
+    },
+    {
+      "case": "login-analytics_customer",
+      "status": 200
+    },
+    {
+      "case": "anonymous-list",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-list",
+      "status": 403
+    },
+    {
+      "case": "operator-list",
+      "status": 200
+    },
+    {
+      "case": "warm-jwt-list-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-search-analytics-list",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-list",
+      "status": 200
+    },
+    {
+      "case": "invalid-outcome",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "readAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "fixtures": [
+      "synthetic mall_search_log rows and PRODUCT_OPERATOR/CUSTOMER accounts",
+      "real JWT, MySQL 8.0.36, Redis; workers off; model endpoints blank; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed revoke after findPage",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

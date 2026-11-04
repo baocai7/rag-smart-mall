@@ -1,0 +1,66 @@
+{
+  "gate": "NOT_EVALUATED",
+  "completed": true,
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-inventory_adjust_missing_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-inventory_adjust_missing_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-adjustment",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-adjustment",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-adjustment-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-missing-inventory-adjustment",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-missing-adjustment",
+      "status": 404
+    },
+    {
+      "case": "invalid-adjustment-id",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 2,
+    "missingAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "inventoryId": "997751004",
+    "authorizedMissing": "NOT_FOUND",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; no inventory balance seed so lockAccessibleInventory is empty",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; MinIO disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed inventory:manage revoke after lockAccessibleInventory",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

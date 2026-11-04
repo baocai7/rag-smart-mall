@@ -9,7 +9,11 @@ import com.example.smartmall.shared.error.ApiException;
 import com.example.smartmall.shared.error.ErrorCode;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 public class KnowledgeSourceQueryService {
@@ -21,47 +25,62 @@ public class KnowledgeSourceQueryService {
 
     private final KnowledgeSourceRepository repository;
     private final KnowledgeSourceDetailRepository detailRepository;
+    private final KnowledgeManagementAuthorization authorization;
 
     public KnowledgeSourceQueryService(KnowledgeSourceRepository repository,
-            KnowledgeSourceDetailRepository detailRepository) {
+            KnowledgeSourceDetailRepository detailRepository, KnowledgeManagementAuthorization authorization) {
         this.repository = repository;
         this.detailRepository = detailRepository;
+        this.authorization = authorization;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeSourceSummary detail(String sourceId) {
-        Long id = parseNullableId(sourceId);
-        if (id == null || id <= 0) {
-            throw validation("sourceId must be a positive integer within the supported ID range.");
-        }
-        KnowledgeSourceSummary source = detailRepository.findById(id);
-        if (source == null) {
-            throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
-        }
-        return source;
+        long id = parseRequiredId(sourceId, "sourceId");
+        try {
+            var actor=authorization.requireManager();
+            KnowledgeSourceSummary source = detailRepository.findById(id);
+            if (source == null) {
+                authorization.recheck(actor);
+                throw new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Knowledge source was not found.");
+            }
+            authorization.recheck(actor);
+            return source;
+        } catch(DataAccessException | TransactionException exception) {throw KnowledgeManagementAuthorization.unavailable();}
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED, timeout = 5)
     public KnowledgeSourcePage list(String productId, String status, String page, String size) {
-        return repository.findPage(new KnowledgeSourceQuery(
-                parseNullableId(productId),
+        var query=new KnowledgeSourceQuery(
+                parseNullableId(productId, "productId"),
                 parseStatus(status),
                 parseBoundedInteger(page, "page", DEFAULT_PAGE, MAX_PAGE),
-                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE)));
+                parseBoundedInteger(size, "size", DEFAULT_SIZE, MAX_SIZE));
+        try {
+            var actor=authorization.requireManager();
+            var result=repository.findPage(query);
+            authorization.recheck(actor);
+            return result;
+        } catch(DataAccessException | TransactionException exception) {throw KnowledgeManagementAuthorization.unavailable();}
     }
 
-    private Long parseNullableId(String value) {
+    private long parseRequiredId(String value, String field) {
+        Long id = parseNullableId(value, field);
+        if (id == null) throw validation(field + " must be a positive integer within the supported ID range.");
+        return id;
+    }
+    private Long parseNullableId(String value, String field) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
             long id = Long.parseUnsignedLong(value.trim());
-            if (id < 0) {
+            if (id <= 0) {
                 throw new NumberFormatException();
             }
             return id;
         } catch (NumberFormatException exception) {
-            throw validation("productId must be an unsigned integer within the supported ID range.");
+            throw validation(field + " must be an unsigned integer within the supported ID range.");
         }
     }
 

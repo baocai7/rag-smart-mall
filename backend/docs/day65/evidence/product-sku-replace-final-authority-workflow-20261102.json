@@ -1,0 +1,69 @@
+{
+  "gate": "NOT_EVALUATED",
+  "rawOutputSha256": "d893b26cb1aa6d861d887abc703a22fcec1505cf79de76c5422c7299a1c39eed",
+  "scope": "Actual JWT/MySQL/Redis SKU replace; fields parsed before authorize; SQL update then independent committed catalog:manage revocation rolls back the row.",
+  "limitations": "Synthetic JWT fixtures; workers disabled; ES loopback; single JVM; not B21 UI, formal provider/quality/capacity/multi-instance.",
+  "requestCount": 11,
+  "requests": [
+    {
+      "case": "login-sku_replace_auth_admin",
+      "status": 200
+    },
+    {
+      "case": "login-sku_replace_auth_customer",
+      "status": 200
+    },
+    {
+      "case": "admin-list",
+      "status": 200
+    },
+    {
+      "case": "anonymous-replace",
+      "status": 401
+    },
+    {
+      "case": "wrong-role-replace",
+      "status": 403
+    },
+    {
+      "case": "warm-jwt-replace-revoked",
+      "status": 403
+    },
+    {
+      "case": "warm-auth-db-unavailable",
+      "status": 503
+    },
+    {
+      "case": "sql-restored-list",
+      "status": 200
+    },
+    {
+      "case": "permission-revoked-after-sku-replace",
+      "status": 403
+    },
+    {
+      "case": "grant-restored-replace",
+      "status": 200
+    },
+    {
+      "case": "invalid-replace-body",
+      "status": 400
+    }
+  ],
+  "facts": {
+    "seededRows": 5,
+    "writeAfterRevocation": true,
+    "modelBudgetAttempts": 0,
+    "chatBudgetAttempts": 0,
+    "embeddingBudgetAttempts": 0,
+    "productId": "997591001",
+    "skuId": "997591002",
+    "skuCode": "SKU_REPLACE_AUTH",
+    "fixtures": [
+      "PLATFORM_ADMIN and CUSTOMER accounts; production SKU replace on DRAFT product",
+      "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+      "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after update",
+      "both Hikari connections deliberately held; no existing business connections touched"
+    ]
+  }
+}

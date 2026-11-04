@@ -1,0 +1,1045 @@
+{
+  "gate": "NOT_EVALUATED",
+  "root": "/private/tmp/mall-citation-wire-work-20261030",
+  "sources": {
+    "eslint.config.js": "e8e9abcef3b1b70bf31784f1f5e1fa66f0a4447560a2e33a7720396a2a9d57b2",
+    "index.html": "c651b73d0075095caede8a56f0ec2c560295241e4ff5a3933e34751bbae75740",
+    "package-lock.json": "d14219fde8c3211e82658c6c4f9f06d82d9dd28c5ae86aba9300ec696b6c3c65",
+    "package.json": "1414f7edfdf17aea53b3b23fd70fdf1df22e4cd08004716df2f74412615a0065",
+    "playwright.config.ts": "598b7c2bda7fe43cb3950c6631890dec706bda1b97a63e89b3a9aaec9711ec79",
+    "playwright.real.config.ts": "6d304b2cfc0cb340f714cc55ffaed4094e7c6d495cd696c141550a6ed6b9c7e4",
+    "public/branding/zhigou-selection-loop-v1.svg": "ac418671aa25b076740ff7eade0ee5007cec256fe2fdfea6a8441d5563005599",
+    "public/favicon.svg": "4289cf32a62d9fa48468a77fa66f752684b26b2d379142027b29e8fc360aadca",
+    "public/icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+    "public/mockServiceWorker.js": "26171599d94d5445297303f3a1f1cedec26835ea3d0057dcfa92ec520cb35cca",
+    "public/products/backpack.jpg": "685efebb84050c86967b6f48ed4868a1475f7585e62541b66e9094a635943503",
+    "public/products/earbuds.jpg": "032eccaaeea35007e41c764f2368a5a7729be3c60cc5d528a6856acb9e7bb28e",
+    "public/products/headphones-silver.jpg": "20f5586e83261ee98fa2b8fe75d96fe13b49f2f4882dd5e7dda988894cca2e65",
+    "public/products/headphones.jpg": "fddfa204fecd30d78ba7759c56c68319b4305cb78ee63efb46612fe7bc7aeacd",
+    "public/products/keyboard.jpg": "ef84f7b5a8d7842f78748e43941be702abf0797089990a5b562398bbc9373019",
+    "public/products/lamp.jpg": "0ed090776dda6d1cfc68561f602a7d1f7dee963245444aa6bb089ce9af05975f",
+    "public/products/smartwatch.jpg": "4e262af7c81e34ba65d483c9670c9b6a3ecffaebab1b58c31cdb122c9544d82a",
+    "public/products/speaker.jpg": "97462622d84af60bcc671d8a4954da42917a38678e69cca39c307ed39df6b4ce",
+    "public/products/wired-headphones.jpg": "f57765e125a9641f82b7fd2db35e675207d196d0955ce3e9fe964836e6ae95e7",
+    "src/App.vue": "7b16cf79800b839485c40f0872928941a6eb8838fa94d79453493767a4bfc574",
+    "src/api/admin-catalog.ts": "c659105197368c4c76b9322da6faf96ad091864d52d7690d76c2d17b7dd29e6b",
+    "src/api/assistant.ts": "11d11eb058957af50c65ca63620f07f4ab1368cdd9a627e29b99571baf174bfb",
+    "src/api/catalog.ts": "db7cc4d0e1f6cb93c71d5bf0bc8856d4737ce851044739076eddbd6303a18d1d",
+    "src/api/commerce.ts": "38606e693a873fcf86f54ad41668eb55a37faed9f05874b7c4bf8b1de5a60550",
+    "src/api/domains/account/account.api.ts": "c818e6e81c3fdd565b088e0785becfd3f2f7c79096fbefb22bfeb6f96109c4d6",
+    "src/api/domains/account/account.types.ts": "87bc5277df6834635f4f51aa43bc1b0e827e14de3beee08d49116f07b05999fa",
+    "src/api/domains/assistant/assistant.api.ts": "6c736f930130e455ddf51e714f41ecef4afe86f360080db160486b53c2f36c98",
+    "src/api/domains/assistant/assistant.types.ts": "4bbcb30d8ffb40b2e5d4703298880481e5c15d1aabacec07a7d2bf79d99f162b",
+    "src/api/domains/auth/auth.api.ts": "afe4a0a56692d0237dbbbe1694947836372d8eda0407ff3e57e66214d6d89511",
+    "src/api/domains/auth/auth.types.ts": "c6093c02811cb5f311c2e5478eaa3d0959cc27d2e6f7231dab9ce9992b3fd99e",
+    "src/api/domains/cart/cart.api.ts": "484c6a2e5c9149290cdd278f508fb23539e71b2e2ce926d1a5abc55001d485e4",
+    "src/api/domains/cart/cart.mapper.ts": "81a50c71be9e1bb4bbb685ee2896b26522ad743a0be44b7c0fd0e84260c6de59",
+    "src/api/domains/cart/cart.types.ts": "0f0ba82f6cf19e2672b08e173498ade5cc2d4768b5eec742fc1a9d7f0cf4c076",
+    "src/api/domains/catalog/catalog.api.ts": "3563def9a20748caf5b00470631c0e0691273c92c8e5d5f28cef28630bb8e630",
+    "src/api/domains/catalog/catalog.types.ts": "d8c956996431ecba4f4a6ea38f64d6568924b723da16b37deabdd7f562e07d72",
+    "src/api/domains/catalog/product-search.mapper.ts": "f1e998a0a7b02bb36ea150ab2fe92c7bde8f59aa88ce07c2773353520ce1b9a0",
+    "src/api/domains/catalog/product-stock-fact.ts": "35ff03d7b2c5782829d07085c84f392f8ed3ae389f6a81f99ae1073edc9a7208",
+    "src/api/domains/order/checkout.mapper.ts": "164f3f3b4bfbb9b99bc5cc690b02fe8750cc28d9d11df0ff084fc1ca2c46f6a4",
+    "src/api/domains/order/order-logistics-fact.ts": "35d22feb49dcd6a22f0536d8339f692a2e0b630fe39b713c989f7abd9fb1ecc7",
+    "src/api/domains/order/order.api.ts": "7f7e03f41a7cc261684ce21d7da6946bad63bb2bdeeb22cde28b5ba9cf30710e",
+    "src/api/domains/order/order.mapper.ts": "f68c669b7e53da8a0b8b37ebdd79e44156577165569153dbecf833799c4b7422",
+    "src/api/domains/order/order.types.ts": "c506602a0513311fe00060d9db3d59dd148a2636322b80308ce0dac72fad8539",
+    "src/api/domains/recommend/recommend.api.ts": "7d6e5e92cd84765f21ede414b973ed5817253d6517304ab52be55e803da919af",
+    "src/api/domains/recommend/recommend.mapper.ts": "7a1246e97f2265bb08caf46dc38b3452b6560a70e9c7509608869417cfe5492e",
+    "src/api/domains/recommend/recommend.types.ts": "b8d59c5ba9ccbd6c0596156ca841c4af3341583fa35e9f890e61daeb995aaad3",
+    "src/api/domains/search/search.api.ts": "f04321815acea3010b5d3f28c5e23c6920d67fed3108bb43a4c4f206f28527e3",
+    "src/api/domains/search/search.types.ts": "085de6fb6559a5410d35ed9e4e5f60b94058d6fb686e989b4ee8be1cfefedd08",
+    "src/api/fulfillment.ts": "93ceb6070ba6b52337edf25a9ad1d58148bb313f97f3fac0a6c2179eb3eedf2f",
+    "src/api/http.ts": "d829f9fbf404e5504e0d25c36ae4eeccb28ec45a0cffda578acdcc22c114984f",
+    "src/api/http/auth-provider.ts": "d82d5d4d0bcdc1981542ddd9f4bce48666beb42dd6233e9b2cc3f496b1fa51c2",
+    "src/api/http/backend-health.ts": "2c5d08d4e21689346d6c7bdfbb169aacebafb0342a4d697706487dd397be72f2",
+    "src/api/http/cancel-registry.ts": "352a82244a4b7daeaf3b950d842e062e88ca4c7665a23dbc6d421a6dee1ffe14",
+    "src/api/http/client.ts": "45fe5ef3affc5c0b32706854033d80ef20529171f471a332226e435a884eb98a",
+    "src/api/http/error.ts": "d10d5685cc8960a7d5acecdbbc3acc477eced6914f3409890630240d32b221b2",
+    "src/api/http/index.ts": "522ba02fd2cc692c7f853aa43a1e301b481536a1757f57df09c7e7b4cc5b9dea",
+    "src/api/http/interceptors.ts": "c76e20ee90d7800ad8ca6dd8f8f27f85126fdb2921fe4350dc244aa03ea4c3e9",
+    "src/api/http/refresh-client.ts": "8bccce7b36bca79129d0f60d156324e43869e1e8e1c40dc303dbc25d04e84a1e",
+    "src/api/http/retry.ts": "6e0858ca8390ee1fb10000258057da0b964d3449ff3931053cc4ac7bd84fd47d",
+    "src/api/http/types.ts": "dfb3416d16e9b627b7ad78e9f325315489c058da2b809391bee03862fed2c93a",
+    "src/api/knowledge.ts": "2834877ae7176b19e2be8a06fe297c92f6e0f960aeba163722ce9cd67df47cc2",
+    "src/api/platform.ts": "4044a573e94ca55a228a61088bffd890c4e3cd7392b6701eab342df8bc3e67a0",
+    "src/api/recommend.ts": "61d394815355d12af87d751083b4006a03904a3041a377fbeb52df0833b6755a",
+    "src/api/stream/index.ts": "368885e392b1fe28607a60a118a5a4ced31fb342d45b6a97924da58908837b39",
+    "src/api/stream/sse-client.ts": "7c394ddc180f50273eaa7306ddcf42a15443a832a4948fe1f176b035147d8e9b",
+    "src/api/stream/sse-parser.ts": "94dcfe195110a1afebfd71ece17c4b96dee388946435eb6348aa49603801c018",
+    "src/api/stream/sse-schema.ts": "cfe5a8927e4c2e424cdcdafa70e1a7bb6e67cde3f0c557ae2a2ed0c435262a27",
+    "src/api/stream/sse-state.ts": "a31c572ab004596c2b4767964fe048e85b40a5d4f4589028dd386be3b70e5e92",
+    "src/api/support.ts": "8daf64b117b1278a6a8837e2b7145e8cd7f7873c27046e1a9dcf28dddfd5f5e1",
+    "src/app/bootstrap.ts": "db38f2bbfd61ee28e5613a60de91a2424068cef151eea67cf90bf39eafafb060",
+    "src/app/error-handler.ts": "86b656a0d5f25801e607d2b0de88e94d3e7cc1ac11edc805c82352ec74fec548",
+    "src/app/notify.ts": "cf9a7b673bc23cd8706f0c4225009078139da01783b14d4a84ee9761c0a5282c",
+    "src/app/observability.ts": "4a96178f39ad8b8b6942703008a6a4f0e07e4ac85e2478f4b1dc5214f91ce161",
+    "src/app/runtime-config.ts": "cc0a1ae311ae645453ae4ac06b41ce9632aa1430b10281d92a10cc07dc9c4426",
+    "src/assets/branding/zhigou-selection-loop-v1.svg": "b1dca6667fcdff710c46a056203f05e99e0d50cf2b14b85b810333d2032adb82",
+    "src/assets/hero.png": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+    "src/assets/illustrations/ill-address-empty.svg": "8fa10cb2e01c133fa3e524281aa00ff851ccc4f86fa72608afe306363709f1f5",
+    "src/assets/illustrations/ill-aftersale-processing.svg": "55c67273c6e5b3e887671686779f0c26400bd3122389a4d06dbb76bad9358c3f",
+    "src/assets/illustrations/ill-ai-assistant.svg": "e1f3f399303daeffad292e0b1cbdaaab59274b78b4229ac8f7dd41cae0eec3c9",
+    "src/assets/illustrations/ill-ai-human-handoff.svg": "43836ef059e698f9554ea0ccff6f359e58c7f5dda610e6772fd9fa200bf6b699",
+    "src/assets/illustrations/ill-ai-no-evidence.svg": "cd70752e5aa0203b7089ae5bace3517cb8cc0c168d9c8c493e4e9ae021f760a5",
+    "src/assets/illustrations/ill-cart-empty.svg": "4549720dcfca8ee343ffc82f254efcce5144f32a7d325a1869ad480aef348f5d",
+    "src/assets/illustrations/ill-checkout-expired.svg": "2961866e52e4ec21f15d72262cc7b260d006a97029524a12eaae62aeb0d1cad2",
+    "src/assets/illustrations/ill-hero-smart-shopping.svg": "90cccc5b40df7edc8b418a43e56af1bd201e2d4f357692fd6fda4d7fb330b41e",
+    "src/assets/illustrations/ill-logistics-empty.svg": "f644957d61d69092187974fcf952739737b9085c2890b2145c575b54255b8fe2",
+    "src/assets/illustrations/ill-orders-empty.svg": "f7d4ec3e12e14061cdc0abb97ff800097f40f624236bf6c6b4b45b600d58175e",
+    "src/assets/illustrations/ill-payment-failed.svg": "8fa27bc19a9a738c23e4a0890279519d7f001a44bf660d43c41ba22e535b4743",
+    "src/assets/illustrations/ill-payment-processing.svg": "45de8748b9728c3372972690310b4b5782234b31fc3e0f7e3c09e986c67cc3ee",
+    "src/assets/illustrations/ill-payment-result.svg": "03c26ff375e856c820ca455fc3d81dec3a5efcc82b281463bb5e15d6a0754e9e",
+    "src/assets/illustrations/ill-search-degraded.svg": "4c745580ea2ebedb8974654c038d06044281ce47891f43a20bdb7cb003a5af71",
+    "src/assets/illustrations/ill-search-empty.svg": "7f3a949cf3f3607b274db965c5a78f4a42670f595fa28ae638abd796d253ba22",
+    "src/assets/illustrations/manifest.json": "4ebdaa829792053d68d52705e9ff659fc1d8cc57fbbc4b1e8c9ccaa733abb919",
+    "src/assets/styles/base.css": "14bc77c4923d1d8b5585b76aea5f2bdd620d5d7fab43a298eef4e089ed83a5ed",
+    "src/assets/styles/c-end-pages.css": "72e9b6338937cd7b9a6f65bef7c61241c952de2bfee13cdae04b33cc2e579cf9",
+    "src/assets/styles/element-theme.scss": "c304116649294038c381750da9d55778694ffb04374769d4bebb36a970477370",
+    "src/assets/styles/prototype-chrome.css": "6b9e2648cedbb50e728c6fe3ae7cc44852568b48f1bc53b5161cc8127e64749e",
+    "src/assets/styles/tokens.css": "866d2f97abcf7c13706aab4bd74f6876d1d3a8afad21afa42bcea7fbcad8a458",
+    "src/assets/vite.svg": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
+    "src/assets/vue.svg": "5532db34f1c52841881bab8aeca6c3e8d092bd21a689a65f4d8f8cf8041eef9d",
+    "src/auto-imports.d.ts": "b03c1af2fc4009ca4726bb0a0229892dc11363dfa30528b3759ace9977166c9f",
+    "src/components.d.ts": "1a6558473a13eb46fc5d2252a3850e3512165c32e737d78338e26f175b9786e4",
+    "src/components/admin/AdminPageHeader.vue": "15235885b61df1f7cb1356d7bf25b80026ca1050a8ea24eee2da5822a84958f2",
+    "src/components/ai/AssistantDrawer.vue": "6f54cfe1545d6a422072d626d1130d9047a31a5dd49c88ed62404b3d33bb33ba",
+    "src/components/ai/AssistantStatusBar.vue": "975718bdb41abf6939b6f3bafb32e880f3b77d8392347300cfc2a74a1301a589",
+    "src/components/ai/CitationList.vue": "5c47b7eacde45fce4408ff47675aeaff9a200dfde532ff63079d77847525c547",
+    "src/components/ai/GuideMode.vue": "e03c6c841a3c43c25756b574541c7cdca661ac2e025126409cfb694e6175b578",
+    "src/components/ai/RefusalPanel.vue": "ff828c06e297064e25032f51df2566381d1c88c2a1d8d6897f4318d631bb2273",
+    "src/components/ai/ToolResultCard.vue": "900f699feb46c05d7e9c0298da7e9130df10ced145160a5af472cf8633fd4f39",
+    "src/components/commerce/CatalogProductCard.vue": "e3e75b8fc256905b23492093b8712e8217a3385d454bd718a8fa0afe2bb8b3e8",
+    "src/components/common/AppButton.vue": "e0b62f8da0ccd566cdb7cae9751c28247d7aecc34122880f9519ae91b18a60e3",
+    "src/components/common/AppDialog.vue": "be0ba6f1c54b66003fbd3ce679123a3e9de2e7497ef1d7876741938f40bdc472",
+    "src/components/common/AppPagination.vue": "93f50c41edc7d427bef055e6b87a6e12e7b5f51bfb9f08de2cacee089452a5cf",
+    "src/components/common/AppUpload.vue": "84620c09c0e0fb41f0a0cb84527b63a17e3fe190ff85a6d7b6343ced0788de33",
+    "src/components/common/AsyncState.vue": "aef4cf8afd66a82a76ccc3dbd4aba42235f36f4cc07ce08a46d20eb534d5b618",
+    "src/components/common/ConfirmActionDialog.vue": "a86d8d79e473572ae2df0cdaf7d71945770b69a344e8c4de22bb6c852a303381",
+    "src/components/common/DegradedBanner.vue": "6c78936f57abfc87ead11cd69578ca4192d0c046982450d968fbdcc0462d13b6",
+    "src/components/common/EmptyState.vue": "37d9fd11a3941207c2fb2f8dc055dd46127f24ed29cbdbd5b610064f043c5d16",
+    "src/components/common/ErrorState.vue": "b3e2ca9168e984578dce35838ee5e3623ebc0979fa198c9dd5e5bf094464224b",
+    "src/components/common/FormErrorSummary.vue": "24c8fe278f824e1e079b1db29c44b9a3306d9f5d44ddd3754f90f5be42fc70f9",
+    "src/components/common/PageLoading.vue": "eb8129879189f722654c1512c5a68780d12a99b8e2d34b6d424f7d65c4ed1b17",
+    "src/components/common/PermissionDenied.vue": "e31772223e5d1258846b1832abe5f0250166ef24e6e2214165dcfc6d748cd56a",
+    "src/components/common/ProductCard.vue": "0296921588179f4d8e386dd2b1e728d718bcc421f3494d4216c2e0294d814f67",
+    "src/components/common/index.ts": "be156a0dea948eea15f3a3cd0d8721c1ad5dbd10f74ed31ca6d3eb3f3d297098",
+    "src/components/layout/PortalFooter.vue": "8e308112cee56f1d221028ff52477045719d37b47885afd27b8c6604a25b71a9",
+    "src/components/layout/PortalHeader.vue": "6441b44b15e6346871526a21a15735ea7f623fcc302427e11e9d89526c8b43fc",
+    "src/composables/useAddToCart.ts": "c41cdbc8456a71b9f59d5518b84e18bb168f4e9044dd6b0741c8fa1c0958197c",
+    "src/composables/useAssistantChat.ts": "2be947a6f84d339de516b9186b7d3bfb00179955216b571f0be1d56908806ab6",
+    "src/composables/useAsyncTask.ts": "591bb6669e41f1a0a4794ee402dec283e80ec19d2141a0c3f396106851b7ddf5",
+    "src/composables/useFormSubmit.ts": "4c2ddf91db3ec52a37fbc52545031912328cd02c333662ba7fec0b5a0c5d94d3",
+    "src/composables/usePagination.ts": "7ba2ae827155b92e67a4545bd87d1007e485b62938af174c662370fa3b5c8ebb",
+    "src/composables/useQueryState.ts": "c7caadde44b1db613b3687229e6c1f61b7ceb9d433ad9d1a7af5f617a8d27660",
+    "src/composables/useRequestScope.ts": "35c9653310d88dd11840f93e40d129edc58084adc02cc14e2ba3d05e8d469e62",
+    "src/composables/useShoppingGuide.ts": "9e87cbae73404cf546d8fc9f6e1ecfc951e7fb333c2e6e5023141d0d29962ddf",
+    "src/composables/useSseChat.ts": "048e2f8296fd6eb8c6d7a2fbb016014504e2520e38855949efbf77fdc3435be3",
+    "src/composables/useUpload.ts": "cc070eafa8d988d85f192532eafeec18c384048a0b05c878813254849b139c29",
+    "src/config/admin-menu.ts": "8db6755d61818a154af33a0d48027baad223e92d0671181a18fe2b65dba98b6b",
+    "src/constants/catalog-media.ts": "f982b4e6f4febcb674d88347728712475bfbc01bfdeb142cecee520b89ddc978",
+    "src/constants/error-codes.ts": "75eb2691148a8deb5e9bcf455d4a853e80e1c7c85699fa4c091e5e5619c389f8",
+    "src/constants/route-names.ts": "c0e5044beeda1577d55415700cc2ea213cd56537675147608aef5f79bcb2ff31",
+    "src/constants/ui.ts": "21f4d29ac0f7d39781e6a048033fa4ea4a36ebf02f977710ac81499e1b3adbe4",
+    "src/env.d.ts": "6101ab7593977b9597e031e7bf273d7c3a832cd949a747c340f871ac2c935850",
+    "src/layouts/AccountShell.vue": "75a751a27b1487bb37870f020395582781fc2006aa44a84a05baf1a8047d00ce",
+    "src/layouts/AdminShell.vue": "e14938d85efd78ec29b0de0a81208ecda1ec1edca9eee884395aa8031f369ad9",
+    "src/layouts/AuthLayout.vue": "9595e54740cc5dda2106f60dea81e161b60e45f2854250cf448e5c0098fb8f4c",
+    "src/layouts/PortalShell.vue": "b91d038ac22be335f62739239cd16bf90300b08023fbc758f1431058e3743b70",
+    "src/main.ts": "a50add2145271827fb3b2be437692f486ac8b17c1e1c5c0bb6a809791fb9b58b",
+    "src/mocks/admin-catalog-db.ts": "de51bbdfba17ab44512bfd85481368958c1d135f2b6382665e871c1059ad00b9",
+    "src/mocks/assistant-stream.ts": "c778d423c757fd78f135d0f54e67852355825e671dd55738d09fd95590b551e6",
+    "src/mocks/browser.ts": "11588d08efad2fd1c56e8100cbff5344f5d7dbb257ba8fa14f2c832d61f82e96",
+    "src/mocks/catalog-db.ts": "9e6270925abab6f7811372f6b147b005627df5e92a5d903f94777a6818236038",
+    "src/mocks/commerce-db.ts": "3509b9536683ff12a3c43b2fda29e18724d248c3f8a428e9dd9abc20beb80452",
+    "src/mocks/demo-data.ts": "ba628a025c8bcb4652a77d3b862b1cc536ab88ee055c5a76803bc818307fe9b9",
+    "src/mocks/fulfillment-db.ts": "7194d351c1aa83193e61b3bb6b98639f6e57a2dd0bacbc70e9ac48cd86bfced1",
+    "src/mocks/handlers.ts": "5eb5c31039e233d9dffe77cbab829ec6cdceb3663f7418b5db890b811323dcd4",
+    "src/mocks/http.ts": "f63ea92598b57f077ea547e3849b334c11ef98aead1ed92a14e77ac578e513d6",
+    "src/mocks/knowledge-db.ts": "856f362c22b8c26c9870282f98fa78d3f619b2a4516dbecb93e57e5fa7c5d7c5",
+    "src/mocks/platform-db.ts": "8dab6eb6408f910c5f93a8e9934c74ca9280dbfe3d2eec85d57ef07a85d35489",
+    "src/mocks/server.ts": "e0fe5848bcae7a3c7e5d4b21a116d5c6a964b68d55a1dd7795be38354219d2d6",
+    "src/mocks/start.ts": "925e9629468b6ac3e406b0bf2ef76f74e2c914f5594cdaf85b844d65290335ec",
+    "src/mocks/support-db.ts": "443ae556c67ab44c35e8200c776f1bc51aca0771152e7c36ad54773da3338e44",
+    "src/modules/account/AccountPage.vue": "ff12a57f5407efe823db13022e6f46633d6ef257f2ad5a7e6f99e183b4dc24cb",
+    "src/modules/account/AddressPage.vue": "8fcdea9017dff795e65fd4409dad9687d08a9fa6549c60325ecdc12e41d51c1f",
+    "src/modules/account/PrivacyPage.vue": "69e78f752a6611f683088f36f8be663cf413ebde84aae4b2c41919ece9fbfdf3",
+    "src/modules/account/SessionsPage.vue": "f21ce4bb0a31e2484a77b26ffb286968ec9c0998cfc7c9687d3479dec890bd15",
+    "src/modules/admin/AdminDashboardPage.vue": "3cd071c8ca89d21674be4c3467c3205c9ee251bfd9a356a0a1860f6917de46a2",
+    "src/modules/admin/AdminLoginPage.vue": "e841ce1bc8c875536f8cde868ee67ea2f4666691b74bdb4476b659724b671c5d",
+    "src/modules/admin/AdminPlaceholderPage.vue": "6d35799ba060c15c3e81249f3750e43a3471d92a19b3140f25603ae529385abb",
+    "src/modules/admin/AdminProductListPage.vue": "c55cf6151b144c05ed50e6a46038871ede5eeaacb0e12b00491b635c59f91022",
+    "src/modules/admin/AuditLogPage.vue": "e3c5c2c63418791ef62dd569b781035d2ee4334de90254625287ec67a1bffaa8",
+    "src/modules/admin/CategoryBrandPage.vue": "7243bcb0d06e70dfd93e94de78d5a1232e7265549781f4305b7b287e4e933a8a",
+    "src/modules/admin/FaqManagePage.vue": "61596cb94ed19932e6185540722587cb567f16d587dca99d0744e21a7821d65b",
+    "src/modules/admin/FulfillmentQueuePage.vue": "8f726c78898ac4a5db5bc63519ad140ce2a07fcd08771b355544a53e9d28e2e2",
+    "src/modules/admin/HealthTasksPage.vue": "0496131b370068c500b17f8586da62a435d503425413ac4bc546e81c428631a6",
+    "src/modules/admin/IndexSyncPage.vue": "8d04e0cef3c997e9e6b2fb028605c89f25d2f4ca8110bec9b2cba00e887e832b",
+    "src/modules/admin/InventoryPage.vue": "a439add314750fc0f0f9e2521d71abaa85ceb71b242d9d0c2f4ff21460d71c99",
+    "src/modules/admin/KnowledgeJobDetailPage.vue": "7d315fe0ecc9c40c13a671b69778fb0b52927bfd3373fba6b2c2544891b3f406",
+    "src/modules/admin/KnowledgeJobListPage.vue": "174ca22f2e813490e1c7ffc790187eb86c63a7d7a9ce163e7e97d11718d02c98",
+    "src/modules/admin/KnowledgeSourceListPage.vue": "2c28224b1d43a0a612dea079ebb644d38b79d9ad8e4bafbe62058d07fe9ab977",
+    "src/modules/admin/ProductEditPage.vue": "44099577f766d8643b0572c1f30bf3af93df05452f8c640e34947a3f7df9a283",
+    "src/modules/admin/SupportInboxPage.vue": "4900e40f53228ad0c480b05742c52cb58123823001c0c51aeccb33ac1ff98e80",
+    "src/modules/admin/SystemConfigPage.vue": "0c1f697abbc5889b9390660f8940ae1118837b8871dbed96ebd180006c5e3264",
+    "src/modules/admin/UsersRbacPage.vue": "35a81f0574c247a7413d973b6ad96ec5d76f05a545fa1aaa4037a4866e1290b1",
+    "src/modules/auth/LoginPage.vue": "d01acf1e09d12928389597df7e2fb230d4b162cce67c81d95271753ffc3c8191",
+    "src/modules/auth/RegisterPage.vue": "2b28019ccb21eb79c8e32b7356dc36dea8a3e59920c622224c8b7f08f8a55c89",
+    "src/modules/cart/CartPage.vue": "a202d490c3a318cb61a012805c8edfc5f9d9c987dc7a85cafa932ade605ff60f",
+    "src/modules/cart/CheckoutPage.vue": "2d97a7d03802117a37d5fc93d79badf2a8a4e07302f19b04174b8caa6e1c7451",
+    "src/modules/catalog/CategoryPage.vue": "4e6ee7f224e0e978fa9dad429f0c9a0d2314c2179c7615f43fb45605d62aabf4",
+    "src/modules/catalog/HomePage.vue": "1f48692ad4ac0c030d7c65ec5fa58d3e8e849a65d5f31c8156250b59deadcbf1",
+    "src/modules/catalog/ProductDetailPage.vue": "0d13149e4ea068f3de241fe54357fcc05fd2eee39ac7722f40f603868f3ebf1e",
+    "src/modules/catalog/SearchPage.vue": "48decf840b218222e1094f7584a5ebed13d7b0194fbb5ad4ea86e06b2b3c4e8d",
+    "src/modules/common/AssistantPage.vue": "b46fa2e79ebe89671793b47a818d895b5c33b737ca5b605e9a06207c6aaa53c5",
+    "src/modules/common/FrameworkCanvas.vue": "8673300bc14c80515e6b3984b7a7864941dcaee27f4ca2389eb411015a00cec0",
+    "src/modules/common/NotFoundPage.vue": "68e7cc0fbe32e0e9f7895ec34a74ef35607affcd292c854b68bdd09fb349b109",
+    "src/modules/common/PlaceholderPage.vue": "4a219918f783678da5cf165a4b7ed38a98cdb23dd580382b358c85998681ee53",
+    "src/modules/order/AfterSalePage.vue": "5d43507a5381070163e1bd9c520b023fa02ee23fd361543fbce2101c6d73914a",
+    "src/modules/order/OrderDetailPage.vue": "9c7e408fedb71898e6043c6fd6910a8a8408be8dd53f605fd75716a211de6d30",
+    "src/modules/order/OrderListPage.vue": "120da1bd34ebbc52b186defca8efa37b40596faaa81eff6a2069b553def92ea1",
+    "src/modules/order/PayResultPage.vue": "72d3ffdf1df2e21589e5326f14c9d545b70b4b62a4e25c13a1db0a7a4db1ea50",
+    "src/router/admin-routes.ts": "87454f103432e3c289c20f5f42c4db5d6fb66eda15ee359a89d4e85279b91981",
+    "src/router/guards.ts": "a603da0b9052701a020334236bd7b6d6eaf3368b4842e3e28165c5ea1eebf1b4",
+    "src/router/index.ts": "f13d33f623bdf3d6dca6b504816ea6f26dfba97f166c31847a40fed95b53b305",
+    "src/router/meta.d.ts": "d9f0d88a2ec0f83a079a876b5d137f6b3d8fc59804b59c6f2625fed45db554d4",
+    "src/router/routes.ts": "64aef313fcb5bb5d651324f20a27ea995fbab229695775d5220d6104001c22dc",
+    "src/stores/assistantUi.ts": "ccb3b1a92577938320fba31a9a3415c5753d83a8296cbcb17981a0c12134862e",
+    "src/stores/auth.ts": "7e9dcb5f6c093758efc476655750c8ebad7393e45ed4f7e08d38a8c12adfd9db",
+    "src/stores/cart.ts": "3e8daaa6c3fdf9f56dd364b481125fc49f39f3a9be0ca06fa05de20115222450",
+    "src/stores/cartBadge.ts": "a98e50f37495f89b2625144ed12489fed5c303ea4a4cf10db40c7352d5b0ec2c",
+    "src/types/admin-catalog.ts": "6ef2e0e0f6a10a181a792e19dfa7520fa99ba1f68662faa8ff717da32edc8082",
+    "src/types/assistant.ts": "f08a0c8cca2f7dac0bf44c8a8e95f072cb2633752ad6397e87d0547e833bf885",
+    "src/types/auth.ts": "736826917e9a5750ae6ad22f49b8a9255839952881df2066b7682ae0b84191cc",
+    "src/types/axios.d.ts": "bdb8547d134e799a50a44b2ddf67572de2346a09e8dc48d8e00310a9acb7ea0f",
+    "src/types/brand.ts": "0811f5b16e5c53883b29c9fbe23d71719a89ee498c82d28769c81abb8c67e165",
+    "src/types/catalog.ts": "aa994aefb0039cb7f732f9a9b3ec8e60b23ed415312b0c85faef13696d7a5ba7",
+    "src/types/commerce.ts": "53c7e15de86e9fd0e13ffd13d223d25d3b87ed9aa7b447c0094b5bef75faff8c",
+    "src/types/fulfillment.ts": "8cc0698257a8bf71f7c978dbddf83344a8643cc008227fe3eff07bc238b71cc6",
+    "src/types/knowledge.ts": "d272c9ee9cc087e520c44954d8449189dcca212cdc66316ce9f2c49310408690",
+    "src/types/platform.ts": "90cc1e1204874be30ea171f3b671dfb1eaafa4016dcff7abb8e0aa7f6e954786",
+    "src/types/support.ts": "cd4839dddd67b1e4e4563b475dee8b7a08bfbb5a7f798f1e1adc20d90887fc23",
+    "src/types/ui.ts": "fc9c36d6956350e8be23ea28f497fa23aac9378a797555962d73becb7b3977f0",
+    "src/utils/account.ts": "4f91f3b91b3af779f1f17d4ddaae2f49af7deb14649327d1d6268d04d4226466",
+    "src/utils/assistant-citations.ts": "053d01baa5bb2356833723d3193ca9d64050bca8d5efd8bb2a1504a790745bd3",
+    "src/utils/assistant-sessions.ts": "404e261f537452cc61add7bc385207a47c2a687dadb7e90a748728f6669f4296",
+    "src/utils/buy-now.ts": "aecf93a384cedbf724e962583cccf7678b734a58f09d516970afe10f01356498",
+    "src/utils/cart.ts": "71ccfaecc18d061a1fbc49a956a68240aa62f5ef63addb6088ce098615769a6c",
+    "src/utils/catalog.ts": "61f0f4d90df184237f36bb431d6e3e0b75a1b81a8853aa2977052218a098446a",
+    "src/utils/csrf.ts": "990cdc0fb6c3b8e76701260fdd8a91194248c3822698c6049f76484c290ba7ce",
+    "src/utils/datetime.ts": "4a4901161fb8ac7b2a6640cf78160f9a6c2bdfa5dedb8f496141787c9535b865",
+    "src/utils/delay.ts": "e32b482ad8ba006f7304300b0fa803e2029e1adf99e1e9988a5d07620e5ae9b5",
+    "src/utils/idempotency.ts": "3b93eba432ccddc0eb60c1eef4b20f8bdbd628a571186f6ebcfc55ae40efd162",
+    "src/utils/money.ts": "68dafe9b9d51845d47bb8202ea1e62385a8d0528292b0240c9aa90fb5b9f35c4",
+    "src/utils/order.ts": "dfb441f3d5272d79ea0999e7d2cd1c6b53064ecb8dfd95598cd081bbbd3e8843",
+    "src/utils/privacy.ts": "faf472f1bdca2b27b540e8f185c72b83c235838288a08f2dfd111fe9bc41f3e2",
+    "src/utils/regions.ts": "f98b063172465055947299eba7aedc6ebe03c26b5c28dde105359fd70d8f0c89",
+    "src/utils/safe-url.ts": "de99bcaccad99df9ce1aaed87cf13c77aabb8b134fbdcb3e972ce9a3ccaedfbc",
+    "src/utils/sseParse.ts": "2d80ef12b57f14a51023b614e0f8f31b9c7da4ce904ca919bfc8a5cc076ac69c",
+    "tests/component/assistant-citation-version.spec.ts": "23c2e9dc33c10ada3b130509e765ea0cababa4ad6187252d1dffa92442a9e903",
+    "tests/component/common-state.spec.ts": "3a0c3c762c94c60fd6aec4b490a31735404f59f97c1a2d78ec539122280615d8",
+    "tests/e2e/c-end-commerce-smoke.spec.ts": "40ab8770ba71253f3d5ca6159140492f1db503e6fcfbd7d6b0c4f911d8e51a02",
+    "tests/e2e/c-end-shell.spec.ts": "3c9d8e02d699d8578460593170b4af676ed264aa287072c4aea2e1436da82d7c",
+    "tests/real-e2e/commerce.spec.ts": "fe747c9fe683989cbc8641272bf07ad3b0ac57e8abd777cc955f81a96d38b4d7",
+    "tests/unit/account-normalizer.spec.ts": "ed9a73cd251f221cba135f3234d2e18415afa6c776844dd800d0806daf7c5a57",
+    "tests/unit/after-sale-contract.spec.ts": "046ca7f4bddc9bef5ecbda9c0be16b116b7d143f8c99ecca61a0bf8adf845e11",
+    "tests/unit/assistant-citation-contract.spec.ts": "27a8938da60737b07a18bccfcbf9058fba918a2a0655c870b8521f6be67aeb88",
+    "tests/unit/assistant-stream-replay.spec.ts": "dd85597d656b0960dded8fb09f91344c4e268d11b2cfcb4cc0d379fc2814ab2c",
+    "tests/unit/backend-health.spec.ts": "080c83680f1e3555dac76b3a16235068dd1f0df4f244fe39c50f2d2b826a93bc",
+    "tests/unit/c-end-kernel.spec.ts": "14e78384229cece413575fbca023b49e5e5250d6a2274aafd73d49368678d6c5",
+    "tests/unit/cancel-registry.spec.ts": "d120b26c34d06a70bd56d3b7a2ae71962e2df35f0036c58211538931388c8c35",
+    "tests/unit/cart-mapper.spec.ts": "aed4f5bb848f76d5581698ba135bb11a0bfa2bc2f2a997960a2412ab422c2596",
+    "tests/unit/cart-merge.spec.ts": "8ac0daec8d224da33dbfbd89c97aa379d8cca5efbe32ec0bc645f411d804a5af",
+    "tests/unit/catalog-utils.spec.ts": "abe7686e96898d51022dc4dc94670ee32cf2e16b2bb1e5a5ed60a143f34fd930",
+    "tests/unit/checkout-mapper.spec.ts": "26f55eb1d905473411db4e064807b42bef12d73985999b0966d739db5f28e3d6",
+    "tests/unit/csrf-cookie.spec.ts": "3971a43041bbac4303d4529b2ab2f0aaedae7d05388d5321f20eed20073d34e0",
+    "tests/unit/fault-injection-and-degradation.spec.ts": "01094e7ed5ca000b3928e93cc9e92e569d3bbbe466ec8b4a6e8b557378fb4af5",
+    "tests/unit/guide-add-cart-feedback.spec.ts": "b1dae2b622084fdeb1e086eaf4ab57cf2ea902cebf0a41d81e271c15abdd8fbf",
+    "tests/unit/guide-incremental-slots.spec.ts": "2da347e1edefa32d00c240c1c13d763d399e6f4e5b16c80e7b7214490d1782aa",
+    "tests/unit/http-error.spec.ts": "35d7dba3f25a5073afeb682dce07e58e1be4994aa64070c005cbcbeb08ab515f",
+    "tests/unit/order-logistics-fact.spec.ts": "5fd60e0046f67d338d7cbef33f8fc1230f8b8cbc0130b0fa17137c8fcec263f2",
+    "tests/unit/order-mapper.spec.ts": "8325189af524b9a7972edf83360ebbc6b874edd72d7277fb85b527967fee37d1",
+    "tests/unit/order-utils.spec.ts": "8743e4b4138747d5b806ebc48be8da2acf14625ee4d5fafcfd807599ec8152ef",
+    "tests/unit/privacy-page-data.spec.ts": "e88eec53d99569a89c9f9e3f4b2ad2c9af92c652525b3a39002910ca393f15c7",
+    "tests/unit/privacy-sessions.spec.ts": "98cb0fb86144971d23c6f36ba954eae4640b2c591ff03b6307a8803b099538ed",
+    "tests/unit/product-search-mapper.spec.ts": "ceac41045e4732ac2c4f5454061184137e26c408ee32c5571711a34ae520db7c",
+    "tests/unit/product-stock-fact.spec.ts": "c06cdd980ed55288852dfe12ffce31d08df270fa3237353c39d013751154987e",
+    "tests/unit/rag-session-client.spec.ts": "e70840c3fa9851e070f997e0ec770b148af90a8fdfca1dc0a9946b34aa26a15d",
+    "tests/unit/recommend-mapper.spec.ts": "e28f1224bf45234acc2a68f4b29a6025a7c7995a6f6c74be5dcbb2f87168a7e3",
+    "tests/unit/refresh-single-flight.spec.ts": "0386a0d52d27114ada9ff4f4cb4d73aefc1f4a31d793275efe0202326a31ec43",
+    "tests/unit/safe-url.spec.ts": "c4aa9d7bbac97249a740a9545a2324a390db335cde6f2c84ff8b032bb0436636",
+    "tests/unit/search-es-down.spec.ts": "cc0239a89d4290512576cc06ecc435a1765c71cf7da9d38b606104748706f2c7",
+    "tests/unit/sessions-page-contract.spec.ts": "45c62be747cc9bddcb9eff7cbeec98a81e086d6222873f86102f6e975a68c055",
+    "tests/unit/sse-parser.spec.ts": "53124b13d0e3f17a2fae8e462ad545f9cbed3ffaa366d56179d5d80409c252fd",
+    "tests/unit/sse-state.spec.ts": "90e5bd0c5f9c5e380fd9401ab1e1ed5acf959a717a72e5c8dd00089836d81fbd",
+    "tests/unit/use-assistant-feedback.spec.ts": "226f1dd7b1fa0ef283d78856f115b6167654fbba33664d4c46de109e5a501cb4",
+    "tsconfig.app.json": "1cc7518b9ab397bb9cfa6b012a019fa417174fb46178447e0700abe0d1f5a372",
+    "tsconfig.json": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808",
+    "tsconfig.node.json": "de6d0c560fa0fcf279b0baacb4715572524284a9edefac9a984de7a087bb55cc",
+    "vite.config.ts": "1724b325be8f2f84ef70949edec43c149ce7bc6c9b321bd8458d13dbc023ea05",
+    "vitest.config.ts": "e9dfdd109b3537cbd891b8f489aad3e8d0a72d60e59a85581da9722cd0a68a0b"
+  },
+  "owned": {
+    "src/api/stream/sse-schema.ts": "cfe5a8927e4c2e424cdcdafa70e1a7bb6e67cde3f0c557ae2a2ed0c435262a27",
+    "src/utils/assistant-citations.ts": "053d01baa5bb2356833723d3193ca9d64050bca8d5efd8bb2a1504a790745bd3",
+    "src/components/ai/CitationList.vue": "5c47b7eacde45fce4408ff47675aeaff9a200dfde532ff63079d77847525c547",
+    "src/components/ai/AssistantDrawer.vue": "6f54cfe1545d6a422072d626d1130d9047a31a5dd49c88ed62404b3d33bb33ba",
+    "src/modules/common/AssistantPage.vue": "b46fa2e79ebe89671793b47a818d895b5c33b737ca5b605e9a06207c6aaa53c5",
+    "tests/unit/assistant-citation-contract.spec.ts": "27a8938da60737b07a18bccfcbf9058fba918a2a0655c870b8521f6be67aeb88",
+    "tests/component/assistant-citation-version.spec.ts": "23c2e9dc33c10ada3b130509e765ea0cababa4ad6187252d1dffa92442a9e903"
+  },
+  "sourceCount": 276,
+  "typeCheck": "PASS",
+  "tests": 129,
+  "testFiles": 34,
+  "newTests": 15,
+  "newTestFiles": 2,
+  "newTestBreakdown": {
+    "unit": 12,
+    "component": 3
+  },
+  "classes": [
+    {
+      "file": "tests/component/assistant-citation-version.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "citation snapshot version presentation shows the cited version without claiming it is the active version and keeps the product link",
+          "status": "passed"
+        },
+        {
+          "name": "citation snapshot version presentation keeps a source without a product readable while avoiding a new download link",
+          "status": "passed"
+        },
+        {
+          "name": "citation snapshot version presentation does not label a citation with no recorded version as v0 or current",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/component/common-state.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "AppButton does not emit click while loading",
+          "status": "passed"
+        },
+        {
+          "name": "FormErrorSummary exposes field errors as an alert",
+          "status": "passed"
+        },
+        {
+          "name": "AsyncState keeps forbidden distinct from empty",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/account-normalizer.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "account normalizer normalizes username and phone login accounts",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer scores password complexity without sending it anywhere",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer greets by local hour",
+          "status": "passed"
+        },
+        {
+          "name": "account normalizer calculates profile completeness aligning with C04 prototype 85% baseline",
+          "status": "passed"
+        },
+        {
+          "name": "formatRmb formats storefront prices without recomputing checkout totals",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/after-sale-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "C10 售后类型与输入校验契约 只开放与当前数据库约束一致的两种售后类型（隐藏换货）",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 申请售后时拦截空商品、空原因或少于 10 字的问题描述",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 订单在待付款或已取消等未支付状态下不可申请售后",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 售后申请成功后，生成 AS 开头服务单号，流转为 AFTER_SALE 并写入订单时间线",
+          "status": "passed"
+        },
+        {
+          "name": "C10 售后类型与输入校验契约 C09 订单详情页根据售后单号生成精准 AI 客服深链",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/assistant-citation-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Java knowledge citation wire contract maps the actual title, version and page fields while preserving large string IDs",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract prefers canonical snapshot fields when legacy aliases are also present",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract keeps legacy mock citation aliases working",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract uses the same mapping for legacy citation batches",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [0]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [-1]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [1.5]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [2]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [null]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not invent a version from invalid or absent metadata [9007199254740992]",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract does not infer a version or page when the snapshot omits them",
+          "status": "passed"
+        },
+        {
+          "name": "Java knowledge citation wire contract retains snapshot metadata through a split real wire frame",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/assistant-stream-replay.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Assistant Chat SSE Reconnection & Replay Client replayAssistantStream 携带 Last-Event-ID 请求后端重放路径",
+          "status": "passed"
+        },
+        {
+          "name": "Assistant Chat SSE Reconnection & Replay Client 流式异常中断且已获取 traceId 时，透明触发重放恢复会话",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/backend-health.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "fetchBackendHealth reports UP from actuator",
+          "status": "passed"
+        },
+        {
+          "name": "fetchBackendHealth reports unreachable when the app is down",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/c-end-kernel.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "readCsrfToken reads XSRF-TOKEN without logging it",
+          "status": "passed"
+        },
+        {
+          "name": "formatYuan formats display strings only",
+          "status": "passed"
+        },
+        {
+          "name": "validateUploadFile rejects disallowed types before upload",
+          "status": "passed"
+        },
+        {
+          "name": "useAsyncTask maps 429 to rateLimited",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cancel-registry.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "CancelRegistry aborts the previous controller when replacing the same key",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cart-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "cart mapper maps backend cart items to storefront CartLine",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper maps invalidity codes to CartLineIssue",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper accepts mock CartLine arrays unchanged",
+          "status": "passed"
+        },
+        {
+          "name": "cart mapper normalizes backend snapshot payloads",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/cart-merge.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "guestMergeNoteCopy uses merged titles and does not invent names",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/catalog-utils.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "scene mapping maps header scenes to category roots",
+          "status": "passed"
+        },
+        {
+          "name": "priceRangeId matches chip ranges from URL numbers",
+          "status": "passed"
+        },
+        {
+          "name": "highlightParts marks query hits without using HTML",
+          "status": "passed"
+        },
+        {
+          "name": "skuStockHintCopy uses stockHint without inventing counts",
+          "status": "passed"
+        },
+        {
+          "name": "specChipLabel adds real SKU prices only when an axis differs",
+          "status": "passed"
+        },
+        {
+          "name": "findCategory returns parent and ancestors",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/checkout-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "checkout mapper maps ready Day23 preview snapshots",
+          "status": "passed"
+        },
+        {
+          "name": "checkout mapper normalizes not-ready responses without tokens",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/csrf-cookie.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "CSRF recovery after a full page reload reads the double-submit cookie without an in-memory session",
+          "status": "passed"
+        },
+        {
+          "name": "CSRF recovery after a full page reload returns no token when the cookie is absent or malformed",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/fault-injection-and-degradation.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 1. MySQL 故障注入 (503 SERVICE_UNAVAILABLE) 捕获 503 服务不可用错误，并保留 traceId 且禁止伪造交易成功",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 2. Elasticsearch 故障注入 (SEARCH_UNAVAILABLE / 503) 捕获 ES 停机错误，阻断回退 MySQL 模糊全表扫",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 3. Embedding API 降级 (BM25_FALLBACK) 当语义向量不可用时，关键词搜索仍正常工作，状态标记为降级",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 4. Chat API / 配额耗尽 (MODEL_UNAVAILABLE / MODEL_QUOTA_EXHAUSTED) MODEL_UNAVAILABLE 错误事件使助手状态平滑进入 DEGRADED，不拖垮主流程",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 4. Chat API / 配额耗尽 (MODEL_UNAVAILABLE / MODEL_QUOTA_EXHAUSTED) 终态状态机在 DEGRADED 时继续生成 token 但不转为 COMPLETED",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 5. Redis 故障 / 限流 (RATE_LIMITED / 429) 解析 429 限流响应头中的 Retry-After 字段",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 6. MCP 工具调用故障 (MCP_TIMEOUT / MCP_UNAVAILABLE) 工具调用失败时标记 toolResult.degraded 并在 done 时维持 DEGRADED",
+          "status": "passed"
+        },
+        {
+          "name": "Day 63 故障注入与依赖降级矩阵 (§5.4) 7. MinIO 媒体上传故障 (MEDIA_UPLOAD_FAILED / 503) MinIO 宕机时上传抛出 503，任务不标记为 ACTIVE",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/guide-add-cart-feedback.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract useCartBadgeStore triggerBump triggers bumped state and resets after timeout",
+          "status": "passed"
+        },
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract useCartBadgeStore bump increments count and triggers bump animation",
+          "status": "passed"
+        },
+        {
+          "name": "Shopping Guide Add-to-Cart & Cart Badge Animation Contract cart.add updates lines and triggers badge bump animation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/guide-incremental-slots.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 初始状态为引导开场白，槽位为空",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 首轮自然语言提问抽取品类与场景，并支持增量保留",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 多轮自然语言增量输入合并预算与现货约束 (MERGE 模式)",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 自然语言支持品牌排除 (excludedBrands)",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 选择放宽快捷胶囊 (relax chip) 正确移除对应维度约束",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) 完成导购推荐时输出带理由的推荐卡片与对比表",
+          "status": "passed"
+        },
+        {
+          "name": "AI 导购多轮槽位增量映射与推荐 (BE-Day 54 MERGE 对齐) activeSlotItems 正确提取结构化偏好列表并支持直接通过 relaxConstraint 清除单维度",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/http-error.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "normalizeApiError keeps ApiError instances",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeApiError maps cancelled axios errors",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeApiError maps field errors and retry-after",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-logistics-fact.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isOrderLogisticsQuestion detects logistics intent and skips pure after-sale tickets",
+          "status": "passed"
+        },
+        {
+          "name": "extractOrderNoHint reads labeled or ZG order numbers",
+          "status": "passed"
+        },
+        {
+          "name": "buildOrderLogisticsFact labels source as order detail API not MCP",
+          "status": "passed"
+        },
+        {
+          "name": "buildOrderLogisticsFact explains unpaid / unshipped without inventing tracking",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "order mapper maps Day25 list summaries without address or timeline",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper maps Day25 detail with shipment timeline and paidAt from PAID event",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper maps Day30B shipment events and drops empty shipment shells",
+          "status": "passed"
+        },
+        {
+          "name": "order mapper normalizes mock arrays and backend page envelopes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/order-utils.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "afterSaleTicket parses service ticket from timeline",
+          "status": "passed"
+        },
+        {
+          "name": "afterSaleTypeLabel parses type from timeline label",
+          "status": "passed"
+        },
+        {
+          "name": "orderHeadExtra shows 服务单 for after-sale orders",
+          "status": "passed"
+        },
+        {
+          "name": "orderStateHint keeps pending-pay countdown only in head tag",
+          "status": "passed"
+        },
+        {
+          "name": "shippedAt / progressSteps falls back to latest shipment event when timeline lacks SHIPPED",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/privacy-page-data.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) initializes default privacy preferences",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) persists preferences per user",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) manages 7-day account deregistration cooling-off lifecycle",
+          "status": "passed"
+        },
+        {
+          "name": "Privacy Data & Deregistration Contracts (privacy.html) generates downloadable JSON export file without memory leaks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/privacy-sessions.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "privacy prefs defaults to login protect and guide memory on",
+          "status": "passed"
+        },
+        {
+          "name": "privacy prefs keeps prefs per user",
+          "status": "passed"
+        },
+        {
+          "name": "clearGuideSessions removes only GUIDE records for that user",
+          "status": "passed"
+        },
+        {
+          "name": "sessionPreview summarizes guide rounds and recommendations from snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "guide session snapshot keeps preference tags and messages for restore",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/product-search-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "mapPublicProductSearch maps Day34D card fields and search meta",
+          "status": "passed"
+        },
+        {
+          "name": "mapPublicProductSearch keeps MSW suggest and marks BM25_FALLBACK degraded",
+          "status": "passed"
+        },
+        {
+          "name": "mapPublicProductSearch 支持原型 search.html 典型错别字（如 降噪尔机 → 降噪耳机）纠错映射",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/product-stock-fact.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isProductStockQuestion detects stock intent",
+          "status": "passed"
+        },
+        {
+          "name": "buildProductStockFact labels source as product detail API and uses stockHint copy",
+          "status": "passed"
+        },
+        {
+          "name": "buildProductStockFact handles off-sale without inventing stock",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/rag-session-client.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) listServerSessions 请求 /assistant/sessions 路径与分页参数",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) createServerSession 提交 productId 与 title",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) listServerSessionMessages 路径正确编码 sessionId",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) deleteServerSession 调用 DELETE 端点",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) claimServerSession 调用 POST /assistant/sessions/{sessionId}/claim 认领游客会话",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) submitAssistantFeedback 提交好评 (rating: 1)",
+          "status": "passed"
+        },
+        {
+          "name": "RAG 会话客户端接口 (Day 48 / Day 65) submitAssistantFeedback 提交点踩并携带原因与留言 (rating: -1)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/recommend-mapper.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "recommend mapper assigns POPULAR/NEW/SCENE channels without SESSION or CF",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/refresh-single-flight.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "refresh single-flight shares one in-flight refresh",
+          "status": "passed"
+        },
+        {
+          "name": "refresh single-flight starts a new refresh after the previous one settles",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/safe-url.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "isSafeReturnUrl accepts in-app paths only",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/search-es-down.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "search ES-down flag detects and strips the dev simulation marker",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sessions-page-contract.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 初始原型演示会话集（INITIAL_DEMO_SESSIONS）结构完整对齐 sessions.html",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 seedDemoSessionsIfEmpty 仅在用户存储为空时播种，非空时不覆盖已有会话",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话分类 Tab 过滤规则契约（ALL=6，GUIDE=1，CHAT=3）",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话类型标签与视觉样式（sessionKindLabel / sessionKindClass）契约",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话列表摘要文本格式化（sessionPreview）涵盖导购、拒答、订单与引用问答",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 会话检索匹配契约（支持标题、摘要与偏好标签多维检索）",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 clearAllAssistantSessions 彻底清空当前用户会话，且不影响其它用户",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 exportSessionsJson 导出合法 JSON 数据且字段完备",
+          "status": "passed"
+        },
+        {
+          "name": "C15 AI会话历史与个人中心导购偏好契约测试 assistant query contract: 支持 product 与 productId 别名兼容与上下文解析",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sse-parser.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "SSE parser reassembles frames split across chunks",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sse-state.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "SSE state machine ignores tokens after a hard terminal status",
+          "status": "passed"
+        },
+        {
+          "name": "SSE state machine keeps degraded while generating remaining tokens",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/use-assistant-feedback.spec.ts",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "useAssistantChat - submitFeedback 机制 成功提交好评后保持 rating = 1 且状态正常",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 提交点踩并携带原因与备注",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 提交异常时自动回滚原有评分与原因并抛出异常",
+          "status": "passed"
+        },
+        {
+          "name": "useAssistantChat - submitFeedback 机制 消息不存在时静默跳过",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "reportSha256": "d6f94c8132b01635fc9a45a24c73c7beb24a96a04bc98ef7a6c7f683b119dfd4",
+  "lint": {
+    "result": "PASS",
+    "scope": [
+      "src/api/stream/sse-schema.ts",
+      "src/utils/assistant-citations.ts",
+      "src/components/ai/CitationList.vue",
+      "src/components/ai/AssistantDrawer.vue",
+      "src/modules/common/AssistantPage.vue",
+      "tests/unit/assistant-citation-contract.spec.ts",
+      "tests/component/assistant-citation-version.spec.ts"
+    ],
+    "maxWarnings": 0
+  },
+  "logsSha256": {
+    "mall-citation-wire-typecheck-20261030.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mall-citation-wire-tests-20261030.log": "e039d4cb658f845a3f5a2a34fd62432df0e3296964fb448f1fb25a8005313909",
+    "mall-citation-wire-lint-20261030.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime": "Node22.22.2 from existing WorkBuddy installation; within declared >=20 <25 engines",
+  "copyScope": "Explicit mall src/tests/public/config/package inputs; no env/auth/Git, existing project dependencies linked",
+  "limitations": "Vitest configuration uses existing mocks; changed adapter tests feed actual-shape wire fixtures and DOM uses a local memory router. Actual Java wire separately compared in backend IT; no deployed browser E2E, build/deploy or API/history UI activation."
+}

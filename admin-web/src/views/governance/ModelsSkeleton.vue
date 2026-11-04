@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 /**
  * B20/B22 平台治理 · 模型 / Prompt 配置 —— 深度对齐 mall-ui-prototype/admin/models.html。
  * 包含模型档案凭据隔离、超参数调优、配额预算监控、Prompt 版本生命周期（激活/草稿/回滚）及黄金集 ≥95% 门禁约束。
@@ -389,7 +390,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page models-page" v-loading="loading">
+  <div data-functional-page="ModelsSkeleton" class="admin-page models-page" v-loading="loading">
     <div class="admin-top">
       <div>
         <h1 class="h1">模型 / Prompt 配置</h1>
@@ -594,7 +595,7 @@ onMounted(() => {
           </button>
         </div>
 
-        <table class="data">
+        <div class="functional-table-scroll"><table class="data">
           <thead>
             <tr>
               <th>版本</th>
@@ -679,7 +680,7 @@ onMounted(() => {
               </td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
         <!-- 激活规则告警提示 (对齐原型 .notice.notice--warn) -->
         <div class="notice notice--warn" style="margin-top: 14px">
@@ -689,7 +690,7 @@ onMounted(() => {
     </div>
 
     <!-- 查看 Prompt 详情弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ModelsSkeleton"
       v-model="viewDialogVisible"
       :title="`Prompt 正文详情 (${viewingVersion?.versionLabel || ''} · ${viewingVersion?.sceneName || ''})`"
       width="680px"
@@ -713,7 +714,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 新建/编辑草稿弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ModelsSkeleton"
       v-model="draftDialogVisible"
       :title="draftForm.isEditingDraft ? '编辑 Prompt 草稿' : '新建 Prompt 草稿版本'"
       width="720px"
@@ -753,7 +754,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 超参数调优弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ModelsSkeleton"
       v-model="tuningDialogVisible"
       :title="`模型超参数微调 · ${tuningModel?.modelName || ''}`"
       width="540px"
@@ -832,7 +833,7 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 新增模型档案弹窗 -->
-    <el-dialog
+    <el-dialog data-functional-overlay="ModelsSkeleton"
       v-model="addModelDialogVisible"
       title="新增模型档案"
       width="580px"
@@ -923,7 +924,7 @@ onMounted(() => {
 }
 .primary-profile-card {
   border: 1.5px solid var(--primary);
-  background: #f0f7ff;
+  background: var(--bg);
   padding: 14px;
 }
 .standby-profile-card,
@@ -932,7 +933,7 @@ onMounted(() => {
 }
 .budget-banner {
   padding: 16px 20px;
-  background: #fcfdfe;
+  background: var(--surface);
   border-left: 4px solid var(--primary);
 }
 .budget-banner__header {
@@ -962,7 +963,7 @@ onMounted(() => {
 .progress-bar-bg {
   width: 100%;
   height: 8px;
-  background: #eef2f6;
+  background: var(--bg);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -991,7 +992,7 @@ onMounted(() => {
 }
 .notice--warn {
   border-color: #fde68a;
-  background: #fefce8;
+  background: var(--bg);
   color: #92400e;
   padding: 12px 16px;
   border-radius: 8px;

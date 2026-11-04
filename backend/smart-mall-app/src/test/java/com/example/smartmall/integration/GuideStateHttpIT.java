@@ -57,6 +57,7 @@ class GuideStateHttpIT {
     @Autowired PasswordEncoder passwords;
     @Autowired GuideStateService service;
     @Autowired HikariDataSource pool;
+    @Autowired org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
     final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     final List<Map<String,Object>> observations=Collections.synchronizedList(new ArrayList<>());
 
@@ -94,16 +95,21 @@ class GuideStateHttpIT {
         call("old-revision-cannot-resurrect-after-reset","PUT",path(id),null,cookie,replace(beforeReset),ORIGIN,409);
         String own=create("user-session-a",a),second=create("user-session-b",a);
         call("other-user-denied","GET",path(own),b,null,null,null,404);
-        call("admin-not-session-owner","GET",path(own),admin,null,null,null,404);
+        call("admin-not-session-owner","GET",path(own),admin,null,null,null,403);
         var userState=call("user-slots","PUT",path(own),a,null,replace(null),null,200);
         empty(call("same-user-other-session-isolated","GET",path(second),a,null,null,null,200));
-        String revision=rev(userState);var owner=new ConversationOwner(927001L,null);
-        for(int round=1;round<=5;round++){
-            var next=service.advance(own,owner,revision,new GuideSlots("7",null,null,"commute",Map.of(),List.of(),false));
-            assertThat(next.guideRound()).isEqualTo(round);revision=next.revision();
+        String revision=rev(userState);var owner=new ConversationOwner(927001L,null);String atLimit;
+        asUser(a);
+        try {
+            for(int round=1;round<=5;round++){
+                var next=service.advance(own,owner,revision,new GuideSlots("7",null,null,"commute",Map.of(),List.of(),false));
+                assertThat(next.guideRound()).isEqualTo(round);revision=next.revision();
+            }
+            atLimit=revision;
+            assertThatThrownBy(()->service.advance(own,owner,atLimit,GuideSlots.empty())).isInstanceOfSatisfying(ApiException.class,e->assertThat(e.errorCode()).isEqualTo(ErrorCode.STATE_CONFLICT));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }
-        String atLimit=revision;
-        assertThatThrownBy(()->service.advance(own,owner,atLimit,GuideSlots.empty())).isInstanceOfSatisfying(ApiException.class,e->assertThat(e.errorCode()).isEqualTo(ErrorCode.STATE_CONFLICT));
         var held=call("slot-edit-cannot-reset-round-limit","PUT",path(own),a,null,replace(atLimit),null,200);
         assertThat(data(held).path("guideRound").asInt()).isEqualTo(5);
         var userReset=call("user-reset-round-zero","POST",path(own)+"/reset",a,null,Map.of("expectedRevision",rev(held)),null,200);emptySlots(userReset);
@@ -149,6 +155,11 @@ class GuideStateHttpIT {
     String login(int n)throws Exception{return data(call("login-"+n,"POST","/auth/login",null,null,Map.of("account","guide_state_"+n,"password",PASSWORD),null,200)).path("accessToken").asText();}
     List<String> guest(String name)throws Exception{var r=call(name,"POST","/assistant/sessions",null,null,Map.of(),null,201);return List.of(data(r).path("sessionId").asText(),r.headers().firstValue("Set-Cookie").orElseThrow().split(";",2)[0]);}
     String create(String name,String token)throws Exception{return data(call(name,"POST","/assistant/sessions",token,null,Map.of(),null,201)).path("sessionId").asText();}
+    void asUser(String token){
+        var jwt=jwtDecoder.decode(token);
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt, java.util.List.of()));
+    }
     String path(String id){return "/assistant/sessions/"+id+"/guide-state";}
     String key(String no){long id=jdbc.queryForObject("SELECT id FROM ai_chat_session WHERE session_no=?",Long.class,no);var keys=redis.keys("smart-mall:rag:guide:v1:"+id+":*");assertThat(keys).hasSize(1);return keys.iterator().next();}
     JsonNode data(HttpResponse<String> r)throws Exception{return JSON.readTree(r.body()).path("data");}

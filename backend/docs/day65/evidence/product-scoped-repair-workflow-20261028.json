@@ -1,0 +1,178 @@
+{
+  "completed": true,
+  "requests": [
+    {
+      "case": "scoped-repair-anonymous",
+      "status": 401
+    },
+    {
+      "case": "scoped-repair-customer",
+      "status": 403
+    },
+    {
+      "case": "scoped-repair-query-namespace",
+      "status": 400
+    },
+    {
+      "case": "scoped-repair-preview",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-body-target-override",
+      "status": 400
+    },
+    {
+      "case": "scoped-repair-duplicate-json",
+      "status": 400
+    },
+    {
+      "case": "scoped-repair-administrator-full-preview-denied",
+      "status": 403
+    },
+    {
+      "case": "scoped-repair-full-job-hidden",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-full-cancel-denied",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-full-admin-detail",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-full-publish-denied",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-admission-audit-rollback",
+      "status": 503
+    },
+    {
+      "case": "scoped-repair-concurrent-b",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-concurrent-a",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-ready-detail",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-other-product-detail",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-other-product-cancel",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-other-product-publish",
+      "status": 404
+    },
+    {
+      "case": "scoped-repair-generic-publish-confirmation",
+      "status": 400
+    },
+    {
+      "case": "scoped-repair-request-replay",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-same-key-other-product",
+      "status": 409
+    },
+    {
+      "case": "scoped-repair-publish-intent",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-warm-jwt-revoked-detail",
+      "status": 403
+    },
+    {
+      "case": "scoped-repair-current-admin-reauthorize-repair",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-published-replay",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-revocation-preview",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-revocation-request",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-cancel-preview",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-cancel-request",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-cancel",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-cancel-replay",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-tombstone-preview",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-tombstone-request",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-tombstone-ready",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-tombstone-publish",
+      "status": 202
+    },
+    {
+      "case": "scoped-repair-history-page",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-history-cursor",
+      "status": 200
+    },
+    {
+      "case": "scoped-repair-openapi",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "originalAdminPhaseEmbeddingCalls": 8,
+    "revokedBeforeReservation": 1,
+    "operatorRepairTasks": 4,
+    "activeGeneration": 12,
+    "extraEmbeddingHttpCalls": 2,
+    "cancelledRepairs": 1,
+    "manualWorkerCalls": 0,
+    "unchangedTargetBusinessVersion": 4,
+    "extraRemovalPortCalls": 0,
+    "successfulRepairPublications": 2,
+    "fixtures": [
+      "same-version target corruption, non-target source retained",
+      "request audit trigger rollback and concurrent HTTP",
+      "scheduler executor barriers before reservation and before publication permission check",
+      "operator role revoke/restore and administrator explicit repair reauthorization",
+      "operator maintenance grant removed after older phases; actual legacy namespace/current model fixture"
+    ]
+  },
+  "scope": "Actual JWT product-scoped operator repair admission, build, explicit bounded publication, revocation and reauthorization; prior administrator/cleanup phases separate",
+  "limitations": "Synthetic catalog/models/SQL audit trigger and automatic scheduler executor barriers, 1s test timings. Not arbitrary OS crash, capacity, formal quality or multi-instance acceptance."
+}

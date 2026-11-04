@@ -6,6 +6,10 @@ import java.util.Optional;
 
 public interface OrderLifecycleRepository {
 
+    boolean canCancelOwnOrder(long actorId);
+
+    boolean canConfirmOwnOrder(long actorId);
+
     Optional<LockedOrder> lockOwnedOrder(long userId, long orderId);
 
     Optional<LockedOrder> lockOrder(long orderId);

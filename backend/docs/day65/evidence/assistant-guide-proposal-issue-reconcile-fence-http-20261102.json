@@ -1,0 +1,75 @@
+{
+  "facts" : {
+    "seededRows" : 2,
+    "modelBudgetAttempts" : 0,
+    "chatBudgetAttempts" : 0,
+    "embeddingBudgetAttempts" : 0,
+    "writeAfterRevocation" : true,
+    "sessionId" : "01M6DTHG40C6NBQMQCDTNGFH55"
+  },
+  "requests" : [ {
+    "case" : "login-guide_issue_fence_auth_customer",
+    "status" : 200
+  }, {
+    "case" : "login-guide_issue_fence_auth_admin",
+    "status" : 200
+  }, {
+    "case" : "create-owned-session",
+    "status" : 201
+  }, {
+    "case" : "seed-guide-state",
+    "status" : 200
+  }, {
+    "case" : "read-guide-state",
+    "status" : 200
+  }, {
+    "case" : "seed-prepare",
+    "status" : 200
+  }, {
+    "case" : "anonymous-issue",
+    "status" : 401
+  }, {
+    "case" : "wrong-role-issue",
+    "status" : 404
+  }, {
+    "case" : "customer-me",
+    "status" : 200
+  }, {
+    "case" : "warm-jwt-issue-revoked",
+    "status" : 403
+  }, {
+    "case" : "warm-auth-db-unavailable",
+    "status" : 503
+  }, {
+    "case" : "sql-restored-me",
+    "status" : 200
+  }, {
+    "case" : "permission-revoked-after-guide-proposal-issue-reconcile",
+    "status" : 403
+  }, {
+    "case" : "issue-unwritten-after-revoke",
+    "status" : 200
+  }, {
+    "case" : "grant-restored-project",
+    "status" : 200
+  }, {
+    "case" : "grant-restored-read",
+    "status" : 200
+  }, {
+    "case" : "grant-restored-issue",
+    "status" : 200
+  }, {
+    "case" : "missing-session",
+    "status" : 404
+  }, {
+    "case" : "invalid-session-id",
+    "status" : 400
+  }, {
+    "case" : "invalid-revision",
+    "status" : 400
+  } ],
+  "completed" : true,
+  "gate" : "NOT_EVALUATED",
+  "scope" : "JWT/MySQL/Redis assistant guide-proposal issue reconcile fence; SQL find then independent CUSTOMER role revocation withholds Redis reconcile before proposal issue. Restored MERGE 仅看有货, no model.",
+  "generatedAt" : "2026-11-02T09:48:11.008555Z"
+}

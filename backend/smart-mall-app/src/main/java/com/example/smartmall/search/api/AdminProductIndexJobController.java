@@ -35,7 +35,7 @@ public class AdminProductIndexJobController {
             @RequestParam(required = false) String stage,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size) {
-        return ResponseEntity.ok(ApiResponse.ok(ProductIndexJobPageResponse.from(
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(ApiResponse.ok(ProductIndexJobPageResponse.from(
                 service.list(productId, jobType, status, stage, page, size))));
     }
 
@@ -43,14 +43,14 @@ public class AdminProductIndexJobController {
     @PreAuthorize("hasAuthority('index-job:manage')")
     public ResponseEntity<ApiResponse<ProductIndexJobResponse>> detail(
             @PathVariable String jobId) {
-        return ResponseEntity.ok(ApiResponse.ok(ProductIndexJobResponse.from(service.detail(jobId))));
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(ApiResponse.ok(ProductIndexJobResponse.from(service.detail(jobId))));
     }
 
     @PostMapping("/{jobId}/retry")
     @PreAuthorize("hasAuthority('index-job:manage')")
     public ResponseEntity<ApiResponse<ProductIndexJobRetryResponse>> retry(
             @PathVariable String jobId) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok(
+        return ResponseEntity.status(HttpStatus.ACCEPTED).cacheControl(org.springframework.http.CacheControl.noStore()).body(ApiResponse.ok(
                 ProductIndexJobRetryResponse.from(service.retry(jobId))));
     }
 

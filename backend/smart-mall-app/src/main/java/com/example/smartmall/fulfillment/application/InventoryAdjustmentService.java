@@ -48,6 +48,7 @@ public class InventoryAdjustmentService {
         this.authorization = authorization;
         this.objectMapper = objectMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.transactionTemplate.setTimeout(5);
     }
@@ -111,8 +112,11 @@ public class InventoryAdjustmentService {
             String reason,
             String key,
             byte[] requestHash) {
-        LockedInventoryBalance balance = repository.lockAccessibleInventory(scope, inventoryId)
-                .orElseThrow(() -> notFound("Inventory balance was not found."));
+        LockedInventoryBalance balance = repository.lockAccessibleInventory(scope, inventoryId).orElse(null);
+        if (balance == null) {
+            authorization.recheck(scope);
+            throw notFound("Inventory balance was not found.");
+        }
         var existing = repository.findByIdempotencyKey(key);
         if (existing.isPresent()) {
             return replayOrConflict(existing.get(), actorUserId, requestHash);

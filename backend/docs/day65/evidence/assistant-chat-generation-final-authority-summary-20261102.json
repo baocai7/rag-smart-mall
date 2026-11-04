@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-11-02T20:16:26+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Legacy RagConversationService.claimOrdinaryGeneration same-actor DB CUSTOMER+ai-session:manage-own recheck after SQL ownership and before/after PENDING to STREAMING; RagChatStreamService.open claims before generation.start. Write then revoke is 403 and assistant stays PENDING. Guest claim stays owner-cookie only. REQUIRES_NEW/READ_COMMITTED/10s. No model. Grant-restored uses service.claimOrdinaryGeneration.",
+  "unit": {
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 2,
+    "newTests": 12,
+    "newClasses": 1,
+    "durationSeconds": 0.684,
+    "finishedAt": "2026-11-02T20:16:03+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml -Dtest=AssistantChatGenerationAuthorityServiceTests,RagChatStreamServiceTests test",
+    "scoped": true,
+    "fullSuiteSkippedReason": "avoid shared target/ fight with cleanup later-style window"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 16.97,
+    "finishedAt": "2026-11-02T20:16:26+08:00",
+    "applicationRequests": 13,
+    "logins": 2,
+    "newCases": [
+      "permission-revoked-after-ordinary-chat-generation"
+    ],
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "sessionId": "01M6E30WQFYR2NSGD7611BE2HP",
+      "assistantNo": "01M6E30WRCF7NPYNSRAMTPM49W",
+      "userId": "998231"
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 2,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree scoped unit/HTTP, not isolated snapshot copy and not full surefire suite. Synthetic JWT. Final check-to-response window remains. GuideTurn path unchanged. P1 after-sale remains later. B21 UI remains a later slice. Cleanup later-style window files untouched."
+}

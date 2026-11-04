@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-11-02T02:16:20.000000+08:00",
+  "gate": "NOT_EVALUATED",
+  "scope": "Brand create parsed before authorize; same-actor DB catalog:manage recheck after SQL insert; duplicate code recheck before 409.",
+  "unit": {
+    "tests": 2238,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classCount": 234,
+    "newTests": 7,
+    "newClasses": 0,
+    "durationSeconds": 34.208,
+    "finishedAt": "2026-11-02T02:16:10+08:00",
+    "command": "mvn -f backend/smart-mall-app/pom.xml test"
+  },
+  "http": {
+    "classes": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "durationSeconds": 20.81,
+    "finishedAt": "2026-11-02T02:15:31+08:00",
+    "applicationRequests": 11,
+    "newCases": [
+      "permission-revoked-after-brand-create"
+    ],
+    "logins": 2,
+    "facts": {
+      "seededRows": 2,
+      "writeAfterRevocation": true,
+      "modelBudgetAttempts": 0,
+      "chatBudgetAttempts": 0,
+      "embeddingBudgetAttempts": 0,
+      "brandId": "2116957264380506113",
+      "code": "BRAND_CREATE_AUTH",
+      "enabled": false,
+      "fixtures": [
+        "PLATFORM_ADMIN and CUSTOMER accounts; production brand create",
+        "real JWT, MySQL 8.0.36, Redis; workers disabled; ES loopback port1",
+        "SQL role grant revoke/restore including separate-thread committed catalog:manage revoke after insert",
+        "both Hikari connections deliberately held; no existing business connections touched"
+      ]
+    },
+    "modelHttp": 0
+  },
+  "productionFilesChanged": 3,
+  "testFilesChanged": 3,
+  "ddl": false,
+  "limitations": "Working-tree unit/HTTP, not isolated snapshot copy. Synthetic JWT. Final check-to-response window remains. Brand status/delete, category write and B21 UI remain later slices."
+}

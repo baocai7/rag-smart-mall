@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -58,7 +59,7 @@ const handleReset = (): void => {
 </script>
 
 <template>
-  <div class="advanced-form-demo">
+  <div data-functional-page="AdvancedComponentsDemo" class="advanced-form-demo">
     <el-card shadow="never" class="page-card">
       <template #header>
         <div class="card-header">
