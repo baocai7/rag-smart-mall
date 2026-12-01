@@ -50,6 +50,7 @@ const confirmationOpen = ref(false)
 const actionBlocked = computed(() => pendingAction.value !== null || actionLoadingId.value !== null || confirmationOpen.value)
 const actionNames: Record<KnowledgeVersionOperation, string> = { publish: '发布', rollback: '回滚', disable: '停用' }
 
+// 复用原操作、版本和理由查询提交回执；只有 COMMITTED 且有 receipt 时解除待核实状态。
 async function verifyPendingAction() {
   const attempt = pendingAction.value
   if (!attempt || verifyingAction.value) return
@@ -69,6 +70,7 @@ async function verifyPendingAction() {
   } finally { verifyingAction.value = false }
 }
 
+// 显式结束核实只清除本地待查记录并刷新，不表示原操作失败或回滚。
 async function endResultCheck() {
   if (!pendingAction.value || verifyingAction.value) return
   try {
@@ -138,6 +140,7 @@ function shortPreviewHash(hash: string) {
   return hash.length > 12 ? `${hash.slice(0, 8)}…` : hash
 }
 
+// 来源选项混入固定演示来源；接口失败回退该来源，不能据选项存在认定真实来源存在。
 async function loadSources() {
   try {
     const res = await adminKnowledgeApi.listSources({ size: 100 })
@@ -248,6 +251,7 @@ function search() {
   void load()
 }
 
+// 上传成功表示版本与解析任务已受理，之后跳到任务页观察，不在这里宣称解析或索引完成。
 async function onFileChange(file: File | undefined) {
   if (!file || !canQuery.value || uploading.value) return
   uploading.value = true
@@ -372,6 +376,7 @@ function openRollback(row: KnowledgeVersionDisplayItem) {
   rollbackVisible.value = true
 }
 
+// 确认前捕获来源版本；真实写请求异常时保留待核实信息，演示来源则仅改本地列表。
 async function handlePublish(row: KnowledgeVersionDisplayItem) {
   if (!currentSource.value || actionBlocked.value) return
   const sourceVersion = currentSource.value.version
@@ -422,6 +427,7 @@ async function handlePublish(row: KnowledgeVersionDisplayItem) {
   }
 }
 
+// 真实停用沿用来源乐观锁和结果核实；演示分支不调用服务端。
 async function handleDisable(row: KnowledgeVersionDisplayItem) {
   if (!currentSource.value || actionBlocked.value) return
   const sourceVersion = currentSource.value.version
@@ -464,6 +470,7 @@ async function handleDisable(row: KnowledgeVersionDisplayItem) {
   }
 }
 
+// 使用打开回滚时记录的来源版本与原因提交；请求结果不确定时先核实，避免直接重复写入。
 async function confirmRollback() {
   const row = rollbackTarget.value
   if (!row || rollbackSourceVersion.value === null || actionBlocked.value) return

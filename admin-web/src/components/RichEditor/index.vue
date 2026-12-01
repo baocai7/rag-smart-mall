@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 富文本表单封装：以 HTML 字符串同步 v-model，编辑器实例由组件持有并在卸载前销毁。
+ * 图片上传仍配置为 /api/upload；这里的地址和返回码判断不代表已接入商品媒体上传契约。
+ */
 import { ref, shallowRef, onBeforeUnmount, watch } from 'vue'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import type { IDomEditor } from '@wangeditor/editor'
@@ -33,6 +37,7 @@ const emit = defineEmits<{
 }>()
 
 // 编辑器实例，必须用 shallowRef，重要！
+// 编辑器内部包含 DOM 与复杂对象，使用浅层引用，避免 Vue 深度代理第三方实例。
 const editorRef = shallowRef<IDomEditor>()
 
 // 内容 HTML
@@ -59,7 +64,7 @@ const editorConfig = {
   readOnly: props.disabled,
   MENU_CONF: {
     uploadImage: {
-      // 模拟上传图片的配置，实际项目中请替换为真实接口
+      // 上传地址占位配置：编辑器会按此地址发请求，不能据此认定后端已支持上传。
       server: '/api/upload',
       fieldName: 'file',
       maxFileSize: 5 * 1024 * 1024, // 5M
@@ -92,6 +97,7 @@ const handleCreated = (editor: IDomEditor) => {
   // 可以在这里获取到 editor 实例进行更多操作
 }
 
+// 将编辑器绑定的 HTML 同时发送给双向绑定与业务监听方；本组件不保存正文。
 const handleChange = (_editor: IDomEditor) => {
   emit('update:modelValue', valueHtml.value)
   emit('change', valueHtml.value)

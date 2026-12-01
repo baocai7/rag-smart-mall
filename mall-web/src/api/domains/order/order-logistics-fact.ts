@@ -87,6 +87,7 @@ export function buildOrderLogisticsFact(order: Order): OrderLogisticsFact {
   }
 }
 
+/** 只在 listOrders 返回的当前列表内匹配订单号；无提示时取首条，详情为空时用列表摘要，不补造物流事件。 */
 export async function resolveOrderLogisticsFact(
   question: string,
   signal?: AbortSignal,

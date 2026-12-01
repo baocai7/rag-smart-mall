@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * LoginPage：用户登录页组件。
+ * 提供账号密码表单登录、演示账号快捷填充、429 限流提示、错误摘要聚焦，以及登录后游客购物车合并与安全回跳。
+ */
 import { reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/common/AppButton.vue'
@@ -20,11 +24,17 @@ const summary = ref<HTMLElement | null>(null)
 const rateLimited = ref(false)
 const retryAfter = ref<number | null>(null)
 
+/** 快捷演示账号列表 */
 const demoAccounts = [
   { label: '演示买家', account: 'demo_customer', password: 'Admin123456!' },
   { label: '管理员账户', account: 'admin', password: 'Admin123456!' },
 ]
 
+/**
+ * 将选中的演示账号和密码填入登录表单并给出提示。
+ * @param account 演示账号
+ * @param pass 演示密码
+ */
 function fillDemoAccount(account: string, pass: string) {
   form.account = account
   form.password = pass
@@ -36,15 +46,26 @@ const form = reactive({
   password: '',
 })
 
+/**
+ * 提示忘记密码为规划中功能。
+ */
 function plannedForgot() {
   notify.info('忘记密码为规划中能力，当前请使用演示账号登录。')
 }
 
+/**
+ * 根据错误摘要中的字段名聚焦对应的登录输入框。
+ * @param field 表单字段名
+ */
 function focusField(field: string) {
   const el = document.getElementById(`login-${field}`)
   el?.focus()
 }
 
+/**
+ * 提交登录表单：记录游客购物车合并提示、调用登录接口、合并游客购物车并安全跳转回原页面或首页；
+ * 若触发 429 则保存建议等待秒数供展示并聚焦错误摘要；此页没有倒计时定时器。
+ */
 async function onSubmit() {
   rateLimited.value = false
   retryAfter.value = null

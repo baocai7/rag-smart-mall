@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 图片选择器组件（ImagePicker）。
+ * 支持单选与多选模式，展示已选图片缩略图及删除遮罩，并内嵌图库管理弹窗供用户挑选图片。
+ */
 import { ref, computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import ImageManager from '@/views/ImageManager.vue'
@@ -11,9 +15,13 @@ interface SelectedImage {
 }
 
 const props = withDefaults(defineProps<{
+  /** 已选图片 URL（单选为字符串，多选为字符串数组） */
   modelValue?: string | string[]
+  /** 选择模式：单选或最多 limit 张的多选 */
   mode?: ImagePickerMode
+  /** 多选模式下的最大可选数量 */
   limit?: number
+  /** 是否禁用操作 */
   disabled?: boolean
 }>(), {
   modelValue: '',
@@ -36,16 +44,26 @@ const previewList = computed<string[]>(() => {
   return Array.isArray(props.modelValue) ? props.modelValue : [props.modelValue]
 })
 
+/**
+ * 打开图库选择弹窗（禁用状态下忽略），并重置弹窗内的临时选中记录。
+ */
 const openDialog = () => {
   if (props.disabled) return
   dialogVisible.value = true
   selectedImages.value = [] // 每次打开清空当前弹窗内的选中状态
 }
 
+/**
+ * 接收图库组件派发的选中事件，暂存当前弹窗内的图片列表。
+ * @param data 选中的图片对象数组
+ */
 const handleSelect = (data: SelectedImage[]) => {
   selectedImages.value = data
 }
 
+/**
+ * 确认选择图片：按单选/多选模式提取 URL 并派发 `update:modelValue` 与 `change`，随后关闭弹窗。
+ */
 const handleConfirm = () => {
   if (selectedImages.value.length === 0) {
     dialogVisible.value = false
@@ -67,6 +85,10 @@ const handleConfirm = () => {
   dialogVisible.value = false
 }
 
+/**
+ * 移除指定索引的已选图片，并同步更新外部绑定的值。
+ * @param index 待移除图片在预览列表中的索引
+ */
 const handleRemove = (index: number) => {
   if (props.disabled) return
 

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 静态表格增删改示例：数据存于组件 ref，编辑以行 ID 定位本地数组。
+ * 分页和搜索状态用于界面演示，不代表已执行服务端分页查询。
+ */
 import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -74,6 +78,7 @@ function handleDelete(row: TableRow): void {
   }
 }
 
+// 编辑合并原行与表单；新增 ID 使用当前时间，刷新页面后这些修改不会保留。
 function handleSubmit(): void {
   if (isEdit.value) {
     const index = tableData.value.findIndex(item => item.id === editId.value)

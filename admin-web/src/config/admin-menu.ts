@@ -1,10 +1,16 @@
+/**
+ * 管理端侧边栏菜单配置与角色过滤工具
+ * 定义完整导航菜单树，并提供按用户角色过滤与转换为布局导航项的方法
+ */
 import type { AdminRole, AppRole, MenuItem } from '@/types/auth'
 import type { NavMenuItem } from '@/types/menu'
 import { ADMIN_ROLES, hasAnyAdminRole } from '@/types/auth'
 
 /** 本地菜单节点：在契约 `MenuItem` 基础上附加图标（后端暂不下发图标） */
 export interface AdminMenuNode extends Omit<MenuItem, 'children'> {
+  /** 菜单图标名称（Iconify 格式） */
   icon?: string
+  /** 子菜单节点列表 */
   children?: AdminMenuNode[]
 }
 
@@ -47,8 +53,8 @@ const CS_ROLES: AdminRole[] = ['CUSTOMER_SERVICE', 'PLATFORM_ADMIN']
  *
  * ✅ **已按 UI 原型 IA 补齐（2026-09-27）**：分组与文案照抄
  * `mall-ui-prototype/assets/js/admin-shell.js` 的 `MENU` 定义（唯一真源）；
- * 原型中**已有真实页**的项接真实路由，**后端尚未开放**的项接共享占位页
- * `@/views/common/ModulePlaceholder.vue`（靠 meta 显示模块名与对应原型文件）。
+ * 菜单仅保存路径与展示元数据；接口开放情况不能由菜单存在与否推断，历史共享占位页为
+ * `@/views/common/ModulePlaceholder.vue`（历史说明）；当前各项具体组件以 router/routes.ts 为准。
  *
  * 设计说明：
  * - 与 C 端 `mall-web/src/config/admin-menu.ts` 采用同一套做法：**菜单在前端配置，按 `/auth/me` 返回的角色过滤**。
@@ -58,7 +64,7 @@ const CS_ROLES: AdminRole[] = ['CUSTOMER_SERVICE', 'PLATFORM_ADMIN']
  *   1. 原型的 `分类 / 品牌 / 属性`（单页 `catalog.html`）已拆为 admin-web 的三个独立真实页
  *      `分类管理` / `品牌管理` / `属性管理`，故这里放 3 个独立项，不保留合并项；
  *   2. 原型的 `商品编辑`（`product-edit.html`）需要商品 id 参数，无法作为静态菜单项，故不进菜单
- *      （由「商品管理」列表页进入 `/catalog/products/:productId`，该页当前为只读详情）；
+ *      （由「商品管理」列表页进入 `/catalog/products/:productId`，具体读写能力由页面与 API 决定）；
  *   3. 原型的 `用户与角色`（`users.html`）接 admin-web 已有真实页 `/system/user-roles`，
  *      与「系统管理 → 用户角色」指向同一路由（重叠入口，是否合并待与业务确认）；
  *   4. 框架自带的「经营分析 / 系统管理 / 图标库 / 图库管理 / 示例页」原型里没有，
@@ -93,7 +99,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
-    // 原型分组「知识库」；来源/版本/任务已接；创建源与发布回滚仍未开放
+    // 知识库入口；来源、版本与任务操作封装见 api/admin-knowledge.ts。
     path: '/knowledge',
     title: '知识库',
     icon: 'mdi:book-open-variant',
@@ -105,7 +111,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
-    // 原型分组「订单履约」；队列/发货/库存已接 Day28–30；异常/退货仍占位
+    // 履约业务入口；真实请求与原型数据的边界需分别看各页面及 api/admin-fulfillment.ts。
     path: '/fulfillment',
     title: '订单履约',
     icon: 'mdi:truck-delivery-outline',
@@ -119,7 +125,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     ],
   },
   {
-    // 原型分组「客服与质量」；后端暂无对应接口 → 六项均为占位页
+    // 客服与质量入口；部分 API 含演示回退，菜单存在不能证明数据来自服务端。
     path: '/cs',
     title: '客服与质量',
     icon: 'mdi:headset',
@@ -142,7 +148,7 @@ export const ADMIN_MENU: AdminMenuNode[] = [
     children: [
       // 原型 admin/users.html；接 admin-web 已有真实页 `/system/user-roles`（与「系统管理 → 用户角色」重叠，待确认合并）
       { path: '/system/user-roles', title: '用户与角色', icon: 'mdi:account-cog-outline', roles: SYSTEM_ROLES },
-      // settings/health/audit/analytics：ModulePlaceholder；models/mcp：Day60 设计骨架（无假数据）
+      // 治理页面路由各自绑定组件；配置、健康、审计、分析、模型与 MCP 的数据来源需看对应 API。
       { path: '/governance/settings', title: '系统参数', icon: 'mdi:tune-variant', roles: SYSTEM_ROLES },
       { path: '/governance/models', title: '模型 / Prompt', icon: 'mdi:robot-outline', roles: SYSTEM_ROLES },
       { path: '/governance/mcp', title: 'MCP 工具策略', icon: 'mdi:connection', roles: SYSTEM_ROLES },
@@ -202,9 +208,13 @@ export const ADMIN_MENU: AdminMenuNode[] = [
 ]
 
 /**
- * 按角色过滤菜单。
+ * 按用户角色递归过滤菜单树，仅决定导航可见性，不代替路由或服务端授权。
  * - 节点自身角色未命中 → 整枝丢弃；
  * - 有子节点的节点，若所有子节点都被过滤掉 → 该父节点一并丢弃（避免出现点不开的空目录）。
+ *
+ * @param nodes 原始菜单节点数组
+ * @param roles 当前登录用户拥有的角色列表
+ * @returns 过滤后当前用户可见的菜单节点数组
  */
 export function filterMenuByRoles(
   nodes: readonly AdminMenuNode[],
@@ -227,7 +237,12 @@ export function filterMenuByRoles(
   return result
 }
 
-/** 转成布局组件使用的 `NavMenuItem`（做角色过滤之后调用） */
+/**
+ * 将本地菜单节点树递归转换为布局组件使用的 `NavMenuItem` 结构（通常在角色过滤之后调用）
+ *
+ * @param nodes 菜单节点数组
+ * @returns 适配布局菜单组件的导航项数组
+ */
 export function toNavMenuItems(nodes: readonly AdminMenuNode[]): NavMenuItem[] {
   return nodes.map((node) => ({
     path: node.path,

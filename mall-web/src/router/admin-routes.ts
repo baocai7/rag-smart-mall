@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import type { AdminRole } from '@/types/auth'
 
+/** 尚未实现的后台入口复用占位页；路由存在不表示对应后台操作已接入。 */
 function adminPlaceholder(
   path: string,
   name: string,

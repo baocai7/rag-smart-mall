@@ -1,13 +1,25 @@
+/**
+ * 图标库静态数据与检索工具
+ * 提供按分类组织的 Iconify 图标列表，以及全量去重获取、关键词搜索辅助函数
+ */
+
+/** 图标分类数据结构 */
 export interface IconCategory {
+  /** 分类显示名称 */
   name: string
+  /** 该分类下的图标名称列表 */
   icons: string[]
 }
 
+/** 单个图标条目数据结构 */
 export interface IconItem {
+  /** 图标名称（如 mdi:home） */
   name: string
+  /** 所属分类名称 */
   category: string
 }
 
+/** 预置图标分类清单（涵盖 Material Design Icons、Heroicons、Lucide、Carbon） */
 export const iconCategories: IconCategory[] = [
   {
     name: '基础',
@@ -222,6 +234,12 @@ export const iconCategories: IconCategory[] = [
   }
 ]
 
+/**
+ * 获取所有分类下的去重图标列表
+ * 按分类顺序遍历并利用 Set 去重，保留图标首次出现时所属的分类名
+ *
+ * @returns 去重后的图标条目数组
+ */
 export function getAllIcons(): IconItem[] {
   const set = new Set<string>()
   const result: IconItem[] = []
@@ -236,6 +254,13 @@ export function getAllIcons(): IconItem[] {
   return result
 }
 
+/**
+ * 按关键词模糊搜索图标名称（忽略大小写）
+ * 若查询词为空或仅含空白字符，则返回全部去重图标
+ *
+ * @param query 搜索关键词
+ * @returns 匹配的图标条目数组
+ */
 export function searchIcons(query: string): IconItem[] {
   if (!query || !query.trim()) return getAllIcons()
   const q = query.toLowerCase().trim()

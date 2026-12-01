@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * 后台主布局外壳组件（MainLayout）。
+ * 组合左侧菜单栏（Sidebar）、顶部导航栏（Navbar）、多页签栏（TagsView）、内容区（含 keep-alive 路由视图）、
+ * 页脚（Footer）、系统设置抽屉与全局水印，并处理窄屏自动折叠侧栏及切页回滚顶部逻辑。
+ */
 import { computed, watch, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSettingsStore } from '@/stores/settings'
@@ -22,9 +27,14 @@ interface SettingsPanelExposed {
 
 const settingsPanelRef = ref<SettingsPanelExposed | null>(null)
 
+/** 是否显示左侧菜单栏（side 或 mix 布局模式） */
 const showSidebar = computed<boolean>(() => settingsStore.layoutMode === 'side' || settingsStore.layoutMode === 'mix')
+/** 是否显示多页签栏 */
 const showTags = computed<boolean>(() => settingsStore.showTagsView)
 
+/**
+ * 监听路由路径变化：将非隐藏路由自动加入多页签记录中（初始化时立即执行一次）。
+ */
 watch(() => route.path, () => {
   const meta: RouteMeta = route.meta || {}
   if (!meta.hidden) {
@@ -38,6 +48,9 @@ watch(() => route.path, () => {
   }
 }, { immediate: true })
 
+/**
+ * 打开右侧主题与界面设置抽屉（由 Navbar 派发 `open-settings` 时调用）。
+ */
 function openSettings() {
   settingsPanelRef.value?.open()
 }
@@ -52,6 +65,9 @@ const BREAKPOINT_LAPTOP = 1200
 let wasAutoCollapsed = false
 let userManualOverride = false
 
+/**
+ * 监听侧边栏折叠状态：若用户在窄屏下手动展开，则标记 `userManualOverride` 避免 resize 时被自动折回。
+ */
 watch(() => settingsStore.sidebarCollapsed, (val) => {
   if (typeof window !== 'undefined' && window.innerWidth < BREAKPOINT_LAPTOP) {
     if (!val) {
@@ -62,6 +78,9 @@ watch(() => settingsStore.sidebarCollapsed, (val) => {
   }
 })
 
+/**
+ * 窗口尺寸变化处理函数：小于断点时自动折叠侧栏，恢复宽屏时还原自动折叠前的本地偏好。
+ */
 function handleWindowResize() {
   if (typeof window === 'undefined') return
   const width = window.innerWidth
@@ -82,6 +101,9 @@ function handleWindowResize() {
 
 const contentRef = ref<HTMLElement | null>(null)
 
+/**
+ * 监听路由切换：将内容主滚动容器滚回顶部，避免沿用上一页的滚动位置。
+ */
 watch(() => route.path, () => {
   // 切换页面时内容区平滑回滚至顶部
   if (contentRef.value) {
@@ -89,11 +111,17 @@ watch(() => route.path, () => {
   }
 })
 
+/**
+ * 组件挂载钩子：初始化视口自适应并注册 window resize 监听。
+ */
 onMounted(() => {
   handleWindowResize()
   window.addEventListener('resize', handleWindowResize, { passive: true })
 })
 
+/**
+ * 组件卸载前钩子：移除 window resize 事件监听，防止内存泄漏。
+ */
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleWindowResize)
 })

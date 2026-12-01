@@ -15,7 +15,7 @@ import type { AuthSessionResponse, AuthUserResponse, LoginRequest } from '@/type
  * - `POST /auth/logout` 无请求体 → `data: null`
  * - `GET  /auth/me` → `AuthUserResponse`
  *
- * 注：后端已禁用 CSRF，无需额外处理 `csrfToken` 请求头。
+ * 本模块不单独处理 CSRF；共享 apiClient 会尝试附加 X-CSRF-Token，服务端是否校验需看其配置。
  */
 export const authApi = {
   /** 登录：POST /auth/login → AuthSessionResponse */

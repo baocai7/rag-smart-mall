@@ -97,6 +97,7 @@ function hydrateFromRoute() {
   stage.value = typeof route.query.stage === 'string' ? route.query.stage : ''
 }
 
+// 手动加载失败清空列表并提示；静默轮询失败保留旧列表，详情刷新失败也不打断列表。
 async function load(options: { silent?: boolean } = {}) {
   if (!options.silent) loading.value = true
   try {
@@ -137,6 +138,7 @@ function stopPolling() {
   polling.value = false
 }
 
+// 仅当前页存在非终态任务时开启 5 秒轮询；离开页面会停止计时，但不取消后台作业。
 function syncPolling() {
   if (!hasInFlight.value) {
     stopPolling()
@@ -179,6 +181,7 @@ async function openDetail(jobId: string) {
   }
 }
 
+// 本页阻止并发重试，受理后回读列表与详情；受理状态不等于 worker 已执行成功。
 async function retry(job: KnowledgeIndexJobItem) {
   if (!canRetryKnowledgeJob(job) || retryingId.value) return
   retryingId.value = job.id

@@ -4,6 +4,7 @@
  */
 import type { GoldenTestCase, GoldenDataset, EvaluationRunResult } from '@/api/admin-quality'
 
+/** 原型基线黄金问题集版本列表 */
 export const DEMO_GOLDEN_DATASETS: GoldenDataset[] = [
   {
     id: 'set-v5',
@@ -40,6 +41,7 @@ export const DEMO_GOLDEN_DATASETS: GoldenDataset[] = [
   },
 ]
 
+/** 原型基线黄金评测用例列表 */
 export const DEMO_BASELINE_TEST_CASES: GoldenTestCase[] = [
   {
     id: 'c-001',
@@ -84,6 +86,7 @@ export const DEMO_BASELINE_TEST_CASES: GoldenTestCase[] = [
   },
 ]
 
+/** 原型基线最近一次黄金集评测运行结果 */
 export const DEMO_LAST_EVAL_RUN: EvaluationRunResult = {
   evalId: 'EVAL-20260901-03',
   datasetId: 'set-v5',
@@ -100,7 +103,9 @@ export const DEMO_LAST_EVAL_RUN: EvaluationRunResult = {
 }
 
 /**
- * 格式化案例评测结果标签
+ * 格式化单个黄金集案例的评测结果标签与样式类
+ * @param result 评测结果状态（PASS / FAIL / 其他排队状态）
+ * @returns 标签展示文本与样式类名
  */
 export function formatCaseResultTag(result: string): { label: string; tagClass: string } {
   if (result === 'PASS') {
@@ -113,7 +118,10 @@ export function formatCaseResultTag(result: string): { label: string; tagClass: 
 }
 
 /**
- * 计算通过率百分比
+ * 根据通过用例数与总用例数计算格式化后的通过率百分比字符串
+ * @param passed 通过的用例数量
+ * @param total 总用例数量
+ * @returns 保留一位小数的百分比字符串（如 "95.8%"）
  */
 export function calculatePassRate(passed: number, total: number): string {
   if (!total || total <= 0) return '0.0%'

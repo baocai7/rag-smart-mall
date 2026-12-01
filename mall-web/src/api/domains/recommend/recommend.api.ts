@@ -11,6 +11,7 @@ export type { RecommendItem } from './recommend.types'
  * When product API is real, compose from `GET /products` so demo IDs never hit the backend.
  * Otherwise keep MSW `GET /recommendations/home`.
  */
+/** 真实商品模式从目录拼装推荐栏，并无独立推荐模型调用；另一分支请求推荐接口，由运行环境决定承接方。 */
 export async function fetchHomeRecommendations(signal?: AbortSignal) {
   if (runtimeConfig.VITE_USE_REAL_PRODUCT_API) {
     // Own requestKey — do not cancel HomePage `catalog:products`.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 未找到页面的展示组件，文案可由调用方覆盖；路由匹配由路由配置负责。 */
 import { RouterLink } from 'vue-router'
 
 defineProps<{

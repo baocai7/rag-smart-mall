@@ -2,6 +2,7 @@ import { onMounted, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 
 /** Keep filter state in URL so refresh/back restores conditions (FE-PORT-003). */
+/** parse/serialize 由页面负责校验与类型转换；默认 replace 避免每次筛选都新增历史，watchRoute 需在 setup 中注册。 */
 export function useQueryState<T extends Record<string, string | number | undefined>>(
   defaults: T,
   parse: (query: Record<string, unknown>) => T,

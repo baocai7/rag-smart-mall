@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B16 客服与质量 · FAQ 管理 —— 深度对齐 mall-ui-prototype/admin/faq.html。
- * 真实对接 /admin/cs/faqs 接口，支持版本审核流转、近 7 天命中统计展示与知识库 RAG 自动同步。
+ * FAQ 管理页：列表、新建和详情调用 adminFaqApi；列表为空或读取失败时仍会展示示例。
+ * 命中次数由页面估算，审核、驳回和恢复发布目前为本地交互，不能据此认定知识库同步完成。
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -54,6 +54,7 @@ const createForm = reactive<CreateFaqPayload>({
 })
 
 // 展示列表组合
+// 空数组也触发演示回退；真实行的 hits7DaysText 按列表下标生成，并非服务端命中统计。
 const displayItems = computed<FaqDisplayItem[]>(() => {
   if (rawItems.value.length === 0) {
     let list = DEMO_FAQ_ITEMS
@@ -119,6 +120,7 @@ function resetSearch() {
   void load()
 }
 
+// 先请求详情，失败时用当前展示行组装临时内容；该回退不能作为原文或版本事实。
 async function openDetail(row: FaqDisplayItem) {
   detailVisible.value = true
   detailLoading.value = true
@@ -198,6 +200,7 @@ async function submitCreate() {
   }
 }
 
+// 确认后仅修改展示对象的状态与固定版本标签，未调用审核或索引写接口。
 async function handleApprove(faq: FaqDisplayItem) {
   try {
     await ElMessageBox.confirm(
@@ -223,6 +226,7 @@ async function handleApprove(faq: FaqDisplayItem) {
   }
 }
 
+// 这里只确认并提示驳回，未提交驳回请求，也未回写草稿。
 async function handleReject(faq: FaqDisplayItem) {
   try {
     await ElMessageBox.confirm(
@@ -244,6 +248,7 @@ function handleEdit(faq: FaqDisplayItem) {
   openDetail(faq)
 }
 
+// 恢复发布仅改当前展示对象状态，未向服务端发布。
 function handleResume(faq: FaqDisplayItem) {
   faq.status = 'ACTIVE'
   ElMessage.success(`已恢复发布 FAQ【${faq.title}】，已重新参与 RAG 召回`)

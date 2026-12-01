@@ -8,6 +8,7 @@ export function formatYuan(value: string | number) {
   })}`
 }
 
+/** RMB 文案按整数四舍五入展示，不用于金额计算、对账或请求中的支付金额。 */
 export function formatRmb(value: string | number) {
   const n = typeof value === 'number' ? value : Number(value)
   if (Number.isNaN(n)) return 'RMB —'

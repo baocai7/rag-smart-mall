@@ -1,9 +1,16 @@
+/**
+ * 智能助手会话本地持久化与展示辅助模块：
+ * 负责按用户维度读写 localStorage 中的问答/导购历史会话、初始化演示会话、推断会话类型与生成副文案。
+ */
 import type { ChatMessage } from '@/types/assistant'
 import { isSameShanghaiDay } from '@/utils/datetime'
 
+/** 助手会话分类：导购 / 问答 / 拒答 / 订单查询 */
 export type AssistantSessionKind = 'GUIDE' | 'CHAT' | 'REFUSED' | 'ORDER'
+/** 助手交互模式：自由问答 / 导购流程 */
 export type AssistantSessionMode = 'chat' | 'guide'
 
+/** 单条本地保存的智能助手会话记录结构 */
 export type AssistantSessionRecord = {
   id: string
   title: string
@@ -25,6 +32,7 @@ export type AssistantSessionRecord = {
   preferenceTags?: string[]
 }
 
+/** 合成的空列表演示记录，部分仅有摘要；不是实际问答、物流查询结果，也不保证可恢复为完整导购消息。 */
 export const INITIAL_DEMO_SESSIONS: AssistantSessionRecord[] = [
   {
     id: 'sess-demo-01',
@@ -128,11 +136,13 @@ function writeStore(store: Store) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(store))
 }
 
+/** 按本机用户键隔离并按更新时间倒序读取；用户键是存储分组，不是服务端访问控制。 */
 export function listAssistantSessions(userId?: string | null) {
   const list = readStore()[ownerKey(userId)] || []
   return [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
+/** 仅显式调用才在当前分组为空时写入演示会话；不向服务端同步。 */
 export function seedDemoSessionsIfEmpty(userId?: string | null): AssistantSessionRecord[] {
   const key = ownerKey(userId)
   const store = readStore()
@@ -148,6 +158,7 @@ export function getAssistantSession(id: string, userId?: string | null) {
   return listAssistantSessions(userId).find((item) => item.id === id) || null
 }
 
+/** 同 ID 替换并置顶，最多保留 30 条；写入错误向外传播，不在这里检查记忆偏好开关。 */
 export function upsertAssistantSession(
   record: AssistantSessionRecord,
   userId?: string | null,
@@ -237,6 +248,7 @@ export function clearAllAssistantSessions(userId?: string | null) {
   writeStore(store)
 }
 
+/** 仅序列化当前浏览器分组中的会话，不含服务端全量记录；下载行为由调用方负责。 */
 export function exportSessionsJson(userId?: string | null): string {
   const sessions = listAssistantSessions(userId)
   return JSON.stringify(

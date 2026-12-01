@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 目录与搜索共用商品卡片；标题按关键词拆分高亮，价格只作展示，加购事件交由父页处理。 */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { ProductSummary } from '@/types/catalog'

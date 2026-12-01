@@ -1,3 +1,4 @@
+/** 商城客服演示页面的咨询、满意度与 FAQ 模型；咨询意图是分类标签，不代表此处调用了意图识别模型。 */
 export type ConsultIntent =
   | 'PRODUCT'
   | 'ORDER'
@@ -34,6 +35,7 @@ export type ConsultQuery = {
 
 export type FaqStatus = 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'DISABLED'
 
+/** FAQ 的发布状态与索引任务状态分开展示，发布标签不能单独证明检索索引已更新。 */
 export type FaqItem = {
   id: string
   question: string

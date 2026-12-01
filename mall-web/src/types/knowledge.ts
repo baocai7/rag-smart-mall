@@ -1,3 +1,4 @@
+/** 商城保留知识管理页面的展示状态与任务模型；类型和中文标签不执行上传、解析或发布。 */
 export type KnowledgeSourceStatus =
   | 'UPLOADED'
   | 'PARSING'
@@ -35,6 +36,7 @@ export type KnowledgeChunk = {
   content: string
 }
 
+/** 任务进度、事件与片段预览供页面展示，任务成功与知识源 ACTIVE 是不同维度的状态。 */
 export type KnowledgeJob = {
   id: string
   sourceId: string

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 分类与品牌演示管理，api/admin-catalog 当前使用本地存储；抽屉共用表单，类别决定提交的字段。 */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -29,6 +30,7 @@ const form = reactive({
   enabled: true,
 })
 
+/** 按 parentId 递归组装分类树，假定分类关系没有环；不在此处修复数据结构。 */
 const treeData = computed(() => {
   const roots = categories.value.filter((c) => !c.parentId)
   const mapChildren = (parentId: string): Array<AdminCategory & { children?: AdminCategory[] }> =>
@@ -42,6 +44,7 @@ const parentOptions = computed(() =>
   categories.value.filter((c) => !c.parentId || c.id !== form.id),
 )
 
+/** 并发读取分类与品牌，任一失败会使本次加载拒绝，finally 仍会收起加载态。 */
 async function load() {
   loading.value = true
   try {
@@ -83,6 +86,7 @@ function openEditBrand(row: AdminBrand | Record<string, unknown>) {
   drawerOpen.value = true
 }
 
+/** 按抽屉类型保存分类或品牌，成功关闭抽屉；失败保留表单并提示。 */
 async function onSave() {
   if (!form.name.trim()) {
     ElMessage.warning('请填写名称')
@@ -115,6 +119,7 @@ async function onSave() {
   }
 }
 
+/** 切换分类后重新读取列表；失败也刷新，以撤回界面可能显示的乐观开关状态。 */
 async function onToggleCategory(row: AdminCategory | Record<string, unknown>, enabled: boolean) {
   const item = row as AdminCategory
   try {

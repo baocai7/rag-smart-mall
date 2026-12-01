@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 图标、图库与富文本组件的组合表单演示。
+ * 提交通过校验后只显示提示并输出表单到控制台，没有业务保存接口。
+ */
 import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -52,6 +56,7 @@ const handleSubmit = async (): Promise<void> => {
   })
 }
 
+// 重置已注册的表单字段；子组件内容通过各自的 v-model 跟随父表单值变化。
 const handleReset = (): void => {
   if (!formRef.value) return
   formRef.value.resetFields()

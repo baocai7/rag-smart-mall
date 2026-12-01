@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商城页脚按运行配置展示数据来源说明；开关仅描述接入模式，不代表当前后端请求已经成功。 */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { runtimeConfig } from '@/app/runtime-config'

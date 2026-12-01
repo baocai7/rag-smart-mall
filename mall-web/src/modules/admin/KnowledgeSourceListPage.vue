@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 知识源演示列表，URL 保存筛选与分页，当前 knowledge API 读取本地 Mock；状态与大小均来自演示记录。 */
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -44,6 +45,7 @@ function pushQuery() {
   })
 }
 
+/** 读取分页结果并替换列表；silent 用于轮询，避免每次刷新都显示加载遮罩。 */
 async function load(silent = false) {
   if (!silent) loading.value = true
   try {
@@ -85,6 +87,7 @@ function formatSize(n: number) {
   return `${(n / 1024 / 1024).toFixed(2)} MB`
 }
 
+/** 恢复 URL 条件并首载；每 1.5 秒仅对上传/解析/索引中的可见来源刷新，卸载停止轮询。 */
 onMounted(async () => {
   syncFromRoute()
   await load()

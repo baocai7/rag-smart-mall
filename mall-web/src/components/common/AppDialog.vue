@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 以原生 dialog 承载受控模态框，modelValue 是开关来源，确认业务由父组件执行。 */
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppButton from './AppButton.vue'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 
 const dialog = ref<HTMLDialogElement | null>(null)
 
+/** 忙碌时阻止取消/关闭；确认仅发事件并更新开关，本组件不等待父组件业务完成。 */
 function close(reason: 'cancel' | 'confirm' | 'closed' = 'closed') {
   if (props.busy && reason !== 'confirm') return
   emit('update:modelValue', false)
@@ -42,6 +44,7 @@ function onCancel(event: Event) {
   close('cancel')
 }
 
+/** 等待 DOM 更新后同步原生开关，避免重复 showModal；closed 在监听到外部关闭状态时发出。 */
 watch(
   () => props.modelValue,
   async (open) => {
@@ -56,10 +59,12 @@ watch(
   },
 )
 
+/** 初次即为打开状态时补开弹窗；后续开关变化由监听器负责。 */
 onMounted(() => {
   if (props.modelValue) dialog.value?.showModal()
 })
 
+/** 卸载时关闭仍打开的原生弹窗，释放模态遮罩。 */
 onUnmounted(() => {
   if (dialog.value?.open) dialog.value.close()
 })

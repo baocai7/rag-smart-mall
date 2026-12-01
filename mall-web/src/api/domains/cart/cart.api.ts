@@ -5,6 +5,7 @@ import { normalizeCartPayload, type CartSnapshotDto } from './cart.mapper'
 
 type CartPayload = CartLine[] | CartSnapshotDto
 
+/** 兼容 Mock 行数组与接口快照；所有写操作也用返回快照刷新页面，不在客户端推算结果。 */
 async function asLines(data: CartPayload) {
   return normalizeCartPayload(data)
 }
@@ -41,6 +42,7 @@ export async function removeCartLine(skuId: string) {
   return asLines(data)
 }
 
+/** 真实模式按 SKU 逐条更新，非原子批量操作；中途失败会向上抛出，已完成的更新不会回滚。 */
 export async function selectAllCart(selected: boolean) {
   if (runtimeConfig.VITE_USE_REAL_CART_API) {
     // No select-all endpoint yet — fan out PATCH by skuId (skip re-selecting invalid lines).
@@ -56,6 +58,7 @@ export async function selectAllCart(selected: boolean) {
   return asLines(data)
 }
 
+/** 真实模式仅重读登录购物车，不执行游客合并；Mock 模式才提交合并请求。 */
 export async function mergeGuestCart() {
   if (runtimeConfig.VITE_USE_REAL_CART_API) {
     // Guest merge remains P1 on the backend; return the authenticated cart as-is.

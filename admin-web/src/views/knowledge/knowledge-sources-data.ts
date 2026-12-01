@@ -27,6 +27,7 @@ export interface ParsingJobProgress {
   steps: Array<{ label: string; status: 'done' | 'current' | 'wait' }>
 }
 
+// 固定来源展示样例，包含本地补充的文件、审核按钮和计数字段，不是接口成功响应。
 export const PROTOTYPE_DEMO_SOURCES: KnowledgeSourceDisplayItem[] = [
   {
     id: 'src-proto-01',
@@ -134,6 +135,7 @@ export const PROTOTYPE_DEMO_SOURCES: KnowledgeSourceDisplayItem[] = [
   },
 ]
 
+// 固定解析阶段进度，不随后台任务运行变化，不证明文件已解析或向量化。
 export const PROTOTYPE_DEMO_PARSING_JOB: ParsingJobProgress = {
   jobNo: 'KB-JOB-20260901-006',
   fileName: '云文档键盘 K87 说明书.pdf',
@@ -149,6 +151,7 @@ export const PROTOTYPE_DEMO_PARSING_JOB: ParsingJobProgress = {
   ],
 }
 
+// 只组合来源启停与是否有生效版本的展示状态，不读取索引是否就绪。
 export function formatKnowledgeStatusTag(status: string, hasActiveVersion: boolean): { label: string; tagClass: string } {
   if (status === 'DISABLED') {
     return { label: '已停用', tagClass: 'tag--gray' }

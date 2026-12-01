@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 库存调整演示页，当前 fulfillment API 指向本地库存库；页面预览与返回结果都不代表真实仓库库存。 */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -40,6 +41,7 @@ function openAdjust(row: InventoryRow | Record<string, unknown>) {
   dialogOpen.value = true
 }
 
+/** 依据所选行与输入增量估算现存和可售；是否允许低于预占由调整接口再次校验。 */
 function updatePreview() {
   if (!target.value) {
     preview.value = null
@@ -53,6 +55,7 @@ function updatePreview() {
   }
 }
 
+/** 要求填写原因，再提交 SKU 与增量；展示接口返回的调整前后数值，成功后刷新列表。 */
 async function submit() {
   if (!target.value) return
   if (!form.reason.trim()) {

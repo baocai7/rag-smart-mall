@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * 知识来源 B06 —— 深度对齐 mall-ui-prototype/admin/knowledge.html。
- * 真实对接 /admin/knowledge/sources 接口，并具备原型基准数据保底自愈机制。
- * 包含文档列表与多维属性、切分块计数、版本状态、实时解析流水线卡片及上传/审核/回滚动作。
+ * 知识来源元数据页：列表、新建、编辑、绑定和启停通过 API 层处理。
+ * 空列表或失败仍会显示示例来源；解析卡片与部分列是演示补值。
+ * 本页的上传、审核、驳回、回滚与重试入口仅作本地交互，真实版本操作另见版本页。
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -38,6 +38,7 @@ const page = ref(1)
 const status = ref('')
 const productId = ref('')
 
+// 固定原型解析进度，并未在此轮询解析任务。
 const parsingJob = ref<ParsingJobProgress>({ ...PROTOTYPE_DEMO_PARSING_JOB })
 
 // 新建/编辑来源弹窗
@@ -133,7 +134,7 @@ function fileTypeColor(title: string): string {
   return '#0284c7'
 }
 
-// 展示列表组合：若接口暂无数据则展现原型基线用例，确保 100% 对齐 prototype
+// 空数组会触发示例回退，真实行的文件大小、分块数等仍有本地补值，不是完整服务端元数据。
 const displayItems = computed<KnowledgeSourceDisplayItem[]>(() => {
   if (items.value.length === 0) {
     let list = [...PROTOTYPE_DEMO_SOURCES]
@@ -249,6 +250,7 @@ function openEdit(row: KnowledgeSourceItem) {
   dialogVisible.value = true
 }
 
+// 编辑携带来源版本，新建则提交来源编码等元数据；本函数不上传文档内容。
 async function handleSubmit() {
   if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
@@ -349,6 +351,7 @@ async function handleToggleStatus(row: KnowledgeSourceItem) {
   }
 }
 
+// 这里只确认并显示提示，没有提交回滚或切换索引别名。
 async function handleRollback(row: KnowledgeSourceDisplayItem) {
   try {
     await ElMessageBox.confirm(
@@ -367,6 +370,7 @@ async function handleRollback(row: KnowledgeSourceDisplayItem) {
   }
 }
 
+// 审核仅更新展示标签，不发布服务端 ACTIVE 版本。
 async function handleAuditPass(row: KnowledgeSourceDisplayItem) {
   try {
     await ElMessageBox.confirm(
@@ -388,6 +392,7 @@ async function handleAuditPass(row: KnowledgeSourceDisplayItem) {
   }
 }
 
+// 收集理由并改本地标签，未向后端保存驳回决定。
 async function handleReject(row: KnowledgeSourceDisplayItem) {
   try {
     const { value } = await ElMessageBox.prompt('请输入驳回原因：', '驳回确认', {
@@ -405,6 +410,7 @@ async function handleReject(row: KnowledgeSourceDisplayItem) {
   }
 }
 
+// 只切换本地解析标签，不创建解析任务；实际任务重试入口在任务页。
 async function handleRetry(row: KnowledgeSourceDisplayItem) {
   try {
     await ElMessageBox.confirm(
@@ -433,6 +439,7 @@ function handleOpenUpload() {
   uploadVisible.value = true
 }
 
+// 只读取所选文件名填入表单，不读取文件正文或上传文件。
 function handleFakeFileSelect(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
@@ -444,6 +451,7 @@ function handleFakeFileSelect(event: Event) {
   }
 }
 
+// 当前只校验标题并显示完成提示，不调用 MinIO 或知识版本上传接口。
 function handleConfirmUpload() {
   if (!uploadForm.title.trim()) {
     ElMessage.error('文档标题不能为空')

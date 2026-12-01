@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 按字段展示表单错误摘要；点击条目发出字段名，实际定位与聚焦由父表单负责。 */
 defineProps<{
   errors: Record<string, string>
   title?: string

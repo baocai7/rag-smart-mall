@@ -1,15 +1,26 @@
 <script setup lang="ts">
+/**
+ * AI 回答证据引用列表组件
+ * 展示上游提供的文档来源、版本、页码/章节片段及分值，并支持跳转关联商品；分值含义由检索接口约定，本组件不校验来源真实性。
+ */
 import { Document } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import type { Citation } from '@/types/assistant'
 import { citationVersionLabel } from '@/utils/assistant-citations'
 
+/** 组件入参定义 */
 defineProps<{
+  /** 证据引用条目数组 */
   citations: Citation[]
 }>()
 
 const router = useRouter()
 
+/**
+ * 点击引用卡片跳转到对应商品详情页
+ * 仅当引用条目包含 productId 时触发路由跳转
+ * @param c 引用条目对象
+ */
 function open(c: Citation) {
   if (c.productId) {
     router.push(`/product/${c.productId}`)

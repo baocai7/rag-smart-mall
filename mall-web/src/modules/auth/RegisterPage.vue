@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * RegisterPage：用户注册页组件。
+ * 提供用户名、手机号、密码强度实时评估、确认密码及协议勾选校验，注册成功后自动登录并合并游客购物车。
+ */
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/common/AppButton.vue'
@@ -32,8 +36,13 @@ const form = reactive({
   agree: false,
 })
 
+/** 实时计算输入密码的强度等级与提示标签 */
 const strength = computed(() => passwordStrength(form.password))
 
+/**
+ * 执行注册表单客户端校验（用户名格式、手机号格式、密码长度、确认密码一致性和协议勾选）。
+ * @returns 字段级错误映射对象
+ */
 function clientErrors() {
   const errors: Record<string, string> = {}
   if (!isValidUsername(form.username)) errors.username = '用户名为 3–20 位字母、数字或下划线'
@@ -44,15 +53,25 @@ function clientErrors() {
   return errors
 }
 
+/**
+ * 提示短信验证码通道尚在规划中，当前以手机号唯一性校验为准。
+ */
 function plannedSms() {
   notify.info('短信验证码通道规划中，注册以手机号唯一性校验为准，不会假装已经发码。')
 }
 
+/**
+ * 根据错误摘要中的字段名聚焦对应的注册表单控件。
+ * @param field 表单字段名
+ */
 function focusField(field: string) {
   const el = document.getElementById(`register-${field}`)
   el?.focus()
 }
 
+/**
+ * 提交注册表单：先执行前端校验，通过后提交注册接口并自动完成游客购物车合并与安全页面跳转。
+ */
 async function onSubmit() {
   const local = clientErrors()
   if (Object.keys(local).length) {

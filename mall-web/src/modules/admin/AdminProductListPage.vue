@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * 商品管理演示列表页（B03）；当前 api/admin-catalog 转发至本地 Mock 数据层。
+ * 支持按关键词、分类、上下架状态筛选及分页查询，筛选条件同步至 URL 查询参数；
+ * 提供商品新建/编辑跳转、提交审核/上架/下架状态流转及跳转索引同步功能。
+ */
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -18,6 +23,7 @@ const items = ref<AdminProductRow[]>([])
 const total = ref(0)
 const categories = ref<AdminCategory[]>([])
 
+/** 列表查询筛选及分页参数 */
 const filters = reactive({
   q: '',
   categoryId: '',
@@ -26,6 +32,9 @@ const filters = reactive({
   size: 10,
 })
 
+/**
+ * 从当前路由 query 参数同步筛选与分页状态，保证刷新页面后可恢复筛选条件
+ */
 function syncFromRoute() {
   filters.q = typeof route.query.q === 'string' ? route.query.q : ''
   filters.categoryId = typeof route.query.categoryId === 'string' ? route.query.categoryId : ''
@@ -36,6 +45,9 @@ function syncFromRoute() {
   filters.size = Number(route.query.size || 10) || 10
 }
 
+/**
+ * 将当前筛选与分页参数写入路由 query，触发路由监听并重新拉取数据
+ */
 function pushQuery() {
   router.replace({
     query: {
@@ -48,6 +60,9 @@ function pushQuery() {
   })
 }
 
+/**
+ * 根据筛选与分页参数调用商品管理 API 入口；当前读取本地演示库，更新列表数据与总数。
+ */
 async function load() {
   loading.value = true
   try {
@@ -65,11 +80,19 @@ async function load() {
   }
 }
 
+/**
+ * 应用筛选条件查询：重置页码为第 1 页并更新 URL query
+ */
 function apply() {
   filters.page = 1
   pushQuery()
 }
 
+/**
+ * 根据商品后台状态返回对应的状态标签样式类名
+ * @param status 商品状态枚举值
+ * @returns 状态标签 CSS 类名
+ */
 function statusTone(status: ProductAdminStatus) {
   if (status === 'ON_SALE') return 'status-tag--success'
   if (status === 'PENDING_REVIEW') return 'status-tag--warning'
@@ -77,11 +100,21 @@ function statusTone(status: ProductAdminStatus) {
   return 'status-tag--info'
 }
 
+/**
+ * 判断商品 MySQL 与 Elasticsearch 索引版本是否存在同步滞后
+ * @param row 表格行数据
+ * @returns 版本不一致时返回 true
+ */
 function lag(row: AdminProductRow | Record<string, unknown>) {
   const item = row as AdminProductRow
   return item.mysqlVersion !== item.esVersion
 }
 
+/**
+ * 执行商品状态流转操作（提交审核 / 上架 / 下架），成功后刷新列表
+ * @param row 目标商品行数据
+ * @param action 流转动作类型
+ */
 async function act(row: AdminProductRow | Record<string, unknown>, action: 'submit' | 'publish' | 'off') {
   const item = row as AdminProductRow
   busyId.value = item.id
@@ -96,20 +129,30 @@ async function act(row: AdminProductRow | Record<string, unknown>, action: 'subm
   }
 }
 
+/**
+ * 跳转至索引同步页面并携带当前商品 ID 作为检索条件
+ * @param row 目标商品行数据
+ */
 function goSync(row: AdminProductRow | Record<string, unknown>) {
   router.push({ path: '/admin/catalog/sync', query: { q: (row as AdminProductRow).id } })
 }
 
+/**
+ * 跳转至商品编辑页面
+ * @param row 目标商品行数据
+ */
 function goEdit(row: AdminProductRow | Record<string, unknown>) {
   router.push(`/admin/catalog/products/${(row as AdminProductRow).id}/edit`)
 }
 
+/** 组件挂载时初始化筛选条件、加载分类下拉选项及首批商品列表 */
 onMounted(async () => {
   syncFromRoute()
   categories.value = await listCategories()
   await load()
 })
 
+/** 监听路由 query 变化，同步筛选参数并重新加载商品列表 */
 watch(
   () => route.query,
   () => {

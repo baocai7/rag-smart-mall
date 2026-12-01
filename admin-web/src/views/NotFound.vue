@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 未匹配路由的展示页：挂载后用短延迟依次显示错误码、说明和返回按钮。
+ * 延迟只控制过场动画；返回操作通过前端路由跳转到 /home。
+ */
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 

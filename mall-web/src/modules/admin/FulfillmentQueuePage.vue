@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 履约演示队列，当前 fulfillment API 使用本地订单库并可能补充示例订单；不访问真实仓库或承运商。 */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -65,6 +66,7 @@ async function onPick(row: Order | Record<string, unknown>) {
   }
 }
 
+/** 打开弹窗并生成时间戳形式的演示运单号；这不是承运商分配的真实运单。 */
 function openShip(row: Order | Record<string, unknown>) {
   const order = row as Order
   shipTarget.value = order
@@ -74,6 +76,7 @@ function openShip(row: Order | Record<string, unknown>) {
   shipOpen.value = true
 }
 
+/** 先校验拣货确认与物流字段；PAID 订单先转拣货再发货，两步调用并非页面级原子事务。 */
 async function submitShip() {
   if (!shipTarget.value) return
   if (!shipForm.picked) {

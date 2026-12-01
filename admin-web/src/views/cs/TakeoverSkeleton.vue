@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B15 会话接管台 —— 完整全功能高拟真接管工作台。
- * 严格对照原型 takeover.html 与 PRD 业务规则：
- * 1. HUMAN 人工接管状态下 AI 自动暂停回复
- * 2. 多角色（用户、AI 助手、客服坐席、系统）会话时间线回放
- * 3. 关联商品/工单上下文、说明书原文引用建议一键插入
- * 4. 快捷操作：发送退换货政策、代客申请售后、转反馈标注（B17 联动）
- * 5. 结束接管并将工单办结，会话交还 AI 托管，释放 0/1 活动工单锁
+ * 人工会话台：通过 API 层读取工单、发送消息与结束接管，页面先保留演示初值。
+ * 引用建议和退换政策包含固定文案；代客售后目前只导航，不能视为已创建真实售后单。
  */
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -22,6 +17,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 
+// 缺少查询参数时使用固定演示工单编号，不能据此认定它属于当前坐席。
 const ticketId = computed(() => (route.query.ticketId as string) || 'C-8821')
 
 const loading = ref(false)
@@ -80,6 +76,7 @@ function scrollToBottom() {
   })
 }
 
+// 详情成功后替换工单、消息和建议；失败只提示，初始或旧工单仍可能留在页面。
 async function loadTicketData() {
   loading.value = true
   try {
@@ -101,6 +98,7 @@ async function loadTicketData() {
   }
 }
 
+// 本地先检查工单状态，消息在 API 层返回后才加入时间线；送达事实不能只凭前端提示判断。
 async function handleSendMessage() {
   const content = messageInput.value.trim()
   if (!content) return
@@ -123,6 +121,7 @@ async function handleSendMessage() {
   }
 }
 
+// 正文中的操作步骤是固定字符串，仅引用来源标题来自当前建议，不是原文自动摘录。
 function insertSuggestion() {
   const quote = `【售后知识库指引】根据《${aiSuggestion.value.source}》说明：请尝试重置蓝牙模块（长按耳机充电仓背面按钮 10 秒至指示灯白光闪烁），然后在电脑蓝牙设备列表中删除旧配对并重新搜索连接。`
   messageInput.value = messageInput.value ? `${messageInput.value}\n${quote}` : quote
@@ -144,6 +143,7 @@ function openAfterSaleDialog() {
   afterSaleDialogVisible.value = true
 }
 
+// 确认后关闭弹窗并导航到退货页面，本函数未提交创建售后单请求。
 async function submitAfterSale() {
   try {
     await ElMessageBox.confirm(
@@ -172,6 +172,7 @@ async function submitAfterSale() {
   ElMessage.success('已代客创建售后申请单，并记入工单会话时间线')
 }
 
+// 这里以路由传递工单上下文；取消分支也显示成功提示，未在此创建反馈记录。
 function routeToFeedback() {
   ElMessageBox.confirm(
     '是否将当前会话中的点踩与 AI 回答缺陷标记为质量异常，并流转至「B17 反馈标注」？',
@@ -190,6 +191,7 @@ function routeToFeedback() {
     })
 }
 
+// API 层确认后本地置为已办结并追加系统消息；本页没有自行控制 AI 回复开关。
 async function handleEndTakeover() {
   try {
     await ElMessageBox.confirm(

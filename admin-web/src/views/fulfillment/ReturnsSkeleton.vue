@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B13 退货入库 —— 完整全功能高拟真入库流转工作台。
- * 对照原型 returns.html。
- * 业务规则：售后单必须「审核通过」后才允许入库登记；验收损坏转损耗，完好增补可售库存。
+ * 退货质检入库交互演示：INITIAL_RETURNS 的拷贝作为本地单据列表。
+ * 页面会检查审核状态并记录质检、库位与入库展示状态，但不会写库存或创建服务端流水。
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -91,6 +90,7 @@ const inboundForm = reactive<{
 const recordDialogVisible = ref(false)
 const selectedRecord = ref<ReturnReceiptItem | null>(null)
 
+// 只有当前行标记为审核通过才打开登记表；这只是本地演示前置检查。
 function openInboundForm(row: ReturnReceiptItem) {
   if (row.auditStatus !== 'AUDIT_APPROVED') {
     ElMessage.warning('该售后单尚未审核通过，不可提前办理退货入库登记')
@@ -108,6 +108,7 @@ function cancelInbound() {
   activeInboundItem.value = null
 }
 
+// 检查库位与备注后确认，仅把结果写回本地单据，不代表实际办理入库。
 async function submitInbound() {
   if (!activeInboundItem.value) return
   const item = activeInboundItem.value

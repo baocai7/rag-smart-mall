@@ -63,7 +63,10 @@ const objectUrl = ref<string | null>(null)
  */
 let requestSeq = 0
 
-/** 释放当前 object URL（幂等） */
+/**
+ * 释放当前 object URL（幂等）。
+ * 在切换图片或组件卸载时调用，避免 `URL.createObjectURL` 造成内存泄漏。
+ */
 function revokeObjectUrl(): void {
   if (objectUrl.value) {
     URL.revokeObjectURL(objectUrl.value)
@@ -71,6 +74,10 @@ function revokeObjectUrl(): void {
   }
 }
 
+/**
+ * 通过带鉴权的 `apiClient` 请求媒体二进制并生成可展示的 object URL。
+ * @param fileId 媒体文件 ID
+ */
 async function loadObjectUrl(fileId: string): Promise<void> {
   const seq = ++requestSeq
   loading.value = true
@@ -100,6 +107,9 @@ async function loadObjectUrl(fileId: string): Promise<void> {
   }
 }
 
+/**
+ * 监听有效 fileId 变化：先释放旧图内存，再拉取新图或重置为无图占位状态。
+ */
 watch(
   effectiveFileId,
   (fileId) => {
@@ -117,6 +127,9 @@ watch(
   { immediate: true },
 )
 
+/**
+ * 组件卸载钩子：递增请求序号作废未完成请求，并释放当前 object URL。
+ */
 onUnmounted(() => {
   requestSeq += 1
   revokeObjectUrl()

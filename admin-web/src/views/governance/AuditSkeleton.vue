@@ -63,6 +63,7 @@ const asAudit = (row: unknown) => row as AuditEntryItem
 // 最近一次导出任务状态
 const lastExportJob = ref<{ jobNo: string; status: string } | null>(null)
 
+// 查询条件变更时从首批读取；加载更多以 nextCursor 续读并追加，游标不是页码。
 async function loadAuditLogs(isLoadMore = false) {
   loading.value = true
   errorAlert.value = null
@@ -115,6 +116,7 @@ function handleReset() {
   void loadAuditLogs(false)
 }
 
+// 验证理由与确认文本后申请异步导出；成功仅代表受理，未在此等待文件生成或下载。
 async function submitExport() {
   const check = validateExportRequest(exportReason.value, confirmText.value)
   if (!check.valid) {
@@ -177,6 +179,7 @@ function copyTrace(traceId: string) {
   }
 }
 
+// 只为详情展示格式化 JSON；解析失败保留原始文本，不改审计内容。
 function formatJson(str: string | null): string {
   if (!str) return '（无内容 / 初始新增或已硬删除）'
   try {

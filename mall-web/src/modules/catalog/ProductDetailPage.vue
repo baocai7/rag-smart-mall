@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商品详情页负责图片、规格选择、数量和购买入口；stockHint 用于前端提示，最终可售与计价仍由交易接口判断。 */
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
@@ -46,6 +47,7 @@ const {
 
 const detail = computed(() => product.value as ProductDetail | null)
 
+/** 有规格轴时要求全部选择项精确匹配 SKU；无规格轴时优先取在售有库存项，再回退第一项。 */
 const matchedSku = computed<ProductSku | null>(() => {
   if (!detail.value) return null
   const axes = detail.value.specAxes
@@ -59,6 +61,7 @@ const matchedSku = computed<ProductSku | null>(() => {
   )
 })
 
+/** 在页面层阻止未选规格、下架或无库存提示的购买动作，不执行库存锁定。 */
 const ctaReason = computed(() => {
   if (!detail.value) return '商品不可用'
   if (detail.value.specAxes.length && !matchedSku.value) return '请选择完整规格'
@@ -103,6 +106,7 @@ function onQtyInput(event: Event) {
   quantity.value = Number.isFinite(value) ? Math.min(99, Math.max(1, Math.round(value))) : 1
 }
 
+/** 将当前 SKU 和数量交给公共加购能力；仅本地购物车模式允许游客临时加购提示。 */
 async function addCart() {
   if (ctaReason.value) {
     notify.warning(ctaReason.value)
@@ -115,6 +119,7 @@ async function addCart() {
   }
 }
 
+/** 把商品 ID 和可选问题交给全局抽屉状态，由助手组件加载上下文并处理回答。 */
 function askProductAi(question?: string) {
   if (!detail.value) return
   assistantUi.openDrawer({ productId: detail.value.id, question })
@@ -129,6 +134,7 @@ function askProductServiceAi() {
   askProductAi(`${detail.value.title} 的售后政策是什么？`)
 }
 
+/** 先记录待结算 SKU，再加购并只选中该 SKU；准备失败清除标记，游客登录成功后回到结算页。 */
 async function buyNow() {
   if (ctaReason.value) {
     notify.warning(ctaReason.value)

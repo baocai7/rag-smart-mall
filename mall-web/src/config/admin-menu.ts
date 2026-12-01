@@ -1,5 +1,10 @@
+/**
+ * 管理后台侧边栏导航菜单配置
+ * 定义后台各业务域菜单层级、路由路径与允许访问的角色权限列表
+ */
 import type { MenuItem } from '@/types/auth'
 
+/** 管理后台侧边栏菜单树配置，按业务域划分并绑定角色访问权限 */
 export const adminMenu: MenuItem[] = [
   {
     path: '/admin',

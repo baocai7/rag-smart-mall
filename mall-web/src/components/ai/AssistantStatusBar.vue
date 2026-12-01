@@ -1,11 +1,20 @@
 <script setup lang="ts">
+/**
+ * AI 助手实时运行状态栏组件
+ * 展示连接、检索、工具调用、生成、降级或异常等状态文本，并在工具调用及排查时显示工具名与 traceId
+ */
 import { Connection } from '@element-plus/icons-vue'
 import type { AssistantStatus } from '@/types/assistant'
 
+/** 组件入参定义 */
 defineProps<{
+  /** 当前助手运行状态枚举 */
   status: AssistantStatus
+  /** 面向用户展示的状态文案 */
   label: string
+  /** 当前正在调用的工具名称（仅 TOOL_CALLING 状态展示） */
   toolName?: string
+  /** 链路追踪 ID（可选，用于问题排查展示） */
   traceId?: string
 }>()
 </script>

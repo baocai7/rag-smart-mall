@@ -33,10 +33,11 @@ import type { AdminCategoryResponse } from '@/api/admin-category'
  * 运营台「工作台」（计划 Day56：按角色/权限差异化待办入口；Day63：B01 工作台 AI 质量与大盘业务闭环）。
  *
  * 数据诚实性约定：
- * - 仅请求当前账号具备权限的接口（无 catalog:manage 不拉目录计数）；
+ * - 目录、履约与知识计数按对应权限决定是否发起请求；其余面板接口仍会请求；
  * - 待履约 / 知识任务计数同理；
  * - AI 质量大盘接入 RAG 评测指标与点踩标注队列；
- * - null = 未取到（≠ 0）；无权限与接口失败都显示说明，具备确定性自愈回退。
+ * - 目录、履约与知识计数中的 null 表示未取到，不等于 0；
+ * - 部分经营指标为固定初值，AI 质量读取失败还会填入演示指标，不能作为实时运营证据。
  */
 
 const ROLE_LABELS: Readonly<Record<AdminRole, string>> = {
@@ -74,7 +75,7 @@ const qualityMetrics = ref<RAGQualityMetrics | null>(null)
 const feedbackStats = ref<FeedbackStats | null>(null)
 const degradationCount = ref<number>(2)
 
-// 原型 admin/index.html 核心大盘经营与指标
+// 以下经营数字是本页固定展示初值，并非本次接口聚合返回的统计。
 const todayOrdersCount = ref<number>(128)
 const todayGmvDisplay = ref<string>('¥46,209')
 const pendingAfterSalesCount = ref<number>(7)
@@ -213,6 +214,7 @@ function lineSummary(item: FulfillmentQueueItem): string {
   return `${first.title} ×${first.remainingQuantity}${more}`
 }
 
+// 独立请求用 allSettled 聚合，单块失败不阻止其他块回填；各块的失败展示策略并不相同。
 async function loadDashboard(showFeedback = false): Promise<void> {
   loading.value = true
   const errors: unknown[] = []
@@ -297,6 +299,7 @@ async function loadDashboard(showFeedback = false): Promise<void> {
     if (qualityResult.status === 'fulfilled') {
       qualityMetrics.value = qualityResult.value as RAGQualityMetrics
     } else {
+      // 失败分支使用固定示例分数；这些数值不能用于判断真实评测质量。
       qualityMetrics.value = {
         timeRange: 'today',
         totalAnswers: 1842,
@@ -406,7 +409,7 @@ async function loadDashboard(showFeedback = false): Promise<void> {
       }
     }
 
-    // 仅统计「有权限却失败」的请求；无权限跳过不算不可达
+    // errors 当前只收集有权限时失败的目录请求；该标志不代表所有面板和后端服务均可用。
     apiReachable.value = errors.length === 0
     loadError.value =
       errors.length > 0 ? resolveApiErrorMessage(errors[0], '加载工作台数据失败') : null
@@ -453,6 +456,7 @@ function goExceptions(): void {
   void router.push('/fulfillment/exceptions')
 }
 
+// 待办抽屉每次读取第一页的 10 项；请求失败仅提示，不能据此宣称待办已清空。
 async function openTaskDrawer(metric: DashboardMetricCode): Promise<void> {
   selectedMetric.value = metric
   taskDrawerVisible.value = true

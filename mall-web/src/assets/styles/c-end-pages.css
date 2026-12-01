@@ -1,3 +1,4 @@
+/* 前台页面主体样式集中表，覆盖认证、账户、商品、搜索、购物车、结算、订单和助手；保留分区顺序以维持现有层叠关系。 */
 /* C-end page bodies aligned to mall-ui-prototype, kept out of shell chrome. */
 
 .field {
@@ -647,6 +648,7 @@
   object-fit: cover;
 }
 
+/* 个人中心的面包屑、概览与后续账户区域样式。 */
 .account-breadcrumb {
   display: flex;
   align-items: center;
@@ -1550,6 +1552,7 @@
   padding: 24px 0 88px;
 }
 
+/* 分类/搜索的筛选工具区及后续商品网格，断点规则在文件后续位置覆盖布局。 */
 .catalog-filters {
   padding: 4px 0;
   background: #f5f5f7;

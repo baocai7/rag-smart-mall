@@ -1,3 +1,7 @@
+/**
+ * 管理端共享 Axios 客户端：附加会话与追踪头、检查业务码并返回响应体。
+ * 不在本层生成业务演示数据；HTTP 成功也不代表信封业务码成功。
+ */
 import axios from 'axios';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { errorHandler } from '../utils/errorHandler';
@@ -22,7 +26,7 @@ export interface ApiResponse<T = unknown> {
   timestamp: string;
 }
 
-// 响应拦截器最终返回 response.data，因此调用方拿到的是业务数据而非 AxiosResponse
+// 拦截器返回 HTTP 响应体（通常仍是信封），业务模块再用 unwrapEnvelope 取得 data。
 export interface ApiClient {
   get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
   delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
@@ -41,11 +45,11 @@ const service: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json'
   },
-  timeout: 30000, // 添加超时设置
-  withCredentials: true // 根据需要设置
+  timeout: 30000, // 默认请求超时 30 秒，上传等调用可单独覆盖
+  withCredentials: true // 浏览器请求允许携带 Cookie，跨域是否接受还取决于服务端配置
 });
 
-// 生成UUID
+// 生成请求关联用的随机标识；基于 Math.random，不作为密码学令牌。
 function generateUUID(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
     const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
@@ -87,6 +91,7 @@ function assertBusinessSuccess(payload: unknown): void {
   throw error;
 }
 
+/** 存储不可访问或非浏览器环境时返回 null；这里只读取本地令牌，不验证其有效性。 */
 function getLocalToken(): string | null {
   try {
     return typeof localStorage !== 'undefined' && localStorage ? localStorage.getItem('token') : null;
@@ -95,6 +100,7 @@ function getLocalToken(): string | null {
   }
 }
 
+/** 读取双提交校验使用的 Cookie；缺失、解码异常或无 document 时返回 null。 */
 function readCsrfCookie(): string | null {
   try {
     if (typeof document === 'undefined') return null;
@@ -108,6 +114,7 @@ function readCsrfCookie(): string | null {
   }
 }
 
+/** 优先使用 Cookie 中的 CSRF 值，再兼容本地存储；是否校验由服务端决定。 */
 function getCsrfToken(): string | null {
   const fromCookie = readCsrfCookie();
   if (fromCookie) return fromCookie;
@@ -135,6 +142,7 @@ service.interceptors.request.use(async config => {
     }
   }
 
+  // 此处仍使用进入拦截器时的 token，会覆盖上方刷新分支写入的新值；当前行为待另行修复。
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -145,7 +153,7 @@ service.interceptors.request.use(async config => {
     config.headers['X-CSRF-Token'] = csrfToken;
   }
 
-  // 添加 Idempotency-Key（所有写操作都需要；后端据此做幂等）
+  // 每次写请求生成新键，且会覆盖调用方传入的键；本层不保留重试键，也不保证服务端支持幂等。
   if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(config.method?.toUpperCase() ?? '')) {
     const idempotencyKey = generateUUID();
     config.headers['Idempotency-Key'] = idempotencyKey;
@@ -168,7 +176,7 @@ service.interceptors.request.use(async config => {
   return Promise.reject(error);
 });
 
-// 响应拦截器 - 统一错误处理
+// HTTP 失败交给统一提示处理；本拦截器不重发请求，错误继续交给调用方。
 service.interceptors.response.use(response => {
   // 204 无响应体（如 DELETE 成功）时 axios 会把 data 置为空字符串/空值，直接放过
   if (

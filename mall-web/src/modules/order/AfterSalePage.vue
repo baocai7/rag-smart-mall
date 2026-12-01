@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 售后申请演示页，真实订单模式在模板中展示未开放提示；选中的凭证文件只做本地预览，不在申请参数中上传。 */
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ErrorState from '@/components/common/ErrorState.vue'
@@ -45,6 +46,7 @@ const eligible = computed(
   () => order.value && ['PAID', 'PICKING', 'SHIPPED', 'COMPLETED', 'AFTER_SALE'].includes(order.value.status),
 )
 const selectedItems = computed(() => (order.value?.items || []).filter((item) => form.skuIds.includes(item.skuId)))
+/** 按选中订单项金额合计展示预估退款，不是审核通过的退款金额或实际退款交易。 */
 const refundEstimate = computed(() => selectedItems.value.reduce((sum, item) => sum + Number(item.amount), 0))
 const typeHint = computed(() => TYPE_OPTIONS.find((item) => item.value === form.type)?.hint || '')
 const canSubmit = computed(
@@ -58,6 +60,7 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
+/** 查询参数指向订单内有效 SKU 时优先选中，否则回退首项；没有商品时保持空选择。 */
 function defaultSkuIds(current: Order) {
   const querySku = typeof route.query.sku === 'string' ? route.query.sku : ''
   if (querySku && current.items.some((item) => item.skuId === querySku)) return [querySku]
@@ -70,6 +73,7 @@ function toggleSku(skuId: string) {
   else form.skuIds = [...form.skuIds, skuId]
 }
 
+/** 仅保留累计选择的前 3 个文件用于预览；这里没有文件类型、大小校验或远程上传。 */
 function onEvidence(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files || [])
@@ -82,6 +86,7 @@ function removeEvidence(index: number) {
   evidence.value = evidence.value.filter((_, i) => i !== index)
 }
 
+/** 先检查登录再读取订单；不存在和加载失败均显示错误，成功后初始化选择与已有售后单号。 */
 async function load() {
   if (!auth.isLoggedIn) {
     await router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -106,6 +111,7 @@ async function load() {
   }
 }
 
+/** 提交类型、原因、文字描述和 SKU 列表；图片没有进入请求体，成功后展示返回单号。 */
 async function submit() {
   if (!order.value || !canSubmit.value) return
   submitting.value = true
@@ -126,6 +132,7 @@ async function submit() {
   }
 }
 
+/** 文件集合变化时释放旧的对象 URL 并重建预览，卸载时也释放，避免持续占用内存。 */
 watch(evidence, (files) => {
   previews.value.forEach((url) => URL.revokeObjectURL(url))
   previews.value = files.map((file) => URL.createObjectURL(file))

@@ -1,5 +1,6 @@
 import type { AssistantSseEvent, AssistantStatus } from '@/types/assistant'
 
+/** UI 终态集合；DEGRADED 虽为终态标记，仍允许接收后续降级回答 token。 */
 export const SSE_TERMINAL: readonly AssistantStatus[] = [
   'COMPLETED',
   'DEGRADED',
@@ -11,6 +12,7 @@ export function isTerminalStatus(status: AssistantStatus) {
   return SSE_TERMINAL.includes(status)
 }
 
+/** 普通终态不再前进；降级状态保留后续 token/done，服务端 status 事件不能直接把本地状态推进终态。 */
 export function nextStatusFromEvent(
   current: AssistantStatus,
   event: AssistantSseEvent,
@@ -36,6 +38,7 @@ export function nextStatusFromEvent(
   }
 }
 
+/** true 表示此 ID 已见过；无 ID 返回 false。集合生命周期及大小需由调用方管理。 */
 export function rememberEventId(seen: Set<string>, id?: string) {
   if (!id) return false
   if (seen.has(id)) return true

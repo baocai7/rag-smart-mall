@@ -1,6 +1,11 @@
+/**
+ * 管理端外观偏好 store：部分设置保存在 localStorage，并将主题令牌应用到当前文档。
+ * 这里的布局、水印与颜色不同于 api/admin-platform-settings.ts 中的服务端业务配置。
+ */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+/** 水印外观的可选更新项；只影响前端展示，不提供服务端审计能力。 */
 export interface WatermarkConfig {
   text?: string
   fontSize?: number
@@ -73,6 +78,7 @@ export const useSettingsStore = defineStore('settings', () => {
     document.documentElement.style.setProperty('--app-radius', radius + 'px')
   }
 
+  /** save=false 仅变更当前内存状态，适合临时布局调整；默认持久化折叠偏好。 */
   function setSidebarCollapsed(collapsed: boolean, save = true) {
     sidebarCollapsed.value = collapsed
     if (save) {
@@ -85,6 +91,7 @@ export const useSettingsStore = defineStore('settings', () => {
     localStorage.setItem('sidebar-collapsed', String(sidebarCollapsed.value))
   }
 
+  /** 仅 dark 值启用 html.dark，其余值按浅色应用；没有订阅操作系统主题变化。 */
   function applyThemeMode() {
     if (themeMode.value === 'dark') {
       document.documentElement.classList.add('dark')
@@ -98,7 +105,7 @@ export const useSettingsStore = defineStore('settings', () => {
   /**
    * 把「菜单风格」写到 <html data-menu-style="…">。
    * 支持 'auto'（跟随主题，默认）、'light'、'dark'。
-   * 当设为 'auto' 时，系统浅色时渲染浅色侧栏，系统暗黑时渲染暗黑侧栏。
+   * auto 跟随本 store 的 themeMode；并非读取操作系统 prefers-color-scheme。
    */
   function applyMenuStyle() {
     const effective = menuStyle.value === 'auto'
@@ -165,6 +172,7 @@ export const useSettingsStore = defineStore('settings', () => {
     root.style.setProperty('--el-color-primary-dark-2', mixColor(rgb, black, 0.2))
   }
 
+  /** 支持三位/六位十六进制拆分；单通道解析失败用默认蓝色通道兜底，未做完整颜色格式校验。 */
   function hexToRgb(hex: string): { r: number; g: number; b: number } {
     let normalized = hex.replace('#', '').trim()
     if (normalized.length === 3) {
@@ -180,6 +188,7 @@ export const useSettingsStore = defineStore('settings', () => {
     }
   }
 
+  /** 按限制到 0..1 的权重混色并返回十六进制值，不是对比度或可访问性验算。 */
   function mixColor(c1: { r: number; g: number; b: number }, c2: { r: number; g: number; b: number }, weight: number): string {
     const w = Math.max(0, Math.min(1, weight))
     const r = Math.round(c1.r * (1 - w) + c2.r * w)
@@ -188,6 +197,7 @@ export const useSettingsStore = defineStore('settings', () => {
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
   }
 
+  /** 仅更新显式提供的水印字段并持久化，省略字段保留当前值。 */
   function setWatermarkConfig(config: WatermarkConfig) {
     if (config.text !== undefined) {
       watermarkText.value = config.text
@@ -219,6 +229,7 @@ export const useSettingsStore = defineStore('settings', () => {
     }
   }
 
+  /** 将已读取的本地偏好应用到根元素类名、data 属性和 CSS 变量；不请求平台参数接口。 */
   function initSettings() {
     applyThemeMode()
     applyThemeColor()

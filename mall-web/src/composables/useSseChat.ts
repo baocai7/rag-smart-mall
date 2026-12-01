@@ -4,6 +4,7 @@ import { isTerminalStatus, nextStatusFromEvent } from '@/api/stream/sse-state'
 import { runtimeConfig } from '@/app/runtime-config'
 import type { AssistantChatRequest, AssistantSseEvent, AssistantStatus } from '@/types/assistant'
 
+/** 轻量流状态封装：直接发送请求并回调事件，不创建服务端会话、不重放；组件需在适当生命周期调用 stop。 */
 export function useSseChat() {
   const status = ref<AssistantStatus>('IDLE')
   const lastEvent = ref<AssistantSseEvent | null>(null)
@@ -13,6 +14,7 @@ export function useSseChat() {
     ['CONNECTING', 'RETRIEVING', 'TOOL_CALLING', 'GENERATING'].includes(status.value),
   )
 
+  // 停止客户端读取并标记 UI 取消；这里没有单独提交服务端取消指令。
   function stop() {
     abort?.abort()
     abort = null

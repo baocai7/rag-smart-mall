@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * SessionsPage：AI 会话记录管理页组件。
+ * 合并展示服务端与本地保存的 AI 导购及商品问答会话，支持按类型筛选、关键词搜索、单条删除、JSON 导出与清空全部历史。
+ */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -20,6 +24,7 @@ import {
 } from '@/utils/assistant-sessions'
 import { formatSessionStamp } from '@/utils/datetime'
 
+/** 会话分类筛选页签配置 */
 const TABS: Array<{ key: 'ALL' | 'GUIDE' | 'CHAT'; label: string }> = [
   { key: 'ALL', label: '全部' },
   { key: 'GUIDE', label: '导购会话' },
@@ -33,20 +38,29 @@ const loading = ref(false)
 const sessions = ref<AssistantSessionRecord[]>([])
 const searchKeyword = ref('')
 
+/** 从路由 query 中解析当前选中的会话分类页签 */
 const tab = computed(() => {
   const raw = String(route.query.kind || 'ALL').toUpperCase()
   if (raw === 'GUIDE' || raw === 'CHAT') return raw
   return 'ALL'
 })
 
+/**
+ * 判断会话记录是否符合指定页签分类。
+ * @param item 会话记录
+ * @param key 分类页签键值
+ * @returns 是否匹配
+ */
 function matches(item: AssistantSessionRecord, key: 'ALL' | 'GUIDE' | 'CHAT') {
   if (key === 'ALL') return true
   if (key === 'GUIDE') return item.kind === 'GUIDE'
   return item.kind === 'CHAT'
 }
 
+/** 按当前页签过滤后的会话列表 */
 const filteredByTab = computed(() => sessions.value.filter((item) => matches(item, tab.value)))
 
+/** 结合关键词搜索过滤最终展示的会话列表 */
 const visible = computed(() => {
   const kw = searchKeyword.value.trim().toLowerCase()
   if (!kw) return filteredByTab.value
@@ -58,16 +72,26 @@ const visible = computed(() => {
   })
 })
 
+/** 统计全部、导购、商品问答三种分类下的会话数量 */
 const counts = computed(() => ({
   ALL: sessions.value.length,
   GUIDE: sessions.value.filter((item) => item.kind === 'GUIDE').length,
   CHAT: sessions.value.filter((item) => item.kind === 'CHAT').length,
 }))
 
+/**
+ * 切换会话类型筛选页签，并同步更新 URL 查询参数。
+ * @param next 目标页签键值
+ */
 function setTab(next: 'ALL' | 'GUIDE' | 'CHAT') {
   void router.replace({ query: next === 'ALL' ? {} : { kind: next } })
 }
 
+/**
+ * 将服务端返回的会话 DTO 转换为前端统一的会话展示记录结构。
+ * @param s 服务端 RAG 会话 DTO
+ * @returns 前端会话记录对象
+ */
 function mapServerSession(s: RagSessionDto): AssistantSessionRecord {
   return {
     id: s.sessionId,
@@ -81,6 +105,9 @@ function mapServerSession(s: RagSessionDto): AssistantSessionRecord {
   }
 }
 
+/**
+ * 加载并合并服务端会话与本地缓存会话，按更新时间降序排列；若均为空则填充演示会话。
+ */
 async function load() {
   loading.value = true
   try {
@@ -118,6 +145,11 @@ async function load() {
   }
 }
 
+/**
+ * 删除单条 AI 会话记录（先确认，再尝试删除服务端记录并清理本地存储）。
+ * @param event 点击事件（用于阻止列表链接跳转）
+ * @param item 待删除的会话记录
+ */
 async function removeSession(event: Event, item: AssistantSessionRecord) {
   event.preventDefault()
   event.stopPropagation()
@@ -131,6 +163,9 @@ async function removeSession(event: Event, item: AssistantSessionRecord) {
   sessions.value = sessions.value.filter((s) => s.id !== item.id)
 }
 
+/**
+ * 导出本地存储中的当前用户会话为 JSON；不会自动补拉只存在于服务端的历史内容。
+ */
 function handleExportSessions() {
   const content = exportSessionsJson(auth.user?.id)
   const blob = new Blob([content], { type: 'application/json;charset=utf-8' })
@@ -142,12 +177,16 @@ function handleExportSessions() {
   URL.revokeObjectURL(url)
 }
 
+/**
+ * 二次确认后清空当前用户全部本地 AI 会话历史记录。
+ */
 function handleClearAll() {
   if (!window.confirm('确认清空全部 AI 会话历史？清空后将无法恢复。')) return
   clearAllAssistantSessions(auth.user?.id)
   sessions.value = []
 }
 
+/** 组件挂载后加载会话列表 */
 onMounted(() => {
   void load()
 })

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 品牌字典维护页：加载列表后进行新增、编辑、启停和确认删除。
+ * 编辑与状态写入携带当前版本，最终校验和冲突处理由接口返回决定。
+ */
 import '@/styles/functional-pages.scss'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -107,6 +111,7 @@ function openEdit(row: AdminBrandResponse): void {
   dialogVisible.value = true
 }
 
+// 区分新增与编辑：编辑携带版本并可清空说明，成功后重新拉取列表。
 async function handleSubmit(): Promise<void> {
   if (!formRef.value) return
 

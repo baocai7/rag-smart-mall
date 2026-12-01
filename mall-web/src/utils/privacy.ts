@@ -1,3 +1,4 @@
+/** 本机隐私偏好与注销演示状态；按用户键分组，不调用账号注销、会话防护或偏好同步接口。 */
 const STORAGE_KEY = 'zg_privacy_prefs_v1'
 
 export type PrivacyPrefs = {
@@ -34,6 +35,7 @@ export function readPrivacyPrefs(userId?: string | null): PrivacyPrefs {
   return { ...defaultPrivacyPrefs(), ...readStore()[ownerKey(userId)] }
 }
 
+/** 写入当前浏览器分组，存储失败向调用方抛出；loginProtect 字段本身不执行登录保护。 */
 export function writePrivacyPrefs(prefs: PrivacyPrefs, userId?: string | null) {
   const store = readStore()
   store[ownerKey(userId)] = prefs
@@ -64,6 +66,7 @@ export function getDeregistrationState(userId?: string | null): DeregistrationSt
   }
 }
 
+/** 本地记录申请与冷静期日期，不提交服务端注销；存储失败仍返回内存中构造的状态。 */
 export function applyDeregistration(userId?: string | null, cooldownDays = 7): DeregistrationState {
   const now = new Date()
   const cooldown = new Date(now.getTime() + cooldownDays * 24 * 3600 * 1000)
@@ -83,6 +86,7 @@ export function applyDeregistration(userId?: string | null, cooldownDays = 7): D
   return state
 }
 
+/** 只移除本地注销状态，不撤销任何服务端申请。 */
 export function cancelDeregistration(userId?: string | null): void {
   try {
     const raw = localStorage.getItem(DEREGISTRATION_KEY)
@@ -95,6 +99,7 @@ export function cancelDeregistration(userId?: string | null): void {
   }
 }
 
+/** 下载调用方已收集的数据，未在此拉取全量个人数据；创建临时 Blob URL 后触发下载并释放 URL。 */
 export function downloadUserDataExport(
   exportData: Record<string, unknown>,
   filename = 'zhigo-user-data-export.json',

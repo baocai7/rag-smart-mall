@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 受控分页栏：汇总总数、选中数量与 Element Plus 分页事件，不自行请求列表。
+ * 兼容 page/currentPage 两种父级绑定，父页面负责接收 change 后更新查询条件。
+ */
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -32,6 +36,7 @@ const emit = defineEmits<{
   (e: 'change', payload: { page: number; pageSize: number }): void
 }>()
 
+// currentPage 有值时优先；翻页同时通知两种绑定名称和统一的查询事件。
 const activeCurrentPage = computed({
   get: () => props.currentPage ?? props.page,
   set: (val: number) => {
@@ -41,6 +46,7 @@ const activeCurrentPage = computed({
   },
 })
 
+// 每页条数变化的 change 事件携带 page=1；页码是否回到首页由父页面接收处理。
 const activePageSize = computed({
   get: () => props.pageSize,
   set: (val: number) => {

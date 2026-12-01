@@ -1,3 +1,4 @@
+<!-- 登录页装饰插画 2：使用 currentColor 响应系统主题色的矢量 SVG 组件（纯展示无脚本逻辑） -->
 <template>
   <svg
     xmlns="http://www.w3.org/2000/svg"

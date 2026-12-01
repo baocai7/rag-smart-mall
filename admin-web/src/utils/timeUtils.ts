@@ -1,7 +1,7 @@
-// 时间格式化工具函数
+// 日期按浏览器本地时区展示；数字输入按毫秒时间戳解析。三个日期函数会将 0 视为空值返回空串。
 
 /**
- * 格式化时间为中文格式：年月日 时分秒
+ * 格式化为 YYYY-MM-DD HH:mm:ss；空值或无效日期返回空串。
  * @param {string|Date} time - 时间字符串或Date对象
  * @returns {string} 格式化后的时间字符串
  */
@@ -22,7 +22,7 @@ export const formatDateTime = (time: string | number | Date | null | undefined):
 };
 
 /**
- * 格式化日期为中文格式：年月日
+ * 格式化为 YYYY-MM-DD；空值或无效日期返回空串。
  * @param {string|Date} time - 时间字符串或Date对象
  * @returns {string} 格式化后的日期字符串
  */
@@ -40,7 +40,7 @@ export const formatDate = (time: string | number | Date | null | undefined): str
 };
 
 /**
- * 格式化时间为中文格式：时分秒
+ * 格式化为 HH:mm:ss；空值或无效日期返回空串。
  * @param {string|Date} time - 时间字符串或Date对象
  * @returns {string} 格式化后的时间字符串
  */
@@ -58,7 +58,7 @@ export const formatTime = (time: string | number | Date | null | undefined): str
 };
 
 /**
- * 格式化剩余时间（秒数）为时分秒格式
+ * 将秒数格式化为时分秒，非正值返回 00:00:00；调用方应提供有限整数秒，小时不限制在 24 内。
  * @param {number} seconds - 剩余秒数
  * @returns {string} 格式化后的时间字符串
  */

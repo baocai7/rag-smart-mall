@@ -35,6 +35,7 @@ export interface ModelProfileDisplay {
 
 export const GOLDEN_SET_PASS_THRESHOLD = 0.95 // 95% 通过率方可激活
 
+// 本地 Prompt 示例及固定通过题数，供页面初值和失败回退；不是实际评测回执。
 export const DEFAULT_PROMPT_VERSIONS: PromptDisplayVersion[] = [
   {
     id: 'pv-05',
@@ -72,6 +73,7 @@ export const DEFAULT_PROMPT_VERSIONS: PromptDisplayVersion[] = [
   },
 ]
 
+// 模型档案示例只含展示数据，不能据此认定通道已配置、可用或持有真实密钥。
 export const PROTOTYPE_DEMO_MODELS: ModelProfileDisplay[] = [
   {
     id: 'mp-chat-01',
@@ -126,6 +128,7 @@ export const PROTOTYPE_DEMO_MODELS: ModelProfileDisplay[] = [
   },
 ]
 
+// 预算与已用量固定示例，不代表当前用户或真实模型服务消耗。
 export const PROTOTYPE_DEMO_BUDGET: ModelBudgetSnapshot = {
   chatLimit: 500000,
   chatUsed: 128450,
@@ -150,6 +153,7 @@ export function formatModelStatusTag(status: string): { label: string; tagClass:
   return { label: status, tagClass: 'tag--blue' }
 }
 
+// 仅计算传入计数是否达到 95%，总题数不大于零直接失败；不触发黄金集评测。
 export function evaluateGoldenSetPass(passed: number, total: number): {
   passed: boolean
   rate: number
@@ -174,6 +178,7 @@ export function evaluateGoldenSetPass(passed: number, total: number): {
   }
 }
 
+// 展示进度上限截到 100%，超额不能从进度条长度单独判断，需同时查看原始数值。
 export function calculateBudgetPercent(used: number, limit: number): number {
   if (limit <= 0) return 0
   const ratio = (used / limit) * 100

@@ -1,3 +1,7 @@
+/**
+ * 主业务 HTTP 客户端请求与响应拦截器模块。
+ * 负责自动注入请求 ID、Bearer Token、CSRF Token、幂等键、重复请求取消、401 并发无感刷新及读请求自动重试。
+ */
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { httpClient } from './client'
 import { cancelRegistry } from './cancel-registry'
@@ -5,10 +9,18 @@ import { ApiError, normalizeApiError, unwrapEnvelope } from './error'
 import { getAuthProvider, refreshCoordinator } from './auth-provider'
 import { retryDelayMs, shouldRetryRequest, wait } from './retry'
 
+/**
+ * 生成全局唯一的请求链路追踪 ID（UUID v4）。
+ * @returns 随机生成的请求 ID 字符串
+ */
 function requestId(): string {
   return crypto.randomUUID()
 }
 
+/**
+ * 为请求配置附加鉴权头（Authorization）与 CSRF 防护头（X-CSRF-Token）。
+ * @param config Axios 内部请求配置对象
+ */
 function attachAuth(config: InternalAxiosRequestConfig) {
   const mode = config.authMode ?? 'optional'
   const auth = getAuthProvider()
@@ -30,12 +42,22 @@ function attachAuth(config: InternalAxiosRequestConfig) {
   }
 }
 
+/**
+ * 释放当前请求在取消注册表中持有的 AbortController 引用。
+ * @param config Axios 内部请求配置对象
+ */
 function releaseCancel(config?: InternalAxiosRequestConfig) {
   if (config?.requestKey && config.__cancelController) {
     cancelRegistry.release(config.requestKey, config.__cancelController)
   }
 }
 
+/**
+ * 注册请求拦截器：
+ * 1. 注入 `X-Request-Id` 与鉴权/CSRF 头；
+ * 2. 若配置了 `idempotencyKey` 则写入 `Idempotency-Key`；
+ * 3. 若配置了 `cancelPrevious` 且存在 `requestKey`，自动取消同 key 的在途旧请求并桥接外部 signal。
+ */
 httpClient.interceptors.request.use((config) => {
   if (!config.headers['X-Request-Id']) {
     config.headers['X-Request-Id'] = requestId()
@@ -62,6 +84,11 @@ httpClient.interceptors.request.use((config) => {
   return config
 })
 
+/**
+ * 注册响应拦截器：
+ * - 成功时释放取消控制器并自动解包 `{ data }` 响应信封；
+ * - 失败时释放取消控制器并统一归一化错误，按需执行 401 单飞刷新重放或幂等读请求退避重试。
+ */
 httpClient.interceptors.response.use(
   (res) => {
     releaseCancel(res.config)
@@ -111,6 +138,10 @@ httpClient.interceptors.response.use(
   },
 )
 
+/**
+ * 显式安装 HTTP 拦截器的钩子函数。
+ * 实际拦截器通过模块副作用在首次导入时即注册到 `httpClient` 上，调用该函数用于保证导入不被 Tree-Shaking 移除。
+ */
 export function installHttpInterceptors() {
   // Side-effect import installs interceptors once on httpClient.
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 平台配置演示编辑页，当前 platform API 操作本地存储；敏感项不回填原值，页面不代表服务端配置中心。 */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -27,6 +28,7 @@ function actor() {
   return auth.adminUser?.account || 'admin'
 }
 
+/** 取回配置后建立编辑草稿；secret 类型使用空字符串，避免将展示掩码作为新值回写。 */
 async function load() {
   loading.value = true
   try {
@@ -39,11 +41,13 @@ async function load() {
   }
 }
 
+/** 普通配置比较草稿值；敏感项只有用户输入非空替换值时才视为待保存。 */
 function dirty(item: ConfigItem) {
   if (item.valueType === 'secret') return String(drafts[item.key] || '').trim().length > 0
   return drafts[item.key] !== item.value
 }
 
+/** 携带当前版本作乐观校验；成功或失败均重载，可能覆盖其它配置尚未保存的页面草稿。 */
 async function onSave(item: ConfigItem) {
   savingKey.value = item.key
   try {

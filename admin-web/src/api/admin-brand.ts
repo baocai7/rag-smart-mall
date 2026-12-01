@@ -67,6 +67,7 @@ export interface UpdateBrandStatusPayload {
   version: number
 }
 
+/** 管理端品牌管理接口集合 */
 export const adminBrandApi = {
   /** 品牌列表：GET /admin/brands */
   async listBrands(): Promise<AdminBrandResponse[]> {

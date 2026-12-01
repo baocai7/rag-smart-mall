@@ -11,6 +11,7 @@ function isEmptyResult(value: unknown) {
   return false
 }
 
+/** 将带取消信号的异步读取映射为 UI 状态；失败保留已有数据并返回它，取消不会自动改为 idle。 */
 export function useAsyncTask<T>(task: (signal: AbortSignal) => Promise<T>) {
   const data = ref<T | null>(null) as Ref<T | null>
   const state = ref<AsyncUiStatus>('idle')
@@ -22,6 +23,7 @@ export function useAsyncTask<T>(task: (signal: AbortSignal) => Promise<T>) {
     controller = null
   }
 
+  /** 新执行先中止上次请求；task 需响应 signal，本实现没有额外的结果序号校验，也不自动随组件卸载取消。 */
   async function execute() {
     cancel()
     controller = new AbortController()

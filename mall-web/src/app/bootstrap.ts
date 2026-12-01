@@ -14,6 +14,7 @@ import '@/assets/styles/base.css'
 import '@/assets/styles/prototype-chrome.css'
 import '@/assets/styles/c-end-pages.css'
 
+/** 先装配 Pinia、错误处理和 HTTP 认证提供者，再按开关启动 Mock、恢复会话，最后等待首个路由后挂载。 */
 export async function bootstrap() {
   document.title = runtimeConfig.VITE_APP_TITLE
 
@@ -38,6 +39,7 @@ export async function bootstrap() {
     const { startMockWorker } = await import('@/mocks/start')
     await startMockWorker()
   }
+  // 路由鉴权依赖恢复后的登录态；启动恢复失败的清理策略由 auth store 承担。
   await auth.restoreSession()
 
   app.use(router)

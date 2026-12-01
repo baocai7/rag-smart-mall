@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B12 异常订单 —— 高拟真交互与三态流转工作台。
- * 对照原型 exceptions.html。
- * OPEN / PAUSED / RESOLVED 三态流转，处理缺货、物流中断与地址异常。
- * 接入全局统一 AdminPagination 与标准 Element Plus 数据表格。
+ * 异常订单交互演示：从 INITIAL_EXCEPTIONS 深拷贝数据，在本地切换 OPEN/PAUSED/RESOLVED。
+ * 补货、重派与退仓等操作只显示提示或修改当前数组，未向履约、物流或采购服务提交。
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -23,6 +21,7 @@ const activeTab = ref<'ALL' | ExceptionStatus>('OPEN')
 const exceptions = ref<OrderExceptionItem[]>(JSON.parse(JSON.stringify(INITIAL_EXCEPTIONS)))
 const searchKeyword = ref<string>('')
 
+// 从运单号或订单号查询参数定位本地示例，供其他页面跳转后筛选查看。
 function hydrateFromQuery() {
   const qTracking = typeof route.query.trackingNo === 'string' ? route.query.trackingNo.trim() : ''
   const qOrder = typeof route.query.orderNo === 'string' ? route.query.orderNo.trim() : ''
@@ -87,6 +86,7 @@ function clearSearch() {
   searchKeyword.value = ''
 }
 
+// 仅提示演示指令，不发送补货请求。
 function notifyRestock(item: OrderExceptionItem) {
   ElMessage.success(`已向供应链采购与仓储系统派发紧急补货指令（关联订单【${item.orderNo}】）`)
 }
@@ -126,6 +126,7 @@ function resumeException(item: OrderExceptionItem) {
   ElMessage.success(`工单【${item.orderNo}】挂起已解除，已恢复并推送至待处理履约工作台`)
 }
 
+// 确认后只记录当前行的结案状态与说明，刷新后不保留。
 function resolveException(item: OrderExceptionItem) {
   ElMessageBox.prompt(`请输入最终结案结论与解决处理报告（订单【${item.orderNo}】）：`, '完成异常解决与归档', {
     confirmButtonText: '确认归档结案',

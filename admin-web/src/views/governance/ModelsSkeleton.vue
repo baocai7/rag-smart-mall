@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B20/B22 平台治理 · 模型 / Prompt 配置 —— 深度对齐 mall-ui-prototype/admin/models.html。
- * 包含模型档案凭据隔离、超参数调优、配额预算监控、Prompt 版本生命周期（激活/草稿/回滚）及黄金集 ≥95% 门禁约束。
+ * 模型与 Prompt 页面混合 API 读取、本地示例及本地状态操作。
+ * 读取失败可能回退示例；调参、主模型切换和新增模型仅改页面，不能视为配置落盘或通道生效。
+ * Prompt 激活和回滚会尝试 API，但异常被吞后仍本地切换；前端黄金集门槛不是服务端发布凭据。
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -171,6 +172,7 @@ function handleEditDraft(ver: PromptDisplayVersion) {
   draftDialogVisible.value = true
 }
 
+// 编辑已有草稿仅改本地；新增会尝试创建接口，但无论请求成败都会合成一个本地版本行。
 async function handleSaveDraft() {
   if (!draftForm.value.content.trim()) {
     ElMessage.error('Prompt 正文不能为空')
@@ -211,6 +213,7 @@ async function handleSaveDraft() {
   draftDialogVisible.value = false
 }
 
+// 按展示项计算通过率并确认；接口失败后仍更新本地状态，不能据成功提示判断线上版本。
 async function handleActivate(ver: PromptDisplayVersion) {
   const evalResult = evaluateGoldenSetPass(ver.goldenPassed, ver.goldenTotal)
   if (!evalResult.passed) {
@@ -248,6 +251,7 @@ async function handleActivate(ver: PromptDisplayVersion) {
   }
 }
 
+// 回滚复用激活接口，异常后继续本地切换；本页未核实服务端最终版本。
 async function handleRollback(ver: PromptDisplayVersion) {
   try {
     await ElMessageBox.confirm(
@@ -289,6 +293,7 @@ function handleOpenTuning(model: ModelProfileDisplay) {
   tuningDialogVisible.value = true
 }
 
+// 只更新当前模型对象的超参数，没有提交模型配置接口。
 function handleSaveTuning() {
   if (!tuningModel.value) return
   tuningModel.value.temperature = tuningForm.value.temperature
@@ -299,6 +304,7 @@ function handleSaveTuning() {
   tuningDialogVisible.value = false
 }
 
+// 确认后只切换本地 CHAT 行的主用标记，未提交模型路由配置。
 async function handleSwitchPrimary(target: ModelProfileDisplay) {
   try {
     await ElMessageBox.confirm(
@@ -343,6 +349,7 @@ function handleOpenAddModel() {
   addModelDialogVisible.value = true
 }
 
+// 只校验表单并添加本地展示行，末四位用于遮罩；此处没有加密或持久化密钥。
 function handleSaveAddModel() {
   if (!addModelForm.value.modelName.trim()) {
     ElMessage.error('模型名不能为空')

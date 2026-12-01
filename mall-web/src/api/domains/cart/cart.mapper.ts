@@ -37,6 +37,7 @@ function specsText(specs: Record<string, string> | null | undefined) {
     .join(' / ')
 }
 
+/** 把细分可售性压缩为 UI 的缺货/下架两类；未知状态也按不可售展示。 */
 function validityToIssue(validity: string): CartLineIssue {
   if (validity === 'VALID') return null
   if (validity === 'OUT_OF_STOCK' || validity === 'INSUFFICIENT_STOCK') return 'OUT_OF_STOCK'
@@ -58,6 +59,7 @@ function validityMessage(validity: string): string | undefined {
   }
 }
 
+/** 保留接口金额字符串和可用数量提示；忽略 summary，页面统计由 store 计算，不代表最终结算金额。 */
 export function mapCartItemDto(item: CartItemDto): CartLine {
   return {
     id: item.skuId,

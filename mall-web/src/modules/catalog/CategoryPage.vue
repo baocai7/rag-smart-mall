@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 分类页把筛选与分页写入 URL，列表通过 searchProducts 查询；页面场景到真实分类的映射是启发式匹配。 */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppPagination from '@/components/common/AppPagination.vue'
@@ -58,6 +59,7 @@ const { read, write, watchRoute } = useQueryState<CategoryFilters>(
 )
 
 const filters = ref(read())
+/** 优先接受数字 ID 或已存在于树中的 ID；否则以场景关键词匹配一级分类，最后回退为约定 ID。 */
 const activeCategoryId = computed(() => {
   const directId = filters.value.categoryId
   if (directId) {
@@ -121,6 +123,7 @@ const {
   execute: loadList,
   cancel,
 } = useAsyncTask((signal) => {
+  // 只把纯数字分类 ID 传给搜索接口；非数字场景映射可能仅影响页面标题，不形成接口分类过滤。
   const effectiveCatId = /^\d+$/.test(activeCategoryId.value) ? activeCategoryId.value : undefined
   return searchProducts(
     {
@@ -145,6 +148,7 @@ function syncAndLoad() {
   void loadList()
 }
 
+/** 合并筛选后默认回到第 1 页，再写入 URL；实际查询由路由监听触发。 */
 function apply(patch: Partial<CategoryFilters>, push = true) {
   const next: CategoryFilters = {
     ...filters.value,
@@ -162,11 +166,12 @@ function isRootActive(id: string) {
   return activeCategoryId.value === id || activeCategoryId.value.startsWith(`${id}-`)
 }
 
+/** 分类树与品牌并发加载；首次仅有 scene 时，树加载后再查询以尝试得到数字分类 ID。 */
 async function loadMeta() {
   const [nextTree, nextBrands] = await Promise.all([fetchCategoryTree(), fetchBrands()])
   tree.value = nextTree
   brands.value = nextBrands
-  // 若首次带 scene 访问，待真实分类树加载完毕后刷新以命中精准数字 categoryId
+  // 首次只有 scene 时，分类树返回后重查；能否得到数字 ID 取决于名称/编码匹配。
   if (filters.value.scene && !filters.value.categoryId) {
     void loadList()
   }

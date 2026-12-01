@@ -21,6 +21,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 
+/** 当前模块标题：从路由 meta.title 读取，缺省为空字符串 */
 const title = computed<string>(() => (route.meta.title as string) || '')
 </script>
 

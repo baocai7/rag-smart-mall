@@ -1,3 +1,7 @@
+/**
+ * 工作台响应模型与接口；真实请求失败时使用演示常量或合成任务。
+ * 回退结果未携带独立来源标记，调用方不能仅凭数据形状判断真实可用性。
+ */
 import apiClient from './apiClient'
 import { ADMIN_DASHBOARD_ENDPOINTS } from './endpoints'
 import { unwrapEnvelope } from './envelope'
@@ -80,7 +84,7 @@ export interface DashboardTasksResponse {
   items: DashboardTaskItem[]
 }
 
-/** 预设高拟真待办计数基线（Day56 契约） */
+/** 原型演示计数；不是后端统计，也未按当前用户角色过滤。 */
 export const DEMO_DASHBOARD_COUNTS: DashboardCountsResponse = {
   generatedAt: new Date().toISOString(),
   degraded: false,
@@ -94,7 +98,7 @@ export const DEMO_DASHBOARD_COUNTS: DashboardCountsResponse = {
   ],
 }
 
-/** 预设高拟真健康摘要基线 */
+/** 原型演示健康摘要；UP 是预设值，NOT_PROBED 不能当作模型连通性验证。 */
 export const DEMO_DASHBOARD_HEALTH: DashboardHealthResponse = {
   checkedAt: new Date().toISOString(),
   status: 'UP',
@@ -112,7 +116,7 @@ export const DEMO_DASHBOARD_HEALTH: DashboardHealthResponse = {
   degraded: false,
 }
 
-/** 预设高拟真快捷入口（11 项固定站内路由） */
+/** 原型演示快捷入口（11 项固定路由）；回退时不会再次按角色筛选。 */
 export const DEMO_DASHBOARD_SHORTCUTS: DashboardShortcutsResponse = {
   generatedAt: new Date().toISOString(),
   items: [
@@ -170,7 +174,7 @@ export function formatHealthStatusTag(status: string): { label: string; tagClass
 
 export const adminDashboardApi = {
   /**
-   * 获取当前已授权角色的待办计数（无参数请求）
+   * 无参数请求待办计数；失败时返回演示计数的浅拷贝，内部 metrics 数组仍共享。
    */
   async getCounts(): Promise<DashboardCountsResponse> {
     try {
@@ -182,7 +186,7 @@ export const adminDashboardApi = {
   },
 
   /**
-   * 获取系统基础设施与模型健康摘要（view=health）
+   * 请求健康摘要（view=health）；失败会返回预设正常状态，不能据此判断基础设施可用。
    */
   async getHealth(): Promise<DashboardHealthResponse> {
     try {
@@ -194,7 +198,7 @@ export const adminDashboardApi = {
   },
 
   /**
-   * 获取按数据库工作角色动态过滤的快捷入口（view=shortcuts）
+   * 请求快捷入口（view=shortcuts）；真实结果的权限范围由服务端决定，失败返回固定演示入口。
    */
   async getShortcuts(): Promise<DashboardShortcutsResponse> {
     try {
@@ -206,7 +210,7 @@ export const adminDashboardApi = {
   },
 
   /**
-   * 获取指定待办指标的任务明细分页（view=tasks）
+   * 请求任务分页（view=tasks）；失败固定返回两条演示任务，仅回显 page/size，不做真实分页。
    */
   async getTasks(
     metric: DashboardMetricCode,

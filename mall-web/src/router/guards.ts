@@ -2,6 +2,7 @@ import type { Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { isSafeReturnUrl } from '@/utils/safe-url'
 
+/** 导航守卫负责登录跳转与本地角色过滤；管理端会话来自演示 store，不能替代服务端权限校验。 */
 export function installGuards(router: Router) {
   router.beforeEach((to) => {
     const auth = useAuthStore()
@@ -18,6 +19,7 @@ export function installGuards(router: Router) {
       return isSafeReturnUrl(ret) ? String(ret) : '/'
     }
 
+    // 管理路由按路径前缀识别并读取 roles；requiresAdminAuth 元信息本身不是这里的判断条件。
     if (to.path.startsWith('/admin') && to.name !== 'admin-login') {
       if (!auth.isAdminLoggedIn) {
         return {

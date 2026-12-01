@@ -4,12 +4,14 @@
  */
 import type { TicketPriority, TicketStatus, ConsultTicket, CsStats } from '@/api/admin-cs'
 
+/** 工单优先级标签与对应接管按钮样式元数据 */
 export interface PriorityTagMeta {
   label: string
   tagClass: string
   buttonClass: string
 }
 
+/** 原型基线客服队列概览统计数据 */
 export const DEMO_CS_STATS: CsStats = {
   todayTakeoverCount: 14,
   avgResponseSeconds: 42,
@@ -18,6 +20,7 @@ export const DEMO_CS_STATS: CsStats = {
   highPriorityCount: 1,
 }
 
+/** 原型基线待接管/处理中咨询工单列表 */
 export const DEMO_INBOX_TICKETS: ConsultTicket[] = [
   {
     id: 'C-8821',
@@ -69,7 +72,9 @@ export const DEMO_INBOX_TICKETS: ConsultTicket[] = [
 ]
 
 /**
- * 格式化工单优先级标签与按钮风格
+ * 格式化工单优先级标签与操作按钮风格
+ * @param priority 工单优先级（HIGH / MEDIUM / LOW）
+ * @returns 优先级中文标签、标签样式类及接管按钮样式类
  */
 export function formatTicketPriorityTag(priority: TicketPriority): PriorityTagMeta {
   switch (priority) {
@@ -84,7 +89,9 @@ export function formatTicketPriorityTag(priority: TicketPriority): PriorityTagMe
 }
 
 /**
- * 格式化工单状态标签
+ * 格式化工单状态标签文本与样式类名
+ * @param status 工单状态（WAITING / IN_PROGRESS / RESOLVED）
+ * @returns 状态展示文案与徽标样式类名
  */
 export function formatTicketStatusTag(status: TicketStatus): { label: string; tagClass: string } {
   switch (status) {
@@ -101,7 +108,11 @@ export function formatTicketStatusTag(status: TicketStatus): { label: string; ta
 /**
  * 客服坐席 0/1 独占工单接管规则校验
  * 每个坐席同一时间只允许一个活动工单（0/1 约束）
+ * @param activeTicketId 当前坐席已接管的活动工单 ID（为空表示空闲）
+ * @param targetTicketId 准备接管的目标工单 ID
+ * @returns 是否允许接管及不允许时的原因说明
  */
+// 只比较调用方传入的两个工单 ID；不持有分布式锁，也不能约束其他浏览器或坐席。
 export function canTakeoverTicket(
   activeTicketId: string | null,
   targetTicketId: string,

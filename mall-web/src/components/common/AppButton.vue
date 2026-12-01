@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 统一按钮外观、尺寸与加载态；图标按钮的可访问名称由调用方提供。 */
 import { computed } from 'vue'
 
 interface Props {
@@ -35,6 +36,7 @@ const className = computed(() => [
   props.iconOnly ? 'btn--icon' : null,
 ])
 
+/** 加载或禁用期间阻止默认动作并停止转发点击；普通状态把原始鼠标事件交给父组件。 */
 function onClick(event: MouseEvent) {
   if (props.loading || props.disabled) {
     event.preventDefault()

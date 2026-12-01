@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 文件上传视图，复用 useUpload 的进度、错误和取消能力；accept 仅为选择器提示，实际校验另行执行。 */
 import { useUpload, validateUploadFile } from '@/composables/useUpload'
 import AppButton from './AppButton.vue'
 
@@ -20,6 +21,7 @@ const emit = defineEmits<{
 
 const { uploading, progress, error, upload, cancel } = useUpload(props.url)
 
+/** 仅处理首个文件，并立即清空选择器以允许再次选择同一文件；校验或上传失败统一发 failed。 */
 async function onChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]

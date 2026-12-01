@@ -21,6 +21,7 @@ export function formatAlertSeverityTag(severity?: string): { label: string; tagC
   return { label: 'INFO', tagClass: 'tag--blue' }
 }
 
+// 状态标签只映射后端状态；CLOSED 的“已恢复”是展示文案，不额外检测组件是否恢复。
 export function formatAlertStatusTag(status?: string): { label: string; tagClass: string } {
   const st = (status || '').toUpperCase()
   if (st === 'OPEN') {
@@ -35,6 +36,7 @@ export function formatAlertStatusTag(status?: string): { label: string; tagClass
   return { label: status || '—', tagClass: 'tag--gray' }
 }
 
+// 仅 UP 视为可用；延迟、命中率和用量文案为固定展示值，没有从监控指标计算。
 export function formatComponentMetric(componentKey: string, status?: string): { isUp: boolean; trend: string } {
   const isUp = (status || '').toUpperCase() === 'UP'
   if (!isUp) {

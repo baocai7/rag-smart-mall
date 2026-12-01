@@ -39,6 +39,7 @@ export async function previewCheckout(addressId: string) {
   return mapCheckoutPreviewDto(data)
 }
 
+/** 真实结算只提交预览凭证、地址和备注，幂等键走请求头；前端金额不参与真实建单。 */
 export async function createOrder(payload: CreateOrderPayload) {
   // Day24 real contract: Idempotency-Key header + body without client-owned amounts.
   const body = runtimeConfig.VITE_USE_REAL_CHECKOUT_API
@@ -56,6 +57,7 @@ export async function createOrder(payload: CreateOrderPayload) {
   return order
 }
 
+/** 真实模式仅读取第 0 页、最多 200 条，并丢弃分页外壳；返回值不能当作账号全部历史订单。 */
 export async function listOrders(status?: OrderStatus | 'ALL', signal?: AbortSignal) {
   const data = await httpClient.get<Order[] | OrderPageDto, Order[] | OrderPageDto>('/orders', {
     params: {
@@ -109,6 +111,7 @@ export async function mockPayOrder(orderId: string, succeed = true) {
   })
 }
 
+/** 真实接口的动作响应不直接充当完整订单：操作后重新取详情，重读失败仍会向调用方报错。 */
 export async function cancelOrder(orderId: string) {
   if (runtimeConfig.VITE_USE_REAL_ORDER_API) {
     await httpClient.post(`/orders/${encodeURIComponent(orderId)}/cancel`, {})
@@ -137,6 +140,7 @@ export async function confirmOrder(orderId: string) {
   return httpClient.post<Order, Order>(`/orders/${encodeURIComponent(orderId)}/confirm`)
 }
 
+/** 演示发货仅走 Mock 请求；真实订单开关开启时直接拒绝，不发送发货请求。 */
 export function shipOrderDemo(orderId: string) {
   if (runtimeConfig.VITE_USE_REAL_ORDER_API) {
     return Promise.reject(
@@ -150,6 +154,7 @@ export function shipOrderDemo(orderId: string) {
   return httpClient.post<Order, Order>(`/orders/${encodeURIComponent(orderId)}/ship-demo`)
 }
 
+/** 当前真实订单分支未接入售后，主动返回未开放错误；此函数存在不代表服务端能力已接通。 */
 export function applyAfterSale(orderId: string, payload: AfterSalePayload) {
   if (runtimeConfig.VITE_USE_REAL_ORDER_API) {
     return Promise.reject(

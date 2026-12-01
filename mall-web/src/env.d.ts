@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+/** 手写的 Vite 公开配置类型；运行时字符串转换与约束由 app/runtime-config 负责，声明本身不校验。 */
 interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string
   readonly VITE_APP_ENV: 'development' | 'test' | 'staging' | 'production'

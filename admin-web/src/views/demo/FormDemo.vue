@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 基础表单与扩展控件演示：文件选择只保留文件名和大小，提交只展示本地提示。
+ * 这里不上传文件，也不创建真实业务记录。
+ */
 import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -37,6 +41,7 @@ const form = ref<FormData>({
 
 const fileList = ref<UploadFileItem[]>([])
 
+// 只记录本次选择的第一个文件的元数据，未持有或发送文件内容。
 function handleFileChange(e: Event): void {
   const files = (e.target as HTMLInputElement).files
   const first = files?.[0]
@@ -58,6 +63,7 @@ function handleSubmit(): void {
   console.log('form data:', form.value)
 }
 
+// 把本地表单和文件摘要一起恢复为空，避免演示数据残留。
 function handleReset(): void {
   form.value = { name: '', type: '', icon: '', desc: '', content: '', cover: '', gallery: [], email: '', phone: '' }
   fileList.value = []

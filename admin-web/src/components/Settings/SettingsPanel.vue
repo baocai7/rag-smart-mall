@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 界面偏好抽屉：通过 settings Store 修改主题、布局和水印选项，不发布服务端系统参数。
+ * 父布局通过暴露的 open/close 控制显隐；自定义颜色输入随 Store 中的主题色同步。
+ */
 import { ref, watch } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -23,6 +27,7 @@ function close() {
   visible.value = false
 }
 
+// 预设色直接写入 Store，并同步输入框，避免两处颜色展示不同步。
 function handleColorChange(color: string) {
   settingsStore.setThemeColor(color)
   customColor.value = color
@@ -32,6 +37,7 @@ function handleCustomColorChange() {
   settingsStore.setThemeColor(customColor.value)
 }
 
+// 只向父组件暴露显隐操作，主题值仍由现有 Store 管理。
 defineExpose({ open, close })
 </script>
 

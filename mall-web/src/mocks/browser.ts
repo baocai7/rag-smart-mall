@@ -1,3 +1,4 @@
+/** 浏览器 MSW 入口：按业务域真实 API 开关排除对应处理器；未排除的推荐、助手等演示处理器仍会注册。 */
 import { setupWorker } from 'msw/browser'
 import { runtimeConfig } from '@/app/runtime-config'
 import {

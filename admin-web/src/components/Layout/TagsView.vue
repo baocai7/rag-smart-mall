@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 顶部多页签导航栏组件（TagsView）。
+ * 展示已访问页面标签，支持点击切换、关闭标签后的路由选择、清除全部以及右键快捷操作菜单。
+ */
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTagsViewStore } from '@/stores/tagsView'
@@ -14,16 +18,31 @@ const route = useRoute()
 const router = useRouter()
 const tagsViewStore = useTagsViewStore()
 
+/** 已打开的页签列表（来自 tagsView Store） */
 const visitedTags = computed<TagView[]>(() => tagsViewStore.visitedTags)
 
+/**
+ * 判断页签是否为当前激活路由。
+ * @param tag 页签对象
+ */
 function isActive(tag: TagView) {
   return tag.path === route.path
 }
 
+/**
+ * 点击页签跳转到对应路由与查询参数。
+ * @param tag 被点击的页签对象
+ */
 function handleClick(tag: TagView) {
   router.push({ path: tag.path, query: tag.query as LocationQueryRaw })
 }
 
+/**
+ * 关闭指定页签后，从 Store 的剩余列表寻找跳转项；找不到候选时回首页。
+ * 注意索引是在移除后计算，不能据此保证跳到关闭前的相邻页签。
+ * @param tag 待关闭页签
+ * @param e 鼠标事件（用于阻止冒泡触发页签切换）
+ */
 function handleClose(tag: TagView, e: MouseEvent) {
   e.stopPropagation()
   tagsViewStore.removeTag(tag)
@@ -39,10 +58,18 @@ function handleClose(tag: TagView, e: MouseEvent) {
   }
 }
 
+/**
+ * 清除所有可关闭的页签（保留 affix 固定页签）。
+ */
 function handleClearAll() {
   tagsViewStore.removeAllTags()
 }
 
+/**
+ * 在鼠标右键位置动态创建并弹出页签上下文菜单（刷新、关闭当前、关闭其他、关闭右侧、关闭全部）。
+ * @param e 右键鼠标事件
+ * @param tag 触发右键菜单的页签对象
+ */
 function handleContextMenu(e: MouseEvent, tag: TagView) {
   e.preventDefault()
   const menuItems: ContextMenuItem[] = [
@@ -68,6 +95,7 @@ function handleContextMenu(e: MouseEvent, tag: TagView) {
     menu.appendChild(el)
   })
   document.body.appendChild(menu)
+  /** 点击页面其他区域时自动销毁浮层菜单 */
   const closeMenu = () => { document.body.contains(menu) && document.body.removeChild(menu) }
   setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0)
 }

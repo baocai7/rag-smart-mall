@@ -107,6 +107,7 @@ export interface BindCategoryAttributePayload {
   sortOrder: number
 }
 
+/** 管理端属性管理接口集合 */
 export const adminAttributeApi = {
   /** 全局属性字典：GET /admin/attributes */
   async listAttributes(): Promise<AdminAttributeResponse[]> {

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 左侧导航菜单栏组件（Sidebar）。
+ * 展示系统 Logo、分组/独立权限菜单及折叠控制，支持折叠状态下悬浮 Tooltip 提示与同一路由仅高亮首个归属分组。
+ */
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -11,6 +15,7 @@ const router = useRouter()
 const settingsStore = useSettingsStore()
 const permissionStore = usePermissionStore()
 
+/** 侧边栏是否处于折叠状态 */
 const isCollapsed = computed<boolean>(() => settingsStore.sidebarCollapsed)
 
 /**
@@ -21,12 +26,20 @@ const menuList = computed<NavMenuItem[]>(() => permissionStore.menus)
 /** 侧栏没有任何可显示的菜单项（账号无管理权限，或角色尚未加载到） */
 const hasNoMenu = computed<boolean>(() => menuList.value.length === 0)
 
+/** 当前激活的路由路径 */
 const activeMenu = computed<string>(() => route.path)
 
+/**
+ * 过滤出某个分组菜单下可见且当前账号有权限访问的子菜单列表。
+ * @param item 分组菜单项
+ */
 function visibleChildren(item: NavMenuItem): NavMenuItem[] {
   return (item.children ?? []).filter(child => !child.meta?.hidden && hasPermission(child))
 }
 
+/**
+ * 记录每个子菜单路径首次归属的父分组路径，避免同一路径在多分组下重复高亮。
+ */
 const pathOwner = computed<Record<string, string>>(() => {
   const owner: Record<string, string> = {}
 
@@ -45,11 +58,19 @@ const pathOwner = computed<Record<string, string>>(() => {
   return owner
 })
 
+/**
+ * 校验当前账号是否拥有指定菜单项所需权限。
+ * @param item 菜单项配置
+ */
 function hasPermission(item: NavMenuItem) {
   if (!item.permission) return true
   return permissionStore.hasPermission(item.permission)
 }
 
+/**
+ * 点击菜单项或 Logo 时跳转到对应路由。
+ * @param item 目标菜单项
+ */
 function handleMenuClick(item: NavMenuItem) {
   if (item.path) {
     router.push(item.path)

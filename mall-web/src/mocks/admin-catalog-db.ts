@@ -1,3 +1,4 @@
+/** 后台目录的本地演示库：启动时从 localStorage 恢复或用合成商品播种；版本、上下架和索引重建均为模拟，不连接 MySQL/ES。 */
 import { demoCategoryTree, demoProductDetails } from '@/mocks/demo-data'
 import type {
   AdminBrand,
@@ -22,6 +23,7 @@ type DbState = {
   sync: IndexSyncRow[]
 }
 
+/** 展开合成分类树并生成排序与商品数；商品归属还使用 ID 前缀匹配，属于演示约定。 */
 function flattenCategories(
   nodes: typeof demoCategoryTree,
   parentId?: string,
@@ -145,6 +147,7 @@ function seed(): DbState {
   return { brands, categories, products, details, sync }
 }
 
+/** 本地记录缺失、解析失败或缺少关键字段时回退种子；不是从服务端恢复。 */
 function load(): DbState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -172,6 +175,7 @@ function refreshCategoryCounts() {
   }))
 }
 
+/** 用详情刷新演示列表行和索引对照记录；版本不一致时保留运行中状态，否则标记待同步。 */
 function syncRowFromDetail(d: AdminProductDetail) {
   const idx = db.products.findIndex((p) => p.id === d.id)
   const row = rowFromDetail(d)
@@ -196,6 +200,7 @@ function syncRowFromDetail(d: AdminProductDetail) {
   }
 }
 
+/** 校验 SKU 编码、排序后的规格组合唯一性和价格格式；不进行真实库存或第三方定价校验。 */
 function validateSkus(skus: AdminSkuDraft[]) {
   const codes = new Set<string>()
   const combos = new Set<string>()
@@ -218,6 +223,7 @@ export async function listBrands() {
   return [...db.brands].sort((a, b) => a.sort - b.sort)
 }
 
+/** 按 ID 更新或新增本地品牌并保存；返回排序后的品牌列表。 */
 export async function saveBrand(input: Partial<AdminBrand> & { name: string }) {
   await delay(220)
   if (input.id) {
@@ -250,6 +256,7 @@ export async function listCategories() {
   return [...db.categories].sort((a, b) => a.sort - b.sort)
 }
 
+/** 按 ID 更新或新增本地分类，重新估算引用商品数后保存；这里不检查父子关系是否成环。 */
 export async function saveCategory(input: Partial<AdminCategory> & { name: string }) {
   await delay(220)
   if (input.id) {
@@ -271,6 +278,7 @@ export async function saveCategory(input: Partial<AdminCategory> & { name: strin
   return listCategories()
 }
 
+/** 停用前检查本地商品数及直接子分类引用；只保护演示数据，不代表服务端分类规则。 */
 export async function setCategoryEnabled(id: string, enabled: boolean) {
   await delay(180)
   const c = db.categories.find((x) => x.id === id)
@@ -314,6 +322,7 @@ export async function listAdminProducts(query: AdminProductQuery = {}): Promise<
   return { items: items.slice(start, start + size), total, page, size }
 }
 
+/** 返回详情深拷贝，避免编辑器未保存的输入直接污染库内对象；不存在则抛错。 */
 export async function getAdminProduct(id: string): Promise<AdminProductDetail> {
   await delay(220)
   const d = db.details[id]
@@ -321,6 +330,7 @@ export async function getAdminProduct(id: string): Promise<AdminProductDetail> {
   return structuredClone(d)
 }
 
+/** 立即创建并持久化空白演示草稿，包含初始 SKU；并非仅构造尚未入库的表单。 */
 export async function createAdminProduct(): Promise<AdminProductDetail> {
   await delay(200)
   const id = `p-${Date.now().toString(36)}`
@@ -361,6 +371,7 @@ export async function createAdminProduct(): Promise<AdminProductDetail> {
   return structuredClone(detail)
 }
 
+/** 校验并规范化草稿，每次成功保存提升模拟 MySQL 版本；ES 版本保持不动，可选择同时转待审核。 */
 export async function saveAdminProduct(
   input: AdminProductDetail,
   opts?: { submitReview?: boolean },
@@ -405,6 +416,7 @@ export async function saveAdminProduct(
   return structuredClone(next)
 }
 
+/** 按当前状态限制提交/上架/下架；上架和下架提升模拟主库版本，不直接同步索引版本。 */
 export async function transitionProduct(id: string, action: 'submit' | 'publish' | 'off') {
   await delay(220)
   const p = db.products.find((x) => x.id === id)
@@ -460,6 +472,7 @@ export async function listIndexSync(q?: string): Promise<IndexSyncRow[]> {
   return rows
 }
 
+/** 先标记 RUNNING，延迟后将本地索引版本追平主库版本并清除错误；不执行真实索引写入。 */
 export async function rebuildIndex(productId: string) {
   await delay(120)
   const row = db.sync.find((x) => x.productId === productId)
@@ -481,6 +494,7 @@ export async function rebuildIndex(productId: string) {
   return row
 }
 
+/** 全部记录先置运行中，延迟后一次更新为成功；这是本地演示，没有分布式任务调度。 */
 export async function rebuildAllIndex() {
   await delay(150)
   db.sync.forEach((r) => {
@@ -507,6 +521,7 @@ export async function rebuildAllIndex() {
   return listIndexSync()
 }
 
+/** 用种子替换当前演示状态并写回本地存储；仅定义重置能力，本次注释工作不调用。 */
 export function resetAdminCatalogDemo() {
   db = seed()
   save(db)

@@ -106,6 +106,7 @@ const EMPTY_ADDRESS: AddressSnapshot = {
   detail: '',
 }
 
+/** 这里只做 TypeScript 类型断言，没有运行时状态白名单校验。 */
 function asStatus(value: string): OrderStatus {
   return value as OrderStatus
 }
@@ -145,6 +146,7 @@ function mapShipment(shipment: ShipmentDto | null | undefined): ShipmentInfo | u
   }
 }
 
+/** 列表缺少的地址、时间线等以空占位补齐统一类型；展示详情时仍应单独读取详情接口。 */
 export function mapOrderSummaryDto(dto: OrderSummaryDto): Order {
   return {
     id: dto.id,
@@ -164,6 +166,7 @@ export function mapOrderSummaryDto(dto: OrderSummaryDto): Order {
   }
 }
 
+/** 金额沿用接口字符串；支付时间优先取 paidAt，缺失时从订单时间线寻找 PAID 节点。 */
 export function mapOrderDetailDto(dto: OrderDetailDto): Order {
   const paidAt =
     dto.paidAt ||

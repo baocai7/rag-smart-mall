@@ -24,6 +24,7 @@ export function matchesOrderTab(order: Order, tab: OrderTab) {
   return order.status === tab
 }
 
+/** 按创建时间与固定 30 分钟估算剩余分钟，依赖客户端时钟；不读取服务端配置或推进订单关闭。 */
 export function remainingPayMinutes(order: Order) {
   const remain = 30 * 60 * 1000 - (Date.now() - new Date(order.createdAt).getTime())
   return Math.max(0, Math.ceil(remain / 60_000))
@@ -54,6 +55,7 @@ export function orderStateLabel(order: Order) {
   return ORDER_STATUS_LABEL[order.status]
 }
 
+/** 生成状态提示，含预计送达/售后时效等固定兜底文案；这些不是接口给出的时效保证。 */
 export function orderStateHint(order: Order) {
   if (order.status === 'PENDING_PAYMENT') return '超时后自动关闭'
   if (order.status === 'PAID' || order.status === 'PICKING') return '仓库正在备货'
@@ -96,6 +98,7 @@ export function orderHeadExtra(order: Order) {
   return ''
 }
 
+/** 订单头部的静态状态说明；这里只选择文案，不执行支付、防重扣、库存释放或通知。 */
 export function orderHeroCopy(order: Order) {
   switch (order.status) {
     case 'PENDING_PAYMENT':
@@ -138,6 +141,7 @@ export function orderHeroCopy(order: Order) {
   }
 }
 
+/** 由三个已展示金额计算折扣差值，仅供展示，浮点计算结果不作为服务端结算凭证。 */
 export function orderDiscount(order: Order) {
   const discount = Number(order.goodsAmount) + Number(order.freightAmount) - Number(order.payAmount)
   return Number.isFinite(discount) && discount > 0 ? discount.toFixed(2) : '0.00'
@@ -153,6 +157,7 @@ export function shippedAt(order: Order) {
   return timelineAt(order, 'SHIPPED') || order.shipment?.events[0]?.at
 }
 
+/** 按订单状态推导页面步骤；运输与出库共用可用发货时间，没有逐个阶段的真实事件则不另行补造。 */
 export function progressSteps(order: Order) {
   const created = formatShortDateTime(order.createdAt)
   const paid = formatShortDateTime(order.paidAt || timelineAt(order, 'PAID'))

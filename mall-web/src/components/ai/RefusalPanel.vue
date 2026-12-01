@@ -1,6 +1,14 @@
 <script setup lang="ts">
+/**
+ * AI 拒答提示面板组件
+ * 以警示框展示调用方提供的拒答文案；是否缺少依据或超出范围由上游判断。
+ */
+
+/** 组件入参定义 */
 defineProps<{
+  /** 拒答说明文案 */
   text: string
+  /** 可选插图资源地址 */
   illustration?: string
 }>()
 </script>

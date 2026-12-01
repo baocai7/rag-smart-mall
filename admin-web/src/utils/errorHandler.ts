@@ -1,3 +1,6 @@
+/**
+ * Element Plus 提示、错误分流与令牌预刷新工具；界面提示和本地过期判断不能代替服务端认证。
+ */
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 import apiClient from '../api/apiClient';
 import { resolveApiErrorMessage } from '../api/error-messages';
@@ -64,7 +67,7 @@ class ErrorHandler {
 
   private isUnauthorizedHandling = false;
 
-  // 解析JWT Token获取过期时间
+  // 仅解码 JWT 载荷中的 exp 用于本地提示，不验签，也不证明会话有效。
   parseTokenExpiration(token: string): number | null {
     try {
       const payload = token.split('.')[1];
@@ -98,7 +101,7 @@ class ErrorHandler {
     return Math.max(0, Math.floor((expTime - Date.now()) / 1000));
   }
 
-  // 自动刷新Token
+  // 合并同时发起的刷新请求；成功只写 localStorage，不同步 Pinia 的 token ref，也不重放原请求。
   async autoRefreshToken(): Promise<string | null> {
     const token = localStorage.getItem('token');
     if (!token) return null;
@@ -139,6 +142,7 @@ class ErrorHandler {
     }
   }
 
+  /** 将 HTTP/网络/普通错误转为提示；401 进入统一过期对话框，403/429 使用警告；返回文案供调用方复用。 */
   handleError(error: unknown, options: ErrorHandlerOptions = {}): string | undefined {
     const { showMessage = true, showNotification = false, logError = true } = options;
 
@@ -195,6 +199,7 @@ class ErrorHandler {
     return message;
   }
 
+  /** 防止重复弹窗；确认回调中清本地 token/userInfo 并整页跳转登录，不调用服务端 logout。 */
   handleUnauthorized(): void {
     if (this.isUnauthorizedHandling) return;
     this.isUnauthorizedHandling = true;
@@ -226,6 +231,7 @@ class ErrorHandler {
     });
   }
 
+  /** 整理数组或字段对象的错误消息；当前使用 HTML 模式展示，输入内容是否可信需由调用方保证。 */
   handleValidationError(errors: unknown): void {
     const messages: string[] = [];
 
@@ -312,6 +318,7 @@ class ErrorHandler {
     }
   }
 
+  /** 透传确认弹窗 Promise，用户取消会拒绝；调用方应区分取消与业务失败。 */
   confirm(message: string, title = '确认', options: ConfirmDialogOptions = {}): ReturnType<typeof ElMessageBox.confirm> {
     const {
       confirmButtonText = '确定',
@@ -338,6 +345,7 @@ class ErrorHandler {
     });
   }
 
+  /** 透传输入弹窗配置及 Promise；本方法不提交输入内容到业务接口。 */
   prompt(message: string, title = '输入', options: PromptDialogOptions = {}): ReturnType<typeof ElMessageBox.prompt> {
     const {
       confirmButtonText = '确定',
@@ -361,6 +369,7 @@ class ErrorHandler {
 
 export const errorHandler = new ErrorHandler();
 
+/** 捕获异步函数中的同步抛错/Promise 拒绝，显示提示后继续抛出，不吞掉业务失败。 */
 export const withErrorHandling = <TArgs extends unknown[], TResult>(
   fn: (...args: TArgs) => Promise<TResult>,
   options: ErrorHandlerOptions = {}
@@ -375,6 +384,7 @@ export const withErrorHandling = <TArgs extends unknown[], TResult>(
   };
 };
 
+/** 仅在 fn 返回的 Promise 上挂 catch；fn 若同步抛错，不会进入此 catch。 */
 export const withAsyncErrorHandling = <TArgs extends unknown[], TResult>(
   fn: (...args: TArgs) => Promise<TResult>,
   options: ErrorHandlerOptions = {}

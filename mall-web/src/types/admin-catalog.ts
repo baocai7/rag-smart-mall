@@ -1,3 +1,4 @@
+/** 商城内保留的后台商品演示模型；mysqlVersion/esVersion 是展示字段，不由类型声明执行索引同步。 */
 export type ProductAdminStatus = 'DRAFT' | 'PENDING_REVIEW' | 'ON_SALE' | 'OFF_SALE'
 
 export type AdminBrand = {

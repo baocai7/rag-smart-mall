@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商品草稿演示编辑器；当前保存/上下架只修改本地管理库，图片仅添加 URL，不上传二进制。 */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -34,6 +35,7 @@ const pageTitle = computed(() => (isNew.value ? '新建商品' : '编辑商品')
 
 const mediaDraft = reactive({ url: '' })
 
+/** 把当前表单序列化后与最近成功读取/保存的快照比较，供离开提醒使用。 */
 function markDirty() {
   if (!form.value) return
   dirty.value = JSON.stringify(form.value) !== snapshot.value
@@ -41,6 +43,7 @@ function markDirty() {
 
 watch(form, markDirty, { deep: true })
 
+/** 加载品牌/分类后读取详情；new 路由会立即创建本地草稿并替换 URL，不等用户点击保存。 */
 async function load() {
   loading.value = true
   notFound.value = false
@@ -109,6 +112,7 @@ function setCover(url: string) {
   form.value.cover = url
 }
 
+/** 成功保存后使用返回对象重建快照；失败保留当前编辑内容并显示错误。 */
 async function persist(submitReview = false) {
   if (!form.value) return
   saving.value = true
@@ -124,6 +128,7 @@ async function persist(submitReview = false) {
   }
 }
 
+/** 有未保存内容时先保存，再调用上架并重新读取；多个调用之间没有页面级事务回滚。 */
 async function publish() {
   if (!form.value) return
   saving.value = true
@@ -143,6 +148,7 @@ async function publish() {
   }
 }
 
+/** 仅在表单与快照不同的情况下询问是否离开；取消时阻止路由跳转。 */
 onBeforeRouteLeave(async () => {
   if (!dirty.value) return true
   try {

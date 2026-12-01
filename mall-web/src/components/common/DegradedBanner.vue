@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 展示调用方传入的降级文案与提示类型；本组件不判断服务健康，也不执行自动恢复。 */
 defineProps<{
   message: string
   type?: 'warning' | 'info' | 'danger'

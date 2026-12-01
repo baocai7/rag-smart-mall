@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 智购 AI 商品问答侧边抽屉组件
+ * 依托原生 <dialog> 展示当前商品上下文、流式问答对话流、工具调用结果、引用证据及回答评价反馈
+ */
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { fetchProductDetail } from '@/api/domains/catalog/catalog.api'
@@ -15,8 +19,10 @@ import {
 } from '@/utils/assistant-sessions'
 import { displayPrice } from '@/utils/catalog'
 
+/** 抽屉空状态下的默认引导提问列表 */
 const STARTERS = ['这款的保修政策是什么？', '现在有库存吗？', '能同时连两台设备吗？']
 
+/** 点踩反馈可选的原因枚举配置 */
 const FEEDBACK_REASONS = [
   { value: 'NOT_RELEVANT', label: '答非所问' },
   { value: 'FACTUAL_ERROR', label: '事实错误' },
@@ -29,25 +35,46 @@ const FEEDBACK_REASONS = [
 const ui = useAssistantUiStore()
 const auth = useAuthStore()
 const route = useRoute()
+
+/** 当前抽屉绑定的目标商品 ID（从全局 AI UI 状态读取） */
 const productId = computed(() => ui.productId)
+/** 原生 dialog DOM 引用 */
 const dialogEl = ref<HTMLDialogElement | null>(null)
+/** 输入框草稿内容 */
 const composer = ref('')
+/** 对话消息滚动容器引用 */
 const scroller = ref<HTMLElement | null>(null)
+/** 当前关联商品的摘要信息 */
 const product = ref<ProductSummary | null>(null)
+/** 本地持久化会话 ID（后端尚未分配 sessionId 时兜底使用） */
 const persistId = ref(createAssistantSessionId())
 
+/** 当前正在展开点踩原因弹窗的消息 ID */
 const downvoteTargetId = ref<string | null>(null)
+/** 选中的点踩原因编码 */
 const selectedReason = ref<string>('NOT_RELEVANT')
+/** 点踩补充说明文本 */
 const feedbackComment = ref('')
 
 const { statusLabel, messages, sessionId, busy, send, stop, reset, submitFeedback } = useAssistantChat({
   productId,
 })
 
+/**
+ * 将点踩原因编码转换为中文展示标签
+ * @param reason 原因编码字符串
+ * @returns 对应的中文标签，未匹配时原样返回
+ */
 function feedbackReasonLabel(reason?: string) {
   return FEEDBACK_REASONS.find((r) => r.value === reason)?.label || reason || ''
 }
 
+/**
+ * 处理用户点击消息点赞或点踩按钮
+ * 点赞直接提交并持久化；点踩则切换展开/收起详细原因选择面板
+ * @param message 目标助手消息对象
+ * @param rating 评价分值（1 为有帮助，-1 为不满意）
+ */
 async function onFeedbackThumb(message: ChatMessage, rating: 1 | -1) {
   if (message.feedbackSubmitting) return
   if (rating === 1) {
@@ -69,6 +96,10 @@ async function onFeedbackThumb(message: ChatMessage, rating: 1 | -1) {
   }
 }
 
+/**
+ * 提交点踩反馈（包含所选原因及补充说明）并持久化当前会话记录
+ * @param message 目标助手消息对象
+ */
 async function submitDownvote(message: ChatMessage) {
   if (message.feedbackSubmitting) return
   try {
@@ -80,10 +111,15 @@ async function submitDownvote(message: ChatMessage) {
   }
 }
 
+/** 计算“打开完整助手”跳转链接，若关联商品则附带 productId 查询参数 */
 const fullAssistantTo = computed(() =>
   productId.value ? `/assistant?productId=${encodeURIComponent(productId.value)}` : '/assistant',
 )
 
+/**
+ * 在下次 DOM 更新后将对话消息容器滚动至底部
+ * 遵循系统“减少动态效果”无障碍偏好自动选择平滑或即时滚动
+ */
 function scrollBottom() {
   nextTick(() => {
     scroller.value?.scrollTo({
@@ -93,6 +129,10 @@ function scrollBottom() {
   })
 }
 
+/**
+ * 根据当前 productId 拉取商品详情并更新头部商品卡片
+ * 若未指定 productId 或请求失败则清空商品信息
+ */
 async function loadProduct() {
   if (!productId.value) {
     product.value = null
@@ -105,6 +145,10 @@ async function loadProduct() {
   }
 }
 
+/**
+ * 将当前抽屉中的问答会话记录同步保存到本地会话存储
+ * 仅在存在至少一条用户提问消息时写入
+ */
 function persistChat() {
   const users = messages.value.filter((item) => item.role === 'user')
   if (!users.length) return
@@ -135,6 +179,10 @@ function persistChat() {
   )
 }
 
+/**
+ * 发送指定问题文本给 AI 助手，完成后持久化会话并滚动到底部
+ * @param prompt 用户问题文本
+ */
 async function ask(prompt: string) {
   const q = prompt.trim()
   if (!q || busy.value) return
@@ -144,25 +192,43 @@ async function ask(prompt: string) {
   scrollBottom()
 }
 
+/**
+ * 表单提交事件处理函数，发送当前输入框中的问题内容
+ */
 async function onSend() {
   await ask(composer.value)
 }
 
+/**
+ * 原生 dialog 关闭事件处理函数：保存会话、停止进行中的流式生成并同步关闭全局状态
+ */
 function onClose() {
   persistChat()
   stop()
   if (ui.drawerOpen) ui.closeDrawer()
 }
 
+/**
+ * 请求关闭抽屉弹窗；若原生 dialog 处于打开状态则调用其 close() 触发 @close
+ */
 function requestClose() {
   if (dialogEl.value?.open) dialogEl.value.close()
   else onClose()
 }
 
+/**
+ * 点击 dialog 遮罩背景区域时关闭抽屉
+ * @param event 鼠标点击事件对象
+ */
 function onDialogClick(event: MouseEvent) {
   if (event.target === dialogEl.value) requestClose()
 }
 
+/**
+ * 监听全局抽屉开关状态：
+ * 打开时重置会话、读取预设草稿问题、加载关联商品并弹出模态框（若有预设问题则自动发送）；
+ * 关闭时同步关闭原生 dialog
+ */
 watch(
   () => ui.drawerOpen,
   async (open) => {
@@ -183,11 +249,17 @@ watch(
   },
 )
 
+/**
+ * 监听消息列表内容长度及流式状态变化，自动将视图滚动至最新消息底部
+ */
 watch(
   () => messages.value.map((item) => `${item.id}:${item.text.length}:${item.streaming}`).join('|'),
   () => scrollBottom(),
 )
 
+/**
+ * 监听路由路径变化，页面跳转时自动收起已打开的助手抽屉
+ */
 watch(
   () => route.fullPath,
   () => {

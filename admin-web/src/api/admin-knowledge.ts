@@ -1,3 +1,7 @@
+/**
+ * 知识来源、内容版本与异步索引任务的请求适配。
+ * 本模块只提交/观察服务端操作；状态数组和 canRetry 等函数用于界面提示，不代替服务端校验。
+ */
 import apiClient from './apiClient'
 import { ADMIN_KNOWLEDGE_ENDPOINTS } from './endpoints'
 import type {
@@ -8,6 +12,7 @@ import type {
 } from './endpoints'
 import { unwrapEnvelope } from './envelope'
 
+/** 知识来源元数据；version 是来源的并发版本，activeVersionNo 是知识内容版本号。 */
 export interface KnowledgeSourceItem {
   id: string
   sourceCode: string
@@ -70,6 +75,7 @@ export interface KnowledgeChunkPreview {
   size: number
 }
 
+/** 文件受理回执与解析任务标识；受理成功不代表解析、向量写入或发布完成。 */
 export interface KnowledgeFileReceptionResult {
   sourceId: string
   versionId: string
@@ -80,6 +86,7 @@ export interface KnowledgeFileReceptionResult {
   status: string
 }
 
+/** 异步任务快照；stage、status、进度与错误由服务端返回，前端不推进任务。 */
 export interface KnowledgeIndexJobItem {
   id: string
   jobNo: string
@@ -129,6 +136,7 @@ export interface KnowledgeVersionActionResult {
 
 export type KnowledgeVersionOperation = 'publish' | 'rollback' | 'disable'
 
+/** 核实原操作的观察结果；UNCONFIRMED 只表示尚未确认，不据此自动重发。 */
 export interface KnowledgeVersionActionObservation {
   observation: 'COMMITTED' | 'UNCONFIRMED'
   receipt: { auditId: string; recordedAt: string; result: KnowledgeVersionActionResult } | null
@@ -220,42 +228,49 @@ export function canRetryKnowledgeJob(job: Pick<KnowledgeIndexJobItem, 'status' |
 }
 
 export const adminKnowledgeApi = {
+  /** 分页读取来源元数据，失败向调用方传播，不合成来源记录。 */
   listSources(query: AdminKnowledgeSourceQuery = {}) {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.sources(query))
       .then((payload) => unwrapEnvelope<KnowledgeSourcePage>(payload))
   },
 
+  /** 读取指定来源及其当前版本信息，供后续带版本的操作使用。 */
   getSource(sourceId: string) {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.sourceDetail(sourceId))
       .then((payload) => unwrapEnvelope<KnowledgeSourceItem>(payload))
   },
 
+  /** 创建来源元数据；上传文件和建立内容版本需另走 uploadVersion。 */
   createSource(body: CreateKnowledgeSourcePayload) {
     return apiClient
       .post(ADMIN_KNOWLEDGE_ENDPOINTS.createSource, body)
       .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
   },
 
+  /** 带来源版本提交元数据；description 显式 null 表示清空。 */
   updateSource(sourceId: string, body: UpdateKnowledgeSourcePayload) {
     return apiClient
       .patch(ADMIN_KNOWLEDGE_ENDPOINTS.updateSource(sourceId), body)
       .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
   },
 
+  /** 替换来源的商品关联，productId 显式 null 表示解绑。 */
   updateSourceProduct(sourceId: string, body: UpdateKnowledgeSourceProductPayload) {
     return apiClient
       .put(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceProduct(sourceId), body)
       .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
   },
 
+  /** 带来源版本请求启停；是否允许由服务端当前状态决定。 */
   updateSourceStatus(sourceId: string, body: UpdateKnowledgeSourceStatusPayload) {
     return apiClient
       .patch(ADMIN_KNOWLEDGE_ENDPOINTS.updateSourceStatus(sourceId), body)
       .then((raw) => unwrapEnvelope<KnowledgeSourceItem>(raw))
   },
 
+  /** 按指定来源等查询条件读取内容版本分页，区别于任务分页。 */
   listVersions(query: AdminKnowledgeVersionQuery) {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.versions(query))
@@ -275,6 +290,7 @@ export const adminKnowledgeApi = {
   /**
    * Day37：multipart 字段名 `file`；成功 HTTP 202。
    * 与商品媒体上传相同，须保留 FormData、禁止被当成 JSON。
+   * 60 秒超时只限制本次上传等待，不等于服务端异步任务的执行时限。
    */
   async uploadVersion(sourceId: string, file: File): Promise<KnowledgeFileReceptionResult> {
     const formData = new FormData()
@@ -291,12 +307,14 @@ export const adminKnowledgeApi = {
     return unwrapEnvelope<KnowledgeFileReceptionResult>(raw)
   },
 
+  /** 读取任务分页快照，本函数不安排轮询或执行 worker。 */
   listJobs(query: AdminKnowledgeJobQuery = {}) {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.jobs(query))
       .then((payload) => unwrapEnvelope<KnowledgeIndexJobPage>(payload))
   },
 
+  /** 读取单个任务的最新快照，供页面检查阶段与终态。 */
   getJob(jobId: string) {
     return apiClient
       .get(ADMIN_KNOWLEDGE_ENDPOINTS.jobDetail(jobId))

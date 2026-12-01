@@ -43,7 +43,7 @@ import { buildCategoryOptions } from '@/utils/category-options'
  * 只对 `q` 的长度上限（200）在输入框上做提示。
  */
 
-/** 每页条数：与后端缺省值一致（页面不提供切换入口） */
+/** 初始每页条数；分页栏可调整，查询后以服务端回显的有效页码与条数同步。 */
 const PAGE_SIZE = 20
 
 /** 关键词长度上限（后端 `@Size(max = 200)`） */

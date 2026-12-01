@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商品索引同步演示，MySQL/ES 版本号来自本地演示状态；重建只是模拟延迟后更新版本，不连接搜索集群。 */
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -43,6 +44,7 @@ function tone(status: IndexSyncRow['jobStatus']) {
   return 'status-tag--warning'
 }
 
+/** 重建指定商品，成功或失败均重新读取状态，最后释放行忙碌标记。 */
 async function onRebuild(row: IndexSyncRow | Record<string, unknown>) {
   const item = row as IndexSyncRow
   busyId.value = item.productId
@@ -58,6 +60,7 @@ async function onRebuild(row: IndexSyncRow | Record<string, unknown>) {
   }
 }
 
+/** 精确文案确认后调用全量重建入口；catch 同时接收用户取消与调用失败。 */
 async function onRebuildAll() {
   try {
     const { value } = await ElMessageBox.prompt(
@@ -82,6 +85,7 @@ async function onRebuildAll() {
   }
 }
 
+/** 每 2 秒检查可见列表，仅存在 RUNNING 时请求刷新；卸载清理定时器，不取消已发出的请求。 */
 function startPoll() {
   stopPoll()
   pollTimer = window.setInterval(() => {

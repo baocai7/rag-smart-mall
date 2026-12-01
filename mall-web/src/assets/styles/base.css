@@ -1,3 +1,4 @@
+/* 全局基础样式：引入令牌，统一盒模型、焦点、布局辅助类和 Element Plus 局部外观；规则顺序参与层叠。 */
 @import './tokens.css';
 
 *,
@@ -22,6 +23,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 键盘焦点样式用于可见定位；使用共享 CTA 令牌保持全局一致。 */
 :focus-visible {
   outline: 2px solid var(--cta);
   outline-offset: 2px;
@@ -204,6 +206,7 @@ textarea {
   animation: fade-up 0.24s ease both;
 }
 
+/* 减少动态效果偏好下覆盖本文件指定动画/过渡，不保证覆盖组件内所有滚动行为。 */
 @media (prefers-reduced-motion: reduce) {
   .motion-rise,
   .el-button:not(.is-disabled):hover {

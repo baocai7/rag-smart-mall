@@ -29,6 +29,7 @@ export type CheckoutPreviewDto = {
   }>
 }
 
+/** 只归一化接口预览结构；空 token 不可据此视为可下单，金额和失效行仍以接口返回为准。 */
 export function mapCheckoutPreviewDto(dto: CheckoutPreviewDto): CheckoutPreview {
   const items: OrderItem[] = (dto.items ?? []).map((item) => ({
     productId: item.productId,

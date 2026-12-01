@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 框架概览页：读取当前用户与界面设置，展示静态说明卡片。
+ * 这里没有加载运营指标；业务工作台的数据请求在 Home.vue 中。
+ */
 import '@/styles/functional-pages.scss'
 import { useUserStore } from '@/stores/user'
 import { useSettingsStore } from '@/stores/settings'

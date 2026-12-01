@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 个人资料表单：进入组件时从用户 Store 拷贝初值，保存时合并回 Store。
+ * 本页没有调用资料更新接口，成功提示仅对应本地 Store 更新。
+ */
 import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { useUserStore } from '@/stores/user'
@@ -20,6 +24,7 @@ interface ProfileForm {
 }
 
 const userStore = useUserStore()
+// 此处读取的是初始化快照；后续 Store 资料变化不会自动重新填入表单。
 const profile = userStore.userInfo as ProfileFields | null
 
 const form = ref<ProfileForm>({
@@ -29,6 +34,7 @@ const form = ref<ProfileForm>({
   phone: profile?.phone || ''
 })
 
+// 合并未编辑的已有字段；真实持久化行为取决于 Store，本函数不向后端提交。
 function handleSave(): void {
   userStore.setUserInfo({ ...(userStore.userInfo ?? {}), ...form.value })
   ElMessage.success('保存成功')

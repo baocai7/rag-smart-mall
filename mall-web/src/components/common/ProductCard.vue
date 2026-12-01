@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 通用商品摘要卡片，仅展示传入数据并转发查看/加购事件；不自行查询库存或选择 SKU。 */
 import { ShoppingCart } from '@element-plus/icons-vue'
 import type { ProductSummary } from '@/types/catalog'
 
@@ -11,6 +12,7 @@ const emit = defineEmits<{
   addCart: []
 }>()
 
+/** 在传入价格字符串前加人民币符号，不做金额重算或精度校正。 */
 function formatPrice(price: string) {
   return `¥${price}`
 }

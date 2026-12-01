@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * PrivacyPage：账号与隐私设置页组件。
+ * 昵称读取/保存走账户 API；隐私偏好与注销冷静期是本地状态，手机换绑和改密仅执行页面校验与提示，未提交认证接口。
+ */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError } from '@/api/http/error'
@@ -24,6 +28,7 @@ const auth = useAuthStore()
 const route = useRoute()
 const prefs = reactive(readPrivacyPrefs(auth.user?.id))
 
+/** 异步获取当前用户的个人资料信息 */
 const {
   data: profile,
   state: profileState,
@@ -40,6 +45,7 @@ const { submitting, formError, submit, resetErrors } = useFormSubmit()
 const deregState = ref<DeregistrationState>(getDeregistrationState(auth.user?.id))
 const deregModalVisible = ref(false)
 const deregConfirmAgreed = ref(false)
+/** 计算 7 天注销冷静期结束日期（YYYY-MM-DD） */
 const expectedCooldownDate = computed(() => {
   const d = new Date(Date.now() + 7 * 24 * 3600 * 1000)
   return d.toISOString().slice(0, 10)
@@ -67,12 +73,14 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const pwdError = ref('')
 
+/** 根据导购偏好记忆开关生成说明文案 */
 const consentNote = computed(() =>
   prefs.rememberGuide
     ? '已开启：导购会记住你在对话中显式说过的场景、预算与品牌偏好，用于后续多轮追问。'
     : '已关闭：导购不再保存偏好槽位，下次对话将重新询问需求。',
 )
 
+/** 深度监听隐私偏好对象变化并持久化到本地存储 */
 watch(
   () => ({ ...prefs }),
   (next) => {
@@ -81,6 +89,7 @@ watch(
   { deep: true },
 )
 
+/** 监听导购记忆开关切换并给出即时提示 */
 watch(
   () => prefs.rememberGuide,
   (on) => {
@@ -88,10 +97,14 @@ watch(
   },
 )
 
+/** 计算展示昵称 */
 const displayName = computed(() => profile.value?.nickname || auth.user?.displayName || '未设置')
+/** 计算展示登录账号 */
 const accountLabel = computed(() => profile.value?.username || auth.user?.account || '未绑定')
+/** 计算展示脱敏手机号 */
 const phoneLabel = computed(() => profile.value?.mobileMasked || '138****8001')
 
+/** 监听路由 query.section 参数，自动滚动到对应的设置区块 */
 watch(
   () => String(route.query.section || 'security'),
   async (section) => {
@@ -107,22 +120,34 @@ watch(
   { immediate: true },
 )
 
+/**
+ * 清除本地存储的 AI 导购偏好记忆，并弹出成功通知。
+ */
 function clearLocalGuide() {
   clearGuideSessions(auth.user?.id)
   notify.success('已清除导购偏好记忆')
 }
 
+/**
+ * 进入昵称编辑状态，初始化输入框草稿并重置表单错误。
+ */
 function startEditNickname() {
   nicknameDraft.value = profile.value?.nickname || ''
   resetErrors()
   editingNickname.value = true
 }
 
+/**
+ * 取消昵称编辑，恢复展示模式并清空表单错误。
+ */
 function cancelEditNickname() {
   editingNickname.value = false
   resetErrors()
 }
 
+/**
+ * 校验并保存新昵称，携带乐观锁版本号提交；若发生 409 版本冲突则刷新资料并提示重试。
+ */
 async function saveNickname() {
   const current = profile.value
   if (!current) return
@@ -149,10 +174,16 @@ async function saveNickname() {
 }
 
 // 导出个人数据
+/**
+ * 打开导出个人数据弹窗。
+ */
 function openExportModal() {
   exportModalVisible.value = true
 }
 
+/**
+ * 按勾选的数据范围汇总个人资料、AI 会话记录与隐私配置，生成 JSON 文件并触发浏览器下载。
+ */
 function handleExportData() {
   exporting.value = true
   try {
@@ -190,11 +221,17 @@ function handleExportData() {
 }
 
 // 账户注销
+/**
+ * 打开账户注销确认弹窗，并重置风险确认勾选状态。
+ */
 function openDeregModal() {
   deregConfirmAgreed.value = false
   deregModalVisible.value = true
 }
 
+/**
+ * 本地记录注销申请与 7 天冷静期并更新界面；不向服务端提交注销或关闭账号。
+ */
 function handleConfirmDeregistration() {
   if (!deregConfirmAgreed.value) {
     notify.warning('请勾选确认已知悉注销风险')
@@ -206,6 +243,9 @@ function handleConfirmDeregistration() {
   notify.warning(`已提交注销申请，冷静期至 ${next.cooldownUntil || '7 天后'}`)
 }
 
+/**
+ * 清除本地注销申请标记并更新展示，不修改服务端账号状态。
+ */
 function handleCancelDeregistration() {
   cancelDeregistration(auth.user?.id)
   deregState.value = getDeregistrationState(auth.user?.id)
@@ -213,6 +253,9 @@ function handleCancelDeregistration() {
 }
 
 // 手机号修改流程
+/**
+ * 打开修改手机号弹窗，并清空输入与验证码倒计时状态。
+ */
 function openPhoneModal() {
   newPhone.value = ''
   smsCode.value = ''
@@ -221,6 +264,9 @@ function openPhoneModal() {
   phoneModalVisible.value = true
 }
 
+/**
+ * 校验新手机号格式并模拟发送短信验证码，启动 60 秒重发倒计时。
+ */
 function sendSmsCode() {
   if (!/^1\d{10}$/.test(newPhone.value.trim())) {
     notify.warning('请输入正确的 11 位手机号码')
@@ -240,6 +286,9 @@ function sendSmsCode() {
   }, 1000)
 }
 
+/**
+ * 只检查手机号格式与验证码非空后展示成功提示；不验证短信码、不保存手机号、不调用换绑接口。
+ */
 function confirmPhoneChange() {
   if (!/^1\d{10}$/.test(newPhone.value.trim())) {
     notify.warning('请输入正确的 11 位手机号码')
@@ -254,6 +303,9 @@ function confirmPhoneChange() {
 }
 
 // 密码修改流程
+/**
+ * 打开修改登录密码弹窗，清空密码表单字段和错误提示。
+ */
 function openPasswordModal() {
   oldPassword.value = ''
   newPassword.value = ''
@@ -262,6 +314,9 @@ function openPasswordModal() {
   passwordModalVisible.value = true
 }
 
+/**
+ * 只校验原密码非空、新密码长度及两次输入一致性，通过后提示成功；不校验原密码真实性，也不调用改密接口。
+ */
 function confirmPasswordChange() {
   pwdError.value = ''
   if (!oldPassword.value) {
@@ -280,11 +335,13 @@ function confirmPasswordChange() {
   notify.success('密码修改成功，请妥善保管新密码')
 }
 
+/** 页面挂载时加载个人资料并同步账户注销状态 */
 onMounted(() => {
   void loadProfile()
   deregState.value = getDeregistrationState(auth.user?.id)
 })
 
+/** 页面卸载时取消资料请求并清理短信验证码定时器 */
 onUnmounted(() => {
   cancelProfile()
   if (timerId) clearInterval(timerId)

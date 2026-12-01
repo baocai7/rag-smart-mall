@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 服务端系统参数页：每张配置卡独立保存生效快照、编辑草稿、版本与提交结果。
+ * 发布结果不确定时锁住重复发布入口，要求重新读取；模型预算另行读取，不与外观设置混用。
+ */
 import '@/styles/functional-pages.scss'
 import { computed, onMounted, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -31,6 +35,7 @@ const anyBusy = computed(() => cards.some(card => card.busy))
 function dirty(card: SettingCard) {
   return card.snapshot && card.definition.fields.some(field => card.draft[field.key] !== card.snapshot!.effective.values[field.key])
 }
+// 读取成功用权威生效值重置草稿并解除不确定状态；失败移除快照，避免按旧版本继续发布。
 async function loadCard(card: SettingCard) {
   if (card.busy) return
   card.busy = true
@@ -49,6 +54,7 @@ async function loadCard(card: SettingCard) {
     card.busy = false
   }
 }
+// 提交前捕获草稿与版本，确认后独立发布；已确认发布和随后回读失败分别记录。
 async function publish(card: SettingCard) {
   if (card.busy || card.uncertain || !card.snapshot || !dirty(card)) return
   const values = { ...card.draft }
@@ -72,7 +78,7 @@ async function publish(card: SettingCard) {
     const effective = await adminPlatformSettingsApi.publish(card.definition, version, values)
     card.notice = '后端已确认发布 v' + effective.version + '。'
     card.draft = { ...effective.values }
-    // A fresh GET supplies authoritative history and may show a newer concurrent version.
+    // 再次读取取得权威历史与生效值；并发发布可能使读到的版本比刚提交的版本更新。
     card.snapshot = null
     try {
       const snapshot = await adminPlatformSettingsApi.read(card.definition)
@@ -85,6 +91,7 @@ async function publish(card: SettingCard) {
     ElMessage.success(card.definition.title + '已发布')
   } catch (error) {
     card.error = resolveApiErrorMessage(error, '发布请求未确认，请重新读取当前配置')
+    // 请求异常可能发生在服务端已提交后，保留结果未知状态，不能把异常当成确认失败。
     card.uncertain = true
     card.notice = '本次发布结果尚未确认。请先重新读取当前配置，核对后再操作。'
   } finally {
@@ -99,6 +106,7 @@ async function loadBudget() {
   catch (error) { budget.value = null; budgetError.value = resolveApiErrorMessage(error, '配额用量暂不可用') }
   finally { budgetLoading.value = false }
 }
+// 并行读取各卡片和预算；各读取函数自行保存错误，使其他卡片仍可展示。
 async function refreshAll() {
   await Promise.all([...cards.map(card => loadCard(card)), loadBudget()])
 }

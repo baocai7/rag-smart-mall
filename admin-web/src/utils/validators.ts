@@ -4,6 +4,7 @@ export type ValidatorCallback = (error?: string | Error) => void;
 
 export type ValidatorFunction = (rule: unknown, value: unknown, callback: ValidatorCallback) => void;
 
+/** Element Plus blur 规则工厂；仅提供前端输入提示，手机号/身份证等格式规则不证明真实身份或业务有效性。 */
 export const validators = {
   required(message = '此项为必填项'): FormItemRule {
     return { required: true, message, trigger: 'blur' };
@@ -83,6 +84,7 @@ export const validators = {
     };
   },
 
+  /** 闭包读取传入字段当前 value；空确认值直接通过，应另配 required 规则。 */
   confirmPassword(passwordField: { value: unknown }, message = '两次输入的密码不一致'): ValidatorFunction {
     return (_rule, value, callback) => {
       if (!value) {
@@ -98,6 +100,7 @@ export const validators = {
     };
   },
 
+  /** 把同步/异步布尔判断转为回调校验；异常也回报失败，未处理过期校验结果或取消。 */
   asyncValidate(validator: (value: unknown) => boolean | Promise<boolean>, message = '验证失败'): ValidatorFunction {
     return async (_rule, value, callback) => {
       try {
@@ -114,6 +117,7 @@ export const validators = {
   }
 };
 
+/** 通用示例规则集合，不表示后端账号/密码策略；页面可按实际业务组合规则工厂。 */
 export const formRules: FormRules = {
   username: [
     validators.required('请输入用户名'),
@@ -128,6 +132,7 @@ export const formRules: FormRules = {
     validators.maxLength(20, '密码长度不能超过20个字符')
   ],
 
+  // 此预设读取整页第一个密码输入框，多密码表单应明确核对字段来源。
   confirmPassword: [
     validators.required('请确认密码'),
     validators.custom((_rule, value, callback) => {
@@ -166,6 +171,7 @@ export const formRules: FormRules = {
   ]
 };
 
+/** 等待表单校验，缺少实例或校验失败返回 false；不在此提交请求。 */
 export const validateForm = async (formRef: FormInstance | null | undefined): Promise<boolean> => {
   if (!formRef) {
     console.warn('Form ref is null');
@@ -181,6 +187,7 @@ export const validateForm = async (formRef: FormInstance | null | undefined): Pr
   }
 };
 
+/** 重置字段到表单保存的初始值并清校验；不是保证把每个字段清为空。 */
 export const resetForm = (formRef: FormInstance | null | undefined): void => {
   if (!formRef) {
     console.warn('Form ref is null');
@@ -189,6 +196,7 @@ export const resetForm = (formRef: FormInstance | null | undefined): void => {
   formRef.resetFields();
 };
 
+/** 仅清除校验提示，不清空或重置字段值。 */
 export const clearForm = (formRef: FormInstance | null | undefined): void => {
   if (!formRef) {
     console.warn('Form ref is null');

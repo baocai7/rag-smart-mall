@@ -1,3 +1,7 @@
+/**
+ * 订单履约请求、领取后跳转上下文与原型数据模型。
+ * 前半部分通过 apiClient 请求服务端，INITIAL_EXCEPTIONS/INITIAL_RETURNS 仅为合成演示记录。
+ */
 import apiClient from './apiClient'
 import { ADMIN_FULFILLMENT_ENDPOINTS } from './endpoints'
 import type { AdminFulfillmentQueueQuery } from './endpoints'
@@ -54,6 +58,7 @@ export interface FulfillmentClaimResult {
   lines: Array<{ orderItemId: string; quantity: number }>
 }
 
+/** 提交承运商、运单与发货单版本；version 是发货单版本，不是订单版本。 */
 export interface ShipFulfillmentPayload {
   carrierCode: string
   carrierName: string
@@ -61,6 +66,7 @@ export interface ShipFulfillmentPayload {
   version: number
 }
 
+/** 服务端返回的发货及库存变化结果；前端不自行计算或落库扣减。 */
 export interface FulfillmentShipResult {
   shipmentId: string
   shipmentStatus: string
@@ -118,10 +124,12 @@ export interface PendingShipmentContext {
 
 const PENDING_KEY = 'admin.fulfillment.pendingShipment'
 
+/** 在当前标签页的 sessionStorage 保存领取后的跳转上下文；不是服务端发货单查询。 */
 export function savePendingShipment(ctx: PendingShipmentContext) {
   sessionStorage.setItem(PENDING_KEY, JSON.stringify(ctx))
 }
 
+/** 读取跳转上下文；存储/JSON 解析失败返回 null，仅做类型断言而不校验字段。 */
 export function readPendingShipment(): PendingShipmentContext | null {
   try {
     const raw = sessionStorage.getItem(PENDING_KEY)
@@ -132,6 +140,7 @@ export function readPendingShipment(): PendingShipmentContext | null {
   }
 }
 
+/** 清除当前标签页的跳转上下文，不撤销服务端领取或发货。 */
 export function clearPendingShipment() {
   sessionStorage.removeItem(PENDING_KEY)
 }
@@ -145,6 +154,7 @@ export function queueStatusLabel(status: string) {
   return QUEUE_STATUS_LABELS[status] ?? status
 }
 
+/** 前端固定承运商选项，不是实时承运商目录或物流轨迹。 */
 export const CARRIERS: ReadonlyArray<{ code: string; name: string }> = [
   { code: 'SF', name: '顺丰速运' },
   { code: 'ZTO', name: '中通快递' },
@@ -153,30 +163,35 @@ export const CARRIERS: ReadonlyArray<{ code: string; name: string }> = [
 ]
 
 export const adminFulfillmentApi = {
+  /** 读取订单与仓库组成的待履约分页队列。 */
   listOrders(query: AdminFulfillmentQueueQuery = {}) {
     return apiClient
       .get(ADMIN_FULFILLMENT_ENDPOINTS.listOrders(query))
       .then((payload) => unwrapEnvelope<FulfillmentQueuePage>(payload))
   },
 
+  /** 按订单和仓库请求领取，返回后续发货所需的 shipmentId 等信息。 */
   claim(orderId: string, warehouseId: string) {
     return apiClient
       .post(ADMIN_FULFILLMENT_ENDPOINTS.claim(orderId, warehouseId))
       .then((payload) => unwrapEnvelope<FulfillmentClaimResult>(payload))
   },
 
+  /** 提交发货，实际订单流转与库存变更由服务端执行并返回。 */
   ship(shipmentId: string, body: ShipFulfillmentPayload) {
     return apiClient
       .post(ADMIN_FULFILLMENT_ENDPOINTS.ship(shipmentId), body)
       .then((payload) => unwrapEnvelope<FulfillmentShipResult>(payload))
   },
 
+  /** 向目标发货单追加物流事件；是否可见由请求中的 visibleToUser 表达。 */
   appendEvent(shipmentId: string, body: AppendShipmentEventPayload) {
     return apiClient
       .post(ADMIN_FULFILLMENT_ENDPOINTS.appendEvent(shipmentId), body)
       .then((payload) => unwrapEnvelope<ShipmentEventResult>(payload))
   },
 
+  /** 调用服务端 mock-events 接口，仍会发出写请求，不是浏览器内的本地模拟。 */
   appendMockEvent(shipmentId: string, body: AppendShipmentEventPayload) {
     return apiClient
       .post(ADMIN_FULFILLMENT_ENDPOINTS.appendMockEvent(shipmentId), body)
@@ -205,6 +220,7 @@ export interface OrderExceptionItem {
   updatedAt: string
 }
 
+/** 异常订单原型的合成初始记录，不由上面的履约队列接口返回。 */
 export const INITIAL_EXCEPTIONS: OrderExceptionItem[] = [
   {
     id: 'ex-01',
@@ -281,6 +297,7 @@ export interface ReturnReceiptItem {
   storedAt?: string
 }
 
+/** 退货入库原型的合成初始记录，不代表售后审核或实际入库凭据。 */
 export const INITIAL_RETURNS: ReturnReceiptItem[] = [
   {
     id: 'ret-01',

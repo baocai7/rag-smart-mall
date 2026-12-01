@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 图标选择弹窗组件。
+ * 通过 Teleport 挂载到 body，提供图标关键词检索、分类展示、选中预览，并通过 defineExpose 暴露 open/close 方法。
+ */
 import { ref, computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { iconCategories, searchIcons } from '@/data/iconList'
@@ -11,6 +15,9 @@ const searchText = ref<string>('')
 const selectedIcon = ref<string>('')
 const onConfirm = ref<ConfirmCallback | null>(null)
 
+/**
+ * 根据搜索关键词过滤后的图标分类列表；关键词为空时返回全部分类。
+ */
 const filteredCategories = computed<IconCategory[]>(() => {
   if (!searchText.value.trim()) return iconCategories
   const results = searchIcons(searchText.value)
@@ -22,6 +29,11 @@ const filteredCategories = computed<IconCategory[]>(() => {
   return Object.entries(catMap).map(([name, icons]) => ({ name, icons }))
 })
 
+/**
+ * 打开图标选择弹窗，初始化当前选中图标与搜索条件并记录确认回调。
+ * @param current 当前已选图标名称
+ * @param callback 点击确定后触发的回调函数
+ */
 function open(current: string, callback: ConfirmCallback) {
   selectedIcon.value = current || ''
   searchText.value = ''
@@ -29,10 +41,17 @@ function open(current: string, callback: ConfirmCallback) {
   visible.value = true
 }
 
+/**
+ * 选中某个图标项，更新弹窗内高亮预览状态。
+ * @param name 图标名称
+ */
 function selectIcon(name: string) {
   selectedIcon.value = name
 }
 
+/**
+ * 确认选择：执行外部传入的回调并关闭弹窗。
+ */
 function confirm() {
   if (onConfirm.value) {
     onConfirm.value(selectedIcon.value)
@@ -40,6 +59,9 @@ function confirm() {
   visible.value = false
 }
 
+/**
+ * 关闭图标选择弹窗（点击遮罩、关闭按钮或取消按钮时触发）。
+ */
 function close() {
   visible.value = false
 }

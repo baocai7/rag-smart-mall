@@ -79,6 +79,7 @@ function filterDemoQueue(currentStatus: string): FulfillmentQueueItem[] {
   return PROTOTYPE_DEMO_QUEUE.filter((item) => item.status === currentStatus)
 }
 
+// 列表为空或请求失败时现有实现会展示原型队列；这些演示订单不代表真实待履约数据。
 async function load() {
   loading.value = true
   try {
@@ -152,6 +153,7 @@ function handleSelectionChange(val: FulfillmentQueueItem[]) {
   selectedRows.value = val
 }
 
+// 确认后提交领取请求；使用接口返回的发货上下文进入作业页，冲突时重新拉取队列。
 async function claim(row: FulfillmentQueueItem) {
   const key = `${row.orderId}:${row.warehouse.id}`
   if (claimingKey.value) return
@@ -230,11 +232,13 @@ function handleBatchPrint() {
   batchPrintDialogVisible.value = true
 }
 
+// 这里只关闭弹窗并显示提示，未连接浏览器打印或热敏打印设备。
 function confirmPrint() {
   ElMessage.success(`指令已发送至【${activeWarehouseName.value}】热敏打印机，共打印 ${selectedRows.value.length} 份拣货运单`)
   batchPrintDialogVisible.value = false
 }
 
+// 逐笔领取，失败项跳过；成功数只统计已返回成功的调用，不是原子批量事务。
 async function handleBatchPick() {
   const paidOrders = selectedRows.value.filter((r) => r.status === 'PAID')
   if (paidOrders.length === 0) {

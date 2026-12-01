@@ -1,3 +1,7 @@
+/**
+ * 履约页面的静态演示上下文、运单事件与待领取队列，不是服务端实时库存或订单。
+ * 演示 ID 被页面用于分流本地模拟操作；这些常量只供展示，不作为真实物流凭据。
+ */
 export interface WaybillEventItem {
   trackingNo: string
   orderNo: string
@@ -21,6 +25,7 @@ export const PROTOTYPE_DEMO_SHIPMENT = {
   status: 'PICKING',
 }
 
+// 事件时间、异常说明和订单信息均为固定示例，不是承运商轨迹回调。
 export const PROTOTYPE_WAYBILL_EVENTS: WaybillEventItem[] = [
   {
     trackingNo: 'SF1024888666',

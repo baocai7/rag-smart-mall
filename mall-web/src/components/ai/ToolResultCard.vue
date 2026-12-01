@@ -1,12 +1,21 @@
 <script setup lang="ts">
+/**
+ * AI 助手工具调用结果卡片组件
+ * 展示工具名称、数据来源、执行时间戳、结构化字段列表以及降级警告提示
+ */
 import { computed } from 'vue'
 import type { ToolResult } from '@/types/assistant'
 
+/** 组件入参定义 */
 const props = defineProps<{
+  /** 工具执行返回的结构化结果对象 */
   result: ToolResult
 }>()
 
-/** 标题跟 source 走：订单/商品详情事实旁路不得写死「MCP」。 */
+/**
+ * 计算卡片顶部标题文案
+ * 标题跟 source 走：订单/商品详情事实旁路不得写死「MCP」
+ */
 const heading = computed(() => {
   const source = props.result.source || ''
   if (/订单详情|商品详情|GET \/orders|GET \/products/i.test(source)) return '业务事实查询'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 本地知识任务演示列表；上传表单只提交文件名、大小和关联商品，不选择或传输真实文件内容。 */
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -43,6 +44,7 @@ function goDetail(row: KnowledgeJob | Record<string, unknown>) {
   router.push(`/admin/knowledge/jobs/${(row as KnowledgeJob).id}`)
 }
 
+/** 用 MiB 换算得到 sizeBytes，调用模拟受理入口；成功后跳到任务详情查看定时推进的状态。 */
 async function onUpload() {
   uploading.value = true
   try {
@@ -62,6 +64,7 @@ async function onUpload() {
   }
 }
 
+/** 首载后按 1.2 秒间隔检查，仅列表含排队或运行任务时静默刷新；卸载清理间隔定时器。 */
 onMounted(async () => {
   await load()
   pollTimer = window.setInterval(() => {

@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B18 RAG 质量报表 —— 完整全功能高拟真度量与可观测性工作台。
- * 严格对照原型 quality.html：
- * 1. 时间窗口（今日 / 近 7 天 / 近 30 天）seg 按钮动态切换
- * 2. 核心指标卡片：回答总数、引用命中率（≥95%）、拒答合规率、P95 首字延迟（≤2s）
- * 3. 检索质量离线评测 Element Plus 进度条（Recall@10、MRR、引用正确率）
- * 4. 用户意图聚类分布矩阵（el-table 渲染）
- * 5. 降级与告警事件追踪流水（el-table 渲染）
+ * RAG 质量报表：初值为本地示例，加载成功后替换为 API 层返回的指标、意图和事件。
+ * 时间范围仅传给指标读取；界面目标阈值和示例分数不能作为真实系统验收结果。
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -38,6 +33,7 @@ const timeRangeLabel = computed(() => {
   return '近 30 天'
 })
 
+// 三个读取全部成功才更新视图，任一失败会保留旧值或初始示例；这里未单独清空失败面板。
 async function loadData() {
   loading.value = true
   try {

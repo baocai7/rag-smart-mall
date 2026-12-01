@@ -9,6 +9,7 @@ export type AssistantStatus =
   | 'FAILED'
   | 'CANCELLED'
 
+/** 引用既可指向知识快照也可指向事实 API；可选 score 的含义由来源决定，不统一解释为置信度。 */
 export type Citation = {
   sourceFile: string
   sourceId?: string | number
@@ -39,6 +40,7 @@ export type ToolCall = {
   result?: ToolResult
 }
 
+/** 页面消息模型包含流式与反馈交互标记，这些 UI 字段不等同于服务端消息持久化结构。 */
 export type ChatMessage = {
   id: string
   role: 'user' | 'assistant'
@@ -56,6 +58,7 @@ export type ChatMessage = {
   feedbackSubmitting?: boolean
 }
 
+/** 流式事件以 type 区分载荷；eventId 用作重放位置，类型定义不执行解析校验或去重。 */
 export type AssistantSseEvent = (
   | { type: 'accepted'; messageId: string; sessionId: string }
   | { type: 'status'; status: AssistantStatus; toolName?: string; traceId?: string }

@@ -11,6 +11,7 @@ export interface McpToolDisplayItem extends McpToolItem {
   isWriteDisabledPlaceholder?: boolean
 }
 
+// 面向页面的规则说明文字，本数组不会执行身份验证、越权校验或限制工具调用。
 export const CALL_SAFETY_RULES = [
   '✓ 订单/售后类工具强制校验会话身份，只能查询本人数据（越权请求返回不存在）',
   '✓ 工具调用结果必须带「数据查询时间」展示，防止用户把历史数据误认为实时',
@@ -18,6 +19,7 @@ export const CALL_SAFETY_RULES = [
   '✓ 全部调用记录入 ai_mcp_call 日志，可按 traceId 追溯',
 ]
 
+// 固定禁用占位行，不来自工具注册表，也不注册任何可调用工具。
 export const WRITE_TOOL_PLACEHOLDER: McpToolDisplayItem = {
   id: 'mock-write-placeholder',
   toolCode: '写操作类工具（未纳入首期）',
@@ -41,6 +43,7 @@ export const WRITE_TOOL_PLACEHOLDER: McpToolDisplayItem = {
   isWriteDisabledPlaceholder: true,
 }
 
+// 已知工具使用固定摘要，其他工具最多展示输入和输出的前两个属性；不是完整 Schema 校验。
 export function formatToolSchemaSignature(toolCode: string, inputSchema?: string, outputSchema?: string): string {
   const code = toolCode || ''
   if (code === 'getProductRealtimeInfo') {
@@ -69,6 +72,7 @@ export function formatToolSchemaSignature(toolCode: string, inputSchema?: string
   return 'params → result'
 }
 
+// 按角色名称片段生成展示范围，不做鉴权，也不能证明服务端已限制本人数据。
 export function formatToolRoleScope(roleCodes?: string[] | null): string {
   if (!roleCodes || roleCodes.length === 0) {
     return 'AI 助手（游客+用户）'
@@ -89,6 +93,7 @@ export function formatToolRoleScope(roleCodes?: string[] | null): string {
   return roleCodes.join(', ')
 }
 
+// 按工具编码返回固定演示次数，未查询今日调用量，不可用于审计或计费。
 export function getEstimatedTodayCalls(toolCode: string): number {
   if (toolCode === 'getProductRealtimeInfo') return 412
   if (toolCode === 'getOrderStatus') return 296

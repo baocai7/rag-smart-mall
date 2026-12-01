@@ -25,7 +25,8 @@ import {
 
 /**
  * 发货 / 物流 B10（对齐 mall-ui-prototype/admin/shipping.html）。
- * 支持订单拣货后流转发货、扣减库存、近期运单事件流展示与追加真实/Mock物流节点。
+ * 页面同时保留演示发货单与接口发货分支；本地成功提示不代表库存实际已扣减。
+ * 近期事件含静态示例，真实发货与节点追加结果仍须由接口确认。
  */
 
 const EVENT_TYPES: { value: AppendShipmentEventPayload['eventType']; label: string; desc: string }[] = [
@@ -123,12 +124,14 @@ function applyContext(ctx: PendingShipmentContext) {
   form.shipmentVersion = ctx.shipmentVersion
 }
 
+// 仅生成本地仿真号码，不能据此认定承运商已揽收或分配运单。
 function generateRandomTrackingNo() {
   const prefix = form.carrierCode === 'SF' ? 'SF' : form.carrierCode === 'JD' ? 'JD' : form.carrierCode === 'YT' ? 'YT' : 'ZT'
   form.trackingNo = `${prefix}${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 90 + 10)}`
   ElMessage.info(`已自动生成 ${carrierName.value} 仿真运单号：${form.trackingNo}`)
 }
 
+// 发货上下文优先取路由，其次取本地待发货记录，均缺失时使用演示发货单。
 function hydrateFromRoute() {
   const q = route.query
   const shipmentId = typeof q.shipmentId === 'string' ? q.shipmentId : ''
@@ -161,6 +164,7 @@ function hydrateFromRoute() {
   applyContext(PROTOTYPE_DEMO_SHIPMENT)
 }
 
+// 演示发货单走本地构造响应；其他单据调用接口并携带版本，成功后更新页面上下文。
 async function ship() {
   if (!canShip.value) return
   const curOrderNo = form.orderNo || PROTOTYPE_DEMO_SHIPMENT.orderNo
@@ -277,6 +281,7 @@ function openAppendEvent(row: WaybillEventItem | null) {
   eventDrawerVisible.value = true
 }
 
+// 虽名为 Real，演示发货单仍只更新本地事件；真实分支才调用追加接口。
 async function appendRealEvent() {
   if (!canAppendEvent.value) return
   appending.value = true
@@ -337,6 +342,7 @@ async function appendRealEvent() {
   }
 }
 
+// 这里会调用服务端 Mock 节点接口，并非纯本地预览；权限和持久化结果以服务端为准。
 async function appendMockTransit() {
   if (!form.shipmentId.trim()) {
     ElMessage.warning('请先填写发货单 ID')

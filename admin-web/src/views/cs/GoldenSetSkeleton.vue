@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B19 黄金问题集 —— 完整全功能高拟真基准题库与自动化评测工作台。
- * 严格对照原型 golden-set.html：
- * 1. 评测数据集版本冻结保障评测可复现性
- * 2. 基准测试案例表（问题、期望行为、期望来源、执行结果）
- * 3. 自动化评测调度（Recall@10、MRR、通过率、失败溯源定位）
- * 4. 新建评测数据集弹窗与案例即时切换
- * 5. 接入全局统一 AdminPagination
- * 6. 自适应弹性布局（minmax(0, 1fr) 防横向撑爆与溢出截断）
+ * 黄金问题集页面：从示例数据初始化，随后通过 API 层加载数据集、案例和评测结果。
+ * 页面提供筛选、数据集创建及运行入口；是否真实调度模型或冻结版本不能由此页面推断。
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -112,6 +106,7 @@ function clearSearch() {
   }
 }
 
+// 仅在返回非空列表时替换初始数据集；读取失败或空列表可能继续保留示例。
 async function loadDatasets() {
   loading.value = true
   try {
@@ -130,6 +125,7 @@ async function loadDatasets() {
   }
 }
 
+// 按选中的数据集请求案例；失败只提示，已有案例不会在 catch 中清空。
 async function loadCases() {
   if (!selectedDatasetId.value) return
   try {
@@ -147,6 +143,7 @@ async function selectDataset(dataset: GoldenDataset) {
   await loadCases()
 }
 
+// 确认后调用 API 层并展示返回结果，再刷新案例；本页没有自行执行召回或模型推理。
 async function handleRunEvaluation() {
   if (!selectedDatasetId.value) return
   try {

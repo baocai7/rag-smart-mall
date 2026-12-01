@@ -1,3 +1,4 @@
+/** 从合成目录读取分类、品牌、商品与推荐；delay 用来模拟响应耗时，搜索只是字符串包含过滤，不运行 ES/BM25/向量检索。 */
 import {
   demoBrands,
   demoCategoryTree,
@@ -14,6 +15,7 @@ import type {
 } from '@/types/catalog'
 import { delay } from '@/utils/delay'
 
+/** 递归收集目标分类及其后代；未找到目标时保留该 ID 供兼容的前缀过滤使用。 */
 function collectCategoryIds(rootId: string, tree: CategoryNode[]): Set<string> {
   const ids = new Set<string>()
 
@@ -47,6 +49,7 @@ function toNumber(price: string) {
   return Number(price)
 }
 
+/** 仅价格升/降序会改变排序，其它 sort 值保留种子顺序，不计算相关性分数。 */
 function sortItems(items: ProductSummary[], sort: SortKey = 'relevance') {
   const cloned = [...items]
   if (sort === 'price_asc') cloned.sort((a, b) => toNumber(a.price) - toNumber(b.price))
@@ -64,7 +67,7 @@ export async function mockBrands() {
   return demoBrands
 }
 
-/** Dev-only flag appended by SearchPage when simulating ES down (`es=down`). */
+/** 识别 SearchPage 模拟故障时附加的内部标记；HTTP 503 由处理器生成。 */
 export function isSearchEsDownQuery(query: ProductQuery = {}) {
   return Boolean(query.q?.includes('__es_down__'))
 }
@@ -74,6 +77,7 @@ export function stripSearchEsDownFlag(query: ProductQuery = {}): ProductQuery {
   return { ...query, q: query.q.replace(/\s*__es_down__/g, '').trim() || undefined }
 }
 
+/** 筛掉下架商品后执行分类/品牌/价格/关键词过滤并分页；空关键词结果只给出前三个根分类建议。 */
 export async function mockSearchProducts(query: ProductQuery = {}): Promise<PageResult<ProductSummary>> {
   await delay()
 
@@ -117,6 +121,7 @@ export async function mockSearchProducts(query: ProductQuery = {}): Promise<Page
   return { items, total, page, size, suggest }
 }
 
+/** 仅返回存在且在售的合成商品，否则返回 null；返回原对象引用，没有深拷贝隔离。 */
 export async function mockProductDetail(id: string): Promise<ProductDetail | null> {
   await delay()
   const found = demoProductDetails.find((p) => p.id === id)
@@ -124,6 +129,7 @@ export async function mockProductDetail(id: string): Promise<ProductDetail | nul
   return found
 }
 
+/** 选择前 6 件在售商品并循环分配推荐渠道与理由，不使用用户画像或推荐模型。 */
 export async function mockHomeRecommendations() {
   await delay()
   const onSale = demoProducts.filter((p) => p.onSale)

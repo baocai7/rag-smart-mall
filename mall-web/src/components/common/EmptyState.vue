@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 可复用空态视图，提供插图、说明和操作事件；空数据的原因和后续动作由父页决定。 */
 import AppButton from './AppButton.vue'
 
 defineProps<{

@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B17 反馈标注 —— 严格对照原型 feedback.html 与 PRD 业务规则：
- * 1. 点踩反馈关联唯一 traceId，展示问答对话与用户留言；
- * 2. 待标注 / 已标注 双 Tab 切换与计数胶囊；
- * 3. 5 类核心归因标注（知识缺失、检索召回错误、回答质量差、数据冲突、无效反馈）一键打标；
- * 4. 标注闭环联动进入知识库管理、黄金题库、模型治理与质量报表；
- * 5. 全局接入统一 AdminPagination 组件。
+ * 反馈标注队列：通过 API 层读取反馈与统计，按类别标注或撤销后回填返回行。
+ * 工单查询参数用于定位关联反馈；页面中的后续处理提示不证明知识任务、通知或评测已创建。
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -68,6 +64,7 @@ const todoPageSize = ref(10)
 const doneCurrentPage = ref(1)
 const donePageSize = ref(10)
 
+// 列表与统计使用 Promise.all；任一失败时本次两项赋值都不会执行，已有页面数据可能保留。
 async function loadData() {
   loading.value = true
   try {
@@ -115,6 +112,7 @@ watch([todoList, doneList], () => {
   }
 })
 
+// acting 串行限制本页操作；先更新返回行再刷新统计，统计失败也可能发生在标注已完成之后。
 async function annotateItem(item: FeedbackItem, category: AnnotationCategory) {
   if (acting.value) return
   acting.value = true
@@ -141,6 +139,7 @@ async function annotateItem(item: FeedbackItem, category: AnnotationCategory) {
   }
 }
 
+// 撤销以 API 返回行为准，随后单独刷新统计；失败提示不能反推前一步一定未提交。
 async function resetItem(item: FeedbackItem) {
   if (acting.value) return
   acting.value = true

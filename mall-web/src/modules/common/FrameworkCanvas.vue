@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 框架占位画布，展示路由元信息、Mock 开关和后端健康摘要；每 15 秒刷新，离开时清理轮询定时器。 */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { fetchBackendHealth, type BackendHealth } from '@/api/http/backend-health'

@@ -25,6 +25,7 @@ export interface ConfigTimelineItem {
   summary: string
 }
 
+// 旧参数界面的演示初值，与当前配置卡服务端读取值不是同一份权威快照。
 export const INITIAL_FEATURE_TOGGLES: FeatureToggles = {
   aiChat: true,
   aiGuide: true,
@@ -40,6 +41,7 @@ export const INITIAL_SETTING_LIMITS: SettingLimits = {
   orderRetentionMinutes: 30,
 }
 
+// 固定原型发布历史，不是真实配置审计记录。
 export const INITIAL_TIMELINE_ITEMS: ConfigTimelineItem[] = [
   {
     id: 'tl-3',
@@ -64,6 +66,7 @@ export const INITIAL_TIMELINE_ITEMS: ConfigTimelineItem[] = [
   },
 ]
 
+// 此辅助只做数值与范围比较；提示虽含“整数”，实现没有检查整数性或有限数。
 export function validateSettingLimits(limits: SettingLimits): { valid: boolean; error?: string } {
   if (isNaN(limits.guestRateLimit) || limits.guestRateLimit <= 0) {
     return { valid: false, error: '游客问答限流必须为大于 0 的整数' }
@@ -83,6 +86,7 @@ export function validateSettingLimits(limits: SettingLimits): { valid: boolean; 
   return { valid: true }
 }
 
+// 只组合版本与发布状态文案，不读取或发布配置。
 export function formatConfigVersionTag(versionNo: number, isPublished = true): string {
   return `配置版本 v${versionNo} · ${isPublished ? '已发布' : '草稿'}`
 }

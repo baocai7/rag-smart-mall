@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 分类、品牌与属性维护共用的路由标签栏。
+ * 激活项由当前路径计算；未匹配品牌或属性路径时显示分类标签。
+ */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'

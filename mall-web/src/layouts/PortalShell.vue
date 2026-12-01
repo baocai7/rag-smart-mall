@@ -1,3 +1,7 @@
+<!--
+  商城前台主布局壳组件
+  负责组装顶部导航栏、首页专属促销条、主页面内容区、页脚以及全局悬浮 AI 导购抽屉
+-->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
@@ -6,7 +10,14 @@ import PortalFooter from '@/components/layout/PortalFooter.vue'
 import AssistantDrawer from '@/components/ai/AssistantDrawer.vue'
 
 const route = useRoute()
+
+/** 当前是否处于商城首页 */
 const isHome = computed(() => route.path === '/')
+
+/**
+ * 判断当前路由是否属于纯白底的电商核心交易/导购页面
+ * 匹配首页、分类、搜索、购物车、结算、AI 助手、商品详情、支付结果及订单详情页
+ */
 const isCommerceSurface = computed(() => {
   const path = route.path
   return (
@@ -21,9 +32,17 @@ const isCommerceSurface = computed(() => {
     /^\/orders\/[^/]+/.test(path)
   )
 })
+
+/** 当前是否处于全屏 AI 导购助手页（隐藏页脚并限制主区域溢出滚动） */
 const isAssistant = computed(() => route.path === '/assistant')
+
+/** 当前是否处于结算页（隐藏常规页脚以聚焦下单流程） */
 const isCheckout = computed(() => route.path === '/checkout')
+
+/** 当前是否处于支付结果页 */
 const isPayResult = computed(() => route.path.startsWith('/pay-result/'))
+
+/** 当前是否处于 404 未找到页面 */
 const isNotFound = computed(() => route.name === 'not-found')
 </script>
 

@@ -4,6 +4,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
 import { RouteName } from '@/constants/route-names'
 import { adminRoutes } from './admin-routes'
 
+/** 前台路由按壳层组织并懒加载业务页；父级 requiresAuth 会参与子路由合并，购物车页本身允许游客进入。 */
 export const portalRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
@@ -165,4 +166,5 @@ export const portalRoutes: RouteRecordRaw[] = [
   },
 ]
 
+// 与商城保留的管理端路由合并，通配 404 仍由 Router 的匹配优先级处理。
 export const routes: RouteRecordRaw[] = [...portalRoutes, ...adminRoutes]

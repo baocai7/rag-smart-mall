@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 展示本地模拟入库任务、关联知识源、时间线与切片；错误统一映射为 notFound 展示，并非已确认 HTTP 404。 */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -23,6 +24,7 @@ const canRetry = computed(
   () => job.value?.status === 'FAILED' || source.value?.status === 'FAILED',
 )
 
+/** 先读任务再用 sourceId 查来源；任一步失败均清空两者，避免混用不同任务的数据。 */
 async function load(silent = false) {
   if (!silent) loading.value = true
   notFound.value = false
@@ -38,6 +40,7 @@ async function load(silent = false) {
   }
 }
 
+/** 仅在已有任务时发起重试，再刷新来源；是否可重试仍由 Mock 数据层判断。 */
 async function onRetry() {
   if (!job.value) return
   retrying.value = true
@@ -52,6 +55,7 @@ async function onRetry() {
   }
 }
 
+/** 首次加载后每秒仅在 RUNNING/QUEUED 时刷新；离开页面停止轮询，模拟流水线由数据层继续调度。 */
 onMounted(async () => {
   await load()
   pollTimer = window.setInterval(() => {

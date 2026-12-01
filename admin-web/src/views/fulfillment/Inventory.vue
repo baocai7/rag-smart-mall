@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Icon } from '@iconify/vue'
 import AdminPagination from '@/components/common/AdminPagination.vue'
 import {
   adminInventoryApi,
-  PROTOTYPE_DEMO_INVENTORY,
-  PROTOTYPE_DEMO_WAREHOUSES,
   type InventoryBalanceItem,
   type InventoryLedgerItem,
   type WarehouseItem,
@@ -28,6 +26,14 @@ const router = useRouter()
 const loading = ref(false)
 const adjusting = ref(false)
 const logsLoading = ref(false)
+const warehousesLoading = ref(false)
+const warehousesError = ref('')
+const inventoryError = ref('')
+const inventoryLoaded = ref(false)
+const logsError = ref('')
+// 列表与流水各用请求序号丢弃过期结果；这不是取消网络请求或取消服务端操作。
+let inventoryRequest = 0
+let logsRequest = 0
 const warehouses = ref<WarehouseItem[]>([])
 const items = ref<InventoryBalanceItem[]>([])
 const total = ref(0)
@@ -78,21 +84,24 @@ const QUICK_REASONS = [
   '跨库调拨差额调平',
 ]
 
-const todayAdjustCount = ref(6)
+// 只累计本组件存活期间得到成功响应的调整次数，不是今日全库流水总数。
+const confirmedAdjustCount = ref(0)
 
 const currentWarehouseName = computed(() => {
   if (!warehouseId.value) {
-    return warehouses.value.length > 0 ? `${warehouses.value[0].name}（默认）` : '武汉中心仓'
+    return '全部授权仓库'
   }
   const found = warehouses.value.find((w) => w.id === warehouseId.value)
-  return found ? found.name : '全部仓库'
+  return found ? found.name : '所选仓库'
 })
 
+// 预警数量只统计当前已加载页中可用数量不超过 5 的行，不是跨页仓库汇总。
 const warningCount = computed(() => {
   return items.value.filter((i) => i.availableQuantity <= 5).length
 })
 
-const skuTotalCount = computed(() => total.value || items.value.length || 32)
+// 只有库存列表成功加载后才展示服务端 total；未读取或读取失败显示未知占位。
+const skuTotalCount = computed(() => inventoryLoaded.value ? total.value : '—')
 
 const computedDelta = computed<number>(() => {
   if (adjustType.value === 'CUSTOM') {
@@ -103,6 +112,7 @@ const computedDelta = computed<number>(() => {
   return sign * Math.abs(adjustAmount.value || 0)
 })
 
+// 基于打开调整时的数量做本地预估；提交仍携带版本，实际变更以服务端响应为准。
 const estimatedOnHand = computed(() => adjustForm.onHand + computedDelta.value)
 const estimatedAvailable = computed(() => estimatedOnHand.value - adjustForm.reserved)
 
@@ -138,17 +148,30 @@ function formatTime(value: string | null | undefined) {
   }
 }
 
+// 加载前清空旧仓库与错误；失败保留错误状态，不填入示例仓库。
 async function loadWarehouses() {
+  warehousesLoading.value = true
+  warehousesError.value = ''
+  warehouses.value = []
   try {
     const list = await adminInventoryApi.listWarehouses()
-    warehouses.value = list && list.length > 0 ? list : [...PROTOTYPE_DEMO_WAREHOUSES]
-  } catch (_error) {
-    warehouses.value = [...PROTOTYPE_DEMO_WAREHOUSES]
+    if (!Array.isArray(list)) throw new Error('仓库列表响应格式异常')
+    warehouses.value = list
+  } catch (error) {
+    warehousesError.value = resolveApiErrorMessage(error, '暂时无法读取仓库列表')
+  } finally {
+    warehousesLoading.value = false
   }
 }
 
+// 每次查询清空旧行和总数；校验响应形状并只接受最新请求，空列表也按真实结果保留。
 async function load() {
+  const request = ++inventoryRequest
   loading.value = true
+  inventoryError.value = ''
+  inventoryLoaded.value = false
+  items.value = []
+  total.value = 0
   try {
     const data = await adminInventoryApi.listInventory({
       warehouseId: warehouseId.value || undefined,
@@ -156,18 +179,20 @@ async function load() {
       page: page.value,
       size: pageSize.value,
     })
-    if (data && Array.isArray(data.items)) {
-      items.value = data.items
-      total.value = data.total ?? data.items.length
-    } else {
-      items.value = [...PROTOTYPE_DEMO_INVENTORY]
-      total.value = PROTOTYPE_DEMO_INVENTORY.length
+    if (request !== inventoryRequest) return false
+    if (!data || !Array.isArray(data.items) || !Number.isSafeInteger(data.total) || data.total < 0) {
+      throw new Error('库存列表响应格式异常')
     }
-  } catch (_error) {
-    items.value = [...PROTOTYPE_DEMO_INVENTORY]
-    total.value = PROTOTYPE_DEMO_INVENTORY.length
+    items.value = data.items
+    total.value = data.total
+    inventoryLoaded.value = true
+    return true
+  } catch (error) {
+    if (request !== inventoryRequest) return false
+    inventoryError.value = resolveApiErrorMessage(error, '暂时无法读取库存列表')
+    return false
   } finally {
-    loading.value = false
+    if (request === inventoryRequest) loading.value = false
   }
 }
 
@@ -179,59 +204,33 @@ async function openLogs(row: InventoryBalanceItem) {
   await loadLogs()
 }
 
+// 流水与库存列表独立分页、独立序号；失败不合成固定流水。
 async function loadLogs() {
   if (!logsInventoryId.value) return
+  const request = ++logsRequest
   logsLoading.value = true
+  logsError.value = ''
+  logs.value = []
+  logsTotal.value = 0
   try {
     const data = await adminInventoryApi.listLogs(logsInventoryId.value, logsPage.value, LOGS_PAGE_SIZE)
-    if (data.items && data.items.length > 0) {
-      logs.value = data.items
-      logsTotal.value = data.total || data.items.length
-    } else {
-      logs.value = [
-        {
-          id: 'log-01',
-          orderId: null,
-          businessType: 'ADJUST',
-          deltaOnHand: 2,
-          deltaReserved: 0,
-          beforeOnHand: 24,
-          afterOnHand: 26,
-          beforeReserved: 3,
-          afterReserved: 3,
-          reason: '月度盘点差异（盘盈）',
-          actorUserId: 'admin-01',
-          traceId: 'trace-inv-001',
-          createdAt: '2026-09-01T15:30:00Z',
-        },
-      ]
-      logsTotal.value = 1
+    if (request !== logsRequest) return
+    if (!data || !Array.isArray(data.items) || !Number.isSafeInteger(data.total) || data.total < 0) {
+      throw new Error('库存流水响应格式异常')
     }
-  } catch (_error) {
-    logs.value = [
-      {
-        id: 'log-01',
-        orderId: null,
-        businessType: 'ADJUST',
-        deltaOnHand: 2,
-        deltaReserved: 0,
-        beforeOnHand: 24,
-        afterOnHand: 26,
-        beforeReserved: 3,
-        afterReserved: 3,
-        reason: '月度盘点差异（盘盈）',
-        actorUserId: 'admin-01',
-        traceId: 'trace-inv-001',
-        createdAt: '2026-09-01T15:30:00Z',
-      },
-    ]
-    logsTotal.value = 1
+    logs.value = data.items
+    logsTotal.value = data.total
+  } catch (error) {
+    if (request !== logsRequest) return
+    logsError.value = resolveApiErrorMessage(error, '暂时无法读取库存流水')
   } finally {
-    logsLoading.value = false
+    if (request === logsRequest) logsLoading.value = false
   }
 }
 
+// 仅允许从当前成功查询到的行建立调整快照，防止对失败前残留数据继续操作。
 function openAdjust(row: InventoryBalanceItem) {
+  if (!inventoryLoaded.value || !items.value.includes(row)) return
   adjustForm.inventoryId = row.id
   adjustForm.productTitle = row.sku.productTitle
   adjustForm.skuCode = row.sku.code
@@ -248,15 +247,21 @@ function openAdjust(row: InventoryBalanceItem) {
 
 async function refreshAdjustFormFromList() {
   const row = items.value.find((item) => item.id === adjustForm.inventoryId)
-  if (!row) return
+  if (!row) return false
   adjustForm.onHand = row.onHandQuantity
   adjustForm.reserved = row.reservedQuantity
   adjustForm.available = row.availableQuantity
   adjustForm.version = row.version
+  return true
 }
 
+// 本地检查整数增减量、非负预估和原因；确认后提交版本，冲突时回读最新行再决定是否保留弹窗。
 async function submitAdjust() {
   if (!adjustForm.inventoryId) return
+  if (!inventoryLoaded.value || !items.value.some(item => item.id === adjustForm.inventoryId)) {
+    ElMessage.warning('请先重新查询并确认当前库存，再提交调整')
+    return
+  }
   const delta = computedDelta.value
   if (!Number.isInteger(delta) || delta === 0) {
     ElMessage.warning('请填写有效的非零整数增减量')
@@ -298,21 +303,26 @@ async function submitAdjust() {
     ElMessage.success(
       `库存调整入账成功！实物现存 ${result.beforeOnHand} → ${result.afterOnHand}（新版本 v${result.version}）`,
     )
-    todayAdjustCount.value += 1
+    confirmedAdjustCount.value += 1
     adjustOpen.value = false
     await load()
   } catch (error) {
     ElMessage.error(resolveApiErrorMessage(error, '库存调整失败（可能版本冲突或库存不足）'))
-    await load()
+    const refreshed = await load()
     if (isStateConflictError(error) && adjustOpen.value) {
-      await refreshAdjustFormFromList()
-      ElMessage.warning('检测到其他操作员已变更该库存，已为您自动刷新最新库存与版本号')
+      if (refreshed && await refreshAdjustFormFromList()) {
+        ElMessage.warning('检测到其他操作员已变更该库存，已为您自动刷新最新库存与版本号')
+      } else {
+        adjustOpen.value = false
+        ElMessage.warning('无法确认最新库存与版本，请重新查询后再打开调整')
+      }
     }
   } finally {
     adjusting.value = false
   }
 }
 
+// 仅导出当前加载的库存列表页；函数名含 Ledger，但内容不是逐笔库存流水，也不是全量导出。
 function exportLedgerCsv() {
   if (items.value.length === 0) {
     ElMessage.info('当前列表暂无数据可导出')
@@ -357,9 +367,15 @@ function search() {
   void load()
 }
 
-onMounted(async () => {
-  await loadWarehouses()
-  await load()
+onMounted(() => {
+  void loadWarehouses()
+  void load()
+})
+
+// 卸载递增序号使在途列表响应失效，不在这里取消已经提交的库存调整。
+onBeforeUnmount(() => {
+  inventoryRequest += 1
+  logsRequest += 1
 })
 </script>
 
@@ -378,7 +394,7 @@ onMounted(async () => {
           <Icon icon="solar:warehouse-outline" width="16" class="wh-icon" />
           <span>{{ currentWarehouseName }}</span>
         </span>
-        <button type="button" class="btn btn--ghost" @click="exportLedgerCsv">
+        <button type="button" class="btn btn--ghost" :disabled="!inventoryLoaded || loading || items.length === 0" @click="exportLedgerCsv">
           <Icon icon="solar:file-download-linear" width="16" />
           <span>导出平衡表</span>
         </button>
@@ -392,23 +408,23 @@ onMounted(async () => {
     <!-- 3 卡片指标看板 -->
     <div class="stat-grid mb-16">
       <div class="card stat-card">
-        <span class="caption">SKU 存货品类数</span>
+        <span class="caption">当前查询 SKU 数</span>
         <p class="num">{{ skuTotalCount }}</p>
         <span class="trend trend--neutral">{{ currentWarehouseName }} 实物在库</span>
       </div>
       <div class="card stat-card">
-        <span class="caption">库存低位预警</span>
+        <span class="caption">本页低库存数量</span>
         <p class="num" :style="warningCount > 0 ? 'color: var(--warning)' : 'color: var(--success)'">
-          {{ warningCount }}
+          {{ inventoryLoaded ? warningCount : '—' }}
         </p>
         <span class="trend" :class="warningCount > 0 ? 'trend--down' : 'trend--up'">
-          {{ warningCount > 0 ? '≤ 5 件预警线，需及时补货' : '库存充裕安全' }}
+          {{ !inventoryLoaded ? '等待库存查询结果' : '仅统计本页可用库存 ≤ 5 件的 SKU' }}
         </span>
       </div>
       <div class="card stat-card">
-        <span class="caption">今日调整流水</span>
-        <p class="num" style="color: var(--primary)">{{ todayAdjustCount }}</p>
-        <span class="trend trend--up">全量操作已记入审计</span>
+        <span class="caption">本页已确认调整</span>
+        <p class="num" style="color: var(--primary)">{{ confirmedAdjustCount }}</p>
+        <span class="trend trend--neutral">仅统计打开本页后收到成功回执的操作</span>
       </div>
     </div>
 
@@ -417,6 +433,8 @@ onMounted(async () => {
       <div class="filter-inputs">
         <el-select
           v-model="warehouseId"
+          :loading="warehousesLoading"
+          :disabled="warehousesLoading || !!warehousesError"
           clearable
           placeholder="全部授权仓库"
           style="width: 220px"
@@ -460,8 +478,16 @@ onMounted(async () => {
     </div>
 
     <!-- 库存列表卡片 -->
+    <div v-if="warehousesError" role="alert" class="card panel mb-16">
+      <p>仓库列表加载失败：{{ warehousesError }}</p>
+      <button type="button" class="btn btn--ghost btn--sm" :disabled="warehousesLoading" @click="loadWarehouses">重试仓库查询</button>
+    </div>
+    <div v-if="inventoryError" role="alert" class="card panel mb-16">
+      <p>库存列表加载失败：{{ inventoryError }}</p>
+      <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="load">重试库存查询</button>
+    </div>
     <div class="card table-card">
-      <el-table v-loading="loading" :data="items" stripe empty-text="当前筛选下没有库存余额数据">
+      <el-table v-loading="loading" :data="items" stripe :empty-text="inventoryError ? '库存数据未能加载，请重试查询' : loading ? '正在查询库存…' : '当前筛选下没有库存余额数据'">
         <el-table-column label="SKU 编码" min-width="140">
           <template #default="{ row }">
             <span class="sku-code-tag">{{ asBalance(row).sku.code }}</span>
@@ -581,7 +607,11 @@ onMounted(async () => {
       destroy-on-close
     >
       <div class="drawer-inner">
-        <el-table v-loading="logsLoading" :data="logs" size="small" empty-text="该商品暂无变动流水">
+        <div v-if="logsError" role="alert" class="card panel mb-16">
+          <p>库存流水加载失败：{{ logsError }}</p>
+          <button type="button" class="btn btn--ghost btn--sm" :disabled="logsLoading" @click="loadLogs">重试流水查询</button>
+        </div>
+        <el-table v-loading="logsLoading" :data="logs" size="small" :empty-text="logsError ? '流水数据未能加载，请重试查询' : logsLoading ? '正在查询流水…' : '该商品暂无变动流水'">
           <el-table-column label="业务类型" width="110">
             <template #default="{ row }">
               <el-tag size="small" :type="asLedger(row).businessType === 'ADJUST' ? 'warning' : 'primary'">

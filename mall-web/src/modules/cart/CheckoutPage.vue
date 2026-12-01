@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 结算页面以预览 token 和幂等键组织建单，金额展示取预览结果；创建成功后进入支付结果页，不自动支付。 */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import AppDialog from '@/components/common/AppDialog.vue'
@@ -59,6 +60,7 @@ function openNewAddressDialog() {
   quickAddressOpen.value = true
 }
 
+/** 保存快捷地址后重读列表并选中新地址；地区使用本地 DEMO_REGIONS 的有限选项，随后更新结算预览。 */
 async function handleSaveNewAddress() {
   if (!newAddrForm.receiver.trim() || !newAddrForm.phone.trim() || !newAddrForm.detail.trim()) {
     notify.warning('请填写完整的收件人、电话及详细地址')
@@ -94,6 +96,7 @@ async function handleSaveNewAddress() {
 }
 
 const selectedAddress = computed(() => addresses.value.find((item) => item.id === addressId.value))
+/** 由商品金额、运费与应付额反推展示优惠差额，不在前端重新制定计价规则。 */
 const discountAmount = computed(() => {
   if (!preview.value) return '0.00'
   const goods = Number(preview.value.goodsAmount)
@@ -112,6 +115,7 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
+/** 使用地址重新获取预览；失效行或无商品时返回购物车，成功后替换 token 与金额。 */
 async function refreshPreview() {
   if (!addressId.value) {
     preview.value = null
@@ -135,6 +139,7 @@ async function refreshPreview() {
   loadError.value = ''
 }
 
+/** 每次整体加载生成一枚新幂等键，读取地址并消费立即购买标记；本次提交重试沿用该键。 */
 async function load() {
   if (!auth.isLoggedIn) {
     await router.replace({ path: '/login', query: { returnUrl: '/checkout' } })
@@ -170,6 +175,7 @@ async function load() {
   }
 }
 
+/** 跳过初始化选址，后续地址变化触发重新预览；失败清空预览，避免继续使用无效 token。 */
 watch(addressId, async (next, prev) => {
   if (skipAddressWatch.value || !next || next === prev || loading.value) return
   loading.value = true
@@ -186,6 +192,7 @@ watch(addressId, async (next, prev) => {
   }
 })
 
+/** 提交预览 token、地址与幂等键；冲突/过期会清空预览并要求重取，其它失败保留当前键便于重试。 */
 async function submit() {
   if (!preview.value || submitting.value) return
   if (!addressId.value) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 把异步状态映射为加载、空态、权限、冲突、限流和失败视图；retry 只通知父页，不直接重发请求。降级态仍渲染默认插槽，是否隐藏旧数据由父页决定。 */
 import type { ApiError } from '@/api/http/error'
 import type { AsyncUiStatus } from '@/types/ui'
 import PageLoading from './PageLoading.vue'

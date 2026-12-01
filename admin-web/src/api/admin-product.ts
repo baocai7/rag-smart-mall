@@ -22,12 +22,12 @@ import { unwrapEnvelope } from './envelope'
  * - `PUT    /admin/products/{id}/media/{fileId}`   媒体关联整体替换
  * - `DELETE /admin/products/{id}/media/{fileId}`   媒体关联删除
  *
- * ⚠️ **没有**删除商品 / 索引同步 / 批量导入接口，页面侧对应入口继续置灰。
+ * 本模块不定义删除商品、主动重建索引或批量导入；索引任务查询/重试另见 admin-product-index.ts。
  * ⚠️ SKU 与媒体的**写**接口只允许 `DRAFT` / `OFF_SALE` 状态的商品
  * （后端 message：`SKU changes require a DRAFT or OFF_SALE product.` /
  * `Media changes require a DRAFT or OFF_SALE product.`），页面据此禁用按钮。
- * ⚠️ 所有写操作成功后返回的都是**整个商品详情**（`AdminProductDetailResponse`），
- * 其中的 `mysqlVersion` 已 +1，页面应据它整体刷新本地状态。
+ * 创建/编辑与 SKU、媒体的非删除写操作返回商品详情；状态变更返回包含 product 的包装对象，
+ * 删除 SKU/媒体返回空体。调用方需按各方法结果更新状态，不能统一当作商品详情解读。
  */
 
 /**
@@ -256,8 +256,8 @@ export interface UpdateProductPayload {
   /**
    * 品牌 ID（十进制字符串）或 `null`（= 清空品牌）。
    *
-   * ⚠️ **本字段必填**（允许 `null`，但**不能不传**）：这是绕开后端一个缺陷的硬性要求，
-   * 详见 `adminProductApi.updateProduct` 的注释。调用方请始终把商品的当前品牌传进来。
+   * 本前端类型仍要求显式传入（无品牌传 null），序列化器也总会写出该键。
+   * 这是保留的历史兼容约定，不表示当前服务端仍存在旧的 NULL 读取缺陷。
    */
   brandId: string | null
   /** 标题；不传 = 不修改 */
@@ -484,7 +484,7 @@ function serializeUpdatePayload(payload: UpdateProductPayload): string {
   }
 
   if (payload.categoryId !== undefined) putId('categoryId', payload.categoryId)
-  // brandId 必填：无论是否变化都要写出，用于绕开后端 brand_id 读成 0 的缺陷（见 updateProduct 注释）
+  // 保留历史兼容约定：即使未变更品牌也显式写出 brandId，无品牌写 null。
   putId('brandId', payload.brandId)
   if (payload.title !== undefined) putText('title', payload.title)
   if (payload.subtitle !== undefined) putText('subtitle', payload.subtitle)
@@ -589,13 +589,9 @@ export const adminProductApi = {
    * 语义见 `UpdateProductPayload`：不传 = 不修改，传 `null` = 清空。
    * `version` 取该商品当前的 `mysqlVersion`（字段名不同，但就是同一个乐观锁列）。
    *
-   * ⚠️ **`brandId` 必须每次都带**（无品牌传 `null`）。这不是契约要求，而是绕开后端缺陷：
-   * `JdbcProductWriteRepository.findForUpdate` 先 `getLong("brand_id")` 取值，
-   * 之后又读了 `id` / `category_id`，等执行 `resultSet.wasNull()` 时判定的已经是
-   * `category_id`；于是「商品当前 `brand_id` 为 NULL」会被读成 `0`。
-   * 若请求体此刻又没带 `brandId` 键，`UPDATE` 就会把 `brand_id` 写成 0，
-   * 撞上 `fk_mall_product_brand` 外键约束 → 后端返回 `ERR-017 Unexpected server error.`。
-   * 带上 `brandId`（值不变也无妨）会走 `brandIdSpecified` 分支，从而规避该问题。
+   * 前端保留显式 brandId（无品牌为 null）的历史兼容约定，序列化器不会省略该键。
+   * 当前仓库的 JdbcProductWriteRepository.findForUpdate 已使用 getObject("brand_id", Long.class)
+   * 保留 NULL；旧的 getLong/wasNull 读取缺陷不再适用于此源码，不应据旧说明判断当前服务端行为。
    */
   async updateProduct(
     productId: string,

@@ -165,7 +165,7 @@ const categoryEnabled = computed<boolean | null>(() => {
 const sellableSkus = computed(() => (product.value?.skus ?? []).filter((sku) => sku.onSale))
 const hasSellableSku = computed(() => sellableSkus.value.length > 0)
 
-/** 本地预检 3/5：媒体图片上传（对应原型「已上传主图与详情图」） */
+/** 本地预检 3/5：主图存在即通过；详情图只计数，未校验文件状态或可访问性。 */
 const mainImages = computed(() =>
   (product.value?.media ?? []).filter((item) => item.main && item.type === 'IMAGE'),
 )
@@ -174,7 +174,7 @@ const detailImages = computed(() =>
 )
 const hasActiveMainImage = computed(() => mainImages.value.length > 0)
 
-/** 本地预检 4/5：价格与可售状态（对应原型「价格大于 0 且库存已初始化」） */
+/** 本地预检 4/5：仅检查可售 SKU 的价格为正数，未读取或验证库存是否初始化。 */
 const hasValidPriceAndStock = computed(() => {
   if (sellableSkus.value.length === 0) return false
   return sellableSkus.value.every((sku) => {
@@ -183,7 +183,7 @@ const hasValidPriceAndStock = computed(() => {
   })
 })
 
-/** 本地预检 5/5：知识文档绑定（对应原型「缺少知识文档绑定（AI 问答将无法引用说明书）」） */
+/** 本地预检 5/5：关联来源非空即通过，不验证来源有 ACTIVE 版本或索引已就绪。 */
 const hasKnowledgeBinding = computed(() => boundKnowledgeSources.value.length > 0)
 
 const precheckItems = computed<PrecheckItem[]>(() => {

@@ -1,3 +1,4 @@
+/** 集中导出通用交互与异步状态组件，供页面复用；业务请求仍由使用方组织。 */
 export { default as AppButton } from './AppButton.vue'
 export { default as AppDialog } from './AppDialog.vue'
 export { default as AppPagination } from './AppPagination.vue'

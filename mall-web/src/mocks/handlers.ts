@@ -1,3 +1,4 @@
+/** 前台 MSW 路由集合，把演示数据层包装成 /api/v1 HTTP 与 SSE；按域拆分供浏览器旁路配置使用，不能代表真实后端行为。 */
 import { http, HttpResponse } from 'msw'
 import type { AfterSaleType, CreateAddressInput, CreateOrderPayload, UpdateAddressInput } from '@/types/commerce'
 import type { ProductQuery } from '@/types/catalog'
@@ -48,6 +49,7 @@ import {
 
 const prefix = '/api/v1'
 
+/** 优先按 status/code，再按错误文案映射演示 HTTP 错误；文案规则仅是 Mock 兼容逻辑。 */
 function asCommerceError(caught: unknown) {
   const message = caught instanceof Error ? caught.message : '操作失败'
   const status = (caught as { status?: number }).status
@@ -65,6 +67,7 @@ type RegisteredAccount = {
   password: string
 }
 
+/** 仅在本模块生命周期中保存的合成账号表；刷新会重置注册结果，不是用户数据库或真实认证资料。 */
 const registeredAccounts = new Map<string, RegisteredAccount>([
   ['alice', { username: 'alice', phone: '13800000001', password: 'pass1234' }],
 ])
@@ -99,6 +102,7 @@ function productQuery(url: URL): ProductQuery {
   }
 }
 
+/** 合成用户、Bearer 与 CSRF 标记并确保本地资料存在；expiresIn 是返回字段，不在这里实施令牌过期。 */
 function sessionDto(account: string) {
   const normalized = account.trim().toLowerCase() || 'guest'
   const userId = `u-${normalized}`
@@ -124,6 +128,7 @@ function meDto(account: string) {
   }
 }
 
+/** 演示登录/注册/刷新及个人资料、地址路由；账号校验含特定示例分支，不能视作生产密码校验。 */
 export const accountHandlers = [
   http.post(`${prefix}/auth/login`, async ({ request }) => {
     const body = (await request.json()) as { account?: string; password?: string }
@@ -278,6 +283,7 @@ export const productHandlers = [
   }),
 ]
 
+/** 支持游客与演示用户购物车；用户归属仅由 Mock token 前缀派生，合并时要求可识别用户。 */
 export const cartHandlers = [
   http.get(`${prefix}/cart`, async ({ request }) => ok(await dbGetCart(portalUserId(request)))),
   http.post(`${prefix}/cart/items`, async ({ request }) => {
@@ -302,6 +308,7 @@ export const cartHandlers = [
   }),
 ]
 
+/** 预览与建单归属同一旁路开关；调用本地交易模拟，并把错误转换为响应信封。 */
 export const checkoutPreviewHandlers = [
   http.post(`${prefix}/checkout-previews`, async ({ request }) => {
     const auth = requirePortalUser(request)
@@ -325,7 +332,7 @@ export const checkoutPreviewHandlers = [
   }),
 ]
 
-/** Day25–27 order read/pay/lifecycle. Bypass with `VITE_USE_REAL_ORDER_API`. */
+/** 订单读取、模拟支付与状态流转处理器；浏览器可通过真实订单域开关跳过本组。 */
 export const orderHandlers = [
   http.get(`${prefix}/orders`, async ({ request }) => {
     const auth = requirePortalUser(request)
@@ -402,7 +409,7 @@ export const orderHandlers = [
   }),
 ]
 
-/** Keyword search. Skipped when VITE_USE_REAL_SEARCH_API=true (Day34D public API). */
+/** 关键词搜索模拟；真实搜索开关启用时浏览器不注册本组，故障演示返回 HTTP 503。 */
 export const searchHandlers = [
   http.get(`${prefix}/search/products`, async ({ request }) => {
     const query = productQuery(new URL(request.url))
@@ -424,6 +431,7 @@ export const searchHandlers = [
   }),
 ]
 
+/** 仍会注册的推荐、助手流与反馈演示接口；业务域真实 API 开关不会整体移除本组。 */
 export const catalogAndCommerceHandlers = [
   http.get(`${prefix}/recommendations/home`, async () => ok(await mockHomeRecommendations())),
 
@@ -433,6 +441,7 @@ export const catalogAndCommerceHandlers = [
       ...req,
       productId: req.productId || (req.productIds?.[0] ? String(req.productIds[0]) : undefined),
     })
+/** 先生成整个 SSE 字符串，再按字符位置分片并编码、延迟发出；不是模型边生成边输出。 */
     const encoder = new TextEncoder()
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
@@ -458,6 +467,7 @@ export const catalogAndCommerceHandlers = [
 
   http.get(`${prefix}/assistant/chat/stream/:traceId/replay`, async ({ request, params }) => {
     const traceId = String(params.traceId)
+/** 重放入口读取 Last-Event-ID 后未用它定位事件，只发送固定三条恢复示例，不是真实断点续传。 */
     const lastEventId = request.headers.get('Last-Event-ID')
     void lastEventId
     const encoder = new TextEncoder()
@@ -501,7 +511,7 @@ export const catalogAndCommerceHandlers = [
   }),
 ]
 
-/** Full MSW handler set when account / category / product / cart / checkout / order APIs also stay mocked. */
+/** Node 测试等使用的完整前台 Mock 集合；本组合本身不按真实业务域开关裁剪。 */
 export const portalHandlers = [
   ...accountHandlers,
   ...categoryHandlers,

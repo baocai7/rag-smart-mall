@@ -4,7 +4,7 @@ import '@/styles/functional-pages.scss'
  * B26 搜索分析 —— 严格对照原型 analytics.html 与 PRD 业务规则：
  * 1. 明确空态（数据量未达 500 次阈值时明确展示空态及阈值说明，而非假图表）
  * 2. 结构预览：置灰或预览模式下展示 4 项核心漏斗指标（今日搜索/零结果率/搜索-点击率/点击-加购率）及双榜单（Top 10 / 零结果）
- * 3. 真实遥测接入：全量对接 /admin/catalog/search-analytics 与 trends，展示 HMAC 盐值脱敏查询指纹与端到端 Trace
+ * 3. 趋势和明细通过 API 层读取；热门词、零结果词和预览指标含本地示例，不能当成真实遥测排行。
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -93,6 +93,7 @@ const clickCartRateDisplay = computed(() => {
 const hotQueriesList = computed(() => DEMO_HOT_QUERIES)
 const zeroResultQueriesList = computed(() => DEMO_ZERO_RESULT_QUERIES)
 
+// 趋势与明细各自捕获失败并替换为空值；因此外层错误提示通常无法区分真实空数据与请求失败。
 async function loadAnalyticsData() {
   loading.value = true
   errorAlert.value = null
@@ -130,6 +131,7 @@ function handleFilter() {
   loadAnalyticsData()
 }
 
+// 兼容分页栏对象事件与单页码事件；更新状态后重新读取当前查询。
 function handlePageChange(params?: { page: number; pageSize: number } | number) {
   if (typeof params === 'object' && params !== null) {
     page.value = params.page

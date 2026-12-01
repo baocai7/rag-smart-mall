@@ -39,6 +39,7 @@ export function findDemoRegion(codes: {
   return DEMO_REGIONS.find((item) => regionKey(item) === key)
 }
 
+/** 只查询上方三个演示地区；未命中时显示原代码，不进行全国行政区划查询。 */
 export function formatRegionLabel(codes: {
   provinceCode: string
   cityCode: string

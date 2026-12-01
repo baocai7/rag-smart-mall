@@ -1,3 +1,4 @@
+/** 知识源与任务的本地演示库；文件内容、切片、摘要、版本和任务推进均由预设数据与浏览器定时器模拟，不解析真实文件。 */
 import { demoProductDetails } from '@/mocks/demo-data'
 import type {
   KnowledgeChunk,
@@ -18,6 +19,7 @@ type DbState = {
   jobs: KnowledgeJob[]
 }
 
+/** 对字符串计算简单 32 位滚动散列并拼接展示前缀；虽然标作 sha256，这不是 SHA-256 内容摘要。 */
 function hashOf(name: string) {
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
@@ -32,6 +34,7 @@ function now() {
   return new Date().toISOString()
 }
 
+/** 生成固定三段演示切片，只将文件名放入首段；不读取 PDF、DOCX 或 HTML 内容。 */
 function demoChunks(fileName: string): KnowledgeChunk[] {
   return [
     {
@@ -157,6 +160,7 @@ function seed(): DbState {
   return { sources, jobs }
 }
 
+/** 优先读取本地任务/来源，缺失或损坏时播种；读取并不会自动恢复之前页面重载中断的定时器。 */
 function load(): DbState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -197,6 +201,7 @@ function setSourceStatus(sourceId: string, status: KnowledgeSourceStatus) {
   s.updatedAt = now()
 }
 
+/** 每次只保留该任务当前计时器，按阶段延迟推进并持久化；只在浏览器运行期间有效，不是服务端持久任务。 */
 function simulatePipeline(jobId: string, opts?: { forceFail?: boolean }) {
   if (runningTimers.has(jobId)) {
     window.clearTimeout(runningTimers.get(jobId))
@@ -316,6 +321,7 @@ export type UploadKnowledgeInput = {
   productId?: string
 }
 
+/** 仅校验文件名后缀和声明大小，创建本地来源/任务并启动模拟流水线，不上传文件二进制。 */
 export async function uploadKnowledgeSource(input: UploadKnowledgeInput): Promise<KnowledgeJob> {
   await delay(400) // accept within ~2s
   const fileType = extType(input.fileName)
@@ -362,6 +368,7 @@ export async function uploadKnowledgeSource(input: UploadKnowledgeInput): Promis
   return structuredClone(job)
 }
 
+/** 仅允许失败任务/来源重置后重跑；文件名匹配失败关键词时仍会再次失败。 */
 export async function retryKnowledgeJob(jobId: string): Promise<KnowledgeJob> {
   await delay(220)
   const job = db.jobs.find((j) => j.id === jobId)
@@ -377,11 +384,12 @@ export async function retryKnowledgeJob(jobId: string): Promise<KnowledgeJob> {
   pushEvent(job, '重新排队重试')
   setSourceStatus(source.id, 'UPLOADED')
   save()
-  // retry should succeed unless still named 损坏
+  // forceFail=false 只关闭强制失败；文件名中的“损坏”、fail 或“加密”仍会触发失败。
   simulatePipeline(jobId, { forceFail: false })
   return structuredClone(job)
 }
 
+/** 先清除已记录的模拟计时器，再替换为种子并保存；没有真实入库任务可取消。 */
 export function resetKnowledgeDemo() {
   runningTimers.forEach((t) => window.clearTimeout(t))
   runningTimers.clear()

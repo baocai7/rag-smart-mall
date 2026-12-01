@@ -24,6 +24,7 @@ import type {
 
 const TERMINAL: AssistantStatus[] = ['COMPLETED', 'DEGRADED', 'FAILED', 'CANCELLED']
 
+/** 问答 UI 编排：管理消息占位、事实旁路、SSE 事件与一次重放；真实传输及本机历史持久化分别由其他模块负责。 */
 export function useAssistantChat(opts?: {
   productId?: Ref<string | undefined>
   sessionId?: Ref<string | undefined>
@@ -76,6 +77,7 @@ export function useAssistantChat(opts?: {
     sessionId.value = undefined
   }
 
+  /** 恢复 UI 消息并关闭流式标记；只接收已有 sessionId，不在这里向服务端取历史或验证快照。 */
   function hydrate(next: ChatMessage[], nextSessionId?: string) {
     stop()
     status.value = 'IDLE'
@@ -86,6 +88,7 @@ export function useAssistantChat(opts?: {
     if (nextSessionId) sessionId.value = nextSessionId
   }
 
+  // 仅中止当前客户端任务并收起消息的流式态；并未发送服务端撤销请求。
   function stop() {
     if (abort) {
       abort.abort()
@@ -221,6 +224,7 @@ export function useAssistantChat(opts?: {
     let currentTraceId: string | undefined = undefined
     let receivedTerminalEvent = false
 
+    // accepted 可将临时消息 ID 替换为服务端 ID；记录最后 eventId 作重放断点，此处没有基于 ID 的去重集合。
     const handleEvent = (ev: import('@/types/assistant').AssistantSseEvent) => {
       if (ev.eventId) {
         lastEventId = ev.eventId
@@ -257,6 +261,7 @@ export function useAssistantChat(opts?: {
           citations.push(...ev.citations)
           msg.citations = [...citations]
           break
+        // 工具结果可先标记降级，后续 token 仍可追加；错误终态与用户停止后的事件则被忽略。
         case 'tool_result':
           toolResult = ev.toolResult
           msg.toolResult = ev.toolResult
@@ -375,6 +380,7 @@ export function useAssistantChat(opts?: {
     }
   }
 
+  /** 反馈先乐观更新本条消息，接口失败恢复此前评分与原因；异常继续交给页面处理。 */
   async function submitFeedback(
     messageId: string,
     rating: 1 | -1,

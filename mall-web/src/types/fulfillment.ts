@@ -1,3 +1,4 @@
+/** 履约页面共享的库存行与调整模型；字段描述库存快照，真实或演示来源须由调用接口决定。 */
 export type InventoryRow = {
   skuId: string
   skuCode: string
@@ -29,4 +30,5 @@ export const PRIORITY_LABEL = {
   LOW: '低',
 } as const
 
+/** 发货表单的静态选项，包含演示承运商；不代表已对接这些物流公司的查询服务。 */
 export const CARRIERS = ['智购演示快递', '顺丰速运', '中通快递', '圆通速递', '韵达快递'] as const

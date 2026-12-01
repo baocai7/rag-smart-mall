@@ -22,6 +22,7 @@ export interface ApiEnvelope<T> {
   timestamp?: string
 }
 
+/** 只按 data 键解一层并做类型断言；不验证 T 的字段，也不在这里检查业务成功码。 */
 export function unwrapEnvelope<T>(payload: unknown): T {
   if (payload && typeof payload === 'object' && 'data' in payload) {
     return (payload as ApiEnvelope<T>).data as T

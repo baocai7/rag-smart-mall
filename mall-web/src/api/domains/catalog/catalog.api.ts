@@ -3,6 +3,7 @@ import { runtimeConfig } from '@/app/runtime-config'
 import type { CategoryNode, PageResult, ProductDetail, ProductQuery, ProductSummary } from './catalog.types'
 import { mapPublicProductSearch, type PublicProductSearchDto } from './product-search.mapper'
 
+/** 无关键词的目录浏览剔除检索专属字段，避免把 q、mode、库存投影筛选传给普通商品列表。 */
 function catalogParams(query: ProductQuery = {}) {
   const { q: _keyword, mode: _mode, onlyInStock: _stock, ...params } = query
   return params
@@ -56,6 +57,7 @@ export function listProducts(query: ProductQuery = {}, signal?: AbortSignal) {
   })
 }
 
+/** 有非空关键词才走检索接口；空关键词回到商品浏览，检索故障不会自动换成全表目录查询。 */
 export function searchProducts(query: ProductQuery = {}, signal?: AbortSignal) {
   const keyword = query.q?.trim()
   if (keyword) {

@@ -1,21 +1,37 @@
+// 本文件属于履约模块的数据库和 Redis 等外部适配包。
 package com.example.smartmall.fulfillment.infrastructure;
 
+// 引入 InventoryManagementAccess，用于从数据库读取当前库存管理授权与仓库范围的端口。
 import com.example.smartmall.fulfillment.domain.InventoryManagementAccess;
+// 引入 WarehouseAccessScope，用于表示当前数据库判定的用户编号和是否可访问所有仓库，普通账号仍按仓库分配过滤。
 import com.example.smartmall.fulfillment.domain.WarehouseAccessScope;
+// 使用 Optional 保存集合可选结果或处理编码。
 import java.util.Optional;
+// 使用 JdbcTemplate 执行参数化 SQL 或映射查询结果。
 import org.springframework.jdbc.core.JdbcTemplate;
+// 引入 Repository，供本文件的业务数据访问或测试协作使用。
 import org.springframework.stereotype.Repository;
 
+// 注册数据库访问适配器，便于注入及异常转换。
 @Repository
+// 通过有效账号角色权限查询当前库存管理仓库范围，管理员标记来自数据库。
 public class JdbcInventoryManagementAccess implements InventoryManagementAccess {
+    // 保存JDBC 参数化查询与写入入口依赖或数据，供本类方法复用。
     private final JdbcTemplate jdbc;
 
+    // 通过构造参数准备本类所需依赖；字段保存供后续业务方法使用。
     public JdbcInventoryManagementAccess(JdbcTemplate jdbc) {
+        // 保存构造注入的JDBC 参数化查询与写入入口，供后续业务步骤复用。
         this.jdbc = jdbc;
     }
 
+    // 实现父接口契约或替换记录的默认方法。
     @Override
+    // 依据有效账号角色与权限计算当前仓库访问范围。
     public Optional<WarehouseAccessScope> findCurrentScope(long userId) {
+        // 执行参数化数据库操作，并将记录或影响行数转换为方法约定的结果。
+        // SQL 查询：用户表、用户角色关联表、角色表、角色权限关联表、权限表；问号参数由调用处按顺序绑定。
+        // 根据数据库中仍有效的账号角色和权限判断当前授权。
         return jdbc.query("""
                 SELECT MAX(CASE WHEN r.role_code = 'PLATFORM_ADMIN' THEN 1 ELSE 0 END)
                 FROM sys_user u
@@ -31,7 +47,9 @@ public class JdbcInventoryManagementAccess implements InventoryManagementAccess 
                   )
                 HAVING COUNT(*) > 0
                 """, rs -> rs.next()
+                        // 读取构造当前测试声明的值或参数组合所得结果并填入当前业务对象。
                         ? Optional.of(new WarehouseAccessScope(userId, rs.getInt(1) == 1))
+                        // 按调用顺序传入构造没有商品条目的购物车快照所得结果、用户编号。
                         : Optional.empty(), userId);
     }
 }

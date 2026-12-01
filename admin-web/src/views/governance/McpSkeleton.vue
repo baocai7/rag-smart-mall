@@ -3,7 +3,7 @@ import '@/styles/functional-pages.scss'
 /**
  * B23 MCP 工具策略与注册表 —— 深度对齐 mall-ui-prototype/admin/mcp.html。
  * 真实接入 /admin/mcp/tools ACTIVE 注册表查询。
- * 包含首期只读 allowlist 策略展示、紧凑 Schema 签名、角色范围判定、调用审计联动与安全规则。
+ * Schema 与角色范围仅作摘要展示，写工具占位行和规则说明不等于服务端策略执行。
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -40,6 +40,7 @@ function asTool(row: unknown): McpToolDisplayItem {
   return row as McpToolDisplayItem
 }
 
+// 接口项补充展示字段后渲染；todayCalls 来自本地固定估算函数，非调用审计聚合。
 async function loadTools() {
   loading.value = true
   errorAlert.value = null
@@ -64,6 +65,7 @@ function viewSchema(tool: McpToolDisplayItem) {
   schemaVisible.value = true
 }
 
+// 只将工具编码作为查询条件跳到审计页，不在此获取调用详情。
 function handleViewLogs(tool: McpToolDisplayItem) {
   ElMessage.info(`跳转查看工具 [${tool.toolCode}] 的调用审计日志`)
   void router.push({

@@ -1,3 +1,7 @@
+/**
+ * 静态路由表：组件通过动态导入按访问加载，meta 供标题、标签与登录守卫使用。
+ * requiresAuth 用于会话门槛；这里没有按后台角色动态注册或移除业务路由。
+ */
 import type { RouteRecordRaw } from 'vue-router';
 
 export const routes: RouteRecordRaw[] = [
@@ -81,8 +85,7 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '商品管理', requiresAuth: true }
       },
       {
-        // 原型 admin/product-edit.html；后端暂无商品写接口，本页为**只读详情**，
-        // 故标题用「商品详情」而非原型的「商品编辑」，并从列表页进入（不进菜单）
+        // 商品详情入口使用 productId 参数并隐藏于菜单；读写能力由页面与商品 API 决定，不能由标题推断。
         path: '/catalog/products/:productId',
         name: 'CatalogProductDetail',
         component: () => import('@/views/catalog/ProductDetail.vue'),
@@ -94,9 +97,9 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/system/UserRole.vue'),
         meta: { title: '用户角色', requiresAuth: true }
       },
-      // ===== 原型 IA 占位页 =====
-      // 原型的这些页面在 admin-web 只有路由骨架，后端接口尚未开放，
-      // 故共用一个占位组件 ModulePlaceholder.vue；靠 meta 显示模块名与对应原型文件。
+      // ===== 按原型信息架构组织的业务页面 =====
+      // 下方各路由分别懒加载自己的页面；部分组件沿用 Skeleton 命名，
+      // 是否请求真实接口需看页面实现，不能把整组视为共享占位页。
       // meta.prototypeGroup 用于眉题（原型分组名），meta.prototypePage 用于对照原型文件。
       {
         // 原型 admin/index-sync.html · B05 商品索引任务
@@ -291,7 +294,7 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/models.html · Day60 设计骨架（无模型/Prompt Admin API）
+        // 模型与 Prompt 治理页；相应请求封装见 api/admin-ai.ts。
         path: '/governance/models',
         name: 'GovernanceModels',
         component: () => import('@/views/governance/ModelsSkeleton.vue'),
@@ -303,7 +306,7 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        // 原型 admin/mcp.html · Day60 设计骨架（无 MCP Admin API）
+        // MCP 治理页；工具注册表读取封装见 api/admin-mcp.ts。
         path: '/governance/mcp',
         name: 'GovernanceMcp',
         component: () => import('@/views/governance/McpSkeleton.vue'),

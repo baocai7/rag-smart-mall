@@ -18,7 +18,7 @@ export const usePermissionStore = defineStore('permission', () => {
   const menus = ref<NavMenuItem[]>([])
   const permissions = ref<string[]>([])
   const roles = ref<AppRole[]>([])
-  /** 是否已成功从后端装载过权限（用于避免守卫里重复请求） */
+  /** 已生成过菜单（含本地 applyRoles/恢复）；不一定代表本次会话已成功读取服务端权限。 */
   const loaded = ref(false)
 
   /**
@@ -27,6 +27,7 @@ export const usePermissionStore = defineStore('permission', () => {
    */
   const isAdmin = (): boolean => isAdminRole(roles.value)
 
+  /** 本 store 的展示判定会放行任一管理端角色；不表示该角色拥有全部服务端权限。 */
   const hasPermission = (perm?: string): boolean => {
     if (!perm) return true
     if (isAdmin()) return true
@@ -101,11 +102,10 @@ export const usePermissionStore = defineStore('permission', () => {
    *
    * 链路：`GET /auth/me` → 角色 → `filterMenuByRoles(ADMIN_MENU, roles)` → `setMenus()`
    *
-   * ⚠️ 必须走 `/auth/me`：实测 `POST /auth/login` 返回的 `permissions` **恒为空数组**，
-   * 完整的 33 个权限码只在 `GET /auth/me` 下发，因此角色与权限都以本接口为准。
+   * 角色与权限优先取 `/auth/me`；登录响应中的权限不在此假定为完整列表。
    *
-   * **失败时的降级**：先尝试用上次持久化的角色还原菜单；仍无角色则保持空菜单，
-   * `Sidebar.vue` / `Navbar.vue` 会回落到各自内置的 `defaultMenus`。两种情况都不抛错。
+   * **失败时的降级**：尝试用持久化角色还原菜单，不能恢复时返回 false。
+   * 这里不主动清空已有状态；没有菜单时布局可使用默认菜单，两种恢复结果都不抛错。
    *
    * 后端若改为直接下发菜单树，只把 `applyRoles(...)` 换成「请求菜单接口 → toNavMenuItems(结果)」即可。
    */
@@ -122,7 +122,7 @@ export const usePermissionStore = defineStore('permission', () => {
     }
   }
 
-  /** 用持久化的角色还原菜单；没有可用角色时返回 false 并保持空菜单 */
+  /** 只验证非空数组后恢复本地角色和菜单，不恢复 permissions；失败返回 false 且不清空已有状态。 */
   function restoreRolesFromStorage(): boolean {
     try {
       const raw = localStorage.getItem(ROLES_STORAGE_KEY)

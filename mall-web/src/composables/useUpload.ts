@@ -6,6 +6,7 @@ import { ApiError } from '@/api/http/error'
 const DEFAULT_MAX_BYTES = 20 * 1024 * 1024
 const DEFAULT_EXTENSIONS = ['.pdf', '.docx', '.png', '.jpg', '.jpeg', '.txt', '.webp']
 
+/** 上传前只按扩展名和文件大小做界面校验，不检查文件真实内容；服务端仍需独立校验。 */
 export function validateUploadFile(
   file: File,
   options?: { maxBytes?: number; extensions?: string[] },
@@ -22,6 +23,7 @@ export function validateUploadFile(
   }
 }
 
+/** 以 multipart 提交单个文件，向上抛出失败；进度来自上传字节，100% 不代表后续解析或索引任务完成。 */
 export function useUpload(url: string) {
   const uploading = ref(false)
   const progress = ref(0)
@@ -34,6 +36,7 @@ export function useUpload(url: string) {
     uploading.value = false
   }
 
+  /** 先校验新文件再取消旧上传；校验不通过不会中断已有任务，调用方负责卸载时调用 cancel。 */
   async function upload(file: File) {
     validateUploadFile(file)
     cancel()

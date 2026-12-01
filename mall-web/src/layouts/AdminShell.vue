@@ -1,3 +1,7 @@
+<!--
+  运营管理后台布局壳组件
+  提供可折叠的暗色侧边菜单栏（按角色过滤权限）、顶部面包屑、系统依赖健康指示器、跳转前台与退出登录操作区
+-->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -9,12 +13,23 @@ import type { AdminRole, MenuItem } from '@/types/auth'
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+
+/** 侧边导航栏是否处于折叠状态 */
 const collapsed = ref(false)
 
+/**
+ * 校验当前后台登录账号是否有权限访问指定菜单项
+ * @param item 菜单项配置
+ * @returns 是否允许展示该菜单项
+ */
+/** 这里只控制菜单可见性，不能代替路由守卫或服务端授权。 */
 function allowed(item: MenuItem) {
   return auth.hasAdminRole(...(item.roles as AdminRole[]))
 }
 
+/**
+ * 根据当前后台用户角色动态过滤可展示的侧边菜单树（含一级菜单与二级子菜单）
+ */
 const menus = computed(() =>
   adminMenu
     .filter(allowed)
@@ -24,6 +39,7 @@ const menus = computed(() =>
     })),
 )
 
+/** 顶栏演示用的核心服务依赖健康状态列表 */
 const health = [
   { name: 'MySQL', ok: true },
   { name: 'ES', ok: true },
@@ -31,13 +47,20 @@ const health = [
   { name: 'MCP', ok: false },
 ]
 
+/** 当前激活的菜单路由路径 */
 const active = computed(() => route.path)
 
+/**
+ * 退出管理后台登录态并重定向到后台登录页
+ */
 function logout() {
   auth.logoutAdmin()
   router.replace('/admin/login')
 }
 
+/**
+ * 在新标签页打开商城前台首页
+ */
 function goPortal() {
   window.open('/', '_blank')
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+/** 读取 Vite 注入的前端公开变量：数值转为正整数，字符串开关显式转布尔值；这里不读取环境文件。 */
 const EnvSchema = z.object({
   VITE_APP_TITLE: z.string().min(1),
   VITE_APP_ENV: z.enum(['development', 'test', 'staging', 'production']),
@@ -45,6 +46,7 @@ const EnvSchema = z.object({
   VITE_RELEASE: z.string().min(1),
 })
 
+// 模块加载即校验配置，失败会阻止 bootstrap；预发和生产环境额外禁止启用 Mock。
 const parsed = EnvSchema.safeParse(import.meta.env)
 
 if (!parsed.success) {

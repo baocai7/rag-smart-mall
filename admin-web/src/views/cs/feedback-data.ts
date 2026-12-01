@@ -7,6 +7,7 @@ import {
   ANNOTATION_CATEGORY_MAP,
 } from '@/api/admin-feedback'
 
+/** 已完成反馈归因标注的统计汇总数据结构 */
 export interface AnnotationSummaryStats {
   totalDone: number
   knowledgeGap: number
@@ -16,6 +17,7 @@ export interface AnnotationSummaryStats {
   invalid: number
 }
 
+/** 原型基线统计数据（接口不可用时用于演示汇总栏） */
 export const DEMO_ANNOTATION_SUMMARY: AnnotationSummaryStats = {
   totalDone: 12,
   knowledgeGap: 5,
@@ -26,7 +28,9 @@ export const DEMO_ANNOTATION_SUMMARY: AnnotationSummaryStats = {
 }
 
 /**
- * 格式化反馈归因分类标签
+ * 格式化反馈归因分类标签、提示文案及后续流转动作配置
+ * @param category 反馈归因分类枚举值
+ * @returns 包含标签文本、样式类、提示说明、动作按钮文案和目标路由的对象
  */
 export function formatFeedbackCategoryTag(category?: AnnotationCategory): {
   label: string
@@ -75,8 +79,11 @@ export function formatFeedbackCategoryTag(category?: AnnotationCategory): {
 }
 
 /**
- * 原型基线提示文案生成器
+ * 根据反馈归因分类生成操作成功后的引导提示文案
+ * @param category 反馈归因分类枚举值
+ * @returns 面向运营人员的流转结果提示文本
  */
+// 只选择固定提示文案，不创建补充任务、不通知运营，也不执行后续页面动作。
 export function resolveFeedbackActionNotice(category: AnnotationCategory): string {
   switch (category) {
     case 'KNOWLEDGE_GAP':

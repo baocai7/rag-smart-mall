@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * AccountPage：个人中心首页组件。
+ * 展示当前登录用户的账户概览、各状态订单统计与最近一笔订单、常用服务入口、AI 导购显式偏好及默认收货地址。
+ */
 import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
@@ -17,8 +21,10 @@ import type { Order } from '@/types/commerce'
 
 const auth = useAuthStore()
 const greeting = greetingByHour()
+/** 是否启用了真实订单旁路 API */
 const realOrder = computed(() => runtimeConfig.VITE_USE_REAL_ORDER_API)
 
+/** 异步加载用户全部订单列表 */
 const {
   data: orders,
   state: orderState,
@@ -26,26 +32,38 @@ const {
   execute: loadOrders,
   cancel: cancelOrders,
 } = useAsyncTask((signal) => listOrders('ALL', signal))
+/** 异步加载用户收货地址列表 */
 const {
   data: addresses,
   execute: loadAddresses,
   cancel: cancelAddresses,
 } = useAsyncTask((signal) => listAddresses(signal))
 
+/** 计算当前用户展示名称，默认兜底为“同学” */
 const displayName = computed(() => auth.user?.displayName || '同学')
+/** 提取展示名称首字符用于文字头像展示 */
 const avatarText = computed(() => displayName.value.slice(0, 1))
+/** 计算账户资料完整度百分比 */
 const profileCompleteness = computed(() =>
   calculateProfileCompleteness(auth.user, {
     hasAddress: Boolean(addresses.value && addresses.value.length > 0),
   }),
 )
+/** 统计待付款订单数量 */
 const pendingPay = computed(() => (orders.value || []).filter((item) => item.status === 'PENDING_PAYMENT').length)
+/** 统计待发货（已付款或拣货中）订单数量 */
 const pendingShip = computed(() => (orders.value || []).filter((item) => item.status === 'PAID' || item.status === 'PICKING').length)
+/** 统计待收货订单数量 */
 const pendingReceive = computed(() => (orders.value || []).filter((item) => item.status === 'SHIPPED').length)
+/** 统计售后中订单数量 */
 const afterSale = computed(() => (orders.value || []).filter((item) => item.status === 'AFTER_SALE').length)
+/** 获取最近一笔订单 */
 const latest = computed(() => (orders.value || [])[0] as Order | undefined)
+/** 根据最近订单状态决定快捷操作按钮文案 */
 const recentOrderAction = computed(() => (latest.value?.status === 'SHIPPED' ? '查看物流' : '查看详情'))
+/** 获取默认收货地址，无默认标记时回退为第一条地址 */
 const defaultAddress = computed(() => (addresses.value || []).find((item) => item.isDefault) || (addresses.value || [])[0])
+/** 读取当前用户的 AI 会话记录，若为空则注入演示会话 */
 const userSessions = computed(() => {
   let list = listAssistantSessions(auth.user?.id)
   if (!list.length) {
@@ -53,21 +71,27 @@ const userSessions = computed(() => {
   }
   return list
 })
+/** 查找最近一次 AI 导购会话 */
 const latestGuide = computed(() => userSessions.value.find((item) => item.kind === 'GUIDE'))
+/** 在开启导购偏好记忆时，提取最近导购会话的前 5 个偏好标签 */
 const preferenceTags = computed(() => {
   if (!isGuideMemoryEnabled(auth.user?.id)) return [] as string[]
   return latestGuide.value?.preferenceTags?.filter(Boolean).slice(0, 5) || []
 })
+/** 统计当前用户的 AI 会话总数 */
 const sessionCount = computed(() => userSessions.value.length)
+/** 读取登录保护开关并生成状态提示文案 */
 const loginProtectLabel = computed(() =>
   readPrivacyPrefs(auth.user?.id).loginProtect ? '登录保护已开启' : '登录保护已关闭',
 )
 
+/** 组件挂载后并发拉取订单和收货地址数据 */
 onMounted(() => {
   void loadOrders()
   void loadAddresses()
 })
 
+/** 组件卸载时取消尚未完成的异步请求 */
 onUnmounted(() => {
   cancelOrders()
   cancelAddresses()

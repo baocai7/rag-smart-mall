@@ -4,10 +4,11 @@ export type SseFrame = {
   id?: string
 }
 
-/** Incremental SSE parser: buffers across chunk boundaries (UTF-8 safe at string level). */
+/** 增量拆分 SSE 文本帧，缓存跨块内容；UTF-8 字节解码由调用方 TextDecoder 负责。 */
 export function createSseParser() {
   let buffer = ''
 
+  /** 忽略冒号开头的协议心跳，拼接多行 data；无数据的默认 message 块不产生帧。 */
   function consumeBlock(block: string): SseFrame | null {
     const lines = block.split(/\r?\n/)
     let event = 'message'
@@ -44,6 +45,7 @@ export function createSseParser() {
       }
       return frames
     },
+    // 流结束时尝试消费残留块，即使它没有以空行结尾；残留内容消费后清空。
     flush(): SseFrame[] {
       if (!buffer.trim()) {
         buffer = ''

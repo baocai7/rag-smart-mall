@@ -1,6 +1,7 @@
 import { reactive, ref } from 'vue'
 import { normalizeApiError } from '@/api/http/error'
 
+/** 单实例防重复提交：忙碌时返回 null；失败填充字段/表单错误后仍抛出，供调用方决定后续反馈。 */
 export function useFormSubmit<T>() {
   const submitting = ref(false)
   const fieldErrors = reactive<Record<string, string>>({})

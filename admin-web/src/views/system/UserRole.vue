@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B20 用户与角色 —— 严格对照原型 users.html。
- * 1. 成员列表管理、状态流转与仓库授权
- * 2. RBAC 角色权限矩阵
- * 3. 最后管理员保护机制（最后一名管理员不可停用或降权）
- * 4. 联动后端真实 adminUserApi.replaceUserRoles 接口
+ * 用户角色页有本地成员演示与直连角色覆盖两种入口。
+ * 成员和权限矩阵来自静态初值，新增、启停和仓库范围只改页面；最后管理员检查依赖演示标记。
+ * 直连覆盖以 API 返回为准；成员编辑会吞掉接口错误后仍改本地，不代表服务端授权已更新。
  */
 import { reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -81,6 +79,7 @@ function openEditStaff(staff: StaffMemberItem) {
   editDrawerVisible.value = true
 }
 
+// 本地检查最后管理员和非空角色后尝试接口；接口失败被内部 catch 吞掉，仍继续更新展示。
 async function saveEditStaff() {
   if (!editingStaff.value) return
   const staff = editingStaff.value
@@ -100,7 +99,7 @@ async function saveEditStaff() {
   try {
     if (staff.userId) {
       await adminUserApi.replaceUserRoles(staff.userId, editRoles.value).catch(() => {
-        // 若后端单测或离线环境不阻断本地留痕
+        // 接口失败仍继续下方本地展示更新；这条路径没有确认服务端角色已变更。
       })
     }
     staff.roles = [...editRoles.value]
@@ -113,6 +112,7 @@ async function saveEditStaff() {
   }
 }
 
+// 仅切换本地成员状态，不禁用服务端账号或会话。
 function toggleStaffStatus(staff: StaffMemberItem) {
   if (staff.isLastAdmin) {
     ElMessage.warning('最后一名管理员不可停用账号！')
@@ -138,6 +138,7 @@ function toggleStaffStatus(staff: StaffMemberItem) {
     .catch(() => {})
 }
 
+// 使用本地生成 ID 追加演示成员，没有调用账号创建或仓库授权接口。
 function handleAddStaff() {
   if (!addForm.name.trim() || !addForm.email.trim()) {
     ElMessage.warning('请填写成员姓名与企业邮箱')
@@ -162,6 +163,7 @@ function handleAddStaff() {
   addForm.warehouseScope = '—'
 }
 
+// 这是直接覆盖服务端角色的入口，成功提示来自返回 changed；失败不会改写 lastResult。
 async function handleDirectSubmit(): Promise<void> {
   if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)

@@ -42,11 +42,13 @@ function toUserInfo(user: AuthUser): UserInfo {
   }
 }
 
+/** 会话状态与本地持久化；初始化直接读取并解析 localStorage，存储异常或损坏 JSON 会向外抛出。 */
 export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('token') || '')
   const userInfo = ref<UserInfo | null>(JSON.parse(localStorage.getItem('userInfo') ?? 'null') as UserInfo | null)
   const loading = ref(false)
 
+  // 仅表示内存中有 token，不验证到期、签名或服务端会话状态。
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => {
     // 管理端账号可能同时带 CUSTOMER，故用 ADMIN_ROLES 做 some 判定，而非单一 'ADMIN'
@@ -68,6 +70,7 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem('userInfo', JSON.stringify(user))
   }
 
+  /** 仅清用户会话数据；权限菜单需调用 permission.clearPermissions，不能把本地清除当作服务端登出成功。 */
   function clearAuth() {
     token.value = ''
     userInfo.value = null
@@ -81,7 +84,8 @@ export const useUserStore = defineStore('user', () => {
    *
    * token 取真实字段 `accessToken`；用户信息由响应里的 `user` 映射。
    * 成功后立即装载角色、权限与菜单（`permission.loadFromServer()`），使侧边栏按角色渲染。
-   * 装载失败不阻断登录流程 —— 此时菜单回落到布局组件内置的 `defaultMenus`。
+   * 权限装载失败不阻断登录，可恢复旧角色菜单或由布局使用默认菜单。
+   * loading 在登录请求与会话写入结束后清除，不覆盖后续权限装载等待。
    */
   async function login(account: string, password: string): Promise<void> {
     loading.value = true
@@ -116,6 +120,7 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  /** 先请求服务端登出，再在 finally 清本地会话和权限；接口失败仍执行本地清理。 */
   async function logout(): Promise<void> {
     loading.value = true
     try {

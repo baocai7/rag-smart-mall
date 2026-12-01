@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 订单详情根据返回状态组织进度和可用操作，商品金额及物流取订单快照；演示发货与售后入口受页面开关限制。 */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
@@ -83,6 +84,7 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
+/** 要求登录后读取当前路由订单；失败清空旧订单，避免把上一笔详情当作本次结果展示。 */
 async function load() {
   if (!auth.isLoggedIn) {
     await router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -101,6 +103,7 @@ async function load() {
   }
 }
 
+/** 用 acting 阻止重复动作，成功采用接口返回的最新订单；失败保留确认弹窗供用户处理。 */
 async function confirmCancel() {
   if (!order.value || acting.value) return
   acting.value = true
@@ -115,6 +118,7 @@ async function confirmCancel() {
   }
 }
 
+/** 用户确认后发起收货动作；具体状态合法性由订单接口判断，finally 释放忙碌态。 */
 async function confirmReceive() {
   if (!order.value || acting.value) return
   acting.value = true
@@ -129,6 +133,7 @@ async function confirmReceive() {
   }
 }
 
+/** 调用明确的演示发货入口，不代表真实仓库或物流事件。 */
 async function shipDemo() {
   if (!order.value || acting.value) return
   acting.value = true
@@ -142,6 +147,7 @@ async function shipDemo() {
   }
 }
 
+/** 逐项尝试重新加购，允许部分成功；任意一项成功即给出提示，不回滚已加入的商品。 */
 async function buyAgain() {
   if (!order.value) return
   let added = 0
@@ -156,6 +162,7 @@ onMounted(() => {
   void load()
 })
 
+/** 这里只复位 acting 标记，没有中止该页面直接发出的订单读取或操作请求。 */
 onUnmounted(() => {
   acting.value = false
 })

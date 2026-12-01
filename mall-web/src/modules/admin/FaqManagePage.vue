@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** FAQ 演示管理，商品关联选项直接取合成目录；FAQ 保存/发布由本地 support Mock 实现，不触发真实知识入库。 */
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -24,6 +25,7 @@ const form = reactive({
   productIds: [] as string[],
 })
 
+/** 轮询可静默刷新以避免重复显示加载遮罩；状态筛选只在发起查询时生效。 */
 async function load(silent = false) {
   if (!silent) loading.value = true
   try {
@@ -83,6 +85,7 @@ async function onSave() {
   }
 }
 
+/** 提交、发布或停用指定 FAQ，busyId 用于标识当前操作行；错误提示后释放忙碌态。 */
 async function act(row: FaqItem | Record<string, unknown>, action: 'submit' | 'publish' | 'disable') {
   const item = row as FaqItem
   busyId.value = item.id
@@ -97,6 +100,7 @@ async function act(row: FaqItem | Record<string, unknown>, action: 'submit' | 'p
   }
 }
 
+/** 初次查询后每秒检查当前列表，仅有 RUNNING 索引任务时刷新；卸载时清理间隔定时器。 */
 onMounted(async () => {
   await load()
   pollTimer = window.setInterval(() => {

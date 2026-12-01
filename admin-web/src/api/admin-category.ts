@@ -59,6 +59,7 @@ export interface UpdateCategoryStatusPayload {
   version: number
 }
 
+/** 管理端商品分类管理接口集合 */
 export const adminCategoryApi = {
   /** 分类列表：GET /admin/categories */
   async listCategories(): Promise<AdminCategoryResponse[]> {

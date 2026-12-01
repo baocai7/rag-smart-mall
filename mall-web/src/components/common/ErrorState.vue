@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 展示错误说明和可选 traceId，并向父页发出 retry；此处没有重试次数或退避策略。 */
 import AppButton from './AppButton.vue'
 
 defineProps<{

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 未展开业务页面的展示占位，显示传入编号、标题和说明，不实现对应业务操作。 */
 defineProps<{
   title: string
   pageId: string

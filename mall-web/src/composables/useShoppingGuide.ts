@@ -3,6 +3,7 @@ import { fetchCategoryTree, fetchProductDetail, searchProducts } from '@/api/dom
 import type { CategoryNode, ProductDetail, ProductSummary } from '@/types/catalog'
 import { findCategoryByName, productAvailabilityLabel } from '@/utils/catalog'
 
+/** 本地规则导购的累计偏好槽位；不是服务端导购方案或模型推断结果。 */
 export interface GuideSlots {
   category?: string
   categoryId?: string
@@ -71,6 +72,7 @@ function uid() {
   return `g-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
+/** 仅识别正则支持的数字区间/金额，不支持中文数字等自然语言预算的完整理解。 */
 function extractBudget(text: string): { min?: number; max?: number } {
   const range = text.match(/(\d+)\s*(?:到|至|—|-|~)\s*(\d+)\s*(?:元|块)?/)
   if (range) return { min: Number(range[1]), max: Number(range[2]) }
@@ -107,6 +109,7 @@ function stockLabel(product: ProductDetail) {
   return productAvailabilityLabel(product.skus)
 }
 
+/** 基于本地关键词、追问和商品列表评分的导购；商品由 API 获取，提问、排序和推荐理由由前端规则生成。 */
 export function useShoppingGuide() {
   const messages = ref<GuideMessage[]>([])
   const slots = ref<GuideSlots>({})
@@ -164,6 +167,7 @@ export function useShoppingGuide() {
     messages.value.push({ id: uid(), role: 'user', kind: 'text', text })
   }
 
+  /** 缓存一页最多 40 件在售商品和类目树；后续候选只来自这份快照，不代表全库搜索。 */
   async function ensureCatalog() {
     if (catalog.value.length && tree.value.length) return
     const [nodes, page] = await Promise.all([
@@ -180,6 +184,7 @@ export function useShoppingGuide() {
     slots.value.categoryId = node?.id
   }
 
+  /** 先按品类、预算与库存提示过滤；品牌排除当前匹配标题/副标题，未知库存不会被仅现货条件排除。 */
   function candidates(): ProductSummary[] {
     return catalog.value.filter((product) => {
       if (!product.onSale) return false
@@ -202,6 +207,7 @@ export function useShoppingGuide() {
     })
   }
 
+  /** 新文本只覆盖本次识别到的槽位；排除品牌累计合并，未提及的旧偏好继续保留。 */
   function extractSlots(text: string) {
     for (const [kw, cat] of Object.entries(CATEGORY_KEYWORDS)) {
       if (text.includes(kw)) {
@@ -245,6 +251,7 @@ export function useShoppingGuide() {
     })
   }
 
+  /** 场景与偏好命中按固定权重加分，不是模型相关性或检索分；当前排序调用只传商品摘要。 */
   function score(product: ProductSummary, detail?: ProductDetail | null) {
     let value = 0
     const haystack = `${product.title}${product.subtitle || ''}${detail?.description || ''}${detail?.sellingPoints.join('') || ''}`
@@ -260,6 +267,7 @@ export function useShoppingGuide() {
     return value
   }
 
+  /** 拼接规则文案与商品卖点；场景适配、性价比与速发字样不是额外接口验证过的承诺。 */
   function makeReason(product: ProductDetail) {
     const price = Number(product.price)
     const parts: string[] = []
@@ -275,6 +283,7 @@ export function useShoppingGuide() {
     return parts.join('；')
   }
 
+  /** 从当前候选选前三并并行取详情；空详情过滤，任一请求拒绝仍向上抛出，finished 在取详情前已置位。 */
   async function recommend() {
     finished.value = true
     const pool = candidates()
@@ -319,6 +328,7 @@ export function useShoppingGuide() {
     })
   }
 
+  /** 达到五轮或候选不超过五件即给推荐，否则依次补品类、预算、场景和偏好。 */
   async function nextStep() {
     await ensureCatalog()
     const pool = candidates()
@@ -362,6 +372,7 @@ export function useShoppingGuide() {
     await recommend()
   }
 
+  /** 芯片编码只修改本地槽位；星号直接跳过本次写入，并不持久标记该槽位已回答。 */
   function applyChip(value: string): string | null {
     const [key, raw] = value.split(':')
     if (key === 'relax') {
@@ -405,6 +416,7 @@ export function useShoppingGuide() {
     return null
   }
 
+  /** 短暂延迟用于交互节奏，busy 期间忽略重复点击；finally 释放忙碌态，失败交给调用方。 */
   async function onChip(msg: GuideMessage, chip: GuideChip) {
     if (busy.value) return
     msg.answered = true
@@ -434,6 +446,7 @@ export function useShoppingGuide() {
     }
   }
 
+  // 重置消息、偏好和商品缓存；未在此中止已发起的异步请求。
   function reset() {
     messages.value = []
     slots.value = {}
@@ -446,6 +459,7 @@ export function useShoppingGuide() {
     })
   }
 
+  /** 从调用方的本机快照恢复消息和槽位，不请求服务端恢复，也不在这里验证商品快照新鲜度。 */
   function hydrate(input: {
     messages: GuideMessage[]
     slots?: GuideSlots

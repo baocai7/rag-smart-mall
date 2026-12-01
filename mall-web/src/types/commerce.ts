@@ -1,5 +1,6 @@
 export type CartLineIssue = 'OFF_SALE' | 'OUT_OF_STOCK' | null
 
+/** 购物车展示行：金额保留字符串，issue 控制可结算提示；客户端汇总不能替代结算预览。 */
 export type CartLine = {
   id: string
   productId: string
@@ -112,6 +113,7 @@ export type Order = {
   priority?: FulfillmentPriority
 }
 
+/** 结算预览承载服务端金额、有效期与无效行；previewToken 是建单依据，ready 兼容旧响应可缺省。 */
 export type CheckoutPreview = {
   ready?: boolean
   previewToken: string

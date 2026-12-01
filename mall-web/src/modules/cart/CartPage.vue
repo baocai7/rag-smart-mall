@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 购物车页面组织登录后合并、商品选择与数量修改；金额为购物车估算，结算时仍需获取预览。 */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
@@ -30,6 +31,7 @@ const someSelected = computed(
   () => validLines.value.some((line) => line.selected) && !allSelected.value,
 )
 const hasInvalidSelected = computed(() => cart.lines.some((line) => line.selected && line.issue))
+/** 满 99 的提示依据前端估算金额，仅用于展示；实际运费以结算预览为准。 */
 const meetsFreeShipping = computed(
   () => cart.selectedCount > 0 && Number(cart.estimateAmount) >= 99,
 )
@@ -44,6 +46,7 @@ function showNoCoupon() {
   notify.info('暂无可用优惠券')
 }
 
+/** 已登录时先尝试合并游客车，再加载当前购物车和合并说明；请求失败继续交由 store/调用链处理。 */
 onMounted(async () => {
   if (auth.isLoggedIn) await cart.mergeGuestIfNeeded()
   await cart.load()
@@ -54,6 +57,7 @@ function lineAmount(line: CartLine) {
   return (Number(line.unitPrice) * line.quantity).toFixed(2)
 }
 
+/** 用户数量取整后限制在 1–99，再提交 store；finally 释放本页忙碌态。 */
 async function onQty(skuId: string, quantity: number) {
   const next = Math.min(99, Math.max(1, Math.round(quantity)))
   busy.value = true
@@ -74,6 +78,7 @@ async function onToggle(skuId: string, selected: boolean) {
   await cart.toggleSelect(skuId, selected)
 }
 
+/** 先调用全选，再逐行取消已选中的失效商品；这是多次操作，失败可能只完成其中一部分。 */
 async function onSelectAll(selected: boolean) {
   busy.value = true
   try {
@@ -101,6 +106,7 @@ async function confirmRemove() {
   }
 }
 
+/** 按当前失效列表逐项移除，失败会终止后续项；没有批量事务或部分回滚。 */
 async function clearInvalid() {
   busy.value = true
   try {
@@ -113,6 +119,7 @@ async function clearInvalid() {
   }
 }
 
+/** 登录、已选数量与失效行检查只提供进入结算前的提示，库存和价格仍由结算接口再次判断。 */
 function goCheckout() {
   if (!auth.isLoggedIn) {
     void router.push({ path: '/login', query: { returnUrl: '/checkout' } })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 完整助手页协调问答、导购、商品上下文、反馈与本地会话恢复；回答生成和业务事实查询由组合函数/API 决定。 */
 import { citationVersionLabel } from '@/utils/assistant-citations'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -36,6 +37,7 @@ const auth = useAuthStore()
 const { addProduct, addingId } = useAddToCart()
 const addedIds = ref<Set<string>>(new Set())
 
+/** 调用公共加购能力；成功后短暂标记已加购，定时标记不代表持续库存或购物车同步状态。 */
 async function handleAddCart(product: ProductSummary) {
   const success = await addProduct(product)
   if (success) {
@@ -54,6 +56,7 @@ const featured = ref<ProductSummary | null>(null)
 const history = ref<AssistantSessionRecord[]>([])
 const latestOrderNo = ref('')
 
+/** 优先带入已查到的订单号；真实订单模式无数据时不填演示订单号，本地模式保留固定示例。 */
 const orderPrompt = computed(() =>
   latestOrderNo.value
     ? `我的订单 ${latestOrderNo.value} 到哪了？`
@@ -112,6 +115,7 @@ const {
   submitFeedback,
 } = useAssistantChat({ productId, sessionId })
 
+/** 点赞直接提交并更新本地会话摘要；点踩先收集原因，防止正在提交同一消息时重复触发。 */
 async function onFeedbackThumb(message: ChatMessage, rating: 1 | -1) {
   if (message.feedbackSubmitting) return
   if (rating === 1) {
@@ -133,6 +137,7 @@ async function onFeedbackThumb(message: ChatMessage, rating: 1 | -1) {
   }
 }
 
+/** 提交原因和可选说明，成功后收起面板并保存本地会话；失败由反馈能力提供提示。 */
 async function submitDownvote(message: ChatMessage) {
   if (message.feedbackSubmitting) return
   try {
@@ -159,6 +164,7 @@ const {
   MAX_ROUNDS,
 } = useShoppingGuide()
 
+/** 放宽指定导购约束并重新生成后保存快照；实际筛选变化由 useShoppingGuide 负责。 */
 async function handleRelaxGuideSlot(key: 'budget' | 'category' | 'stock' | 'brands' | 'scenario' | 'preference' | 'all') {
   await relaxGuideConstraint(key)
   persistGuide()
@@ -193,6 +199,7 @@ const composerPlaceholder = computed(() => {
   return '问商品规格、使用方法、售后或购买建议…'
 })
 
+/** 按当前用户读取浏览器会话记录；为空时调用演示播种入口，不等同于从服务端恢复全部历史。 */
 function loadHistory() {
   let list = listAssistantSessions(auth.user?.id)
   if (!list.length) {
@@ -201,6 +208,7 @@ function loadHistory() {
   history.value = list
 }
 
+/** 仅在有用户消息时存本地摘要、消息、引用和反馈；不提交服务端会话存储。 */
 function persistChat() {
   const users = chatMessages.value.filter((item) => item.role === 'user')
   if (!users.length) return
@@ -232,6 +240,7 @@ function persistChat() {
   loadHistory()
 }
 
+/** 用户允许导购记忆时才保存偏好和导购快照；关闭开关会跳过本次写入。 */
 function persistGuide() {
   if (!isGuideMemoryEnabled(auth.user?.id)) return
   const users = guideMessages.value.filter((item) => item.role === 'user')
@@ -265,6 +274,7 @@ function persistGuide() {
   loadHistory()
 }
 
+/** 等待 DOM 更新后滚动到末尾，并遵循减少动态效果偏好。 */
 function scrollFlow() {
   nextTick(() => {
     flowEl.value?.scrollTo({
@@ -274,6 +284,7 @@ function scrollFlow() {
   })
 }
 
+/** 替换当前 URL 的模式和会话参数；q=null 表示移除自动提问参数，避免重复发送。 */
 function syncQuery(next: { mode?: 'chat' | 'guide'; session?: string; q?: string | null }) {
   const query = { ...route.query }
   if (next.mode === 'guide') query.mode = 'guide'
@@ -287,6 +298,7 @@ function syncQuery(next: { mode?: 'chat' | 'guide'; session?: string; q?: string
 const CHAT_BOOT =
   '我会先检索商品事实、说明书和售后政策，再给出可追溯的回答。没有依据时会明确拒答。'
 
+/** 通过 hydrate 注入固定欢迎语；这条消息不是模型生成结果或检索证据。 */
 function seedChatBoot() {
   hydrate(
     [
@@ -327,6 +339,7 @@ function setMode(next: 'chat' | 'guide') {
   else startChat()
 }
 
+/** 快捷问题总是走问答模式，必要时新建问答会话；发送完成后保存并滚动。 */
 async function ask(prompt: string) {
   const q = prompt.trim()
   if (!q) return
@@ -337,6 +350,7 @@ async function ask(prompt: string) {
   scrollFlow()
 }
 
+/** 按当前模式分发草稿，完成后写本地会话；忙碌/并发的实际控制由组合函数负责。 */
 async function onSend() {
   const q = composer.value.trim()
   if (!q) return
@@ -357,6 +371,7 @@ async function pickChip(message: GuideMessage, chip: { label: string; value: str
   scrollFlow()
 }
 
+/** 使用本地消息或导购快照恢复界面；缺少内容时重置该模式，不在这里从服务端补拉消息。 */
 function openSession(record: AssistantSessionRecord) {
   sessionId.value = record.id
   mode.value = record.mode
@@ -381,6 +396,7 @@ function openSession(record: AssistantSessionRecord) {
   syncQuery({ mode: record.mode, session: record.id, q: null })
 }
 
+/** 优先显示关联商品，否则取推荐结果；失败清空卡片，卡片推荐不自动成为问答商品上下文。 */
 async function loadFeatured() {
   try {
     if (productId.value) {
@@ -414,6 +430,7 @@ watch(
   () => scrollFlow(),
 )
 
+/** 登录后读取列表首条订单号作为快捷提问线索；这里没有另行按时间排序。 */
 async function loadLatestOrderNo() {
   if (!auth.isLoggedIn) {
     latestOrderNo.value = ''
@@ -427,6 +444,7 @@ async function loadLatestOrderNo() {
   }
 }
 
+/** 先读取本地历史并加载卡片/订单，再处理兼容的会话与问题参数；已有保存会话时不自动发送 URL 问题。 */
 onMounted(async () => {
   loadHistory()
   await Promise.all([loadFeatured(), loadLatestOrderNo()])

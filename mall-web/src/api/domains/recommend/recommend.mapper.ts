@@ -11,6 +11,7 @@ const REASONS: Record<RecommendChannel, string> = {
 }
 
 /** Compose home rails from public catalog when `/recommendations/home` is unavailable. */
+/** 取前六个在售商品轮流分配频道；热门、新品和场景标签是本地编排，不是销量或上新排名证据。 */
 export function composeHomeRecommendations(products: ProductSummary[]): RecommendItem[] {
   return products
     .filter((product) => product.onSale)

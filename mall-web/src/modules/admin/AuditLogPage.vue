@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 本地演示审计列表，筛选条件保存在 URL；详情只展示已有 before/after 对象，不查询额外审计证据。 */
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -31,6 +32,7 @@ const filters = reactive({
   size: 10,
 })
 
+/** 从 URL 恢复关键词、操作者、动作、traceId 和页码，便于刷新后继续排查。 */
 function syncFromRoute() {
   filters.q = typeof route.query.q === 'string' ? route.query.q : ''
   filters.actor = typeof route.query.actor === 'string' ? route.query.actor : ''
@@ -53,6 +55,7 @@ function pushQuery() {
   })
 }
 
+/** 读取 platform API 当前转发的本地审计分页；finally 退出加载态，异常继续向调用方传播。 */
 async function load() {
   loading.value = true
   try {
@@ -76,6 +79,7 @@ function apply() {
   pushQuery()
 }
 
+/** 将差异对象格式化为 JSON；缺失时显示占位符，不推导未记录的字段。 */
 function formatDiff(obj?: Record<string, unknown>) {
   if (!obj) return '—'
   return JSON.stringify(obj, null, 2)

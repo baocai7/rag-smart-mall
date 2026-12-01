@@ -1,7 +1,16 @@
 <script setup lang="ts">
+/**
+ * 后台管理页面通用页头组件
+ * 用于展示页面编号标识、主标题、可选副标题描述及右侧操作插槽
+ */
+
+/** 组件入参定义 */
 defineProps<{
+  /** 页面唯一编号/英文标识（如 ADMIN-01） */
   pageId: string
+  /** 页面主标题 */
   title: string
+  /** 页面补充说明文案（可选） */
   description?: string
 }>()
 </script>

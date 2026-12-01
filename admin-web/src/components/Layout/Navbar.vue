@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 顶部导航工具栏组件（Navbar）。
+ * 左侧根据布局模式渲染折叠按钮与面包屑或顶部横向菜单；右侧提供主题色切换、暗黑模式、水印、全屏、设置抽屉、个人中心与退出登录操作。
+ */
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -20,6 +24,7 @@ const permissionStore = usePermissionStore()
 
 const isFullscreen = ref<boolean>(false)
 
+/** 权限菜单为空时的兜底默认菜单配置 */
 const defaultMenus: NavMenuItem[] = [
   {
     path: '/home',
@@ -68,26 +73,44 @@ const defaultMenus: NavMenuItem[] = [
   }
 ]
 
+/** 顶部菜单列表：优先取权限 Store 过滤结果，否则回退到 defaultMenus */
 const menuList = computed<NavMenuItem[]>(() => permissionStore.menus.length > 0 ? permissionStore.menus : defaultMenus)
 
+/** 是否为顶部横向菜单布局 */
 const isTopLayout = computed<boolean>(() => settingsStore.layoutMode === 'top')
+/** 是否为包含侧栏的布局（side 或 mix） */
 const isSideLayout = computed<boolean>(() => settingsStore.layoutMode === 'side' || settingsStore.layoutMode === 'mix')
 
+/**
+ * 判断当前用户是否具备该菜单项所需权限。
+ * @param item 菜单项配置
+ */
 function hasPermission(item: NavMenuItem) {
   if (!item.permission) return true
   return permissionStore.hasPermission(item.permission)
 }
 
+/**
+ * 点击顶部菜单项或子菜单项，跳转到目标路径。
+ * @param item 菜单项配置
+ */
 function handleMenuClick(item: NavMenuItem) {
   if (item.path) {
     router.push(item.path)
   }
 }
 
+/**
+ * 判断指定路径是否为当前激活路由或其父级前缀。
+ * @param path 菜单路径
+ */
 function isMenuActive(path: string) {
   return route.path === path || route.path.startsWith(path + '/')
 }
 
+/**
+ * 发起浏览器全屏切换并先更新本地标志；此处未等待请求成功，最终状态由 fullscreenchange 同步。
+ */
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen()
@@ -98,36 +121,59 @@ function toggleFullscreen() {
   }
 }
 
+/**
+ * 退出登录：清理用户 Store 会话状态并跳转到登录页。
+ */
 function handleLogout() {
   userStore.logout()
   router.push('/login')
 }
 
+/**
+ * 跳转到个人中心页面。
+ */
 function goProfile() {
   router.push('/profile')
 }
 
+/**
+ * 切换侧边栏展开/折叠状态。
+ */
 function toggleSidebar() {
   settingsStore.toggleSidebar()
 }
 
+/**
+ * 在浅色模式与暗黑模式之间切换并写入设置 Store。
+ */
 function toggleThemeMode() {
   const next = settingsStore.themeMode === 'dark' ? 'light' : 'dark'
   settingsStore.setThemeMode(next)
 }
 
+/**
+ * 开关全局页面水印展示状态。
+ */
 function toggleWatermark() {
   settingsStore.showWatermark = !settingsStore.showWatermark
 }
 
+/**
+ * 切换系统主题色并应用到设置 Store。
+ * @param color 十六进制颜色值
+ */
 function handleColorChange(color: string) {
   settingsStore.setThemeColor(color)
 }
 
+/**
+ * 派发 `open-settings` 事件，通知父布局打开系统设置抽屉。
+ */
 function openSettings() {
   emit('open-settings')
 }
 
+// 同步 ESC 等方式引起的全屏变化；该匿名监听当前未配套卸载清理。
 document.addEventListener('fullscreenchange', () => {
   isFullscreen.value = !!document.fullscreenElement
 })

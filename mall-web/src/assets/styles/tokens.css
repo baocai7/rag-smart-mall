@@ -1,3 +1,4 @@
+/* 商城共享 CSS 变量：颜色、兼容别名、字体、尺寸与间距；变量名的别名映射供现有页面复用，不代表独立主题切换。 */
 :root {
   /* Apple-inspired commerce — mall-ui-prototype/ui-color-system.md v3.0 */
   --ink: #1d1d1f;
@@ -53,6 +54,7 @@
   --signal-mesh: transparent;
   --ring: 0 0 0 3px rgba(0, 113, 227, 0.28);
 
+  /* 系统字体优先的字体栈；实际显示取决于用户设备已安装字体。 */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
     'PingFang SC', 'Helvetica Neue', 'Noto Sans SC', Arial, sans-serif;
   --font-display: var(--font-sans);
@@ -76,6 +78,7 @@
   --fs-micro: 12px;
   --lh-micro: 1.4;
 
+  /* 基础间距档位供布局组合使用，调整会影响所有引用该变量的页面。 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;

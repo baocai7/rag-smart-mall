@@ -1,9 +1,12 @@
+/** 合成助手 SSE 事件体：关键词分支生成固定回答、引用与工具卡片；即使文案写“实时/MCP”，这里也没有真实检索、模型或工具调用。 */
 import type { AssistantChatRequest, Citation, ToolResult } from '@/types/assistant'
 
+/** 将单条事件按 SSE 的 event/data 与空行结束格式序列化；数据统一为 JSON。 */
 function sse(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
 }
 
+/** 以正则匹配问题返回预设文案，商品 ID 只影响上下文提示，不查询商品事实。 */
 function buildDemoAnswer(question: string, productId?: string) {
   const productHint = productId ? '结合当前商品上下文，' : ''
   if (/库存|现货|有货/.test(question)) {
@@ -22,6 +25,7 @@ function buildDemoAnswer(question: string, productId?: string) {
   return `${productHint}我已按商品属性与已入库资料完成检索。通勤场景建议优先看降噪深度和佩戴舒适度：智听 Pro（¥899）性价比高；静界 ANC（¥1099）更适合长时间佩戴。需要规格对比或售后说明可以继续追问。`
 }
 
+/** 按问题类型合成引用和固定分值，供引用 UI 演示；这些分值不是实际向量或关键词检索分数。 */
 function citationsFor(question: string, productId?: string): Citation[] {
   if (/订单|物流|到哪|售后单|包裹/.test(question)) {
     return [
@@ -61,6 +65,7 @@ function citationsFor(question: string, productId?: string): Citation[] {
   ]
 }
 
+/** 返回固定库存字段与当前时间戳；时间戳仅是生成时间，不表示库存经过实时查询。 */
 function inventoryTool(productId?: string): ToolResult {
   return {
     toolName: 'get_sku_availability',
@@ -76,6 +81,7 @@ function inventoryTool(productId?: string): ToolResult {
   }
 }
 
+/** 从问题抽取订单号后套用固定物流数据；未验证订单归属或真实物流。 */
 function orderTool(question: string): ToolResult {
   const orderNo = question.match(/ZG\d+|AS\d{8}-\d{4}/)?.[0] || 'ZG2026090100001'
   return {
@@ -91,6 +97,7 @@ function orderTool(question: string): ToolResult {
   }
 }
 
+/** 兼容两种提问字段和商品上下文；依次合成 accepted/状态/引用/工具/token/结束事件，拒答和模型故障走独立分支。 */
 export function buildMockSseBody(req: AssistantChatRequest): string {
   const sessionId = req.sessionId || `sess-${Date.now()}`
   const messageId = `msg-${Date.now()}`

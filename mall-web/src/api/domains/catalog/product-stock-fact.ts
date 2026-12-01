@@ -20,6 +20,7 @@ export type ProductStockFact = {
   productId: string
 }
 
+/** 优先采用详情默认 SKU，其次选有货在售 SKU，再选任一在售 SKU；默认项本身不在此重验。 */
 function pickSku(detail: ProductDetail): ProductSku | undefined {
   if (detail.defaultSkuId) {
     const matched = detail.skus.find((sku) => sku.id === detail.defaultSkuId)

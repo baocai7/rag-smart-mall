@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 仅负责加载提示的可访问展示，加载状态的开始和结束由调用方控制。 */
 defineProps<{
   text?: string
 }>()

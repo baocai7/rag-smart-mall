@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 后台布局底部版权栏组件。
+ * 受设置 Store 中的 `showFooter` 控制显隐，并展示配置的版权文案。
+ */
 import { useSettingsStore } from '@/stores/settings'
 
 const settingsStore = useSettingsStore()

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * 管理端通用占位页面组件
+ * 用于尚未展开完整业务 UI 的路由菜单占位展示，接收页面标题、编号及说明文案。
+ */
+
+/** 组件入参定义：title 页面标题，pageId 页面编号，description 可选描述文案 */
 defineProps<{
   title: string
   pageId: string

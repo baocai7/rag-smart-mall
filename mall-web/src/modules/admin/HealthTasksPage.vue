@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 平台健康与失败任务演示页，当前 platform API 返回本地合成快照；展示不构成真实依赖探测。 */
 import { onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -41,6 +42,7 @@ async function load(silent = false) {
   }
 }
 
+/** 先清理旧轮询，再每 4 秒刷新；paused 只暂停后续 tick，不中止已经开始的请求。 */
 function startPoll() {
   stopPoll()
   timer = window.setInterval(() => {
@@ -55,6 +57,7 @@ function stopPoll() {
   }
 }
 
+/** 调用演示重试入口后刷新快照；本地实现仅调整失败列表和统计，不运行真实任务。 */
 async function onRetry(row: FailedTask | Record<string, unknown>) {
   const task = row as FailedTask
   busyTask.value = task.id
@@ -69,6 +72,7 @@ async function onRetry(row: FailedTask | Record<string, unknown>) {
   }
 }
 
+/** 要求精确输入确认文案后调用入口；当前 Mock 仅写本地审计，不清理服务端缓存。 */
 async function onClearCache() {
   try {
     const { value } = await ElMessageBox.prompt(

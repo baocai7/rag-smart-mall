@@ -4,6 +4,7 @@ import type { SseFrame } from './sse-parser'
 
 const EnvelopeSchema = z.record(z.string(), z.unknown())
 
+/** 兼容历史与流式引用字段别名；版本只接受正安全整数，来源名称默认值仅供展示。 */
 function citationFrom(row: Record<string, unknown>): Citation {
   const version = row.sourceVersion ?? row.version
   const page = row.pageNo ?? row.page
@@ -16,6 +17,7 @@ function citationFrom(row: Record<string, unknown>): Citation {
   }
 }
 
+/** 容忍平铺或 data 嵌套载荷；Zod 只验证对象外壳，未知事件及解析失败被忽略，并非完整字段契约校验。 */
 function parseRawEvent(frame: SseFrame): AssistantSseEvent | null {
   try {
     const raw = frame.data ? JSON.parse(frame.data) : {}
@@ -86,6 +88,7 @@ function parseRawEvent(frame: SseFrame): AssistantSseEvent | null {
   }
 }
 
+/** 将协议 id 附到业务事件，供上层记录重放断点；此处不执行事件去重。 */
 export function frameToAssistantEvent(frame: SseFrame): AssistantSseEvent | null {
   const ev = parseRawEvent(frame)
   if (ev && frame.id) {

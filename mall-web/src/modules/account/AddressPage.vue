@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * AddressPage：收货地址管理页组件。
+ * 支持收货地址列表展示、新增与编辑表单校验提交、设为默认地址以及删除确认弹窗交互。
+ */
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import AsyncState from '@/components/common/AsyncState.vue'
 import AppButton from '@/components/common/AppButton.vue'
@@ -18,6 +22,7 @@ import { isValidPhone, normalizePhone } from '@/utils/account'
 import { DEMO_REGIONS, formatRegionLabel, regionKey } from '@/utils/regions'
 import type { UserAddress } from '@/types/commerce'
 
+/** 异步拉取当前用户的收货地址列表 */
 const {
   data: addresses,
   state,
@@ -42,12 +47,23 @@ const form = reactive({
   isDefault: false,
 })
 
+/** 规范化地址列表数据，确保始终返回数组 */
 const list = computed(() => addresses.value || [])
 
+/**
+ * 根据地区编码键值查找对应的省市区条目。
+ * @param key 省市区组合键值
+ * @returns 匹配的地区对象，未命中时回退为首个默认地区
+ */
 function regionOf(key: string) {
   return DEMO_REGIONS.find((item) => regionKey(item) === key) || DEMO_REGIONS[0]
 }
 
+/**
+ * 获取地址的场景标签（优先使用自定义标签，否则根据地区与详细地址关键字自动推断）。
+ * @param addr 收货地址对象
+ * @returns 场景标签文本，无匹配时返回空字符串
+ */
 function addressSceneLabel(addr: UserAddress) {
   if (addr.addressLabel) return addr.addressLabel
   const blob = `${formatRegionLabel(addr)} ${addr.detailMasked}`
@@ -57,6 +73,9 @@ function addressSceneLabel(addr: UserAddress) {
   return ''
 }
 
+/**
+ * 打开新增地址表单，重置表单字段与校验错误（无现有地址时默认勾选设为默认）。
+ */
 function openCreate() {
   editingId.value = undefined
   Object.assign(form, {
@@ -71,6 +90,10 @@ function openCreate() {
   formOpen.value = true
 }
 
+/**
+ * 打开编辑地址表单，回填区域编码与标签并要求用户重新输入脱敏字段。
+ * @param addr 待编辑的收货地址
+ */
 function openEdit(addr: UserAddress) {
   editingId.value = addr.id
   // Masked list fields must not be submitted; require full re-entry.
@@ -86,6 +109,10 @@ function openEdit(addr: UserAddress) {
   formOpen.value = true
 }
 
+/**
+ * 执行客户端表单校验，检查收货人、11 位手机号和详细地址是否合法。
+ * @returns 字段级错误映射对象
+ */
 function clientErrors() {
   const errors: Record<string, string> = {}
   if (!form.receiver.trim()) errors.receiver = '请输入收货人'
@@ -94,6 +121,9 @@ function clientErrors() {
   return errors
 }
 
+/**
+ * 提交保存收货地址（新建或更新），校验失败时聚焦错误摘要，成功后刷新列表并关闭表单。
+ */
 async function onSave() {
   const local = clientErrors()
   if (Object.keys(local).length) {
@@ -132,6 +162,9 @@ async function onSave() {
   }
 }
 
+/**
+ * 确认删除待删除的收货地址，调用删除接口后刷新列表并提示成功。
+ */
 async function confirmDelete() {
   if (!pendingDelete.value) return
   deleting.value = true
@@ -145,11 +178,20 @@ async function confirmDelete() {
   }
 }
 
+/**
+ * 关闭触发事件所在地址卡片的 `<details>` 更多操作菜单。
+ * @param event 按钮点击事件
+ */
 function closeAddressMenu(event: Event) {
   const details = (event.currentTarget as HTMLElement).closest('details')
   if (details) details.open = false
 }
 
+/**
+ * 将指定地址设为默认收货地址，关闭菜单并刷新地址列表。
+ * @param addr 目标收货地址
+ * @param event 按钮点击事件
+ */
 async function setDefault(addr: UserAddress, event: Event) {
   closeAddressMenu(event)
   await setDefaultAddress(addr.id)
@@ -157,15 +199,22 @@ async function setDefault(addr: UserAddress, event: Event) {
   notify.success('已设为默认地址')
 }
 
+/**
+ * 请求删除指定地址，关闭菜单并打开确认删除弹窗。
+ * @param addr 待删除的收货地址
+ * @param event 按钮点击事件
+ */
 function requestDelete(addr: UserAddress, event: Event) {
   closeAddressMenu(event)
   pendingDelete.value = addr
 }
 
+/** 页面挂载时加载收货地址列表 */
 onMounted(() => {
   void load()
 })
 
+/** 页面卸载时取消未完成的地址列表请求 */
 onUnmounted(() => {
   cancel()
 })

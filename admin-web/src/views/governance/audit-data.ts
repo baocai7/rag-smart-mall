@@ -29,6 +29,7 @@ export const MASKING_POLICIES = [
   { label: '全部脱敏', value: 'FULL' },
 ]
 
+// 按浏览器本地时区展示月日时分；无效时间原样返回，不改变审计原始字段。
 export function formatAuditTime(iso?: string | null): string {
   if (!iso) return '—'
   try {
@@ -44,6 +45,7 @@ export function formatAuditTime(iso?: string | null): string {
   }
 }
 
+// 按角色返回固定展示称谓，其中人名是原型占位，不能作为真实操作员身份。
 export function formatAuditActor(entry: Pick<AuditEntryItem, 'actorUserId' | 'actorRoleCode'>): string {
   if (!entry.actorUserId) {
     return '系统'
@@ -64,6 +66,7 @@ export function formatAuditActor(entry: Pick<AuditEntryItem, 'actorUserId' | 'ac
   return `用户 #${entry.actorUserId}`
 }
 
+// 按顺序匹配操作码片段；未知值保留原码，便于排查尚未映射的动作。
 export function formatAuditAction(actionCode: string): string {
   const code = (actionCode || '').toUpperCase()
   const map: Record<string, string> = {
@@ -105,6 +108,7 @@ export function shortTraceId(traceId?: string | null): string {
   return traceId
 }
 
+// 仅校验去空白后的理由长度与精确确认短语；权限、脱敏和受理仍由后端负责。
 export function validateExportRequest(reason: string, confirmText: string): { valid: boolean; error?: string } {
   const trimmed = reason.trim()
   if (trimmed.length < MIN_EXPORT_REASON_LENGTH) {

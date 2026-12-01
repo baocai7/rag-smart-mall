@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 示例图库与嵌入式图片选择界面，共用搜索、分页、预览和选中逻辑。
+ * 初始图片为静态外链；新增通过 FileReader 生成本地数据 URL，删除也只修改本组件列表。
+ */
 import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -70,6 +74,7 @@ const triggerUpload = (): void => {
   fileInput.value?.click()
 }
 
+// 读取浏览器选中文件用于本地预览，不上传到对象存储，也不创建服务端 fileId。
 const handleFileChange = (e: Event): void => {
   const target = e.target as HTMLInputElement
   const file = target.files?.[0]
@@ -109,6 +114,7 @@ const handlePreview = (url: string, event?: MouseEvent): void => {
   previewVisible.value = true
 }
 
+// 仅在嵌入组件模式派发选择结果；单选立即返回，多选按当前列表汇总。
 const handleSelect = (img: ImageItem): void => {
   if (!props.isComponent) return // 非组件模式不处理点击选中
 

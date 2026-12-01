@@ -66,12 +66,14 @@ const demoAccounts = [
   { label: '客服代表', username: 'cs_agent', password: 'Admin123456!' },
 ];
 
+// 仅把演示账号填入表单；是否认证以及使用 Mock 还要经过后续登录分支。
 const fillDemoAccount = (username: string, password: string): void => {
   loginForm.value.username = username;
   loginForm.value.password = password;
   ElMessage.info(`已填入账号：${username}`);
 };
 
+// 先做表单校验，再按 USE_MOCK_LOGIN 选择本地演示或 Store 登录；finally 恢复提交状态。
 const handleLogin = async (): Promise<void> => {
   if (!loginFormRef.value) return;
 
@@ -123,6 +125,7 @@ const textureMaskParams = reactive<TextureMaskParams>({
 const isDark = ref<boolean>(document.documentElement.classList.contains('dark'));
 const themeMode = ref<string>(localStorage.getItem('theme-mode') || 'auto');
 
+// 登录页主题沿用 settings Store；这里只处理浏览器外观，不影响认证流程。
 const applyThemeMode = (mode: string): void => {
   themeMode.value = mode;
   if (mode === 'dark') {
@@ -182,6 +185,7 @@ function onTouchMove(e: TouchEvent): void {
   updateTexturePosition(touch.clientX, touch.clientY);
 }
 
+// 挂载后注册指针与系统主题监听，卸载回调负责移除这些事件。
 onMounted(() => {
   window.addEventListener('mousemove', onMouseMove);
   window.addEventListener('touchmove', onTouchMove);

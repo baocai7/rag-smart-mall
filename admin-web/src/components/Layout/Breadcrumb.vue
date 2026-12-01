@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 顶部面包屑导航组件。
+ * 根据当前路由 `route.matched` 中配置了 `meta.title` 的层级生成面包屑并支持点击跳转。
+ */
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -10,6 +14,9 @@ interface BreadcrumbItem {
 const route = useRoute()
 const router = useRouter()
 
+/**
+ * 计算当前路由对应的面包屑层级列表，过滤掉未设置标题的路由节点。
+ */
 const breadcrumbs = computed<BreadcrumbItem[]>(() => {
   const matched = route.matched.filter(item => item.meta?.title)
   return matched.map(item => ({
@@ -18,6 +25,10 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
   }))
 })
 
+/**
+ * 点击面包屑项时跳转到对应路由（当前所在路径不重复跳转）。
+ * @param item 被点击的面包屑节点
+ */
 function handleClick(item: BreadcrumbItem) {
   if (item.path && item.path !== route.path) {
     router.push(item.path)

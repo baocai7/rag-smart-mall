@@ -1,11 +1,12 @@
 /**
- * 后端接口路径集中定义 —— **后端契约唯一改动点**
+ * 管理端大多数接口的路径与查询参数集中定义。
  *
  * 约定：
  * - `apiClient` 的 baseURL 来自 `VITE_API_BASE_URL`（默认 `/api/v1`），
  *   因此本文件里的路径**不含 `/api/v1` 前缀**。
- * - 后端接口一旦调整，**只改本文件**，不要在各处散写路径字符串。
- * - 携带路径参数 / 查询串的接口用工厂函数生成，保证拼接与编码只出现在这一处。
+ * - 本文件只构造 URL，不请求接口、不验证权限，也不证明服务端已开放对应能力。
+ * - 平台参数路径另在 admin-platform-settings.ts 的定义中维护；知识操作核实路径在业务模块追加 /result。
+ * - 多数路径参数用 encodeURIComponent，查询串用 URLSearchParams；页码 != null 时会保留 0，由服务端判定合法性。
  * - 统一信封与业务码判定见 `./apiClient.ts`，解包见 `./envelope.ts`。
  */
 
@@ -404,7 +405,7 @@ export interface AdminKnowledgeJobQuery {
 /**
  * 管理端 —— 知识库（B05/B06/B07 子集）。
  * 需 `knowledge:manage`。Day36B–F 已开放创建/详情/元数据/商品绑定/启停；
- * 分块预览（Day39B）已开放；版本发布回滚与 Embedding/ES 未宣称完成。
+ * 这里也定义版本发布/回滚/停用路径；发出请求或收到受理回执不代表异步索引已经完成。
  */
 export const ADMIN_KNOWLEDGE_ENDPOINTS = {
   sources: (query: AdminKnowledgeSourceQuery = {}) => {
@@ -684,6 +685,7 @@ export interface AdminCsQuery {
 
 /** 管理端 —— 客服咨询队列与接管（B14/B15） */
 export const ADMIN_CS_ENDPOINTS = {
+  // 只将 status/page/size 发给服务端；priority、triggerReason、q 在 admin-cs.ts 的当前页结果上再过滤。
   inbox: (query: AdminCsQuery = {}) => {
     const params = new URLSearchParams()
     if (query.status) params.set('status', query.status)

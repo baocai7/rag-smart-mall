@@ -314,17 +314,11 @@ interface ErrorLike {
   }
 }
 
+/** 仅接受非空字符串，不 trim；错误原文的精确匹配仍保留原字符。 */
 function pickString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
-/**
- * 解析错误为中文提示。
- *
- * 优先级：后端 message 精确匹配 > 带变量 message 的前缀匹配 > 业务码映射 >
- * HTTP 状态码映射 > 后端原始 message > `fallback`。
- * 前三层会用 `console.warn` 打印原始编码与英文原文，便于联调排查。
- */
 /** 是否状态冲突（乐观锁 / 重复领取等），供页面做「刷新后重试」恢复 */
 export function isStateConflictError(error: unknown): boolean {
   const err = (error ?? {}) as ErrorLike
@@ -333,6 +327,10 @@ export function isStateConflictError(error: unknown): boolean {
   return err.response?.status === 409
 }
 
+/**
+ * 解析错误为中文提示：精确原文 > 原文前缀 > 业务码 > HTTP 状态 > 原始 message > fallback。
+ * 前三层会输出 console.warn，供排查原始编码与 TraceId；本函数不弹窗、不重试请求。
+ */
 export function resolveApiErrorMessage(error: unknown, fallback: string): string {
   const err = (error ?? {}) as ErrorLike
   const responseData = err.response?.data

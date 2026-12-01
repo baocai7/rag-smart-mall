@@ -1,60 +1,118 @@
+/**
+ * 管理端 —— 人工客服队列与会话接管接口模块。
+ *
+ * 提供人工客服队列查询、坐席统计、会话详情获取、接管工单、发送人工回复、
+ * 结束接管并归档等请求；多个失败分支会回退到本模块内存中的演示状态。
+ * 回退没有按环境开关隔离，不能把返回成功当作服务端已接管、回复或归档的凭据。
+ */
+
 import apiClient from './apiClient'
 import { ADMIN_CS_ENDPOINTS, type AdminCsQuery } from './endpoints'
 import { unwrapEnvelope } from './envelope'
 
+/** 工单优先级：高 / 中 / 低 */
 export type TicketPriority = 'HIGH' | 'MEDIUM' | 'LOW'
+/** 工单处理状态：排队等待 / 人工处理中 / 已解决 */
 export type TicketStatus = 'WAITING' | 'IN_PROGRESS' | 'RESOLVED'
+/** 触发人工接管的原因类型 */
 export type TicketTriggerReason = 'NEGATIVE_FEEDBACK' | 'LOW_CONFIDENCE' | 'USER_REQUEST'
 
+/**
+ * 人工客服咨询工单条目。
+ */
 export interface ConsultTicket {
+  /** 工单短 ID（如 C-8821） */
   id: string
+  /** 关联 AI 会话流水号 */
   sessionNo: string
+  /** 工单优先级 */
   priority: TicketPriority
+  /** 咨询来源渠道 */
   channel: string
+  /** 脱敏后的咨询摘要 */
   maskedSummary: string
+  /** 用户已等待时长描述 */
   waitTime: string
+  /** 触发人工接管原因枚举 */
   triggerReason: TicketTriggerReason
+  /** 触发原因中文展示文案 */
   triggerReasonLabel: string
+  /** 当前工单状态 */
   status: TicketStatus
+  /** 当前接管坐席名称，未接管时为 null */
   assignee: string | null
+  /** 关联商品名称 */
   associatedProduct?: string
+  /** 关联订单号 */
   associatedOrderId?: string
+  /** AI 回答置信度分数 */
   confidenceScore?: number
+  /** 工单创建时间（ISO 字符串） */
   createdAt: string
 }
 
+/**
+ * 客服会话时间线中的单条消息。
+ */
 export interface CsMessage {
+  /** 消息 ID */
   id: string
+  /** 发送方角色（买家 / 智能助手 / 人工客服 / 系统通知） */
   role: 'USER' | 'ASSISTANT' | 'AGENT' | 'SYSTEM'
+  /** 发送者展示名称 */
   senderName: string
+  /** 消息正文内容 */
   content: string
+  /** 格式化时间字符串 */
   time: string
+  /** 是否收到负面反馈（点踩） */
   negativeFeedback?: boolean
+  /** 负面反馈说明 */
   negativeFeedbackReason?: string
+  /** AI 置信度评分 */
   confidenceScore?: number
+  /** 引用的知识库片段摘要 */
   citationExcerpt?: string
 }
 
+/**
+ * 客服接管工作台详情数据。
+ */
 export interface TakeoverTicketDetail {
+  /** 当前工单基本信息 */
   ticket: ConsultTicket
+  /** 完整会话历史消息列表 */
   messages: CsMessage[]
+  /** AI 为坐席提供的辅助参考建议 */
   aiSuggestion: {
+    /** 建议参考摘录 */
     excerpt: string
+    /** 知识来源文档名称 */
     source: string
+    /** 来源页码 */
     page?: number
+    /** 建议置信度 */
     confidence: number
   }
 }
 
+/**
+ * 人工客服排队与处理效能全局统计指标。
+ */
 export interface CsStats {
+  /** 今日人工接管总数 */
   todayTakeoverCount: number
+  /** 平均响应时长（秒） */
   avgResponseSeconds: number
+  /** AI 独立解决率（百分比） */
   aiResolutionRate: number
+  /** 当前排队等待长度 */
   queueLength: number
+  /** 高优先级待处理工单数 */
   highPriorityCount: number
 }
 
-// 预设高拟真会话数据（严格对照 inbox.html 与 takeover.html 原型）
+// 原型演示用合成工单；商品、订单、时间与置信度不代表实时业务记录。
 const INITIAL_TICKETS: ConsultTicket[] = [
   {
     id: 'C-8821',
@@ -161,7 +219,7 @@ const INITIAL_MESSAGES_MAP: Record<string, CsMessage[]> = {
   ],
 }
 
-// 内存单例状态（模拟保证不同组件之间状态同步）
+// 当前模块实例内共享的演示状态；不是跨标签页、跨坐席或服务端持久化状态。
 let stateTickets: ConsultTicket[] = JSON.parse(JSON.stringify(INITIAL_TICKETS))
 let stateMessages: Record<string, CsMessage[]> = JSON.parse(JSON.stringify(INITIAL_MESSAGES_MAP))
 let activeTicketId: string | null = 'C-8821' // 默认持有 #C-8821 工单以完全吻合原型 takeover.html
@@ -173,19 +231,41 @@ if (c8821) {
   c8821.assignee = '客服-小周'
 }
 
+/**
+ * 后端人工客服会话列表接口返回的原始条目结构。
+ */
 export interface BackendCsConversation {
+  /** 会话流水号 */
   sessionNo: string
+  /** 会话状态 */
   status: string
+  /** AI 是否已暂停（处于人工接管中） */
   aiPaused: boolean
+  /** 最后消息时间 */
   lastMessageAt: string
+  /** 识别到的用户意图 */
   intent: string
+  /** 追踪状态 */
   traceStatus?: string
+  /** 用户满意度评价 */
   satisfaction: string
+  /** 是否命中知识库 */
   knowledgeHit?: boolean | null
+  /** 工具调用是否失败 */
   toolFailed?: boolean | null
+  /** 脱敏摘要 */
   maskedSummary?: string
 }
 
+/**
+ * 将后端返回的客服会话 DTO 映射为前端工作台展示用的工单结构。
+ *
+ * 优先级与触发原因由字段推导；等待时长、坐席、商品、订单及置信度含固定演示值。
+ * 此映射不能证明这些展示字段已由服务端提供。
+ *
+ * @param item 后端客服会话条目
+ * @returns 标准化的前端咨询工单对象
+ */
 function mapBackendConversation(item: BackendCsConversation): ConsultTicket {
   const isNegative = item.satisfaction === 'NEGATIVE'
   const isHuman = item.intent === 'HUMAN'
@@ -234,8 +314,18 @@ function mapBackendConversation(item: BackendCsConversation): ConsultTicket {
   }
 }
 
+/**
+ * 管理端人工客服与接管接口集合。
+ */
 export const adminCsApi = {
-  /** 获取咨询队列列表 */
+  /**
+   * 获取人工客服咨询队列列表，支持按优先级、状态、触发原因与关键词筛选；
+   * 请求失败、结构不符合条件或真实 items 为空时，都会回退至本地模拟工单列表。
+   * 额外筛选只作用于当前返回页，total 仍优先使用后端值，可能不同于筛后条数。
+   *
+   * @param query 队列筛选参数
+   * @returns 过滤后的工单列表及总数
+   */
   async getInbox(query: AdminCsQuery = {}): Promise<{ items: ConsultTicket[]; total: number }> {
     try {
       const response = await apiClient.get(ADMIN_CS_ENDPOINTS.inbox(query))
@@ -264,7 +354,7 @@ export const adminCsApi = {
         }
       }
     } catch {
-      // 真实接口未开放或测试环境时，高拟真本地状态响应
+      // 任意请求异常均进入本地演示回退，不能据此判定接口一定未开放。
     }
 
     let filtered = [...stateTickets]
@@ -290,7 +380,7 @@ export const adminCsApi = {
     }
   },
 
-  /** 获取客服与队列全局运行统计 */
+  /** 获取统计；失败时今日接管数、响应时长和解决率为预设值，仅队列数按本地状态计算。 */
   async getStats(): Promise<CsStats> {
     try {
       const response = await apiClient.get(ADMIN_CS_ENDPOINTS.stats)
@@ -307,12 +397,12 @@ export const adminCsApi = {
     }
   },
 
-  /** 获取当前坐席活动工单 ID */
+  /** 返回本模块记录的活动工单 ID，不向服务端核实当前坐席占用。 */
   getActiveTicketId(): string | null {
     return activeTicketId
   },
 
-  /** 获取工单详情与会话时间线 */
+  /** 查询详情；失败时可为未知 ID 合成工单、消息与参考建议，不能作为真实历史。 */
   async getDetail(ticketId: string): Promise<TakeoverTicketDetail> {
     try {
       const response = await apiClient.get(ADMIN_CS_ENDPOINTS.detail(ticketId))
@@ -359,7 +449,8 @@ export const adminCsApi = {
 
   /**
    * 人工接管工单
-   * 严格实施 PRD 规则：每个客服同一时间只允许一个活动工单 (0/1)；重复接管抛出 409 冲突
+   * 本地仅阻止接管与 activeTicketId 不同的工单，抛普通 Error（不是 HTTP 409）。
+   * 请求异常也可能转为演示成功；此检查不提供服务端坐席互斥能力。
    */
   async takeover(ticketId: string): Promise<{ success: boolean; ticket: ConsultTicket }> {
     if (activeTicketId && activeTicketId !== ticketId) {
@@ -378,7 +469,7 @@ export const adminCsApi = {
       if (err instanceof Error && err.message.includes('接管冲突')) {
         throw err
       }
-      // 接口未开放时的确定性状态变迁
+      // 除消息包含“接管冲突”的 Error 外，其他异常均转换为本地状态变迁。
       const target = stateTickets.find(t => t.id === ticketId)
       if (target) {
         target.status = 'IN_PROGRESS'
@@ -404,7 +495,7 @@ export const adminCsApi = {
     }
   },
 
-  /** 客服发送人工回复（追加至原会话时间线） */
+  /** 非空回复先提交接口；失败时仅追加到本地演示消息，未证明对端收到。 */
   async sendReply(ticketId: string, content: string): Promise<CsMessage> {
     if (!content.trim()) {
       throw new Error('回复内容不能为空')
@@ -429,7 +520,7 @@ export const adminCsApi = {
     }
   },
 
-  /** 结束接管并将工单办结，将会话交还 AI 托管 */
+  /** 请求结束接管；失败时只修改本地工单并追加演示通知，不能据此确认服务端已恢复 AI。 */
   async release(ticketId: string, resolution = 'RESOLVED'): Promise<{ success: boolean }> {
     try {
       const response = await apiClient.post(ADMIN_CS_ENDPOINTS.release(ticketId), { resolution })

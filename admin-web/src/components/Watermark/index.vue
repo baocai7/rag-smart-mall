@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 页面视觉水印：把设置文字或用户名绘成重复背景，定时检查节点是否还存在。
+ * 这只是浏览器展示措施；重新创建节点不等于防篡改、访问控制或服务端审计。
+ */
 import { onMounted, onUnmounted, watch } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useSettingsStore } from '@/stores/settings'
@@ -25,6 +29,7 @@ function removeWatermark(): void {
   }
 }
 
+// 优先使用自定义文字，否则依次取真实姓名、账号名和通用占位。
 function getWatermarkContent(): string {
   if (settingsStore.watermarkText) {
     return settingsStore.watermarkText
@@ -32,6 +37,7 @@ function getWatermarkContent(): string {
   return userStore.realName || userStore.username || '用户'
 }
 
+// 重建前先移除旧节点与旧定时器，设置关闭时不会继续创建水印。
 function createWatermark(): void {
   removeWatermark()
 
@@ -78,6 +84,7 @@ function createWatermark(): void {
   }, 3000)
 }
 
+// 监听水印配置变化；当前依赖列表未包含用户资料，用户名变化本身不会触发重绘。
 watch(
   () => [
     settingsStore.showWatermark,
@@ -102,6 +109,7 @@ onMounted(() => {
   createWatermark()
 })
 
+// 卸载时清理组件挂到 body 的节点以及检查定时器，避免跨页面残留。
 onUnmounted(() => {
   removeWatermark()
 })

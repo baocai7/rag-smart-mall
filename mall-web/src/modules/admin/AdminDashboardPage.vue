@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 管理端工作台首页（Dashboard）
+ * 按当前管理员角色过滤入口；指标数值、脉冲和任务均为此文件中的固定演示数据，不是实时运营统计。
+ */
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -6,6 +10,10 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 
+/**
+ * 计算当前登录管理员可见的运营概览卡片列表
+ * 根据用户所属角色（ADMIN / WAREHOUSE / OPS / CS）过滤对应的业务快捷入口卡片。
+ */
 const cards = computed(() => {
   const all = [
     {
@@ -40,6 +48,7 @@ const cards = computed(() => {
   return all.filter((c) => auth.hasAdminRole(...c.roles))
 })
 
+/** 用于页面布局展示的固定活跃度示例，不采集系统运行指标。 */
 const pulse = [
   { label: '订单', value: 74, color: 'var(--brand)' },
   { label: '商品', value: 58, color: 'var(--ai)' },
@@ -48,12 +57,17 @@ const pulse = [
   { label: 'MCP', value: 64, color: 'rgba(255,255,255,0.55)' },
 ]
 
+/** 固定的运营与巡检任务示例，不与实际任务队列同步。 */
 const tasks = [
   { code: 'SYNC-204', title: '商品索引增量同步', status: '运行中', tone: 'info' },
   { code: 'RAG-118', title: '知识源解析待复核', status: '待处理', tone: 'warning' },
   { code: 'FUL-077', title: '仓库异常订单确认', status: '高优先', tone: 'danger' },
 ]
 
+/**
+ * 跳转至指定的管理端业务页面
+ * @param path 目标路由路径
+ */
 function go(path: string) {
   router.push(path)
 }

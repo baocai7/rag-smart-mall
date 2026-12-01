@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 本地用户表格演示，权限按钮通过 permission Store 判断可见性。
+ * 表内增删改只操作示例数组，不创建账号或变更服务端角色。
+ */
 import '@/styles/functional-pages.scss'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'

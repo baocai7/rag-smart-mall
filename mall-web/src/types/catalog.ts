@@ -8,6 +8,7 @@ export type CategoryNode = {
   children?: CategoryNode[]
 }
 
+/** SKU 的 stockHint 只供展示和交互提示，加购及结算仍需服务端重新核定可售性。 */
 export type ProductSku = {
   id: string
   code: string
@@ -60,6 +61,7 @@ export type ProductQuery = {
   size?: number
 }
 
+/** 检索可返回非精确总数或陈旧索引提示，调用方应连同分页数据保留这些状态。 */
 export type PageResult<T> = {
   items: T[]
   total: number

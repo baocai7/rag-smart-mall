@@ -1,3 +1,4 @@
+// 配置 Element Plus Sass 公共变量的颜色和圆角；必须在消费主题变量的组件样式前加载，页面局部细化仍由 CSS 负责。
 // Shared Element Plus shape tokens. Component-level refinements live in base.css.
 @forward 'element-plus/theme-chalk/src/common/var.scss' with (
   $colors: (

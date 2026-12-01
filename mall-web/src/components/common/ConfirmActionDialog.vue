@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 组合通用弹窗与危险操作确认；可要求输入目标名称，最终操作由父组件响应 confirm 执行。 */
 import { computed, ref, watch } from 'vue'
 import AppButton from './AppButton.vue'
 import AppDialog from './AppDialog.vue'
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 
 const typedName = ref('')
 
+/** 每次重新打开均清空已输入名称，避免沿用上一次确认。 */
 watch(
   () => props.modelValue,
   (open) => {
@@ -34,6 +36,7 @@ watch(
   },
 )
 
+/** 忙碌时不可确认；需要名称时对用户输入去首尾空白后作精确比较。 */
 const canConfirm = computed(() => {
   if (props.busy) return false
   if (!props.requireName) return true

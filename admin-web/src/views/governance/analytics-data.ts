@@ -43,6 +43,7 @@ export const DEMO_ZERO_RESULT_QUERIES: ZeroResultQueryItem[] = [
   { query: '机械表', count: 12, suggestion: '建议核对类目上下架规则' },
 ]
 
+// 结构预览用固定漏斗数字，不由搜索遥测查询计算。
 export const DEMO_PREVIEW_METRICS = {
   todaySearches: 62,
   searchClickRate: '68.5%',
@@ -104,6 +105,7 @@ export function calculateZeroResultRate(totalSearches: number, totalNoResults: n
 /**
  * 计算按日趋势中的平均检索耗时
  */
+// 对有搜索量的日期做等权平均，未按每日 searches 加权；结果不是全量请求的平均延迟。
 export function calculateAverageLatency(
   trends: Array<{ searches: number; averageLatencyMs: number }>,
 ): string {

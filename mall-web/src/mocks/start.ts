@@ -1,3 +1,4 @@
+/** 仅 Mock 开关启用且非 staging/production 时动态启动 Service Worker；未处理请求直接放行，放行不代表后端一定可用。 */
 import { runtimeConfig } from '@/app/runtime-config'
 
 export async function startMockWorker() {

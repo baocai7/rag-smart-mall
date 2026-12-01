@@ -1,3 +1,7 @@
+/**
+ * 黄金评测与质量报表请求和演示回退。
+ * 多个 catch 不区分失败类型，回退结果可能看似评测成功；不可据此宣称真实评测或服务端写入完成。
+ */
 import type { AxiosRequestConfig } from 'axios'
 import apiClient from './apiClient'
 import { ADMIN_EVALUATION_ENDPOINTS } from './endpoints'
@@ -70,7 +74,7 @@ export interface DegradationEvent {
   status: 'RESOLVED' | 'ACTIVE'
 }
 
-// 预设高拟真黄金评测集（严格对照 golden-set.html 原型）
+// 原型演示数据集摘要；totalCases 不等于下方实际列出的演示题目条数。
 const INITIAL_DATASETS: GoldenDataset[] = [
   {
     id: 'set-v5',
@@ -107,6 +111,7 @@ const INITIAL_DATASETS: GoldenDataset[] = [
   },
 ]
 
+/** 合成评测案例；PASS/FAIL 与“已创建排查任务”等文本是演示内容，未在本模块执行测试或建任务。 */
 const INITIAL_TEST_CASES_MAP: Record<string, GoldenTestCase[]> = {
   'set-v5': [
     {
@@ -189,6 +194,7 @@ const INITIAL_TEST_CASES_MAP: Record<string, GoldenTestCase[]> = {
   ],
 }
 
+/** 按时间范围预设的演示指标，不是从问答或检索日志计算得到。 */
 const QUALITY_METRICS_MAP: Record<string, RAGQualityMetrics> = {
   today: {
     timeRange: 'today',
@@ -242,6 +248,7 @@ const INTENT_DISTRIBUTIONS: UserIntentDistribution[] = [
   { intent: '边界外（拒答）', ratio: '5%', citationRate: '—', dislikeRate: '—' },
 ]
 
+/** 预设降级事件，不证明当前系统曾发生这些事件或执行过相应自愈。 */
 const DEGRADATION_EVENTS: DegradationEvent[] = [
   {
     id: 'evt-1',
@@ -273,7 +280,7 @@ let stateDatasets = JSON.parse(JSON.stringify(INITIAL_DATASETS)) as GoldenDatase
 let stateTestCases = JSON.parse(JSON.stringify(INITIAL_TEST_CASES_MAP)) as Record<string, GoldenTestCase[]>
 
 export const adminQualityApi = {
-  /** 获取所有黄金评测数据集 */
+  /** 查询数据集；失败返回本地演示摘要的数组浅拷贝。 */
   async getDatasets(): Promise<GoldenDataset[]> {
     try {
       const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasets, { silent: true } as unknown as AxiosRequestConfig)
@@ -283,7 +290,7 @@ export const adminQualityApi = {
     }
   },
 
-  /** 获取指定数据集的测试案例 */
+  /** 查询题目；失败返回本地题目数组或空数组，不代表服务端数据集为空。 */
   async getTestCases(datasetId: string): Promise<GoldenTestCase[]> {
     try {
       const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.datasetCases(datasetId), { silent: true } as unknown as AxiosRequestConfig)
@@ -293,7 +300,7 @@ export const adminQualityApi = {
     }
   },
 
-  /** 触发黄金集离线自动化评测 */
+  /** 请求评测；失败会合成编号和固定指标并更新本地摘要，没有实际执行用例或创建排查任务。 */
   async runEvaluation(datasetId: string): Promise<EvaluationRunResult> {
     try {
       const response = await apiClient.post(ADMIN_EVALUATION_ENDPOINTS.runEval(datasetId), undefined, { silent: true } as unknown as AxiosRequestConfig)
@@ -326,7 +333,7 @@ export const adminQualityApi = {
     }
   },
 
-  /** 新建评测数据集 */
+  /** 仅在本地内存创建草稿数据集，不发送创建请求，页面刷新后不持久化。 */
   async createDataset(payload: { name: string; description?: string }): Promise<GoldenDataset> {
     const newSet: GoldenDataset = {
       id: `set-custom-${Date.now()}`,
@@ -342,7 +349,7 @@ export const adminQualityApi = {
     return newSet
   },
 
-  /** 获取指定时间范围的 RAG 质量全局指标报表 */
+  /** 查询质量指标；失败使用该时间范围的预设演示值，不代表真实质量水平。 */
   async getQualityMetrics(timeRange: 'today' | '7d' | '30d' = 'today'): Promise<RAGQualityMetrics> {
     try {
       const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.qualityMetrics(timeRange), { silent: true } as unknown as AxiosRequestConfig)
@@ -352,12 +359,12 @@ export const adminQualityApi = {
     }
   },
 
-  /** 获取用户问题意图聚类分布 */
+  /** 直接返回固定意图分布的数组浅拷贝，不请求服务端或执行聚类。 */
   async getIntentDistribution(): Promise<UserIntentDistribution[]> {
     return [...INTENT_DISTRIBUTIONS]
   },
 
-  /** 获取近期降级与告警事件日志 */
+  /** 查询降级事件；失败使用预设事件列表，不能据此判断实时健康。 */
   async getDegradationEvents(): Promise<DegradationEvent[]> {
     try {
       const response = await apiClient.get(ADMIN_EVALUATION_ENDPOINTS.degradationEvents, { silent: true } as unknown as AxiosRequestConfig)

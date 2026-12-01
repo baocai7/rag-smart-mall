@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 读取订单状态并显式发起模拟支付，不对接真实支付渠道；兼容真实建单与订单域开关不同步时的 history.state 快照。 */
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ErrorState from '@/components/common/ErrorState.vue'
@@ -60,6 +61,7 @@ const realCheckoutNotice = computed(() => {
 })
 const canPay = computed(() => kind.value === 'pending' || kind.value === 'failed')
 
+/** 把订单状态映射为页面结果；除待支付和取消外均视作已支付，replay 决定是否显示重复支付提示。 */
 function kindFromOrder(current: Order, replay = false): ResultKind {
   if (current.status === 'PENDING_PAYMENT') return 'pending'
   if (current.status === 'CANCELLED') return 'cancelled'
@@ -70,6 +72,7 @@ function asApiError(caught: unknown) {
   return caught instanceof ApiError ? caught : null
 }
 
+/** 仅采用 history.state 中 ID 与当前路由一致的订单；这是结算传入的快照，不保证刷新后仍是最新状态。 */
 function readCheckoutStateOrder(): Order | null {
   const state = window.history.state as { order?: Order } | null
   const candidate = state?.order
@@ -77,6 +80,7 @@ function readCheckoutStateOrder(): Order | null {
   return candidate
 }
 
+/** 优先按接入模式读取订单；真实建单但订单域未接入时只接受结算快照，不向 Mock 查询真实订单。 */
 async function load() {
   if (!auth.isLoggedIn) {
     await router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -85,7 +89,7 @@ async function load() {
   loading.value = true
   payError.value = ''
   try {
-    // Real checkout without order bypass: MSW cannot see server-created orders.
+    // 真实建单但订单域仍由 MSW 模拟时，本地库看不到服务端创建的订单。
     if (realCheckout.value && !realOrder.value) {
       const fromState = fromCheckout.value ? readCheckoutStateOrder() : null
       if (fromState) {
@@ -122,6 +126,7 @@ async function load() {
   }
 }
 
+/** 支付失败保持可重试状态；遇到 409 再查询订单，若已支付则转为重复支付展示，不据此证明真实渠道幂等。 */
 async function pay(succeed: boolean) {
   if (!order.value || paying.value) return
   if (order.value.status === 'CANCELLED') {
@@ -137,7 +142,7 @@ async function pay(succeed: boolean) {
     kind.value = kindFromOrder(next, replay)
   } catch (caught) {
     const error = asApiError(caught)
-    // Already paid / illegal state: refresh and surface as duplicate when possible.
+    // 冲突可能来自重复支付或状态变化；重新读取后再决定展示结果。
     if (error?.status === 409 && order.value) {
       try {
         const latest = await getOrder(order.value.id)
@@ -152,7 +157,7 @@ async function pay(succeed: boolean) {
           return
         }
       } catch {
-        // fall through to failed
+        // 无法确认最新状态时继续进入下方失败分支。
       }
     }
     payError.value = error?.message || (caught instanceof Error ? caught.message : '支付失败')

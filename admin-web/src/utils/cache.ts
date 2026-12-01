@@ -9,6 +9,7 @@ interface CacheStats {
   memoryCount: number;
 }
 
+/** 带前缀的 localStorage 与内存缓存；TTL 为毫秒，读取时检查到期，未启动定时清理。 */
 class CacheManager {
   private prefix: string;
   private memoryCache: Map<string, CacheEntry<unknown>>;
@@ -24,6 +25,7 @@ class CacheManager {
     return `${this.prefix}${key}`;
   }
 
+  /** 持久化失败仍写入内存；内存保存原对象引用，持久化保存 JSON 序列化结果。 */
   set<T>(key: string, value: T, ttl: number = this.defaultTTL): void {
     const cacheKey = this.generateKey(key);
     const expireTime = Date.now() + ttl;
@@ -40,6 +42,7 @@ class CacheManager {
     this.memoryCache.set(key, { value, expireTime });
   }
 
+  /** 优先读取未过期的持久化项，再读内存；到期删除，缺失返回 null（与缓存 null 无法区分）。 */
   get<T = unknown>(key: string): T | null {
     const cacheKey = this.generateKey(key);
 
@@ -79,6 +82,7 @@ class CacheManager {
     this.memoryCache.delete(key);
   }
 
+  /** 只清本实例前缀的持久化项与本实例内存，不清整个 localStorage。 */
   clear(): void {
     try {
       Object.keys(localStorage).forEach(key => {
@@ -97,6 +101,7 @@ class CacheManager {
     return this.get(key) !== null;
   }
 
+  /** totalSize 是存储字符串长度估计，不是实际字节数；计数包含尚未清理的过期项。 */
   getStats(): CacheStats {
     let count = 0;
     let totalSize = 0;
@@ -119,6 +124,7 @@ class CacheManager {
     };
   }
 
+  /** 显式清理到期或损坏的持久化项与到期内存项；调用时执行，不自动调度。 */
   cleanup(): void {
     try {
       Object.keys(localStorage).forEach(key => {
@@ -146,7 +152,9 @@ class CacheManager {
   }
 }
 
+/** 内存请求结果缓存与同 key 在途 Promise 合并；调用方负责使 key 包含用户、参数等隔离维度。 */
 class RequestCache {
+  // clear/remove 只移除映射，不取消真实请求；在途请求随后完成时仍可能重新写入结果缓存。
   private cache: Map<string, CacheEntry<unknown>>;
   private pendingRequests: Map<string, Promise<unknown>>;
 
@@ -155,6 +163,7 @@ class RequestCache {
     this.pendingRequests = new Map();
   }
 
+  /** 命中结果直接返回；同 key 请求复用 Promise，成功后起算 TTL，失败不缓存并重新抛出。 */
   async get<T>(key: string, fetchFn: () => Promise<T>, ttl = 5000): Promise<T> {
     const cached = this.cache.get(key);
     if (cached && Date.now() < cached.expireTime) {

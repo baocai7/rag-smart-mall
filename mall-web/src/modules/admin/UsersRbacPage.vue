@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 本地用户与角色演示管理；操作人从当前后台状态取值，用于模拟审计，不构成服务端身份凭证。 */
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -63,6 +64,7 @@ async function toggleStatus(row: PlatformUser | Record<string, unknown>) {
   }
 }
 
+/** 确认后调用模拟重置并一次展示生成的临时字符串；当前 Mock 不修改真实认证系统。 */
 async function onReset(row: PlatformUser | Record<string, unknown>) {
   const user = row as PlatformUser
   try {
@@ -90,6 +92,7 @@ async function onReset(row: PlatformUser | Record<string, unknown>) {
   }
 }
 
+/** 复制角色数组作为抽屉草稿，避免勾选时直接修改表格行。 */
 function openRoles(row: PlatformUser | Record<string, unknown>) {
   const user = row as PlatformUser
   editing.value = user
@@ -97,6 +100,7 @@ function openRoles(row: PlatformUser | Record<string, unknown>) {
   roleDrawer.value = true
 }
 
+/** 携带读取时版本提交，冲突或其它错误后刷新列表；当前 Mock 校验最后一位管理员保护。 */
 async function saveRoles() {
   if (!editing.value) return
   busyId.value = editing.value.id

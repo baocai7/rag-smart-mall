@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商城首页分别加载分类、首页商品和推荐；卡片入口与加购复用公共能力，数据来源由各 API 的接入配置决定。 */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
@@ -29,6 +30,7 @@ const categoryImages: Record<string, string> = {
   '数码配件': '/products/earbuds.jpg',
 }
 
+/** 按名称包含关系选择本地示例图片；没有命中时使用默认图片，不取分类专属媒体。 */
 function getCategoryImage(name: string): string {
   for (const [key, img] of Object.entries(categoryImages)) {
     if (name.includes(key) || key.includes(name)) return img
@@ -36,7 +38,7 @@ function getCategoryImage(name: string): string {
   return '/products/headphones-silver.jpg'
 }
 
-/** 动态分类列表：优先从后端加载全部分类，后端未响应时兜底使用 CATEGORY_RAIL */
+/** 优先展示分类接口的非空结果；加载中、空结果或失败时均回退为本地 CATEGORY_RAIL。 */
 const displayCategories = computed(() => {
   if (categoriesData.value && categoriesData.value.length > 0) {
     return categoriesData.value.map((node) => ({
@@ -61,7 +63,7 @@ const {
 } = useAsyncTask((signal) => fetchHomeRecommendations(signal))
 
 const newArrivals = computed(() => {
-  // 优先展示真实接口返回的最新在售商品（包含后台新上架的商品）
+  // 优先使用首页商品接口结果；这里仅取前 4 件，不自行判断上架时间或接口来源。
   if (homeProducts.value && homeProducts.value.length > 0) {
     return homeProducts.value.slice(0, 4).map(
       (product): RecommendItem => ({
@@ -77,12 +79,14 @@ const newArrivals = computed(() => {
 })
 
 const selected = computed(() => recommendations.value || [])
+/** 新品区有商品即展示；请求结束且无商品时显示空态，此处不单独呈现首页商品查询错误。 */
 const featureStatus = computed(() => {
   if (newArrivals.value.length) return 'success'
   if (productsState.value === 'loading' || recommendState.value === 'loading') return 'loading'
   return 'empty'
 })
 
+/** 三个区域独立发起异步请求，互不等待；各区域状态由各自 useAsyncTask 管理。 */
 onMounted(() => {
   void loadCategories()
   void loadProducts()

@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B14 咨询队列 —— 完整全功能高拟真流转与防冲突控制。
- * 严格对照原型 inbox.html 与 PRD 业务规则：
- * 1. 每个客服同一时间只允许一个活动工单（0/1 约束）
- * 2. AI 置信度低、用户点踩或主动请求人工时进入本队列，摘要严格脱敏
- * 3. 一键原子接管，无缝流转至 B15 会话接管台
+ * 咨询队列：读取 API 层的工单与统计，接管前检查本地活动工单并跳转会话台。
+ * 本地互斥检查只能避免已知冲突，最终接管结果和跨坐席约束由 API 层及服务端决定。
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -33,6 +30,7 @@ const activeTicketId = ref<string | null>(null)
 const page = ref(1)
 const pageSize = ref(20)
 
+// 初始统计为演示值，只有队列与统计请求都成功后才被替换。
 const stats = reactive<CsStats>({ ...DEMO_CS_STATS })
 
 const filters = reactive({
@@ -72,6 +70,7 @@ function asTicket(row: unknown): ConsultTicket {
   return row as ConsultTicket
 }
 
+// 先检查客户端已有活动工单；通过后调用接管接口，成功响应后才跳转。
 async function handleTakeover(ticket: ConsultTicket) {
   const check = canTakeoverTicket(activeTicketId.value, ticket.id)
   if (!check.allowed) {

@@ -1,3 +1,4 @@
+/** 商城合成展示数据，供目录 Mock、后台演示与页面示例共用；商品价格、库存、说明及政策均为预设素材，不能视为真实经营事实。 */
 import type { CategoryNode, ProductDetail, ProductSummary } from '@/types/catalog'
 
 export const demoCategoryTree: CategoryNode[] = [
@@ -36,7 +37,7 @@ export const demoCategoryTree: CategoryNode[] = [
   { id: 'c-outdoor', code: 'OUTDOOR', name: '出行户外', level: 1 },
 ]
 
-/** Flat chips for home / quick nav */
+/** 根分类的扁平投影，供首页或快捷入口展示；不包含子分类。 */
 export const demoCategories = demoCategoryTree.map((c) => ({ id: c.id, name: c.name }))
 
 const baseProducts: ProductDetail[] = [
@@ -371,8 +372,10 @@ const baseProducts: ProductDetail[] = [
   },
 ]
 
+/** 详情直接暴露基础数组引用，部分演示交易/库存操作会在运行时修改其中 SKU 的 stockHint。 */
 export const demoProductDetails = baseProducts
 
+/** 模块初始化时投影出列表摘要；默认 SKU 当时按在售且有库存选择，后续详情变化不会自动重新计算此数组。 */
 export const demoProducts: ProductSummary[] = baseProducts.map((p) => ({
   id: p.id,
   title: p.title,
@@ -393,5 +396,5 @@ export const homeAnnouncements = [
   'AI 问答可引用商品说明书来源；无依据时会明确拒答。',
 ]
 
-/** Query flag `es=down` on search page triggers degraded UI */
+/** 搜索页演示故障所用的查询参数说明常量，不会主动改变真实 ES 状态。 */
 export const SEARCH_DEGRADED_FLAG = 'es=down'

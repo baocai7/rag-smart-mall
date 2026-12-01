@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 权限不足提示视图，不实施鉴权；路由和接口仍需各自判断访问权限。 */
 defineProps<{
   title?: string
   message?: string

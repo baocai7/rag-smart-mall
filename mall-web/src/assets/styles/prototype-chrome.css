@@ -1,3 +1,4 @@
+/* 商城外壳与共用按钮样式，包含页头、页脚和响应式导航；后续同选择器规则仍按 CSS 层叠覆盖。 */
 /* Apple / Editorial chrome from mall-ui-prototype — shells only, not page bodies. */
 
 :root {
@@ -673,6 +674,7 @@
   }
 }
 
+/* 减少动态效果偏好下关闭页头 backdrop-filter 并使用实色背景。 */
 @media (prefers-reduced-motion: reduce) {
   .site-header {
     backdrop-filter: none;

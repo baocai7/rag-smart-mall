@@ -1,3 +1,4 @@
+/** 客服咨询与 FAQ 的本地演示库，队列由预设摘要生成；发布后的索引完成由定时器模拟，不触发真实检索索引。 */
 import type {
   ConsultQuery,
   ConsultTicket,
@@ -123,6 +124,7 @@ function seed(): DbState {
   return { tickets, faqs }
 }
 
+/** 本地记录缺失或无法解析时回退种子，只检查 tickets/faqs 字段是否存在。 */
 function load(): DbState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -141,6 +143,7 @@ function save() {
 
 let db = load()
 
+/** 对演示工单按关键词、意图、满意度、知识命中和工具失败过滤，按最后消息时间排序后分页。 */
 export async function listConsultTickets(
   query: ConsultQuery = {},
 ): Promise<PageResult<ConsultTicket>> {
@@ -177,6 +180,7 @@ export async function listFaqs(status?: FaqStatus | ''): Promise<FaqItem[]> {
   return items.sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt))
 }
 
+/** 问题和答案不能为空；更新时按原始输入是否变化决定版本加一，新建以草稿状态保存。 */
 export async function saveFaq(
   input: Partial<FaqItem> & { question: string; answer: string },
 ): Promise<FaqItem> {
@@ -219,6 +223,7 @@ export async function saveFaq(
   return structuredClone(item)
 }
 
+/** 限制草稿/审核/发布/停用之间的动作；发布时提升版本并用 900ms 定时器将模拟索引标为成功。 */
 export async function transitionFaq(
   id: string,
   action: 'submit' | 'publish' | 'disable',

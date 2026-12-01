@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 智购 AI 多轮导购模式组件
+ * 支持收集用户偏好槽位、快捷选项追问、多轮商品推荐卡片及参数对比表格展示，并提供一键加购与详情跳转
+ */
 import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, ChatDotRound, Promotion, Refresh, ShoppingCart, User } from '@element-plus/icons-vue'
@@ -11,11 +15,19 @@ const router = useRouter()
 const cart = useCartStore()
 const { messages, slotSummary, round, busy, send, onChip, reset, MAX_ROUNDS } = useShoppingGuide()
 
+/** 输入框导购需求文本 */
 const composer = ref('')
+/** 对话消息滚动容器引用 */
 const conversation = ref<HTMLElement | null>(null)
+/** 正在执行加购请求的商品 ID */
 const addingId = ref<string | null>(null)
+/** 刚刚成功加购的商品 ID 集合（用于短暂展示“已加购”反馈态） */
 const addedIds = ref<Set<string>>(new Set())
 
+/**
+ * 在下次 DOM 更新后将导购对话区域滚动到底部
+ * 根据系统减少动画偏好自动选择平滑或即时滚动
+ */
 function scrollToBottom() {
   nextTick(() => {
     conversation.value?.scrollTo({
@@ -25,11 +37,17 @@ function scrollToBottom() {
   })
 }
 
+/**
+ * 监听导购消息条数变化，新增消息后自动滚到底部
+ */
 watch(
   () => messages.value.length,
   () => scrollToBottom(),
 )
 
+/**
+ * 提交输入框中的导购需求文本，发送后清空输入框并滚动到底部
+ */
 async function onSend() {
   const q = composer.value
   if (!q.trim() || busy.value) return
@@ -38,15 +56,29 @@ async function onSend() {
   scrollToBottom()
 }
 
+/**
+ * 点击快捷回答选项芯片，触发导购追问推进并滚动到底部
+ * @param msg 当前所属的导购消息对象
+ * @param chip 被选中的快捷选项（包含展示文案与值）
+ */
 async function pickChip(msg: GuideMessage, chip: { label: string; value: string }) {
   await onChip(msg, chip)
   scrollToBottom()
 }
 
+/**
+ * 跳转到指定商品的详情页
+ * @param id 商品 ID
+ */
 function goProduct(id: string) {
   router.push(`/product/${id}`)
 }
 
+/**
+ * 将推荐商品直接加入购物车（自动选取首个在售且有库存的 SKU）
+ * 成功后短暂标记“已加购”状态并弹出成功提示；无可用 SKU 或失败时给出提示
+ * @param product 推荐商品详情对象
+ */
 async function addCart(product: ProductDetail) {
   const sku = product.skus.find((s) => s.onSale && s.stockHint > 0)
   if (!sku) {

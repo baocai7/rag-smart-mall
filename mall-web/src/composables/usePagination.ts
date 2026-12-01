@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { UI } from '@/constants/ui'
 
+/** UI 页码从 1 开始，页大小限制在全局范围；setPage 只限制下界，不按 totalPages 自动截断。 */
 export function usePagination(initialPage = 1, initialSize = UI.defaultPageSize) {
   const page = ref(initialPage)
   const pageSize = ref(Math.min(UI.maxPageSize, Math.max(1, initialSize)))

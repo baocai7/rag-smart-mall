@@ -1,3 +1,7 @@
+/**
+ * 反馈标注接口与原型演示回退共存；本地状态仅存活于当前模块实例。
+ * 真实接口结果不会自动同步到 stateFeedbacks，不能将本地列表当作服务端记录全集。
+ */
 import type { AxiosRequestConfig } from 'axios'
 import apiClient from './apiClient'
 import { ADMIN_FEEDBACK_ENDPOINTS } from './endpoints'
@@ -40,6 +44,7 @@ export interface FeedbackStats {
   categoryDistribution: Record<AnnotationCategory, number>
 }
 
+/** 分类对应的说明与跳转建议，仅用于人工排查导航，不会自动执行修复。 */
 export const ANNOTATION_CATEGORY_MAP: Record<AnnotationCategory, { label: string; hint: string; targetActionLabel: string; targetRoute: string }> = {
   KNOWLEDGE_GAP: {
     label: '知识缺失',
@@ -73,6 +78,7 @@ export const ANNOTATION_CATEGORY_MAP: Record<AnnotationCategory, { label: string
   },
 }
 
+/** 原型展示用合成反馈；问答、时间、TraceId 与商品信息不代表线上反馈。 */
 const INITIAL_FEEDBACKS: FeedbackItem[] = [
   {
     id: 'fb-101',
@@ -141,7 +147,7 @@ const INITIAL_FEEDBACKS: FeedbackItem[] = [
 let stateFeedbacks = JSON.parse(JSON.stringify(INITIAL_FEEDBACKS)) as FeedbackItem[]
 
 export const adminFeedbackApi = {
-  /** 获取点踩反馈列表，支持状态过滤（PENDING / ANNOTATED） */
+  /** 查询反馈并按状态过滤；任意请求异常回退本地演示列表，silent 仅抑制统一错误提示。 */
   async getFeedbacks(status?: FeedbackStatus): Promise<FeedbackItem[]> {
     try {
       const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.feedbacks(status), { silent: true } as unknown as AxiosRequestConfig)
@@ -152,7 +158,7 @@ export const adminFeedbackApi = {
     }
   },
 
-  /** 标注一条反馈并闭环进入调优链路 */
+  /** 先要求 ID 存在于本地演示列表，再请求标注；失败只更新本地状态，不会自动触发调优。 */
   async annotate(id: string, payload: AnnotatePayload): Promise<FeedbackItem> {
     const target = stateFeedbacks.find((item) => item.id === id)
     if (!target) {
@@ -171,7 +177,7 @@ export const adminFeedbackApi = {
     }
   },
 
-  /** 撤销标注状态（重置为 PENDING） */
+  /** 同样先检查本地 ID；请求失败时只重置本地演示标注，不证明服务端已撤销。 */
   async reset(id: string): Promise<FeedbackItem> {
     const target = stateFeedbacks.find((item) => item.id === id)
     if (!target) {
@@ -190,7 +196,7 @@ export const adminFeedbackApi = {
     }
   },
 
-  /** 统计待标注与已标注数据分布 */
+  /** 请求反馈统计；失败时仅按本地演示记录计算待标注数与分类分布。 */
   async getStats(): Promise<FeedbackStats> {
     try {
       const response = await apiClient.get(ADMIN_FEEDBACK_ENDPOINTS.stats, { silent: true } as unknown as AxiosRequestConfig)

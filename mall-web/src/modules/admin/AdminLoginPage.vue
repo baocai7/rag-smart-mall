@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 运营台后台演示登录页
+ * 表单校验后调用本地 auth.loginAdmin；成功后跳转到来源管理路由或运营台首页，不代表服务端管理员认证。
+ */
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -11,16 +15,22 @@ const route = useRoute()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
+/** 登录表单数据（默认填充管理员演示账号） */
 const form = reactive({
   account: 'admin',
   password: 'admin123',
 })
 
+/** 表单字段校验规则 */
 const rules: FormRules = {
   account: [{ required: true, message: '请输入后台账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 
+/**
+ * 提交登录表单并执行后台登录逻辑
+ * 校验表单后调用 auth.loginAdmin 进行本地演示账号判断；失败提示错误，成功跳转到目标管理路由。
+ */
 async function onSubmit() {
   if (!formRef.value) return
   const ok = await formRef.value.validate().catch(() => false)

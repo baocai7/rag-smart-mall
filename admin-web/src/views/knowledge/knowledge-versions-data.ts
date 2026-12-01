@@ -1,3 +1,7 @@
+/**
+ * 知识版本页面的演示来源、版本和差异片段，均为静态展示样例。
+ * DEMO_SOURCE 的 ID 用于页面的本地模拟分支，演示发布或回滚不切换真实检索索引。
+ */
 import type { KnowledgeSourceItem, KnowledgeVersionItem } from '@/api/admin-knowledge'
 
 export interface KnowledgeVersionDisplayItem extends KnowledgeVersionItem {
@@ -98,6 +102,7 @@ export const DEMO_VERSIONS: KnowledgeVersionDisplayItem[] = [
   },
 ]
 
+// 固定增改片段示例，未对用户选中的两份版本执行文本差异计算。
 export const DEMO_DIFF_CHUNKS: VersionDiffChunk[] = [
   {
     chunkNo: 1087,

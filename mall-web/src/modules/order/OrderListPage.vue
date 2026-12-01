@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 先读取当前用户全部订单，再在浏览器按页签筛选并计数；计数只覆盖本次列表返回的记录。 */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AsyncState from '@/components/common/AsyncState.vue'
@@ -55,6 +56,7 @@ const acting = ref(false)
 const nowTick = ref(Date.now())
 let payTimer: number | undefined
 
+/** 显式读取定时更新的响应式时钟，以触发依赖当前时间的支付剩余提示重新渲染。 */
 function headExtra(order: Order) {
   void nowTick.value
   return orderHeadExtra(order)
@@ -73,6 +75,7 @@ function setTab(next: OrderTab) {
   void router.replace({ query: next === 'ALL' ? {} : { status: next } })
 }
 
+/** 确认取消后刷新列表，失败保留目标并提示；acting 限制本页同时执行的订单动作。 */
 async function confirmCancel() {
   if (!pendingCancel.value || acting.value) return
   acting.value = true
@@ -88,6 +91,7 @@ async function confirmCancel() {
   }
 }
 
+/** 确认收货成功后清空目标并重载列表，最终可收货状态由接口校验。 */
 async function confirmReceive() {
   if (!pendingReceive.value || acting.value) return
   acting.value = true
@@ -103,6 +107,7 @@ async function confirmReceive() {
   }
 }
 
+/** 逐项调用公共加购能力，部分成功也会提示；不会把整单视为原子加购。 */
 async function buyAgain(order: Order) {
   let added = 0
   for (const item of order.items) {
@@ -112,6 +117,7 @@ async function buyAgain(order: Order) {
   if (added) notify.success('已再次加入购物车')
 }
 
+/** 真实订单模式尚未开放售后页签，遇到该 URL 条件时移除筛选。 */
 watch(
   [realOrder, tab],
   ([isReal, currentTab]) => {
@@ -122,6 +128,7 @@ watch(
   { immediate: true },
 )
 
+/** 未登录时跳登录页；已登录则加载订单，并每 30 秒驱动待支付文案刷新，不在此处自动关闭订单。 */
 onMounted(() => {
   if (!auth.isLoggedIn) {
     void router.replace({ path: '/login', query: { returnUrl: route.fullPath } })
@@ -133,6 +140,7 @@ onMounted(() => {
   }, 30_000)
 })
 
+/** 取消由 useAsyncTask 管理的列表请求，并清理本页支付提示时钟。 */
 onUnmounted(() => {
   cancel()
   if (payTimer !== undefined) window.clearInterval(payTimer)

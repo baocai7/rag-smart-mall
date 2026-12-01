@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 商城顶部导航与移动菜单；分类来自目录接口，购物车数量与账号展示分别由对应 store 提供。 */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { fetchCategoryTree } from '@/api/domains/catalog/catalog.api'
@@ -15,6 +16,7 @@ const cartBadge = useCartBadgeStore()
 const menuOpen = ref(false)
 const categories = ref<CategoryNode[]>([])
 
+/** 首次挂载加载分类，失败或空列表时保留静态场景入口；不在此处重试。 */
 onMounted(async () => {
   try {
     const nodes = await fetchCategoryTree()
@@ -50,7 +52,7 @@ const links = computed<NavLinkItem[]>(() => {
   ]
 
   if (categories.value.length > 0) {
-    // 优先动态展示真实一级分类（最多展示前 5 个，保证导航栏排版优雅）
+    // 优先展示目录接口返回的前 5 个一级分类；该接口的数据来源由当前接入模式决定。
     const categoryLinks: NavLinkItem[] = categories.value.slice(0, 5).map((node) => ({
       to: `/category?categoryId=${node.id}`,
       label: node.name,
@@ -95,6 +97,7 @@ const afterSaleBackTo = computed(() => {
   return id ? `/orders/${id}` : '/orders'
 })
 
+/** 通过根元素类名配合移动端菜单样式；卸载时移除，避免影响后续页面。 */
 watch(menuOpen, (open) => {
   document.documentElement.classList.toggle('nav-open', open)
 })

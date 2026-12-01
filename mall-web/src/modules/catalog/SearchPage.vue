@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 搜索页将关键词与筛选写入 URL；区分请求不可用和响应声明的语义回退，实际检索模式以响应字段为准。 */
 import { computed, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppPagination from '@/components/common/AppPagination.vue'
@@ -32,7 +33,7 @@ type SearchFilters = {
   sort: SortKey
   page: number
   es: string
-  /** Real API only: omit | bm25 | hybrid (server may still return BM25_FALLBACK). */
+  /** 仅真实搜索发送显式模式；即使请求 hybrid，响应仍可能声明 BM25_FALLBACK。 */
   mode: SearchModeParam
 }
 
@@ -43,6 +44,7 @@ const tree = ref<CategoryNode[]>([])
 const brands = ref<string[]>([])
 const draftQ = ref('')
 
+/** 仅接受 bm25/hybrid 两个显式模式，其余输入视为省略，由接口决定默认模式。 */
 function parseMode(raw: unknown): SearchModeParam {
   if (raw === 'bm25' || raw === 'hybrid') return raw
   return ''
@@ -171,6 +173,7 @@ const COMMON_SEARCH_TYPOS: Record<string, string> = {
   头戴耳麦: '头戴式耳机',
 }
 
+/** 有限的本地错词表，仅生成建议供用户选择，不自动改写请求，也不是后端语义纠错结果。 */
 const suggestedCorrection = computed(() => {
   const kw = displayQ.value.trim()
   if (!kw) return null
@@ -193,6 +196,7 @@ const listState = computed(() => {
   return state.value
 })
 
+/** 模拟故障时先清除 es=down 参数，普通失败直接重新查询；本页不自动循环重试。 */
 function retrySearch() {
   if (filters.value.es === 'down') clearEsDown()
   else void loadList()
@@ -204,6 +208,7 @@ function syncAndLoad() {
   void loadList()
 }
 
+/** 筛选变化默认回到第 1 页；通过 URL 驱动后续读取和请求，保留可分享的查询条件。 */
 function apply(patch: Partial<SearchFilters>, push = true) {
   const next: SearchFilters = {
     ...filters.value,
@@ -223,6 +228,7 @@ function goSuggest(name: string) {
   void router.push(hit ? { path: '/category', query: { categoryId: hit.id } } : '/category')
 }
 
+/** 仅在 API 允许模拟时添加故障标记，不用于触发真实 ES 运维故障。 */
 function simulateEsDown() {
   if (!canSimulateSearchEsDown()) return
   apply({ q: displayQ.value || '耳机', es: 'down' })

@@ -1,3 +1,4 @@
+/** 平台管理本地演示库，用户、角色、配置、健康与审计都保存在 localStorage；不连接真实权限、配置、缓存或监控服务。 */
 import type { AdminRole } from '@/types/auth'
 import type {
   AuditLog,
@@ -312,6 +313,7 @@ function seed(): DbState {
   return { users, configs, health, queues, failedTasks, audits }
 }
 
+/** 每次调用读取本地状态，缺失或 JSON 解析失败时播种并保存；不进行完整结构校验。 */
 function load(): DbState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -328,6 +330,7 @@ function save(state: DbState) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 }
 
+/** 向本地审计头部插入一条合成 ID/traceId 的记录，最多保留 200 条，不是不可篡改审计日志。 */
 function appendAudit(
   state: DbState,
   partial: Omit<AuditLog, 'id' | 'createdAt' | 'traceId'> & { traceId?: string },
@@ -350,6 +353,7 @@ function countActiveAdmins(users: PlatformUser[]) {
   return users.filter((u) => u.status === 'ACTIVE' && u.roles.includes('ADMIN')).length
 }
 
+/** 返回敏感配置时清空值并标记 masked；原始值仍在本地存储中，此遮蔽不等于加密存储。 */
 function publicConfig(item: ConfigItem): ConfigItem {
   if (item.valueType !== 'secret') return { ...item }
   return {
@@ -375,6 +379,7 @@ export async function listPlatformUsers(q = ''): Promise<PlatformUser[]> {
     .map((u) => ({ ...u, roles: [...u.roles] }))
 }
 
+/** 本地切换用户状态并记审计；停用管理员前检查活跃管理员数量，不操作真实登录会话。 */
 export async function setUserStatus(
   id: string,
   status: PlatformUser['status'],
@@ -403,6 +408,7 @@ export async function setUserStatus(
   return { ...user, roles: [...user.roles] }
 }
 
+/** 合成一次返回的临时字符串，提升版本并记审计；不把它写入密码字段，也不变更实际登录校验。 */
 export async function resetUserCredential(
   id: string,
   actor = 'admin',
@@ -425,6 +431,7 @@ export async function resetUserCredential(
   return { tempPassword }
 }
 
+/** 检查期望版本、非空角色和最后一位活跃管理员约束，再去重保存本地角色与审计。 */
 export async function assignUserRoles(
   id: string,
   roles: AdminRole[],
@@ -465,6 +472,7 @@ export async function listConfigs(): Promise<ConfigItem[]> {
   return load().configs.map(publicConfig)
 }
 
+/** 按配置类型转换并校验值，检查版本后递增；敏感项只在返回值和审计中遮蔽，本地仍保存输入原文。 */
 export async function updateConfig(
   key: string,
   value: string | number | boolean,
@@ -543,6 +551,7 @@ export async function updateConfig(
   return publicConfig(item)
 }
 
+/** 对延迟和时间戳增加随机变化；MCP 的随机状态索引当前只会取到 UP，不执行探活请求。 */
 function jitterHealth(components: HealthComponent[]) {
   const statuses: HealthStatus[] = ['UP', 'UP', 'UP', 'DEGRADED', 'DOWN']
   for (const c of components) {
@@ -556,6 +565,7 @@ function jitterHealth(components: HealthComponent[]) {
   }
 }
 
+/** 更新演示健康抖动后返回浅拷贝快照；这些指标不能作为实际系统可用性证据。 */
 export async function getHealthSnapshot(): Promise<{
   components: HealthComponent[]
   queues: QueueStat[]
@@ -572,6 +582,7 @@ export async function getHealthSnapshot(): Promise<{
   }
 }
 
+/** 只移除本地失败项、减少一个队列失败计数并记审计；没有重新入队或执行真实任务。 */
 export async function retryFailedTask(id: string, actor = 'admin'): Promise<void> {
   await delay(280)
   const state = load()
@@ -591,6 +602,7 @@ export async function retryFailedTask(id: string, actor = 'admin'): Promise<void
   save(state)
 }
 
+/** 仅追加一条本地清缓存审计；没有清理缓存键或调用服务端接口。 */
 export async function clearPlatformCache(actor = 'admin'): Promise<void> {
   await delay(320)
   const state = load()
@@ -603,6 +615,7 @@ export async function clearPlatformCache(actor = 'admin'): Promise<void> {
   save(state)
 }
 
+/** 对本地有限审计记录筛选分页，复制差异对象后返回；不补查其它服务日志。 */
 export async function listAuditLogs(query: AuditQuery = {}): Promise<PageResult<AuditLog>> {
   await delay(180)
   const state = load()

@@ -28,6 +28,7 @@ export type PublicProductSearchDto = {
   suggest?: string[]
 }
 
+/** 补齐展示字段并保留降级、索引新鲜度与总数精确性标记；这些默认值不是新增的商品事实。 */
 export function mapPublicProductSearch(dto: PublicProductSearchDto): PageResult<ProductSummary> {
   const items: ProductSummary[] = (dto.items ?? []).map((item) => ({
     id: String(item.id ?? ''),

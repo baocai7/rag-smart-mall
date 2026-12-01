@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * 静态图标目录预览页：按关键词过滤图标分类，并提供图标名称复制。
+ * 分类数据来自本地 iconList；复制反馈当前未等待剪贴板 Promise 确认成功。
+ */
 import '@/styles/functional-pages.scss'
 import { ref, computed } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -7,6 +11,7 @@ import type { IconCategory } from '@/data/iconList'
 
 const searchText = ref<string>('')
 
+// 搜索结果重新按原分类聚合，空关键词直接展示完整本地分类。
 const filteredCategories = computed<IconCategory[]>(() => {
   if (!searchText.value.trim()) return iconCategories
   const results = searchIcons(searchText.value)

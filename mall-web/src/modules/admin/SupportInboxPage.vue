@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** 客服咨询演示队列，URL 记录筛选条件；当前 support API 读取本地摘要，尚无实际人工会话接管。 */
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -56,6 +57,7 @@ function pushQuery() {
   })
 }
 
+/** 按筛选条件读取本地分页，finally 退出加载态；本函数没有单独捕获查询失败。 */
 async function load() {
   loading.value = true
   try {
@@ -86,6 +88,7 @@ function statusTone(status: ConsultTicket['status']) {
   return 'status-tag--muted'
 }
 
+/** 仅提示后续规划并用 highlight 查询参数标记队列项，不建立客服接管连接。 */
 function goTakeover(row: ConsultTicket | Record<string, unknown>) {
   const item = row as ConsultTicket
   ElMessage.info('B15 会话接管台将在后续周次实现；当前可查看队列摘要。')

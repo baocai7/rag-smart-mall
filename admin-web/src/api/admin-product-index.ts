@@ -1,8 +1,12 @@
+/**
+ * 商品索引任务查询与重试受理；不在浏览器中执行 ES 写入或推进任务阶段。
+ */
 import apiClient from './apiClient'
 import { ADMIN_PRODUCT_INDEX_ENDPOINTS } from './endpoints'
 import type { AdminProductIndexJobQuery } from './endpoints'
 import { unwrapEnvelope } from './envelope'
 
+/** 商品索引异步任务快照；任务状态与 MySQL 商品状态、ES 可见版本不是同一个概念。 */
 export interface ProductIndexJobItem {
   id: string
   jobNo: string
@@ -69,12 +73,14 @@ export function canRetryProductIndexJob(
 }
 
 export const adminProductIndexApi = {
+  /** 按商品、类型、阶段和状态等读取任务分页，不触发重建。 */
   listJobs(query: AdminProductIndexJobQuery = {}) {
     return apiClient
       .get(ADMIN_PRODUCT_INDEX_ENDPOINTS.jobs(query))
       .then((raw) => unwrapEnvelope<ProductIndexJobPage>(raw))
   },
 
+  /** 读取单个索引任务的阶段、进度与错误，供页面观察执行结果。 */
   getJob(jobId: string) {
     return apiClient
       .get(ADMIN_PRODUCT_INDEX_ENDPOINTS.jobDetail(jobId))

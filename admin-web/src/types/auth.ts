@@ -1,7 +1,7 @@
 /**
  * 认证与权限契约类型。
  *
- * ⚠️ 本文件是**后端真实契约**（`/api/v1`）在前端的类型映射点：
+ * 本文件声明前端预期的认证响应（`/api/v1`）并提供界面模型映射；类型不会校验实际网络响应：
  * - 后端 DTO（`AuthUserResponse` / `AuthSessionResponse`）字段名与后端一一对应；
  * - 界面模型（`AuthUser`）由 `toAuthUser()` 映射得到，供 store / 组件使用。
  * 后端契约调整时优先改这里，再同步 `mall-web`（C 端）。
@@ -55,19 +55,17 @@ export interface AuthUserResponse {
  * 后端登录 / 刷新令牌的返回体（`data` 部分）。
  * `POST /auth/login`、`POST /auth/refresh` 结构一致。
  *
- * ⚠️ 实测：
- * - `POST /auth/login` 返回的 `permissions` **恒为空数组**，完整权限码只在 `GET /auth/me` 下发
- *   —— 所以权限必须以 `/auth/me` 为准（见 `stores/permission.ts` 的 `loadFromServer()`）。
- * - `expiresIn` 约 `899` 秒；`tokenType` 为 `'Bearer'`。
+ * 历史联调曾观察到登录响应权限为空、expiresIn 约 899 秒；这些观察不作为运行时常量。
+ * store 会另外调用 /auth/me 装载权限；实际令牌类型和有效期应以响应为准。
  */
 export interface AuthSessionResponse {
   user: AuthUserResponse
   accessToken: string
-  /** 固定为 `'Bearer'` */
+  /** 前端预期为 Bearer；本类型仅声明 string，不在此验证值 */
   tokenType: string
-  /** accessToken 有效期（秒），实测约 899 */
+  /** accessToken 有效期（秒），不是本地硬编码的过期时长 */
   expiresIn: number
-  /** 后端当前已禁用 CSRF，该字段仅作契约保留 */
+  /** 兼容响应中的 CSRF 值；是否启用校验取决于服务端，共享客户端会尝试附加该头 */
   csrfToken: string
 }
 

@@ -1,3 +1,4 @@
+/** 前台交易本地模拟：localStorage 保存资料、地址、购物车、预览与订单；目录库存只在内存中改写，没有数据库事务、持久库存锁或真实支付。 */
 import { demoProductDetails } from '@/mocks/demo-data'
 import type {
   AddressSnapshot,
@@ -51,7 +52,7 @@ type PreviewRecord = {
   payAmount: string
   items: OrderItem[]
   invalidLines: Array<{ cartLineId: string; message: string }>
-  /** Epoch millis for mock expiry checks. */
+  /** 模拟预览过期检查用的 Unix 毫秒数，不是服务端租约。 */
   expiresAt: number
 }
 
@@ -63,6 +64,7 @@ function money(n: number) {
   return n.toFixed(2)
 }
 
+/** 仅捕获存储读取/JSON 解析错误并返回默认值；类型断言不验证存储内容的结构。 */
 function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key)
@@ -109,6 +111,7 @@ function maskDetail(detail: string) {
   return `${trimmed.slice(0, keep)}***`
 }
 
+/** 返回列表用脱敏字段；原始地址仍在本地保存，脱敏视图不能直接作为编辑提交值。 */
 function toAddressView(addr: StoredAddress): UserAddress {
   return {
     id: addr.id,
@@ -123,6 +126,7 @@ function toAddressView(addr: StoredAddress): UserAddress {
   }
 }
 
+/** 从未脱敏的存储地址生成订单地址快照，地区展示名称只覆盖 DEMO_REGIONS 的有限集合。 */
 function toSnapshot(addr: StoredAddress): AddressSnapshot {
   const region = DEMO_REGIONS.find(
     (item) =>
@@ -143,6 +147,7 @@ function toSnapshot(addr: StoredAddress): AddressSnapshot {
   }
 }
 
+/** 首次或空列表时自动补一条合成地址；因此删到空后再次查询会重新出现示例地址。 */
 function ensureSeedAddresses(userId: string): StoredAddress[] {
   const key = addrKey(userId)
   let list = read<StoredAddress[]>(key, [])
@@ -188,6 +193,7 @@ export async function dbGetProfile(userId: string, username: string) {
   return ensureMockProfile(userId, username)
 }
 
+/** 模拟版本冲突与昵称长度校验，成功只递增本地资料版本，不访问真实账户服务。 */
 export async function dbUpdateProfile(userId: string, username: string, nickname: string, version: number) {
   await delay(120)
   const current = ensureMockProfile(userId, username)
@@ -207,6 +213,7 @@ export async function dbUpdateProfile(userId: string, username: string, nickname
   return next
 }
 
+/** 每次读取按合成目录重新检查上下架、SKU 与展示库存，更新单价和失效提示；不会预占库存。 */
 function revalidateLine(line: CartLine): CartLine {
   const product = demoProductDetails.find((p) => p.id === line.productId)
   if (!product || !product.onSale) {
@@ -266,6 +273,7 @@ export async function dbGetCart(userId: string | null) {
   return getCart(userId)
 }
 
+/** 查找在售商品/SKU后合并同 SKU 数量，上限 99；再次校验可把累加后库存不足的行标为失效。 */
 export async function dbAddCart(
   userId: string | null,
   payload: { productId?: string; skuId: string; quantity: number },
@@ -336,6 +344,7 @@ export async function dbSelectAll(userId: string | null, selected: boolean) {
   return getCart(userId)
 }
 
+/** 按 SKU 将游客数量合并到登录车并重新校验，再清空游客车；多次本地写入不具备原子性。 */
 export async function dbMergeGuestCart(userId: string) {
   await delay(100)
   const guest = getCart(null)
@@ -356,6 +365,7 @@ export async function dbListAddresses(userId: string) {
   return ensureSeedAddresses(userId).map(toAddressView)
 }
 
+/** 规范化输入并在设为默认时撤销其它默认标记；仅写本地存储，没有服务端地址校验。 */
 export async function dbCreateAddress(userId: string, input: CreateAddressInput) {
   await delay(160)
   const list = ensureSeedAddresses(userId)
@@ -377,6 +387,7 @@ export async function dbCreateAddress(userId: string, input: CreateAddressInput)
   return toAddressView(created)
 }
 
+/** 按 ID 更新原始字段并保持原有默认标记；设默认由单独入口执行。 */
 export async function dbUpdateAddress(userId: string, addressId: string, input: UpdateAddressInput) {
   await delay(160)
   const list = ensureSeedAddresses(userId)
@@ -409,6 +420,7 @@ export async function dbSetDefaultAddress(userId: string, addressId: string) {
   return toAddressView(target)
 }
 
+/** 删除指定本地地址；若余下记录都不是默认则把首条设为默认，空表查询后仍可能重新播种。 */
 export async function dbDeleteAddress(userId: string, id: string) {
   await delay(120)
   let list = ensureSeedAddresses(userId).filter((a) => a.id !== id)
@@ -440,6 +452,7 @@ function lineToOrderItem(line: CartLine): OrderItem {
   }
 }
 
+/** 检查地址与勾选行，对有效项计算演示金额、零运费和 10 分钟预览；仅全部有效且非空时发 token，不锁库存。 */
 export async function dbPreviewCheckout(
   userId: string,
   addressId: string,
@@ -528,6 +541,7 @@ function saveOrders(orders: Order[]) {
   write(ORDER_KEY, orders)
 }
 
+/** 先按用户+幂等键回放既有订单，再验证预览有效期与当前展示库存；移除已购车行、减少内存库存并存订单，多步没有事务保护。 */
 export async function dbCreateOrder(userId: string, payload: CreateOrderPayload): Promise<Order> {
   await delay(280)
   const orders = allOrders()
@@ -546,7 +560,7 @@ export async function dbCreateOrder(userId: string, payload: CreateOrderPayload)
   const address = addresses.find((a) => a.id === payload.addressId)
   if (!address) throw new Error('请选择收货地址')
 
-  // Re-check stock at create time
+  // 建单时复查当前内存中的演示库存；预览和建单之间没有持久化库存锁。
   for (const item of preview.items) {
     const product = demoProductDetails.find((p) => p.id === item.productId)
     const sku = product?.skus.find((s) => s.id === item.skuId)
@@ -580,7 +594,7 @@ export async function dbCreateOrder(userId: string, payload: CreateOrderPayload)
   const remain = getCart(userId).filter((l) => !(l.selected && skuSet.has(l.skuId)))
   saveCart(userId, remain)
 
-  // Reduce mock stock
+  // 只减少当前模块合成目录的 stockHint；刷新页面后该内存变化不会随订单一起恢复。
   for (const item of preview.items) {
     const product = demoProductDetails.find((p) => p.id === item.productId)
     const sku = product?.skus.find((s) => s.id === item.skuId)
@@ -594,6 +608,7 @@ export async function dbCreateOrder(userId: string, payload: CreateOrderPayload)
   return order
 }
 
+/** 非待支付直接返回原订单；失败只写时间线后抛错，成功立即转拣货，不调用支付渠道。 */
 export async function dbMockPay(userId: string, orderId: string, succeed = true): Promise<Order> {
   await delay(400)
   const orders = allOrders()
@@ -626,6 +641,7 @@ export async function dbMockPay(userId: string, orderId: string, succeed = true)
   return order
 }
 
+/** 仅待支付可取消，恢复当前内存中合成 SKU 的展示库存并保存订单；不是服务端释放库存预占。 */
 export async function dbCancelOrder(userId: string, orderId: string): Promise<Order> {
   await delay(200)
   const orders = allOrders()
@@ -646,6 +662,7 @@ export async function dbCancelOrder(userId: string, orderId: string): Promise<Or
   return order
 }
 
+/** 仅允许当前用户的已发货订单变为完成，并追加本地时间线。 */
 export async function dbConfirmReceive(userId: string, orderId: string): Promise<Order> {
   await delay(200)
   const orders = allOrders()
@@ -672,6 +689,7 @@ export type AfterSaleResult = {
   order: Order
 }
 
+/** 检查状态和基本输入后生成演示单号、写订单时间线；不保存完整售后单，不发起实际退款或凭证上传。 */
 export async function dbApplyAfterSale(
   userId: string,
   orderId: string,
@@ -709,6 +727,7 @@ export type ShipOrderInput = {
   trackingNo?: string
 }
 
+/** userId 为 null 时供后台演示跨用户选单；只生成本地物流字段和轨迹，不是授权或真实物流查询。 */
 export async function dbShipOrder(
   userId: string | null,
   orderId: string,
@@ -740,6 +759,7 @@ export async function dbShipOrder(
   return order
 }
 
+/** 供后台演示把 PAID 转为 PICKING；按订单 ID 查询，不在数据层认证仓库操作者。 */
 export async function dbStartPicking(orderId: string): Promise<Order> {
   await delay(180)
   const orders = allOrders()
@@ -760,6 +780,7 @@ export type FulfillmentQuery = {
   q?: string
 }
 
+/** 筛选本地已支付/拣货订单，先按优先级再按支付或创建时间排序，不分页。 */
 export async function dbListFulfillmentQueue(query: FulfillmentQuery = {}): Promise<Order[]> {
   await delay(200)
   let list = allOrders().filter((o) => o.status === 'PAID' || o.status === 'PICKING')
@@ -783,7 +804,7 @@ export async function dbListFulfillmentQueue(query: FulfillmentQuery = {}): Prom
   })
 }
 
-/** Seed demo PAID/PICKING orders for admin fulfillment when queue empty. */
+/** 当前本地库没有待履约订单时补充 PAID/PICKING 合成订单，供后台演示，不是真实订单来源。 */
 export function ensureFulfillmentDemoOrders() {
   const orders = allOrders()
   if (orders.some((o) => o.status === 'PAID' || o.status === 'PICKING')) return
@@ -892,6 +913,7 @@ export function ensureFulfillmentDemoOrders() {
   saveOrders([...demo, ...orders])
 }
 
+/** 按用户及可选状态过滤本地订单，保留存储顺序，不额外按时间排序。 */
 export async function dbListOrders(userId: string, status?: OrderStatus | 'ALL') {
   await delay(180)
   let list = allOrders().filter((o) => o.userId === userId)

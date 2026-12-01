@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import '@/styles/functional-pages.scss'
 /**
- * B24 平台治理 · 健康与任务 —— 深度对齐 mall-ui-prototype/admin/health.html。
- * 真实接入 /admin/platform/health 与 /admin/platform/alerts 接口。
- * 包含核心中间件 4 卡片指标、外部模型 API 监控、异步作业队列与死信重试、以及告警事件闭环。
+ * 平台健康与告警页：通过 API 层读取健康摘要、告警并确认受理或关闭。
+ * 部分健康趋势文案为固定展示值；死信重试仅延迟后移除本地行，不重新投递服务端任务。
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -155,6 +154,7 @@ const filteredAlerts = computed(() => {
   return list.filter((a) => a.status === alertFilter.value)
 })
 
+// 健康读取失败记错误并置空，告警读取失败仅返回空数组；空告警不一定表示没有告警。
 async function fetchHealthAndAlerts() {
   isChecking.value = true
   loadError.value = null
@@ -217,6 +217,7 @@ function handleOpenDeadLetter() {
   deadLetterVisible.value = true
 }
 
+// 当前只是模拟等待与本地移除，不调用重试接口；成功提示不能作为重投递凭据。
 async function handleRetryDeadLetter(task: FailedTask) {
   deadLetterRetryingId.value = task.id
   try {

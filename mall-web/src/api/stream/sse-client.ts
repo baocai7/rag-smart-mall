@@ -5,6 +5,7 @@ import type { AssistantSseEvent } from '@/types/assistant'
 import { createSseParser } from './sse-parser'
 import { frameToAssistantEvent } from './sse-schema'
 
+/** 以 fetch POST 消费 SSE；不经过 Axios 的刷新/重试拦截器，重放由调用方另行决定。 */
 export async function postSseStream(options: {
   url: string
   body: unknown
@@ -17,6 +18,7 @@ export async function postSseStream(options: {
     ? AbortSignal.any([options.signal, timeout.signal])
     : timeout.signal
 
+  // 首帧超时在解析到帧时解除；心跳超时按收到字节块计时，二者不等同于首个有效业务事件。
   const firstEventTimer = window.setTimeout(() => {
     timeout.abort()
   }, runtimeConfig.VITE_SSE_FIRST_EVENT_TIMEOUT_MS)
@@ -28,6 +30,7 @@ export async function postSseStream(options: {
     }
   }, 1000)
 
+  // 使用当前前台访问令牌并携带 Cookie；网络失败直接抛出，由上层区分用户取消与恢复策略。
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'text/event-stream',
@@ -56,6 +59,7 @@ export async function postSseStream(options: {
     }
 
     const reader = res.body.getReader()
+    // TextDecoder 保留跨网络块的 UTF-8 解码状态；parser 再缓存尚未形成完整事件的文本。
     const decoder = new TextDecoder('utf-8')
     const parser = createSseParser()
     let firstEvent = true
@@ -81,6 +85,7 @@ export async function postSseStream(options: {
         if (event) options.onEvent(event)
       }
     } finally {
+      // 释放读取锁；外层 finally 同时清理计时器，此处不负责自动重新连接。
       reader.releaseLock()
     }
   } finally {
@@ -101,6 +106,7 @@ export async function getSseStream(options: {
     ? AbortSignal.any([options.signal, timeout.signal])
     : timeout.signal
 
+  // 首帧超时在解析到帧时解除；心跳超时按收到字节块计时，二者不等同于首个有效业务事件。
   const firstEventTimer = window.setTimeout(() => {
     timeout.abort()
   }, runtimeConfig.VITE_SSE_FIRST_EVENT_TIMEOUT_MS)
@@ -112,6 +118,7 @@ export async function getSseStream(options: {
     }
   }, 1000)
 
+  // 使用当前前台访问令牌并携带 Cookie；网络失败直接抛出，由上层区分用户取消与恢复策略。
   const headers: Record<string, string> = {
     Accept: 'text/event-stream',
     'X-Request-Id': crypto.randomUUID(),
@@ -138,6 +145,7 @@ export async function getSseStream(options: {
     }
 
     const reader = res.body.getReader()
+    // TextDecoder 保留跨网络块的 UTF-8 解码状态；parser 再缓存尚未形成完整事件的文本。
     const decoder = new TextDecoder('utf-8')
     const parser = createSseParser()
     let firstEvent = true
@@ -163,6 +171,7 @@ export async function getSseStream(options: {
         if (event) options.onEvent(event)
       }
     } finally {
+      // 释放读取锁；外层 finally 同时清理计时器，此处不负责自动重新连接。
       reader.releaseLock()
     }
   } finally {

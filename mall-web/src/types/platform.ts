@@ -1,5 +1,6 @@
 import type { AdminRole } from '@/types/auth'
 
+/** 商城保留平台管理页面的用户、配置、健康与审计模型；当前 API 门面转发到演示数据层。 */
 export type PlatformUserStatus = 'ACTIVE' | 'DISABLED'
 
 export type PlatformUser = {
@@ -21,7 +22,7 @@ export type ConfigItem = {
   group: string
   valueType: ConfigValueType
   value: string | number | boolean
-  /** Display mask for secrets; never returns raw after first save */
+  /** 仅标记该配置值的脱敏展示状态；是否返回明文由数据来源负责，类型无法保证。 */
   masked?: boolean
   description: string
   min?: number

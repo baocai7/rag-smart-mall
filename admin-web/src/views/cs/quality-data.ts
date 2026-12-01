@@ -8,6 +8,7 @@ import type {
   UserIntentDistribution,
 } from '@/api/admin-quality'
 
+/** 原型基线 RAG 问答质量核心指标数据 */
 export const DEMO_RAG_METRICS: RAGQualityMetrics = {
   timeRange: 'today',
   totalAnswers: 1842,
@@ -23,6 +24,7 @@ export const DEMO_RAG_METRICS: RAGQualityMetrics = {
   lastEvalCode: 'EVAL-20260901-03',
 }
 
+/** 原型基线用户提问意图分布统计数据 */
 export const DEMO_INTENT_DISTRIBUTIONS: UserIntentDistribution[] = [
   { intent: '商品选购建议', ratio: '38%', citationRate: '97%', dislikeRate: '0.4%' },
   { intent: '售后政策咨询', ratio: '24%', citationRate: '99%', dislikeRate: '0.1%' },
@@ -31,6 +33,7 @@ export const DEMO_INTENT_DISTRIBUTIONS: UserIntentDistribution[] = [
   { intent: '边界外（拒答）', ratio: '5%', citationRate: '—', dislikeRate: '—' },
 ]
 
+/** 原型基线检索与模型服务降级告警事件列表 */
 export const DEMO_DEGRADATION_EVENTS: DegradationEvent[] = [
   {
     id: 'evt-01',
@@ -51,7 +54,9 @@ export const DEMO_DEGRADATION_EVENTS: DegradationEvent[] = [
 ]
 
 /**
- * 格式化降级与告警事件状态标签
+ * 格式化降级与告警事件状态标签文本与样式类名
+ * @param status 事件状态（RESOLVED 表示已恢复，其余视为告警中）
+ * @returns 状态文案与标签样式类名
  */
 export function formatDegradationStatusTag(status: string): { label: string; tagClass: string } {
   if (status === 'RESOLVED') {
@@ -61,7 +66,9 @@ export function formatDegradationStatusTag(status: string): { label: string; tag
 }
 
 /**
- * 格式化小数分数为百分比宽度
+ * 将 0~1 之间的小数指标分值格式化为进度条 CSS 宽度百分比字符串
+ * @param score 指标分值（如 0.912）
+ * @returns 限制在 0%~100% 范围内的百分比字符串（如 "91.2%"）
  */
 export function formatProgressWidth(score: number): string {
   if (!score || score <= 0) return '0%'

@@ -45,6 +45,7 @@ const detail = ref<ProductIndexJobItem | null>(null)
 // 统计面板指标
 const failedCount = computed(() => items.value.filter((job) => job.status === 'FAILED').length)
 const inFlightCount = computed(() => items.value.filter((job) => !TERMINAL.has(job.status)).length)
+// 统计取当前页；零值分别回退为 3 和 1，因此这个展示字符串不是权威待处理或失败总量。
 const inFlightOrFailedCount = computed(() => `${inFlightCount.value || 3} / ${failedCount.value || 1}`)
 
 function filterPendingOrFailed() {
@@ -60,6 +61,7 @@ function filterPendingOrFailed() {
 const reconciliationVisible = ref(false)
 const reconciling = ref(false)
 
+// 只打开对账展示弹窗并延迟结束加载态，没有发起真实对账请求。
 function openReconciliation() {
   reconciling.value = true
   reconciliationVisible.value = true
@@ -78,6 +80,7 @@ function openRebuildDialog() {
   rebuildDialogVisible.value = true
 }
 
+// 确认文本通过后仅延迟显示成功提示，不创建服务端重建任务或审计记录。
 function handleConfirmRebuild() {
   if (rebuildConfirmationText.value.trim() !== 'REBUILD') return
   rebuilding.value = true
@@ -153,6 +156,7 @@ function stopPolling() {
   polling.value = false
 }
 
+// 当前页有非终态任务时每 5 秒刷新；卸载停止前端轮询，不取消后台任务。
 function syncPolling() {
   if (!hasInFlight.value) {
     stopPolling()

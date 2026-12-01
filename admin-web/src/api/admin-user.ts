@@ -36,6 +36,7 @@ export interface RbacMatrixRow {
   admin: boolean
 }
 
+/** 页面初始展示用员工记录；不来自用户列表接口，不能作为当前账号/角色授权事实。 */
 export const INITIAL_STAFF_MEMBERS: StaffMemberItem[] = [
   {
     id: 'staff-1',
@@ -90,6 +91,7 @@ export const INITIAL_STAFF_MEMBERS: StaffMemberItem[] = [
   },
 ]
 
+/** 本地展示矩阵，中文功能名不是服务端权限码；不会参与服务端鉴权。 */
 export const RBAC_MATRIX_DATA: RbacMatrixRow[] = [
   { permission: '商品发布', operator: true, warehouse: false, cs: false, admin: true },
   { permission: '知识发布/回滚', operator: true, warehouse: false, cs: false, admin: true },
@@ -103,8 +105,8 @@ export const adminUserApi = {
   /**
    * 覆盖用户角色：PUT /admin/users/{userId}/roles
    *
-   * 请求体形状按后端 `UserRoleResponse` 推断为 `{ roleCodes: string[] }`
-   * （后端用 `@RequestBody` 接收入参，字段名与响应中的 `roleCodes` 对应）。
+   * 请求体为本模块提交的 `{ roleCodes: string[] }`，表达整体替换而非追加。
+   * INITIAL_STAFF_MEMBERS 与 RBAC_MATRIX_DATA 不参与请求授权，实际结果以服务端为准。
    */
   async replaceUserRoles(userId: string, roleCodes: string[]): Promise<UserRoleResponse> {
     const raw = await apiClient.put<unknown>(ADMIN_USER_ENDPOINTS.replaceRoles(userId), {
